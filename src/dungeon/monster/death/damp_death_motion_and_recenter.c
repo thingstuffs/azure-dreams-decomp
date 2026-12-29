@@ -9,7 +9,8 @@
 #include "dungeon/player/object.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Advance the action delay, reset motion, and select the next handler. */
+/* Applies the HP change; at zero HP starts the defeat sequence, else holds Death in place, recenters it and returns
+ * to its action dispatch. */
 void update_death_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data) {
     s16 delay;
     ObjectNodeHeader *owner_node;

@@ -8,10 +8,10 @@
 
 /* Saves the theater choice, sets F_sbs11_pad26, and clears F_sbs11_pad25 if both the set's flag and the action flag
  * are set, else sets it. */
-s32 store_pair_and_test_entry_flags(SceneObjectSet *set, s32 value) {
+s32 store_pair_and_test_entry_flags(SceneObjectSet *set, s32 entry_index) {
     s32 status;
 
-    store_scene_value_pair(set, value);
+    store_scene_value_pair(set, entry_index);
     if (get_script_flag_mask(set->entry_flag) != 0) {
         status = get_script_flag_mask(theater_action_flag_id[0]);
     } else {

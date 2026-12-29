@@ -10,7 +10,7 @@
 
 
 /* Assert that the menu node is not null, store its new selection and update the paired slot rows. */
-void card_dev_set_slot_value_checked(ObjectNodeHeader *node, s32 slot_value) {
+void card_dev_set_slot_value_checked(ObjectNodeHeader *node, s32 selection) {
     CardDevSlotMenu *panel;
 
     panel = NODE_BODY(node);
@@ -18,6 +18,6 @@ void card_dev_set_slot_value_checked(ObjectNodeHeader *node, s32 slot_value) {
         printf_8007C040(card_slot_assert_format, card_slot_filename, 0x153);
         exit_8007BEF0(1);
     }
-    panel->selection = slot_value;
+    panel->selection = selection;
     card_dev_refresh_slot_pair_display(panel);
 }

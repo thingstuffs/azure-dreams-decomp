@@ -9,8 +9,6 @@
 
 
 
-/* Upload image blocks to VRAM at offsets selected by the tile and block indices. */
-
 #include "engine/graphics.h"
 
 #endif

@@ -13,5 +13,4 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 extern u8 tyrant_go_wild_suffix_text[];
 #include "dungeon/data.h"
-void begin_tyrant_go_wild(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 #endif

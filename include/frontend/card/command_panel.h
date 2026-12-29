@@ -3,7 +3,7 @@
 #include "common.h"
 #include "frontend/card/server_menu.h"
 
-/* The factory builds a marker, a resource and four groups of four rows. */
+/* The factory builds a heading, a marker and four groups of four rows. */
 enum {
     CARD_OPTION_HEADING = 0,
     CARD_OPTION_MARKER = 1,

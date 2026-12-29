@@ -1,5 +1,6 @@
 /* Target-following sprite motion, timed texture changes, and jittered strip rendering. */
 #include "engine/graphics/sprite_animation.h"
+#include "dungeon/level/movement_limits.h"
 #include "shared/gpu_packets.h"
 #include "dungeon/effect/motion/target.h"
 #include "sdk/libgpu_packets.h"
@@ -65,10 +66,10 @@ void animate_jittered_effect_strips(DirectionalActorEffectBody *effect)
     s32 state;
     s16 timer;
     s16 counter;
-    DirectionalEffectWork *object;
+    DirectionalEffectWork *owner;
 
-    object = effect->owner;
-    object->child_flags |= SPELL_PART_ALIVE;
+    owner = effect->owner;
+    owner->child_flags |= SPELL_PART_ALIVE;
 
     state = effect->state;
     timer = effect->timer + 1;
@@ -117,16 +118,16 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
         u8 tex_v;
         s32 corner;
         s32 segment;
-        s32 step;
+        s32 step_or_width;
         s32 depth;
         ObjectNodeHeader *next_node;
 
-        world_points[4].vx = node->x + 0x20;
-        world_points[4].vy = node->y + 0x20;
+        world_points[4].vx = node->x + TILE_SIZE / 2;
+        world_points[4].vy = node->y + TILE_SIZE / 2;
         world_points[4].vz = node->z;
         for (corner = 3; corner >= 0; corner--) {
-            world_points[corner].vx = node->x + ((corner >> 1) << 6);
-            world_points[corner].vy = node->y + ((corner % 2) << 6);
+            world_points[corner].vx = node->x + ((corner >> 1) << TILE_SHIFT);
+            world_points[corner].vy = node->y + ((corner % 2) << TILE_SHIFT);
             world_points[corner].vz = node->z + node->z_offset;
         }
         RotTransPersN(world_points, screen_points, (u16 *)depths, interpolation, flags, 5);
@@ -135,34 +136,34 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
         for (corner = 3; corner >= 0; corner--) {
             depth = (depths[4] + depths[corner]) >> 3;
             if ((u32)depth < GPU_ORDER_DEPTH_COUNT) {
-                step = (screen_points[corner].vy - screen_points[4].vy) >> 2;
-                if (step == 0) {
-                    step = 1;
+                step_or_width = (screen_points[corner].vy - screen_points[4].vy) >> 2;
+                if (step_or_width == 0) {
+                    step_or_width = 1;
                 }
                 for (segment = 4; segment > 0; segment--) {
-                    strip_points[segment].vy = screen_points[4].vy + step * segment;
-                    strip_points[segment].vx = screen_points[corner].vx + rand() % step - (step >> 1);
+                    strip_points[segment].vy = screen_points[4].vy + step_or_width * segment;
+                    strip_points[segment].vx = screen_points[corner].vx + rand() % step_or_width - (step_or_width >> 1);
                 }
                 for (segment = 3; segment >= 0; segment--) {
                     primitive = work->draw_buffer->packetCursor;
                     /* Each 0x28-byte FT4 occupies a 0x34-byte reservation here. */
                     reservation = work->draw_buffer->packetCursor;
                     work->draw_buffer->packetCursor = reservation + 1;
-                    *(u32 *)&primitive->r0 = COLOR_NEUTRAL;
+                    primitive->color.word = COLOR_NEUTRAL;
                     SetPolyFT4(primitive);
                     SetSemiTrans(primitive, 1);
                     primitive->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x2C0, 0x100);
                     primitive->clut = GetClut(0xA0, 0x1F7);
                     primitive->y0 = primitive->y2 = strip_points[segment].vy;
                     primitive->y1 = primitive->y3 = strip_points[segment + 1].vy;
-                    step = (screen_points[corner].vy - screen_points[4].vy) >> 4;
-                    if (step == 0) {
-                        step = 1;
+                    step_or_width = (screen_points[corner].vy - screen_points[4].vy) >> 4;
+                    if (step_or_width == 0) {
+                        step_or_width = 1;
                     }
-                    primitive->x0 = strip_points[segment].vx - step;
-                    primitive->x1 = strip_points[segment + 1].vx - step;
-                    primitive->x2 = primitive->x0 + step;
-                    primitive->x3 = primitive->x1 + step;
+                    primitive->x0 = strip_points[segment].vx - step_or_width;
+                    primitive->x1 = strip_points[segment + 1].vx - step_or_width;
+                    primitive->x2 = primitive->x0 + step_or_width;
+                    primitive->x3 = primitive->x1 + step_or_width;
                     tex_u = node->texture_u;
                     primitive->u0 = primitive->u2 = tex_u;
                     tex_u += node->texture_u_step;
@@ -187,17 +188,17 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
 /* Copies one of six table pairs into the linked record's scale fields, defaulting to pair zero. */
 void select_target_sprite_scale(ActorRecord *actor, s16 pair_index) {
     TargetSpriteScale value_pairs[6] = {
-        { 0x1000, 0x1000 }, { 0xE10, 0x1400 }, { 0xD48, 0x1800 },
-        { 0x1000, 0xFA0 }, { 0x1800, 0xDAC }, { 0x2000, 0xBB8 }
+        { ONE, ONE }, { 0xE10, 0x1400 }, { 0xD48, 0x1800 },
+        { ONE, 0xFA0 }, { 0x1800, 0xDAC }, { 0x2000, 0xBB8 }
     };
-    SpriteFrameState *linked_record;
+    SpriteFrameState *sprite;
     TargetSpriteScale *pair;
 
     if ((u16)pair_index >= 6U) {
         pair_index = 0;
     }
     pair = &value_pairs[pair_index];
-    linked_record = NODE_HEADER(actor)->sprite;
-    linked_record->scale_x = pair->x;
-    linked_record->scale_y = pair->y;
+    sprite = NODE_HEADER(actor)->sprite;
+    sprite->scale_x = pair->x;
+    sprite->scale_y = pair->y;
 }

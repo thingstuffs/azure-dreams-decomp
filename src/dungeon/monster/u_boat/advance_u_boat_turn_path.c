@@ -34,8 +34,8 @@ void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, Sprit
     if (((s8)actor->creature.movement_queue_state > 0) &&
         (actor->creature.movement_queue_state > actor->creature.action_param)) {
         if ((body->tail.scratch.u_boat.submerged == 0) &&
-            (sprite->frameTable != uboat_default_frames)) {
-            SELECT_VIEW_FRAMES(sprite, uboat_default_frames, actor->creature.facing);
+            (sprite->frameTable != uboat_direction_frames)) {
+            SELECT_VIEW_FRAMES(sprite, uboat_direction_frames, actor->creature.facing);
             if (body->tail.scratch.u_boat.state == 0) {
                 create_owner_linked_directional_object(body, position, sprite);
             }
@@ -48,16 +48,16 @@ void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, Sprit
             s32 tile_x;
             s32 tile_y;
             s32 flags;
-            s32 mode;
+            s32 tile_mask;
 
             tile_x = old_x;
-            mode = TILE_OTHER_SIDE_COUNT_MASK;
+            tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
             flags = actor->creature.state_flags;
             tile_y = old_y;
             if (flags & ACTOR_PLAYER_SIDE) {
-                mode = TILE_PLAYER_SIDE_COUNT_MASK;
+                tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             }
-            update_map_cell_flags_with_item_limit(tile_x, tile_y, mode);
+            update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
         }
         direction = get_rounded_facing_and_rounding_flag(old_x, old_y,
             actor->creature.path_x[actor->creature.action_param],

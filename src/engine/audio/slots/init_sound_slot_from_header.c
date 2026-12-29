@@ -8,7 +8,7 @@
 s16 init_sound_slot_from_header(VabHdr *header, s16 requested_slot, u32 spu_addr)
 {
     s16 slot;
-    s32 result;
+    s32 reserved_address;
     s32 offset_blocks;
     SoundBankSlot *entry;
     VabHdr *header_fields;
@@ -51,8 +51,8 @@ s16 init_sound_slot_from_header(VabHdr *header, s16 requested_slot, u32 spu_addr
     entry->transfer.volume = header_fields->mvol;
     entry->transfer.pan = header_fields->pan;
 
-    result = (entry->transfer.spu_address = reserve_sound_ram_block(spu_addr, entry->transfer.body_size));
-    if (result == -1) {
+    reserved_address = (entry->transfer.spu_address = reserve_sound_ram_block(spu_addr, entry->transfer.body_size));
+    if (reserved_address == -1) {
         return -1;
     }
     return slot;

@@ -356,6 +356,20 @@ typedef struct C {
             self.assertEqual(report['signedness_unions_report']['count'], 2)
             self.assertEqual(report['union_definitions_report']['count'], 3)
 
+    def test_a_pointer_member_has_no_signedness(self):
+        def count(members):
+            signedness, bad = D.union_sites('include/test.h', 'typedef union V { %s } V;' % members)
+            return len(signedness), [reason for site in bad for reason in site['reasons']]
+        self.assertEqual(count('char *text; u8 bytes[4];'), (0, []))
+        self.assertEqual(count('u8 byte; char (*read)(void);'), (0, []))
+        self.assertEqual(count('s16 *steps[2]; u16 half;'), (0, []))
+        self.assertEqual(count('char *text; u8 *bytes;'), (0, ['pointer_pun']))
+        self.assertEqual(count('char *text; u8 byte; s8 step;')[0], 1)
+        self.assertEqual(count('s8 steps[4]; u8 bytes[4];')[0], 1)
+        self.assertEqual(count('u8 bytes[4]; s8 step;')[0], 1)
+        self.assertEqual(count('s16 v[2*4]; u16 u[8];')[0], 1)        # a product, no pointer
+        self.assertEqual(count('s16 *v[2*4]; u16 u[8];')[0], 0)
+
     def test_relabelling_retires_a_known_bad_site(self):
         text = 'typedef struct V { union { u16 s; s16 u; } field; } V;'
         _, bad = D.union_sites('include/test.h', text)

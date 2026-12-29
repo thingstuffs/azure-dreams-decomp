@@ -49,7 +49,7 @@ struct DoorTransitionEffect;
 ObjectNodeHeader *create_shaded_primitive_object(struct DoorTransitionEffect *parent, s32 index, struct ObjectPosition *unused_origin);
 
 /* create_positioned_sprite_object_g01142.c */
-ObjectNodeHeader *create_emote_sprite_object(ObjectPosition *position, EmoteObjectCallback on_ground, SpriteSourceEntry *graphic_id);
+ObjectNodeHeader *create_emote_sprite_object(ObjectPosition *position, EmoteObjectCallback on_ground, SpriteSourceEntry *sprite_entries);
 void load_emote_launch_velocity(struct TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *unused_sprite);
 void invoke_emote_object_callback(struct TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *sprite);
 void advance_emote_motion(struct TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *unused_sprite);
@@ -85,6 +85,7 @@ void update_door_projection_sprite(struct DoorProjectionChild *object, ObjectPos
 #include "shared/sprite_frame_state.h"
 #include "shared/town_object.h"
 
-void fukidasi_set(s32 person_id, s32 part_index, s32 body_index, s32 body_value);
+void fukidasi_set(s32 person_id, s32 part_index, s32 callback_index, s32 duration);
+struct ObjectNodeHeader *create_fading_ring(ObjectPosition *origin);
 
 #endif

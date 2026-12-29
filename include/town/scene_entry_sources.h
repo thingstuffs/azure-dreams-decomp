@@ -2,11 +2,12 @@
 #define TOWN_SCENE_ENTRY_SOURCES_H
 
 #include "common.h"
+#include "town/scene/object.h"
 
-extern u8 scene_entry_c_initial_data[16];
-extern s32 scene_entry_a_initial_word;
-extern s32 scene_entry_b_initial_word;
-extern s32 scene_entry_pad14_response;
+extern SceneObjectSet weapon_shop_object_sets[];
+extern SceneObjectSet hospital_object_sets[];
+extern SceneObjectSet carpenter_object_sets[];
+extern u8 scene_entry_pad14_response[];
 extern s32 scene_entry_aa_flag;
 extern s32 scene_entry_h_value;
 extern s32 scene_entry_c_resource;

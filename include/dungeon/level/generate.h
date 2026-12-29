@@ -42,6 +42,10 @@ typedef struct DungeonRoomLink {
     u8 from_room;
     u8 to_room;
 } DungeonRoomLink;
+#define CORRIDOR_BEND_MARGIN 4  /* cells kept free at both ends of a long run when the first bend is chosen */
+#define CORRIDOR_HEIGHT_MASK 0xFFE0  /* whole floor steps in the integer half */
+#define CORRIDOR_DIRECTION_MASK 6   /* only directions 0, 2, 4 and 6 */
+
 /* Both corridor passes use the endpoints selected from the room edges. */
 typedef struct CorridorEndpoint {
     s16 x;
@@ -52,12 +56,14 @@ typedef struct CorridorEndpoint {
 typedef u32 CoordPair __attribute__((aligned(2)));
 
 /* One room of a floor layout. Its cells follow, four bytes each (column, row, kind, unused); a zero column and one
- * more byte end them, and the next room follows. A room of zero width ends the sequence. */
+ * more byte end them, and the next room follows. A room of zero width ends the sequence; the entries behind it are the
+ * floor markers and not cells. */
 typedef struct FloorLayoutRoom {
     u16 x;
     u16 y;
     u16 w;
     u16 h;
+    u8 entries[0];
 } FloorLayoutRoom;
 
 /* A floor layout begins with two shifts. The cells stand between the rooms, so only the first room can be indexed. */
@@ -97,7 +103,7 @@ s16 find_first_nonzero_rectangle_field(s16 start_x, s16 start_y, s16 width, s16 
 void fill_generation_cell_marks(s16 start_x, s16 y, s16 width, s32 height, u16 fill_value);
 void compact_generation_regions(void);
 void clear_generation_region_entries(void);
-void append_generation_region_entry(s16 row_index, s16 first_byte, s16 second_byte, s16 kind);
+void append_generation_region_entry(s16 room_index, s16 x, s16 y, s16 kind);
 void place_random_floor_elevators(void);
 void initialize_grid_border_cells(void);
 s16 check_room_connectivity(s16 region_id);
@@ -118,24 +124,24 @@ s16 generate_floor_layout(void);
 void reset_generation_link_scratch(void);
 s16 search_outward_for_eligible_tile(s16 *facing, s32 origin_x, s32 origin_y, s8 *tiles, u8 *exits, s32 radius,
                   s32 filter_arg);
-s32 has_generation_link_within_pair(s16 value_a, s16 value_b);
+s32 has_generation_link_within_pair(s16 room_a, s16 room_b);
 s16 connect_rooms_with_corridor(s16 src_dir, s16 dest_dir, s16 src_idx, s16 dest_idx, s8 *room_marks);
-s32 carve_corridor_and_count_steps(CorridorEndpoint *start, CorridorEndpoint *dest, s16 rnd, s16 *outX, s16 *outY);
-s16 carve_corridor_toward_destination(CorridorEndpoint *start, CorridorEndpoint *dest, s16 rnd, s16 *out_x, s16 *out_y,
-                  Fixed1616 *walker, s32 *cost);
+s32 carve_corridor_and_count_steps(CorridorEndpoint *start, CorridorEndpoint *dest, s16 rnd, s16 *bend_offset_x, s16 *bend_offset_y);
+s16 carve_corridor_toward_destination(CorridorEndpoint *start, CorridorEndpoint *dest, s16 rnd, s16 *bend_offset_x, s16 *bend_offset_y,
+                  Fixed1616 *corridor_height, s32 *height_step);
 s16 choose_unblocked_cardinal_direction(s16 x, s16 y, s16 dir);
 void pick_relative_room_edge_point(s16 side, s16 *out_x, s16 *out_y, DungeonRoom *room);
 s32 is_value_within_inclusive_bounds(s16 value, s32 lower_bound, s16 upper_bound);
-void generate_room_until_connected(DungeonRoom *region, s16 update_id);
-void lower_blocked_tile_grid_in_room(DungeonRoom *rect, s32 rng_input_1);
+void generate_room_until_connected(DungeonRoom *region, s16 room_index);
+void lower_blocked_tile_grid_in_room(DungeonRoom *rect, s32 room_index);
 void place_monster_den_in_room(DungeonRoom *room, s32 unused);
-void place_room_trap_records(DungeonRoom *rect, s32 update_id);
+void place_room_trap_records(DungeonRoom *rect, s32 room_index);
 void scatter_floor_items_in_room(DungeonRoom *region, s32 unused);
-void fill_region_with_random_patches(DungeonRoom *rect, s32 update_id);
+void fill_region_with_random_patches(DungeonRoom *rect, s32 room_index);
 void write_rectangular_border(s16 left_x, s16 top_y, s16 right_x, s16 bottom_y, s16 tile_value_base);
 void clear_region_grid_rectangle(DungeonRoom *region);
-void raise_floor_cell_one_step(DungeonGenerationCell *step_state, s32 update_id);
-void lower_floor_cell_one_step(DungeonGenerationCell *step_state, s16 update_id);
+void raise_floor_cell_one_step(DungeonGenerationCell *step_state, s32 unused_height);
+void lower_floor_cell_one_step(DungeonGenerationCell *step_state, s16 unused_height);
 s16 get_minimum_stepped_cell_value(s32 x, s32 y, s32 count, s16 x_step, s16 y_step);
 void checker_floor_tiles_in_rooms(void);
 extern s16 generation_room_link_count[];

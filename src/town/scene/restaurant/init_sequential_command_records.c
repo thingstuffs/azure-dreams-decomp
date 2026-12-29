@@ -2,17 +2,18 @@
 #include "shared/dungeon_item_entries.h"
 #include "town/scene.h"
 
-/* Initialize fifteen four-byte records with sequential IDs and append a zero terminator. */
+/* Build fifteen four-byte meal entries with subtypes 1 through 15 and cleared flags and amounts. Terminate the list
+ * with zero kind and subtype. */
 DungeonItemEntry *init_fifteen_meal_items(DungeonItemEntry *records) {
     s32 record_count = 0;
     s32 record_id = 1;
-    s32 initial_value = 0x19;
+    s32 item_kind = 0x19;
     DungeonItemEntry *record = records;
 
     do {
         record = records + record_count;
         record->subtype = record_id;
-        record->kind = initial_value;
+        record->kind = item_kind;
         record->flags = 0;
         record->amount = 0;
         record_count += 1;

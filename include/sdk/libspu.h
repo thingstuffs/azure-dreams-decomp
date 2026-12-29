@@ -105,13 +105,13 @@ typedef struct SpuReverbAttr {
     /* 0x14 */ s32 unk_14;
 } SpuReverbAttr;
 
-/* Master, CD and external input settings of SpuSetCommonAttr: mask names the members to apply. */
 typedef struct {
     SpuVolume volume;
     s32 reverb;
     s32 mix;
 } SpuExtAttr;
 
+/* Master, CD and external input settings of SpuSetCommonAttr: mask names the members to apply. */
 typedef struct {
     u32 mask;            /* 0x00 */
     SpuVolume mvol;      /* 0x04 */
@@ -143,7 +143,7 @@ s32 SpuGetReverbVoice(void);
 void SpuSetKey(s32 on_off, u32 voices);
 void SpuSetKeyOnWithAttr(SpuVoiceAttr *attributes);
 s32 SpuGetKeyStatus(s32 voices);
-void SpuSetVoiceAttr(SpuVoiceAttr *attributes);
+void SpuSetVoiceAttr(SpuVoiceAttr *attr);
 void SpuGetVoiceAttr(SpuVoiceAttr *attributes);
 
 s32 SpuSetTransferStartAddr(s32 address);

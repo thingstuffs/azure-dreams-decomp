@@ -8,7 +8,8 @@
 #include "town/scene.h"
 #include "town/person/object.h"
 
-/* Update the object motion or clear its state and clean it up when the position check fails. */
+/* Clear the person's slot and remove them if the spawn flag rules them out or the view check puts them offscreen.
+ * The view check lets people running call_object_callback keep updating offscreen. */
 void update_object_position_or_cleanup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 check_result;
     TownSpawnEntry *spawn_entry;
@@ -35,14 +36,14 @@ void update_object_position_or_cleanup(TownObjectRecord *object, ObjectPosition 
  * heading. */
 void update_person_state_and_facing_sprite(TownObjectRecord *obj, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 table_index;
-    u8 state;
+    u8 bounds_index;
 
-    u32 motion_flags;
+    u32 sprite_flags;
 
-    state = obj->bounds_index;
-    if (state == 0) {
+    bounds_index = obj->bounds_index;
+    if (bounds_index == 0) {
         obj->collider.head.bounds = &person_default_collision_bounds;
-    } else if (state == 1) {
+    } else if (bounds_index == 1) {
         obj->collider.head.bounds = &person_index_one_collision_bounds;
     } else {
         obj->collider.head.bounds = &person_fallback_collision_bounds;
@@ -57,22 +58,23 @@ void update_person_state_and_facing_sprite(TownObjectRecord *obj, ObjectPosition
         }
         if (!(obj->flip_inverted & 1)) {
             if (check_heading_needs_sprite_flip(obj->heading, obj->direction_count) == 0) {
-                motion_flags = (u16)(sprite->flags & ~SPRITE_FLIP_X);
+                sprite_flags = (u16)(sprite->flags & ~SPRITE_FLIP_X);
             } else {
-                motion_flags = sprite->flags | SPRITE_FLIP_X;
+                sprite_flags = sprite->flags | SPRITE_FLIP_X;
             }
         } else if (check_heading_needs_sprite_flip(obj->heading, obj->direction_count) != 0) {
-            motion_flags = sprite->flags;
-            motion_flags &= ~SPRITE_FLIP_X;
+            sprite_flags = sprite->flags;
+            sprite_flags &= ~SPRITE_FLIP_X;
         } else {
-            motion_flags = sprite->flags | SPRITE_FLIP_X;
+            sprite_flags = sprite->flags | SPRITE_FLIP_X;
         }
-        sprite->flags = motion_flags;
+        sprite->flags = sprite_flags;
         advance_sprite_unless_held(obj, sprite, 0, 0);
     }
 }
 
-/* Update the object's flag and dispatch its current state handler. */
+/* Enable the collider if the person is registered. State 0 restores the original heading and path setup, state 1
+ * starts a random wait and higher states use the handler table starting at index 0. */
 void dispatch_object_state(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     u8 state;
 

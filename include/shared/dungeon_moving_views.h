@@ -8,7 +8,7 @@ typedef struct MovingParameter {
 } MovingParameter;
 
 typedef struct MovingHeight {
-    u16 target_height;
+    s16 target_height;
 } MovingHeight;
 
 

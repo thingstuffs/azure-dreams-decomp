@@ -1,13 +1,15 @@
 #include "dungeon/effect/sprite/render_rotated_grid_surface.h"
 #include "dungeon/effect/sprite.h"
 
+enum { GRID_AXIS_VERTICES = 16 };
+
 
 /* Projects a rotated 16-by-16 vertex grid and queues its textured quads for each linked object. */
 s32 render_rotated_grid_surface(DirectionalGridEffectBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     DirectionalGridEffectBody *grid;
     GameWork *work = &g_game_work;
-    SVECTOR source[16];
-    SVECTOR rotated[16];
+    SVECTOR source[GRID_AXIS_VERTICES];
+    SVECTOR rotated[GRID_AXIS_VERTICES];
     s32 screen[16][16];
     VertexTransformRequest transform;
     s32 perspective;
@@ -20,7 +22,7 @@ s32 render_rotated_grid_surface(DirectionalGridEffectBody *body, struct ObjectPo
     s32 i;
     s32 *row;
     s32 origin = -720;
-    s32 height;
+    s32 origin_x;
 
     for (;;) {
         grid = body;
@@ -35,8 +37,8 @@ s32 render_rotated_grid_surface(DirectionalGridEffectBody *body, struct ObjectPo
             transform.source = &source[ring];
             transform.destination = &rotated[ring];
             transform.count = (8 - ring) * 2;
-            height = grid->origin.vx;
-            source[0].vx = (height + ring) << 6;
+            origin_x = grid->origin.vx;
+            source[0].vx = (origin_x + ring) << 6;
             for (i = ring; i < ring + transform.count; i++) {
                 source[i].vx = origin + ring * 96;
                 source[i].vz = grid->entries[ring].height;
@@ -73,7 +75,7 @@ s32 render_rotated_grid_surface(DirectionalGridEffectBody *body, struct ObjectPo
                     }
                     break;
                 }
-                transform.rotation.vz += 0x400;
+                transform.rotation.vz += ANGLE_QUARTER_TURN;
             }
         }
         for (side = 0; side < 15; side++) {

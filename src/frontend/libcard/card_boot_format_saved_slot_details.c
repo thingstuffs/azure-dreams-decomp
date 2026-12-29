@@ -9,50 +9,54 @@
 #include "engine/text.h"
 #include "main/data.h"
 
+enum { CARD_BOOT_ICON_COUNT = 8 };
+enum { BOOT_TOWER_COUNT_DIGITS = 3 };
+
 
 
 /* Builds and positions saved-slot text, play time and eight icons from the selected card record. */
 void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
     char textBuffer[256];
     char numberBuffer[16];
-    s32 coordinate;
-    void **tableCursor;
+    s32 icon_x;
+    void **icon_cursor;
     s32 totalMinutes;
     s32 hours;
-    s32 value;
-    u32 displayValue;
-    u32 boundedValue;
+    s32 capped_hours;
+    s32 icon_index;
+    u32 tower_entry_count;
+    u32 capped_count;
     u32 one;
-    s32 width;
-    s32 scaledTime;
+    s32 icon_y;
+    s32 total_seconds;
     CardSaveSlot *recordBase;
     CardSaveSlot *loop_base;
-    SpritePartTexture *asset0;
-    SpritePartTexture *asset1;
-    SpritePartTexture *asset2;
-    SpritePartTexture *asset3;
-    SpritePartTexture *asset4;
-    SpritePartTexture *asset5;
-    SpritePartTexture *asset6;
+    SpritePartTexture *title_glyphs;
+    SpritePartTexture *blank_glyphs;
+    SpritePartTexture *floor_glyphs;
+    SpritePartTexture *money_glyphs;
+    SpritePartTexture *time_glyphs;
+    SpritePartTexture *entry_count_glyphs;
+    SpritePartTexture *building_glyphs;
     CardSlotNumberText *number_text;
     CardBootSlotDetailsEntry *assetSlot;
-    void **global_table;
+    void **icon_table;
     void *icon;
 
     assetSlot = panel->pointers[4];
     format_fullwidth_decimal(panel->selected_slot + 1, textBuffer);
     strcat(textBuffer, card_slot_name_label_message);
     strcat(textBuffer, card_save_slot_metadata[panel->selected_slot].title);
-    asset0 = panel->text_buffers[0];
-    decode_fullwidth_text(asset0, textBuffer, 1);
-    assetSlot->display.draw_commands = asset0;
+    title_glyphs = panel->text_buffers[0];
+    decode_fullwidth_text(title_glyphs, textBuffer, 1);
+    assetSlot->display.draw_commands = title_glyphs;
     assetSlot->display.block->fields.x = 0xA8;
     assetSlot->display.block->fields.y = 0x110;
     assetSlot = panel->pointers[5];
     strcpy(textBuffer, card_boot_saved_slot_detail_blank_text);
-    asset1 = panel->text_buffers[1];
-    decode_fullwidth_text(asset1, textBuffer, 1);
-    assetSlot->display.draw_commands = asset1;
+    blank_glyphs = panel->text_buffers[1];
+    decode_fullwidth_text(blank_glyphs, textBuffer, 1);
+    assetSlot->display.draw_commands = blank_glyphs;
     assetSlot->display.block->fields.x = 0xA0;
     assetSlot->display.block->fields.y = 0x110;
     recordBase = card_save_slot_metadata;
@@ -63,81 +67,81 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
         format_fullwidth_decimal(recordBase[panel->selected_slot].dungeon_floor, numberBuffer);
         strcat(textBuffer, numberBuffer);
         strcat(textBuffer, number_text->suffix);
-        asset2 = panel->text_buffers[2];
-        decode_fullwidth_text(asset2, textBuffer, 1);
-        assetSlot->display.draw_commands = asset2;
+        floor_glyphs = panel->text_buffers[2];
+        decode_fullwidth_text(floor_glyphs, textBuffer, 1);
+        assetSlot->display.draw_commands = floor_glyphs;
         assetSlot->display.block->fields.x = 0xB8;
         assetSlot->display.block->fields.y = 0x140;
     }
     assetSlot = panel->pointers[7];
     format_int_space_padded(recordBase[panel->selected_slot].saved_money, 0xA, textBuffer);
     convert_string_digits_to_small_glyphs(textBuffer);
-    asset3 = panel->text_buffers[3];
-    build_positioned_text_glyphs(asset3, textBuffer, 1);
-    assetSlot->display.draw_commands = asset3;
+    money_glyphs = panel->text_buffers[3];
+    build_positioned_text_glyphs(money_glyphs, textBuffer, 1);
+    assetSlot->display.draw_commands = money_glyphs;
     assetSlot->display.block->fields.x = 0x148;
     assetSlot->display.block->fields.y = 0x110;
-    scaledTime = (recordBase + panel->selected_slot)->play_frames / 60;
+    total_seconds = (recordBase + panel->selected_slot)->play_frames / 60;
     assetSlot = panel->pointers[8];
-    hours = scaledTime / 3600;
-    value = 0x3E7;
+    hours = total_seconds / 3600;
+    capped_hours = 0x3E7;
     if (hours < 0x3E8) {
-        value = hours;
+        capped_hours = hours;
     }
-    format_int_space_padded(value, 3, textBuffer);
+    format_int_space_padded(capped_hours, 3, textBuffer);
     strcat(textBuffer, card_play_time_separator_text);
-    totalMinutes = scaledTime / 60;
+    totalMinutes = total_seconds / 60;
     format_int_zero_padded(totalMinutes - (hours * 0x3C), 2, numberBuffer);
     strcat(textBuffer, numberBuffer);
     strcat(textBuffer, card_play_time_separator_text);
-    format_int_zero_padded(scaledTime - (totalMinutes * 0x3C), 2, numberBuffer);
+    format_int_zero_padded(total_seconds - (totalMinutes * 0x3C), 2, numberBuffer);
     strcat(textBuffer, numberBuffer);
     convert_string_digits_to_small_glyphs(textBuffer);
-    asset4 = panel->text_buffers[4];
-    build_positioned_text_glyphs(asset4, textBuffer, 1);
-    assetSlot->display.draw_commands = asset4;
+    time_glyphs = panel->text_buffers[4];
+    build_positioned_text_glyphs(time_glyphs, textBuffer, 1);
+    assetSlot->display.draw_commands = time_glyphs;
     assetSlot->display.block->fields.x = 0x150;
     assetSlot->display.block->fields.y = 0x120;
-    displayValue = recordBase[panel->selected_slot].tower_entry_count;
+    tower_entry_count = recordBase[panel->selected_slot].tower_entry_count;
     assetSlot = panel->pointers[9];
-    boundedValue = 0x3E7;
-    if (displayValue < 0x3E8U) {
-        boundedValue = displayValue;
+    capped_count = 0x3E7;
+    if (tower_entry_count < 0x3E8U) {
+        capped_count = tower_entry_count;
     }
-    format_int_space_padded(boundedValue, 3, textBuffer);
+    format_int_space_padded(capped_count, BOOT_TOWER_COUNT_DIGITS, textBuffer);
     convert_string_digits_to_small_glyphs(textBuffer);
-    asset5 = panel->text_buffers[5];
-    build_positioned_text_glyphs(asset5, textBuffer, 1);
-    assetSlot->display.draw_commands = asset5;
+    entry_count_glyphs = panel->text_buffers[5];
+    build_positioned_text_glyphs(entry_count_glyphs, textBuffer, 1);
+    assetSlot->display.draw_commands = entry_count_glyphs;
     assetSlot->display.block->fields.x = 0x100;
     assetSlot->display.block->fields.y = 0x120;
     assetSlot = panel->pointers[10];
     format_int_space_padded(recordBase[panel->selected_slot].saved_building_total, 2, textBuffer);
     convert_string_digits_to_small_glyphs(textBuffer);
-    asset6 = panel->text_buffers[6];
-    build_positioned_text_glyphs(asset6, textBuffer, 1);
-    value = 0;
+    building_glyphs = panel->text_buffers[6];
+    build_positioned_text_glyphs(building_glyphs, textBuffer, 1);
+    icon_index = 0;
     loop_base = recordBase;
-    global_table = card_slot_detail_icon_words;
+    icon_table = card_slot_detail_icon_words;
     one = 1;
-    width = 0xB0;
-    coordinate = 0x34;
-    tableCursor = global_table;
-    assetSlot->display.draw_commands = asset6;
+    icon_y = 0xB0;
+    icon_x = 0x34;
+    icon_cursor = icon_table;
+    assetSlot->display.draw_commands = building_glyphs;
     assetSlot->display.block->fields.x = 0x188;
     assetSlot->display.block->fields.y = 0x130;
     do {
-        assetSlot = panel->pointers[11 + value];
-        if (loop_base[panel->selected_slot].icon_flags & (one << value)) {
-            icon = *tableCursor;
+        assetSlot = panel->pointers[11 + icon_index];
+        if (loop_base[panel->selected_slot].icon_flags & (one << icon_index)) {
+            icon = *icon_cursor;
         } else {
-            icon = global_table[8];
+            icon = icon_table[8];
         }
-        tableCursor += 1;
-        value += 1;
+        icon_cursor += 1;
+        icon_index += 1;
         assetSlot->display.draw_commands = icon;
-        assetSlot->display.block->fields.x = coordinate;
-        assetSlot->display.block->fields.y = width;
-        coordinate += 0x10;
-    } while (value < 8);
+        assetSlot->display.block->fields.x = icon_x;
+        assetSlot->display.block->fields.y = icon_y;
+        icon_x += 0x10;
+    } while (icon_index < CARD_BOOT_ICON_COUNT);
 }

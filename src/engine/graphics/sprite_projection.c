@@ -17,26 +17,26 @@
 #include "shared/sprite_part_command.h"
 #include "shared/slus_callbacks.h"
 
+enum { ANGLE_STEP_MASK = 0x1FF };
+
 /* Inferred present ownership of the retail zero word. */
 s32 sprite_command_depth_scale = 0;
 
 /* set to 0 at entry and again on the "list exhausted" exit path */
 
-/* Processes unflagged entries across groups until the stop condition or end of the chain. */
-
 /* Projects unhidden sprite groups until the chain ends or the frame packet arena overflows. */
 s32 project_sprite_chain(void *group_data, ObjectPosition *position, SpriteFrameState *sprite)
 {
     void *current_data = group_data;
-    SpriteFrameState *current_entry = sprite;
+    SpriteFrameState *current_sprite = sprite;
     ObjectNodeHeader *next_group;
 
     sprite_command_depth_scale = 0;
     (SPRITE_SCRATCH)->vertex_y_offset = 0;
 
     for (;;) {
-        if (!(current_entry->flags & SPRITE_HIDDEN)) {
-            project_sprite_commands(current_data, position, current_entry, current_entry->depth_bias);
+        if (!(current_sprite->flags & SPRITE_HIDDEN)) {
+            project_sprite_commands(current_data, position, current_sprite, current_sprite->depth_bias);
             if (is_frame_packet_arena_overflowed(g_game_work.draw_buffer->packetCursor)) {
                 return 0;
             }
@@ -49,14 +49,14 @@ s32 project_sprite_chain(void *group_data, ObjectPosition *position, SpriteFrame
         }
         current_data = NODE_BODY(next_group);
         position = next_group->position;
-        current_entry = next_group->sprite;
+        current_sprite = next_group->sprite;
     }
 }
 
 
 
 /* Project sprite commands and link visible textured quads into the ordering table. */
-void project_sprite_commands(void *context, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
+void project_sprite_commands(void *body, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
 {
     u32 base_depth;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
@@ -65,7 +65,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
     SpriteQuadPacket *packet;
     SpritePartCommand *command;
     u32 sort_depth;
-    void *callback_result;
+    SpriteQuadPacket *callback_result;
     s32 rotation_y;
 
     scratch->matrix_D0.t[2] = 0;
@@ -100,7 +100,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
         scratch->angles.vx = sprite->angle_x;
         scratch->angles.vz = render_state->view.view_rotation_offset.vz + (sprite->angle_z - scratch->input.vy);
         rotation_y = sprite->angle_y - 0x100;
-        rotation_y += ((u16)scratch->input.vz + 0x100) & 0x1FF;
+        rotation_y += ((u16)scratch->input.vz + 0x100) & ANGLE_STEP_MASK;
         scratch->angles.vy = rotation_y;
         scratch->extent_x = scratch->matrix_D0.t[0] = sprite->offset_x;
         scratch->extent_y = scratch->matrix_D0.t[1] = sprite->offset_y;
@@ -108,7 +108,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
         RotMatrix(&scratch->angles, &scratch->matrix_D0);
         scratch->input.vx = sprite->scale_x;
         scratch->input.vy = sprite->scale_y;
-        scratch->input.vz = 0x1000;
+        scratch->input.vz = ONE;
         ScaleMatrix(&scratch->matrix_D0, &scratch->input);
         CompMatrix(&sprite_projection_matrix, &scratch->matrix_D0, &scratch->matrix_50);
         SetTransMatrix(&scratch->matrix_50);
@@ -117,7 +117,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
         command = sprite->source;
         scratch->sprite_flags = sprite->flags;
 
-        do {
+        for (;; command++) {
             if (!(command->flags & SPRITE_PART_CALLBACK)) {
                 scratch->uv_u_start = command->data.texture.u0;
                 scratch->uv_u_extent = command->data.texture.width;
@@ -165,6 +165,8 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                     SPRITE_ON_SCREEN(packet->xy1.parts.x, packet->xy1.parts.y) |
                     SPRITE_ON_SCREEN(packet->xy2.parts.x, packet->xy2.parts.y) |
                     SPRITE_ON_SCREEN(packet->xy3.parts.x, packet->xy3.parts.y)) {
+                    u32 scaled_y;
+
                     packet->tag.len = GPU_POLY_FT4_LENGTH;
                     sprite->flags &= ~SPRITE_OFFSCREEN;
 
@@ -210,7 +212,8 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                         }
                     }
                     packet->color.word = sprite->color.word;
-                    scratch->depth_offset = -((u32)(sprite_command_depth_scale * command->offset_y) >> 14);
+                    scaled_y = sprite_command_depth_scale * command->offset_y;
+                    scratch->depth_offset = -(scaled_y >> 14);
                     if (scratch->depth_offset > 0) {
                         scratch->depth_offset = 0;
                     }
@@ -224,18 +227,20 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                 SpritePartCallback callback = command->data.callback;
                 if (callback != 0) {
                     scratch->depth_offset = scratch->sort_depth;
-                    callback_result = callback(context, position, sprite, command, packet);
-                    /* A positive result is the physical address of the command to go on at, any other the next packet
-                     * (SpritePartCallback). */
-                    if ((s32)callback_result > 0) {
-                        command = (SpritePartCommand *)((u32)callback_result | 0x80000000U);
+                    callback_result = callback(body, position, sprite, command, packet);
+                    if (SPRITE_PART_IS_JUMP(callback_result)) {
+                        command = SPRITE_PART_JUMP_TARGET(callback_result);
                     } else {
-                        packet = (SpriteQuadPacket *)callback_result;
+                        packet = callback_result;
                     }
                     scratch->sort_depth = scratch->depth_offset;
                 }
             }
-        } while ((s8)(command++)->flags >= 0);
+            /* SPRITE_PART_LAST sets the sign bit, including on a redirected command. */
+            if ((s8)command->flags < 0) {
+                break;
+            }
+        }
 
         PopMatrix();
     }

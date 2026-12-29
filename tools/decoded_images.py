@@ -227,8 +227,12 @@ def audit_bindings(root, image, expected=None):
     evidence = bindings.read_evidence(local(root, path, 'config/decoded/evidence/')) if path else {}
     aliases = name_table(root / 'config/names.tsv')
     sources = {unit['source'] for unit in image['units']}
-    tokens = {source: bindings.source_identifiers(local(root, source, 'src/').read_text())
-              for source in sources}
+
+    def read(name):
+        path = local(root, name, 'include/' if name.startswith('include/') else 'src/')
+        return path.read_text() if path.is_file() else None
+
+    tokens = {source: bindings.called_names(source, read) for source in sources}
     return bindings.audit(image, bindings.external_symbols(root), evidence, data=expected,
                           number=number, aliases=aliases, source_tokens=tokens)
 

@@ -1,7 +1,7 @@
 #ifndef TOWN_PLAYER_GROUND_INPUT_FALLBACK_G00532_H
 #define TOWN_PLAYER_GROUND_INPUT_FALLBACK_G00532_H
 struct TownPlayerRecord;
-/* shared declarations for ground input fallback. */
+/* Town player updates on the ground: moving and jumping, and ending the held action when Circle is released. */
 
 #include "common.h"
 #include "shared/town_object.h"
@@ -17,11 +17,8 @@ struct SpriteFrameState;
 #include "town/player/action_object.h"
 
 
-
-extern void init_input_action_fallback(struct TownPlayerRecord *record, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-
 void update_actor_ground_and_input(struct TownPlayerRecord *controller, ObjectPosition *position, struct SpriteFrameState *sprite);
 void update_player_until_circle_release_or_stop(struct TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite);
-void update_player_until_circle_release(struct TownPlayerRecord *player, ObjectPosition *input_a, struct SpriteFrameState *sprite);
+void update_player_until_circle_release(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

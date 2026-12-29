@@ -28,10 +28,10 @@ void set_sbs01_pad11_flag_again(void);
 s32 get_script_flag_tt_pad81(void);
 s32 get_script_flag_sbs14_pad22(void);
 s32 get_script_flag_sbs20_pad07(void);
-void invoke_callback_event_11(void);
+void reserve_town_stream_11(void);
 
 /* Functions and data declared for other files. */
-u8 *select_event_data_table(s32 unused, s32 selector);
+struct TownEventArgumentPair16 *select_event_data_table(s32 unused, s32 selector);
 
 /* Each scene selects one initializer between the dependency and object list updates. */
 void init_town_map_sets_building_and_doors(void);
@@ -55,8 +55,8 @@ void bind_shop_object_set_and_clear_pad07(void);
 s32 check_event_value_in_list(s32 target_value);
 s32 forward_context_request_to_handler(struct SceneObjectSet *set, s32 entry_index);
 s32 forward_context_request_to_handler_c_68(struct SceneObjectSet *set, s32 entry_index);
-void *select_response_setting_nico_and_ghosh(struct SceneObjectSet *dispatch_value, s32 unused, s32 dispatch_context);
-void *select_sero_end_response(struct SceneObjectSet *set, s32 unused, s32 eventCode);
+void *select_response_setting_nico_and_ghosh(struct SceneObjectSet *set, s32 unused, s32 person_id);
+void *select_sero_end_response(struct SceneObjectSet *set, s32 unused, s32 person_id);
 void set_ending_event_state(void);
 
 u8 *clear_home_ending_and_get_event_response(s32 unused_selected_entry);
@@ -68,8 +68,8 @@ void clear_script_flag_sbs14_pad02(void);
 
 s32 get_goods_history_variant(void);
 
-/* The two event-state callbacks of invoke_event_state_callback: its slot returns a generic pointer (one returns a
- * counter resource, the other a byte table). */
+/* The two callbacks of invoke_event_state_callback. They return void pointers because the resources they hand back
+ * have different types. */
 void *advance_event_state_and_get_resource(void);
 void *reset_selection_mode_and_get_response(void);
 
@@ -79,7 +79,7 @@ s32 store_prepared_buffer_if_mode_three(struct SceneObjectSet *set, s32 index);
 s32 store_selected_buffer_if_mode_five(struct SceneObjectSet *set, s32 index);
 s32 store_value_pair_if_mode_four(struct SceneObjectSet *set, s32 index);
 s32 store_value_pair_if_mode_six(struct SceneObjectSet *set, s32 index);
-/* Choice text selector of SceneChoice.text, called by save_context_and_dispatch_entry_type. */
+/* Choice text selector of SceneChoice.select_response, called by save_context_and_dispatch_entry_type. */
 char *select_bar_text_by_person_and_set_pad14(struct SceneObjectSet *unused_set, s32 unused_1, s32 person_id);
 /* Map-exit callback (MapChangeCallback) that change_map stores and calls. */
 struct MapRuntimeState;
@@ -95,5 +95,7 @@ u8 *select_indexed_event_value(struct SceneObjectSet *unused_0, s32 unused_1, s3
 void clear_sbs10_pad22_and_pad30(struct MapRuntimeState *unused_0, struct CdReadCommand *unused_1);
 
 void hold_town_music(void);
+void func_8001E578(s32 id);
+void func_8001E5F0(s32 id);
 
 #endif

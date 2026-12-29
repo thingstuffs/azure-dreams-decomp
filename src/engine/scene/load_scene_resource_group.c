@@ -10,11 +10,11 @@
 #include "slus/node_update_data.h"
 #include "engine/cd_commands.h"
 
-/* The buffer of a packed read request. The disc stores the request as one word: the sector count above bit 22, the
- * destination address in the low 23 bits. So the address has to be made from an integer here. */
+/* Destination of a packed read request: one word holds the sector count above bit 22 and the address in the low 23
+ * bits, so the address is made from an integer. */
 static __inline__ u8 *read_request_destination(s32 packed_target)
 {
-    return (u8 *)(packed_target & 0x7FFFFF);
+    return (u8 *)(packed_target & CD_READ_ADDRESS_MASK);
 }
 
 /* Loads the entry's resource data and selects its working buffer. */
@@ -23,23 +23,23 @@ void load_scene_resource_group(s16 entry_index)
     s32 buffer_size;
     void *buffer_address;
     DispatchResourceRecord *entry;
-    s32 resource_type;
+    s32 scene_category;
     CdReadCommand request_a;
     CdReadCommand request_b;
     entry = &dispatch_resource_records[entry_index];
-    resource_type = entry->mode;
+    scene_category = entry->mode;
     node_update_mode = 0;
     scene_geometry.cells = 0;
-    if (resource_type != 0) {
-        if (resource_type != SCENE_CATEGORY_MOVIE) {
-            if (runtime_dispatch_state.mode != resource_type) {
+    if (scene_category != 0) {
+        if (scene_category != SCENE_CATEGORY_MOVIE) {
+            if (runtime_dispatch_state.mode != scene_category) {
                 u32 packed_info;
                 s32 block_count;
                 CdReadCommand *resource_info;
                 s32 block_offset;
-                runtime_dispatch_state.mode = resource_type;
-                block_count = scene_resource_group_counts[resource_type];
-                resource_info = scene_resource_group_records[resource_type].read_descriptor;
+                runtime_dispatch_state.mode = scene_category;
+                block_count = scene_resource_group_counts[scene_category];
+                resource_info = scene_resource_group_records[scene_category].read_descriptor;
                 block_offset = 0;
                 if ((block_count - 0x200) > 0) {
                     do {
@@ -60,7 +60,7 @@ void load_scene_resource_group(s16 entry_index)
                     while (block_offset < (block_count - 0x200));
                 }
                 packed_info = resource_info->sectors_and_destination;
-                block_count = packed_info >> 23;
+                block_count = packed_info >> CD_READ_SECTOR_SHIFT;
                 if (block_count != 0) {
                     pack_tagged_resource_descriptor(block_count, read_request_destination(packed_info) + (block_offset << 11),
                         &request_a,
@@ -76,7 +76,7 @@ void load_scene_resource_group(s16 entry_index)
             movie_frame_control = entry->movie->frame_control;
         }
     }
-    if (resource_type == SCENE_CATEGORY_DUNGEON) {
+    if (scene_category == SCENE_CATEGORY_DUNGEON) {
         buffer_size = 0x18800;
         buffer_address = &dungeon_scratch_ring_buffer;
         gpu_scratch_buffer_base = buffer_address;
@@ -87,5 +87,5 @@ void load_scene_resource_group(s16 entry_index)
         gpu_scratch_buffer_base = buffer_address;
     }
     gpu_scratch_ring_size = buffer_size;
-    runtime_dispatch_state.update = scene_resource_group_records[resource_type].update;
+    runtime_dispatch_state.update = scene_resource_group_records[scene_category].update;
 }

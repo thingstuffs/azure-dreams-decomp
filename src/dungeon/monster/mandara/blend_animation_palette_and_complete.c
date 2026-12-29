@@ -4,7 +4,10 @@
 #include "dungeon/monster/mandara.h"
 #include "shared/object_node.h"
 
-/* Blend palette colors for the current animation frame and flag completion. */
+enum { MANDARA_CHANNEL_MASK = 0x1F };
+
+/* Uploads Mandara's palette for this frame: the colors at source_rect blended toward those 48 entries on by frame /
+ * duration, or back in the other mode; removes the effect after the last frame. */
 void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect)
 {
     struct {
@@ -41,9 +44,9 @@ void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect)
         for (column = 15; column >= 0; column--) {
             for (i = 0; i < 2; i++) {
                 color = palette.colors[row * 16 + column + i * 0x30];
-                palette.red[i] = color & 0x1F;
-                palette.green[i] = (color >> 5) & 0x1F;
-                palette.blue[i] = (color >> 10) & 0x1F;
+                palette.red[i] = color & MANDARA_CHANNEL_MASK;
+                palette.green[i] = (color >> 5) & MANDARA_CHANNEL_MASK;
+                palette.blue[i] = (color >> 10) & MANDARA_CHANNEL_MASK;
             }
             palette.red[0] += (palette.red[1] - palette.red[0]) * blend_frame / effect->duration;
             palette.green[0] += (palette.green[1] - palette.green[0]) * blend_frame / effect->duration;

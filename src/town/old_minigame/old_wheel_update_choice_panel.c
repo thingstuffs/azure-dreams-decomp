@@ -19,7 +19,7 @@ void old_wheel_update_choice_panel(BettingPanel *control_data, ObjectPosition *p
     }
 
     if (scene_value_total >= 1000U) {
-        if (test_three_axis_box_overlap_80252550(betting_panel_trigger_bounds, position) != 0) {
+        if (test_three_axis_box_overlap_80252550(&betting_panel_trigger_bounds, position) != 0) {
             hit = 1;
         } else {
             output_data->mesh_index = old_wheel_panel_mesh_indices[control_data->index + 3];
@@ -29,10 +29,10 @@ void old_wheel_update_choice_panel(BettingPanel *control_data, ObjectPosition *p
     switch (control_data->state) {
     case WHEEL_FIELD_COME:
     {
-        s32 value;
-        value = position->z.v - 0x80000;
-        position->z.v = value;
-        if (value <= 0) {
+        s32 next_z;
+        next_z = position->z.v - 0x80000;
+        position->z.v = next_z;
+        if (next_z <= 0) {
             position->z.v = 0;
             output_data->color.word = COLOR_NEUTRAL;
             control_data->state = WHEEL_FIELD_OPEN;

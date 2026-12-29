@@ -3,7 +3,7 @@
 #include "engine/audio.h"
 #include "engine/script/vm.h"
 
-/* Opcode 0x53: Set bytes 2 and 3 of the sound-table entry selected by the u8 key. */
+/* Opcode 0x53: Set both the current and the fallback display resource of the given speaker. */
 void script_set_speaker_resource_and_fallback(MessageWindow *parser)
 {
     u8 entry_key;

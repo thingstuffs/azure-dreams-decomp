@@ -10,9 +10,9 @@
  * Sets the indexed entry flag and returns one only while F_s24_door_open has a nonzero script flag
  * mask.
  */
-s32 set_entry_flag_if_s24_door_open(SceneObjectSet *dispatch_value, s32 dispatch_option) {
+s32 set_entry_flag_if_s24_door_open(SceneObjectSet *set, s32 entry_index) {
     if (get_script_flag_mask(F_s24_door_open) != 0) {
-        set_indexed_entry_flag(dispatch_value, dispatch_option);
+        set_indexed_entry_flag(set, entry_index);
         return 1;
     }
     return 0;

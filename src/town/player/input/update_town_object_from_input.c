@@ -26,7 +26,7 @@ void steer_rising_player_and_check_throw(TownPlayerRecord *player, ObjectPositio
         add_vertical_gravity(motion);
     }
 
-    if (input->pressed_buttons & PAD_CROSS) {
+    if (input->controller.pressed & PAD_CROSS) {
         begin_airborne_player_action(player, motion, sprite);
         return;
     }

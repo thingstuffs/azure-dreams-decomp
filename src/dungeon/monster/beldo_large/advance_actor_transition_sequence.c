@@ -28,20 +28,20 @@ enum BeldoStrikePhase {
     BELDO_STRIKE_WAIT_SCENE = 1, /* wait for the scripted scene, if one was asked for */
     BELDO_STRIKE_STRIKE = 2, /* do the damage at tick 17 */
     BELDO_STRIKE_FOLLOW_THROUGH = 3, /* wait for the end of the frames */
-    BELDO_STRIKE_WAIT_CUE = 4, /* wait 40 ticks after the CD cue */
-    BELDO_STRIKE_FINISH = 5, /* start the last scene if the player is beaten, or give control back */
+    BELDO_STRIKE_WAIT_CUE = 4, /* with a scripted scene, wait 40 more ticks */
+    BELDO_STRIKE_FINISH = 5, /* start the last scene if the target is the player under 2 HP, or give control back */
 };
 
 /* Runs Beldo's attack, then returns to its turn control; if its target is the player and they are left under 2 HP,
  * also starts a scripted scene. */
 void update_beldo_attack_and_transition_script(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    ActorRecord *world;
+    ActorRecord *player;
     u8 *anim_table;
-    ObjectNodeHeader *object_header;
-    ActorRecord *object;
-    u8 *setup_data;
-    s32 object_index;
+    ObjectNodeHeader *familiar_node;
+    ActorRecord *familiar;
+    u8 *script;
+    s32 familiar_index;
 
     switch (body->action_phase) {
     case BELDO_STRIKE_BEGIN:
@@ -108,24 +108,24 @@ void update_beldo_attack_and_transition_script(ActorRecord *body, ObjectPosition
         return;
 
     case BELDO_STRIKE_FINISH:
-        world = dungeon_player_actor;
-        if (world->creature.hp < 2) {
-            if (actor->creature.target == world) {
-                setup_data = encounter_transition_pool_script;
+        player = dungeon_player_actor;
+        if (player->creature.hp < 2) {
+            if (actor->creature.target == player) {
+                script = encounter_transition_pool_script;
                 body->action_callback.handler = update_multi_form_actor_control;
                 g_dungeon_status.active_actor = 0; g_dungeon_status.activity_counts.parts.pending_action_count++;
                 actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                 GAME_STATE->log.head.flags |= LOG_SCRIPTED_SCENE;
-                queue_pool_service_script(setup_data);
+                queue_pool_service_script(script);
                 actor->creature.pending_turn_updates = 0;
                 body->action_phase = 0;
 
-                for (object_index = 0; object_index < 2; object_index++) {
-                    object = dungeon_player_actor->tail.player.familiars[object_index];
-                    if (object != 0) {
-                        func_80164BA4(object);
-                        object_header = NODE_HEADER(dungeon_player_actor->tail.player.familiars[object_index]);
-                        *(u32 *)&object_header->update_callback |= NODE_CALLBACK_RUNS;
+                for (familiar_index = 0; familiar_index < 2; familiar_index++) {
+                    familiar = dungeon_player_actor->tail.player.familiars[familiar_index];
+                    if (familiar != 0) {
+                        func_80164BA4(familiar);
+                        familiar_node = NODE_HEADER(dungeon_player_actor->tail.player.familiars[familiar_index]);
+                        *(u32 *)&familiar_node->update_callback |= NODE_CALLBACK_RUNS;
                     }
                 }
                 return;

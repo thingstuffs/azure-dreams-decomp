@@ -7,20 +7,28 @@
 #include "dungeon/system.h"
 #include "shared/object_node.h"
 
+enum {
+    BELDO_BLINK_WAIT = 0,
+    BELDO_BLINK_SHAKE = 1,
+    BELDO_BLINK_WITH_SOUND = 2,
+    BELDO_BLINK_HOLD_NEUTRAL = 3,
+    BELDO_BLINK_REMOVE = 4
+};
+
 /* Advances a timed blinking effect, triggers sounds, and sets completion flags. */
-void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void advance_timed_blink_effect(SecondaryEncounterObjectBody *blink_effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s32 bright_shade;
     u16 dim_shade;
     u16 frame;
 
-    switch (state_data->phase) {
-    case 1:
-        frame = ++state_data->frame;
+    switch (blink_effect->phase) {
+    case BELDO_BLINK_SHAKE:
+        frame = ++blink_effect->frame;
         if (!(frame & 3)) {
             start_camera_shake(6, 0xC);
             play_sound_if_enabled(AUDIO_VIEW_SHAKE);
         }
-        if (!(state_data->frame & 7)) {
+        if (!(blink_effect->frame & 7)) {
             bright_shade = 0xFF;
             if (sprite->color.c.r != bright_shade) {
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b =
@@ -30,20 +38,20 @@ void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data, Object
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = dim_shade;
             }
         }
-        if (state_data->frame == 0x28) {
+        if (blink_effect->frame == 0x28) {
             encounter_blink_update_flag = 1;
         }
-        if (state_data->frame >= 0x28) {
-            state_data->phase++;
+        if (blink_effect->frame >= 0x28) {
+            blink_effect->phase++;
             return;
         }
         break;
-    case 2:
-        state_data->frame++;
-        if (!(state_data->frame & 3)) {
+    case BELDO_BLINK_WITH_SOUND:
+        blink_effect->frame++;
+        if (!(blink_effect->frame & 3)) {
             play_sound_if_enabled(AUDIO_VIEW_SHAKE);
         }
-        if (!(state_data->frame & 7)) {
+        if (!(blink_effect->frame & 7)) {
             bright_shade = 0xFF;
             if (sprite->color.c.r != bright_shade) {
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b =
@@ -53,18 +61,18 @@ void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data, Object
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = dim_shade;
             }
         }
-        if (state_data->frame >= 0x3C) {
-            state_data->frame = 0;
-            state_data->phase++;
+        if (blink_effect->frame >= 0x3C) {
+            blink_effect->frame = 0;
+            blink_effect->phase++;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             return;
         }
         break;
-    case 4:
-        NODE_MARK_REMOVE(state_data);
+    case BELDO_BLINK_REMOVE:
+        NODE_MARK_REMOVE(blink_effect);
     /* fallthrough */
-    case 0:
-    case 3:
+    case BELDO_BLINK_WAIT:
+    case BELDO_BLINK_HOLD_NEUTRAL:
     default:
         break;
     }

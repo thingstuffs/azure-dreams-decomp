@@ -5,7 +5,8 @@
 #include "town/data.h"
 
 
-/* Process the terminated entry list and initialize the blocking bounds for the current map. */
+/* Build player movement bounds from the null-terminated list of inset rectangles. Set a blocking rectangle on maps 8
+ * and 11 and an empty list elsewhere. */
 void init_place_motion_bounds(struct TownRectangle **entries) {
     s16 map_index;
 

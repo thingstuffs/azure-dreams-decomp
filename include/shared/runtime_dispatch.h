@@ -25,10 +25,10 @@ enum TownEntryFlags {
 typedef void (*SceneUpdateCallback)(void);
 
 typedef struct SlotTransitionState {
-    /* 0x00 */ int status_flags; /* SCENE_IS_LOADING */
+    /* 0x00 */ int status_flags; /* SCENE_IS_LOADING and SCENE_LOADING_STILL */
     /* 0x04 */ SceneUpdateCallback update; /* installed by load_scene_resource_group and called by main */
     /* 0x08 */ unsigned short next_entry;
-    /* 0x0A */ unsigned char mode; /* enum SceneCategory: loaded scene resource category; repeated category loads are skipped */
+    /* 0x0A */ unsigned char mode; /* enum SceneCategory: the category of the resources last loaded for a scene other than a movie; the same category is not loaded again */
     /* 0x0B */ unsigned char current_entry; /* current dispatch entry index used by image, file and callback loaders */
     /* 0x0C */ unsigned char field_C;
     /* 0x0D */ unsigned char field_D;
@@ -83,7 +83,7 @@ typedef struct DispatchVramRow {
 } DispatchVramRow;
 
 struct CdReadCommand;
-/* One image of a dispatch entry's images list (decode_and_upload_image_array.c defines it). */
+/* One image of a dispatch entry's images list (engine/scene/dispatch_image.h defines it). */
 struct DispatchImage;
 
 /* Work lists of one dispatch entry, each zero when absent: run_dispatch_entry_callbacks calls the

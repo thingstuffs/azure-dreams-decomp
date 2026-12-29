@@ -29,7 +29,8 @@ int get_low_flag_priority(int flags) {
     return priority;
 }
 
-/* Return the record's flag priority, or 3 when its enabling byte is clear. */
+/* Return the first element bit set in the actor's flags14 (0 to 2), or 3 for the player (species 0) or when none is
+ * set. */
 s32 get_actor_element_priority(ActorRecord *actor)
 {
     int priority = 3;
@@ -41,7 +42,8 @@ s32 get_actor_element_priority(ActorRecord *actor)
     return priority;
 }
 
-/* Selects a table value from descending object queries, with an adjustment for query 7. */
+/* Returns the status code of the highest slot 1 to 11 whose effect the actor has, else slot 0; for effect 7 above 0,
+ * the slot before. */
 s32 select_mapped_object_status_code(struct ActorRecord *actor) {
     s32 query_index;
     u8 query_id;

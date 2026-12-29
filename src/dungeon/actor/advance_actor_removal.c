@@ -42,37 +42,31 @@ struct Entity;
 enum ActorRemovalPhase {
     ACTOR_REMOVAL_WAIT = 0, /* wait until no other action runs (a split body does not wait) */
     ACTOR_REMOVAL_BEGIN = 3, /* start to fade; a familiar from the town gets the teleport effect and goes to STORE */
-    ACTOR_REMOVAL_FADE = 4, /* fade and shrink for 16 ticks (off screen go on at once), then show the message and remove the actor */
+    ACTOR_REMOVAL_FADE = 4, /* fade and shrink for 16 ticks (off screen go on at once), then remove the actor
+ * (a summoned or egg-bomb monster gets a message) */
     ACTOR_REMOVAL_STORE = 0x10, /* write the familiar back to its town slot, clear its item and remove it */
 };
 
 /* Advance actor removal, updating its visual effects and clearing its references. */
 s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFrameState *visual, ActorRecord *actor) {
     ActorRecord *familiar;
-    s32 effect_flags;
+    s32 tile_mask;
     s16 actor_slot16;
     s32 actor_slot4;
-    s32 object_id16;
-    s32 object_id4;
-    void *event_arg;
+    s32 store_record_index;
+    s32 fade_record_index;
+    void *text_cursor;
     s32 actor_flags;
-    void *event_source;
-    u16 scale_x;
-    u16 scale_y;
-    s32 actor_type;
+    void *message_start;
     u8 state_or_type;
-    u8 effect_x;
-    u8 effect_y;
-    s16 template_index;
-    TownSlotSnapshot *template_base;
-    PlayerRecord *globals4;
-    PlayerRecord *globals16;
-    s32 *update_flags;
-    void *state4_owner;
+    u8 tile_x;
+    u8 tile_y;
+    s16 town_slot;
+    TownSlotSnapshot *town_monsters;
     s32 effect_actor_flags;
-    void *state4_event;
-    void *state4_result;
-    s32 flags_mask;
+    void *removed_message;
+    void *text_end;
+    s32 was_party_member;
 
     actor_flags = actor->creature.property_flags;
     if (actor_flags & ACTOR_STAND_IN) {
@@ -126,30 +120,26 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
             visual->color.c.g / body->action_timer;
         visual->color.c.b -=
             visual->color.c.b / body->action_timer;
-        scale_x = visual->scale_x;
-        visual->scale_x = scale_x +
-            ((0x400 - scale_x) / body->action_timer);
-        scale_y = visual->scale_y;
-        visual->scale_y = scale_y +
-            ((0x400 - scale_y) / body->action_timer);
+        visual->scale_x += (ONE / 4 - visual->scale_x) / body->action_timer;
+        visual->scale_y += (ONE / 4 - visual->scale_y) / body->action_timer;
         body->action_timer--;
         if ((body->action_timer > 0) &&
             !(visual->flags & SPRITE_OFFSCREEN)) {
             return 0;
         }
-        event_source = get_unused_text_buffer();
-        event_arg = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, event_source);
+        message_start = get_unused_text_buffer();
+        text_cursor = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start);
         state_or_type = actor->creature.town_monster_slot;
         if (state_or_type == TOWN_MONSTER_NONE) {
-            state4_result = append_entity_display_text(actor, event_arg);
-            state4_event = summoned_creature_removed_message;
-            clear_byte_and_advance(expand_text_control_codes(state4_event, state4_result));
-            display_text_with_fullwidth_adjustment(event_source);
+            text_end = append_entity_display_text(actor, text_cursor);
+            removed_message = summoned_creature_removed_message;
+            clear_byte_and_advance(expand_text_control_codes(removed_message, text_end));
+            display_text_with_fullwidth_adjustment(message_start);
         } else if (state_or_type == TOWN_MONSTER_EGG_BOMB) {
-            state4_result = append_entity_display_text(actor, event_arg);
-            state4_event = egg_bomb_monster_removed_message;
-            clear_byte_and_advance(expand_text_control_codes(state4_event, state4_result));
-            display_text_with_fullwidth_adjustment(event_source);
+            text_end = append_entity_display_text(actor, text_cursor);
+            removed_message = egg_bomb_monster_removed_message;
+            clear_byte_and_advance(expand_text_control_codes(removed_message, text_end));
+            display_text_with_fullwidth_adjustment(message_start);
         } else {
             pending_marked_actor_count--;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -163,55 +153,52 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         }
         if (((PlayerRecord *)dungeon_player_actor)->pending_item_action != NULL) {
             decrement_monster_entry_count(actor->creature.species, MONSTER_SLOT_FAMILIAR);
-            object_id4 =
+            fade_record_index =
                 ((PlayerRecord *)dungeon_player_actor)->pending_item_action->flags & FAMILIAR_RECORD_MASK;
-            familiar = familiar_record_slots[object_id4];
+            familiar = familiar_record_slots[fade_record_index];
             familiar->creature.species = 0;
-            familiar_record_storage[object_id4].species = 0;
-            globals4 = (PlayerRecord *)dungeon_player_actor;
-            familiar_record_slots[object_id4] = NULL;
-            clear_item_slot(globals4->pending_item_action);
+            familiar_record_storage[fade_record_index].species = 0;
+            familiar_record_slots[fade_record_index] = NULL;
+            clear_item_slot(((PlayerRecord *)dungeon_player_actor)->pending_item_action);
         } else {
             decrement_monster_entry_count(actor->creature.species, MONSTER_SLOT_SUMMONED);
         }
         if (get_entity_effect_value(&actor->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
             effect_actor_flags = actor->creature.state_flags;
-            effect_x = visual->tile_x;
-            effect_y = visual->tile_y;
-            effect_flags = TILE_OTHER_SIDE_COUNT_MASK;
+            tile_x = visual->tile_x;
+            tile_y = visual->tile_y;
+            tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
             if (effect_actor_flags & ACTOR_PLAYER_SIDE) {
-                effect_flags = TILE_PLAYER_SIDE_COUNT_MASK;
+                tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             /* BUG: freeing a lifted familiar clears Koh's occupancy here. ACTOR_REMOVAL_BEGIN drops the carried flag,
              * but the cached sprite tile still names Koh's tile. Preserve Koh's occupancy at removal. Found and
              * documented by the Azure Dreams community (adrando.com/guide/bugs.html). */
-            update_map_cell_flags_with_item_limit(effect_x, effect_y, effect_flags);
+            update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
         }
         unlink_entity_node(actor);
         NODE_MARK_REMOVE(actor);
-        state4_owner = g_dungeon_status.active_actor; g_dungeon_status.activity_counts.parts.pending_action_count--;
-        if (state4_owner == actor) {
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
+        if (g_dungeon_status.active_actor == actor) {
             g_dungeon_status.active_actor = 0;
-            return 0;
         }
         return 0;
 
     case ACTOR_REMOVAL_STORE:
         actor->creature.property_flags = actor_flags | ACTOR_PARTY_MEMBER;
-        flags_mask = actor_flags & ACTOR_PARTY_MEMBER;
+        was_party_member = actor_flags & ACTOR_PARTY_MEMBER;
         display_message_after_actor_name(actor, dungeon_actor_returned_to_town_tail_message);
-        if (flags_mask == 0) {
+        if (was_party_member == 0) {
             actor->creature.property_flags &= ~ACTOR_PARTY_MEMBER;
         }
         mark_linked_manoevas_to_leave(actor);
-        actor_type = actor->creature.town_monster_slot;
+        town_slot = actor->creature.town_monster_slot;
         actor->creature.taken_from_hut = 0;
         if (get_entity_effect_value(&actor->creature, STATUS_FROG) != 0) {
-            actor->creature.species = actor->tail.scratch.common.unk_A8;
+            actor->creature.species = actor->tail.scratch.frog.saved_species;
         }
-        template_base = GAME_STATE->town_monsters;
-        template_index = actor_type;
-        build_entity_slot_snapshot(&template_base[template_index], actor);
+        town_monsters = GAME_STATE->town_monsters;
+        build_entity_slot_snapshot(&town_monsters[town_slot], actor);
         decrement_monster_entry_count(actor->creature.species, MONSTER_SLOT_FAMILIAR);
         actor_slot16 = find_player_familiar_slot(actor);
         if (actor_slot16 >= 0) {
@@ -219,21 +206,20 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
             dungeon_player_actor->tail.player.familiars[actor_slot16] = 0;
             ((PlayerRecord *)dungeon_player_actor)->familiar_items[actor_slot16] = 0;
         }
-        object_id16 =
+        store_record_index =
             ((PlayerRecord *)dungeon_player_actor)->pending_item_action->flags & FAMILIAR_RECORD_MASK;
-        familiar = familiar_record_slots[object_id16];
+        familiar = familiar_record_slots[store_record_index];
         familiar->creature.species = 0;
-        familiar_record_storage[object_id16].species = 0;
-        globals16 = (PlayerRecord *)dungeon_player_actor;
-        familiar_record_slots[object_id16] = NULL;
-        clear_item_slot(globals16->pending_item_action);
+        familiar_record_storage[store_record_index].species = 0;
+        familiar_record_slots[store_record_index] = NULL;
+        clear_item_slot(((PlayerRecord *)dungeon_player_actor)->pending_item_action);
         if (get_entity_effect_value(&actor->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
             effect_actor_flags = actor->creature.state_flags;
-            effect_x = visual->tile_x;
-            effect_y = visual->tile_y;
-            effect_flags = 0x3000;
+            tile_x = visual->tile_x;
+            tile_y = visual->tile_y;
+            tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
             if (effect_actor_flags & ACTOR_PLAYER_SIDE) {
-                effect_flags = 0x300;
+                tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             }
             /*
              * BUG: freeing a lifted familiar clears Koh's occupancy here. ACTOR_REMOVAL_BEGIN drops the carried flag, but
@@ -241,12 +227,10 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
              * moving that tile. Preserve Koh's occupancy at removal. Found and documented by the Azure Dreams
              * community (adrando.com/guide/bugs.html).
              */
-            update_map_cell_flags_with_item_limit(effect_x, effect_y, effect_flags);
+            update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
         }
         unlink_entity_node(actor);
-        update_flags = &object_flag_block.flags;
-        NODE_HEADER(actor)->flags |= NODE_REMOVE;
-        *update_flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(actor);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     }
     return 0;

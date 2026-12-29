@@ -4,7 +4,7 @@
 #include "shared/entity.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
-/* Updates Garuda's animation and dispatches callbacks for active status effects. */
+/* Garuda's states while asleep and while out of MP. */
 #include "dungeon/monster/garuda/actor_status_events_g00019.h"
 #include "dungeon/monster/garuda.h"
 #include "shared/sprite_frame_state.h"
@@ -17,10 +17,9 @@
 /* Keeps Garuda asleep on the ground, handling damage, pushes, lifts and turns; once it wakes, it hovers again and
  * returns to its actions. */
 void update_sleeping_garuda(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    void *context = position;
     s32 status_flags;
-    u16 current_value;
-    u16 value_adjustment;
+    u16 height_offset;
+    u16 bob_offset;
     u32 updated_flags;
 
     switch (body->action_phase) {
@@ -52,7 +51,7 @@ void update_sleeping_garuda(ActorRecord *body, ObjectPosition *position, SpriteF
             return;
         }
         if (actor->creature.hp_delta != 0) {
-            if (apply_healing_or_begin_recoil(body, context, sprite, 0) != 0) {
+            if (apply_healing_or_begin_recoil(body, position, sprite, 0) != 0) {
                 return;
             }
         }
@@ -60,7 +59,7 @@ void update_sleeping_garuda(ActorRecord *body, ObjectPosition *position, SpriteF
             if (g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                 return;
             }
-            begin_actor_out_of_mp(body, context, sprite, actor);
+            begin_actor_out_of_mp(body, position, sprite, actor);
             return;
         }
         if (has_pending_actor_or_turn_action(actor) != 0) {
@@ -68,28 +67,28 @@ void update_sleeping_garuda(ActorRecord *body, ObjectPosition *position, SpriteF
         }
         status_flags = actor->creature.state_flags;
         if (status_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(body, context, sprite, actor);
+            begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
         if (status_flags & ACTOR_LIFTED) {
 
-            begin_carried_actor_state(body, context, sprite, actor);
-            current_value = body->height_offset.parts.high;
-            value_adjustment = body->action_data.halves.high;
+            begin_carried_actor_state(body, position, sprite, actor);
+            height_offset = body->height_offset.parts.high;
+            bob_offset = body->action_data.halves.high;
             body->action_data.halves.high = 0;
             body->tail.scratch.garuda.bob_phase = 0;
-            body->height_offset.parts.high = current_value - value_adjustment;
-            func_80173834(body, context, sprite, actor);
+            body->height_offset.parts.high = height_offset - bob_offset;
+            func_80173834(body, position, sprite, actor);
             return;
         }
         if (actor->creature.pending_turn_updates == 0) {
             return;
         }
         if (has_pending_actor_or_turn_action(actor) != 0) {
-            ActorRecord *owner = primary_actor_record;
+            ActorRecord *primary_actor = primary_actor_record;
 
             if (move_actor_after_in_turn_order(actor,
-                    NODE_BODY(owner->creature.previous_actor_header)) != 0) {
+                    NODE_BODY(primary_actor->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
@@ -97,9 +96,9 @@ void update_sleeping_garuda(ActorRecord *body, ObjectPosition *position, SpriteF
         on_actor_status_updated(actor);
         if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
             SpriteFrameState *origin = &reference_tile_object;
-            s8 tile = sprite->room_index;
+            s8 room_index = sprite->room_index;
 
-            if (((tile == origin->room_index) && (tile >= 0)) ||
+            if (((room_index == origin->room_index) && (room_index >= 0)) ||
                 (get_tile_chebyshev_distance(origin, sprite) < 2)) {
                 if (!(generate_random_value() & 7)) {
                     end_actor_status_effects(actor, STATUS_SLEEP);
@@ -194,15 +193,15 @@ void wait_garuda_mp_and_animate(ActorRecord *entity, ObjectPosition *position, S
         }
 
         if (actor_flags & ACTOR_LIFTED) {
-            u16 previous_total;
-            u16 pending_decrease;
+            u16 height_offset;
+            u16 bob_offset;
 
             begin_carried_actor_state(entity, position, sprite, actor);
-            previous_total = entity->height_offset.parts.high;
-            pending_decrease = entity->action_data.halves.high;
+            height_offset = entity->height_offset.parts.high;
+            bob_offset = entity->action_data.halves.high;
             entity->action_data.halves.high = 0;
             entity->tail.scratch.garuda.bob_phase = 0;
-            entity->height_offset.parts.high = previous_total - pending_decrease;
+            entity->height_offset.parts.high = height_offset - bob_offset;
             func_80173834(entity, position, sprite, actor);
             return;
         }

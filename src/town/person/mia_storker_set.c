@@ -14,30 +14,30 @@
 #include "town/person.h"
 #include "town/person/action_heading_tables.h"
 #include "shared/slus_callbacks.h"
-/* mia_storker_set: Creates a node and initializes its header and work data. */
+/* mia_storker_set: if snf_truth is set, create the timed object at x, y on the ground with this timer and variant. */
 void mia_storker_set(s32 timer, s32 variant, s32 x, s32 y)
 {
-    s16 work_value = timer;
-    s16 work_byte = variant;
+    s16 start_timer = timer;
+    s16 start_variant = variant;
     s16 start_x = x;
     s16 start_y = y;
     ObjectNodeHeader *node;
-    ObjectPosition *header;
-    TownObjectRecord *work;
-    SpriteFrameState *node_aux;
+    ObjectPosition *position;
+    TownObjectRecord *object;
+    SpriteFrameState *sprite;
     if (test_resident_bitmap_bit(snf_truth) == 0)
         return;
     node = create_town_effect_object(&scene_object_list_anchor, 0, run_object_state_and_facing_sprite, turn_object_after_timeout);
     if (node == 0)
         return;
-    header = node->position;
-    node_aux = node->sprite;
-    work = NODE_BODY(node);
-    work->timer = work_value;
-    work->variant = work_byte;
-    header->x.w.i = start_x;
-    header->y.w.i = start_y;
-    header->z.w.i = query_ground_height(header);
-    set_direction_animations(work, node_aux, mia_storker_heading_entries);
-    register_node_if_unregistered(work, project_sprite_chain);
+    position = node->position;
+    sprite = node->sprite;
+    object = NODE_BODY(node);
+    object->timer = start_timer;
+    object->variant = start_variant;
+    position->x.w.i = start_x;
+    position->y.w.i = start_y;
+    position->z.w.i = query_ground_height(position);
+    set_direction_animations(object, sprite, mia_storker_heading_entries);
+    register_node_if_unregistered(object, project_sprite_chain);
 }

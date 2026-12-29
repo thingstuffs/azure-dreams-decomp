@@ -7,7 +7,7 @@
 
 
 /* Create an item-menu object, install its update handler and start its display ramp fully open. */
-ItemMenuObjectNode *create_item_menu_handler_object(ItemMenuStateNode *owner) {
+ItemMenuObjectNode *create_item_menu_handler_object(ObjectNodeHeader *owner) {
     ItemMenuObjectNode *object = create_item_menu_child_object(owner);
     if (object != NULL) {
         ItemMenuDisplayBlock *display = object->menu.links.display;

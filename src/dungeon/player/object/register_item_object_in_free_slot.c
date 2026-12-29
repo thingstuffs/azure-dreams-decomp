@@ -6,6 +6,7 @@
 #include "dungeon/item.h"
 #include "dungeon/player/object.h"
 #include "dungeon/item/message.h"
+#include "engine/scene.h"
 #include "slus.h"
 #include "dungeon/system.h"
 
@@ -16,13 +17,13 @@
 #include "shared/actor_status_flags.h"
 
 /* Moves a held or selected ground item into free inventory slots, or displays a failure message when full. */
-DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_record, const u8 *ptr1, const u8 *ptr2, s16 flag)
+DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_record, const u8 *lead_text, const u8 *tail_text, s16 show_message)
 {
-    s32 first;
-    s32 second;
+    s32 free_slot;
+    s32 free_entry;
     s32 index;
-    void *object;
-    s32 found;
+    void *message_start;
+    s32 ground_index;
     DungeonItemPosition *entry;
     DungeonItemPosition *positions;
     DungeonItemEntry *slot;
@@ -30,24 +31,24 @@ DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_recor
     if (item_record == &held_item_record ||
         item_record == &temporary_item_record ||
         item_record == ((PlayerRecord *)primary_actor_record)->selected_floor_entry) {
-        first = find_last_zero_entry_run_start();
-        second = find_free_item_slot_and_end_list();
-        index = (s16)first;
+        free_slot = find_last_zero_entry_run_start();
+        free_entry = find_free_item_slot_and_end_list();
+        index = (s16)free_slot;
 
-        if (index < 0 || (s16)second < 0) {
-            object = get_unused_text_buffer();
-            clear_byte_and_advance(expand_text_control_codes(ptr2,
+        if (index < 0 || (s16)free_entry < 0) {
+            message_start = get_unused_text_buffer();
+            clear_byte_and_advance(expand_text_control_codes(tail_text,
                 append_item_name_with_affixes(item_record,
-                    expand_text_control_codes(ptr1, write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, object)))));
-            display_text_with_fullwidth_adjustment(object);
+                    expand_text_control_codes(lead_text, write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start)))));
+            display_text_with_fullwidth_adjustment(message_start);
             return 0;
         }
 
-        object = get_unused_text_buffer();
+        message_start = get_unused_text_buffer();
         clear_byte_and_advance(expand_text_control_codes(dungeon_item_registered_into_bag_tail_message,
-            append_item_name_with_value(item_record, object)));
-        if (flag != 0) {
-            display_text_with_fullwidth_adjustment(object);
+            append_item_name_with_value(item_record, message_start)));
+        if (show_message != 0) {
+            display_text_with_fullwidth_adjustment(message_start);
         }
         play_sound_if_enabled(0x508);
 
@@ -59,19 +60,19 @@ DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_recor
             primary_actor_record->creature.state_flags &= ~ACTOR_CARRYING;
         } else {
 
-            found = get_bounded_stride_index((unsigned long)((PlayerRecord *)dungeon_player_actor)->selected_floor_entry,
+            ground_index = get_bounded_stride_index((unsigned long)((PlayerRecord *)dungeon_player_actor)->selected_floor_entry,
                                              (unsigned long)dungeon_ground_items, 4, 0x40);
-            if (found >= 0) {
+            if (ground_index >= 0) {
                 positions = dungeon_ground_item_positions;
-                entry = positions + found;
+                entry = positions + ground_index;
                 update_map_cell_flags_with_item_limit(entry->x, entry->y, TILE_HAS_ITEM);
             }
             *(u32 *)&GAME_STATE->items[index] = *(u32 *)&temporary_item_record;
             CLEAR_ITEM_ENTRY(((PlayerRecord *)primary_actor_record)->selected_floor_entry);
         }
-        slot = &GAME_STATE->items[(s16)first];
+        slot = &GAME_STATE->items[(s16)free_slot];
         CLEAR_ITEM_ENTRY(item_record);
-        GAME_STATE->item_list[(s16)second] = slot;
+        GAME_STATE->item_list[(s16)free_entry] = slot;
         item_record = slot;
     }
     return item_record;

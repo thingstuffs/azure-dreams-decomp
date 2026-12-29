@@ -1,6 +1,5 @@
 #include "town/player/initialize_scene_for_mode_api.h"
 #include "shared/sprite_frame_state.h"
-/* Initialize effect and adjust value. */
 #include "town/player/effect/initialize_effect_and_adjust_value_g01140.h"
 #include "shared/game_work.h"
 #include "town/player/effect.h"
@@ -18,8 +17,9 @@
 #include "town/map.h"
 #include "shared/pad_state.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "town/system.h"
 
-/* Restore the normal town player update, start a jump, shift Z by one unit less effect_init_height_offset and
+/* Restore the normal town player update, start a jump, shift Z by one unit less bicycle_dismount_z_offset and
  * add the overlay drawing. */
 void dismount_bicycle_with_jump(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
     s32 delta;
@@ -27,10 +27,10 @@ void dismount_bicycle_with_jump(TownPlayerRecord *player, ObjectPosition *positi
 
     NODE_HEADER(player)->update_callback = update_town_player;
     begin_town_player_jump(player, position, sprite);
-    delta = 0x10000;
+    delta = WORLD_UNITS(1);
     height = position->z.v;
     position->z.v =
-        (height + delta) - effect_init_height_offset[0];
+        (height + delta) - bicycle_dismount_z_offset[0];
     register_node_if_unregistered(player, draw_player_with_terrain_overlay);
 }
 
@@ -60,9 +60,10 @@ void update_player_on_bicycle(TownPlayerRecord *player, ObjectPosition *motion, 
     }
 }
 
-/* Turn the entity toward its target angle and update its directional sprite. */
+/* Turns the player's shown facing toward the facing, one step aside while Left or Right steers the bicycle, and
+ * updates the directional sprite. */
 void turn_entity_toward_target(TownPlayerRecord *entity, struct ObjectPosition *transform, SpriteFrameState *sprite) {
-    void (*entity_type)();
+    void (*action_callback)();
     s16 *flip_table;
     ObjectPosition *render_state;
     GameWork *input_state;
@@ -73,13 +74,13 @@ void turn_entity_toward_target(TownPlayerRecord *entity, struct ObjectPosition *
     input_state = &g_game_work;
     clear_blocked_motion(transform);
 
-    entity_type = entity->action_callback;
-    if (entity_type == update_camera_steered_bicycle && (input_state->buttons & PAD_RIGHT)) {
+    action_callback = entity->action_callback;
+    if (action_callback == update_camera_steered_bicycle && (input_state->controller.held & PAD_RIGHT)) {
         target_angle = entity->facing;
         current_angle = entity->display_facing;
         target_angle -= ANGLE_STEP;
         entity->display_facing = step_angle_toward(current_angle, target_angle, ANGLE_STEP);
-    } else if (entity_type == update_camera_steered_bicycle && (input_state->buttons & PAD_LEFT)) {
+    } else if (action_callback == update_camera_steered_bicycle && (input_state->controller.held & PAD_LEFT)) {
         target_angle = entity->facing;
         current_angle = entity->display_facing;
         target_angle += ANGLE_STEP;
@@ -121,12 +122,13 @@ s32 compute_height_based_offset(ObjectPosition *position) {
     return 0;
 }
 
-/* Updates the object and interpolates town angles before advancing the state. */
-void update_object_view_transition(TownPlayerRecord *state_arg, ObjectPosition *motion) {
+/* Update the rider's motion while turning the camera opposite the rider's facing and tilting it to -0x2B0. Start
+ * camera steering when the timer is zero and the turn is complete. */
+void update_object_view_transition(TownPlayerRecord *player, ObjectPosition *motion) {
     s32 shifted_ticks;
     s32 ticks_left;
     s16 threshold;
-    s32 pitch_step;
+    s32 velocity_or_pitch;
     s16 yaw;
     s32 target_yaw;
     s32 yaw_delta;
@@ -150,44 +152,45 @@ void update_object_view_transition(TownPlayerRecord *state_arg, ObjectPosition *
     }
     coords = &view_reference_entity;
     if (get_cell_height_limit_group(read_map_cell_at_world_position(coords->x.w.i, coords->y.w.i) & 0xFFFF) != 0) {
-        pitch_step = motion->velocity_z.v - compute_height_based_offset(motion);
-        motion->velocity_z.v = pitch_step;
+        velocity_or_pitch = motion->velocity_z.v - compute_height_based_offset(motion);
+        motion->velocity_z.v = velocity_or_pitch;
     }
     apply_velocity_friction(motion);
     apply_velocity_friction(motion);
-    target_yaw = (state_arg->facing - ANGLE_HALF_TURN) & ANGLE_MASK;
+    target_yaw = (player->facing - ANGLE_HALF_TURN) & ANGLE_MASK;
     yaw = step_angle_toward(town->view.camera_rotation.parts.viewAngle, target_yaw, 0x80);
     town->view.camera_rotation.parts.viewAngle = yaw;
     yaw_delta = abs((yaw & ANGLE_MASK) - target_yaw);
     if (yaw_delta < 0x80) {
         town->view.camera_rotation.parts.viewAngle = target_yaw;
     }
-    ticks = --state_arg->timer;
+    ticks = --player->timer;
     shifted_ticks = ticks << 16;
     ticks_left = shifted_ticks >> 16;
-    pitch_step = -0x2B0;
+    velocity_or_pitch = -0x2B0;
     if (ticks_left <= 0) {
-        state_arg->timer = 0;
+        player->timer = 0;
     }
     pitch = ticks_left > 0
-        ? (pitch_step -= town->view.camera_rotation.parts.camera_rotation_x, pitch_step /= ticks_left,
-           (u16)town->view.camera_rotation.parts.camera_rotation_x + pitch_step)
+        ? (velocity_or_pitch -= town->view.camera_rotation.parts.camera_rotation_x, velocity_or_pitch /= ticks_left,
+           (u16)town->view.camera_rotation.parts.camera_rotation_x + velocity_or_pitch)
     : -0x2B0;
     town->view.camera_rotation.parts.camera_rotation_x = pitch;
-    if ((state_arg->timer == 0) && (town->view.camera_rotation.parts.viewAngle == target_yaw)) {
-        state_arg->timer = 0;
-        state_arg->action_callback = update_camera_steered_bicycle;
+    if ((player->timer == 0) && (town->view.camera_rotation.parts.viewAngle == target_yaw)) {
+        player->timer = 0;
+        player->action_callback = update_camera_steered_bicycle;
     }
 }
 
-/* Update actor movement, height, turning, and action state from input. */
+/* Rides the bicycle steered with the camera: Left and Right turn it, Circle drives, Triangle brakes and gets off,
+ * Select changes to riding by direction. */
 void update_camera_steered_bicycle(TownPlayerRecord *player, ObjectPosition *motion) {
     s32 rounded_speed;
     GameWork *input;
     s32 speed;
     s16 height_limit;
     s32 direction;
-    s32 world_value;
+    s32 map_cell;
     s32 sound_period;
 
     input = &g_game_work;
@@ -202,14 +205,14 @@ void update_camera_steered_bicycle(TownPlayerRecord *player, ObjectPosition *mot
     direction = ((u16)input->view.camera_rotation.parts.viewAngle + ANGLE_HALF_TURN) & ANGLE_MASK;
     player->facing = direction;
 
-    if (input->buttons & PAD_CIRCLE) {
+    if (input->controller.held & PAD_CIRCLE) {
         accelerate_toward_angle_capped(direction, town_movement_speed, motion);
         spawn_directional_effects(motion, (u16)scale_random_by_limit(1));
     }
 
-    if (input->buttons & PAD_TRIANGLE) {
+    if (input->controller.held & PAD_TRIANGLE) {
         apply_velocity_friction((motion));
-        if ((input->buttons & (PAD_TRIANGLE | PAD_CIRCLE)) == PAD_CIRCLE) {
+        if ((input->controller.held & (PAD_TRIANGLE | PAD_CIRCLE)) == PAD_CIRCLE) {
             apply_velocity_friction((motion));
         }
     } else {
@@ -224,8 +227,8 @@ void update_camera_steered_bicycle(TownPlayerRecord *player, ObjectPosition *mot
     } else {
         add_vertical_gravity(motion);
     }
-    world_value = read_map_cell_at_world_position(view_reference_entity.x.w.i, view_reference_entity.y.w.i);
-    if (get_cell_height_limit_group(world_value) != 0) {
+    map_cell = read_map_cell_at_world_position(view_reference_entity.x.w.i, view_reference_entity.y.w.i);
+    if (get_cell_height_limit_group(map_cell) != 0) {
         motion->velocity_z.v -= compute_height_based_offset((motion));
     }
 
@@ -242,7 +245,7 @@ void update_camera_steered_bicycle(TownPlayerRecord *player, ObjectPosition *mot
     if (speed == 0) {
         input->view.camera_rotation.parts.viewAngle = (input->view.camera_rotation.parts.viewAngle + 8) & 0xFFF0;
     } else {
-        if ((input->buttons & (PAD_TRIANGLE | PAD_CIRCLE)) == PAD_TRIANGLE) {
+        if ((input->controller.held & (PAD_TRIANGLE | PAD_CIRCLE)) == PAD_TRIANGLE) {
             speed = (town_movement_speed * 3) / 2;
         }
     }
@@ -254,7 +257,7 @@ void update_camera_steered_bicycle(TownPlayerRecord *player, ObjectPosition *mot
     }
     speed = rounded_speed >> 16;
 
-    if (input->buttons & PAD_RIGHT) {
+    if (input->controller.held & PAD_RIGHT) {
         s32 angle;
         angle = (u16)input->view.camera_rotation.parts.viewAngle;
         angle -= 0x10;
@@ -263,7 +266,7 @@ void update_camera_steered_bicycle(TownPlayerRecord *player, ObjectPosition *mot
         spawn_directional_effects(motion, (u16)scale_random_by_limit(1));
     }
 
-    if (input->buttons & PAD_LEFT) {
+    if (input->controller.held & PAD_LEFT) {
         s32 angle;
         angle = (u16)input->view.camera_rotation.parts.viewAngle;
         angle += 0x10;
@@ -272,14 +275,14 @@ void update_camera_steered_bicycle(TownPlayerRecord *player, ObjectPosition *mot
         spawn_directional_effects(motion, (u16)scale_random_by_limit(1));
     }
 
-    if ((input->pressed_buttons & PAD_TRIANGLE) && (town_actor_control.collider.contact_counts[0] == 0)) {
+    if ((input->controller.pressed & PAD_TRIANGLE) && (town_actor_control.collider.contact_counts[0] == 0)) {
         player->action_callback = level_bicycle_camera_then_switch_controls;
         player->timer = 8;
         player->state = 1;
         return;
     }
 
-    if (input->pressed_buttons & PAD_SELECT) {
+    if (input->controller.pressed & PAD_SELECT) {
         player->action_callback = level_bicycle_camera_then_switch_controls;
         player->timer = 8;
         player->state = 0;
@@ -292,19 +295,19 @@ void level_bicycle_camera_then_switch_controls(TownPlayerRecord *player, ObjectP
     s32 shifted_ticks;
     s32 ticks;
     s16 threshold;
-    s32 offset_step;
+    s32 velocity_or_pitch;
     s16 angle;
-    s32 next_offset;
+    s32 pitch;
     u16 ticks_left;
     GameWork *scene_state;
-    struct SVECTOR **effect_data;
+    struct SVECTOR **slope_vector;
 
     scene_state = &g_game_work;
     resolve_collision_axis_order((motion));
-    effect_data = &position_query_scratch;
-    threshold = query_capped_surface_height(motion, effect_data);
+    slope_vector = &position_query_scratch;
+    threshold = query_capped_surface_height(motion, slope_vector);
     if (motion->z.w.i >= threshold) {
-        set_height_and_slope_velocity((motion), threshold, effect_data);
+        set_height_and_slope_velocity((motion), threshold, slope_vector);
     } else if (town_actor_control.collider.contact_counts[1] != 0) {
         motion->velocity_z.v = 0;
         copy_z_to_collision_motion((motion));
@@ -313,8 +316,8 @@ void level_bicycle_camera_then_switch_controls(TownPlayerRecord *player, ObjectP
     }
 
     if (get_cell_height_limit_group(read_map_cell_at_world_position(view_reference_entity.x.w.i, view_reference_entity.y.w.i) & 0xFFFF) != 0) {
-        offset_step = motion->velocity_z.v - compute_height_based_offset((motion));
-        motion->velocity_z.v = offset_step;
+        velocity_or_pitch = motion->velocity_z.v - compute_height_based_offset((motion));
+        motion->velocity_z.v = velocity_or_pitch;
     }
     apply_velocity_friction((motion));
     apply_velocity_friction((motion));
@@ -326,15 +329,15 @@ void level_bicycle_camera_then_switch_controls(TownPlayerRecord *player, ObjectP
     ticks_left = --player->timer;
     shifted_ticks = ticks_left << 16;
     ticks = shifted_ticks >> 16;
-    offset_step = -0x280;
+    velocity_or_pitch = -0x280;
     if (ticks <= 0) {
         player->timer = 0;
     }
-    next_offset = ticks > 0
-        ? (offset_step -= scene_state->view.camera_rotation.parts.camera_rotation_x, offset_step /= ticks,
-           (u16)scene_state->view.camera_rotation.parts.camera_rotation_x + offset_step)
+    pitch = ticks > 0
+        ? (velocity_or_pitch -= scene_state->view.camera_rotation.parts.camera_rotation_x, velocity_or_pitch /= ticks,
+           (u16)scene_state->view.camera_rotation.parts.camera_rotation_x + velocity_or_pitch)
     : -0x280;
-    scene_state->view.camera_rotation.parts.camera_rotation_x = next_offset;
+    scene_state->view.camera_rotation.parts.camera_rotation_x = pitch;
     if ((player->timer == 0) &&
         (scene_state->view.camera_rotation.parts.viewAngle == 0)) {
         if (player->state != 0) {
@@ -371,10 +374,10 @@ void update_town_movement_and_actions(TownPlayerRecord *player, ObjectPosition *
         spawn_directional_effects(motion, random_choice + 2);
     }
 
-    input_flags = globals->buttons;
+    input_flags = globals->controller.held;
     if (input_flags & PAD_DIRECTIONS) {
         store_input_angle(player);
-        direction = input_angle_with_offset(globals->buttons,
+        direction = input_angle_with_offset(globals->controller.held,
                                   globals->view.camera_rotation.parts.viewAngle);
         if (direction != -1) {
             accelerate_toward_angle_capped(direction, town_movement_speed, motion);
@@ -418,23 +421,23 @@ void update_town_movement_and_actions(TownPlayerRecord *player, ObjectPosition *
             (globals->view.camera_rotation.parts.viewAngle + 8) & 0xFFF0;
     }
 
-    speed /= 0x10000;
-    if (globals->buttons & PAD_L1) {
+    speed /= WORLD_UNITS(1);
+    if (globals->controller.held & PAD_L1) {
         turn_angle = (u16)globals->view.camera_rotation.parts.viewAngle + 0x10;
         globals->view.camera_rotation.parts.viewAngle = turn_angle + speed;
     }
-    if (globals->buttons & PAD_R1) {
+    if (globals->controller.held & PAD_R1) {
         turn_angle = (u16)globals->view.camera_rotation.parts.viewAngle - 0x10;
         globals->view.camera_rotation.parts.viewAngle = turn_angle - speed;
     }
 
-    if ((globals->pressed_buttons & PAD_TRIANGLE) &&
+    if ((globals->controller.pressed & PAD_TRIANGLE) &&
         (town_actor_control.collider.contact_counts[0] == 0)) {
         dismount_bicycle_with_jump(player, motion, sprite);
         return;
     }
 
-    if (globals->pressed_buttons & PAD_SELECT) {
+    if (globals->controller.pressed & PAD_SELECT) {
         player->action_callback = &update_object_view_transition;
         player->timer = 8;
     }

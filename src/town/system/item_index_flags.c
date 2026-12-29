@@ -1,4 +1,4 @@
-/* Item index flags and its file-private helper. */
+/* Picking up a town item: adding it to the item list and removing its object. */
 #include "common.h"
 #include "engine/node/registration.h"
 #include "shared/object_flags.h"

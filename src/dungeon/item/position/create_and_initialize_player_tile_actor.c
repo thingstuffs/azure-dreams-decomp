@@ -11,9 +11,10 @@
 
 
 
-/* Creates an actor at the player's tile, clears its sprite colour and initializes its stats; returns whether one was made. */
+/* Try to create Salaman on the player's tile at ground height. Return 1 after clearing its sprite color and
+ * initialising its stats, or 0 if creation failed. */
 s32 spawn_salaman_on_player_tile(void) {
-    s32 found;
+    s32 created;
     ActorRecord *entry;
 
     entry = create_salaman_at_tile(
@@ -23,9 +24,9 @@ s32 spawn_salaman_on_player_tile(void) {
     if (entry != 0) {
         NODE_HEADER(entry)->sprite->color.word = 0;
         init_monster_from_stats(entry, entry->creature.species);
-        found = 1;
+        created = 1;
     } else {
-        found = 0;
+        created = 0;
     }
-    return found;
+    return created;
 }

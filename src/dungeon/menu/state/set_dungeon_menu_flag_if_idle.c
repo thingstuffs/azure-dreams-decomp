@@ -5,10 +5,10 @@
 
 /* Sets the low flag bit when the state check field is zero. */
 void set_menu_display_flag_unless_switched_off(void) {
-    DungeonMenuSetupBody *state;
+    DungeonMenuSetupBody *menu;
 
-    state = NODE_BODY(dungeon_menu_object);
-    if (state->switched_off == 0) {
-        state->target_display_flags |= 1;
+    menu = NODE_BODY(dungeon_menu_object);
+    if (menu->switched_off == 0) {
+        menu->target_display_flags |= 1;
     }
 }

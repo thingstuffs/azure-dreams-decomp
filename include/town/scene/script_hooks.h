@@ -2,6 +2,7 @@
 #define INCLUDE_TOWN_SCENE_SCRIPT_HOOKS_H
 
 #include "common.h"
+#include "town/scene/object.h"
 
 void noop_scene_script_call(void);
 void noop_scene_script_call_b(void);
@@ -18,7 +19,7 @@ void set_mode_one_pad14_and_entry_state_three(void);
 void enter_mode_4_when_state_2(void);
 void set_scene_xy_beside_nico_by_player_angle(void);
 void set_sbs07_pad29_and_counter_two(void);
-void set_current_entry_value(s32 value);
+void set_current_entry_value(u8 *place);
 void set_library_exit_target(void);
 void set_script_flag_sbs14_pad13(void);
 void change_map_to_pool(void);
@@ -40,11 +41,11 @@ s32 store_scene_price_total(void);
 s32 compute_scene_cost_total(void);
 struct ObjectNodeHeader *open_meal_menu_shop(void);
 struct ObjectNodeHeader *prepare_carried_items_and_open_shop(void);
-void *bind_scene_pointer(void);
-void *mcard_func_set(void);
+SceneObjectSet *bind_scene_pointer(void);
+struct ObjectNodeHeader *mcard_func_set(void);
 s32 scr_func_koya_tamago_pal_ld(void);
 
-extern u8 uncle_house_object_set_data[];
-extern void *uncle_house_active_sets;
+extern SceneObjectSet uncle_house_object_set_data[];
+extern SceneObjectSet *uncle_house_active_sets;
 
 #endif

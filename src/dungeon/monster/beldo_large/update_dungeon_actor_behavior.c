@@ -16,35 +16,34 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/spell_ids.h"
 
-/* Update a staged particle effect, ramping emission and brightness before fading out. */
-/* Brightens the player sprite while ramping particle emission, then emits projectile bursts, restores
- * gray, and ends the action. */
+/* Waits for the player's attack, makes it a Breath with Beldo's defense at zero, then brightens the player amid
+ * particle bursts, restores the color and ends the action. */
 void update_player_breath_burst_against_beldo(EncounterBurstBody *effect) {
     ActorRecord *beldo;
     s16 center[4];
     RECT clip = { 832, 256, 64, 64 };
-    ObjectNodeHeader *burst_context;
-    ActorRecord *render_state;
-    SpriteFrameState *particle;
+    ObjectNodeHeader *player_node;
+    ActorRecord *player_body;
+    SpriteFrameState *reference_sprite;
     s32 timer_snapshot;
     ActorRecord * actor;
     s16 state;
     u16 old_timer;
-    u16 next_state;
+    u16 phase;
     u8 shade;
-    u8 particle_level;
-    u32 render_flags;
+    u8 red;
+    u32 state_flags;
     s32 burst_x;
     s32 burst_y;
-    s32 burst_kind;
+    s32 duration;
     s32 ramp_count;
     s32 late_count;
     s32 early_count;
     u32 flag_mask;
 
-    burst_context = &scene_object_list_anchor;
+    player_node = &scene_object_list_anchor;
     state = effect->phase;
-    render_state = NODE_BODY(burst_context);
+    player_body = NODE_BODY(player_node);
 
     switch (state) {
     case ENCOUNTER_BURST_WAIT:
@@ -68,20 +67,20 @@ void update_player_breath_burst_against_beldo(EncounterBurstBody *effect) {
         }
         if (effect->ticks >= 7) {
             if ((effect->ticks & 3) == 3) {
-                burst_kind = (rand() & 0xFF) | 0x80;
+                duration = (rand() & 0xFF) | 0x80;
                 burst_x = (s16)((rand() & 0x7F) - 0x40);
                 burst_y = (s16)((rand() & 0x7F) - 0x40);
-                create_timed_offset_motion_effect(burst_context, burst_kind, burst_x, burst_y,
+                create_timed_offset_motion_effect(player_node, duration, burst_x, burst_y,
                     (s16)((rand() & 0x7F) - 0x40));
             }
         }
         flag_mask = ACTOR_NO_STATUS_TINT;
-        particle = &reference_tile_object;
-        particle_level = particle->color.c.r;
-        render_state->creature.state_flags |= flag_mask;
-        if (particle_level < 0xFC) {
-            shade = particle->color.c.b + 3;
-            particle->color.c.r = particle->color.c.g = particle->color.c.b = shade;
+        reference_sprite = &reference_tile_object;
+        red = reference_sprite->color.c.r;
+        player_body->creature.state_flags |= flag_mask;
+        if (red < 0xFC) {
+            shade = reference_sprite->color.c.b + 3;
+            reference_sprite->color.c.r = reference_sprite->color.c.g = reference_sprite->color.c.b = shade;
         }
 
         timer_snapshot = effect->ticks;
@@ -105,7 +104,7 @@ void update_player_breath_burst_against_beldo(EncounterBurstBody *effect) {
         if (ramp_count > 0) {
             /* BYTES: the original tests this value but the branch left no code; the assignment inside is a stand-in that nothing reads. */
             if (timer_snapshot) {
-                next_state = 0;
+                phase = 0;
             }
             do {
                 ramp_count--;
@@ -138,13 +137,13 @@ void update_player_breath_burst_against_beldo(EncounterBurstBody *effect) {
                 reference_tile_object.color.c.b = shade;
             return;
         }
-        render_flags = render_state->creature.state_flags;
+        state_flags = player_body->creature.state_flags;
         reference_tile_object.color.c.r = reference_tile_object.color.c.g =
             reference_tile_object.color.c.b = COLOR_NEUTRAL_LEVEL;
-        render_state->creature.state_flags = render_flags & ~ACTOR_NO_STATUS_TINT;
+        player_body->creature.state_flags = state_flags & ~ACTOR_NO_STATUS_TINT;
 
-        next_state = effect->phase;
-        effect->phase = next_state + 1;
+        phase = effect->phase;
+        effect->phase = phase + 1;
         return;
     case ENCOUNTER_BURST_REMOVE:
         g_dungeon_status.active_actor = 0;

@@ -3,10 +3,10 @@
 #include "common.h"
 
 
-/* Passes the source data and its parameter to the destination component. */
+/* Fills the ten storage slots, from display part 6 on, with the current page. */
 void fill_storage_page_slots(StorageOwner *storage) {
-    StorageSource *source_data;
+    ItemMenuInputObject *source_data;
 
     source_data = storage->owner;
-    fill_ten_paged_output_slots(&storage->parts[6], &source_data->page, source_data->entries);
+    fill_ten_paged_output_slots(&storage->parts[6], &source_data->groups[ITEM_MOVE_MENU_STORAGE], source_data->lists[ITEM_MOVE_MENU_STORAGE]);
 }

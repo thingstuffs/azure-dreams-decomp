@@ -1,15 +1,16 @@
 #ifndef INCLUDE_TOWN_SCENE_DATA_ACCESS_H
 #define INCLUDE_TOWN_SCENE_DATA_ACCESS_H
 
+#include "town/scene/object.h"
 #include "common.h"
 
-s32 *get_scene_entry_data_a(void);
+s32 *get_home_return_entry_data_a(void);
 s32 *get_scene_entry_data_b(void);
 s32 *get_scene_entry_data_c(void);
 u8 *get_scene_entry_data_d(void);
 s32 *get_scene_entry_data_e(void);
 s32 scene_condition_false_a(void);
-u8 *get_scene_entry_bytes(void);
+u8 *get_home_return_entry_bytes(void);
 void initialize_scene_entry_data_a(void);
 void initialize_scene_entry_data_b(void);
 void initialize_scene_entry_data_c(void);
@@ -32,10 +33,10 @@ extern s32 scene_mode_three_entry_offsets[];
 extern u8 home_return_entry_bytes;
 extern u8 home_return_entry_bytes_b[];
 extern s32 home_return_entry_data_a;
-extern s32 theater_scene_entry_default_script;
-extern s32 theater_scene_entry_alternate_default_script;
+extern u8 theater_scene_entry_default_script[];
+extern u8 theater_scene_entry_alternate_default_script[];
 extern s32 scene_handler_e_value;
 extern s32 scene_rescan_d_requested;
-extern u8 monster_hut_entry_default_table[];
-extern void *monster_hut_entry_table_pointer;
+extern SceneObjectSet monster_hut_default_object_sets[];
+extern SceneObjectSet *monster_hut_active_sets;
 #endif

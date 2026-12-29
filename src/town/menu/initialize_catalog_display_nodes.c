@@ -13,30 +13,30 @@
 
 /* Initializes 98 linked nodes and attaches their table to the context. */
 s32 initialize_catalog_display_nodes(CatalogDisplay *display) {
-    ItemMenuPart **node_slot;
-    ItemMenuPart *node;
-    ItemMenuPartPosition *node_data;
-    ItemMenuDisplayPosition *node_aux;
+    ItemMenuPart **node_slots;
+    ItemMenuPart *nodes;
+    ItemMenuPartPosition *positions;
+    ItemMenuDisplayPosition *vectors;
     ItemMenuPart *prev_node;
-    s32 node_count;
+    s32 node_index;
 
     prev_node = NULL;
-    node_count = 0;
-    node_slot = catalog_display_node_slots;
-    node_aux = catalog_display_part_vectors;
-    node_data = catalog_display_part_positions;
-    node = catalog_display_parts;
-    for (; node_count < CATALOG_PART_COUNT; node_count++) {
-        node_slot[node_count] = &node[node_count];
-        node[node_count].position = &node_data[node_count];
-        node_slot[node_count]->vector = &node_aux[node_count];
-        node_slot[node_count]->next = prev_node;
-        prev_node = node_slot[node_count];
+    node_index = 0;
+    node_slots = catalog_display_node_slots;
+    vectors = catalog_display_part_vectors;
+    positions = catalog_display_part_positions;
+    nodes = catalog_display_parts;
+    for (; node_index < CATALOG_PART_COUNT; node_index++) {
+        node_slots[node_index] = &nodes[node_index];
+        nodes[node_index].position = &positions[node_index];
+        node_slots[node_index]->vector = &vectors[node_index];
+        node_slots[node_index]->next = prev_node;
+        prev_node = node_slots[node_index];
     }
     apply_display_block_defaults(catalog_display_node_slots, CATALOG_PART_COUNT);
     apply_display_vector_defaults(catalog_display_node_slots, CATALOG_PART_COUNT);
     display->parts = catalog_display_node_slots;
-    display->last_node = catalog_display_node_slots[CATALOG_CURSOR_PART];
+    display->links.next = catalog_display_node_slots[CATALOG_CURSOR_PART];
     return 1;
 }
 

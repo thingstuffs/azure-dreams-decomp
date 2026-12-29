@@ -13,8 +13,11 @@
 
 /* Set up the object's sprite at Z 0, draw it and start initialize_randomized_scale_timer for it. */
 void initialize_timed_scale_object(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
+    TownAnimationSource source;
+
     NODE_HEADER(object)->update_callback = &run_record_handler_if_active;
-    clear_animation_hold_and_select_sprite_frame(object, sprite, timed_scale_object_sprite_sources, 0);
+    source.frames = timed_scale_object_sprite_sources;
+    clear_animation_hold_and_select_sprite_frame(object, sprite, source, 0);
     register_node_if_unregistered(object, project_sprite_chain);
     position->z.w.i = 0;
     initialize_randomized_scale_timer(object, position, sprite);

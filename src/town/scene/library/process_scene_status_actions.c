@@ -14,7 +14,7 @@ s32 save_choice_and_set_sbs07_flags(SceneObjectSet *row, s32 entry_index)
         set_script_flag_bit(F_sbs07_pad27);
         set_script_flag_bit(F_sbs07_pad23);
     } else {
-        invoke_callback_event_11();
+        reserve_town_stream_11();
         set_script_flag_bit(F_sbs07_pad28);
         clear_script_flag_bit(F_sbs07_pad27);
         clear_script_flag_bit(F_sbs07_pad23);

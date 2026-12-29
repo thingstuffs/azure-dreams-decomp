@@ -9,7 +9,8 @@
 #include "dungeon/actor/state_ids.h"
 
 
-/* Resets actor action state and selects a sprite frame for its facing direction. */
+/* Defer sleep during action selection or a player step, then reject it if paralysed. Otherwise start sleep, using
+ * facing frames if supplied. */
 s32 try_begin_actor_sleep(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite, u8 *direction_frames)
 {
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;

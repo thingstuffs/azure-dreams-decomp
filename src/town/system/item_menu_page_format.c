@@ -1,4 +1,4 @@
-/* Item menu page format and its file-private helper. */
+/* Closing an item menu list and marking its row objects for removal. */
 #include "common.h"
 #include "shared/item_menu.h"
 #include "shared/object_links.h"
@@ -13,8 +13,8 @@ static void remove_item_menu_entry_objects(struct ItemMenuPart **entries, s32 en
     s32 endIndex;
     s32 entryIndex;
 
-    entryIndex = 0x14;
-    entryCount += 0x14;
+    entryIndex = ITEM_ROW_TEXT;
+    entryCount += ITEM_ROW_TEXT;
     if (entryIndex < entryCount) {
         endIndex = entryCount;
         do {

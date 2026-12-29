@@ -10,13 +10,14 @@
 #include "town/map.h"
 #include "town/data.h"
 
-/* Selects one of three object values using a position-based table difference. */
-void set_actor_motion_and_height_sprite(TownObjectRecord *object, void *context, ObjectPosition *position, SpriteFrameState *sprite)
+/* Sets the motion state, then picks one of three sprites by how far the object is below the tile's height limit
+ * (under 0x19, under 0x29, more). */
+void set_actor_motion_and_height_sprite(TownObjectRecord *object, void *collider, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 table_index;
-    s16 table_delta;
+    s16 z_over_limit;
 
-    set_actor_motion_state(object, context, position, sprite);
+    set_actor_motion_state(object, collider, position, sprite);
     if (object->animation_tables.bands == 0) {
         return;
     }
@@ -24,9 +25,9 @@ void set_actor_motion_and_height_sprite(TownObjectRecord *object, void *context,
     table_index = get_cell_height_limit_group(
         read_map_cell_at_world_position(position->x.w.i, position->y.w.i) & 0xFFFF);
     if (table_index != 0) {
-        table_delta = position->z.w.i - terrain_height_limits[table_index];
-        if (table_delta >= 0x19) {
-            if (table_delta < 0x29) {
+        z_over_limit = position->z.w.i - terrain_height_limits[table_index];
+        if (z_over_limit >= 0x19) {
+            if (z_over_limit < 0x29) {
                 sprite->source =
                     object->animation_tables.bands->sources[1];
                 return;

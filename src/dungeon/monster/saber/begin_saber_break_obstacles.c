@@ -23,7 +23,7 @@ void begin_monster_special_action(ActorRecord *body, ObjectPosition *position, S
         if (try_claim_dungeon_action_slot(actor) == 0) {
             body->action_id = MONSTER_STATE_SPECIAL_ACTION;
             body->action_callback.handler = 0;
-            body->action_phase = 0;
+            body->action_phase = ACTOR_BREAK_OBSTACLES_BEGIN;
             SELECT_VIEW_FRAMES(anim_state, saber_break_obstacles_direction_frames, actor->creature.facing);
             advance_status_timers(actor);
             actor->creature.pending_turn_updates--;

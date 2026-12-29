@@ -18,14 +18,14 @@
  * the change and return 0. */
 s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *position, SpriteFrameState *display, DungeonItemEntry *item, s32 slot) {
     PlayerRecord *player = actor_arg;
-    s16 out_a;
-    s16 out_b;
-    s16 kind;
+    s16 target_x;
+    s16 target_y;
+    s16 result_or_index;
     void *text;
-    u8 bits;
+    u8 record_number;
     void *msg;
-    void *call_result;
-    void *hdr;
+    void *text_end;
+    void *collar_label;
 
     player->actor.creature.action_param = slot;
     if (reject_forbidden_familiar_recall(0) == 0) {
@@ -39,13 +39,13 @@ s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *
                 msg = get_unused_text_buffer();
                 text = expand_text_control_codes(dungeon_familiar_lost_request_first_lead_message, msg);
                 if (player->actor.creature.action_param != 0) {
-                    hdr = dungeon_familiar_blue_collar_label_message;
+                    collar_label = dungeon_familiar_blue_collar_label_message;
                 } else {
-                    hdr = dungeon_familiar_red_collar_label_message;
+                    collar_label = dungeon_familiar_red_collar_label_message;
                 }
-                text = expand_text_control_codes(hdr, text);
-                call_result = expand_text_control_codes(dungeon_familiar_lost_request_first_tail_message, text - 3);
-                clear_byte_and_advance(call_result);
+                text = expand_text_control_codes(collar_label, text);
+                text_end = expand_text_control_codes(dungeon_familiar_lost_request_first_tail_message, text - 3);
+                clear_byte_and_advance(text_end);
                 goto finish;
             } else {
                 clear_player_linked_action_flags();
@@ -54,27 +54,27 @@ s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *
                 player->actor.creature.target = NULL;
             }
         } else {
-            kind = check_familiar_deployment_placement(player, position, display, &out_a, &out_b, item);
-            if (kind != 0) {
+            result_or_index = check_familiar_deployment_placement(player, position, display, &target_x, &target_y, item);
+            if (result_or_index != 0) {
                 msg = get_unused_text_buffer();
-                if (kind == 1) {
-                    kind = item->flags & FAMILIAR_RECORD_MASK;
+                if (result_or_index == 1) {
+                    result_or_index = item->flags & FAMILIAR_RECORD_MASK;
                     text = expand_text_control_codes(dungeon_familiar_no_place_lead_message, msg);
                     text = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, text);
-                    call_result = append_entity_display_text(familiar_record_slots[kind], text);
-                    text = expand_text_control_codes(dungeon_familiar_no_place_period_message, call_result);
-                } else if (kind == 2) {
+                    text_end = append_entity_display_text(familiar_record_slots[result_or_index], text);
+                    text = expand_text_control_codes(dungeon_familiar_no_place_period_message, text_end);
+                } else if (result_or_index == 2) {
                     text = expand_text_control_codes(dungeon_familiar_lost_request_second_lead_message, msg);
                     if ((s16)slot != 0)
-                        hdr = dungeon_familiar_blue_collar_label_message;
+                        collar_label = dungeon_familiar_blue_collar_label_message;
                     else
-                        hdr = dungeon_familiar_red_collar_label_message;
-                    text = expand_text_control_codes(hdr, text);
+                        collar_label = dungeon_familiar_red_collar_label_message;
+                    text = expand_text_control_codes(collar_label, text);
                     text = expand_text_control_codes(dungeon_familiar_lost_request_second_tail_message, text - 3);
                 } else {
-                    bits = item->flags & FAMILIAR_RECORD_MASK;
-                    call_result = append_entity_display_text(familiar_record_slots[bits], msg);
-                    text = expand_text_control_codes(dungeon_familiar_fainted_cannot_take_out_tail_message, call_result);
+                    record_number = item->flags & FAMILIAR_RECORD_MASK;
+                    text_end = append_entity_display_text(familiar_record_slots[record_number], msg);
+                    text = expand_text_control_codes(dungeon_familiar_fainted_cannot_take_out_tail_message, text_end);
                 }
 
                 /* The three outcomes share the termination and display tail. */
@@ -86,7 +86,7 @@ finish:
             }
             player->wait_object = NULL;
             selected_item_record_alias.subject.item = item;
-            begin_familiar_deployment_change(&player->actor, position, display, out_a, out_b);
+            begin_familiar_deployment_change(&player->actor, position, display, target_x, target_y);
             clear_player_linked_action_flags();
         }
         return 0;

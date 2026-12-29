@@ -37,17 +37,6 @@
 struct SpriteFrameState;
 
 
-
-
-
-
-
-
-
-
-
-
-
 struct ActorRecord;
 struct ObjectPosition;
 #include "dungeon/actor/lifecycle.h"
@@ -60,9 +49,8 @@ struct ObjectNodeHeader;
 #include "dungeon/level/unlink_entity_node_api.h"
 
 
-extern u8 univern_frame_set[];
+extern u8 univern_spell_effect_direction_frames[];
 #include "dungeon/data.h"
-void child_object_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 univern_direction_frames[];
 extern u8 univern_sleep_direction_frames[];
 extern u8 univern_alt_direction_frames[];
@@ -78,27 +66,27 @@ extern u8 univern_spell_cast_direction_frames[];
 extern u8 univern_defeat_direction_frames[];
 extern u8 univern_rest_direction_frames[];
 struct ActorRecord *spawn_univern(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, struct SpriteFrameState *object);
-void dispatch_univern_actions(ActorRecord *body, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
-void advance_univern_stored_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *entity, ActorRecord *actor);
-void choose_univern_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
-s16 try_univern_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_arg, ActorRecord *actor);
-void begin_univern_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *entity);
-s16 resolve_univern_turn_choice(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
-void finish_univern_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *source, ActorRecord *actor);
-void finish_univern_linked_motion(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
+void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void dispatch_univern_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_univern_stored_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void choose_univern_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+s16 try_univern_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_univern_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
+s16 resolve_univern_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);
+void finish_univern_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void finish_univern_linked_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_univern_attack(struct ActorRecord *action, struct ObjectPosition *motion, struct SpriteFrameState *sprite, struct ActorRecord *actor);
-void advance_univern_spell_action(ActorRecord *body, ObjectPosition *pos, struct SpriteFrameState *actor, ActorRecord *ent);
+void advance_univern_spell_action(ActorRecord *body, ObjectPosition *pos, struct SpriteFrameState *sprite, ActorRecord *actor);
 void update_univern_recoil(ActorRecord *body, ObjectPosition *motion, struct SpriteFrameState *sprite, ActorRecord *actor);
 void advance_univern_defeat_removal(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite,
     ActorRecord *entity);
 void shrink_hopping_univern(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void advance_univern_removal(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void finish_univern_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
-void update_sleeping_univern(ActorRecord *body, ObjectPosition *motion_arg, SpriteFrameState *sprite_arg, ActorRecord *entity_arg);
-void wait_univern_mp_recovery(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
-void update_univern_parent_motion(ActorRecord *body, ObjectPosition *action, SpriteFrameState *entity, ActorRecord *map_object);
-void finish_univern_thrown_travel(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
+void update_sleeping_univern(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
+void wait_univern_mp_recovery(ActorRecord *action, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
+void update_univern_parent_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void finish_univern_thrown_travel(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_univern_terrain_settle(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void update_univern_random_warp(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void finish_univern_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
@@ -110,9 +98,19 @@ enum UnivernSleepPhase {
     UNIVERN_SLEEP_BEGIN = 0, /* wait for the end of the running frames; off screen go to WAIT */
     UNIVERN_SLEEP_SINK = 1, /* rise a little, then sink until the height is 0 */
     UNIVERN_SLEEP_WAIT = 2, /* wait asleep */
-    UNIVERN_SLEEP_WAKE = 3, /* wait for the end of the first frames after the sleep */
-    UNIVERN_SLEEP_GET_UP = 4, /* wait for the end of the next ones, then take off */
-    UNIVERN_SLEEP_END = 0x10, /* wait for the end of the last ones, then give control back */
+    UNIVERN_SLEEP_WAKE = 3, /* wait for the first frames after the sleep to end; off screen, go on at once */
+    UNIVERN_SLEEP_GET_UP = 4, /* wait for the next ones to end, or for the sprite to go off screen, then take off */
+    UNIVERN_SLEEP_END = 0x10, /* wait for the last ones to end, or for the sprite to go off screen, then give control
+                               * back */
+};
+
+/* Clearances above the sampled floor in world units. Smaller Z is higher. */
+enum UnivernHover {
+    UNIVERN_MIN_CLEARANCE = 48,
+    UNIVERN_MAX_CLEARANCE = 58,
+    UNIVERN_BOB_PERIOD = 21,
+    UNIVERN_BOB_SHIFT = 8,
+    UNIVERN_SPELL_BOB_SHIFT = 10,
 };
 
 /* ActorRecord.action_state_flags of this monster. */

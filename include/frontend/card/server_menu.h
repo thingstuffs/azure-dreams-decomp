@@ -15,7 +15,7 @@ typedef MenuDisplayBlock CardDevMenuPrimitive;
 /* Four-entry SME panel created by the developer load screen. Its factory
  * clears 0x180 bytes and binds the four initialized entries at +0xF0. */
 typedef struct CardDevMenu4 {
-    struct CardDevLoadNode *owner;
+    struct CardDevSaveDestinationNode *owner;
     u8 first_payload[0x78];
     u8 label_payload[0x3C];
     MenuDisplayBlock frame_block;

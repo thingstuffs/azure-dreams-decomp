@@ -4,8 +4,8 @@
 
 #include "common.h"
 
-extern u8 pulunpa_frame_set_1[ ];
-extern u8 pulunpa_frame_set_2[];
+extern u8 pulunpa_idle_direction_frames[ ];
+extern u8 pulunpa_alternate_idle_direction_frames[];
 
 extern u8 pulunpa_attack_frames[];
 

@@ -1,4 +1,5 @@
-/* Moves the spell to its target, creates the replacement actor and retires its visual. */
+/* Flies the spell to the tile ahead of the player and grows a wall there, if the tile takes one and fewer than 32
+ * temporary actors exist. */
 #include "shared/vector.h"
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/effect/transform.h"
@@ -25,7 +26,7 @@
 #include "shared/monster_ids.h"
 
 
-/* spell.phase of the spell that sets an ice wall on a tile. */
+/* Tracks Deorock's flight to the tile ahead of the player and its attempt to create a Wall of Storm. */
 enum WallOfStormSpellPhase {
     WALL_OF_STORM_SPELL_BEGIN = 0, /* set up, turn the caster toward the tile ahead of the player */
     WALL_OF_STORM_SPELL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then choose the tile */
@@ -45,18 +46,15 @@ void update_deorock_spell(TransformSpellState *spell, ObjectPosition *motion, Sp
     ActorRecord *source_actor;
     ObjectNodeHeader *visual;
     SpriteFrameState *attachment_sprite;
-    s16 terrain_height;
     s16 height_result;
     s16 duration_steps;
     s32 x_distance;
     s32 duration_fixed;
-    s32 axis_count;
+    s32 axis_index;
     s32 y_distance;
     s32 z_distance;
     s32 hit_points;
     s32 random_value;
-    s32 tile_center_x;
-    s32 tile_center_y;
     u8 stored_hp;
     u16 source_height;
     u8 power;
@@ -105,13 +103,9 @@ void update_deorock_spell(TransformSpellState *spell, ObjectPosition *motion, Sp
                     spell->tile_x = reference_tile_object.tile_x + dir_step_x[spell->direction];
                     spell->tile_y = reference_tile_object.tile_y + dir_step_y[spell->direction];
                 }
-                tile_center_x = spell->tile_x;
-                tile_center_x = tile_center(tile_center_x);
-                target->x.w.i = tile_center_x;
-                tile_center_y = spell->tile_y;
-                tile_center_y = tile_center(tile_center_y);
-                target->y.w.i = tile_center_y;
-                target->z.w.i = primary_actor_record->creature.ground_height - 0x20;
+                target->x.w.i = tile_center(spell->tile_x);
+                target->y.w.i = tile_center(spell->tile_y);
+                target->z.w.i = primary_actor_record->creature.ground_height - HEIGHT_STEP;
                 height_result = get_surface_height_at_record(target);
                 target->z.w.i = height_result;
                 spell->height = height_result;
@@ -120,11 +114,10 @@ void update_deorock_spell(TransformSpellState *spell, ObjectPosition *motion, Sp
                     target->z.v = primary_actor_record->creature.ground_height << 0x10;
                     spell->spell.phase = WALL_OF_STORM_SPELL_FLY_IN_VAIN;
                 } else {
-                    terrain_height = target->z.w.i;
-                    if (terrain_height >= 0x201) {
+                    if (target->z.w.i > TERRAIN_NO_FLOOR) {
                         target->z.v = primary_actor_record->creature.ground_height << 0x10;
                         spell->spell.phase = WALL_OF_STORM_SPELL_FLY_IN_VAIN;
-                    } else if (is_position_blocked_or_without_floor(target->x.w.i, target->y.w.i, terrain_height) != 0) {
+                    } else if (is_position_blocked_or_without_floor(target->x.w.i, target->y.w.i, target->z.w.i) != 0) {
                         target->z.v = primary_actor_record->creature.ground_height << 0x10;
                         spell->spell.phase = WALL_OF_STORM_SPELL_FLY_IN_VAIN;
                     } else if (increment_bounded_counter() == 0) {
@@ -141,7 +134,7 @@ void update_deorock_spell(TransformSpellState *spell, ObjectPosition *motion, Sp
                         spell->spell.phase++;
                     }
                 }
-                axis_count = 1;
+                axis_index = 1;
                 x_distance = abs(target->x.w.i - motion->x.w.i);
                 travel.offset.vx = x_distance;
                 y_distance = target->y.w.i - motion->y.w.i;
@@ -152,11 +145,11 @@ void update_deorock_spell(TransformSpellState *spell, ObjectPosition *motion, Sp
                 travel.offset.vz = z_distance;
                 spell->duration = x_distance;
                 do {
-                    if ((&travel.offset.vx)[axis_count] > spell->duration) {
-                        spell->duration = (&travel.offset.vx)[axis_count];
+                    if ((&travel.offset.vx)[axis_index] > spell->duration) {
+                        spell->duration = (&travel.offset.vx)[axis_index];
                     }
-                    axis_count++;
-                } while (axis_count < 3);
+                    axis_index++;
+                } while (axis_index < 3);
                 duration_fixed = (u16)spell->duration << 0x10;
                 duration_steps = (duration_fixed >> 0x14) + (duration_fixed >> 0x15);
                 spell->duration = duration_steps;

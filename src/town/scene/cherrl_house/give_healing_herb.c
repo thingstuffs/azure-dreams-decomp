@@ -5,11 +5,11 @@
 
 /* Add a Healing Herb to the town item list. */
 void give_healing_herb(void) {
-    s8 command_args[4];
+    DungeonItemEntry herb;
 
-    command_args[1] = ITEM_KIND_HERB;
-    command_args[0] = ITEM_HEALING_HERB;
-    command_args[2] = 0;
-    command_args[3] = 0;
-    append_town_item(command_args);
+    herb.kind = ITEM_KIND_HERB;
+    herb.subtype = ITEM_HEALING_HERB;
+    herb.amount = 0;
+    herb.flags = 0;
+    append_town_item(&herb);
 }

@@ -3,16 +3,16 @@
 
 /* Set the slot's flag once the callback value allows it and return the result of the callback for the flags. */
 s32 set_slot_bit_when_allowed(s32 slot) {
-    s32 value;
+    s32 flag_id;
     s32 index;
-    u8 *byte_ptr;
+    u8 *flag_bits;
 
     if (find_devkit_callback_value_index() >= 2) {
-        value = devkit_overlay_page.leading_flag_ids[slot];
-        index = value / 32;
-        byte_ptr = devkit_state_block_pointer->flag_bits;
-        byte_ptr += index;
-        *byte_ptr |= 1 << (value % 32);
+        flag_id = devkit_overlay_page.leading_flag_ids[slot];
+        index = flag_id / 32;
+        flag_bits = devkit_state_block_pointer->flag_bits;
+        flag_bits += index;
+        *flag_bits |= 1 << (flag_id % 32);
         return dispatch_by_leading_id_flags();
     }
 

@@ -22,13 +22,13 @@ void init_object_sprite_collider_without_handlers(TownObjectRecord *object, Obje
 void initialize_optional_object_state(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite, TownStateHandler *state_handlers);
 
 /* init_trigger_action_object.c */
-void init_seraphim_sword_pickup_check(TownObjectRecord *record_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+void init_seraphim_sword_pickup_check(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 /* init_item_flag_check_object.c */
-void init_hikewne_egg_pickup_check(TownObjectRecord *record_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+void init_hikewne_egg_pickup_check(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 /* select_object_state_by_mode.c */
-void select_object_state_by_mode(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 *default_value, s32 *alternate_value, struct CollisionBounds *bounds);
+void select_object_state_by_mode(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 *default_commands, s32 *alternate_commands, struct CollisionBounds *bounds);
 
 /* set_actor_drop_state.c */
 void set_actor_drop_state(TownObjectRecord *object, struct MovingCollider *collider, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);

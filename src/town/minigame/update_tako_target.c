@@ -10,10 +10,10 @@
 #include "town/minigame.h"
 #include "town/minigame/tako_child_body.h"
 
-/* Updates entity animation, vertical motion, particles, and timed removal. */
+/* Runs a Tako target: it comes up from the ground, throws when the game says so, then sinks back and is removed. */
 void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
-    TakoMinigameState *cell = entity->parent;
-    s32 cell_flags;
+    TakoMinigameState *controller = entity->parent;
+    s32 game_flags;
     s32 particles_left;
     s32 random_value;
     s32 particle_x;
@@ -24,10 +24,10 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
         }
     }
 
-    cell_flags = cell->flags;
-    cell->flags = cell_flags | TAKO_GAME_TARGET_ALIVE;
+    game_flags = controller->flags;
+    controller->flags = game_flags | TAKO_GAME_TARGET_ALIVE;
     if (entity->flags & TAKO_TARGET_SHOT_ALIVE) {
-        cell->flags = cell_flags | TAKO_GAME_TARGET_ALIVE | TAKO_GAME_SHOT_ALIVE;
+        controller->flags = game_flags | TAKO_GAME_TARGET_ALIVE | TAKO_GAME_SHOT_ALIVE;
     }
 
     advance_sprite_animation_and_textures(sprite);
@@ -60,18 +60,18 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
         break;
 
     case TAKO_TARGET_READY:
-        if (cell->flags & TAKO_GAME_THROW) {
-            TakoProjectileBody effect;
-            TakoRoundTiming *round = &tako_target_timing_table[cell->timing_pattern][cell->round];
-            TakoThrowTiming *effect_entry = &round->throws[entity->throw_index];
+        if (controller->flags & TAKO_GAME_THROW) {
+            TakoProjectileBody projectile;
+            TakoRoundTiming *round = &tako_target_timing_table[controller->timing_pattern][controller->round];
+            TakoThrowTiming *throw_timing = &round->throws[entity->throw_index];
 
-            effect.timer = effect_entry->timer;
-            effect.velocity_x = effect_entry->velocity_x;
-            effect.acceleration_x = effect_entry->acceleration_x;
-            effect.phase = TAKO_SHOT_WIND_UP;
-            effect.flags = 0;
-            effect.target = entity;
-            create_tako_projectile(&effect, motion->y.v, 0);
+            projectile.timer = throw_timing->timer;
+            projectile.velocity_x = throw_timing->velocity_x;
+            projectile.acceleration_x = throw_timing->acceleration_x;
+            projectile.phase = TAKO_SHOT_WIND_UP;
+            projectile.flags = 0;
+            projectile.target = entity;
+            create_tako_projectile(&projectile, motion->y.v, 0);
         }
         break;
 

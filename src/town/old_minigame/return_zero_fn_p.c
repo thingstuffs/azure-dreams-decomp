@@ -1,4 +1,4 @@
-/* The same code as func_800B0DB0, linked at another address. */
+/* The same code as return_zero_fn, linked at another address. */
 #include "common.h"
 #include "town/scene/hooks.h"
 

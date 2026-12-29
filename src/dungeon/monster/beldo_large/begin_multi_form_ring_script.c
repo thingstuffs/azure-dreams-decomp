@@ -20,30 +20,30 @@
 void begin_multi_form_ring_script(void) {
     ActorRecord *familiar;
     s32 slot_index;
-    ActorRecord *active_data;
-    GameState *page_8001;
-    ObjectNodeHeader *object_header;
+    ActorRecord *script_actor;
+    GameState *game;
+    ObjectNodeHeader *familiar_node;
 
     slot_index = 0;
-    page_8001 = GAME_STATE;
-    active_data = NODE_BODY(beldo_actor_node);
-    active_data->tail.scratch.beldo_large.script_active = 1;
-    page_8001->log.head.cursor = 0;
-    page_8001->log.head.repeat = 0;
-    page_8001->log.head.write_index = 0;
+    game = GAME_STATE;
+    script_actor = NODE_BODY(beldo_actor_node);
+    script_actor->tail.scratch.beldo_large.script_active = 1;
+    game->log.head.cursor = 0;
+    game->log.head.repeat = 0;
+    game->log.head.write_index = 0;
     g_dungeon_status.active_actor = 0;
     beldo_script_timer = 0;
     dungeon_floor_flags |= FLOOR_PLAYER_SURVIVES;
     GAME_STATE->log.head.flags = (GAME_STATE->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
     GAME_STATE->log.data = beldo_directional_log_scripts_entry_2_alias[0];
     encounter_script_cursor = multi_form_action_scripts[0];
-    active_data->tail.scratch.beldo_large.script_index = 0;
+    script_actor->tail.scratch.beldo_large.script_index = 0;
     do {
         familiar = dungeon_player_actor->tail.player.familiars[slot_index];
         if (familiar != 0) {
             unlink_entity_node(familiar);
-            object_header = NODE_HEADER(dungeon_player_actor->tail.player.familiars[slot_index]);
-            *(u32 *)&object_header->update_callback |= NODE_CALLBACK_RUNS;
+            familiar_node = NODE_HEADER(dungeon_player_actor->tail.player.familiars[slot_index]);
+            *(u32 *)&familiar_node->update_callback |= NODE_CALLBACK_RUNS;
         }
         slot_index += 1;
     } while (slot_index < 2);

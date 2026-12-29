@@ -2,7 +2,7 @@
 #include "shared/object_node.h"
 #include "dungeon/monster/troll.h"
 
-/* Draw the registered chain of motion line effects in mode zero. */
+/* Draw each motion line effect in the chain, passing a depth bias of zero. */
 s32 draw_segmented_motion_line_chain(struct FlashLineBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *next;
 

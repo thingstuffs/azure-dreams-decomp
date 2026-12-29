@@ -9,9 +9,9 @@
 
 /* Take the scene cost total from the money and return what is left. */
 s32 subtract_scene_cost_from_money(void) {
-    GameState *counter_state;
+    GameState *game;
 
-    counter_state = town_scene_root->town_state;
-    counter_state->town_money -= scene_shop_price_total;
-    return counter_state->town_money;
+    game = town_scene_root->town_state;
+    game->town_money -= scene_shop_price_total;
+    return game->town_money;
 }

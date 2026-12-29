@@ -4,27 +4,29 @@
 #include "sdk/libetc.h"
 
 /* Services queued sound when the time since the last VSync, in units of 256 lines and
- * cut to 8 or 9 bits, has changed; returns 2 when it has not. */
-s32 service_sound_on_vsync_elapsed_change(s32 id_mode) {
-    u16 cached_id;
-    u16 new_id;
+ * cut to 8 or 9 bits, has changed; returns 2 when it has not and nothing defined when it has. */
+s32 service_sound_on_vsync_elapsed_change(s32 mask_mode) {
+    u16 previous_elapsed;
+    u16 new_elapsed;
     u32 vsync_result;
-    u32 id_bits;
-    u32 new_id_bits;
+    u32 elapsed;
+    u32 elapsed_copy;
 
     vsync_result = VSync(1);
-    cached_id = cached_vsync_elapsed;
-    id_bits = vsync_result >> 8;
-    if (id_mode == 2 ? ((id_bits & 0x1FF) != cached_id) : ((id_bits & 0xFF) != cached_id)) {
-        new_id_bits = vsync_result >> 8;
-        if (id_mode == 2) {
-            new_id = new_id_bits & 0x1FF;
+    previous_elapsed = cached_vsync_elapsed;
+    elapsed = vsync_result >> 8;
+    if (mask_mode == 2 ? ((elapsed & 0x1FF) != previous_elapsed) : ((elapsed & 0xFF) != previous_elapsed)) {
+        elapsed_copy = vsync_result >> 8;
+        if (mask_mode == 2) {
+            new_elapsed = elapsed_copy & 0x1FF;
         } else {
-            new_id = new_id_bits & 0xFF;
+            new_elapsed = elapsed_copy & 0xFF;
         }
-        cached_vsync_elapsed = new_id;
-        return drain_audio_commands_and_service_channels();
+        cached_vsync_elapsed = new_elapsed;
+        /* BUG: retail sets no result on this path; no caller reads one. */
+        drain_audio_commands_and_service_channels();
+    } else {
+        return 2;
     }
-    return 2;
 }
 u16 cached_vsync_elapsed = 0;

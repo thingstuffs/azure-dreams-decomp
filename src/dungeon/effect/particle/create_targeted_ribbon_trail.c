@@ -12,13 +12,15 @@
 #include "dungeon/effect/sprite/ribbon_entries.h"
 #include "shared/direction.h"
 
+enum { RIBBON_ROWS = 8 };
+
 /* Create a direction- and color-selected effect and initialize its vertices. */
 void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite,
                    ObjectPosition *target_position, s32 input_color_mode)
 {
     s16 color_mode = input_color_mode;
     ActorRecord *held_source = actor;
-    s16 positions[8][3][3] = {
+    s16 launch_vectors[DIRECTION_COUNT][3][3] = {
         { { -2, 2, -1 }, { -1, 0, -2 }, { -2, -2, -1 } },
         { { -2, 0, -1 }, { -1, -1, -2 }, { 0, -2, -1 } },
         { { -2, -2, -1 }, { 0, -1, -2 }, { 2, -2, -1 } },
@@ -33,8 +35,8 @@ void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, Sp
     SpriteFrameState *render;
     ObjectPosition *effect_position;
     s32 mode;
-    s32 vertex_sentinel;
-    u32 intensity;
+    s32 left_x;
+    u32 blend_and_shade;
     s32 pair_index;
     s32 vertex_index;
     s32 axis;
@@ -50,8 +52,8 @@ void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, Sp
         register_node(object, project_sprite_chain);
 
         render = object->sprite;
-        intensity = 0x60;
-        render->tpage_abr = intensity;
+        blend_and_shade = 0x60;
+        render->tpage_abr = blend_and_shade;
         render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS | SPRITE_HIDDEN;
 
         effect_position = object->position;
@@ -59,11 +61,11 @@ void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, Sp
         effect_position->y.v = origin->y.v;
         effect_position->z.v = origin->z.v;
 
-        vertex_sentinel = -1;
-        payload->vertices[0][0] = vertex_sentinel;
+        left_x = -1;
+        payload->vertices[0][0] = left_x;
         payload->vertices[1][0] = 1;
         payload->vertices[3][0] = 1;
-        payload->vertices[2][0] = vertex_sentinel;
+        payload->vertices[2][0] = left_x;
         payload->vertices[0][2] = -0x14;
         payload->vertices[1][2] = -0x14;
         payload->vertices[2][2] = -0x14;
@@ -71,7 +73,7 @@ void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, Sp
 
         render = object->sprite;
         render->scale_x = render->scale_y = ONE;
-        render->color.c.r = render->color.c.g = render->color.c.b = intensity;
+        render->color.c.r = render->color.c.g = render->color.c.b = blend_and_shade;
 
         mode = color_mode;
         if (mode == 0) {
@@ -85,14 +87,14 @@ void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, Sp
         }
 
         payload->velocity_x =
-            positions[FACING_DIRECTION(held_source->creature.facing)][mode][0] * 0x50000;
+            launch_vectors[FACING_DIRECTION(held_source->creature.facing)][mode][0] * 0x50000;
         payload->velocity_y =
-            positions[FACING_DIRECTION(held_source->creature.facing)][mode][1] * 0x50000;
+            launch_vectors[FACING_DIRECTION(held_source->creature.facing)][mode][1] * 0x50000;
         payload->velocity_z =
-            positions[FACING_DIRECTION(held_source->creature.facing)][mode][2] << 19;
+            launch_vectors[FACING_DIRECTION(held_source->creature.facing)][mode][2] << 19;
         select_record_entry_and_value(render, ribbon_sprite_entries, 0);
 
-        for (pair_index = 0; pair_index < 8; pair_index++) {
+        for (pair_index = 0; pair_index < RIBBON_ROWS; pair_index++) {
             for (vertex_index = 0; vertex_index < 2; vertex_index++) {
                 axis = 0;
                 do {

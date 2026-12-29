@@ -11,6 +11,6 @@
 extern char player_assert_format[];
 extern char player_assert_filename[];
 
-SVECTOR *find_nearest_point_3s(SVECTOR *entries, SVECTOR *eval_context, s32 entry_count);
+SVECTOR *find_nearest_point_3s(SVECTOR *entries, SVECTOR *query_point, s32 entry_count);
 
 #endif

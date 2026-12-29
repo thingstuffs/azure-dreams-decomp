@@ -8,7 +8,7 @@
 /* The two actor selectors have different node bodies and the same linked actor list. */
 typedef struct CachedActorChoice {
     void (*animate)(struct CachedActorChoice *choice);
-    AnimatedSelectionEntry *entries[2];
+    ObjectNodeHeader *entries[2];
     ActorRecord *actors[2];
     s32 fusion_mode;
     s32 actor_count;
@@ -47,11 +47,10 @@ typedef struct CachedFamiliarBehaviorPanel {
     u8 highlight[5];
     u8 pad_39[3];
     CachedFamiliarBehaviorPackets *packets;
-    StorageDisplayBlock display;
+    MenuDisplayBlock display;
     ItemMenuDisplayPosition position;
     ItemMenuDisplayPosition part_vectors;
     ItemMenuDisplayLinks links;
-    ItemMenuPart *draw_chain;
     ItemMenuPart **parts;
     void *resources[12];
 } CachedFamiliarBehaviorPanel;
@@ -63,7 +62,7 @@ typedef struct CachedPartyChoice {
     s32 focus_step;
     s32 focus_column;
     s32 pending_delta;
-    AnimatedSelectionEntry *entries[2];
+    ObjectNodeHeader *entries[2];
     ActorRecord *actors[2];
     s32 actor_count;
     s32 transition_frames;
@@ -99,14 +98,14 @@ void update_actor_choice(CachedActorChoice *choice);
 void release_actor_choice(ObjectNodeHeader *node);
 ItemMenuPart *link_familiar_behavior_parts(ItemMenuPart **parts);
 extern char cached_floor_exit_prompt[];
-void set_cached_actor_preview_target(ObjectNodeHeader *owner, s32 actor_index);
+void set_cached_actor_preview_target(ObjectNodeHeader *node, s32 actor_index);
 
 void idle_party_choice(CachedPartyChoice *choice);
 void reorder_party_choices(CachedPartyChoice *choice);
 ObjectNodeHeader *begin_party_choice_change(CachedPartyChoice *choice, s32 delta);
-ObjectNodeHeader *refresh_party_choice_preview(ObjectNodeHeader *owner);
-s32 get_party_preview_mode(ObjectNodeHeader *owner);
-void update_party_preview_target(ObjectNodeHeader *owner, s32 actor_index);
+ObjectNodeHeader *refresh_party_choice_preview(ObjectNodeHeader *node);
+s32 get_party_preview_mode(ObjectNodeHeader *node);
+void update_party_preview_target(ObjectNodeHeader *node, s32 actor_index);
 void resume_party_choice_transition(CachedPartyChoice *choice);
 void poll_party_choice_input(CachedPartyChoice *choice);
 void update_party_choice(CachedPartyChoice *choice);
@@ -122,12 +121,12 @@ ActorRecord *get_party_choice_actor(ObjectNodeHeader *node);
     s32 repeat_ticks; \
     s32 held_buttons; \
  \
-    if (choice->directional_enabled && (input->buttons & 0xa000)) { \
-        if (input->pressed_buttons & 0x2000) { \
+    if (choice->directional_enabled && (input->controller.held & 0xa000)) { \
+        if (input->controller.pressed & 0x2000) { \
             delta = 1; \
             choice->repeat_ticks = 0; \
             choice->transition_frames = 4; \
-        } else if (input->pressed_buttons & 0x8000) { \
+        } else if (input->controller.pressed & 0x8000) { \
             delta = -1; \
             choice->repeat_ticks = 0; \
             choice->transition_frames = 4; \
@@ -135,7 +134,7 @@ ActorRecord *get_party_choice_actor(ObjectNodeHeader *node);
             repeat_ticks = choice->repeat_ticks; \
             if (repeat_ticks >= 9) { \
                 choice->repeat_ticks = repeat_ticks - 2; \
-                held_buttons = input->buttons; \
+                held_buttons = input->controller.held; \
                 if (held_buttons & 0x2000) { \
                     delta = 1; \
                     choice->transition_frames = 3; \
@@ -149,12 +148,12 @@ ActorRecord *get_party_choice_actor(ObjectNodeHeader *node);
         } \
     } \
     if (delta == 0) { \
-        if (input->pressed_buttons & 1) { \
+        if (input->controller.pressed & 1) { \
             if (choice->selected_index != 0) { \
                 choice->transition_frames = 4; \
                 delta = -1; \
             } \
-        } else if (input->pressed_buttons & 2) { \
+        } else if (input->controller.pressed & 2) { \
             if (choice->actor_count == 2 && choice->selected_index != 1) { \
                 choice->transition_frames = 4; \
                 delta = 1; \
@@ -186,7 +185,7 @@ void advance_familiar_behavior_opening(CachedFamiliarBehaviorPanel *panel);
 void populate_familiar_behavior_labels(CachedFamiliarBehaviorPanel *panel);
 void initialize_familiar_behavior_display(CachedFamiliarBehaviorPanel *panel,
                                                   ItemMenuDisplayLinks *links,
-                                                  StorageDisplayBlock *display,
+                                                  MenuDisplayBlock *display,
                                                   ItemMenuDisplayPosition *position);
 void position_familiar_behavior_cursor(CachedFamiliarBehaviorPanel *panel, s32 mode);
 void initialize_familiar_behavior_parts(CachedFamiliarBehaviorPanel *panel);
@@ -209,5 +208,6 @@ void advance_party_choice_focus(CachedPartyChoice *choice);
 void advance_party_choice_transition(CachedPartyChoice *choice);
 void spread_actor_choices(CachedActorChoice *choice);
 void spread_party_choices(CachedPartyChoice *choice);
+void remove_familiar_behavior_panel(struct CachedFamiliarBehaviorPanel *panel);
 
 #endif

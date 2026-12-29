@@ -33,7 +33,7 @@ enum GarudaTileFlightPhase {
 /* Advance a timed movement animation, snap the entity to its tile, and finish the action. */
 void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
-    s32 direction_work[2];
+    s32 facing_flags[2];
     s32 move_ticks;
     s32 target_x;
     s32 world_x;
@@ -44,7 +44,7 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
     s32 next_move_ticks;
     s32 entity_flags;
     s32 facing_index;
-    DungeonGlobalStatus *global_base;
+    DungeonGlobalStatus *dungeon_status;
 
     switch (body->action_phase) {
     case GARUDA_TILE_FLIGHT_WAIT_FRAMES:
@@ -138,9 +138,9 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
     spend_actor_mp(entity, MP_PER_STEP_OR_WAIT);
     advance_status_timers(entity);
 
-    global_base = &g_dungeon_status;
-    if (global_base->activity_counts.parts.pending_movement_count != 0) {
-        global_base->activity_counts.parts.pending_movement_count--;
+    dungeon_status = &g_dungeon_status;
+    if (dungeon_status->activity_counts.parts.pending_movement_count != 0) {
+        dungeon_status->activity_counts.parts.pending_movement_count--;
     }
 
     entity_flags = entity->creature.state_flags;
@@ -152,7 +152,7 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
         if (entity_flags & ACTOR_PLAYER_AWARE) {
             entity->creature.facing = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_x, reference_tile_object.tile_y, direction_work);
+                reference_tile_object.tile_x, reference_tile_object.tile_y, facing_flags);
         }
     }
     body->action_callback.handler = dispatch_garuda_actions;

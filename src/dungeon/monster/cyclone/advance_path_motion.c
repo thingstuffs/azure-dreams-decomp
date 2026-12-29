@@ -27,7 +27,7 @@ void advance_path_motion(ActorRecord *body, ObjectPosition *position, SpriteFram
     s32 old_y;
     s32 next_x;
     s32 next_y;
-    s32 move_flag;
+    s32 player_side;
 
     if (((s8)actor->creature.movement_queue_state > 0) && (actor->creature.movement_queue_state
         > actor->creature.action_param)) {
@@ -47,11 +47,11 @@ void advance_path_motion(ActorRecord *body, ObjectPosition *position, SpriteFram
         sprite->tile_x = actor->creature.path_x[actor->creature.action_param];
         sprite->tile_y = actor->creature.path_y[actor->creature.action_param];
         actor->creature.action_param++;
-        move_flag = actor->creature.state_flags & ACTOR_PLAYER_SIDE;
+        player_side = actor->creature.state_flags & ACTOR_PLAYER_SIDE;
         next_x = sprite->tile_x;
         next_y = sprite->tile_y;
         new_cell_mask = TILE_OTHER_SIDE_COUNT_MASK;
-        if (move_flag) {
+        if (player_side) {
             new_cell_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             set_tile_flags_or_count_occupant(next_x, next_y, new_cell_mask);
         } else {

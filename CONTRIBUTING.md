@@ -144,7 +144,7 @@ proof that a rewrite is safe.
 | Locals and parameters | `snake_case` | `slot_index` |
 | Constants and macros | `UPPER_SNAKE_CASE` | `ITEM_KIND_HERB` |
 | Unknown fields | Offset-based `unk_XX` with explicit padding | `unk_1C` |
-| Unrecovered functions/data | Keep the address identifier | `func_800542A4`, `D_80011F48` |
+| Unrecovered functions/data | Keep the address identifier | `func_800542A4`, `D_` and the address |
 
 Use a verb for a function where it describes the operation; preserve an
 original developer spelling proven by the disc. Names need to be unique within

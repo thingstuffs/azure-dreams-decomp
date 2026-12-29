@@ -28,7 +28,7 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
     case GYM_OBJECT_FLY:
     case GYM_OBJECT_LAST_FLY:
     {
-        s32 y;
+        s32 z;
         u16 score;
         s16 signed_score;
 
@@ -36,8 +36,8 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
             break;
         }
 
-        y = motion->z.v;
-        if (y > (s32)0xFFF00000) {
+        z = motion->z.v;
+        if (z > (s32)0xFFF00000) {
             if (!(controller->flags & GYM_MISSED)) {
                 SD_Call(AUDIO_REFUSED);
             }
@@ -45,7 +45,7 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
             obj->state = GYM_OBJECT_REMOVE;
             return;
         }
-        if (y <= (s32)0xFFA00000) {
+        if (z <= (s32)0xFFA00000) {
             break;
         }
 
@@ -115,12 +115,12 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
     case GYM_OBJECT_FIRST_RISE:
     {
         ObjectPosition *target = &view_reference_entity;
-        s32 target_z = target->y.v;
-        s32 z = motion->y.v;
-        s32 y = motion->z.v;
-        s32 offset_y = y + 0x600000;
-        motion->y.v = z + ((target_z - z) >> 1);
-        motion->z.v = y + ((target->z.v - offset_y) >> 1);
+        s32 target_y = target->y.v;
+        s32 y = motion->y.v;
+        s32 z = motion->z.v;
+        s32 offset_z = z + 0x600000;
+        motion->y.v = y + ((target_y - y) >> 1);
+        motion->z.v = z + ((target->z.v - offset_z) >> 1);
         if (obj->timer <= 0) {
             obj->state = GYM_OBJECT_HELD;
         }
@@ -149,17 +149,17 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
     case GYM_OBJECT_LAST_PLACE:
     {
         s32 x;
-        s32 z;
         s32 y;
+        s32 z;
 
         controller->flags |= GYM_LAST_DONE;
         x = motion->x.v;
-        z = motion->y.v;
-        y = motion->z.v;
+        y = motion->y.v;
+        z = motion->z.v;
 
         motion->x.v = x + ((0x03800000 - x) >> 1);
-        motion->y.v = z + ((0x03C00000 - z) >> 1);
-        motion->z.v = y + ((-y) >> 1);
+        motion->y.v = y + ((0x03C00000 - y) >> 1);
+        motion->z.v = z + ((-z) >> 1);
         if (obj->timer > 0) {
             break;
         }

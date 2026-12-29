@@ -6,7 +6,7 @@
 #include "shared/object_node.h"
 
 void *select_square_entry_or_alternate(SceneObjectSet *set, s32 unused, s32 selection) {
-    void *records = town_map_square_entry_response_entries;
+    ScenePositionEntry *records = town_map_square_entry_response_entries;
     void *result;
     void *selected;
     result = update_entry_flags_and_get_response(records, scene_dispatch_required_flags, set, selection);

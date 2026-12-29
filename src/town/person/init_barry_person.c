@@ -6,7 +6,7 @@
 
 
 
-/* Calls func_800C3050 with actor, 0x10, D_800D5358, D_800D535C, D_800D5328, D_800D5330. */
+/* Registers the object as TOWN_PERSON_BARRY with its state, handler, animation and descriptor tables. */
 #include "town/person/object_slots.h"
 
 void init_barry_person(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {

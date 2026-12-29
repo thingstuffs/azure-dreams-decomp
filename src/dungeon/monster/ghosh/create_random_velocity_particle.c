@@ -10,7 +10,8 @@
 #include "slus.h"
 #include "dungeon/monster/ghosh.h"
 
-/* Creates a visual effect at an offset position with randomized state. */
+enum { GHOSH_PARTICLE_GRAY = 0x16 };
+
 /* Creates an offset dark-gray Ghosh particle with randomized velocity, scale 0x400, and the
  * growing-particle callback. */
 void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32 y_offset, s32 z_offset)
@@ -18,15 +19,15 @@ void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32
     ObjectNodeHeader *object;
     ObjectPosition *transform;
     SpriteFrameState *display;
-    GhoshGrowingParticleBody *state;
+    GhoshGrowingParticleBody *particle;
     s32 random_value;
     s32 z_fixed;
     u16 x_integer;
 
     object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != 0) {
-        state = NODE_BODY(object);
-        state->remaining_ticks = 0x1A;
+        particle = NODE_BODY(object);
+        particle->remaining_ticks = 0x1A;
         object->update_callback = update_accelerating_growing_particle;
         register_node(object, project_sprite_chain);
 
@@ -47,15 +48,15 @@ void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32
         transform->z.w.i += z_offset;
 
         random_value = rand();
-        state->velocity_x = random_value - 0x8000;
+        particle->velocity_x = random_value - 0x8000;
         random_value = rand();
-        state->velocity_y = random_value - 0x8000;
+        particle->velocity_y = random_value - 0x8000;
         random_value = rand();
-        state->velocity_z = random_value - 0x40000;
+        particle->velocity_z = random_value - 0x40000;
 
         display = object->sprite;
         display->scale_x = display->scale_y = ONE / 4;
-        display->color.c.r = display->color.c.g = display->color.c.b = 0x16;
+        display->color.c.r = display->color.c.g = display->color.c.b = GHOSH_PARTICLE_GRAY;
         display->clut = CLUT_ID(240, 503);
         display->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(display, effect_sprite_sources, 0);

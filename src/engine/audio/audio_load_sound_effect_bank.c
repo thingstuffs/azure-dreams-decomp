@@ -8,8 +8,6 @@
 #include "slus/gpu_scratch_data.h"
 #include "engine/cd_commands.h"
 
-/* Per-id "last processed" byte counter, indexed by field0-1. */
-
 /*
  * Skips an already loaded bank; otherwise drains audio work, loads both descriptor payloads
  * through CD, installs the scratch sound payload, and requests the slot load. Services audio

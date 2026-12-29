@@ -4,7 +4,16 @@
 #include "common.h"
 #include "shared/sprite_part_command.h"
 
-/* Body of the effect that cast_blume_targeted_spell creates and update_fading_motion_effect advances. */
+/* Projection of the fading spell sprite. */
+enum {
+    BLUME_NEAR_DEPTH = 10,
+    BLUME_CENTER_X = 160,
+    BLUME_CENTER_Y = 120,
+    BLUME_UV_CARRY = 0x100
+};
+#define BLUME_DEPTH_COUNT 470U
+
+/* Created when Blume releases its spell and used by its fading-motion callback. */
 typedef struct BlumeFadingMotionBody {
     u16 unk_00;
     u8 initial_red;

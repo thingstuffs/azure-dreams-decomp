@@ -9,11 +9,11 @@
 
 /* Empty the goods history: clear the history itself and its head indices. */
 void clear_state_history_and_head_indices(void) {
-    GameState *context_base;
+    GameState *game;
 
-    context_base = town_scene_root->town_state;
-    clear_bytes(context_base->goods_history[0], 0xC0);
-    clear_bytes(context_base->goods_history_heads, 0x10);
+    game = town_scene_root->town_state;
+    clear_bytes(game->goods_history[0], 0xC0);
+    clear_bytes(game->goods_history_heads, 0x10);
 }
 
 /* Apply the furniture marked for purchase: set each one's save flag and any bike flag, or empty the goods history for

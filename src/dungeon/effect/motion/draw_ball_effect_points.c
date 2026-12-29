@@ -24,7 +24,7 @@ s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_posi
     s32 color_value;
     u16 draw_page;
     ObjectNodeHeader *next_node;
-    void *next_data;
+    void *next_point;
 
     particle_effect_active = 1;
     point = first_point;
@@ -66,8 +66,8 @@ s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_posi
         }
         next_node = NODE_HEADER(point)->chain_next;
         if (next_node != 0) {
-            next_data = next_node + 1;
-            point = next_data;
+            next_point = next_node + 1;
+            point = next_point;
             position = next_node->position;
             continue;
         }

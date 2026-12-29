@@ -12,7 +12,8 @@
 
 
 
-/* Scans along a heading for an object within the height range and records the stopping coordinates. */
+/* Returns the first actor ahead within height reach, or 0 at the map edge or an obstacle, with negated values left
+ * in the target tile; at full range any height counts on the last tile. */
 ActorRecord *scan_actor_along_heading(ActorRecord *actor, s32 start_x, s32 start_y, s16 heading, s16 max_steps)
 {
     s32 dir;

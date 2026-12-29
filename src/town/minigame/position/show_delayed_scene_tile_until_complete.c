@@ -13,11 +13,11 @@
 void show_delayed_scene_tile_until_complete(MenuLineBody *tile)
 {
     s16 state;
-    TownCollectionSequence *status_data;
+    TownCollectionSequence *sequence;
     u16 flags;
 
     state = tile->state;
-    status_data = tile->owner;
+    sequence = tile->owner;
     switch (state) {
     case 0:
         tile->timer--;
@@ -29,7 +29,7 @@ void show_delayed_scene_tile_until_complete(MenuLineBody *tile)
         tile->panel.flags = flags; tile->state++;
         break;
     case 1:
-        if (status_data->flags & TOWN_COLLECTION_FINISHED) {
+        if (sequence->flags & TOWN_COLLECTION_FINISHED) {
             NODE_MARK_REMOVE(tile);
         }
         break;

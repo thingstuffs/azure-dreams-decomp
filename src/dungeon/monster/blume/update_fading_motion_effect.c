@@ -8,8 +8,9 @@
 
 /* Update the effect countdown and motion, fade its color, and flag expiration. */
 void update_fading_motion_effect(BlumeFadingMotionBody *effect, ObjectPosition *transform, SpriteFrameState *sprite) {
-    u16 next_value;
-    u16 next_total;
+    u16 height_step;
+    u16 rise_step;
+    u16 height;
     s16 ticks_left;
 
     effect->ticks_left--;
@@ -22,18 +23,18 @@ void update_fading_motion_effect(BlumeFadingMotionBody *effect, ObjectPosition *
     }
 
     if (effect->ticks_left < 10) {
-        next_value = effect->height_step + 1;
-        next_total = effect->height + next_value;
-        effect->height_step = next_value;
-        effect->height = next_total;
+        height_step = effect->height_step + 1;
+        height = effect->height + height_step;
+        effect->height_step = height_step;
+        effect->height = height;
     } else {
         effect->height++;
     }
 
     if (effect->ticks_left < 11) {
-        next_value = effect->rise_step + 2;
-        effect->rise_step = next_value;
-        transform->z.w.i -= next_value;
+        rise_step = effect->rise_step + 2;
+        effect->rise_step = rise_step;
+        transform->z.w.i -= rise_step;
     }
 
     ticks_left = effect->ticks_left;

@@ -65,7 +65,7 @@ struct ActorRecord *spawn_blume(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spa
 
 void resume_blume_actions_after_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_blume_random_warp(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
-void resume_blume_actions_after_fade_in(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
+void finish_blume_fade_in(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 
 void resume_blume_actions_after_terrain_interpolation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 

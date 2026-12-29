@@ -9,7 +9,7 @@
 
 /* Dispatch a code using the active table, with special handling for code 0x3E. */
 void *select_response_by_scene_started(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
-    s32 *active_table;
+    ScenePositionEntry *active_table;
     void *response;
 
     if (scene_dispatch_started != 0) {

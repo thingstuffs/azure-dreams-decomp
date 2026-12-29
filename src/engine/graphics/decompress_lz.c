@@ -2,6 +2,9 @@
 
 #include "engine/graphics.h"
 
+enum { LZ_LENGTH_MASK = 0xF };
+enum { LZ_FLAG_BITS = 8 };
+
 /* Decompress an LZ stream with LSB-first flags and return the end of the output. */
 u8 *decompress_lz(u8 *src, void *output) {
     u8 *dst = output;
@@ -18,7 +21,7 @@ u8 *decompress_lz(u8 *src, void *output) {
         if (--bits_left == 0) {
             flags = *src;
             src++;
-            bits_left = 8;
+            bits_left = LZ_FLAG_BITS;
         }
         if ((flags & 1) == 0) {
             flags = flags >> 1;
@@ -33,7 +36,7 @@ u8 *decompress_lz(u8 *src, void *output) {
         if (bits_left == 0) {
             flags = *src;
             src++;
-            bits_left = 8;
+            bits_left = LZ_FLAG_BITS;
         }
         if ((flags & 1) == 0) {
             offset = (*src << 8) | src[1];
@@ -41,7 +44,7 @@ u8 *decompress_lz(u8 *src, void *output) {
             if (offset == 0) {
                 break;
             }
-            copy_count = offset & 0xF;
+            copy_count = offset & LZ_LENGTH_MASK;
             src += 2;
             if (copy_count != 0) {
                 copy_count += 2;
@@ -57,7 +60,7 @@ u8 *decompress_lz(u8 *src, void *output) {
             if (bits_left == 0) {
                 flags = *src;
                 src++;
-                bits_left = 8;
+                bits_left = LZ_FLAG_BITS;
                 copy_count = (flags & 1) << 1;
             } else {
                 copy_count = (flags & 1) << 1;
@@ -67,7 +70,7 @@ u8 *decompress_lz(u8 *src, void *output) {
             if (bits_left == 0) {
                 flags = *src;
                 src++;
-                bits_left = 8;
+                bits_left = LZ_FLAG_BITS;
             }
             copy_count += 2;
             copy_count += flags & 1;

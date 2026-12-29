@@ -5,9 +5,13 @@
 #include "slus/display_commands.h"
 #include "slus.h"
 
-/* Apply command colors or draw settings to a GPU packet and return the next record. */
+enum { DISPLAY_EXTENSION_TYPE_MASK = 0x7C };
+enum { DISPLAY_CLASS_MASK = 0xF0 };
+
+/* Apply tints or draw settings to the GPU packet. Return the last command record used, including any extra color
+ * record. */
 CommandSlot *build_tinted_command_packet(SpriteColor *tint0, SpriteColor *tint1,
-                    void *packet_arg, CommandSlot *record, CommandSlot *slot, s32 *count)
+                    void *packet_arg, CommandSlot *command_cursor, CommandSlot *slot, s32 *count)
 {
     ColorCommand *command = &slot->color;
     DisplayQuadPacket *packet = packet_arg;
@@ -28,7 +32,7 @@ CommandSlot *build_tinted_command_packet(SpriteColor *tint0, SpriteColor *tint1,
         packet->color0.word = command->color;
         multiply_rgb_tint_saturated(packet_color, tint0);
         multiply_rgb_tint_saturated(packet_color, tint1);
-        packet->word_count = 5;
+        packet->word_count = GPU_POLY_F4_LENGTH;
         flat->xy1.word = packet->xy1;
         flat->xy2.word = packet->xy2;
         flat->xy3.word = packet->xy3;
@@ -38,7 +42,7 @@ CommandSlot *build_tinted_command_packet(SpriteColor *tint0, SpriteColor *tint1,
         packet->color0.word = command->color;
         multiply_rgb_tint_saturated(packet_color, tint0);
         multiply_rgb_tint_saturated(packet_color, tint1);
-        packet->word_count = 5;
+        packet->word_count = GPU_LINE_F3_LENGTH;
         flat->xy3.word = GPU_LINE_END;
         packet->color0.c.code = command->code;
         flat->xy0.word = packet->xy1;
@@ -49,9 +53,9 @@ CommandSlot *build_tinted_command_packet(SpriteColor *tint0, SpriteColor *tint1,
         packet->color0.word = command->color;
         multiply_rgb_tint_saturated(packet_color, tint0);
         multiply_rgb_tint_saturated(packet_color, tint1);
-        record++;
-        vertex_colors = &record->colors;
-        length_or_code = 8;
+        command_cursor++;
+        vertex_colors = &command_cursor->colors;
+        length_or_code = GPU_POLY_G4_LENGTH;
         packet_color = &packet->color1.c.r;
         packet->word_count = length_or_code;
         packet->color0.c.code = primitive_type;
@@ -67,11 +71,11 @@ CommandSlot *build_tinted_command_packet(SpriteColor *tint0, SpriteColor *tint1,
         packet->color3.word = vertex_colors->vertex3_color;
         multiply_rgb_tint_saturated(packet_color, tint0);
         multiply_rgb_tint_saturated(packet_color, tint1);
-        return record;
+        return command_cursor;
     } else if (primitive_type == GPU_POLY_GT4) {
-        record = build_gouraud_quad_packet(tint0, tint1, packet_arg, record, &slot->part);
+        command_cursor = build_gouraud_quad_packet(tint0, tint1, packet_arg, command_cursor, &slot->part);
     } else if (!(opcode & 0x80)) {
-        return record;
+        return command_cursor;
     } else {
         length_or_code = opcode & 0x7F;
         if (length_or_code == 0) {
@@ -82,23 +86,23 @@ CommandSlot *build_tinted_command_packet(SpriteColor *tint0, SpriteColor *tint1,
             tex_window.h = window->height_minus_one + 1;
             SetTexWindow(packet_arg, &tex_window);
         } else {
-            extended_type = length_or_code & 0x7C;
+            extended_type = length_or_code & DISPLAY_EXTENSION_TYPE_MASK;
             if (length_or_code == 1) {
                 DrawModeCommand *mode = &slot->mode;
                 SetDrawMode(packet_arg, 1, mode->dither, (s16)mode->tpage, 0);
-            } else if (extended_type == 0x30) {
-                record = build_elliptical_triangle_fan(tint0, tint1, packet_arg, record, &slot->fan, count, 1);
-            } else if (extended_type == 0x20) {
-                record = build_elliptical_triangle_fan(tint0, tint1, packet_arg, record, &slot->fan, count, 0);
+            } else if (extended_type == GPU_POLY_G3) {
+                command_cursor = build_elliptical_triangle_fan(tint0, tint1, packet_arg, command_cursor, &slot->fan, count, 1);
+            } else if (extended_type == GPU_POLY_F3) {
+                command_cursor = build_elliptical_triangle_fan(tint0, tint1, packet_arg, command_cursor, &slot->fan, count, 0);
             }
         }
     }
-    return record;
+    return command_cursor;
 }
 
 /* Step over one display command: a shaded command (0x30) is followed by its colour slot. */
 DisplayCommand *advance_packed_record_by_type(DisplayCommand *command) {
-    u8 type = command->code & 0xF0;
+    u8 type = command->code & DISPLAY_CLASS_MASK;
 
     switch (type) {
     case 0x30:

@@ -25,7 +25,7 @@ typedef struct ItemWindowBody {
     MenuDisplayBlock display;
     ItemMenuDisplayPosition position;
     ItemMenuDisplayPosition part_vector;
-    MenuPartsDrawRoot draw_root;
+    ItemMenuDisplayLinks draw_root;
     struct ItemMenuPart **parts;
     void *buffers[7];
     ColorCommand *commands;
@@ -41,8 +41,7 @@ extern u8 item_window_chain_indices[13];
 
 extern u8 item_window_part_0_widget_resource[9];
 extern u8 item_window_row_widget_resource[9];
-extern u8 item_window_editor_command_labels[9];
-extern void *func_8004DC14(const char *text, s32 glyph_style);
+extern char item_window_editor_command_labels[9];
 #include "engine/util/field_buffer.h"
 #include "engine/sprite.h"
 #include "engine/node/registration.h"
@@ -57,17 +56,17 @@ void select_item_window_entry_data(ItemWindowBody *window_body);
 s32 is_final_action_text_empty(ItemWindowBody *window);
 void handle_item_window_input(ItemWindowBody *menu);
 void update_text_editor_actions(ItemWindowBody *menu);
-void step_text_editor_open_animation(ItemWindowBody *entity);
+void step_text_editor_open_animation(ItemWindowBody *window);
 void clear_item_window_entry_data(struct ItemMenuPart **parts);
 void set_item_window_entry_default_data(struct ItemMenuPart **parts);
 ColorCommand *init_action_row_sprites(ColorCommand *entries);
 void init_large_editor_descriptor(ColorCommand *packet);
 void init_small_editor_descriptor(ColorCommand *packet);
-void init_item_window_display_defaults(ItemWindowBody *unused, MenuPartsDrawRoot *owner, MenuDisplayBlock *patch,
+void init_item_window_display_defaults(ItemWindowBody *unused, ItemMenuDisplayLinks *owner, MenuDisplayBlock *patch,
                                        ItemMenuDisplayPosition *position);
-void initialize_item_window_layout(ItemWindowBody *window, struct ItemMenuPart **owners);
-void initialize_text_editor_context(ItemWindowBody *window, ObjectNodeHeader *owner, s32 initial_value, char *text);
-void init_item_window_object(ItemWindowBody *window, ObjectNodeHeader *owner, s32 initial_value, char *text);
+void initialize_item_window_layout(ItemWindowBody *window, struct ItemMenuPart **parts);
+void initialize_text_editor_context(ItemWindowBody *window, ObjectNodeHeader *owner, s32 item_kind, char *text);
+void init_item_window_object(ItemWindowBody *window, ObjectNodeHeader *owner, s32 item_kind, char *text);
 s32 allocate_item_window_buffers(ItemWindowBody *window, s32 entry_count);
 void release_item_window_handle(struct ItemMenuPart **parts);
 void enable_item_window(ObjectNodeHeader *node);

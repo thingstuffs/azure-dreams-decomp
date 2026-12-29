@@ -9,14 +9,14 @@
 /* Closes the card chooser and passes the request on: mode 0 opens the screen that loads, copies or deletes saves, any
  * other mode the screen that saves. */
 void card_boot_open_save_or_load_screen(CardChooserBody *menu) {
-    s32 value;
+    s32 mode;
 
     release_devkit_node_handles(NODE_HEADER(menu));
-    value = menu->mode;
-    if (value == 0) {
+    mode = menu->mode;
+    if (mode == 0) {
         card_dev_create_load_and_manage_screen(menu->request);
         return;
     } else {
-        card_dev_create_save_destination_screen(menu->request, value);
+        card_dev_create_save_destination_screen(menu->request, mode);
     }
 }

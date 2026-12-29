@@ -4,7 +4,7 @@
 #include "common.h"
 #include "shared/sprite_part_command.h"
 
-/* Resident selection-display record; consumers install its address. */
+/* Sprite commands of the right-hand marker that the menu screens show. */
 extern SpritePartCommand menu_right_marker_commands[];
 
 #endif

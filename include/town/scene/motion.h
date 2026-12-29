@@ -38,7 +38,7 @@ void old_tako_advance_particle_until_timeout(ScatteredSeedEffectBody *effect, Ob
 void *update_entry_flags_and_get_response(struct ScenePositionEntry *entries, s16 *required_flags, struct SceneObjectSet *set, s32 selection);
 
 /* blend_position_and_trace.c */
-void blend_position_and_trace(s32 first_input, s32 second_input, s32 blend_weight, s32 remaining_weight);
+void blend_position_and_trace(s32 first_person_id, s32 second_person_id, s32 blend_weight, s32 remaining_weight);
 
 /* init_aunt_pool_person.c */
 void init_aunt_pool_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
@@ -51,16 +51,11 @@ s16 min_sampled_position_minus_y_offset(ObjectPosition *motion);
 
 /* copy_callback_value_to_destination.c */
 struct TownSpawnEntry;
-void copy_spawn_offsets_by_callback_index(struct TownSpawnEntry *destination, const void *offset_list);
+void copy_spawn_offsets_of_home_rank(struct TownSpawnEntry *destination, const void *offset_list);
 
 /* copy_selected_row_to_player_position.c */
 void store_selected_dish_in_script_var(void);
 
-/* old_slots_draw_reel.c */
-void old_slots_draw_reel(s16 column, s16 row, s16 scroll_y);
-
-/* enable_position_offset.c */
-void request_vivian_outing_rescan(void);
 
 /* get_box_overlap_axis.c */
 struct CollisionOverlap *get_box_overlap_axis(struct SceneCollider *first_box, struct MovingCollider *second_box);
@@ -78,7 +73,7 @@ void old_tako_tick_timed_sound(struct TimedSoundObject *object);
 #include "town/scene/fixed_position.h"
 
 /* run_scene_callback_with_position_shift.c */
-void run_scene_callback_with_position_shift(void);
+void store_shifted_player_position_and_facing(void);
 
 /* scale_scene_position.c */
 void scale_scene_position(void);
@@ -103,13 +98,13 @@ struct SpriteFrameState;
 void old_tako_update_tinted_particle(void *object, ObjectPosition *motion, struct SpriteFrameState *visual);
 
 /* Script command for building on the scene lot. */
-void build_scene_land_building(void);
+void build_temple_on_temple_lot(void);
 
 void shift_scene_position_left_down(void);
 
 extern s32 birth_rescan_requested;
 extern ObjectPosition cherrl_house_player_position;
-extern void **town_scene_slot_45_animation_tables[];
+extern TownAnimationSource *town_scene_slot_45_animation_tables[];
 extern PersonDescriptor town_scene_slot_45_descriptor[];
 extern TownStateHandler town_scene_slot_45_state_handlers[];
 extern TownIndexedHandler town_scene_slot_45_indexed_handlers[];
@@ -117,4 +112,7 @@ extern TownIndexedHandler town_scene_slot_45_indexed_handlers[];
 extern char blend_position_first_vector_label[8];
 extern char blend_position_result_vector_label[8];
 extern char blend_position_second_vector_label[8];
+void old_tako_create_timed_sound(s16 timer);
+void old_tako_create_tinted_particle(s32 color, s32 x, s32 y, s32 z);
+
 #endif

@@ -42,20 +42,18 @@
 #include "shared/disc_layout.h"
 
 
-/* Advances the actor replacement sequence, including its visual effects and cleanup. */
-/* Loads Kid's transition effects, fades the view tint and emits seven rotated sprites, then replaces the
- * actor and restores facing. */
+/* Loads Kid's transition effects, fades the view tint and emits seven rotated sprites, then replaces the actor. */
 void advance_actor_replacement_sequence(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 direction;
     u16 previous_ticks;
-    u8 status;
+    u8 cue_seek_done;
     ActorEffectColor *target_color;
-    GameWork *scene_color = &g_game_work;
+    GameWork *game_work = &g_game_work;
     SpriteFrameState *model_sprite;
     u8 *direction_frames;
     ObjectNodeHeader *node;
     SpriteFrameState *effect_sprite;
-    ActorRecord *model;
+    ActorRecord *new_actor;
 
     switch (body->action_phase) {
     case ACTOR_REPLACE_DELAY:
@@ -90,9 +88,9 @@ void advance_actor_replacement_sequence(ActorRecord *body, ObjectPosition *posit
     case ACTOR_REPLACE_TINT_VIEW:
         previous_ticks = body->action_timer;
         if (--body->action_timer <= 0) {
-            status = kid_cue_seek_done;
+            cue_seek_done = kid_cue_seek_done;
             body->action_timer = previous_ticks;
-            if (status == 0) {
+            if (cue_seek_done == 0) {
                 return;
             }
             body->action_phase++;
@@ -100,12 +98,12 @@ void advance_actor_replacement_sequence(ActorRecord *body, ObjectPosition *posit
             return;
         }
         target_color = actor_effect_color_targets[get_actor_element_index(actor)];
-        scene_color->view.tint.parts.r +=
-            (target_color->r - scene_color->view.tint.parts.r) / body->action_timer;
-        scene_color->view.tint.parts.g +=
-            (target_color->g - scene_color->view.tint.parts.g) / body->action_timer;
-        scene_color->view.tint.parts.b +=
-            (target_color->b - scene_color->view.tint.parts.b) / body->action_timer;
+        game_work->view.tint.parts.r +=
+            (target_color->r - game_work->view.tint.parts.r) / body->action_timer;
+        game_work->view.tint.parts.g +=
+            (target_color->g - game_work->view.tint.parts.g) / body->action_timer;
+        game_work->view.tint.parts.b +=
+            (target_color->b - game_work->view.tint.parts.b) / body->action_timer;
         return;
     case ACTOR_REPLACE_CREATE_OVERLAY:
     {
@@ -177,9 +175,9 @@ void advance_actor_replacement_sequence(ActorRecord *body, ObjectPosition *posit
         body->action_timer = 0x10;
         body->action_phase++;
         actor->creature.target->creature.facing = actor->creature.facing;
-        model = actor->creature.target;
-        model_sprite = NODE_HEADER(model)->sprite;
-        direction = VIEW_DIRECTION(model->creature.facing);
+        new_actor = actor->creature.target;
+        model_sprite = NODE_HEADER(new_actor)->sprite;
+        direction = VIEW_DIRECTION(new_actor->creature.facing);
         direction_frames = model_sprite->frameTable;
         set_sprite_group_frame(model_sprite, direction_frames[direction], model_sprite->frame_index);
         model_sprite->flags &= ~SPRITE_FLIP_X;

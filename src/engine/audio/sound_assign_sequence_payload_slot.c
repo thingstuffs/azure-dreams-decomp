@@ -6,12 +6,12 @@
 
 /* Keeps the samples just read for the sound bank whose event this is: 17, 18, 20 and 24 are banks 0 to 3. */
 void sound_assign_bank_payload(s32 selector) {
-    s32 slot_id;
+    s32 bank_command;
     void *payload;
 
     payload = read_sound_payload_slot();
-    slot_id = selector & 0xFFFF;
-    switch (slot_id) {
+    bank_command = selector & 0xFFFF;
+    switch (bank_command) {
     case 17:
         audio_bank_owner_payloads[0] = payload;
         return;

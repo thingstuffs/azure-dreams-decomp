@@ -23,18 +23,18 @@ static __inline__ void store_second_coord(CardChoiceDisplayNode *node, CardDevDi
 }
 
 /* Positions the object's record and updates the selected row. */
-void configure_card_grid_entry(CardDevDialogDisplay *dialog, s32 column, s32 mode, s32 row, s32 value)
+void configure_card_grid_entry(CardDevDialogDisplay *dialog, s32 byte_offset, s32 glyph_count, s32 row, s32 first_glyph)
 {
     u32 column_tripled;
-    ColorCommand *position;
+    ColorCommand *highlight_command;
     CardChoiceDisplayNode *record;
 
-    column_tripled = column * 3;
+    column_tripled = byte_offset * 3;
     record = dialog->entries[5];
-    position = &dialog->command_buffer[22].color;
+    highlight_command = &dialog->command_buffer[22].color;
     store_first_coord(record, dialog, column_tripled);
     store_second_coord(record, dialog, row);
-    init_menu_row_entry(dialog, position, mode);
-    record->draw_commands = position;
-    card_dev_mark_row_entry_range(dialog->entries[row]->draw_commands, value, mode);
+    init_menu_row_entry(dialog, highlight_command, glyph_count);
+    record->draw_commands = highlight_command;
+    card_dev_mark_row_entry_range(dialog->entries[row]->draw_commands, first_glyph, glyph_count);
 }

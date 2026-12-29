@@ -26,16 +26,16 @@ struct DroppedObjectMotionBody;
 
 /* Uses a holy item: puts a timed Holy Beam on the user's room if it has none. A monster eats it instead, and thrown
  * it attacks. */
-s32 use_item_to_make_room_holy(ActorRecord *target, DungeonItemEntry *item, s16 action,
-    struct DroppedObjectMotionBody *action_param)
+s32 use_item_to_make_room_holy(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
+    struct DroppedObjectMotionBody *thrown)
 {
-    SpriteFrameState *record_obj;
-    void *random_value;
-    void *event_value;
-    s8 record_index;
+    SpriteFrameState *sprite;
+    void *text_cursor;
+    void *message_start;
+    s8 room_index;
 
-    if (action == 13) {
-        return resolve_item_attack(item, action_param);
+    if (action_type == 13) {
+        return resolve_item_attack(item, thrown);
     }
 
     if (target == dungeon_player_actor) {
@@ -44,7 +44,7 @@ s32 use_item_to_make_room_holy(ActorRecord *target, DungeonItemEntry *item, s16 
         return 0;
     }
 
-    if ((u32)target < KSEG1_BASE) {
+    if (!ITEM_TARGET_IS_RESUMED(target)) {
         display_actor_item_status_message(target, item);
         if (feed_actor_restore_mp(target,
                           species_feed_gains[target->creature.species] & FEED_GAIN_MASK,
@@ -53,23 +53,23 @@ s32 use_item_to_make_room_holy(ActorRecord *target, DungeonItemEntry *item, s16 
             return 1;
         }
     } else {
-        record_obj = NODE_HEADER(target)->sprite;
-        record_index = record_obj->room_index;
-        if (record_index >= 0 && !(dungeon_rooms[record_index].flags & ROOM_HOLY_BEAM)) {
-            if (create_timed_region_flag_expiry(record_obj->tile_x,
-                              record_obj->tile_y,
+        sprite = NODE_HEADER(target)->sprite;
+        room_index = sprite->room_index;
+        if (room_index >= 0 && !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
+            if (create_timed_region_flag_expiry(sprite->tile_x,
+                              sprite->tile_y,
                               target->creature.ground_height,
-                              item->subtype, record_index) == 0) {
+                              item->subtype, room_index) == 0) {
                 return 0;
             }
 
-            dungeon_rooms[record_obj->room_index].flags |= ROOM_HOLY_BEAM;
+            dungeon_rooms[sprite->room_index].flags |= ROOM_HOLY_BEAM;
             create_view_color_flash(0x20C0C0, 1);
-            random_value = get_unused_text_buffer();
-            event_value = random_value;
-            random_value = expand_text_control_codes(room_holy_beam_message, random_value);
-            clear_byte_and_advance(random_value);
-            display_text_with_fullwidth_adjustment(event_value);
+            text_cursor = get_unused_text_buffer();
+            message_start = text_cursor;
+            text_cursor = expand_text_control_codes(room_holy_beam_message, text_cursor);
+            clear_byte_and_advance(text_cursor);
+            display_text_with_fullwidth_adjustment(message_start);
         } else {
             display_formatted_context_message(room_holy_beam_fallback_message);
         }

@@ -33,11 +33,10 @@ typedef struct CachedLinkedActorPanel {
     s16 animation_step;
     s32 actor_index;
     ActorRecord *actor;
-    StorageDisplayBlock display;
+    MenuDisplayBlock display;
     ItemMenuDisplayPosition position;
     ItemMenuDisplayPosition part_vectors;
     ItemMenuDisplayLinks links;
-    ItemMenuPart *draw_chain;
     ItemMenuPart **parts;
     void *resources[12];
 } CachedLinkedActorPanel;
@@ -61,14 +60,14 @@ void release_cached_linked_actor_children(CachedLinkedActorMenu *menu);
 void *ensure_cached_linked_actor_close(CachedMenuOwnerLink *link);
 void start_cached_linked_actor_close(CachedLinkedActorMenu *menu);
 void finish_cached_linked_actor_cleanup(CachedLinkedActorMenu *menu);
-ObjectNodeHeader *create_linked_actor_menu(ObjectNodeHeader *owner, s32 position, s32 preserve_owner);
+ObjectNodeHeader *create_linked_actor_menu(ObjectNodeHeader *owner, s32 actor_index, s32 preserve_owner);
 ObjectNodeHeader *open_linked_actor_menu(ObjectNodeHeader *owner, s32 position);
 ObjectNodeHeader *create_linked_actor_submenu(ObjectNodeHeader *owner, s32 position);
-ObjectNodeHeader *create_cached_linked_actor_selector(ObjectNodeHeader *owner, s32 position);
-ObjectNodeHeader *create_cached_linked_actor_panel(ObjectNodeHeader *owner, s32 position);
+ObjectNodeHeader *create_cached_linked_actor_selector(ObjectNodeHeader *owner, s32 actor_index);
+ObjectNodeHeader *create_cached_linked_actor_panel(ObjectNodeHeader *owner, s32 actor_index);
 void release_cached_linked_actor_panel(ObjectNodeHeader *node);
-void begin_actor_command_update(ObjectNodeHeader *panel, s32 actor_index);
-void commit_actor_command_panel(ObjectNodeHeader *panel);
+void begin_actor_command_update(ObjectNodeHeader *node, s32 actor_index);
+void commit_actor_command_panel(ObjectNodeHeader *node);
 #include "dungeon/menu_cache_actor_choice.h"
 void commit_linked_actor_menu_command(ObjectNodeHeader *node);
 const CachedActorActionText *find_cached_actor_action_text(const ActorRecord *actor, s32 variant);
@@ -87,7 +86,7 @@ void animate_actor_command_change(CachedLinkedActorPanel *panel);
 void apply_actor_command(CachedLinkedActorPanel *panel);
 void initialize_actor_command_request(CachedLinkedActorPanel *panel, ObjectNodeHeader *owner, s32 actor_index);
 void initialize_actor_command_row_layout(CachedLinkedActorPanel *panel);
-void bind_actor_command_part_vectors(ItemMenuPart **parts, ItemMenuDisplayPosition **buffers,
+void bind_actor_command_part_vectors(ItemMenuPart **parts, ItemMenuDisplayPosition **banks,
                                             ItemMenuDisplayPosition *common);
 #include "slus/menu_count_template.h"
 extern const char *const cached_actor_command_labels[6];
@@ -98,7 +97,7 @@ void run_actor_command_input(CachedLinkedActorPanel *panel);
 void advance_actor_command_grid_opening(CachedLinkedActorPanel *panel);
 s32 prepare_actor_command_parts(CachedLinkedActorPanel *panel, s32 count);
 void initialize_actor_command_linked_blocks(CachedLinkedActorPanel *panel, ItemMenuDisplayLinks *links,
-                                                StorageDisplayBlock *display, ItemMenuDisplayPosition *position);
+                                                MenuDisplayBlock *display, ItemMenuDisplayPosition *position);
 void *create_actor_command_label(s32 action, ActorRecord *actor);
 void populate_actor_command_rows(CachedLinkedActorPanel *panel, ActorRecord *actor);
 s32 build_actor_command_options(CachedLinkedActorPanel *panel, u8 *actions, ActorRecord *actor);

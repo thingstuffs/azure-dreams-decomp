@@ -17,22 +17,22 @@
  * the actor ring. */
 void start_ghosh_scene_and_unlink_familiars(void) {
     void *body;
-    ActorRecord *actor_2;
-    u16 coord_aux;
-    s16 entry_slot;
-    u16 coord_result;
+    ActorRecord *script_actor;
+    u16 facing_flags;
+    s16 familiar_index;
+    u16 facing;
     u16 lookup_key;
-    SpriteFrameState *map_object;
+    SpriteFrameState *ghosh_sprite;
     ObjectNodeHeader *active_object;
-    ActorRecord *map_data;
-    ObjectNodeHeader *entry;
+    ActorRecord *ghosh_body;
+    ObjectNodeHeader *familiar_node;
     GameState *sys_work;
 
-    entry_slot = 0;
+    familiar_index = 0;
     sys_work = GAME_STATE;
     body = ghosh_actor_node + 1;
-    actor_2 = body;
-    actor_2->tail.scratch.ghosh.script_active = 1;
+    script_actor = body;
+    script_actor->tail.scratch.ghosh.script_active = 1;
     sys_work->log.head.cursor = 0;
     sys_work->log.head.repeat = 0;
     sys_work->log.head.write_index = 0;
@@ -41,23 +41,23 @@ void start_ghosh_scene_and_unlink_familiars(void) {
     sys_work->log.head.flags = (sys_work->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
     lookup_key = actor_direction_dispatch_key;
     sys_work->log.data = ghosh_direction_log_scripts[FACING_DIRECTION(lookup_key)];
-    map_object = active_object->sprite;
+    ghosh_sprite = active_object->sprite;
     spell_effect_selector_cache = -1;
-    map_data = NODE_BODY(active_object);
-    coord_result = get_rounded_facing_and_rounding_flag(map_object->tile_x, map_object->tile_y,
-                           reference_tile_object.tile_x, reference_tile_object.tile_y, &coord_aux);
-    map_data->creature.facing = coord_result;
+    ghosh_body = NODE_BODY(active_object);
+    facing = get_rounded_facing_and_rounding_flag(ghosh_sprite->tile_x, ghosh_sprite->tile_y,
+                           reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
+    ghosh_body->creature.facing = facing;
     ghosh_script_repeat_count = 0;
-    ghosh_script_cursor = ghosh_direction_action_scripts[(coord_result >> DIRECTION_SHIFT) & DIRECTION_MASK];
+    ghosh_script_cursor = ghosh_direction_action_scripts[(facing >> DIRECTION_SHIFT) & DIRECTION_MASK];
 
-    for (entry_slot = 0; entry_slot < 2; entry_slot++) {
-        ActorRecord *actor = dungeon_player_actor->tail.player.familiars[entry_slot];
+    for (familiar_index = 0; familiar_index < 2; familiar_index++) {
+        ActorRecord *actor = dungeon_player_actor->tail.player.familiars[familiar_index];
 
         if (actor != 0) {
             clear_actor_action_markers(actor);
-            unlink_entity_node(dungeon_player_actor->tail.player.familiars[entry_slot]);
-            entry = NODE_HEADER(dungeon_player_actor->tail.player.familiars[entry_slot]);
-            *(u32 *)&entry->update_callback |= NODE_CALLBACK_RUNS;
+            unlink_entity_node(dungeon_player_actor->tail.player.familiars[familiar_index]);
+            familiar_node = NODE_HEADER(dungeon_player_actor->tail.player.familiars[familiar_index]);
+            *(u32 *)&familiar_node->update_callback |= NODE_CALLBACK_RUNS;
         }
     }
 

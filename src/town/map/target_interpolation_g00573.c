@@ -5,20 +5,20 @@
 /* Hold the camera on its target; when the target changes, start a nine step move to it with
  * interpolate_camera_to_target. */
 void follow_camera_target(TownCameraState *camera) {
-    ObjectPosition *values;
+    ObjectPosition *target;
 
-    values = camera->target;
-    if (values != camera->previous_target) {
+    target = camera->target;
+    if (target != camera->previous_target) {
         camera->steps = 9;
         camera->track_target = interpolate_camera_to_target;
         camera->unk14 = 0;
         camera->unk18 = 0;
         camera->unk1C = 0;
-        camera->previous_target = values;
+        camera->previous_target = target;
         interpolate_camera_to_target(camera);
         return;
     }
-    camera->position.x = values->x.v;
+    camera->position.x = target->x.v;
     camera->position.y = camera->target->y.v;
     camera->position.z = camera->target->z.v;
 }

@@ -3,7 +3,7 @@
 #include "frontend/libcard/message.h"
 #include "slus.h"
 
-/* Passes the referenced panel entry to noop_release_notification. */
+/* Passes the heading title's text to noop_release_notification, which does nothing. */
 void release_save_heading_text(CardHeadingDrawState *heading) {
     noop_release_notification(heading->links[SAVE_HEADING_TITLE]->handler);
 }

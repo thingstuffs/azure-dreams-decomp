@@ -13,8 +13,8 @@ void audio_update_voice_pitch(SoundVoiceRecord *voice, s32 force_update) {
     AudioChannelControl *channel;
     s32 base_pitch;
     s32 coarse_pitch;
-    s32 *voice_entry;
-    s32 *voice_table;
+    s32 *mask_or_table;
+    s32 *voice_masks;
     channel = audio_channel_controls + voice->channel;
     if ((voice->tremolo_target_depth != 0) || (voice->vibrato_target_depth != 0) ||
         (channel->modulation != 0) || (channel->portamento_time != 0) ||
@@ -22,14 +22,14 @@ void audio_update_voice_pitch(SoundVoiceRecord *voice, s32 force_update) {
         voice->last_pitch_bend = channel->pitch_bend;
         pitch_offset = (u16)voice->vibrato_offset + ((u16)channel->vibrato_offset + (u16)channel->portamento_offset);
         pitch_adjustment = audio_compute_pitch_bend_offset(voice, channel->pitch_bend);
-        voice_table = audio_voice_masks;
+        voice_masks = audio_voice_masks;
         base_pitch = (voice->base_note << 7) + pitch_adjustment;
         audio_voice_request.mask = SPU_VOICE_NOTE | SPU_VOICE_SAMPLE_NOTE;
-        voice_entry = voice_table + voice->index;
+        mask_or_table = voice_masks + voice->index;
         packed_pitch = pitch_offset + base_pitch;
         coarse_pitch = (s16)packed_pitch >> 7;
         packed_pitch &= 0x7F;
-        audio_voice_request.voice = *voice_entry;
+        audio_voice_request.voice = *mask_or_table;
         coarse_pitch <<= 8;
         packed_pitch |= coarse_pitch;
         if (voice->center_fine != 0) {
@@ -41,8 +41,8 @@ void audio_update_voice_pitch(SoundVoiceRecord *voice, s32 force_update) {
         SpuSetVoiceAttr(&audio_voice_request);
     }
     if (voice->vibrato_target_depth != 0) {
-        voice_entry = audio_voice_masks;
-        if (SpuGetKeyStatus(voice_entry[voice->index]) != SPU_OFF) return;
+        mask_or_table = audio_voice_masks;
+        if (SpuGetKeyStatus(mask_or_table[voice->index]) != SPU_OFF) return;
         voice->vibrato_target_depth = 0;
         voice->vibrato_offset = 0;
     }

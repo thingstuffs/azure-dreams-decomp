@@ -27,7 +27,9 @@ void apply_velocity_friction(ObjectPosition *motion) {
     s32 initial_y;
     s32 current_x;
     s32 y_step;
+    s32 cosine_angle;
     s32 x_step;
+    s32 direction;
 
     initial_x = motion->velocity_x.v;
     if ((initial_x != 0) || (motion->velocity_y.v != 0)) {
@@ -35,13 +37,13 @@ void apply_velocity_friction(ObjectPosition *motion) {
         clamped_x = clamp_min(initial_x, min_component);
         initial_y = motion->velocity_y.v;
         clamped_y = clamp_min(initial_y, min_component);
-        x_step = ratan2(clamped_x, clamped_y);
-        signed_x_step = rsin(x_step);
-        y_step = x_step;
+        direction = ratan2(clamped_x, clamped_y);
+        signed_x_step = rsin(direction);
+        cosine_angle = direction;
         signed_x_step = signed_x_step << 5;
         x_step = signed_x_step;
         x_step = abs(x_step);
-        signed_y_step = rcos(y_step);
+        signed_y_step = rcos(cosine_angle);
         signed_y_step = signed_y_step << 5;
         current_x = motion->velocity_x.v;
         y_step = abs(signed_y_step);

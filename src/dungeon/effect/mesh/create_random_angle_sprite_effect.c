@@ -8,31 +8,31 @@
 
 
 /* Creates an additive sprite with a random rotation for a spell, keeping the source object and the spell's context. */
-void create_random_angle_sprite_effect(ObjectNodeHeader *object_value, u16 *spell_context)
+void create_random_angle_sprite_effect(ObjectNodeHeader *source_node, u16 *spell_context)
 {
     s32 random_value;
-    SpriteFrameState *child;
+    SpriteFrameState *sprite;
     ObjectNodeHeader *object;
-    FollowSeekSpriteBody *fields;
+    FollowSeekSpriteBody *effect;
 
     object = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
     if (object != 0) {
         object->update_callback = D_80024050;
-        fields = NODE_BODY(object);
-        fields->phase = 0;
-        fields->frames_left = 0;
-        fields->updates = 0;
-        fields->source_node = object_value;
-        fields->target_node = &scene_object_list_anchor;
-        fields->spell_context = spell_context;
-        child = object->sprite;
-        child->source = random_angle_sprite_sources[0];
-        child->color.c.r = child->color.c.g = child->color.c.b = 0x40;
-        child->scale_x = child->scale_y = ONE * 3 / 2;
+        effect = NODE_BODY(object);
+        effect->phase = 0;
+        effect->frames_left = 0;
+        effect->updates = 0;
+        effect->source_node = source_node;
+        effect->target_node = &scene_object_list_anchor;
+        effect->spell_context = spell_context;
+        sprite = object->sprite;
+        sprite->source = random_angle_sprite_sources[0];
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x40;
+        sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
         random_value = rand();
-        child->angle_z = random_value % 0x1000;
-        child->clut = CLUT_ID(240, 503);
-        child->tpage_abr |= BLEND_ADD;
-        child->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
+        sprite->angle_z = random_value % 0x1000;
+        sprite->clut = CLUT_ID(240, 503);
+        sprite->tpage_abr |= BLEND_ADD;
+        sprite->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
     }
 }

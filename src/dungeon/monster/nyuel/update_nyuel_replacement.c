@@ -45,14 +45,14 @@ void update_nyuel_replacement(ActorRecord *body, ObjectPosition *position, Sprit
     ActorRecord *actor) {
     s16 direction;
     u16 previous_ticks;
-    u8 status;
+    u8 cue_seek_done;
     ActorEffectColor *target_color;
-    GameWork *scene_color = &g_game_work;
-    SpriteFrameState *model_sprite;
+    GameWork *game_work = &g_game_work;
+    SpriteFrameState *new_sprite;
     u8 *direction_frames;
     ObjectNodeHeader *node;
     SpriteFrameState *effect_sprite;
-    ActorRecord *model;
+    ActorRecord *new_actor;
 
     switch (body->action_phase) {
     case ACTOR_REPLACE_DELAY:
@@ -60,7 +60,7 @@ void update_nyuel_replacement(ActorRecord *body, ObjectPosition *position, Sprit
         return;
     case ACTOR_REPLACE_LOAD_IMAGES:
         run_cd_image_commands(&nyuel_image_commands, nyuel_image_load_done, 0);
-        body->tail.scratch.common.unk_A8 = 0;
+        body->tail.scratch.nyuel.unk_A8 = 0;
         body->action_phase++;
         actor->creature.action_param = actor->creature.facing;
     /* fallthrough */
@@ -86,9 +86,9 @@ void update_nyuel_replacement(ActorRecord *body, ObjectPosition *position, Sprit
     case ACTOR_REPLACE_TINT_VIEW:
         previous_ticks = body->action_timer;
         if (--body->action_timer <= 0) {
-            status = nyuel_cue_seek_done[0];
+            cue_seek_done = nyuel_cue_seek_done[0];
             body->action_timer = previous_ticks;
-            if (status == 0) {
+            if (cue_seek_done == 0) {
                 return;
             }
             body->action_phase++;
@@ -96,12 +96,12 @@ void update_nyuel_replacement(ActorRecord *body, ObjectPosition *position, Sprit
             return;
         }
         target_color = actor_effect_color_targets[get_actor_element_index(actor)];
-        scene_color->view.tint.parts.r +=
-            (target_color->r - scene_color->view.tint.parts.r) / body->action_timer;
-        scene_color->view.tint.parts.g +=
-            (target_color->g - scene_color->view.tint.parts.g) / body->action_timer;
-        scene_color->view.tint.parts.b +=
-            (target_color->b - scene_color->view.tint.parts.b) / body->action_timer;
+        game_work->view.tint.parts.r +=
+            (target_color->r - game_work->view.tint.parts.r) / body->action_timer;
+        game_work->view.tint.parts.g +=
+            (target_color->g - game_work->view.tint.parts.g) / body->action_timer;
+        game_work->view.tint.parts.b +=
+            (target_color->b - game_work->view.tint.parts.b) / body->action_timer;
         return;
     case ACTOR_REPLACE_CREATE_OVERLAY:
     {
@@ -163,12 +163,12 @@ void update_nyuel_replacement(ActorRecord *body, ObjectPosition *position, Sprit
         body->action_timer = 0x10;
         body->action_phase++;
         actor->creature.target->creature.facing = actor->creature.facing;
-        model = actor->creature.target;
-        model_sprite = NODE_HEADER(model)->sprite;
-        direction = VIEW_DIRECTION(model->creature.facing);
-        direction_frames = model_sprite->frameTable;
-        set_sprite_group_frame(model_sprite, direction_frames[direction], model_sprite->frame_index);
-        model_sprite->flags &= ~SPRITE_FLIP_X;
+        new_actor = actor->creature.target;
+        new_sprite = NODE_HEADER(new_actor)->sprite;
+        direction = VIEW_DIRECTION(new_actor->creature.facing);
+        direction_frames = new_sprite->frameTable;
+        set_sprite_group_frame(new_sprite, direction_frames[direction], new_sprite->frame_index);
+        new_sprite->flags &= ~SPRITE_FLIP_X;
     /* fallthrough */
     case ACTOR_REPLACE_FINISH:
         if (--body->action_timer > 0) {

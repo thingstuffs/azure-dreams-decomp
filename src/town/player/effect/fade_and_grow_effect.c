@@ -7,7 +7,7 @@
 
 
 /* Fade and enlarge the effect, marking it finished when its intensity falls below zero. */
-void fade_and_grow_effect(TownObjectRecord *object, s32 unused, SpriteFrameState *sprite) {
+void fade_and_grow_effect(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s32 intensity;
     u16 size;
 

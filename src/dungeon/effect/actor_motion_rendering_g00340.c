@@ -12,7 +12,7 @@
 void begin_pending_leave_or_arrival(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     void *active_entity;
     s32 entity_flags;
-    s32 next_state;
+    s32 party_bit_or_state;
 
     if ((entity->creature.state_flags & ACTOR_PLAYER_SIDE) || (entity->creature.property_flags & ACTOR_PARTY_MEMBER)) {
         if (actor->action_id < 0x13 || actor->action_id > 0x14) {
@@ -42,18 +42,18 @@ void begin_pending_leave_or_arrival(ActorRecord *actor, ObjectPosition *position
                     entity->creature.state_flags &= ~ACTOR_LEAVE_PENDING;
                     if (entity_flags & ACTOR_STAND_IN) {
                         entity->creature.property_flags = entity_flags | ACTOR_LEAVE_AFTER_FADE;
-                        actor->tail.scratch.common.unk_AC.parts.action_marker = 0;
+                        actor->tail.scratch.manoeva.disguised = 0;
                         begin_actor_fade_out(actor, position, sprite, entity);
                         return;
                     }
                     entity->creature.property_flags = entity_flags & ~ACTOR_LEAVE_AFTER_FADE;
-                    next_state = entity_flags & ACTOR_PARTY_MEMBER;
-                    if (!next_state) {
-                        next_state = ACTOR_STATE_REMOVAL;
+                    party_bit_or_state = entity_flags & ACTOR_PARTY_MEMBER;
+                    if (!party_bit_or_state) {
+                        party_bit_or_state = ACTOR_STATE_REMOVAL;
                     } else {
-                        next_state = ACTOR_STATE_RECALL;
+                        party_bit_or_state = ACTOR_STATE_RECALL;
                     }
-                    actor->action_id = next_state;
+                    actor->action_id = party_bit_or_state;
                     actor->action_phase = 0;
                 } else if (entity->creature.state_flags & ACTOR_ARRIVE_PENDING) {
                     actor->action_callback.handler = 0;
@@ -75,7 +75,7 @@ void begin_pending_leave_or_arrival(ActorRecord *actor, ObjectPosition *position
 void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
     u16 global_flags = g_dungeon_status.flags;
     ActorRecord *actor_alias = actor;
-    s16 old_state;
+    s16 previous_turn_updates;
     ActorActionHandler callback;
     s16 ground_height;
     u16 old_height;
@@ -85,7 +85,7 @@ void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motio
         return;
     }
 
-    old_state = actor->creature.pending_turn_updates;
+    previous_turn_updates = actor->creature.pending_turn_updates;
     actor->action_state_flags &= ~ACTION_WAS_OFFSCREEN;
 
     if (actor->creature.property_flags & ACTOR_MOTION_HELD) {
@@ -101,7 +101,7 @@ void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motio
 
     actor_render_callbacks[actor->action_id](actor, motion, sprite, actor);
 
-    if (old_state != actor->creature.pending_turn_updates) {
+    if (previous_turn_updates != actor->creature.pending_turn_updates) {
         try_move_actor_to_valid_position(actor, motion, sprite, actor);
     }
 

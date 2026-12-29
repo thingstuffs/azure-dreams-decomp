@@ -10,7 +10,7 @@
 #include "dungeon/monster/beldo_large/encounter_position_data.h"
 #include "engine/graphics/image_commands.h"
 
-extern s8 encounter_cd_ready;
+extern u8 encounter_cd_ready;
 extern CdImageStreamCommand encounter_image_load_commands[1];
 
 #include "shared/sprite_part_command.h"
@@ -37,7 +37,8 @@ typedef struct EncounterDarkenerBody {
     SpritePartTexture command;
 } EncounterDarkenerBody;
 
-/* Body fields observed across the single multi-form segment ring generation. */
+/* Each of Beldo's 16 ring segments stores four corners and a base color. It uses them to draw two rows of ribbon
+ * that fade together. */
 typedef struct MultiFormSegmentRingBody {
     u8 base_r;
     u8 base_g;
@@ -57,13 +58,15 @@ typedef struct MultiFormSegmentRingBody {
 typedef struct ActionOffsetObjectBody {
     /* PAD: Bytes 0x00-0x11, 0x14-0x23, 0x28-0x57 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x12];
-    s16 phase; /* 0: follow the script node; 3: send the message and retire */
+    s16 phase; /* 0: follow the script node; 3: equip the scripted weapon and retire */
     u8 pad_14[0x10];
-    void *owner;
+    ActorRecord *owner;
     u8 pad_28[0x30];
     s8 tile_x;
     s8 tile_y;
 } ActionOffsetObjectBody;
+
+enum { SWORD_EQUIP_PLAYER = 3 }; /* ActionOffsetObjectBody.phase: equip the player with the sword and retire */
 
 /* Motion state, source link, tile coordinates, and height accumulator for the linked encounter object. */
 typedef struct LinkedObjectPositionBody {
@@ -73,7 +76,7 @@ typedef struct LinkedObjectPositionBody {
     u8 pad_14[0x4];
     u16 bob_counter;
     u8 pad_1A[0xA];
-    void *owner;
+    ActorRecord *owner;
     u8 pad_28[0x30];
     s8 tile_x;
     s8 tile_y;
@@ -107,7 +110,7 @@ typedef struct PlayerCenteredSequenceEffectBody {
 typedef struct EncounterBurstBody {
     /* PAD: Bytes 0x00-0x11, 0x14-0x17 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x12];
-    s16 phase; /* 0 waits for the ring anchor actor's action 0x11, 1 brightens the reference tile and ramps the particle
+    s16 phase; /* 0 waits for the player's attack (action 0x11), 1 brightens the reference tile and ramps the particle
                 * emission, 2 emits the projectile bursts and fades the tile back, 3 removes the node; each of 0, 1 and
                 * 2 ends by adding one */
     u8 pad_14[0x4];
@@ -132,10 +135,10 @@ void advance_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *mot
 void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_hikewne_egg_and_place_on_landing(LinkedObjectPositionBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 void *prepare_encounter_resource_descriptor(s32 image_set);
-void start_encounter_cd_read(s32 input_value);
+void start_encounter_cd_read(s32 resource_index);
 
 /* Callback entry points. */
-void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void advance_timed_blink_effect(SecondaryEncounterObjectBody *blink_effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void darken_encounter_view_color(EncounterDarkenerBody *effect);
 void update_player_breath_burst_against_beldo(EncounterBurstBody *effect);
 void create_timed_offset_motion_effect(ObjectNodeHeader *unused, s16 duration, s32 offset_x, s32 offset_y, s32 offset_z);
@@ -181,8 +184,8 @@ extern struct ActionLogEntry *beldo_directional_log_scripts[8];
 extern u8 beldo_script_slide_direction_frames[16];
 extern u8 beldo_first_update_pool_script[];
 extern struct CdReadCommand beldo_encounter_cd_descriptor;
-extern void *beldo_linked_item_effect_object;
-extern u8 beldo_script_equip_item_record[];
+extern ObjectNodeHeader *beldo_linked_item_effect_object;
+extern DungeonItemEntry beldo_script_equip_item_record;
 
 extern SpritePartTexture beldo_overlay_texture_command;
 extern u8 beldo_mid_form_idle_variant_direction_frames[];
@@ -202,7 +205,7 @@ void advance_multi_form_ring_phase(void);
 void advance_blink_effect_phase(void);
 void face_scripted_kewne_and_snap_to_player(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *unused_sprite);
 void create_scripted_sword_equip_sprite(void);
-s16 func_8016F428(void *arg);
+s16 func_8016F428(ObjectPosition *position);
 void func_8016ECFC(void);
 void func_80170838(void);
 
@@ -211,7 +214,8 @@ struct ObjectPosition;
 struct SpriteFrameState;
 void update_phase_driven_motion_offset(struct ActorRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
-/* Called on the two linked actors before their node updates are turned on again. */
+/* Beldo's scripts clear pending turns and actions for each occupied familiar slot before enabling that familiar's
+ * update callback. */
 void func_80164BA4(ActorRecord *actor);
 
 /* tail.scratch.beldo_large.pose: the form that is drawn. */

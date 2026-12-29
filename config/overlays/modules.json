@@ -37141,15 +37141,6 @@
           "declaration": "include/shared/dungeon_status.h"
         },
         {
-          "symbol": "D_80083462",
-          "kind": "runtime_data",
-          "vma": 2148021346,
-          "view_bytes": 2,
-          "owner": "resident_runtime:slus",
-          "evidence": "docs/evidence/dungeon_ovl_cb3000.imports.json",
-          "declaration": "include/dungeon/data.h"
-        },
-        {
           "symbol": "D_80083498",
           "kind": "runtime_data",
           "vma": 2148021400,
@@ -45802,17 +45793,6 @@
       ],
       "imports": [
         {
-          "symbol": "D_800246F0",
-          "kind": "data",
-          "vma": 2147632880,
-          "foff": 27004656,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_bank_native_ovl_19c088c_map",
-          "evidence": "docs/evidence/dungeon_ovl_19c088c.imports.json"
-        },
-        {
           "symbol": "D_80026180",
           "kind": "data",
           "vma": 2147639680,
@@ -45882,15 +45862,6 @@
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_ovl_19c088c.imports.json",
           "declaration": "include/shared/tile_object.h"
-        },
-        {
-          "symbol": "D_80082E86",
-          "kind": "runtime_data",
-          "vma": 2148019846,
-          "view_bytes": 12,
-          "owner": "resident_runtime:slus",
-          "evidence": "docs/evidence/dungeon_ovl_19c088c.imports.json",
-          "declaration": "src/dungeon/effect/particle/propagate_target_flags_effect.c"
         },
         {
           "symbol": "D_80083160",
@@ -48602,17 +48573,6 @@
           "declaration": "include/shared/object_node.h"
         },
         {
-          "symbol": "D_800D7960",
-          "kind": "data",
-          "vma": 2148366688,
-          "foff": 991744,
-          "view_bytes": 4,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "xfer_dungeon_A3000",
-          "evidence": "docs/evidence/dungeon_resource03_slot0.imports.json"
-        },
-        {
           "symbol": "D_800E2970",
           "kind": "data",
           "vma": 2148411760,
@@ -49159,6 +49119,11 @@
           "symbol": "func_800C7930",
           "kind": "function",
           "vma": 2148301104
+        },
+        {
+          "symbol": "func_800D7960",
+          "kind": "function",
+          "vma": 2148366688
         },
         {
           "symbol": "func_800DA840",
@@ -61805,7 +61770,8 @@
       },
       "headers": [
         "include/town/scene/attach_scene_event_data_and_run_callback.h",
-        "include/town/scene.h"
+        "include/town/scene.h",
+        "include/town/scene/object.h"
       ],
       "imports": [
         {
@@ -61934,25 +61900,25 @@
               "offset": 0,
               "size": 16,
               "source": "src/town/scene/player_home/attach_scene_event_data_and_run_callback.c",
-              "type": "TownTerminalChoice",
-              "declaration": "include/town/scene.h",
+              "type": "SceneChoice",
+              "declaration": "include/town/scene/object.h",
               "owner": "town/func_8079A1EC",
               "fields": [
                 {
                   "name": "predicate",
-                  "type": "TownTerminalPredicate",
+                  "type": "TownChoicePredicate",
                   "kind": "function",
                   "offset": 0
                 },
                 {
-                  "name": "action",
-                  "type": "TownTerminalAction",
+                  "name": "select_response",
+                  "type": "TownChoiceText",
                   "kind": "function",
                   "offset": 4
                 },
                 {
                   "name": "spawn_entries",
-                  "type": "TownTerminalData",
+                  "type": "TownSpawnEntry *",
                   "kind": "data",
                   "offset": 8
                 },
@@ -90686,7 +90652,7 @@
                 },
                 {
                   "name": "spawn_entries",
-                  "type": "TownChoiceData",
+                  "type": "TownSpawnEntry *",
                   "kind": "data",
                   "offset": 8
                 },
@@ -90881,7 +90847,7 @@
                 },
                 {
                   "name": "spawn_entries",
-                  "type": "TownChoiceData",
+                  "type": "TownSpawnEntry *",
                   "kind": "data",
                   "offset": 8
                 },
@@ -91131,7 +91097,7 @@
                 },
                 {
                   "name": "spawn_entries",
-                  "type": "TownChoiceData",
+                  "type": "TownSpawnEntry *",
                   "kind": "data",
                   "offset": 8
                 },
@@ -91552,7 +91518,7 @@
                 },
                 {
                   "name": "spawn_entries",
-                  "type": "TownChoiceData",
+                  "type": "TownSpawnEntry *",
                   "kind": "data",
                   "offset": 8
                 },
@@ -91681,7 +91647,8 @@
       "source": "src/town/scene/player_home/attach_scene_event_data.c",
       "region": "r121c2_7051EC",
       "headers": [
-        "include/town/scene.h"
+        "include/town/scene.h",
+        "include/town/scene/object.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -91739,25 +91706,25 @@
               "offset": 0,
               "size": 16,
               "source": "src/town/scene/player_home/attach_scene_event_data.c",
-              "type": "TownTerminalChoice",
-              "declaration": "include/town/scene.h",
+              "type": "SceneChoice",
+              "declaration": "include/town/scene/object.h",
               "owner": "town/func_807851EC",
               "fields": [
                 {
                   "name": "predicate",
-                  "type": "TownTerminalPredicate",
+                  "type": "TownChoicePredicate",
                   "kind": "function",
                   "offset": 0
                 },
                 {
-                  "name": "action",
-                  "type": "TownTerminalAction",
+                  "name": "select_response",
+                  "type": "TownChoiceText",
                   "kind": "function",
                   "offset": 4
                 },
                 {
                   "name": "spawn_entries",
-                  "type": "TownTerminalData",
+                  "type": "TownSpawnEntry *",
                   "kind": "data",
                   "offset": 8
                 },

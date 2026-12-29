@@ -27,12 +27,12 @@ void render_scene_frame_with_timing(void)
     GpuContext *next_buffer;
     void *ordering_table;
     s32 frame_ticks;
-    u16 sync_flags;
+    u16 log_flags;
 
     PutDispEnv(&g_game_work.draw_buffer->disp);
     PutDrawEnv(&g_game_work.draw_buffer->draw);
     if (!(GAME_STATE->log.head.flags & LOG_RESTORE)) {
-        DrawOTag(&g_game_work.draw_buffer->orderTag[0x218 - 1]);
+        DrawOTag(&g_game_work.draw_buffer->orderTag[GPU_ORDER_COUNT - 1]);
     }
     service_cd_command_queue();
     drain_audio_commands_and_service_channels();
@@ -57,10 +57,10 @@ void render_scene_frame_with_timing(void)
     flush_sprite_resource_slots();
     DrawSync(0);
     frame_ticks = GetRCnt(1) + 0xFF;
-    sync_flags = GAME_STATE->log.head.flags;
+    log_flags = GAME_STATE->log.head.flags;
     frame_ticks >>= 8;
     last_frame_ticks = frame_ticks;
-    if (!(sync_flags & LOG_RESTORE)) {
+    if (!(log_flags & LOG_RESTORE)) {
         if (scene_skip_vsync == 0) {
             VSync((animation_tick_scale != 1) * 2);
         }

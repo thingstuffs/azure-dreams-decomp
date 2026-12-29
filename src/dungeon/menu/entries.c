@@ -19,6 +19,7 @@
 #include "shared/pad_state.h"
 #include "shared/monster_ids.h"
 #include "shared/item_menu.h"
+#include "engine/util.h"
 
 
 /* Hide the grid cursor and its decoration. */
@@ -27,7 +28,7 @@ void hide_grid_cursor_and_decoration(ItemMenuPart **parts) {
     parts[MENU_PART_GRID_OUTLINE]->handler = 0;
 }
 
-/* Restore the cursor marker and the row's command list. */
+/* Restore the cursor marker and the frame around the chosen cell. */
 void show_grid_cursor_and_decoration(ItemMenuPart **parts, ColorCommand *commands) {
     parts[MENU_PART_GRID_MARKER]->handler = menu_cursor_marker_widget_resource;
     parts[MENU_PART_GRID_OUTLINE]->handler = commands;
@@ -56,29 +57,29 @@ void position_menu_grid_entries(ItemMenuPart **parts, s32 cell_index) {
 }
 
 /* Creates a copy of the chosen name entry character page; returns zero if it cannot be allocated. */
-char *allocate_name_entry_character_page(s32 setup_value, s32 setup_data) {
-    char *resource;
+char *allocate_name_entry_character_page(s32 page_index, s32 page_start) {
+    char *buffer;
 
-    resource = allocate_node_body(0x91);
-    if (resource != 0) {
-        resource = copy_indexed_menu_string(resource, setup_value, setup_data, 0x48);
+    buffer = allocate_node_body(0x91);
+    if (buffer != 0) {
+        buffer = copy_indexed_menu_string(buffer, page_index, page_start, 0x48);
     }
-    return resource;
+    return buffer;
 }
 
 /* Counts matching entry values in the 64-record menu list, stopping at the first zero value. */
-s32 count_menu_entry_matches(s32 target_value) {
+s32 count_menu_entry_matches(s32 target_type) {
     s32 index;
     s32 count;
-    u8 value;
+    u8 record_type;
 
     count = 0;
     for (index = 0; index < TEXT_RECORD_COUNT; index++) {
-        value = GAME_STATE->text_records[index].type;
-        if (value == 0) {
+        record_type = GAME_STATE->text_records[index].type;
+        if (record_type == 0) {
             break;
         }
-        if (value == target_value) {
+        if (record_type == target_type) {
             count++;
         }
     }
@@ -86,18 +87,18 @@ s32 count_menu_entry_matches(s32 target_value) {
 }
 
 /* Counts matching value pairs in the menu list, stopping at the first zero entry value. */
-s32 count_menu_entry_pair_matches(s32 target_value, s32 prefix_value) {
+s32 count_menu_entry_pair_matches(s32 target_type, s32 target_subtype) {
     s32 index;
     s32 count;
-    u8 value;
+    u8 record_type;
 
     count = 0;
     for (index = 0; index < TEXT_RECORD_COUNT; index++) {
-        value = GAME_STATE->text_records[index].type;
-        if (value == 0) {
+        record_type = GAME_STATE->text_records[index].type;
+        if (record_type == 0) {
             break;
         }
-        if ((value == target_value) && (GAME_STATE->text_records[index].subtype == prefix_value)) {
+        if ((record_type == target_type) && (GAME_STATE->text_records[index].subtype == target_subtype)) {
             count++;
         }
     }
@@ -105,13 +106,13 @@ s32 count_menu_entry_pair_matches(s32 target_value, s32 prefix_value) {
 }
 
 /* Returns the index of the requested occurrence of a value among 64 menu entries, or -1. */
-s32 find_menu_entry_occurrence(s32 target_value, s32 target_occurrence) {
+s32 find_menu_entry_occurrence(s32 target_type, s32 target_occurrence) {
     s32 occurrence;
     s32 index;
 
     occurrence = 0;
     for (index = 0; index < TEXT_RECORD_COUNT; index++) {
-        if (GAME_STATE->text_records[index].type == target_value) {
+        if (GAME_STATE->text_records[index].type == target_type) {
             if (occurrence == target_occurrence) {
                 return index;
             }
@@ -122,12 +123,12 @@ s32 find_menu_entry_occurrence(s32 target_value, s32 target_occurrence) {
 }
 
 /* Returns the index of the first of the 64 text records, from start_index on, that has the given type, or -1. */
-s32 find_menu_entry_from_index(s32 target_value, s32 start_index)
+s32 find_menu_entry_from_index(s32 target_type, s32 start_index)
 {
     s32 index;
 
     for (index = start_index; index < TEXT_RECORD_COUNT; index++) {
-        if (GAME_STATE->text_records[index].type == target_value) {
+        if (GAME_STATE->text_records[index].type == target_type) {
             return index;
         }
     }
@@ -135,7 +136,7 @@ s32 find_menu_entry_from_index(s32 target_value, s32 start_index)
 }
 
 /* Returns the requested occurrence of a value pair among 64 menu entries, or -1. */
-s32 find_menu_entry_pair_occurrence(s32 target_value, s32 prefix_value, s32 target_occurrence)
+s32 find_menu_entry_pair_occurrence(s32 target_type, s32 target_subtype, s32 target_occurrence)
 {
     s32 occurrence;
     s32 index;
@@ -144,8 +145,8 @@ s32 find_menu_entry_pair_occurrence(s32 target_value, s32 prefix_value, s32 targ
     index = occurrence;
 
     do {
-        if (GAME_STATE->text_records[index].type == target_value &&
-            GAME_STATE->text_records[index].subtype == prefix_value) {
+        if (GAME_STATE->text_records[index].type == target_type &&
+            GAME_STATE->text_records[index].subtype == target_subtype) {
             if (occurrence == target_occurrence) {
                 return index;
             }
@@ -159,12 +160,12 @@ s32 find_menu_entry_pair_occurrence(s32 target_value, s32 prefix_value, s32 targ
 /*
  * Returns the index of the first of the 64 text records, from start_index on, with the given type and subtype, or -1.
  */
-s32 find_menu_entry_by_pair_from_index(s32 match_byte_2, s32 match_byte_1, s32 start_index)
+s32 find_menu_entry_by_pair_from_index(s32 target_type, s32 target_subtype, s32 start_index)
 {
     s32 i;
     for (i = start_index; i < TEXT_RECORD_COUNT; i++) {
-        if (GAME_STATE->text_records[i].type == match_byte_2 &&
-            GAME_STATE->text_records[i].subtype == match_byte_1) {
+        if (GAME_STATE->text_records[i].type == target_type &&
+            GAME_STATE->text_records[i].subtype == target_subtype) {
             return i;
         }
     }
@@ -172,7 +173,7 @@ s32 find_menu_entry_by_pair_from_index(s32 match_byte_2, s32 match_byte_1, s32 s
 }
 
 /* Allocates a page buffer and copies the names of up to eight matching menu entries into its 18-byte slots. */
-char *pack_selected_menu_entries(s32 held_entry_set, s32 position, s32 entry_count) {
+char *pack_selected_menu_entries(s32 target_type, s32 position, s32 entry_count) {
     char *buffer;
     s32 entry;
     s32 i;
@@ -184,10 +185,10 @@ char *pack_selected_menu_entries(s32 held_entry_set, s32 position, s32 entry_cou
         if (entry_count > 8) {
             entry_count = 8;
         }
-        entry = find_menu_entry_occurrence(held_entry_set, position * 8);
+        entry = find_menu_entry_occurrence(target_type, position * 8);
         for (i = 0; i < entry_count; i++) {
             strncpy(buffer + i * 0x12, GAME_STATE->text_records[entry].text, 0x12);
-            entry = find_menu_entry_from_index(held_entry_set, entry + 1);
+            entry = find_menu_entry_from_index(target_type, entry + 1);
         }
     }
     return buffer;
@@ -203,8 +204,9 @@ void *get_name_entry_preset_name(s32 row_id, s32 entry_index)
     return name_entry_preset_names + (row * 0x41) + (entry_index * 0xD);
 }
 
-/* Builds the page of eight names at a scroll position: five preset names come first, then the matching records. */
-char *build_menu_text_page(s32 context, s32 position, s32 entry_count, s32 list_type) {
+/* Builds the page of eight names at a scroll position: on the first page five preset names
+ * come first, then matching records. */
+char *build_menu_text_page(s32 target_type, s32 position, s32 entry_count, s32 list_type) {
     char *buffer;
     s32 entry;
     s32 slot;
@@ -220,16 +222,16 @@ char *build_menu_text_page(s32 context, s32 position, s32 entry_count, s32 list_
             for (slot = 0; slot < 5; slot++) {
                 strncpy(buffer + slot * 0x12, get_name_entry_preset_name(list_type, slot + position * 8), 0x12);
             }
-            entry = find_menu_entry_pair_occurrence(context, list_type, 0);
+            entry = find_menu_entry_pair_occurrence(target_type, list_type, 0);
             for (; slot < entry_count; slot++) {
                 strncpy(buffer + slot * 0x12, GAME_STATE->text_records[entry].text, 0x12);
-                entry = find_menu_entry_by_pair_from_index(context, list_type, entry + 1);
+                entry = find_menu_entry_by_pair_from_index(target_type, list_type, entry + 1);
             }
         } else {
-            entry = find_menu_entry_pair_occurrence(context, list_type, position * 8 - 5);
+            entry = find_menu_entry_pair_occurrence(target_type, list_type, position * 8 - 5);
             for (slot = 0; slot < entry_count; slot++) {
                 strncpy(buffer + slot * 0x12, GAME_STATE->text_records[entry].text, 0x12);
-                entry = find_menu_entry_by_pair_from_index(context, list_type, entry + 1);
+                entry = find_menu_entry_by_pair_from_index(target_type, list_type, entry + 1);
             }
         }
     }
@@ -240,24 +242,23 @@ char *build_menu_text_page(s32 context, s32 position, s32 entry_count, s32 list_
  * Replaces the panel's character page: drops the old text, stores half the page's length as the count, loads the new
  * text and returns the panel.
  */
-void *reload_name_entry_character_page(MenuPanelResource *resource, s32 resource_arg) {
+void *reload_name_entry_character_page(MenuPanelResource *resource, s32 page_start) {
     flag_object_for_removal(resource->page_text);
     resource->count = get_indexed_string_half_length(resource->kind);
-    resource->page_text = allocate_name_entry_character_page(resource->kind, resource_arg);
+    resource->page_text = allocate_name_entry_character_page(resource->kind, page_start);
     return resource;
 }
 
-/*
- * Flags the old resource for removal, counts matching entries, and packs a replacement resource
- * using that count; returns the record.
+/* Retire the old name entry page text and pack its replacement using the count of matching entries. Return the updated
+ * record.
  */
-void *reload_name_entry_record_page(MenuPanelResource *resource, s32 resource_arg) {
-    s32 resource_value;
+void *reload_name_entry_record_page(MenuPanelResource *resource, s32 page_start) {
+    s32 entry_count;
 
     flag_object_for_removal(resource->page_text);
-    resource_value = count_menu_entry_matches(resource->kind);
-    resource->count = resource_value;
-    resource->page_text = pack_selected_menu_entries(resource->kind, resource_arg, resource_value);
+    entry_count = count_menu_entry_matches(resource->kind);
+    resource->count = entry_count;
+    resource->page_text = pack_selected_menu_entries(resource->kind, page_start, entry_count);
     return resource;
 }
 
@@ -265,37 +266,33 @@ void *reload_name_entry_record_page(MenuPanelResource *resource, s32 resource_ar
  * Flags the old resource for removal and rebuilds its text page with a pair-match count plus five;
  * returns the state.
  */
-void *refresh_menu_derived_value(MenuTextPageState *resource, s32 replacementInput, s32 calculationInput) {
-    s32 adjustedValue;
+void *refresh_menu_derived_value(MenuPanelResource *resource, s32 page_start, s32 target_subtype) {
+    s32 entry_count;
 
-    flag_object_for_removal(resource->text_page);
-    adjustedValue = count_menu_entry_pair_matches(resource->record_type, calculationInput) + 5;
-    resource->entry_count = adjustedValue;
-    resource->text_page = build_menu_text_page(resource->record_type, replacementInput, adjustedValue, calculationInput);
+    flag_object_for_removal(resource->page_text);
+    entry_count = count_menu_entry_pair_matches(resource->kind, target_subtype) + 5;
+    resource->count = entry_count;
+    resource->page_text = build_menu_text_page(resource->kind, page_start, entry_count, target_subtype);
     return resource;
 }
 
-/*
- * Refreshes the record resource in mode zero; other modes rebuild the entry resource, using the
- * derived text page for state 0x13.
- */
-void reload_name_entry_page(s32 *resource, s32 mode, s32 page_start, s32 extra_value)
+/* Reloads the character page in mode zero. Other modes reload the record page, except that kind 0x13 rebuilds the
+ * derived text page. */
+void reload_name_entry_page(MenuPanelResource *resource, s32 mode, s32 page_start, s32 target_subtype)
 {
     if (mode == 0) {
         reload_name_entry_character_page(resource, page_start);
         return;
     }
-    if (*resource != 0x13) {
+    if (resource->kind != 0x13) {
         reload_name_entry_record_page(resource, page_start);
         return;
     }
-    refresh_menu_derived_value(resource, page_start, extra_value);
+    refresh_menu_derived_value(resource, page_start, target_subtype);
 }
 
-/*
- * Installs the countdown callback with the saved count, restores default object data, and clears
- * the embedded menu state.
- */
+/* Restarts the menu countdown at the saved limit and schedules the parent's item window handler. Disables the menu
+ * and hides its grid cursor and decoration. */
 void reset_menu_countdown_object(MenuProgressState *progress) {
     NODE_HEADER(progress)->update_callback = tick_menu_countdown;
     progress->transition_step = progress->transition_steps;
@@ -306,35 +303,30 @@ void reset_menu_countdown_object(MenuProgressState *progress) {
 /* Handles grid movement with button repeat, selection and cancel actions, and page changes. */
 void handle_menu_grid_input(MenuProgressState *menu) {
     GameWork *input;
-    s32 held_buttons;
-    s32 pressed_buttons;
     s32 index_step = 0;
     s32 repeat_ticks;
     s32 next_index;
     s32 selected_index;
     s32 item_count;
     s32 remaining_items;
-    s32 repeat_buttons;
 
     input = &g_game_work;
-    held_buttons = input->buttons;
-    if (held_buttons == 0)
+    if (input->controller.held == 0)
         return;
-    pressed_buttons = input->pressed_buttons;
-    if (pressed_buttons & PAD_CIRCLE) {
+    if (input->controller.pressed & PAD_CIRCLE) {
         SD_Call(AUDIO_CANCEL);
         reset_menu_countdown_object(menu);
         return;
     }
-    if (pressed_buttons & PAD_TRIANGLE) {
+    if (input->controller.pressed & PAD_TRIANGLE) {
         SD_Call(AUDIO_MENU_CONFIRM);
         reset_menu_countdown_object(menu);
         select_item_view_final_action(menu->parent);
         return;
     }
-    if (pressed_buttons & PAD_CROSS) {
+    if (input->controller.pressed & PAD_CROSS) {
         SD_Call(AUDIO_MENU_CONFIRM);
-        reload_name_entry_page(&menu->resource.kind, menu->page_mode,
+        reload_name_entry_page(&menu->resource, menu->page_mode,
                       (menu->cell_index / 72) * 72, menu->record_subtype);
         write_text_and_advance_selection(get_item_view_selection_child(menu->parent),
                       menu->resource.page_text + ((menu->cell_index % 72) * 2));
@@ -346,31 +338,29 @@ void handle_menu_grid_input(MenuProgressState *menu) {
         return;
     }
 
-    if (held_buttons & PAD_DIRECTIONS) {
-        if (pressed_buttons & PAD_DIRECTIONS) {
+    if (input->controller.held & PAD_DIRECTIONS) {
+        if (input->controller.pressed & PAD_DIRECTIONS) {
             menu->repeat_ticks = 0;
-            pressed_buttons = input->pressed_buttons;
-            if (pressed_buttons & PAD_LEFT) {
+            if (input->controller.pressed & PAD_LEFT) {
                 index_step = -1;
-            } else if (pressed_buttons & PAD_RIGHT) {
+            } else if (input->controller.pressed & PAD_RIGHT) {
                 index_step = 1;
-            } else if (pressed_buttons & PAD_UP) {
+            } else if (input->controller.pressed & PAD_UP) {
                 index_step = -9;
-            } else if (pressed_buttons & PAD_DOWN) {
+            } else if (input->controller.pressed & PAD_DOWN) {
                 index_step = 9;
             }
         } else {
             repeat_ticks = menu->repeat_ticks;
             if (repeat_ticks >= 9) {
                 menu->repeat_ticks = repeat_ticks - 1;
-                repeat_buttons = input->buttons;
-                if (repeat_buttons & PAD_LEFT) {
+                if (input->controller.held & PAD_LEFT) {
                     index_step = -1;
-                } else if (repeat_buttons & PAD_RIGHT) {
+                } else if (input->controller.held & PAD_RIGHT) {
                     index_step = 1;
-                } else if (repeat_buttons & PAD_UP) {
+                } else if (input->controller.held & PAD_UP) {
                     index_step = -9;
-                } else if (repeat_buttons & PAD_DOWN) {
+                } else if (input->controller.held & PAD_DOWN) {
                     index_step = 9;
                 }
             } else {
@@ -402,8 +392,6 @@ void handle_menu_grid_input(MenuProgressState *menu) {
 /* Handles vertical menu movement with button repeat, text selection, and close or cancel actions. */
 void handle_menu_button_input(MenuProgressState *menu) {
     GameWork *input = &g_game_work;
-    s32 held_buttons;
-    s32 buttons;
     s32 cursor_step = 0;
     s32 repeat_count;
     s32 new_offset;
@@ -411,13 +399,11 @@ void handle_menu_button_input(MenuProgressState *menu) {
     s32 row_count;
     s32 rows_left;
 
-    held_buttons = input->buttons;
-    if (held_buttons == 0) {
+    if (input->controller.held == 0) {
         return;
     }
 
-    buttons = input->pressed_buttons;
-    if (buttons & PAD_CIRCLE) {
+    if (input->controller.pressed & PAD_CIRCLE) {
         SD_Call(AUDIO_CANCEL);
         NODE_HEADER(menu)->update_callback = tick_menu_countdown;
         menu->transition_step = menu->transition_steps;
@@ -426,16 +412,16 @@ void handle_menu_button_input(MenuProgressState *menu) {
         return;
     }
 
-    if (buttons & PAD_TRIANGLE) {
+    if (input->controller.pressed & PAD_TRIANGLE) {
         SD_Call(AUDIO_MENU_CONFIRM);
         reset_menu_countdown_object(menu);
         select_item_view_final_action(menu->parent);
         return;
     }
 
-    if (buttons & PAD_CROSS) {
+    if (input->controller.pressed & PAD_CROSS) {
         SD_Call(AUDIO_MENU_CONFIRM);
-        reload_name_entry_page(&menu->resource.kind, menu->page_mode,
+        reload_name_entry_page(&menu->resource, menu->page_mode,
                       (menu->cell_index / 72) * 72,
                       menu->record_subtype);
         copy_string_to_object_buffer(get_item_view_selection_child(menu->parent),
@@ -444,23 +430,21 @@ void handle_menu_button_input(MenuProgressState *menu) {
         return;
     }
 
-    if (held_buttons & (PAD_UP | PAD_DOWN)) {
-        if (buttons & (PAD_UP | PAD_DOWN)) {
+    if (input->controller.held & (PAD_UP | PAD_DOWN)) {
+        if (input->controller.pressed & (PAD_UP | PAD_DOWN)) {
             menu->repeat_ticks = 0;
-            buttons = input->pressed_buttons;
-            if (buttons & PAD_UP) {
+            if (input->controller.pressed & PAD_UP) {
                 cursor_step = -9;
-            } else if (buttons & PAD_DOWN) {
+            } else if (input->controller.pressed & PAD_DOWN) {
                 cursor_step = 9;
             }
         } else {
             repeat_count = menu->repeat_ticks;
             if (repeat_count >= 9) {
                 menu->repeat_ticks = repeat_count - 1;
-                buttons = input->buttons;
-                if (buttons & PAD_UP) {
+                if (input->controller.held & PAD_UP) {
                     cursor_step = -9;
-                } else if (buttons & PAD_DOWN) {
+                } else if (input->controller.held & PAD_DOWN) {
                     cursor_step = 9;
                 }
             } else {
@@ -503,9 +487,8 @@ void invoke_enabled_menu_callback(MenuProgressState *progress) {
 /* Calls invoke_enabled_menu_callback with record. */
 void update_enabled_menu_callback(MenuProgressState *progress) { invoke_enabled_menu_callback(progress); }
 
-/*
- * Advances the tagged stream and switches to the enabled callback updater with count zero on
- * completion, then invokes the enabled menu callback.
+/* Steps the cursor's frame stream, hands over to update_enabled_menu_callback unless the step returns 0, and runs the
+ * enabled menu callback.
  */
 void advance_enabled_menu_stream(MenuProgressState *progress) {
     if (advance_timed_tagged_stream(&progress->cursor) != 0) {
@@ -535,23 +518,23 @@ void store_scaled_menu_ratio(ItemMenuPart **parts, s32 numerator, s32 denominato
 
 /* Positions eight menu row objects using a shared scaled vertical offset and 16-pixel spacing. */
 void position_scaled_entries(ItemMenuPart **parts, s32 scale_numerator, s32 scale_denominator) {
-    s32 scaled_value;
+    s32 scaled_y;
     s32 entry_index;
     s32 scaled_numerator;
     s32 entry_offset;
     ItemMenuPart **object_entry;
     ItemMenuPart *object;
 
-    entry_index = 6;
+    entry_index = MENU_PART_ROWS;
     scaled_numerator = scale_numerator * 0x90;
     entry_offset = -0x90;
     object_entry = &parts[MENU_PART_ROWS];
     while (entry_index < MENU_PART_BOTTOM_ROW) {
-        scaled_value = scaled_numerator / scale_denominator;
+        scaled_y = scaled_numerator / scale_denominator;
         object = *object_entry++;
         entry_index++;
         object->position->y =
-            scaled_value + entry_offset + 0x90;
+            scaled_y + entry_offset + 0x90;
         entry_offset += 0x10;
     }
 }
@@ -564,7 +547,7 @@ void refresh_menu_entry_resources(ItemMenuPart **parts, char *resource_names)
     s32 entry_index;
     ItemMenuPart **entry_slot;
 
-    entry_index = 6;
+    entry_index = MENU_PART_ROWS;
     entry_slot = &parts[MENU_PART_ROWS];
     name_offset = 0;
     for (;;) {
@@ -644,17 +627,15 @@ void tick_menu_countdown(MenuProgressState *progress) {
     invoke_enabled_menu_callback(progress);
 }
 
-/*
- * Runs the page countdown callback and, once the count is negative, refreshes state using a value
- * rounded to a multiple of 72 and installs the update callback. Invokes the enabled callback each
- * update.
+/* Counts a page change of the menu down, then shows the page of 72 cells that holds the selection and goes back to
+ * normal updates.
  */
 void advance_menu_page_switch(MenuProgressState *progress) {
     menu_page_countdown_callbacks[progress->page_mode](progress);
     progress->transition_step--;
     if (progress->transition_step < 0) {
         progress->transition_step = 0;
-        reload_name_entry_page(&progress->resource.kind, progress->page_mode, (progress->cell_index / 72) * 72, progress->record_subtype);
+        reload_name_entry_page(&progress->resource, progress->page_mode, (progress->cell_index / 72) * 72, progress->record_subtype);
         NODE_HEADER(progress)->update_callback = advance_menu_list_opening;
     }
     invoke_enabled_menu_callback(progress);
@@ -666,7 +647,7 @@ void advance_menu_page_switch(MenuProgressState *progress) {
  */
 void advance_menu_opening_rotation(MenuProgressState *progress) {
     progress->display_binding.position->position.rotation_y =
-        (0x400 - ((progress->transition_step << 0xA) / progress->transition_steps));
+        (ANGLE_QUARTER_TURN - ((progress->transition_step << 0xA) / progress->transition_steps));
     progress->transition_step++;
     if (progress->transition_steps < progress->transition_step) {
         progress->transition_step = 0;
@@ -700,29 +681,29 @@ void *initialize_menu_record_for_mode(MenuProgressCommands *commands, s32 mode) 
 
 /* Copies default header records, links their buffers, and sets menu position and display fields. */
 void initialize_menu_header_records(MenuProgressState *unused, ItemMenuDisplayLinks *header,
-                                    StorageDisplayBlock *block, ItemMenuDisplayPosition *position) {
-    MenuDisplayBlock *defaults_a = &display_block_defaults;
-    DisplayPositionWords *defaults_b = &display_vector_defaults;
+                                    MenuDisplayBlock *block, ItemMenuDisplayPosition *position) {
+    MenuDisplayBlock *block_defaults = &display_block_defaults;
+    DisplayPositionWords *vector_defaults = &display_vector_defaults;
     s32 *first_word;
 
-    block->words[0] = defaults_a->words[0];
-    first_word = &defaults_b->rotation_xy;
-    block->words[1] = defaults_a->words[1];
-    block->words[2] = defaults_a->words[2];
-    block->words[3] = defaults_a->words[3];
+    block->words[0] = block_defaults->words[0];
+    first_word = &vector_defaults->rotation_xy;
+    block->words[1] = block_defaults->words[1];
+    block->words[2] = block_defaults->words[2];
+    block->words[3] = block_defaults->words[3];
 
     position->words.rotation_xy = *first_word;
-    position->words.rotation_z_offset_x = defaults_b->rotation_z_offset_x;
-    position->words.offset_yz = defaults_b->offset_yz;
+    position->words.rotation_z_offset_x = vector_defaults->rotation_z_offset_x;
+    position->words.offset_yz = vector_defaults->offset_yz;
 
-    header->display = &block->display;
+    header->display = &block->fields;
     header->position = position;
     header->draw_commands = 0;
 
     header->display->x = -0x58;
     header->display->y = -0x40;
     header->display->depth = 0x200;
-    header->position->position.rotation_y = 0x400;
+    header->position->position.rotation_y = ANGLE_QUARTER_TURN;
     header->position->position.offset_x = -0x50;
     header->display->order = 4;
 }
@@ -744,7 +725,7 @@ void initialize_menu_panel_rows(MenuProgressState *panel, ItemMenuPart **parts) 
     parts[MENU_PART_PROGRESS_BAR]->handler =
         &panel->commands->bar;
     draw_menu_progress_bar(panel, 0, 1);
-    slot_index = 6;
+    slot_index = MENU_PART_ROWS;
     row_x = 0x58;
     row_y = 0x90;
     widget_slot = &parts[MENU_PART_ROWS];
@@ -761,10 +742,8 @@ void initialize_menu_panel_rows(MenuProgressState *panel, ItemMenuPart **parts) 
     parts[MENU_PART_BOTTOM_ROW]->handler = 0;
 }
 
-/*
- * Stores the parent node and body, sets the fade limit and clears the count. Installs the
- * value-fade callback.
- */
+/* Saves the parent node, its body and the initial resource kind. Starts the menu's opening rotation at step zero
+ * with a limit of four. */
 void start_menu_opening_rotation(MenuProgressState *progress, ObjectNodeHeader *parent, s32 resource_kind) {
     progress->parent = parent;
     progress->parent_body = NODE_BODY(parent);
@@ -774,9 +753,7 @@ void start_menu_opening_rotation(MenuProgressState *progress, ObjectNodeHeader *
     NODE_HEADER(progress)->update_callback = advance_menu_opening_rotation;
 }
 
-/*
- * Initializes the range and fade state, binds the three embedded header records, and initializes
- * panel rows through the linked entry pointer.
+/* Sets up the menu's opening turn, its display records and its panel rows.
  */
 void initialize_name_list_panel(MenuProgressState *panel, ObjectNodeHeader *parent, s32 initial_resource_kind) {
     start_menu_opening_rotation(panel, parent, initial_resource_kind);
@@ -786,14 +763,14 @@ void initialize_name_list_panel(MenuProgressState *panel, ObjectNodeHeader *pare
 }
 
 /* Allocates menu entries and their shared data buffer, returning 1 when both allocations succeed. */
-s32 allocate_menu_object_buffers(MenuPanelBody *panel, s32 buffer_param)
+s32 allocate_menu_object_buffers(MenuPanelBody *panel, s32 part_count)
 {
     s32 success = 0;
     MenuProgressState *progress = &panel->progress;
     void **buffers = panel->buffers;
     ItemMenuPart **allocated_parts;
 
-    allocated_parts = rebuild_pointer_pool(buffers, buffer_param, 8);
+    allocated_parts = rebuild_pointer_pool(buffers, part_count, 8);
     progress->entries = allocated_parts;
     if (allocated_parts != 0) {
         MenuProgressCommands *commands = append_allocated_node_body(buffers, 8);
@@ -810,60 +787,62 @@ s32 allocate_menu_object_buffers(MenuPanelBody *panel, s32 buffer_param)
     return success;
 }
 
-/* Resets menu selection, builds its entry links, clears row resources, and installs the update callback. */
-void open_name_entry_grid(ObjectNodeHeader *node, s32 initial_value) {
-    MenuProgressState *state;
+/* Open the name entry grid in mode 0 at cell zero and load the first page. Link the entries, clear the row objects
+ * and start the opening animation. */
+void open_name_entry_grid(ObjectNodeHeader *node, s32 resource_kind) {
+    MenuProgressState *progress;
 
-    state = NODE_BODY(node);
-    state->page_mode = 0;
-    state->display_binding.position->position.rotation_y = 0;
-    state->resource.kind = initial_value;
-    state->cell_index = 0;
-    reload_name_entry_page(&state->resource.kind, state->page_mode, 0, state->record_subtype);
-    initialize_menu_record_for_mode(state->commands, state->page_mode);
-    state->linked_parts = link_menu_record_nodes(state->entries);
-    clear_menu_value_objects(state->entries);
+    progress = NODE_BODY(node);
+    progress->page_mode = 0;
+    progress->display_binding.position->position.rotation_y = 0;
+    progress->resource.kind = resource_kind;
+    progress->cell_index = 0;
+    reload_name_entry_page(&progress->resource, progress->page_mode, 0, progress->record_subtype);
+    initialize_menu_record_for_mode(progress->commands, progress->page_mode);
+    progress->display_binding.next = link_menu_record_nodes(progress->entries);
+    clear_menu_value_objects(progress->entries);
     mark_menu_object_ready(node);
-    NODE_HEADER(state)->update_callback = advance_menu_list_opening;
+    NODE_HEADER(progress)->update_callback = advance_menu_list_opening;
 }
 
-/* Initializes menu mode 1, builds its entry links, clears row resources, and installs the update callback. */
+/* Open the mode 1 list at cell zero using the parent's item index. Load the page, link its entries, clear the row
+ * objects and start the opening animation. */
 void open_menu_list_for_parent_item(ObjectNodeHeader *node) {
-    MenuProgressState *object_state;
+    MenuProgressState *progress;
 
-    object_state = NODE_BODY(node);
-    object_state->page_mode = 1;
-    object_state->display_binding.position->position.rotation_y = 0;
-    object_state->cell_index = 0;
-    object_state->record_subtype = object_state->parent_body->item_index;
-    object_state->resource.kind = object_state->initial_resource_kind;
-    reload_name_entry_page(&object_state->resource.kind, object_state->page_mode, 0,
-        object_state->record_subtype);
-    initialize_menu_record_for_mode(object_state->commands, object_state->page_mode);
-    object_state->linked_parts = link_menu_record_nodes(object_state->entries);
-    clear_menu_value_objects(object_state->entries);
+    progress = NODE_BODY(node);
+    progress->page_mode = 1;
+    progress->display_binding.position->position.rotation_y = 0;
+    progress->cell_index = 0;
+    progress->record_subtype = progress->parent_body->item_index;
+    progress->resource.kind = progress->initial_resource_kind;
+    reload_name_entry_page(&progress->resource, progress->page_mode, 0,
+        progress->record_subtype);
+    initialize_menu_record_for_mode(progress->commands, progress->page_mode);
+    progress->display_binding.next = link_menu_record_nodes(progress->entries);
+    clear_menu_value_objects(progress->entries);
     mark_menu_object_ready(node);
-    NODE_HEADER(object_state)->update_callback = advance_menu_list_opening;
+    NODE_HEADER(progress)->update_callback = advance_menu_list_opening;
 }
 
 /* Allocates a menu child and its buffers, initializes its data and drawing, and retires failed
    allocations. */
-void *create_menu_child_object(ObjectNodeHeader *parent, s32 descriptor_value)
+void *create_menu_child_object(ObjectNodeHeader *parent, s32 initial_resource_kind)
 {
     ObjectNodeHeader *obj;
-    MenuPanelBody *sub;
+    MenuPanelBody *panel;
 
     obj = allocate_flagged_object_node(0);
     if (obj != 0) {
-        sub = NODE_BODY(obj);
-        if (allocate_menu_object_buffers(sub, MENU_PART_COUNT) != 0) {
-            obj->sprite = (struct SpriteFrameState *)&sub->progress.display_binding;
-            sub->progress.linked_parts = build_menu_entry_chain(sub->progress.entries);
-            initialize_name_list_panel(&sub->progress, parent, descriptor_value);
+        panel = NODE_BODY(obj);
+        if (allocate_menu_object_buffers(panel, MENU_PART_COUNT) != 0) {
+            obj->sprite = (struct SpriteFrameState *)&panel->progress.display_binding;
+            panel->progress.display_binding.next = build_menu_entry_chain(panel->progress.entries);
+            initialize_name_list_panel(&panel->progress, parent, initial_resource_kind);
             register_node(obj, draw_tinted_node_sprites_scratch);
             disable_menu_and_hide_grid_cursor(obj);
         } else {
-            release_null_terminated_entries(sub->buffers);
+            release_null_terminated_entries(panel->buffers);
             obj->flags |= NODE_REMOVE;
             obj = 0;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -877,7 +856,7 @@ void clear_menu_value_objects(ItemMenuPart **parts) {
     ItemMenuPart **value_slot;
     s32 slot_index;
 
-    slot_index = 6;
+    slot_index = MENU_PART_ROWS;
     value_slot = &parts[MENU_PART_ROWS];
     while (slot_index < MENU_PART_BOTTOM_ROW) {
         slot_index += 1;
@@ -907,24 +886,24 @@ void retire_menu_object(ObjectNodeHeader *header)
     }
 }
 
-/* Clear the panel state and hide its cursor and decoration. */
+/* Disable the menu and hide both the grid cursor and its decoration. */
 void disable_menu_and_hide_grid_cursor(ObjectNodeHeader *node) {
-    MenuProgressState *state;
+    MenuProgressState *progress;
 
-    state = NODE_BODY(node);
-    state->enabled = 0;
-    hide_grid_cursor_and_decoration(state->entries);
+    progress = NODE_BODY(node);
+    progress->enabled = 0;
+    hide_grid_cursor_and_decoration(progress->entries);
 }
 
 /* Sets the menu ready flag to one. */
 void mark_menu_object_ready(ObjectNodeHeader *node) {
-    MenuProgressState *state = NODE_BODY(node);
-    state->enabled = 1;
+    MenuProgressState *progress = NODE_BODY(node);
+    progress->enabled = 1;
 }
 
 /* Writes four line commands that frame a rectangle, a dark pair and a mirrored light pair; returns the last command. */
 ColorCommand *build_menu_draw_packets(ColorCommand *packet, RECT *bounds) {
-    u32 packet_type;
+    u32 packet_flags;
 
     packet->color = menu_line_dark_color;
     packet->code = GPU_LINE_F3;
@@ -950,8 +929,8 @@ ColorCommand *build_menu_draw_packets(ColorCommand *packet, RECT *bounds) {
     packet->y = bounds->y;
     packet->width = bounds->w;
     packet->height = bounds->h;
-    packet_type = DISPLAY_MIRROR_X | DISPLAY_MIRROR_Y;
-    packet->flags = packet_type;
+    packet_flags = DISPLAY_MIRROR_X | DISPLAY_MIRROR_Y;
+    packet->flags = packet_flags;
 
     packet++;
 
@@ -961,7 +940,7 @@ ColorCommand *build_menu_draw_packets(ColorCommand *packet, RECT *bounds) {
     packet->y = bounds->y;
     packet->width = bounds->w + 1;
     packet->height = bounds->h + 1;
-    packet->flags = packet_type;
+    packet->flags = packet_flags;
     return packet;
 }
 

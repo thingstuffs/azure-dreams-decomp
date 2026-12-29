@@ -18,7 +18,7 @@ typedef struct ParticleEffect {
     s16 ticks_until_fade;
 } ParticleEffect;
 
-void delay_and_fade_particle(ParticleEffect *particle, struct ObjectPosition *motion,
+void delay_and_fade_particle(ParticleEffect *p, struct ObjectPosition *motion,
     struct SpriteFrameState *sprite);
 
 #endif

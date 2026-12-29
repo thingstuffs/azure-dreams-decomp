@@ -15,14 +15,15 @@
 
 
 
-/* Create the moving particle with display color 0x40E020 and paired trail positions. */
+/* Creates a green line from the origin outward at the given angle, its far end not below the target height, and
+ * stores the origin in the quad vertices of its slot while there is room. */
 void *create_radial_shaded_line_segment(ObjectPosition *origin, s16 angle, s16 radius, s16 height_offset, ObjectNodeHeader **allocation_head) {
     s16 height;
     s16 limit;
     s16 slot_index;
     ObjectPosition *positions;
     ObjectNodeHeader *object;
-    GradientLineParticleBody *object_data;
+    GradientLineParticleBody *color_or_particle;
     u32 *color;
 
     object = allocate_list_node(NODE_SPRITE | NODE_EVICTABLE, allocation_head);
@@ -42,14 +43,14 @@ void *create_radial_shaded_line_segment(ObjectPosition *origin, s16 angle, s16 r
         positions->velocity_z.w.i = origin->z.w.i;
         color = &object->sprite->color.word;
         /* BYTES: The packed color and the body share one local; separate locals change the registers. */
-        object_data = (void *)0x40E020;
-        *color = (u32)object_data;
+        color_or_particle = (void *)0x40E020;
+        *color = (u32)color_or_particle;
         slot_index = particle_quad_count;
-        object_data = NODE_BODY(object);
-        object_data->angle = angle;
-        object_data->height_offset = height_offset;
-        object_data->radius = radius;
-        object_data->slot = slot_index;
+        color_or_particle = NODE_BODY(object);
+        color_or_particle->angle = angle;
+        color_or_particle->height_offset = height_offset;
+        color_or_particle->radius = radius;
+        color_or_particle->slot = slot_index;
         if (slot_index < 0x71) {
             particle_quad_vertices[slot_index + 16].xy.parts.x = particle_quad_vertices[slot_index].xy.parts.x = positions->velocity_x.w.i;
             particle_quad_vertices[slot_index + 16].xy.parts.y = particle_quad_vertices[slot_index].xy.parts.y = positions->velocity_y.w.i;

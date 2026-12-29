@@ -30,6 +30,12 @@ typedef struct SpritePartList {
     } listEnd;
 } SpritePartList;
 
+/* The frame entries follow the last frame group. */
+static inline AnimationFrameEntry *sprite_list_frame_entries(const SpritePartList *parts)
+{
+    return (AnimationFrameEntry *)(parts->list.groups + parts->group_count);
+}
+
 /* A sprite sheet as it is read from the disc (0x11 sectors): four blocks of 32 by 128 halfwords, then sixteen palettes.
  * upload_image_tiles sends both to the video memory. */
 typedef struct SpriteSheetImage {
@@ -38,10 +44,10 @@ typedef struct SpriteSheetImage {
     /* 0x8200 */ u8 pad_8200[0x600];
 } SpriteSheetImage;
 
-/* Header of a loaded sprite bundle (the resources of indexed_sprite_bundle_records, the input buffer of the
- * resource queue). relocate_sprite_metadata_pointers moves the part list, its end, the words at +0x0C, +0x14
- * and +0x1C and the pointer words of the list by the distance from anchor. Before that, +0x1C is the byte
- * offset of the row that load_indexed_sprite_bundle uploads into both VRAM cache slots. */
+/* Header of a loaded sprite bundle (the resources of indexed_sprite_bundle_records, the input buffer of the resource
+ * queue). relocate_sprite_metadata_pointers moves the part list, its end, the words at +0x0C, +0x14 and +0x1C and
+ * the pointer words of the list by the distance from anchor. Before that, +0x1C is the byte offset of the row that
+ * load_indexed_sprite_bundle uploads twice, to the palette rows at y 488 and 486. */
 typedef struct SpriteBundle {
     /* 0x00 */ SpritePartList parts;
     /* 0x0C */ u8 *image_data;
@@ -50,7 +56,7 @@ typedef struct SpriteBundle {
     /* 0x18 */ s32 unk_18;
     /* 0x1C */ s32 palette_offset;
     /* 0x20 */ s32 width_blocks;
-    /* 0x24 */ void *anchor; /* the address the bundle's pointers are relative to */
+    /* 0x24 */ struct SpriteBundle *anchor; /* the address the bundle's pointers are relative to */
 } SpriteBundle;
 
 #endif

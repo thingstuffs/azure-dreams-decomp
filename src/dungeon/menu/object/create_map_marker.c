@@ -11,12 +11,12 @@
 
 
 /* Creates an object at transformed coordinates and initializes its rendering and state. */
-void *create_map_marker(s16 x, s16 y, s32 initial_value, s32 update_param, s32 mode) {
+void *create_map_marker(s16 x, s16 y, s32 color, s32 visible_flag, s32 marker_index) {
     s32 alloc_flags;
     ObjectPosition *position;
     ObjectNodeHeader *object;
     SpriteFrameState *render_data;
-    MapMarkerRevealBody *state;
+    MapMarkerRevealBody *reveal;
     SpriteQuadScratch *scratchpad;
     MapGrid *view_config;
     GameView *camera_config;
@@ -25,7 +25,7 @@ void *create_map_marker(s16 x, s16 y, s32 initial_value, s32 update_param, s32 m
     view_config = &g_game_work.map;
     camera_config = &g_game_work.view;
     scratchpad = SPRITE_SCRATCH;
-    if (mode != 0) {
+    if (marker_index != 0) {
         alloc_flags = NODE_SPRITE | NODE_EVICTABLE;
     }
     object = allocate_flagged_object_node(alloc_flags);
@@ -55,12 +55,12 @@ void *create_map_marker(s16 x, s16 y, s32 initial_value, s32 update_param, s32 m
         render_data->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_data->source = map_marker_sprite_source;
         render_data->scale_x = render_data->scale_y = ONE * 2;
-        state = NODE_BODY(object);
-        state->ticks_left = 8;
-        state->color.word = initial_value;
-        state->floor_flags = update_param;
-        state->marker_index = mode;
-        if (mode == 0) {
+        reveal = NODE_BODY(object);
+        reveal->ticks_left = 8;
+        reveal->color.word = color;
+        reveal->floor_flags = visible_flag;
+        reveal->marker_index = marker_index;
+        if (marker_index == 0) {
             dungeon_floor_flags |= FLOOR_CAMERA_LOCKED;
         }
     }

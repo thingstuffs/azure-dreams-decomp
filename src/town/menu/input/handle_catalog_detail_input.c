@@ -8,25 +8,83 @@
 #include "dungeon/menu.h"
 #include "shared/pad_state.h"
 
+static __inline__ void set_catalog_grid_position(CatalogDisplay *display)
+{
+    /* The last page has one entry in each column. */
+    if (display->selected_entry == 0x31) {
+        display->column_index = 1;
+        display->row_index = 0;
+        display->page_index = display->selected_entry >> 4;
+    } else {
+        u32 packed_index;
+        u32 index_bits;
+
+        packed_index = display->selected_entry;
+        index_bits = packed_index;
+        packed_index >>= 4;
+        index_bits >>= 3;
+        display->page_index = packed_index;
+        display->column_index = index_bits & 1;
+        display->row_index = display->selected_entry & 7;
+    }
+}
+
+static __inline__ void switch_catalog_detail_slot(CatalogDisplay *display)
+{
+    SD_Call(0x702);
+    reset_catalog_scroll_indicators(display);
+    display->active_detail_slot ^= 1;
+    select_active_and_alternate_catalog_values(display);
+}
+
+static __inline__ void start_catalog_slide(CatalogDisplay *display, u8 phase)
+{
+    display->phase = phase;
+    display->transition_frame = 1;
+    display->transition_duration = 0x19;
+}
+
+static __inline__ void show_catalog_neighbour(CatalogDisplay *display)
+{
+    u8 current_index;
+    u8 previous_index;
+
+    current_index = display->selected_entry;
+    previous_index = display->previous_entry;
+    /* On wraparound the entry numbers still decide which way to slide. */
+    if (current_index < previous_index) {
+        switch_catalog_detail_slot(display);
+        if (display->loaded_detail_entries[display->active_detail_slot] != display->selected_entry) {
+            display->phase = CATALOG_LOAD_NEIGHBOUR;
+            return;
+        }
+        start_catalog_slide(display, CATALOG_PREVIOUS_DETAIL);
+        return;
+    }
+    if (previous_index < current_index) {
+        switch_catalog_detail_slot(display);
+        if (display->loaded_detail_entries[display->active_detail_slot] == display->selected_entry) {
+            start_catalog_slide(display, CATALOG_NEXT_DETAIL);
+            return;
+        }
+        display->phase = CATALOG_LOAD_NEIGHBOUR;
+    }
+}
+
 /* Handles selection navigation, scrolling, transitions, and the idle toggle timer. */
 void handle_catalog_detail_input(CatalogDisplay *display)
 {
     u32 buttons;
     s32 max_scroll;
-    u8 current_index;
-    u8 previous_index;
-    u8 side_choice;
 
-    if (g_game_work.pressed_buttons & PAD_CIRCLE) {
+    if (g_game_work.controller.pressed & PAD_CIRCLE) {
         SD_Call(0x702);
         reset_catalog_scroll_indicators(display);
-        display->phase = CATALOG_BACK_TO_GRID;
-        display->transition_frame = 1;
-        display->transition_duration = 0x19;
+        start_catalog_slide(display, CATALOG_BACK_TO_GRID);
         return;
     }
 
-    buttons = g_game_work.buttons;
+    buttons = g_game_work.controller.held;
     if (buttons & PAD_UP) {
         u8 *selection = catalog_detail_scroll_state;
 
@@ -68,53 +126,8 @@ void handle_catalog_detail_input(CatalogDisplay *display)
         } while (!(is_catalog_entry_available(display->selected_entry) & 0xFF) &&
             display->selected_entry != display->previous_entry);
 
-        if (display->selected_entry == 0x31) {
-            display->column_index = 1;
-            display->row_index = 0;
-            display->page_index = display->selected_entry >> 4;
-        } else {
-            u32 packed_index;
-            u32 index_bits;
-
-            packed_index = display->selected_entry;
-            index_bits = packed_index;
-            packed_index >>= 4;
-            index_bits >>= 3;
-            display->page_index = packed_index;
-            display->column_index = index_bits & 1;
-            display->row_index = display->selected_entry & 7;
-        }
-
-        current_index = display->selected_entry;
-        previous_index = display->previous_entry;
-        if (current_index < previous_index) {
-            SD_Call(0x702);
-            reset_catalog_scroll_indicators(display);
-            display->active_detail_slot ^= 1;
-            select_active_and_alternate_catalog_values(display);
-            side_choice = display->loaded_detail_entries[display->active_detail_slot];
-            if (side_choice != display->selected_entry) {
-                display->phase = CATALOG_LOAD_NEIGHBOUR;
-                return;
-            }
-            display->phase = CATALOG_PREVIOUS_DETAIL;
-            display->transition_frame = 1;
-            display->transition_duration = 0x19;
-            return;
-        }
-        if (previous_index < current_index) {
-            SD_Call(0x702);
-            reset_catalog_scroll_indicators(display);
-            display->active_detail_slot ^= 1;
-            select_active_and_alternate_catalog_values(display);
-            if (display->loaded_detail_entries[display->active_detail_slot] == display->selected_entry) {
-                display->phase = CATALOG_NEXT_DETAIL;
-                display->transition_frame = 1;
-                display->transition_duration = 0x19;
-                return;
-            }
-            display->phase = CATALOG_LOAD_NEIGHBOUR;
-        }
+        set_catalog_grid_position(display);
+        show_catalog_neighbour(display);
         return;
     }
 
@@ -128,52 +141,8 @@ void handle_catalog_detail_input(CatalogDisplay *display)
         } while (!(is_catalog_entry_available(display->selected_entry) & 0xFF) &&
             display->selected_entry != display->previous_entry);
 
-        if (display->selected_entry == 0x31) {
-            display->column_index = 1;
-            display->row_index = 0;
-            display->page_index = display->selected_entry >> 4;
-        } else {
-            u32 packed_index;
-            u32 index_bits;
-
-            packed_index = display->selected_entry;
-            index_bits = packed_index;
-            packed_index >>= 4;
-            index_bits >>= 3;
-            display->page_index = packed_index;
-            display->column_index = index_bits & 1;
-            display->row_index = display->selected_entry & 7;
-        }
-
-        current_index = display->selected_entry;
-        previous_index = display->previous_entry;
-        if (current_index < previous_index) {
-            SD_Call(0x702);
-            reset_catalog_scroll_indicators(display);
-            display->active_detail_slot ^= 1;
-            select_active_and_alternate_catalog_values(display);
-            if (display->loaded_detail_entries[display->active_detail_slot] != display->selected_entry) {
-                display->phase = CATALOG_LOAD_NEIGHBOUR;
-                return;
-            }
-            display->phase = CATALOG_PREVIOUS_DETAIL;
-            display->transition_frame = 1;
-            display->transition_duration = 0x19;
-            return;
-        }
-        if (previous_index < current_index) {
-            SD_Call(0x702);
-            reset_catalog_scroll_indicators(display);
-            display->active_detail_slot ^= 1;
-            select_active_and_alternate_catalog_values(display);
-            if (display->loaded_detail_entries[display->active_detail_slot] == display->selected_entry) {
-                display->phase = CATALOG_NEXT_DETAIL;
-                display->transition_frame = 1;
-                display->transition_duration = 0x19;
-                return;
-            }
-            display->phase = CATALOG_LOAD_NEIGHBOUR;
-        }
+        set_catalog_grid_position(display);
+        show_catalog_neighbour(display);
         return;
     }
 
@@ -184,5 +153,4 @@ void handle_catalog_detail_input(CatalogDisplay *display)
     }
 
     update_catalog_scroll_availability(display);
-
 }

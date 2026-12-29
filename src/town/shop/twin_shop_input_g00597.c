@@ -18,34 +18,34 @@ void refresh_selected_item_name_with_fallback(GridMenuObject *entry_table) {
     submit_item_description_by_building_slots(&entry_table->entry_base[entry_table->selected_index]);
 }
 
-/* Handles twin shop input and updates the selected item and row. */
+/* Handles twin shop input and updates the selected item and page. */
 void handle_twin_shop_input(GridMenuObject *menu) {
     GameWork *pad_state;
     s32 held_buttons;
     s32 selection_step;
     s32 selection;
-    s32 row;
+    s32 page;
 
     pad_state = &g_game_work;
-    held_buttons = pad_state->buttons;
+    held_buttons = pad_state->controller.held;
     selection_step = 0;
     if (held_buttons == 0) {
         return;
     }
 
-    if (pad_state->pressed_buttons & PAD_TRIANGLE) {
+    if (pad_state->controller.pressed & PAD_TRIANGLE) {
         SD_Call(AUDIO_ACCEPT);
         set_status_from_flagged_total(menu);
         close_twin_shop(NODE_HEADER(menu));
         return;
     }
-    if (pad_state->pressed_buttons & PAD_CIRCLE) {
+    if (pad_state->controller.pressed & PAD_CIRCLE) {
         SD_Call(AUDIO_CANCEL);
         runtime_script_state.variables[14] = 0;
         close_twin_shop(NODE_HEADER(menu));
         return;
     }
-    if (pad_state->pressed_buttons & PAD_CROSS) {
+    if (pad_state->controller.pressed & PAD_CROSS) {
         confirm_selected_entry(menu);
         return;
     }
@@ -53,15 +53,15 @@ void handle_twin_shop_input(GridMenuObject *menu) {
         return;
     }
 
-    if (pad_state->pressed_buttons & PAD_DIRECTIONS) {
+    if (pad_state->controller.pressed & PAD_DIRECTIONS) {
         menu->repeat_ticks = 0;
-        if (pad_state->pressed_buttons & PAD_LEFT)
+        if (pad_state->controller.pressed & PAD_LEFT)
             selection_step = -5;
-        else if (pad_state->pressed_buttons & PAD_RIGHT)
+        else if (pad_state->controller.pressed & PAD_RIGHT)
             selection_step = 5;
-        else if (pad_state->pressed_buttons & PAD_UP)
+        else if (pad_state->controller.pressed & PAD_UP)
             selection_step = -1;
-        else if (pad_state->pressed_buttons & PAD_DOWN)
+        else if (pad_state->controller.pressed & PAD_DOWN)
             selection_step = 1;
     } else {
         if (menu->repeat_ticks >= 9) {
@@ -81,19 +81,19 @@ void handle_twin_shop_input(GridMenuObject *menu) {
     }
 
     selection = advance_index_with_directional_clamp(menu->selected_index, selection_step, menu->entry_count);
-    row = selection / 5;
+    page = selection / 5;
     if (selection == menu->selected_index) {
         return;
     }
 
     SD_Call(AUDIO_CURSOR_MOVE);
     menu->selected_index = selection;
-    if (row != menu->page) {
-        menu->page = row;
-        set_shop_page_and_selection(menu->window_node, row, selection);
+    if (page != menu->page) {
+        menu->page = page;
+        set_shop_page_and_selection(menu->window_node, page, selection);
     }
     set_shop_selected_entry(menu->window_node, selection);
-    if (pad_state->buttons & PAD_CROSS) {
+    if (pad_state->controller.held & PAD_CROSS) {
         confirm_selected_entry(menu);
     }
     refresh_selected_item_name(menu);

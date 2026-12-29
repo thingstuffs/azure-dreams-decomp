@@ -1,10 +1,10 @@
 #include "dungeon/effect/motion.h"
 /* A second copy of other code. Only the symbols it refers to differ. */
-#define zu_bark_scale_x_steps zu_slot_f_timed_effect_scale_x_steps
-#define zu_bark_scale_y_steps zu_slot_f_timed_effect_scale_y_steps
+#define zu_bark_scale_x_steps zu_slot_f_bark_scale_x_steps
+#define zu_bark_scale_y_steps zu_slot_f_bark_scale_y_steps
 #define zu_object_callback draw_linked_gradient_quads
-#define zu_bark_return_direction_frames timed_visual_slot_f_return_frames
-#define zu_bark_wait_direction_frames timed_visual_slot_f_wait_frames
+#define zu_bark_return_direction_frames zu_slot_f_bark_return_direction_frames
+#define zu_bark_wait_direction_frames zu_slot_f_bark_wait_direction_frames
 #define update_blinking_light_beam func_8016E5E0
 #include "modules/dungeon_ovl_fa7000.h"
 #include "dungeon/actor/timed_visual_slot_f.h"
@@ -23,16 +23,17 @@
 #include "dungeon/monster/zu.h"
 
 
-/* Updates a timed effect sequence and restores the actor animation when it finishes. */
+/* Runs Zu's bark: applies it to the target, without the show if Zu is off screen, then spends a base 8 MP and ends
+ * the turn. */
 void update_zu_bark_slot_f(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     SVECTOR spawn_offset;
-    Record10 effect_values_1c = zu_slot_f_timed_effect_scale_x_steps.scale_steps;
-    Record10 effect_values_1e = zu_slot_f_timed_effect_scale_y_steps.scale_steps;
+    Record10 scale_x_steps = zu_slot_f_bark_scale_x_steps.scale_steps;
+    Record10 scale_y_steps = zu_slot_f_bark_scale_y_steps.scale_steps;
     u16 animation_flags;
     s16 timer;
-    ObjectNodeHeader *effect_object;
+    ObjectNodeHeader *node;
     CylindricalEffectWork *spawned_data;
-    ActorRecord *effect_data;
+    ActorRecord *target;
 
     body->action_work.parts.ticks--;
 
@@ -40,9 +41,9 @@ void update_zu_bark_slot_f(ActorRecord *body, ObjectPosition *motion, SpriteFram
     case ZU_BARK_BEGIN:
         animation_flags = sprite->flags;
         if (animation_flags & SPRITE_OFFSCREEN) {
-            effect_data = actor->creature.target;
-            if (effect_data != 0) {
-                apply_bark_to_actor(effect_data, 0x10, 0x10);
+            target = actor->creature.target;
+            if (target != 0) {
+                apply_bark_to_actor(target, 0x10, 0x10);
                 body->action_phase = ZU_BARK_FINISH;
             } else {
                 body->action_phase = ZU_BARK_FINISH;
@@ -58,11 +59,11 @@ void update_zu_bark_slot_f(ActorRecord *body, ObjectPosition *motion, SpriteFram
             spawn_offset.vx = spawn_offset.vy = spawn_offset.vz = 0;
         }
 
-        effect_object = allocate_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
-        if (effect_object != NULL) {
-            func_8004491C(effect_object, draw_linked_gradient_quads);
-            effect_object->update_callback = func_8016E5E0;
-            spawned_data = NODE_BODY(effect_object);
+        node = allocate_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
+        if (node != NULL) {
+            register_node(node, draw_linked_gradient_quads);
+            node->update_callback = func_8016E5E0;
+            spawned_data = NODE_BODY(node);
             spawned_data->origin.vx = motion->x.w.i + spawn_offset.vx;
             spawned_data->origin.vy = motion->y.w.i + spawn_offset.vy;
             spawned_data->origin.vz = motion->z.w.i + spawn_offset.vz;
@@ -74,23 +75,23 @@ void update_zu_bark_slot_f(ActorRecord *body, ObjectPosition *motion, SpriteFram
         body->action_timer = 0x1E; body->action_phase++;
         return;
     case ZU_BARK_HOLD:
-        effect_data = actor->creature.target;
-        if (effect_data != 0) {
+        target = actor->creature.target;
+        if (target != 0) {
             timer = body->action_timer;
             if (timer >= 0x12) {
-                effect_object = NODE_HEADER(effect_data);
+                node = NODE_HEADER(target);
                 if (timer < 0x17) {
-                    effect_object->sprite->scale_x = effect_values_1c.scales[timer - 0x12];
-                    effect_object->sprite->scale_y = effect_values_1e.scales[body->action_timer
+                    node->sprite->scale_x = scale_x_steps.scales[timer - 0x12];
+                    node->sprite->scale_y = scale_y_steps.scales[body->action_timer
                         - 0x12];
                 }
             }
         }
 
         if (body->action_timer == 0x14) {
-            effect_data = actor->creature.target;
-            if (effect_data != 0) {
-                apply_bark_to_actor(effect_data, 0x10, 0x10);
+            target = actor->creature.target;
+            if (target != 0) {
+                apply_bark_to_actor(target, 0x10, 0x10);
             }
         }
 
@@ -99,7 +100,7 @@ void update_zu_bark_slot_f(ActorRecord *body, ObjectPosition *motion, SpriteFram
             return;
         }
 
-        SELECT_VIEW_FRAMES(sprite, timed_visual_slot_f_wait_frames, actor->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, zu_slot_f_bark_wait_direction_frames, actor->creature.facing);
         body->action_phase++;
         return;
     case ZU_BARK_FINISH:
@@ -107,7 +108,7 @@ void update_zu_bark_slot_f(ActorRecord *body, ObjectPosition *motion, SpriteFram
 
             motion->velocity_x.v = motion->velocity_y.v = 0;
             spend_actor_mp(actor, MP_POINTS(8));
-            SELECT_VIEW_FRAMES(sprite, timed_visual_slot_f_return_frames, actor->creature.facing);
+            SELECT_VIEW_FRAMES(sprite, zu_slot_f_bark_return_direction_frames, actor->creature.facing);
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             advance_status_timers(actor);
             actor->creature.pending_turn_updates = 0;

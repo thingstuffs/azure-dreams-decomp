@@ -4,7 +4,7 @@
 #include "town/scene.h"
 
 
-// Processes the selected entry if the object's handle passes its status check.
+// If the set's entry flag is set, moves it to the chosen row's script flag and returns 1; else returns 0.
 s32 apply_choice_flag_if_entry_flagged(SceneObjectSet *set, s32 entryIndex)
 {
     s32 processed;

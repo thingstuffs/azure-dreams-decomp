@@ -5,6 +5,7 @@
 #include "shared/town_root.h"
 #include "town/player/state.h"
 #include "town.h"
+#include "shared/town_building_ids.h"
 
 /* Sets F_sbs32_pad34, and pad17 if the theater stands. With pad32 clear sets pad28 and returns 1; with pad32 set
  * returns 1 if pad28 is set, else sets pad24, reserves town stream 14 and returns 0. */
@@ -13,7 +14,7 @@ s32 update_sbs32_flags_or_reserve_sequence(void) {
     s32 status;
 
     set_script_flag_sbs32_pad34();
-    if (is_building_in_slot_first_byte(0xB) != 0) {
+    if (is_building_in_slot_first_byte(TOWN_BUILDING_THEATER) != 0) {
         set_script_flag_bit(F_sbs32_pad17);
     }
 

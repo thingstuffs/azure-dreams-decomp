@@ -3,7 +3,7 @@
 #include "engine/graphics.h"
 #include "shared/sprite_frame_state.h"
 
-/* Dispatch entries and cursor to a handler selected by state flags and global mode. */
+/* Upload the textures of the sprite's parts with the uploader that fits its offset width and the scene. */
 void upload_entry_textures(SpriteFrameState *sprite)
 {
     if (sprite->flags & SPRITE_DOUBLE_OFFSETS) {

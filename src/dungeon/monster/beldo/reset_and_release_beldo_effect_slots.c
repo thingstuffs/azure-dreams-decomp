@@ -8,13 +8,14 @@
 #include "dungeon/data.h"
 #include "shared/action_log_codes.h"
 
-/* Resets state and processes occupied entries in the two-slot object table. */
+/* Start scripted playback for Beldo and reset the log and effect sequence. Unlink each of the player's two familiars
+ * that is present. */
 void start_beldo_scene_unlink_familiars(void) {
     GameState *game = GAME_STATE;
-    ActorRecord *state = NODE_BODY(beldo_active_entity);
+    ActorRecord *actor = NODE_BODY(beldo_active_entity);
     s16 slot;
 
-    state->tail.scratch.beldo.script_active = 1;
+    actor->tail.scratch.beldo.script_active = 1;
     beldo_command_ticks = 0;
     game->log.head.cursor = 0;
     game->log.head.repeat = 0;
@@ -22,7 +23,7 @@ void start_beldo_scene_unlink_familiars(void) {
     game->log.head.flags = (game->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
     game->log.data = beldo_entry_log_script_pointers[3];
     beldo_effect_stream = beldo_effect_scripts[0];
-    state->tail.scratch.beldo.script_index = 0;
+    actor->tail.scratch.beldo.script_index = 0;
 
     for (slot = 0; slot < 2; slot++) {
         ActorRecord *familiar = dungeon_player_actor->tail.player.familiars[slot];

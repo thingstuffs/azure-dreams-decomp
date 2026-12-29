@@ -12,7 +12,7 @@ struct SVECTOR;
 
 
 /* select_data_by_cell_code.c */
-void *select_data_by_cell_code(s32 input_a, s32 input_b, s32 input_c);
+void *select_data_by_cell_code(s32 input_a, s32 input_b, s32 person_id);
 
 /* process_town_records.c */
 struct TownFlagDependency;
@@ -36,10 +36,10 @@ s32 apply_flagged_choice_and_reset_progress(struct SceneObjectSet *set, s32 entr
 
 s32 check_veldil_meeting_once(struct SceneObjectSet *unused_object, s32 unused_check_value);
 s32 check_any_entry_matches_predicate(void);
-void *lookup_variant_with_special_overrides(struct SceneObjectSet *lookup_key, s32 unused, s32 person_id);
+void *lookup_variant_with_special_overrides(struct SceneObjectSet *set, s32 unused, s32 person_id);
 s32 consume_required_flag_once(s32 requiredFlag, s32 completionFlag);
 u8 *select_mode_response_marking_paty_new(s32 unused_0, s32 unused_1, s32 person_id);
-s32 *select_response_by_deepest_floor(struct SceneObjectSet *set, s32 check_value, s32 unused_selector);
+u8 *select_response_by_deepest_floor(struct SceneObjectSet *set, s32 entry_index, s32 unused_person_id);
 
 void reset_sbs11_flags_and_counter(void);
 s32 count_event_and_check_three_reached(void);
@@ -70,8 +70,8 @@ void mark_active_entry_script_flag(void);
 
 s32 apply_choice_marking_when_selfy_rescued(struct SceneObjectSet *, s32);
 
-s32 update_theater_flags_by_vivian_state(struct SceneObjectSet *set, s32 value);
-s32 save_theater_choice_and_update_pad25(struct SceneObjectSet *set, s32 value);
+s32 update_theater_flags_by_vivian_state(struct SceneObjectSet *set, s32 entry_index);
+s32 save_theater_choice_and_update_pad25(struct SceneObjectSet *set, s32 entry_index);
 
 /* Signed scene-position deltas. */
 struct SignedPair16;
@@ -79,7 +79,6 @@ void get_player_xy_plus_deltas(struct SignedPair16 *deltas);
 void apply_signed_stat_deltas_80019D60(struct SignedPair16 *deltas); /* the same routine a second time in the same image */
 void apply_half_step_position_deltas(struct SignedPair16 *deltas);
 void apply_position_offset_pair(struct SignedPair16 *offsets);
-/* Index-returning flag-table dispatchers. */
 
 #include "sdk/libgpu_types.h"
 /* The fixed RAM of the second scene image transfer; the first one uses IMAGE_LOAD_WORDS. */
@@ -87,10 +86,10 @@ void apply_position_offset_pair(struct SignedPair16 *offsets);
 void sb01_over_pull(void);
 
 /* Calls the scene service at +0x258 with value one. */
-void call_scene_service_one(void);
+void store_player_position_in_script_variables(void);
 
 /* Return the selected scene text, including flag-selected alternatives. */
-char *resolve_scene_entry_text(struct SceneObjectSet *set, s32 unused, s32 person_id);
+u8 *resolve_scene_entry_text(struct SceneObjectSet *set, s32 unused, s32 person_id);
 
 /* Return the stored state byte as the word consumed by scene tests. */
 s32 get_finished_player_home_id(void);
@@ -121,7 +120,7 @@ enum SlotReelState {
     SLOT_REEL_STANDS = 1,
     SLOT_REEL_SPEEDS_UP = 2, /* set by the machine */
     SLOT_REEL_SPINS = 3,
-    SLOT_REEL_STOPS = 4      /* set by the machine: eases angle to 0, so the reel comes to rest on symbol */
+    SLOT_REEL_STOPS = 4      /* set by the machine: eases scroll_y to 0, so the reel rests on strip_position */
 };
 
 /* SlotGaugeBody.state. */
@@ -157,13 +156,14 @@ enum SlotWinFlags {
     SLOTS_LINE_DIAGONAL_0 = 0x40  /* from row 0 to row 2 */
 };
 
-/* Body of the gauge node old_slots_initialize creates with update callback old_slots_update_start_lever; the creator
- * stores the slot machine at +0. */
+/* Body of the lever's node: old_slots_initialize installs old_slots_update_start_lever, create_slot_machine_objects
+ * animate_slot_lever. */
 typedef struct SlotGaugeBody {
     /* 0x00 */ SlotMachineBody *machine;
     /* 0x04 */ s16 state; /* enum SlotLeverState */
     /* 0x06 */ s16 ticks; /* decremented every update; set to 10 when turning starts, state 1 ends at zero */
-    /* 0x08 */ u8 scene[0x48]; /* passed to the scene initializer */
+    /* 0x08 */ SceneCollider scene;
+    /* 0x20 */ u8 pad_20[0x30];
     /* 0x50 */ const u8 *interaction_script;
 } SlotGaugeBody;
 
@@ -174,9 +174,9 @@ typedef struct SlotReelBody {
     /* 0x04 */ s16 state; /* enum SlotReelState; the machine lets the player stop the reels once the first one spins */
     /* 0x06 */ u16 spin_up_ticks; /* each odd tick increases the step while starting */
     /* 0x08 */ s16 index; /* reel 0..2 */
-    /* 0x0A */ s16 strip_position; /* place on the strip of 12; each wrap of angle moves it on, and it stays while the reel stops */
+    /* 0x0A */ s16 strip_position; /* place on the strip of 12; each underflow of scroll_y moves it on, and it stays while the reel stops */
     /* 0x0C */ s16 step; /* scroll of the picture in pixels per update, up to 12 */
-    /* 0x0E */ s16 scroll_y; /* a wrap at 32 advances the symbol */
+    /* 0x0E */ s16 scroll_y; /* a wrap at 32 moves strip_position on by one */
 } SlotReelBody;
 
 /* A reel node: the list header and its body. */
@@ -198,18 +198,19 @@ typedef struct SlotValueLabel {
     /* 0x16 */ s16 y;
 } SlotValueLabel;
 
-/* Body of a payout coin node: old_slots_update_machine allocates one per coin paid, installs old_slots_update_payout_object and gives it a
- * falling scene-node record. */
+/* Body of a payout coin node, one per coin paid: old_slots_update_machine installs old_slots_update_payout_object,
+ * process_slot_machine_state update_slot_payout_coin. */
 typedef struct SlotPayoutBody {
     /* 0x00 */ SlotMachineBody *machine;
     /* 0x04 */ s16 state; /* the falling coin update advances this through its bounce and collection states */
     /* 0x06 */ s16 timer;
-    /* 0x08 */ u8 scene[0x48]; /* scene-node record handed to func_8023FA58 */
+    /* 0x08 */ SceneCollider scene;
+    /* 0x20 */ u8 pad_20[0x30];
     /* 0x50 */ const u8 *interaction_script;
     /* 0x54 */ s16 place; /* 2 hundreds, 1 tens, 0 ones: the digit this coin takes off */
 } SlotPayoutBody;
 
-void old_slots_update_machine(SlotMachineBody *self, struct ObjectPosition *position);
+void old_slots_update_machine(SlotMachineBody *machine, struct ObjectPosition *position);
 
 #include "town/scene/object.h"
 
@@ -218,29 +219,14 @@ s32 apply_entry_selfi_rescued(SquareSceneEntry *set, s32 entry_index);
 s32 apply_checked_entry_selfi_rescued(SquareSceneEntry *set, s32 entry_index);
 s32 apply_entry_selfi_got_egg(SquareSceneEntry *set, s32 entry_index);
 s32 apply_entry_selfi_all_talk(SquareSceneEntry *set, s32 entry_index);
-void *select_square_entry_or_fallback(SquareSceneEntry *set, s32 entry_index, s32 selection);
-void *select_square_entry_or_alternate(SquareSceneEntry *set, s32 entry_index, s32 selection);
+void *select_square_entry_or_fallback(SquareSceneEntry *set, s32 unused, s32 selection);
+void *select_square_entry_or_alternate(SquareSceneEntry *set, s32 unused, s32 selection);
 s32 flag_entry_if_record_eleven(SquareSceneEntry *set, s32 entry_index);
 extern SceneChoice square_gate_choices[4];
 extern SceneChoice square_progress_choices[6];
 extern SceneChoice square_flag_choices[17];
 extern SceneChoice square_record_choices[4];
 
-
-/* A terminal scene choice accepts unconditionally and has an argument-free
- * action. The layout is the ordinary 16-byte scene choice record. */
-typedef s32 (*TownTerminalPredicate)(void);
-typedef s32 (*TownTerminalAction)(void);
-typedef u8 *TownTerminalData;
-typedef struct {
-    TownTerminalPredicate predicate;
-    TownTerminalAction action;
-    TownTerminalData spawn_entries;
-    s16 script_flag;
-    s16 reserved;
-} TownTerminalChoice;
-
-/* Street-event opcode 0x4C callbacks. */
 
 /* Functions and data declared for other files. */
 #include "shared/entity.h"
@@ -270,7 +256,7 @@ void process_flagged_goods_entries(void);
 struct SignedPair16;
 s32 blend_point_2s_by_signed_weight(struct SignedPair16 *base_point, struct SignedPair16 *other_point,
                                     s32 blend_weight, s32 other_weight, struct SignedPair16 *result_point);
-void fetch_scene_position_xy(s16 *xy, s32 handler_arg);
+void fetch_scene_position_xy(s16 *xy, s32 person_id);
 
 
 struct UnsignedPair16;
@@ -285,7 +271,7 @@ void copy_words(void *dst, void *src, s32 count);
 s32 find_carried_item_index(s32 item_kind, s32 item_id);
 u8 *get_nico_house_script_for_high_anchor(s32 id);
 void take_octopus_dumplings_from_player(void);
-s32 *lookup_with_override_fallback(struct SceneObjectSet *set, s32 unused, s32 selection);
+u8 *lookup_with_override_fallback(struct SceneObjectSet *set, s32 unused, s32 selection);
 TownSpawnEntry *fill_home_pair_slot_spawn_offsets(void);
 TownSpawnEntry *fill_home_single_slot_spawn_offsets(void);
 void process_flagged_entries_after_header(DungeonItemEntry *entries);
@@ -305,19 +291,18 @@ void init_scene_node_mode_4(struct SceneCollider *collider, struct ObjectPositio
 void set_dispatch_mode_two(void);
 s32 find_eligible_entry(struct SceneObjectSet *set);
 s32 get_deepest_floor_value(void);
-s32 get_min_surface_probe_capped(ObjectPosition *motion, struct SVECTOR **out_detail);
+s32 get_min_surface_probe_capped(ObjectPosition *motion, struct SVECTOR **plane_out);
 s32 is_angle_within_tolerance(s32 value_a, s32 value_b);
-void *select_hospital_response_by_healing_herb(struct SceneObjectSet *dispatch_context, s32 unused, s32 dispatch_arg);
+void *select_hospital_response_by_healing_herb(struct SceneObjectSet *set, s32 unused, s32 person_id);
 s32 apply_entry_and_write_flag_range(struct SceneObjectSet *set, s32 entry_index);
 struct SceneObjectSet;
 char *get_bar_message_if_sbs32_pad06(struct SceneObjectSet *unused_set, s32 unused_index);
 void *select_data_for_pad82_flag(struct SceneObjectSet *unused_set, s32 entry_index, s32 code);
 void *select_response_by_tt_pad80(void);
-s32 *give_gift_once_and_select_response(struct SceneObjectSet *unused_set, s32 unused_index, s32 unused_code);
+u8 *give_gift_once_and_select_response(struct SceneObjectSet *unused_set, s32 unused_index, s32 unused_code);
 struct CardDevSlotDetails;
 struct TownPlayerRecord;
 struct ObjectNodeHeader;
-void write_value_through_pointer(struct CardDevSlotDetails *panel, struct ObjectNodeHeader *owner);
 
 void apply_gravity_and_clamp_to_surface(s32 unused, ObjectPosition *position);
 void apply_gravity_and_clamp_to_nonpositive_height(struct TownPlayerRecord *unused_player, ObjectPosition *motion);
@@ -329,7 +314,7 @@ void *lookup_entry_value_and_set_flag(struct ScenePositionEntry *entries, struct
 void process_flagged_entries_mode_append(TownFlaggedSceneEntryTable *entries);
 u8 *select_fallback_when_below_threshold(u8 *script);
 
-struct SceneObjectSet *select_first_paired_sets_by_pad00_and_sekkyo_end(s32 **out_data);
+struct SceneObjectSet *select_first_paired_sets_by_pad00_and_sekkyo_end(struct SceneObjectSet *(**getter_out)(void));
 
 void init_eye_glasses_town_item(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 s32 is_object_set_in_chosen_building(SceneObjectSet *set);
@@ -340,16 +325,16 @@ s32 find_eight_byte_entry_or_assert(struct ScenePositionEntry *entries, s32 entr
 struct DungeonItemEntry;
 struct DungeonItemEntry *init_fifteen_meal_items(struct DungeonItemEntry *records);
 
-s32 sum_flagged_terminated_entries(DungeonItemEntry *item, s32 callback_mode);
-void update_dependent_script_flags(s16 checked_id, s16 first_id, s16 second_id);
+s32 sum_flagged_terminated_entries(DungeonItemEntry *item, s32 price_mode);
+void update_dependent_script_flags(s16 source_flag, s16 clear_flag, s16 target_flag);
 
 void initialize_circular_list_head(void);
 void init_town_motion_list(void);
-TownSpawnEntry *populate_and_dispatch_entry_records(TownSpawnEntry *records, TownSpawnEntry *entries, s32 flags, s32 tag);
+TownSpawnEntry *populate_and_dispatch_entry_records(TownSpawnEntry *dst, TownSpawnEntry *src, s32 flags, s32 set_index);
 
 void remove_scene_runtime_callback(void);
 
-TownSpawnEntry *copy_records_with_control_bits(TownSpawnEntry *dst, TownSpawnEntry *src, s32 control_bits, s32 byte_value);
+TownSpawnEntry *copy_records_with_control_bits(TownSpawnEntry *dst, TownSpawnEntry *src, s32 control_bits, s32 set_index);
 TownSpawnEntry *prepare_selected_entry_buffer(s32 entryIndex);
 
 s32 store_two_record_block_in_mode_ten_entry(SceneObjectSet *set, s32 entry_index);
@@ -364,8 +349,8 @@ s32 apply_entry_set_mascot2(SquareSceneEntry *entry, s32 entry_index);
 
 void set_speech_balloon_preset_c(void);
 
-/* Tables of scene slots 31, 59 and 82; slot 59 has tables of its own in another routine. */
-extern void **jacof_see_boy_animation_lists[];
+/* Jacof, See and the boy share these tables in slots 31, 59 and 82. See uses separate tables at the pool. */
+extern TownAnimationSource *jacof_see_boy_animation_lists[];
 
 extern PersonDescriptor jacof_see_boy_descriptor[];
 
@@ -373,7 +358,6 @@ extern TownStateHandler jacof_see_boy_state_handlers[];
 
 extern TownIndexedHandler jacof_see_boy_script_action_handlers[];
 
-void init_boy_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 s32 rand_sn(s32 limit);
 
@@ -388,14 +372,14 @@ extern char selection_trace_mode_label[];
 extern char selection_trace_row_label[];
 extern u8 temple_scene_record[];
 extern u8 tower_level_requirement_message[];
-extern s32 hospital_cherrl_scene_default_script;
-extern s8 bar_pad15_clear_default_script[];
-extern s32 hospital_cherrl_first_visit_default_script;
+extern u8 hospital_cherrl_scene_default_script[];
+extern u8 bar_pad15_clear_default_script[];
+extern u8 hospital_cherrl_first_visit_default_script[];
 extern u32 old_wheel_panel_mesh_indices[];
 
 
 s32 select_next_eligible_wrapped_entry(void);
-s32 advance_mia_bikou_counter(SceneObjectSet *fallback_arg_a, s32 fallback_arg_b);
+s32 advance_mia_bikou_counter(SceneObjectSet *set, s32 entry_index);
 void *select_response_for_player_or_other(SceneObjectSet *unused_a, s32 unused_b, s32 person_id);
 
 void *dispatch_first(struct SceneObjectSet *dispatch_value, s32 unused, s32 dispatch_option);
@@ -413,9 +397,9 @@ void *forward_values_to_fixed_data_handler(SquareSceneEntry *, s32, s32);
 void run_record_countdown_follow_up(void *, s32, s32);
 s32 apply_stored_value_17974(void);
 
-/* init_restaurant_entries_and_default_script installs the object-set table of the restaurant as scene_current_cell_pointer, and
+/* init_restaurant_entries_and_default_script installs the object-set table of the restaurant as restaurant_active_sets, and
  * mark_indexed_records_8000 sets bit 0x8000 of flags in each listed row. */
-extern struct SceneObjectSet restaurant_cell_record_entries[];
+extern struct SceneObjectSet restaurant_object_sets[];
 void mark_indexed_records_8000(struct SceneObjectSet *entries, u8 *entry_indices);
 
 u8 *select_mode_response_by_kind(s32 unused_0, s32 unused_1, s32 person_id);
@@ -434,17 +418,17 @@ struct TownSpawnEntry *func_8001A7E8(void);
 /* Linked copy of prepare_selected_entry_buffer. */
 struct TownSpawnEntry *func_8001A6D0(s32);
 
-/* Linked copy of invoke_enabled_entry_callback. */
+/* Linked copy of spawn_mia_storker_for_slot. */
 void func_8001DCD4(s32);
 
 /* Linked copy of apply_entry_values_flag_at_floor_10. */
 s32 func_8001822C(struct SceneObjectSet *, s32);
 struct SceneObjectSet *get_paired_scene_second_object_sets(void);
-struct SceneObjectSet *get_data_pointer_16_a_0_c(void);
+struct SceneObjectSet *get_paired_scene_fourth_object_sets(void);
 
 /* Choice predicates of SceneChoice.predicate (include/town/scene/object.h), installed by scene data and
  * called by find_first_eligible_entry; each returns zero to select the choice. */
-s32 advance_town_scene_finish_early(struct SceneObjectSet *kind, s32 entry_index);
+s32 advance_town_scene_finish_early(struct SceneObjectSet *set, s32 entry_index);
 s32 store_built_value_block_in_entry(struct SceneObjectSet *set, s32 entry_index);
 s32 store_home_spawn_triple_in_mode_zero(struct SceneObjectSet *set, s32 index);
 s32 store_entry_buffer_in_mode_two(struct SceneObjectSet *set, s32 entry_index);
@@ -458,16 +442,22 @@ s32 store_value_in_state_1_record(struct SceneObjectSet *set, s32 record_index);
  * definitions see one prototype. */
 void attach_scene_event_data(void);
 void install_scene_14_object_sets(void);
-void invoke_enabled_entry_callback(s32 slot_id);
-void *point_d_80018e50_at_d_80018ce8(s32 unused);
+void spawn_mia_storker_for_slot(s32 slot_id);
+void install_library_object_sets(void);
 void set_script_flag_sbs20_pad07(void);
 /* Linked copy of set_script_flag_sbs20_pad07 whose call reaches clear_script_flag_bit. */
 void clear_script_flag_sbs20_pad07(void);
 
-extern u8 betting_panel_trigger_bounds[24];
+extern CollisionBounds betting_panel_trigger_bounds;
 
 extern const u8 devkit_slot_machine_empty_interaction_script[];
 
-extern u8 devkit_slot_machine_trigger_bounds[24];
+extern CollisionBounds devkit_slot_machine_trigger_bounds;
+void old_slots_update_payout_object(struct SlotPayoutBody *obj, struct ObjectPosition *motion, struct SpriteFrameState *part);
+
+/* old_slots_draw_reel.c */
+void old_slots_draw_reel(s16 column, s16 row, s16 scroll_y);
+void old_slots_update_reel_scroll(struct SlotReelBody *reel);
+void old_slots_update_start_lever(struct SlotGaugeBody *, ObjectPosition *, LitMeshSprite *);
 
 #endif

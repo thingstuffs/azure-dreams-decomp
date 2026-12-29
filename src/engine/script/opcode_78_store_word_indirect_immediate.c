@@ -15,7 +15,7 @@ void script_store_indirect(MessageWindow *window) {
     u32 addr_byte1;
     u32 addr_byte2;
     u32 addr_byte3;
-    ScriptController *table;
+    ScriptController *controller;
     u8 *entry;
     s32 *destination;
 
@@ -31,7 +31,7 @@ void script_store_indirect(MessageWindow *window) {
     addr_byte2 = addr_bytes[2];
     addr_byte3 = addr_bytes[3];
     window->cursor = cursor + 5;
-    table = window->controller;
+    controller = window->controller;
     dest_offset <<= 2;
     addr_byte1 <<= 8;
     /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
@@ -45,5 +45,5 @@ void script_store_indirect(MessageWindow *window) {
     dest_lookup += dest_offset;
     entry = script_address_from_word(dest_lookup);
     destination = script_address_from_word(*entry);
-    *destination = table->variables[source_entry];
+    *destination = controller->variables[source_entry];
 }

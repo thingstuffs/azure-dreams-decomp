@@ -11,11 +11,30 @@ SOURCE_TOKEN = re.compile(
     r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|'
     r'(?P<identifier>\b[A-Za-z_]\w*\b)', re.S)
 
+INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*"([^"\n]+)"', re.M)
+HEADER_INLINE = re.compile(r'^static[ \t]+(?:__)?inline(?:__)?\b[^;{}()]*?\b(\w+)[ \t]*\([^;{}]*\)\s*\{.*?^\}', re.M | re.S)
+
 
 def source_identifiers(text):
     """Return C identifier spellings, excluding comments and literals."""
     text = re.sub(r'\\\r?\n', '', text)
     return {m['identifier'] for m in SOURCE_TOKEN.finditer(text) if m['identifier']}
+
+
+def called_names(source, read):
+    """Return the identifiers of a source and of the header inlines that it calls.
+
+    An inline compiles into the object of its caller, so a name that stands only there is still a name of that object.
+    `read(path)` gives the text of a repository file, or None when there is no such file."""
+    text = read(source)
+    names, inlines = source_identifiers(text), {}
+    for header in INCLUDE.findall(text):
+        for m in HEADER_INLINE.finditer(read('include/' + header) or ''):
+            inlines[m[1]] = m[0]
+    while called := names & inlines.keys():
+        for name in called:
+            names |= source_identifiers(inlines.pop(name))
+    return names
 
 
 def emitted_keys(entries, aliases, number=int):

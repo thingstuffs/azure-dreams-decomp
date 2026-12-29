@@ -274,14 +274,14 @@ def exceptions(root):
 
 
 def declared(t, start, end, kind):
-    """Names that the tokens declare with the type `kind`: objects, tables, pointers, parameters and members."""
+    """Names that the tokens declare with the type `kind`, also as `union kind` or `struct kind`: objects, tables, pointers, parameters and members."""
     names, end = set(), len(t.values) if end is None else end
     for i in range(start, end):
-        if t.values[i] == kind and t.values[i - 1] not in ('union', '}'):
+        if t.values[i] == kind and t.values[i - 1] != '}':
             j = i + 1
             while j < end and t.values[j] in ('*', 'const'):
                 j += 1
-            if j < end and t.tokens[j].kind == 'id' and t.values[j + 1:j + 2] != ['(']:
+            if j < end and t.tokens[j].kind == 'id' and t.values[j] != kind and t.values[j + 1:j + 2] != ['(']:
                 names.add(t.values[j])
     return names
 

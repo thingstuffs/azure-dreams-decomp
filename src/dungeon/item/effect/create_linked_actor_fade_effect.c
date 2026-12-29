@@ -15,8 +15,8 @@
  * effect, or NULL. */
 ObjectNodeHeader *create_return_magic_ascent_effect(ObjectNodeHeader *source) {
     ObjectNodeHeader *entity;
-    ObjectPosition *source_fields;
-    ObjectPosition *entity_fields;
+    ObjectPosition *source_position;
+    ObjectPosition *position;
     SpriteFrameState *config;
     ReturnMagicAscentBody *fade;
     ActorRecord *source_actor;
@@ -28,11 +28,11 @@ ObjectNodeHeader *create_return_magic_ascent_effect(ObjectNodeHeader *source) {
         entity->update_callback = update_return_magic_ascent;
         register_node(entity, project_sprite_chain);
 
-        source_fields = source->position;
-        entity_fields = entity->position;
-        entity_fields->x.w.i = source_fields->x.w.i;
-        entity_fields->y.w.i = source_fields->y.w.i;
-        entity_fields->z.w.i = source_fields->z.w.i;
+        source_position = source->position;
+        position = entity->position;
+        position->x.w.i = source_position->x.w.i;
+        position->y.w.i = source_position->y.w.i;
+        position->z.w.i = source_position->z.w.i;
 
         config = entity->sprite;
         config->tpage_abr = BLEND_ADD;

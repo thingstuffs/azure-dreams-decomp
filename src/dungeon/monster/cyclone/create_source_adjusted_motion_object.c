@@ -13,12 +13,13 @@
 #include "shared/direction.h"
 #include "dungeon/level/movement_limits.h"
 
-/* Creates an object with a source-adjusted position and motion toward a directional target. */
+/* Creates the translucent sprite that travels from Cyclone forward, half a tile beyond the stored offset, in 32
+ * ticks. */
 ObjectNodeHeader *create_cyclone_travel_effect(ActorRecord *actor, ObjectPosition *start_pos, SpriteFrameState *source_sprite)
 {
     ObjectPosition target_pos;
     SVECTOR source_offset;
-    u16 direction_bits;
+    u16 facing;
     s32 direction_index;
     s16 axis_step;
     CycloneBobbingMotionBody *motion;
@@ -26,9 +27,9 @@ ObjectNodeHeader *create_cyclone_travel_effect(ActorRecord *actor, ObjectPositio
     ObjectPosition *child_pos;
     SpriteFrameState *render;
 
-    direction_bits = actor->creature.facing;
+    facing = actor->creature.facing;
     target_pos = *start_pos;
-    direction_index = FACING_DIRECTION(direction_bits);
+    direction_index = FACING_DIRECTION(facing);
 
     axis_step = dir_step_x[direction_index];
     target_pos.x.w.i +=

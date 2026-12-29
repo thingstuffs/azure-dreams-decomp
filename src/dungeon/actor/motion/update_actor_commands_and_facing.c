@@ -37,18 +37,18 @@ struct SpriteFrameState;
 /* Handles actor commands, turns toward the requested direction, and updates the sprite. */
 void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data)
 {
-    s16 status_value;
+    s16 hp_delta;
     s16 input_angle;
     s32 status_flags;
     u16 actor_flags;
     ActionLogEntry *command;
     GameWork *input = &g_game_work;
-    s32 command_flags;
+    s32 log_flags;
 
     if (player->actor.action_id != PLAYER_STATE_FROG_IDLE) {
-        sprite->frameTable = actor_default_frames;
+        sprite->frameTable = player_frog_direction_frames;
         select_record_entry_and_value(sprite,
-            actor_default_frames[NEAREST_DIRECTION(input->view.camera_rotation.parts.viewAngle + actor_data->creature.facing)], 0);
+            player_frog_direction_frames[VIEW_DIRECTION(actor_data->creature.facing)], 0);
         player->actor.action_id = PLAYER_STATE_FROG_IDLE;
         player->actor.action_work.player.input_flags &= ~PLAYER_WAKE_DUE;
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
@@ -58,12 +58,12 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
     }
 
     g_dungeon_status.flags &= ~TURN_FAST;
-    status_value = actor_data->creature.hp_delta;
-    if (status_value < 0) {
+    hp_delta = actor_data->creature.hp_delta;
+    if (hp_delta < 0) {
         begin_player_frog_hit_reaction(&player->actor, motion, sprite, actor_data);
         return;
     }
-    if (status_value > 0) {
+    if (hp_delta > 0) {
         apply_pending_byte_increase(&player->actor, motion, sprite, actor_data);
     }
 
@@ -88,8 +88,8 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
             begin_player_wait(&player->actor, motion, sprite, actor_data);
             return;
         }
-        command_flags = GAME_STATE->log.head.flags;
-        if (command_flags & LOG_PLAYBACK) {
+        log_flags = GAME_STATE->log.head.flags;
+        if (log_flags & LOG_PLAYBACK) {
             player->actor.action_work.player.input_flags = actor_flags & ~PLAYER_LANDING_DUE;
             if (actor_flags & PLAYER_ON_MENU_TILE) {
                 player->actor.action_work.player.input_flags = actor_flags & ~(PLAYER_LANDING_DUE | PLAYER_ON_MENU_TILE);
@@ -97,11 +97,13 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
 
             command = read_next_action_log_entry();
             if (command != 0) {
-                input_angle = (command->action & 7) << 9;
+                input_angle = (command->action & DIRECTION_MASK) << DIRECTION_SHIFT;
                 actor_data->creature.facing &= ANGLE_MASK;
                 if (actor_data->creature.facing != input_angle) {
-                    actor_data->creature.facing = actor_data->creature.facing & 0x800 ? actor_data->creature.facing | 0xF800 : actor_data->creature.facing & 0x7FF;
-                    input_angle = input_angle & 0x800 ? input_angle | 0xF800 : input_angle & 0x7FF;
+                    actor_data->creature.facing = (actor_data->creature.facing & ANGLE_HALF_TURN) ?
+                        (actor_data->creature.facing | FACING_SIGN_BITS) : (actor_data->creature.facing & (ANGLE_HALF_TURN - 1));
+                    input_angle = (input_angle & ANGLE_HALF_TURN) ?
+                        (input_angle | FACING_SIGN_BITS) : (input_angle & (ANGLE_HALF_TURN - 1));
                     if (abs(actor_data->creature.facing - input_angle) > ANGLE_HALF_TURN) {
                         actor_data->creature.facing = (input_angle & ~ANGLE_MASK) | (actor_data->creature.facing & ANGLE_MASK);
                     }
@@ -114,16 +116,16 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
                 } else {
                     active_actor_command_code = command->action & LOG_ACTION_CODE_MASK;
                     switch (active_actor_command_code) {
-                    case 8:
+                    case LOG_ACTION_MOVE:
                         begin_player_frog_step(player, motion, sprite, actor_data);
                         return;
-                    case 0x10:
+                    case LOG_ACTION_WAIT:
                         begin_player_wait(&player->actor, motion, sprite, actor_data);
                         return;
-                    case 0x18:
+                    case LOG_ACTION_ATTACK:
                         begin_actor_attack(&player->actor, motion, sprite, actor_data);
                         break;
-                    case 0xD8:
+                    case LOG_ACTION_CALL_HANDLER:
                         actor_command_handlers[command->payload & LOG_SCRIPT_VALUE_MASK]();
                         break;
                     }
@@ -133,7 +135,7 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
             }
         } else {
             active_actor_command_code = 0;
-            if (command_flags & LOG_DEMO_FLOOR) {
+            if (log_flags & LOG_DEMO_FLOOR) {
                 request_scene_dispatch_state(SCENE_TITLE);
                 return;
             }
@@ -152,9 +154,9 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
                 return;
             }
 
-            if (input->buttons & PAD_SQUARE) {
-                actor_data->creature.action_param = 2;
-                dungeon_menu_action_state.argument = 2;
+            if (input->controller.held & PAD_SQUARE) {
+                actor_data->creature.action_param = MENU_ACTOR_PLAYER;
+                dungeon_menu_action_state.argument = MENU_ACTOR_PLAYER;
                 begin_player_menu_action(&player->actor, motion, sprite, create_animated_selection_menu_owner);
                 selected_item_record_alias.subject.item = NULL;
                 {
@@ -165,22 +167,22 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
                 return;
             }
 
-            if (input->buttons & (PAD_L2 | PAD_R2)) {
+            if (input->controller.held & (PAD_L2 | PAD_R2)) {
                 play_sound_if_enabled(AUDIO_REFUSED);
                 return;
             }
 
             input_angle = resolve_player_input_facing(player->actor.action_count,
                 &player->actor.action_work.player.input_flags, &actor_data->creature.facing);
-            if (input_angle != 0xFFF) {
+            if (input_angle != NO_INPUT_ANGLE) {
                 actor_data->creature.facing = input_angle;
-                if (!(input->buttons & PAD_TRIANGLE)) {
+                if (!(input->controller.held & PAD_TRIANGLE)) {
                     if (!(player->actor.action_work.player.input_flags & PLAYER_TURNING)) {
                         player->actor.action_work.player.input_flags &= ~PLAYER_LANDING_DUE;
                         if (actor_data->creature.state_flags & ACTOR_CONFUSED) {
                             actor_data->creature.facing =
                                 actor_data->creature.facing +
-                                (generate_random_value() & 0xE00);
+                                (generate_random_value() & (DIRECTION_MASK << DIRECTION_SHIFT));
                         }
                         begin_player_frog_step(player, motion, sprite, actor_data);
                         if (player->actor.action_id != PLAYER_STATE_FROG_IDLE) {
@@ -194,18 +196,19 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
                 }
             }
 
-            if ((input->buttons & (PAD_TRIANGLE | PAD_CIRCLE)) == 0x30) {
+            if ((input->controller.held & (PAD_TRIANGLE | PAD_CIRCLE)) ==
+                (PAD_TRIANGLE | PAD_CIRCLE)) {
                 player->actor.action_work.player.input_flags &= ~PLAYER_LANDING_DUE;
                 begin_player_wait(&player->actor, motion, sprite, actor_data);
                 return;
             }
 
             if (player->actor.action_work.player.input_flags & PLAYER_CROSS_HELD) {
-                if (!(input->buttons & PAD_CROSS)) {
+                if (!(input->controller.held & PAD_CROSS)) {
                     player->actor.action_work.player.input_flags &= ~PLAYER_CROSS_HELD;
                 }
             } else {
-                if (input->buttons & PAD_CROSS) {
+                if (input->controller.held & PAD_CROSS) {
                     player->actor.action_work.player.input_flags &= ~PLAYER_LANDING_DUE;
                     if (begin_actor_attack(&player->actor, motion, sprite, actor_data) != 0) {
                         return;
@@ -216,8 +219,8 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
     }
     if (player->actor.action_work.player.input_flags & PLAYER_LANDING_DUE) {
         player->actor.action_work.player.input_flags &= ~PLAYER_LANDING_DUE;
-        sprite->frameTable = actor_default_frames;
+        sprite->frameTable = player_frog_direction_frames;
         select_record_entry_and_value(sprite,
-            actor_default_frames[VIEW_DIRECTION(actor_data->creature.facing)], 0);
+            player_frog_direction_frames[VIEW_DIRECTION(actor_data->creature.facing)], 0);
     }
 }

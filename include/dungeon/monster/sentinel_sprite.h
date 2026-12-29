@@ -6,12 +6,9 @@
 
 /* Monster actions retain the node while the update callback receives its body. */
 typedef struct SentinelSpriteNode {
+    /* PAD: The header of the node, then the body; the unused bytes are those of SentinelSpriteEffectBody. */
     ObjectNodeHeader header;
     SentinelSpriteEffectBody body;
 } SentinelSpriteNode;
-
-/* The updater checks the removal sentinel before advancing the sprite. */
-void effect_update_tag(SentinelSpriteEffectBody *body, struct ObjectPosition *position,
-                       struct SpriteFrameState *sprite);
 
 #endif

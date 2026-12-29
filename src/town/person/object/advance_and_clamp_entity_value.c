@@ -6,7 +6,8 @@
 #include "town/person/object.h"
 #include "town/person.h"
 
-/* Let the person fall until it reaches its height limit, then clamp it there and apply its normal setup. */
+/* Apply gravity until the person's whole Z passes the landing limit. Clamp it there and restore the normal animation
+ * and script handler. */
 void fall_person_until_landing(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 limit;
 

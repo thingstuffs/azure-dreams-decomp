@@ -9,7 +9,7 @@
  * is found by counts and flags together.
  * group_counts: low four bits, the faces left in the group of one normal, this one included; high four bits, the faces to
  * pass over behind the group: the floor queries always do, the map renderers when they drew its last face.
- * flags: bit 0, not tested by the surface queries, and the map renderers draw such a face semi-transparent; bit 1, in
+ * flags: bit 0, the surface queries pass over such a face and the map renderers draw it semi-transparent; bit 1, in
  * render_map_cell_mesh the face is drawn also towards a neighbor that shares cell flag 0x80, and never see-through;
  * bit 6, no ceiling faces stand before the list; bit 7, last face. */
 typedef union LitFaceControl {
@@ -17,6 +17,14 @@ typedef union LitFaceControl {
     struct { u16 uv3; u16 counts_flags; } halves;
     struct { u16 uv3; u8 group_counts; s8 flags; } parts;
 } LitFaceControl;
+
+/* Parts of LitFaceControl. */
+enum LitFaceBits {
+    LIT_FACE_BLEND = 0x01, /* flags: blended when drawn, passed over by the surface queries */
+    LIT_GROUP_COUNT_MASK = 0x0F, /* group_counts: the faces left in the group */
+    LIT_FACES_BEHIND_MASK = 0xF0, /* and those to pass over behind it */
+    LIT_FACES_BEHIND_SHIFT = 4
+};
 
 /* The face stream advances by 0x18, and each emitted quad by 0x28.
  * The scratch record names only the offsets observed by draw_lit_mesh.
@@ -27,7 +35,7 @@ typedef struct LitMeshFace {
     s32 uv_page;
     /* UNION: render_map_cell_mesh and render_shaded_map_tiles copy this word of a face whole into their scratch
      * record; draw_lit_mesh reads the index and the texture coordinate alone from faces of the same lists.
-     * build_visible_tile_quads and select_containing_cell_surface read the index alone too. */
+     * build_visible_tile_quads reads the texture coordinate alone, select_containing_cell_surface the index alone. */
     union { s32 word; struct { u16 normal_index; u16 uv2; } halves; } normal_uv2;
     LitFaceControl uv3_flags;
 } LitMeshFace;

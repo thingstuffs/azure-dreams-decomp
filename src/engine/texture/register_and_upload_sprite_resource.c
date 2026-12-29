@@ -22,5 +22,5 @@ void *register_and_upload_sprite_resource(s32 object_type, SpriteBundle *bundle)
                              ((slot * 3) + 0x1D2) << 6,
                              0xD, resource_table[0]);
     }
-    return register_sprite_resource(special_type, bundle);
+    return register_and_upload_three_slot_sprite_resource(special_type, bundle);
 }

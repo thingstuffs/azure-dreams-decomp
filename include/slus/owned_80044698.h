@@ -6,7 +6,5 @@
 
 extern u16 sound_idle_last_vsync_sample;
 
-/* Pumps frames until polling returns zero, handling the first poll and caching the VSync field. */
-
 
 #endif

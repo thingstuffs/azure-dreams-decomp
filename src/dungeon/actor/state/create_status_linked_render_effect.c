@@ -12,7 +12,7 @@ struct Entry;
 #include "engine/node/registration.h"
 
 /* Create an object with the supplied position and render settings, and clear its status flag. */
-void *create_status_linked_render_effect(ObjectPosition *source_pos, SpritePartCommand *sprite_source, s16 initial_state, s8 *status) {
+void *create_status_linked_render_effect(ObjectPosition *source_pos, SpritePartCommand *sprite_source, s16 vertex_y_offset, s8 *status) {
     ObjectNodeHeader *object;
     StatusLinkedRenderBody *body;
     SpriteFrameState *render_data;
@@ -31,7 +31,7 @@ void *create_status_linked_render_effect(ObjectPosition *source_pos, SpritePartC
         render_data->color.word = COLOR_NEUTRAL;
         render_data->scale_x = render_data->scale_y = ONE;
         body = NODE_BODY(object);
-        body->vertex_y_offset = initial_state;
+        body->vertex_y_offset = vertex_y_offset;
         body->status = status;
         *status = 0;
     }

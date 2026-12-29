@@ -11,8 +11,10 @@
 #include "town/scene/event/bar_messages.h"
 
 #include "town/data.h"
+#include "shared/town_building_ids.h"
 
-/* Selects a response from the selector and status flags, updating flags for special cases. */
+/* Selects a person's reply in the bar. Vivian's depend on the casino and the theater and can set F_casino_build;
+ * three hunters award a milestone. */
 char *select_bar_text_by_person_and_flag_casino(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
 {
     switch (person_id) {
@@ -21,10 +23,10 @@ char *select_bar_text_by_person_and_flag_casino(struct SceneObjectSet *unused_se
     case TOWN_PERSON_OKAMI:
         return bar_status_flags_selector_18_message;
     case TOWN_PERSON_VIVIAN:
-        if (is_building_in_slot_first_byte(6) != 0) {
+        if (is_building_in_slot_first_byte(TOWN_BUILDING_CASINO) != 0) {
             set_script_flag_bit(F_sbs32_pad16);
         }
-        if (is_building_in_slot_first_byte(0xB) != 0) {
+        if (is_building_in_slot_first_byte(TOWN_BUILDING_THEATER) != 0) {
             set_script_flag_bit(F_sbs32_pad17);
         }
         if (get_script_flag_mask(F_sbs32_pad16) == 0) {

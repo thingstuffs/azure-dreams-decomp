@@ -2,21 +2,22 @@
 #include "common.h"
 #include "main.h"
 
-/* Updates the operation state and returns its status, clearing the selected slot in state 3. */
+/* Handles the running card request: INFO goes to the next stage or fails; LOAD clears the channel's completion flag,
+ * returning unformatted. */
 s32 card_poll_selected_operation_state(void)
 {
-    s32 state;
+    s32 operation;
     s32 status;
 
-    state = card_operation_state[0];
+    operation = card_operation_state[0];
     status = CARD_STATUS_PENDING;
-    if (state != CARD_OPERATION_NONE) {
-        switch (state) {
+    if (operation != CARD_OPERATION_NONE) {
+        switch (operation) {
         case CARD_OPERATION_INFO:
             card_boot_drain_hardware_events();
             if (_card_clear(card_selected_channel_alias[0]) != 0) {
                 if ((_card_status(card_selected_channel_alias[0] != 0) & 4) != 0) {
-                    card_event_backend_mode[0] = state;
+                    card_event_backend_mode[0] = operation;
                     card_operation_state[0]++;
                     break;
                 }
@@ -29,14 +30,14 @@ s32 card_poll_selected_operation_state(void)
             break;
         case CARD_OPERATION_LOAD:
             {
-                s32 *selected_slot;
+                s32 *completion_flag;
 
-                selected_slot = &card_slot_completion_flags[0];
+                completion_flag = &card_slot_completion_flags[0];
                 if (card_selected_channel_alias[0] != 0) {
-                    selected_slot = &card_slot_completion_flags[1];
+                    completion_flag = &card_slot_completion_flags[1];
                 }
                 status = CARD_STATUS_UNFORMATTED;
-                *selected_slot = 0;
+                *completion_flag = 0;
                 card_operation_state[0] = CARD_OPERATION_NONE;
             }
             break;

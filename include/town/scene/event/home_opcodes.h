@@ -5,6 +5,6 @@
 
 extern s16 home_event_opcode_reset_flag[0x10];
 extern EventOpcodeHandler home_event_opcode_handlers[4];
-extern u8 home_open_sekkyo_pending_result[];
+extern SceneObjectSet home_open_sekkyo_object_sets[];
 
 #endif

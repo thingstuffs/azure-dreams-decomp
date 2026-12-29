@@ -11,35 +11,36 @@
 #include "dungeon/menu.h"
 #include "dungeon/data.h"
 
-/* Allocate and initialize an object, cleaning up if any required resource is missing. */
+/* Build the item view with three animated panels. If the window, menu or selection child is missing, release the
+ * children, mark the view for removal and return null. */
 void *create_item_view_with_panels(ObjectNodeHeader *owner, s32 callback_context, s32 view_mode, DungeonItemEntry *item, char *item_text) {
-    s32 resource_index;
-    ItemViewBody *state;
+    s32 child_index;
+    ItemViewBody *view;
     ObjectNodeHeader *object;
 
     object = allocate_flagged_object_node(0);
     if (object != NULL) {
-        state = NODE_BODY(object);
-        state->owner = owner;
-        state->callback_context = callback_context;
-        state->item_category = item->kind;
-        state->view_mode = view_mode;
-        state->item_index = item->subtype;
-        set_item_data_from_lookup(state, item, item_text);
+        view = NODE_BODY(object);
+        view->owner = owner;
+        view->callback_context = callback_context;
+        view->item_category = item->kind;
+        view->view_mode = view_mode;
+        view->item_index = item->subtype;
+        set_item_data_from_lookup(view, item, item_text);
         object->update_callback = 0;
         if (runtime_dispatch_state.mode != SCENE_CATEGORY_TOWN) {
             clear_dungeon_menu_flag();
         }
-        state->panels[0] = create_animated_menu_panel(8, 0xEC, 0x64, 0xEC, 0x64, 0x50, 1, item_panel_labels[0]);
-        state->panels[1] = create_animated_menu_panel(4, 0xEC, 0x64, 0xEC, 0x74, 0x50, 1, item_panel_labels[1]);
-        state->panels[2] = create_animated_menu_panel(0x10, 0xEC, 0x64, 0xEC, 0x84, 0x50, 1, item_panel_labels[2]);
-        state->children[ITEM_VIEW_WINDOW] = create_item_window(object, state->item_category, state->item_text);
-        state->children[ITEM_VIEW_MENU] = create_menu_child_object(object, state->item_category);
-        state->children[ITEM_VIEW_SELECTION] = create_selection_child_object(object, state->item_category, state->item_text);
-        for (resource_index = 0; resource_index < ITEM_VIEW_CHILD_COUNT; resource_index++) {
-            if (state->children[resource_index] == NULL) {
-                release_entity_children(state);
-                NODE_HEADER(state)->flags |= NODE_REMOVE;
+        view->panels[0] = create_animated_menu_panel(8, 0xEC, 0x64, 0xEC, 0x64, 0x50, 1, item_panel_labels[0]);
+        view->panels[1] = create_animated_menu_panel(4, 0xEC, 0x64, 0xEC, 0x74, 0x50, 1, item_panel_labels[1]);
+        view->panels[2] = create_animated_menu_panel(0x10, 0xEC, 0x64, 0xEC, 0x84, 0x50, 1, item_panel_labels[2]);
+        view->children[ITEM_VIEW_WINDOW] = create_item_window(object, view->item_category, view->item_text);
+        view->children[ITEM_VIEW_MENU] = create_menu_child_object(object, view->item_category);
+        view->children[ITEM_VIEW_SELECTION] = create_selection_child_object(object, view->item_category, view->item_text);
+        for (child_index = 0; child_index < ITEM_VIEW_CHILD_COUNT; child_index++) {
+            if (view->children[child_index] == NULL) {
+                release_entity_children(view);
+                NODE_HEADER(view)->flags |= NODE_REMOVE;
                 object = NULL;
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
                 break;

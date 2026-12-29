@@ -10,7 +10,7 @@
 #include "town/scene/motion.h"
 
 
-/* Updates turning motion, applies a position adjustment, and checks the timer. */
+/* Moves the actor along a curve; side contact with the player, or the timer running out, starts a random wait. */
 void update_turning_motion_and_timer(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     CollisionOverlap *adjustment;
     s32 axis;

@@ -34,8 +34,6 @@ typedef struct TargetedDamageSpell {
     s16 burst_sprites_completed;
 } TargetedDamageSpell;
 
-/* Initializes a dispatch request and reports changes to its identifier and prior mode. */
-
 
 /* The flash reports each rendered frame to the spell that created it. */
 typedef struct ScreenFlashBody {
@@ -77,7 +75,8 @@ typedef struct OrbitProjectileBody {
     ObjectNodeHeader *slots[3];     /* the three radial effects created for it */
 } OrbitProjectileBody;
 
-/* State shared by the orbiting sprite and the directed effect it creates on expiry. */
+/* The sprite moves outward at a fixed angle as it grows. When its delay ends, it passes the spell and target
+ * coordinates to a new projectile and removes itself. */
 typedef struct AttachedRandomAngleEffectBody {
     /* PAD: Bytes 0x0E-0x1F, 0x2C-0xC7 keep the body layout. Nothing uses them after the node is cleared. */
     TargetedDamageSpell *owner;
@@ -110,12 +109,12 @@ extern SpritePartCommand orbit_projectile_sprite_source[];
 #include "shared/entity_height_offsets.h"
 struct ViewSlotWork;
 void interpolate_view_parameters(struct ViewSlotWork *tracker);
-s32 begin_view_parameter_transition(ObjectNodeHeader *unused, ObjectPosition *target_position, s32 request_value, s16 request_param);
+s32 begin_view_parameter_transition(ObjectNodeHeader *unused, ObjectPosition *target_position, s32 transition_frames_left, s16 view_offset_z);
 void update_decelerating_sprite_effect(DeceleratingSpriteEffect *effect, ObjectPosition *transform, SpriteFrameState *sprite);
 void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition *origin, ActorRecord *actor);
 void queue_screen_flash_tile(ScreenFlashBody *flash, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void create_translucent_screen_quad(TargetedDamageSpell *owner);
-void update_completion_counting_particle(TargetCompletionEffectBody *object_slot, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void update_completion_counting_particle(TargetCompletionEffectBody *body, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void *create_rotating_particle_sprite(OrbitProjectileBody *projectile, ObjectPosition *origin);
 ObjectNodeHeader *create_orbit_projectile_trail(OrbitProjectileBody *source, ObjectPosition *origin, s16 size_step);
 void burst_orbit_projectile(OrbitProjectileBody *projectile, ObjectPosition *position, struct SpriteFrameState *visual);

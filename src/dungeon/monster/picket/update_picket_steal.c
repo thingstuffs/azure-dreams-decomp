@@ -31,18 +31,21 @@
 #include "dungeon/level/tile.h"
 #include "dungeon/level/movement_limits.h"
 
+enum { PICKET_STEAL_DEPART_GROUP = 0x37 };
+enum { PICKET_APPEAR_STEP_COUNT = 8 };
+
 
 /* ActorRecord.action_phase of the theft. */
 enum PicketStealPhase {
     PICKET_STEAL_BEGIN = 0, /* leave the tile */
     PICKET_STEAL_DASH = 1, /* run at the target for four ticks; off screen go on at once */
     PICKET_STEAL_BACK_OFF = 2, /* step back until the end of the frames; one on the player's side stays on its tile */
-    PICKET_STEAL_TURN = 3, /* turn to facing 0x400 */
+    PICKET_STEAL_TURN = 3, /* turn to facing ANGLE_QUARTER_TURN; off screen skip the turn */
     PICKET_STEAL_CHOOSE_TILE = 4, /* look for a new tile */
-    PICKET_STEAL_APPEAR = 5, /* stretch to full size there in eight ticks, off screen at once, then spend MP, give control back */
+    PICKET_STEAL_APPEAR = 5, /* grow back to size there over eight ticks (at once off screen or on the player's
+                              * side), then spend MP, give control back */
 };
 
-/* Updates movement, destination selection, and recovery animation for the object. */
 /* Animates Picket's dash and retreat, selects a new valid tile when allowed, then restores sprite scale
  * and spends MP. */
 void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -53,10 +56,10 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     s32 x_step;
     void **frame_slot;
     s32 value;
-    u32 raw_direction;
+    u32 has_floor;
     s16 height;
     s32 attempts_left;
-    SpriteFrameState *world;
+    SpriteFrameState *reference_tile;
     DungeonFloorGenerationState *level;
     value = FACING_DIRECTION(actor->creature.facing);
     x_step = dir_step_x[value];
@@ -110,7 +113,7 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             u16 angle = actor->creature.facing;
             if ((actor->creature.facing == ANGLE_QUARTER_TURN) ||
                 (sprite->flags & SPRITE_OFFSCREEN)) {
-                select_sprite_entry(sprite, 0x37, 0);
+                select_sprite_entry(sprite, PICKET_STEAL_DEPART_GROUP, 0);
                 body->action_phase++;
                 return;
             }
@@ -128,7 +131,7 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
         select_sprite_entry(sprite, 0x38, 0);
         attempts_left = 0x40;
-        world = &reference_tile_object;
+        reference_tile = &reference_tile_object;
         level = &floor_generation_state;
         body->action_timer = 0;
         start_x = sprite->tile_x;
@@ -145,14 +148,14 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             if (value < 0) {
                 continue;
             }
-            if (value == world->room_index &&
+            if (value == reference_tile->room_index &&
                 level->room_count >= 2) {
                 continue;
             }
             value = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
                 motion->z.w.i - 0x80);
-            raw_direction = value <= TERRAIN_NO_FLOOR;
-            if (raw_direction) {
+            has_floor = value <= TERRAIN_NO_FLOOR;
+            if (has_floor) {
                 body->action_phase++;
                 return;
             }
@@ -169,7 +172,7 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             }
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 body->action_timer++;
-                if (body->action_timer < 8) {
+                if (body->action_timer < PICKET_APPEAR_STEP_COUNT) {
                     return;
                 }
             }

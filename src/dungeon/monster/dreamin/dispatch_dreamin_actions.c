@@ -36,13 +36,14 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
     DungeonGlobalStatus *dungeon_status;
     s32 initial_flags;
     s32 flags;
-    s32 result;
+    s32 room_result;
+    s32 facing_angle;
     s32 action_kind;
-    s32 entry_index;
-    DungeonRoom *entry_base;
-    DungeonRoom *entry;
+    s32 room_index;
+    DungeonRoom *rooms;
+    DungeonRoom *room;
     ActorRecord *player;
-    s16 distance;
+    s16 facing_flags;
 
     dungeon_status = &g_dungeon_status;
     if (dungeon_status->flags & TURN_ACTORS_MOVE) {
@@ -89,8 +90,8 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
             }
         }
 
-        result = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
-        sprite->room_index = result;
+        room_result = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
+        sprite->room_index = room_result;
 
         if (actor->creature.pending_turn_updates > 0) {
             if (actor->creature.state_flags & ACTOR_PARALYZED) {
@@ -139,11 +140,11 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
             case TURN_ACTION_COMBINED_1:
             case TURN_ACTION_COMBINED_2:
             case TURN_ACTION_COMBINED_3:
-                result = get_rounded_facing_and_rounding_flag(
+                facing_angle = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
                 player = primary_actor_record;
-                actor->creature.facing = result;
+                actor->creature.facing = facing_angle;
                 if (player->action_id == ACTOR_STATE_ATTACK) {
                     begin_actor_spell_action(body, position, sprite, dreamin_spell_direction_frames, dispatch_dreamin_actions);
                     return;
@@ -170,21 +171,21 @@ void dispatch_dreamin_actions(ActorRecord *body, ObjectPosition *position, Sprit
 
         flags = actor->creature.state_flags;
         if ((flags & ACTOR_PLAYER_SIDE) == 0) {
-            entry_index = (s8)result;
-            if (entry_index >= 0) {
-                entry_base = dungeon_rooms;
-                entry = &entry_base[entry_index];
+            room_index = (s8)room_result;
+            if (room_index >= 0) {
+                rooms = dungeon_rooms;
+                room = &rooms[room_index];
             }
-            if (entry_index < 0 ||
-                !(entry->flags & ROOM_HOLY_BEAM)) {
+            if (room_index < 0 ||
+                !(room->flags & ROOM_HOLY_BEAM)) {
                 if ((flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED)) == 0) {
                     if (are_tiles_adjacent_no_cross_room_diagonal(
                             sprite->tile_x, sprite->tile_y,
                             reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
-                        result = get_rounded_facing_and_rounding_flag(
+                        facing_angle = get_rounded_facing_and_rounding_flag(
                             sprite->tile_x, sprite->tile_y,
-                            reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
-                        actor->creature.facing = result;
+                            reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
+                        actor->creature.facing = facing_angle;
                     }
                 }
             }

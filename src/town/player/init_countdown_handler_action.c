@@ -6,7 +6,7 @@
 
 
 
-/* Selects countdown_handler_direction_frames and installs D_80091CE0 with action count 1. */
+/* Selects countdown_handler_direction_frames and sets invoke_handler_when_countdown_expires with the timer at 1. */
 #include "town/player/action_initializers.h"
 
 void init_countdown_handler_action(TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {

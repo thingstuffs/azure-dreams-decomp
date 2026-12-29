@@ -7,7 +7,8 @@ struct SpriteFrameState;
 #include "town/person/position.h"
 
 struct SpriteFrameState;
-/* Paired actor motion. */
+/* In event_tori_in, two birds fly toward smaller X coordinates. Each switches between climbing and descending frames
+ * every eight updates according to its vertical speed. */
 
 #include "common.h"
 #include "shared/word_blocks.h"

@@ -3,6 +3,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 #include "shared/actor_property_flags.h"
 #include "shared/entity.h"
 #include "dungeon/effect/spell_effect.h"
@@ -34,36 +35,34 @@
  * follows it, and then the code. */
 void (*const dungeon_18fa800_entry)(TimedSpellBody *, ObjectPosition *) = update_labind_spell;
 
-/* spell.phase of the spell that paralyses its target. */
+/* TimedSpellBody.effect.phase of LaBind, which tries to paralyse a target of the wind element. */
 enum ParalysisSpellPhase {
     PARALYSIS_SPELL_WAIT_RELEASE = 0, /* wait until the caster lets the spell go, then aim */
-    PARALYSIS_SPELL_FLY = 1, /* fly for eight ticks, then create the burst and the ripple */
-    PARALYSIS_SPELL_GROW = 2, /* let the effect at the target grow for ten ticks */
-    PARALYSIS_SPELL_HOLD = 3, /* hold it for 20 ticks, then paralyse a target of the wind element */
+    PARALYSIS_SPELL_FLY = 1, /* fly for eight ticks, then create the burst and, with a target, the ripple */
+    PARALYSIS_SPELL_GROW = 2, /* wait ten ticks; without a target go to WAIT_PARTS */
+    PARALYSIS_SPELL_HOLD = 3, /* hold it for 20 ticks, then try to paralyse a target of the wind element */
     PARALYSIS_SPELL_FADE = 4, /* wait ten ticks */
     PARALYSIS_SPELL_WAIT_PARTS = 5, /* wait until no part is left, then remove */
 };
 
-/* Advances a targeted effect through movement, particle spawning, target interaction, and cleanup. */
+/* The LaBind spell: flies to the target ahead, or bursts on the caster's tile if there is none; tries to paralyze a
+ * wind-element target unless a mirror reflects it, then waits for its parts to end. */
 void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
 {
     ActorRecord *actor;
-    SpriteFrameState *actor_data;
+    SpriteFrameState *actor_sprite;
     ActorRecord *target_actor;
-    s16 height;
-    void (*update)(GrowingTargetBurstBody *, ObjectPosition *, SpriteFrameState *);
-    void *resource_base;
-    s32 actor_or_corner;
-    SpriteFrameState *prim;
+    s16 spell_range;
+    s32 corner;
+    SpriteFrameState *target_or_burst_sprite;
     ObjectNodeHeader *actor_header;
     void *body;
     GrowingTargetBurstBody *child_state;
     s32 phase;
-    s32 tile_coord;
 
     actor = effect_state->effect.caster;
     phase = effect_state->effect.phase;
-    actor_data = NODE_HEADER(actor)->sprite; effect_state->ticks_left--;
+    actor_sprite = NODE_HEADER(actor)->sprite; effect_state->ticks_left--;
 
     actor_header = NODE_HEADER(actor);
     switch (phase) {
@@ -72,33 +71,29 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
             break;
         }
 
-        height = get_spell_range(SPELL_LABIND);
+        spell_range = get_spell_range(SPELL_LABIND);
         target_actor = scan_actor_along_heading(actor,
-            actor_data->tile_x,
-            actor_data->tile_y,
-            actor->creature.facing, height);
+            actor_sprite->tile_x,
+            actor_sprite->tile_y,
+            actor->creature.facing, spell_range);
         actor->creature.target = target_actor;
         if (target_actor == 0) {
-            actor->creature.target_tile_x = actor_data->tile_x;
-            actor->creature.target_tile_y = actor_data->tile_y;
+            actor->creature.target_tile_x = actor_sprite->tile_x;
+            actor->creature.target_tile_y = actor_sprite->tile_y;
         } else {
-            prim = NODE_HEADER(target_actor)->sprite;
-            actor->creature.target_tile_x = prim->tile_x;
-            actor->creature.target_tile_y = prim->tile_y;
+            target_or_burst_sprite = NODE_HEADER(target_actor)->sprite;
+            actor->creature.target_tile_x = target_or_burst_sprite->tile_x;
+            actor->creature.target_tile_y = target_or_burst_sprite->tile_y;
         }
 
         motion->x.w.i = actor_header->position->x.w.i;
         motion->y.w.i = actor_header->position->y.w.i;
         motion->z.w.i = actor_header->position->z.w.i;
         effect_state->ticks_left = 8;
-        tile_coord = actor->creature.target_tile_x;
-        motion->velocity_x.w.i =
-            (tile_coord << TILE_SHIFT) - ((u16)motion->x.w.i - TILE_SIZE / 2);
+        motion->velocity_x.w.i = distance_to_tile_center(actor->creature.target_tile_x, (u16)motion->x.w.i);
         motion->velocity_x.v = motion->velocity_x.v /
             effect_state->ticks_left;
-        tile_coord = actor->creature.target_tile_y;
-        motion->velocity_y.w.i =
-            (tile_coord << TILE_SHIFT) - ((u16)motion->y.w.i - TILE_SIZE / 2);
+        motion->velocity_y.w.i = distance_to_tile_center(actor->creature.target_tile_y, (u16)motion->y.w.i);
         motion->velocity_y.v = motion->velocity_y.v /
             effect_state->ticks_left;
         motion->velocity_z.w.i = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
@@ -116,28 +111,24 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
         if (effect_state->ticks_left > 0) {
             break;
         }
-        actor_or_corner = 3;
-        update = grow_and_fade_target_burst_sprite;
-        resource_base = ribbon_sprite_entries;
-        while (actor_or_corner >= 0) {
+        for (corner = 3; corner >= 0; corner--) {
             ObjectNodeHeader *burst_obj;
             SpriteSourceEntry *entry;
             s32 center_coord;
             s32 corner_coord;
             ObjectPosition *burst_position;
-            s32 prim_color;
 
             burst_obj = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (burst_obj != 0) {
                 u16 prim_flags;
 
                 register_node(burst_obj, project_sprite_chain);
-                prim = burst_obj->sprite;
+                target_or_burst_sprite = burst_obj->sprite;
                 burst_position = burst_obj->position;
-                burst_obj->update_callback = update;
+                burst_obj->update_callback = grow_and_fade_target_burst_sprite;
                 center_coord = motion->x.w.i;
                 body = NODE_BODY(burst_obj);
-                if (actor_or_corner >> 1) {
+                if (corner >> 1) {
                     corner_coord = center_coord - 16;
                 } else {
                     corner_coord = center_coord + 16;
@@ -145,36 +136,32 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
                 burst_position->x.w.i = corner_coord;
                 burst_position = burst_obj->position;
                 center_coord = motion->y.w.i;
-                if ((actor_or_corner & 1) == 0) {
+                if ((corner & 1) == 0) {
                     burst_position->y.w.i = center_coord + 16;
-                    prim_color = 0xC00000;
                 } else {
                     burst_position->y.w.i = center_coord - 16;
                 }
                 burst_obj->position->z.v =
-                    motion->z.v - 0x100000;
-                prim->scale_y = ONE * 3 / 4;
-                prim->tpage_abr = BLEND_ADD_QUARTER;
+                    motion->z.v - WORLD_UNITS(16);
+                target_or_burst_sprite->scale_y = ONE * 3 / 4;
+                target_or_burst_sprite->tpage_abr = BLEND_ADD_QUARTER;
 
-                prim_flags = prim->flags;
-                prim_color = 0x00C0C000;
-                prim_color |= 0xC0;
-                prim->frame_entry = resource_base;
-                prim->scale_x = 0;
-                prim->color.word = prim_color;
+                prim_flags = target_or_burst_sprite->flags;
+                target_or_burst_sprite->frame_entry = ribbon_sprite_entries;
+                target_or_burst_sprite->scale_x = 0;
+                target_or_burst_sprite->color.word = 0x00C0C0C0;
                 prim_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                prim->flags = prim_flags;
-                entry = prim->frame_entry;
-                prim->source = entry->source;
-                prim->frame_index = 0;
-                prim->frame_ticks = 0;
+                target_or_burst_sprite->flags = prim_flags;
+                entry = target_or_burst_sprite->frame_entry;
+                target_or_burst_sprite->source = entry->source;
+                target_or_burst_sprite->frame_index = 0;
+                target_or_burst_sprite->frame_ticks = 0;
                 child_state = body;
                 child_state->parent_effect = effect_state;
                 child_state->timer =
                     actor->creature.target ? 0x20 : 0xA;
                 child_state->state = 0;
             }
-            actor_or_corner--;
         }
         if (actor->creature.target != 0) {
             ObjectNodeHeader *impact_obj;
@@ -254,11 +241,11 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion)
     }
 }
 
-/* Advance the target's growth animation, then fade its color and mark completion. */
-void grow_and_fade_target_burst_sprite(GrowingTargetBurstBody *owner, ObjectPosition *unused_position,
+/* Grows one of the four burst sprites, then fades it and removes it. */
+void grow_and_fade_target_burst_sprite(GrowingTargetBurstBody *burst, ObjectPosition *unused_position,
                    SpriteFrameState *sprite) {
-    *&owner->parent_effect->particle_flags |= SPELL_PART_ALIVE;
-    owner->timer--;
+    *&burst->parent_effect->particle_flags |= SPELL_PART_ALIVE;
+    burst->timer--;
     advance_sprite_animation_and_textures(sprite);
 
     if (sprite->flags & SPRITE_ANIM_DONE) {
@@ -266,24 +253,24 @@ void grow_and_fade_target_burst_sprite(GrowingTargetBurstBody *owner, ObjectPosi
         sprite->frame_ticks = 0;
     }
 
-    switch ((s16)owner->state) {
+    switch ((s16)burst->state) {
     case 0:
         sprite->scale_x += ONE / 8;
         sprite->scale_y += ONE / 8;
         if (sprite->scale_y >= ONE * 7 / 4) {
             sprite->scale_x = ONE * 3 / 4;
             sprite->scale_y = ONE * 3 / 2;
-            owner->scale_reset_state = 0;
+            burst->scale_reset_state = 0;
             sprite->color.word = COLOR_NEUTRAL;
         }
-        if ((s16)owner->timer <= 0) {
-            owner->state++;
+        if ((s16)burst->timer <= 0) {
+            burst->state++;
         }
         break;
     case 1:
         if ((u8)sprite->color.word < 9) {
             sprite->color.word = 0;
-            NODE_MARK_REMOVE(owner);
+            NODE_MARK_REMOVE(burst);
         } else {
             sprite->color.word += 0xFFEFEFF0;
         }
@@ -292,14 +279,14 @@ void grow_and_fade_target_burst_sprite(GrowingTargetBurstBody *owner, ObjectPosi
 }
 
 
-/* Updates progress from a countdown and sets completion flags when it expires. */
+/* Brightens the ripple, fades it over its last eight ticks and removes it. */
 void ramp_screen_ripple_brightness(GrowingTargetRipple *ripple) {
     s32 remaining;
     s32 progress;
-    TimedSpellBody *linked_object;
+    TimedSpellBody *spell;
 
-    linked_object = ripple->spell;
-    linked_object->particle_flags |= SPELL_PART_ALIVE;
+    spell = ripple->spell;
+    spell->particle_flags |= SPELL_PART_ALIVE;
 
     progress = ripple->brightness;
     if (progress < 0x50) {

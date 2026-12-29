@@ -7,6 +7,7 @@ struct TownObjectRecord;
 #include "shared/town_object.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/sprite_source.h"
 #include "shared/vector.h"
 
 struct TownObjectRecord;
@@ -24,7 +25,8 @@ void advance_object_and_run_follow_up(TownObjectRecord *object, ObjectPosition *
 /* Slot 18 of the object handler table forwards the dispatch arguments to setup. */
 void register_object_and_apply_setup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* apply_object_setup_and_update.c */
+/* Registers the node if needed, clears the motion ID of its slot and passes the arguments on to
+ * reset_person_animation_and_script_handler. */
 void reset_person_animation_and_script_handler(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* init_person_target_move.c */
@@ -79,8 +81,8 @@ void initialize_orbiting_object(TownObjectRecord *object, ObjectPosition *unused
 /* Install the generic person handlers, store the four per-person data tables
  * (+0x58, +0x5C, +0x7C and the descriptor at +0x80) and register the object in
  * object_index_slots[slot]. */
-void func_800C3050(struct TownObjectRecord *object, s32 slot_index, TownStateHandler *state_handlers, TownIndexedHandler *indexed_handlers, void ***animation_tables, PersonDescriptor *descriptor);
-void register_object_slot_with_tables(struct TownObjectRecord *object, s32 person_id, TownStateHandler *state_handlers, TownIndexedHandler *indexed_handlers, void ***animation_tables, PersonDescriptor *descriptor);
+void func_800C3050(struct TownObjectRecord *object, s32 slot_index, TownStateHandler *state_handlers, TownIndexedHandler *indexed_handlers, TownAnimationSource **animation_tables, PersonDescriptor *descriptor);
+void register_object_slot_with_tables(struct TownObjectRecord *object, s32 person_id, TownStateHandler *state_handlers, TownIndexedHandler *indexed_handlers, TownAnimationSource **animation_tables, PersonDescriptor *descriptor);
 
 /* reset_heading_and_update_object.c */
 void reset_heading_and_update_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
@@ -192,7 +194,7 @@ void update_person_object(TownObjectRecord *object, ObjectPosition *position, Sp
 void remove_current_person_on_script(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 
 /* Functions and data declared for other files. */
-void set_direction_animations(TownObjectRecord *object, SpriteFrameState *sprite, void **entries);
+void set_direction_animations(TownObjectRecord *object, SpriteFrameState *sprite, TownAnimationSource *entries);
 
 void interpolate_person_to_saved_position(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
@@ -200,26 +202,26 @@ void unregister_and_update_object(TownObjectRecord *object, ObjectPosition *posi
 
 void start_person_scale_animation(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
-extern void *countdown_expiry_entry_group[];
+extern TownAnimationSource countdown_expiry_entry_group[];
 
 void add_following_sprite_on_timeout(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void start_owner_dumpling_spawn_countdown(TownObjectRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
-extern void *effect_spawn_countdown_entries[];
+extern TownAnimationSource effect_spawn_countdown_entries[];
 
 void start_effect_spawn_countdown(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
-extern void *entity_countdown_entries[];
+extern TownAnimationSource entity_countdown_entries[];
 
 void advance_counter_and_start_entity_countdown(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-extern u8 common_object_sprite_sources[];
+extern SpriteSourceEntry common_object_sprite_sources[];
 
 extern PersonDescriptor mia_descriptor;
 extern TownIndexedHandler mia_script_action_handlers[];
 
-void create_object_given_position_preset(void *position);
+void create_object_given_position_preset(ObjectPosition *position);
 
 /* Linked copy of initialize_orbiting_object. */
 void func_800CDE4C(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);

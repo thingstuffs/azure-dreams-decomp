@@ -8,10 +8,8 @@
 #include "engine/texture/sprite_part_list.h"
 #include "shared/direction.h"
 
-/*
- * Computes and publishes a position offset for a matching primary key, requiring a second key
- * match for invoke_object_state_callback. Clears active_attachment_box when neither key list
- * matches.
+/* For listed player actions, places the attachment box at the sprite's attachment; one of those actions also needs a
+ * listed sub-action. Clears the box when nothing matches or there is no attachment.
  */
 void update_overlap_origin_for_player_action(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite)
 {
@@ -80,12 +78,12 @@ void set_overlap_origin_from_sprite_attachment(TownPlayerRecord *player, ObjectP
 }
 
 /* Passes an indexed byte and the object's signed field to get_sprite_frame_commands. */
-void *lookup_entry_by_byte_index(SpriteFrameState *sprite, u8 *direction_frames, s32 index) {
+SpritePartCommand *lookup_entry_by_byte_index(SpriteFrameState *sprite, u8 *direction_frames, s32 index) {
     return get_sprite_frame_commands(sprite, direction_frames[index], sprite->frame_index, 0);
 }
 
 /* Return the source of the indexed frame entry of a frame group in the sprite's bundle. */
-void *get_sprite_frame_commands(SpriteFrameState *sprite, s32 row_index, s32 entry_index, s32 unused) {
+SpritePartCommand *get_sprite_frame_commands(SpriteFrameState *sprite, s32 row_index, s32 entry_index, s32 unused) {
     SpriteBundle **bundle = sprite->animation_resource;
     SpriteFrameGroup *rows = (*bundle)->parts.list.groups;
     AnimationFrameEntry *entries = rows[(s16)row_index].entries;

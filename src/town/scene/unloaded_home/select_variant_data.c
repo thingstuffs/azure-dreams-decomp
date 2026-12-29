@@ -6,7 +6,7 @@
 
 #include "shared/object_node.h"
 
-/* Returns the byte array selected by the variant. */
+/* Return the shared choice response for the player and the default response for anyone else. */
 void *select_default_or_player_choice_response(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id) {
     if (person_id != TOWN_PERSON_PLAYER) {
         return variant_default_response;

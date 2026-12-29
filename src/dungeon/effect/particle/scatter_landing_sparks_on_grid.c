@@ -9,6 +9,7 @@
 #include "dungeon/effect/particle/landing_sparks.h"
 #include "engine/node.h"
 #include "sdk/libc.h"
+#include "dungeon/level/movement_limits.h"
 
 typedef void (*LandingParticleCallback)(ScatterLandingSparksOnGridBody *, ObjectPosition *, SpriteFrameState *);
 
@@ -22,24 +23,24 @@ void scatter_landing_sparks_on_grid(ObjectNodeHeader *source) {
     s32 grid_x;
     SpriteFrameState *sprite;
     ScatterLandingSparksOnGridBody *effect_state;
-    LandingParticleCallback effect_data;
+    LandingParticleCallback update_callback;
     ObjectNodeHeader *particle;
     ObjectPosition *motion;
 
     grid_x = -2;
-    effect_data = &update_landing_particle_fade;
+    update_callback = &update_landing_particle_fade;
     do {
         grid_y = -5;
         do {
             if (!(rand() & 7)) {
                 particle = allocate_flagged_object_node(NODE_WITH_SPRITE);
                 if (particle != NULL) {
-                    particle->update_callback = effect_data;
+                    particle->update_callback = update_callback;
                     jitter_or_scale = rand();
-                    x_base = (u16)source->position->x.w.i + (grid_x << 6);
+                    x_base = (u16)source->position->x.w.i + (grid_x << TILE_SHIFT);
                     particle->position->x.w.i = x_base + ((jitter_or_scale & 0x3F) - 0x20);
                     y_random = rand();
-                    y_base = (u16)source->position->y.w.i + (grid_y << 6);
+                    y_base = (u16)source->position->y.w.i + (grid_y << TILE_SHIFT);
                     particle->position->y.w.i = y_base + ((y_random & 0x3F) - 0x20);
                     particle->position->z.w.i = source->position->z.w.i - 0x100;
                     motion = particle->position;

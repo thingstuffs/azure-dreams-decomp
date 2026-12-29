@@ -5,7 +5,7 @@
 #include "dungeon/monster/weadog.h"
 #include "dungeon/effect/mesh.h"
 
-/* Advance position, clamp velocity, and steer acceleration toward the target. */
+/* Move the effect by one step of its velocity on each call. */
 /* Clamps the effect's speed on all three axes and steers it toward stored coordinates, reducing
  * acceleration near the target. */
 void steer_effect_toward_target(SteeringEffectWork *motion, ObjectPosition *position, struct SpriteFrameState *sprite)
@@ -136,7 +136,7 @@ void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosit
 
 /* Creates an offset effect, advances it ten steps, and assigns a random color. */
 void create_random_color_offset_effect(
-    ObjectNodeHeader *parent, s16 initial_14, s32 unused, s16 initial_32,
+    ObjectNodeHeader *parent, s16 initial_14, s32 unused, s16 timer,
     s16 offset_x, s16 offset_y, s16 offset_z)
 {
     SVECTOR source_offset;
@@ -186,7 +186,7 @@ void create_random_color_offset_effect(
         }
 
         effect_data->param_14 = initial_14;
-        effect_data->timer = initial_32;
+        effect_data->timer = timer;
         register_node(effect, queue_projected_points_with_additive_blend);
 
         color_high = rand();

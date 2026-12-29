@@ -8,6 +8,6 @@ struct OrbitingEffectParticleBody;
 void update_orbiting_effect_particle(struct OrbitingEffectParticleBody *effect, struct ObjectPosition *motion, SpriteFrameState *sprite);
 
 struct SpriteDecayState;
-void advance_damped_effect_motion_and_color(struct SpriteDecayState *state, struct ObjectPosition *motion, SpriteFrameState *unused_sprite);
+void advance_damped_effect_motion_and_color(struct SpriteDecayState *particle, struct ObjectPosition *motion, SpriteFrameState *unused_sprite);
 
 #endif

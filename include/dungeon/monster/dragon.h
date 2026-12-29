@@ -37,7 +37,6 @@ struct ActorRecord;
 #include "sdk/rand.h"
 
 
-
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
@@ -59,10 +58,10 @@ extern ActorActionHandler dragon_callbacks[];
 extern u8 dragon_hurt_direction_frames[];
 extern u8 dragon_spell_direction_frames[];
 extern u8 dragon_reset_frames[];
-extern u8 dragon_frame_set_5[];
+extern u8 dragon_move_direction_frames[];
 extern u8 dragon_path_step_direction_frames[];
 extern u8 dragon_hop_direction_frames[];
-extern u8 dragon_frame_set_3[];
+extern u8 dragon_landing_direction_frames[];
 extern u8 dragon_attack_wind_up_direction_frames[];
 extern u8 dragon_attack_during_effect_direction_frames[];
 extern u8 dragon_attack_effect_direction_frames[];
@@ -71,35 +70,29 @@ extern u8 dragon_defeat_direction_frames[];
 extern u8 dragon_wake_direction_frames[];
 /* The spawner stands once in each load slot. */
 struct ActorRecord *spawn_dragon(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-void update_monster_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part);
 #include "dungeon/monster/turn_dispatch.h"
-void choose_dragon_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
+void choose_dragon_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 #include "dungeon/monster/dragon/transition_effect.h"
-s16 resolve_dragon_turn_choice(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
+s16 resolve_dragon_turn_choice(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);
 void finish_dragon_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void complete_dragon_jump_to_destination(struct ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void finish_dragon_linked_motion(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
+void finish_dragon_linked_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void cast_dragon_targeted_spell(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor);
+void cast_dragon_targeted_spell(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_dragon_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void remove_defeated_dragon(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void shrink_hopping_dragon(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_dragon_removal(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_dragon_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_sleeping_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *in_actor);
+void update_sleeping_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void wait_for_monster_mp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
-void update_dragon_parent_motion(ActorRecord *body, ObjectPosition *action, SpriteFrameState *entity, ActorRecord *map_object);
-void finish_dragon_thrown_travel(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
+void update_dragon_parent_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void finish_dragon_thrown_travel(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_dragon_terrain_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_dragon_random_warp(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_dragon_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_dragon_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void finish_dragon_action_flag(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-/* Compatibility for registered relink copies pending LL4 deletion.
- * Production home members use the shared concept directly. */
-
-/* Linked copies of update_monster_motion_and_facing. */
-void update_entity_facing_motion_and_ground(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+void finish_dragon_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 #endif

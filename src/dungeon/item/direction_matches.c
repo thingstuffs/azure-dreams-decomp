@@ -13,36 +13,35 @@
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
 
-/*
- * Tests the entry halfword against the direction selector: below two for 0, equal to two for 1, or
- * zero for 2; other selectors fail.
+/* Route kind 0 accepts room entry kinds below two, 1 accepts only two and 2 accepts only zero. Other route kinds fail.
  */
-static __inline__ u8 entry_kind_matches_route_kind(DungeonRoomEntry *room, u8 direction) {
+static __inline__ u8 entry_kind_matches_route_kind(DungeonRoomEntry *entry, u8 route_entry_kind) {
     u8 match = 0;
-    switch (direction) {
+    switch (route_entry_kind) {
     case 0:
-        match = room->kind < 2;
+        match = entry->kind < 2;
         break;
     case 1:
-        match = room->kind == 2;
+        match = entry->kind == 2;
         break;
     case 2:
-        match = room->kind == 0;
+        match = entry->kind == 0;
         break;
     }
     return match;
 }
 
-/* Select a different route point, store its coordinates and update the actor's facing. */
-s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *actor, u16 *out) {
-    DungeonRoomEntry *s1;
-    s16 s0;
+/* Keeps an actor on its room route: picks the next point when needed, else may turn the actor on its way; outside
+ * rooms it only tries a turn. */
+s32 select_actor_route_target(SpriteFrameState *sprite, s32 route_room, ActorRecord *actor, u16 *facing_flags) {
+    DungeonRoomEntry *entries;
+    s16 entry_index;
     s16 i;
     s16 count;
     s16 entry_count;
-    s16 mod;
-    s8 type;
-    s32 b72, b73;
+    s16 wrapped_index;
+    s8 room_index;
+    s32 target_x, target_y;
     s32 match;
     u8 bitmap[8];
 
@@ -51,66 +50,66 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
         s16 d;
         s8 n;
 
-        b72 = (u8)actor->creature.target_tile_x;
-        b73 = (u8)actor->creature.target_tile_y;
-        if (!(((b72 | b73) != 0) && (sprite->room_index == (s16)kind))) {
+        target_x = (u8)actor->creature.target_tile_x;
+        target_y = (u8)actor->creature.target_tile_y;
+        if (!(((target_x | target_y) != 0) && (sprite->room_index == (s16)route_room))) {
             actor->creature.target_tile_y = 0;
             actor->creature.target_tile_x = 0;
             actor->creature.route_entry_kind = 0;
             sprite->movement_index = 0xFF;
-            s1 = get_active_room_entries(sprite->room_index);
-            if (s1 != 0) {
+            entries = get_active_room_entries(sprite->room_index);
+            if (entries != 0) {
                 count = dungeon_rooms[sprite->room_index].entry_count;
                 for (i = 0; i < count; i++) {
-                    if (s1[i].x != 0 && abs(sprite->tile_x - s1[i].x) < 2 && abs(sprite->tile_y - s1[i].y) < 2) {
+                    if (entries[i].x != 0 && abs(sprite->tile_x - entries[i].x) < 2 && abs(sprite->tile_y - entries[i].y) < 2) {
                         sprite->movement_index = i;
-                        actor->creature.route_entry_kind = s1[i].kind;
+                        actor->creature.route_entry_kind = entries[i].kind;
                         break;
                     }
                 }
                 i = 0;
-                s0 = generate_random_value();
-                if (entry_count = dungeon_rooms[sprite->room_index].entry_count, type = sprite->room_index, entry_count > 0) {
+                entry_index = generate_random_value();
+                if (entry_count = dungeon_rooms[sprite->room_index].entry_count, room_index = sprite->room_index, entry_count > 0) {
                     do {
-                        mod = s0 % dungeon_rooms[type].entry_count;
-                        s0 = mod;
-                        if (s1[mod].x != 0) {
-                            if (sprite->movement_index != mod) {
-                                match = entry_kind_matches_route_kind(&s1[mod], actor->creature.route_entry_kind);
+                        wrapped_index = entry_index % dungeon_rooms[room_index].entry_count;
+                        entry_index = wrapped_index;
+                        if (entries[wrapped_index].x != 0) {
+                            if (sprite->movement_index != wrapped_index) {
+                                match = entry_kind_matches_route_kind(&entries[wrapped_index], actor->creature.route_entry_kind);
                                 if (match) {
                                     goto L_BCB8;
                                 }
                             }
                         }
                         i++;
-                        s0++;
-                    } while (entry_count = dungeon_rooms[sprite->room_index].entry_count, type = sprite->room_index, i < entry_count);
+                        entry_index++;
+                    } while (entry_count = dungeon_rooms[sprite->room_index].entry_count, room_index = sprite->room_index, i < entry_count);
                     return 0;
                 }
             }
             return 0;
         }
 
-        if ((sprite->tile_x == b72) && (sprite->tile_y == b73)) {
-            s1 = get_active_room_entries(sprite->room_index);
-            if (s1 != 0) {
-                s0 = g_dungeon_status.turn_counter;
-                if (entry_count = dungeon_rooms[sprite->room_index].entry_count, type = sprite->room_index, entry_count > 0) {
+        if ((sprite->tile_x == target_x) && (sprite->tile_y == target_y)) {
+            entries = get_active_room_entries(sprite->room_index);
+            if (entries != 0) {
+                entry_index = g_dungeon_status.turn_counter;
+                if (entry_count = dungeon_rooms[sprite->room_index].entry_count, room_index = sprite->room_index, entry_count > 0) {
                     i = 0;
                     do {
-                        mod = s0 % dungeon_rooms[type].entry_count;
-                        s0 = mod;
-                        if (s1[mod].x != 0) {
-                            if (sprite->movement_index != mod) {
-                                match = entry_kind_matches_route_kind(&s1[mod], actor->creature.route_entry_kind);
+                        wrapped_index = entry_index % dungeon_rooms[room_index].entry_count;
+                        entry_index = wrapped_index;
+                        if (entries[wrapped_index].x != 0) {
+                            if (sprite->movement_index != wrapped_index) {
+                                match = entry_kind_matches_route_kind(&entries[wrapped_index], actor->creature.route_entry_kind);
                                 if (match) {
                                     goto L_BCB8;
                                 }
                             }
                         }
                         i++;
-                        s0++;
-                    } while (entry_count = dungeon_rooms[sprite->room_index].entry_count, type = sprite->room_index, i < entry_count);
+                        entry_index++;
+                    } while (entry_count = dungeon_rooms[sprite->room_index].entry_count, room_index = sprite->room_index, i < entry_count);
                 }
             }
             return 0;
@@ -125,13 +124,13 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
         bitmap[(d + 1) & DIRECTION_MASK] = 1;
         bitmap[(d - 1) & DIRECTION_MASK] = 1;
         angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, actor->creature.target_tile_x, actor->creature.target_tile_y,
-            out) & ANGLE_MASK;
+            facing_flags) & ANGLE_MASK;
         d = ((angle >> DIRECTION_SHIFT) - 4) & DIRECTION_MASK;
         bitmap[d] = 1;
         bitmap[(d + 1) & DIRECTION_MASK] = 1;
         bitmap[(d - 1) & DIRECTION_MASK] = 1;
         for (i = 0; i < DIRECTION_COUNT; i++) {
-            if (*out & 2) {
+            if (*facing_flags & 2) {
                 d = ((angle - actor_turn_angle_offsets[i]) >> DIRECTION_SHIFT) & DIRECTION_MASK;
                 n = d;
             } else {
@@ -149,11 +148,11 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
         return 0;
 
 L_BCB8:
-        actor->creature.target_tile_x = s1[s0].x;
-        actor->creature.target_tile_y = s1[s0].y;
-        actor->creature.route_entry_kind = s1[s0].kind;
-        actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, actor->creature.target_tile_x, actor->creature.target_tile_y, out);
-        sprite->movement_index = s0;
+        actor->creature.target_tile_x = entries[entry_index].x;
+        actor->creature.target_tile_y = entries[entry_index].y;
+        actor->creature.route_entry_kind = entries[entry_index].kind;
+        actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, actor->creature.target_tile_x, actor->creature.target_tile_y, facing_flags);
+        sprite->movement_index = entry_index;
     } else {
         s32 dir;
 

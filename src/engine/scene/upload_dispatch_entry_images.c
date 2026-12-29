@@ -6,13 +6,13 @@
 /* Passes the indexed entry's nested pointer to decode_and_upload_image_array if both pointers exist. */
 void upload_dispatch_entry_images(u16 index) {
     DispatchResourceRecord *entry = &dispatch_resource_records[index];
-    DispatchEntryHandlers *inner = entry->handlers;
+    DispatchEntryHandlers *handlers = entry->handlers;
 
-    if (inner != 0) {
-        DispatchImage *target = inner->images;
+    if (handlers != 0) {
+        DispatchImage *images = handlers->images;
 
-        if (target != 0) {
-            decode_and_upload_image_array(target);
+        if (images != 0) {
+            decode_and_upload_image_array(images);
         }
     }
 }

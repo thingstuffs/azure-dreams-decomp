@@ -67,6 +67,6 @@ src/town/scene/bar/award_next_unearned_milestone_second.c	get_bar_milestone_rewa
 src/town/scene/bar/award_next_unearned_milestone_second.c	get_bar_milestone_reward	( u8 * ) milestone_response_table - 0x14	outside	global	1	43
 src/town/scene/library_of_scenes/set_current_entry_script_flag.c	set_current_entry_script_flag	( unsigned long ) D_80020000 - 0x3C90	outside	global	1	14
 src/town/scene/grandpa_house/options.c	update_goods_history_cells	( u8 * ) grandpa_house_event_cell_group_slots + count_offset	unknown	global	1	68
-src/town/scene/race_track/run_scene_service_230_by_index.c	run_scene_service_230_by_index	( s8 * ) & D_800179FC + scene_selection_index * 4	unknown	global	1	13
+src/town/scene/race_track/run_scene_service_230_by_index.c	set_user_name_win_to_ticket_count	( s8 * ) & D_800179FC + scene_selection_index * 4	unknown	global	1	13
 src/town/shop/object/ease_paired_objects_to_presets.c	ease_paired_objects_to_presets	( ( u8 * ) coords ) + coord_offset	unknown	local	1	50
 src/town/shop/write_choice_template_value.c	set_storage_choice_color	( ( s32 * ) values . bytes ) [ entry_index - 2 ]	outside	local-part	1	14

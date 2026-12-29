@@ -3,8 +3,7 @@
 
 #include "common.h"
 
-/* The effect initializer clears this byte through signed-char storage; the
- * staged entity loader also writes it. No larger allocation is claimed. */
+/* Cleared when a monster's replacement sprite is created; the loader sets it, and the sprite then removes itself. */
 extern signed char monster_replacement_complete;
 
 /* Halfword state shared by actor action and replacement overlays (0x800DCF5E). */
@@ -20,8 +19,9 @@ typedef struct MonsterTintTransition {
     u8 phase;
 } MonsterTintTransition;
 
-/* Source words retained by screen and travel effects until their attack runs. */
-extern void *linked_effect_chain_caster[];
-extern void *warp_spell_caster;
+/* The linked effect and warp spell each save their caster to use when the attack lands. */
+struct ActorRecord;
+extern struct ActorRecord *linked_effect_chain_caster[];
+extern struct ActorRecord *warp_spell_caster;
 
 #endif

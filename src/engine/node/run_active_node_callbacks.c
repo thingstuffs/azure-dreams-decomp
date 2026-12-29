@@ -3,8 +3,6 @@
 #include "shared/object_node.h"
 #include "engine/node.h"
 
-/* head of the active node list (only the head word is read) */
-
 /* Calls the update routine of every active node, except while NODE_SKIP_CALLBACK is set or the routine pointer's bit
  * 31 is clear, as on a suspended node. */
 void run_active_node_callbacks(void)

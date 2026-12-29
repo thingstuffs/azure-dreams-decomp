@@ -23,31 +23,31 @@ struct Owner_800A48F0;
 
 /* Uses a speed item: raises agility by 1 and hastens the target for 8 turns. The player's use is deferred; a refused
  * item is dropped. */
-s32 use_item_to_apply_speed_boost(ActorRecord *entity, DungeonItemEntry *event_id, s16 event_param) {
-    u8 update_count;
+s32 use_item_to_apply_speed_boost(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
+    u8 agility;
 
     if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = event_id;
+        ((PlayerRecord *)entity)->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
-    if ((u32)entity < KSEG1_BASE) {
-        show_item_feeding_or_hit_message(entity, event_id, event_param);
+    if (!ITEM_TARGET_IS_RESUMED(entity)) {
+        show_item_feeding_or_hit_message(entity, item, action_type);
         if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
-            place_actor_item(entity, event_id);
+            place_actor_item(entity, item);
             return 1;
         }
     }
-    update_count = entity->creature.agility;
-    if (update_count < 0xFFU) {
-        entity->creature.agility = update_count + 1;
+    agility = entity->creature.agility;
+    if (agility < 0xFFU) {
+        entity->creature.agility = agility + 1;
     }
     set_or_clear_actor_status_slot(entity, STATUS_SPEED, 8);
     if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
         display_message_after_actor_name(entity, speed_boost_message);
     }
     create_colored_effect_with_sound(NODE_HEADER(entity), 0xF02020, 0x616);
-    clear_item_slot(event_id);
+    clear_item_slot(item);
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }

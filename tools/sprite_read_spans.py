@@ -37,7 +37,7 @@ READERS = {
     "queue_sprite_resource_in_free_slot": (0x80047C8C, 76),
     "prepare_uncached_sprite_resource": (0x80047CD8, 108),
     "load_cd_resource": (0x80047E78, 116),
-    "register_sprite_resource": (0x80047EEC, 164),
+    "register_and_upload_three_slot_sprite_resource": (0x80047EEC, 164),
     "load_and_upload_sprite_resource": (0x80048088, 144),
 }
 

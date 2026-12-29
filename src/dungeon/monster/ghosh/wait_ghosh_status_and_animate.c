@@ -34,11 +34,11 @@
 void update_sleeping_ghosh(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
 {
     SpriteFrameState *reference_pos;
-    DungeonGlobalStatus *counter_base;
-    DungeonGlobalStatus *reference_base;
+    DungeonGlobalStatus *activity_status;
+    DungeonGlobalStatus *dungeon_status;
     ActorRecord *action_actor;
     s32 entity_flags;
-    s32 action_flag;
+    s32 push_pending;
     s8 room_id;
     u8 *dir_table;
     u8 *dir_table_2;
@@ -50,8 +50,8 @@ void update_sleeping_ghosh(ActorRecord *actor, ObjectPosition *position, SpriteF
         }
         dir_table = ghosh_sleep_direction_frames;
         SELECT_VIEW_FRAMES(sprite, dir_table, entity->creature.facing);
-        counter_base = &g_dungeon_status;
-        counter_base->activity_counts.parts.pending_action_count--;
+        activity_status = &g_dungeon_status;
+        activity_status->activity_counts.parts.pending_action_count--;
         actor->action_phase++;
         return;
     case ACTOR_REST_WAIT:
@@ -59,26 +59,26 @@ void update_sleeping_ghosh(ActorRecord *actor, ObjectPosition *position, SpriteF
             if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
                 return;
             }
-            if ((u8)actor->tail.scratch.ghosh.progress.value == 0 && !(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) {
+            if (actor->tail.scratch.ghosh.mode == 0 && !(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) {
                 if (entity->creature.hp_delta != 0) {
                     if (apply_healing_or_begin_recoil(actor, position, sprite, ghosh_hurt_direction_frames) != 0) {
                         return;
                     }
                 }
             } else if (entity->creature.hp_delta != 0) {
-                reference_base = &g_dungeon_status;
-                if (reference_base->pending_display_owner ==
+                dungeon_status = &g_dungeon_status;
+                if (dungeon_status->pending_display_owner ==
                     NODE_HEADER(entity)) {
-                    reference_base->pending_display_owner = DISPLAY_OWNER_DONE(reference_base->pending_display_owner);
+                    dungeon_status->pending_display_owner = DISPLAY_OWNER_DONE(dungeon_status->pending_display_owner);
                 }
             }
             if (has_pending_actor_or_turn_action(entity) != 0) {
                 return;
             }
             entity_flags = entity->creature.state_flags;
-            action_flag = entity_flags & ACTOR_PUSH_PENDING;
+            push_pending = entity_flags & ACTOR_PUSH_PENDING;
             action_actor = actor;
-            if (action_flag) {
+            if (push_pending) {
                 begin_pushed_actor_move(action_actor, position, sprite, entity);
                 return;
             }

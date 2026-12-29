@@ -11,4 +11,4 @@ s32 apply_flagged_choice_after_any_floor_step(SceneObjectSet *set, s32 entry_ind
     return apply_choice_flag_if_entry_flagged(set, entry_index);
 }
 
-/* func_80016A78 is called with no argument on purpose, so it sees a value left over from earlier code. */
+/* func_80016A78 is a linked copy of set_current_entry_script_flag, which takes no argument. */

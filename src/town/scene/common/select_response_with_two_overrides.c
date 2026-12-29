@@ -13,19 +13,19 @@
 
 /* Returns the person's response; the aunt and grandpa get a special one when resolve_entry_flag succeeds for them. */
 void *select_response_with_two_overrides(SceneObjectSet *set, s32 unused_1, s32 person_id) {
-    void *lookup_data;
+    ScenePositionEntry *response_entries;
     void *result;
 
-    lookup_data = &grandpa_house_two_override_response_entries;
+    response_entries = grandpa_house_two_override_response_entries;
 
-    result = update_entry_flags_and_get_response(lookup_data, grandpa_house_required_entry_flags, set, person_id);
+    result = update_entry_flags_and_get_response(response_entries, grandpa_house_required_entry_flags, set, person_id);
     if (person_id == TOWN_PERSON_AUNT) {
-        if (resolve_entry_flag(lookup_data, set, TOWN_PERSON_AUNT) != 0) {
+        if (resolve_entry_flag(response_entries, set, TOWN_PERSON_AUNT) != 0) {
             return grandpa_variant_45_flag_response;
         }
     }
     if (person_id == TOWN_PERSON_GRANDPA) {
-        if (resolve_entry_flag(&grandpa_house_two_override_response_entries, set, TOWN_PERSON_GRANDPA) != 0) {
+        if (resolve_entry_flag(grandpa_house_two_override_response_entries, set, TOWN_PERSON_GRANDPA) != 0) {
             return grandpa_variant_47_flag_response;
         }
     }

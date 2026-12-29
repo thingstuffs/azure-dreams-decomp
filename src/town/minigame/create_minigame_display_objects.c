@@ -17,6 +17,9 @@
 #include "engine/node/registration.h"
 #include "script_symbols.h"
 
+enum { SLOTS_LAST_REEL = 2 };
+enum { SLOTS_OUTER_ROW_MIN_BET = 2 };
+
 
 
 
@@ -24,17 +27,17 @@
  * row that its animation changes in video memory. */
 void create_slot_machine_objects(void)
 {
-    RECT upload_rect;
+    RECT backup_rect;
     s32 child_index;
     ObjectNodeHeader *node;
     PairedIndicators *indicator;
     SlotReelBody *reel;
     SlotMachineBody *parent_state;
     const u8 *interaction_script;
-    ObjectPosition *prim;
+    ObjectPosition *position;
     LitMeshSprite *mesh;
-    MinigameGaugeBody *gauge;
-    void (*child_script)();
+    SlotGaugeBody *lever;
+    void (*reel_update)();
 
     parent_state = NULL;
     interaction_script = slot_machine_empty_interaction_script;
@@ -46,23 +49,23 @@ void create_slot_machine_objects(void)
     node = allocate_flagged_object_node(0x32);
     if (node != NULL) {
         parent_state = NODE_BODY(node);
-        prim = node->position;
+        position = node->position;
         node->update_callback = process_slot_machine_state;
-        prim->x.v = WORLD_UNITS(0x460);
-        prim->y.v = WORLD_UNITS(0x360);
+        position->x.v = WORLD_UNITS(0x460);
+        position->y.v = WORLD_UNITS(0x360);
         parent_state->interaction_script = interaction_script;
-        init_scene_node_mode_3(&parent_state->scene, prim, slot_machine_trigger_bounds);
+        init_scene_node_mode_3(&parent_state->scene, position, slot_machine_trigger_bounds);
     }
 
-    child_index = 2;
-    child_script = update_slot_reel;
+    child_index = SLOTS_LAST_REEL;
+    reel_update = update_slot_reel;
     do {
         node = allocate_flagged_object_node(NODE_SPRITE);
-        /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null parent pointer
-         * here; the low 64 KB is mapped on the console, so the store does not fault. */
+        /* BUG: Nothing here asks whether the parent was allocated. With the node pool exhausted, retail stores
+         * through the null parent pointer here; the low 64 KB is mapped on the console, so the store does not fault. */
         parent_state->reels[child_index] = (SlotReelNode *)node;
         if (node != NULL) {
-            node->update_callback = child_script;
+            node->update_callback = reel_update;
             reel = NODE_BODY(node);
             reel->index = child_index;
             reel->machine = parent_state;
@@ -72,12 +75,12 @@ void create_slot_machine_objects(void)
 
     node = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (node != NULL) {
-        gauge = NODE_BODY(node);
+        lever = NODE_BODY(node);
         register_node(node, draw_linked_lit_meshes);
         node->update_callback = animate_slot_lever;
-        prim = node->position;
+        position = node->position;
         mesh = (LitMeshSprite *)node->sprite;
-        gauge->machine = parent_state;
+        lever->machine = parent_state;
         mesh->clut = 0;
         mesh->flags = 0;
         mesh->tpage_abr = 0;
@@ -92,11 +95,11 @@ void create_slot_machine_objects(void)
         mesh->scale[2] = ONE;
         mesh->mesh_index = 0x2C;
         mesh->color.word = COLOR_NEUTRAL;
-        prim->x.v = WORLD_UNITS(0x440);
-        prim->y.v = WORLD_UNITS(0x2C0);
-        prim->z.v = 0;
-        gauge->interaction_script = interaction_script;
-        init_scene_node_mode_3(&gauge->scene, node->position, slot_machine_lit_mesh_bounds);
+        position->x.v = WORLD_UNITS(0x440);
+        position->y.v = WORLD_UNITS(0x2C0);
+        position->z.v = 0;
+        lever->interaction_script = interaction_script;
+        init_scene_node_mode_3(&lever->scene, node->position, slot_machine_lit_mesh_bounds);
     }
 
     for (child_index = 4; child_index >= 0; child_index--) {
@@ -113,7 +116,7 @@ void create_slot_machine_objects(void)
                 break;
             case 1:
             case 2:
-                indicator->threshold = 2;
+                indicator->threshold = SLOTS_OUTER_ROW_MIN_BET;
                 break;
             case 3:
             case 4:
@@ -125,14 +128,14 @@ void create_slot_machine_objects(void)
         }
     }
 
-    upload_rect.x = 0x40;
-    upload_rect.y = 0x1D0;
-    upload_rect.w = 0x20;
-    upload_rect.h = 1;
-    StoreImage(&upload_rect, minigame_palette_backup);
-    upload_rect.x = 0xC0;
-    upload_rect.y = 0x1F8;
-    upload_rect.w = 0x30;
-    upload_rect.h = 1;
-    StoreImage(&upload_rect, minigame_image_backup);
+    backup_rect.x = 0x40;
+    backup_rect.y = 0x1D0;
+    backup_rect.w = 0x20;
+    backup_rect.h = 1;
+    StoreImage(&backup_rect, minigame_palette_backup);
+    backup_rect.x = 0xC0;
+    backup_rect.y = 0x1F8;
+    backup_rect.w = 0x30;
+    backup_rect.h = 1;
+    StoreImage(&backup_rect, minigame_image_backup);
 }

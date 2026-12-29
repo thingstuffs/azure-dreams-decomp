@@ -2,6 +2,7 @@
 #include "shared/entity.h"
 #include "sdk/libc.h"
 #include "town/shop.h"
+#include "shared/item_ids.h"
 
 /* Fill up to three output slots from source entries and clear unused slots. */
 void fill_actor_ability_and_item_slots(ActorRecord *actor, ItemMenuPart **output) {
@@ -31,7 +32,7 @@ void fill_actor_ability_and_item_slots(ActorRecord *actor, ItemMenuPart **output
             index++;
         } while (index + used < 3);
     }
-    if (slot_count < 3 && actor->creature.carried_item.kind != 0) {
+    if (slot_count < 3 && actor->creature.carried_item.kind != ITEM_KIND_NONE) {
         populate_display_row(&actor->creature.carried_item, output, slot_count);
         slot_count++;
     }

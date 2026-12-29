@@ -55,7 +55,7 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
         set_height_and_slope_velocity((position), height, &position_query_scratch);
     }
 
-    input_flags = input_state->pressed_buttons;
+    input_flags = input_state->controller.pressed;
     if (input_flags & PAD_TRIANGLE) {
         begin_town_player_jump(actor, (position), sprite);
         return;
@@ -93,7 +93,7 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
         return;
     }
 
-    input_flags = input_state->buttons;
+    input_flags = input_state->controller.held;
     if (input_flags & PAD_CIRCLE) {
         if (actor->sprite_mode == 1) {
             tile_id = read_map_cell_at_world_position(position->x.w.i, position->y.w.i);

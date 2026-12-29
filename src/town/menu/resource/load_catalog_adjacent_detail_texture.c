@@ -11,7 +11,7 @@
 
 /* Loads an image and palette into VRAM, then updates the loading state. */
 void load_catalog_adjacent_detail_texture(CatalogDisplay *display) {
-    u32 state_value;
+    u32 entry_or_backward;
     RECT image_rect;
     RECT palette_rect;
     void *compressed;
@@ -54,10 +54,10 @@ void load_catalog_adjacent_detail_texture(CatalogDisplay *display) {
     display->loaded_detail_entries[display->active_detail_slot] =
         display->selected_entry;
 
-    state_value = display->selected_entry;
+    entry_or_backward = display->selected_entry;
 
-    state_value = state_value < display->previous_entry;
-    if (state_value == 0) {
+    entry_or_backward = entry_or_backward < display->previous_entry;
+    if (entry_or_backward == 0) {
         display->phase = CATALOG_NEXT_DETAIL;
     } else {
         display->phase = CATALOG_PREVIOUS_DETAIL;

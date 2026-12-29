@@ -6,10 +6,10 @@
 
 
 
-/* Adds 0x20 to the linked record's unk_04 value. */
+/* Moves the scene position 0x20 along X. */
 void advance_scene_position_x(void) {
-    TownPositionState *linked_record;
+    TownPositionState *position;
 
-    linked_record = town_scene_root->position;
-    linked_record->x += 0x20;
+    position = town_scene_root->position;
+    position->x += 0x20;
 }

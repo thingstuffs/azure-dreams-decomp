@@ -16,28 +16,28 @@
  */
 void create_item_category_effect(s32 index, s32 kind) {
     ObjectPosition *position;
-    TownObjectRecord *state;
-    SpriteFrameState *data;
+    TownObjectRecord *body;
+    SpriteFrameState *sprite;
     ObjectNodeHeader *object;
 
     object = create_town_effect_object(0, 0, &follow_view_reference_or_retire, 0);
-    state = NODE_BODY(object);
+    body = NODE_BODY(object);
     if (object != NULL) {
-        void *dispatch_result;
+        void *source;
 
         position = object->position;
-        data = object->sprite;
-        state->item.subtype = index;
-        state->item.kind = kind;
+        sprite = object->sprite;
+        body->item.subtype = index;
+        body->item.kind = kind;
 
         if ((kind & 0xFF) == 0x12) {
-            dispatch_result = item_effect_descriptor;
+            source = item_effect_descriptor;
         } else {
-            dispatch_result = lookup_item_category_mapped_value(state->item.kind, state->item.subtype);
+            source = lookup_item_category_mapped_value(body->item.kind, body->item.subtype);
         }
-        data->source = dispatch_result;
-        register_node_if_unregistered(state, project_sprite_chain);
-        follow_view_reference_or_retire(state, position, data);
+        sprite->source = source;
+        register_node_if_unregistered(body, project_sprite_chain);
+        follow_view_reference_or_retire(body, position, sprite);
     }
 }
 

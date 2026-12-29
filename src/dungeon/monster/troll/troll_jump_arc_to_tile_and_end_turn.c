@@ -18,8 +18,8 @@ void troll_jump_arc_to_tile_and_end_turn(ActorRecord *body, ObjectPosition *moti
     s32 world_y;
     s32 next_arc_ticks;
     s32 actor_flags;
-    u16 coord_result;
-    DungeonGlobalStatus *global_base;
+    u16 facing_flags;
+    DungeonGlobalStatus *dungeon_status;
 
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
@@ -85,9 +85,9 @@ void troll_jump_arc_to_tile_and_end_turn(ActorRecord *body, ObjectPosition *moti
     spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
     advance_status_timers(actor);
 
-    global_base = &g_dungeon_status;
-    if (global_base->activity_counts.parts.pending_movement_count != 0) {
-        global_base->activity_counts.parts.pending_movement_count--;
+    dungeon_status = &g_dungeon_status;
+    if (dungeon_status->activity_counts.parts.pending_movement_count != 0) {
+        dungeon_status->activity_counts.parts.pending_movement_count--;
     }
 
     actor_flags = actor->creature.state_flags;
@@ -102,7 +102,7 @@ void troll_jump_arc_to_tile_and_end_turn(ActorRecord *body, ObjectPosition *moti
                 sprite->tile_y,
                 reference_tile_object.tile_x,
                 reference_tile_object.tile_y,
-                &coord_result);
+                &facing_flags);
         }
     }
     if (check_actor_floor_trap(sprite, actor) > 0) {

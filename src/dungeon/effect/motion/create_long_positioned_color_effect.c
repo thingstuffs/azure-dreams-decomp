@@ -17,7 +17,7 @@ void create_long_positioned_color_effect(ObjectNodeHeader *source, u32 color)
     effect = func_8003CF18(18);
     if (effect != 0) {
         render = effect->header.sprite;
-        effect->header.update_callback = func_8010BB90;
+        effect->header.update_callback = spawn_scattered_emitter_particles;
         effect->body.anchor = source;
         effect->body.lifetime = 0x50;
         render->tpage_abr = BLEND_ADD;

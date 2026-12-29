@@ -22,7 +22,7 @@ struct DroppedObjectMotionBody;
 
 /* Use an item: attack with it, queue the player's use, or feed it to the actor, who drops it if the feeding fails. */
 s32 use_item_without_own_effect(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *action_value) {
+    struct DroppedObjectMotionBody *thrown) {
     s32 item_index;
     s32 category_index;
     ItemRecord *item_entries;
@@ -31,14 +31,14 @@ s32 use_item_without_own_effect(ActorRecord *target, DungeonItemEntry *item, s16
     u16 selector_bits;
 
     if (action_type == 0xD) {
-        return resolve_item_attack(item, action_value);
+        return resolve_item_attack(item, thrown);
     }
     if (target == (dungeon_player_actor)) {
         ((PlayerRecord *)target)->pending_item_action = item;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
-    if ((u32)target < KSEG1_BASE) {
+    if (!ITEM_TARGET_IS_RESUMED(target)) {
         display_actor_item_status_message(target, item);
         category_index = item->kind;
         item_index = item->subtype;

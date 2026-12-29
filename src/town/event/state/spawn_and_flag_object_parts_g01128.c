@@ -1,6 +1,5 @@
 #include "shared/entity.h"
 #include "sdk/libc.h"
-/* Spawn and flag object parts. */
 #include "shared/object_node.h"
 #include "town/event/state/spawn_and_flag_object_parts_g01128.h"
 #include "shared/object_flags.h"
@@ -43,17 +42,17 @@ void unlink_and_remove_scene_object(TownObjectRecord *object, struct MovingColli
 /* Creates a sprite object with the given update and state routines and optional parent and position; returns its
  * node, or NULL. */
 ObjectNodeHeader *create_town_effect_object(ObjectNodeHeader *parent, ObjectPosition *position, void (*update_callback)(), TownStateHandler state_callback) {
-    TownObjectRecord *state;
+    TownObjectRecord *body;
     ObjectPosition *object_position;
     SpriteFrameState *render;
     ObjectNodeHeader *object;
 
     if (parent != 0) {
         object = allocate_list_node(NODE_WITH_ANIMATION | NODE_SPRITE_4, &parent->next);
-        state = NODE_BODY(object);
+        body = NODE_BODY(object);
     } else {
         object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_SPRITE_4);
-        state = NODE_BODY(object);
+        body = NODE_BODY(object);
     }
     if (object == NULL) {
         return NULL;
@@ -61,9 +60,9 @@ ObjectNodeHeader *create_town_effect_object(ObjectNodeHeader *parent, ObjectPosi
     object_position = object->position;
     render = object->sprite;
     object->update_callback = update_callback;
-    state->state_callback = state_callback;
+    body->state_callback = state_callback;
     if (parent != 0) {
-        state->parent = NODE_BODY(parent);
+        body->parent = NODE_BODY(parent);
     }
     if (position != NULL) {
         object_position->x.v = position->x.v;
@@ -75,7 +74,7 @@ ObjectNodeHeader *create_town_effect_object(ObjectNodeHeader *parent, ObjectPosi
     return object;
 }
 
-/* Invoke the object's callback. */
+/* Runs the object's state callback with its position and sprite. */
 void run_object_secondary_callback(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
     object->state_callback(object, motion, sprite);
 }
@@ -139,7 +138,7 @@ void spawn_randomized_effect_parts(TownObjectRecord *source_data, ObjectPosition
     s32 velocity_bias;
     EffectPartCallbacks *part_params;
     s32 part_index;
-    ObjectPosition *velocity;
+    ObjectPosition *part_position;
     TownObjectRecord *part_data;
     ObjectNodeHeader *part_object;
     s32 random_z;
@@ -154,15 +153,15 @@ void spawn_randomized_effect_parts(TownObjectRecord *source_data, ObjectPosition
         if (part_object == NULL) {
             break;
         }
-        velocity = part_object->position;
+        part_position = part_object->position;
         part_data = NODE_BODY(part_object);
         part_object->sprite->source =
             source_data->descriptor->entries[part_indices[part_index]];
         part_data->slot = part_index;
-        velocity->velocity_x.v = ((rand() * 0x10) + velocity_bias);
-        velocity->velocity_y.v = ((rand() * 0x10) + velocity_bias);
+        part_position->velocity_x.v = ((rand() * 0x10) + velocity_bias);
+        part_position->velocity_y.v = ((rand() * 0x10) + velocity_bias);
         random_z = rand();
-        motion = velocity;
+        motion = part_position;
         part_params += 1;
         motion->velocity_z.v = -0x100000 - (random_z * 0x10);
         motion->x.v += motion->velocity_x.v * 8;

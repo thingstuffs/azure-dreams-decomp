@@ -9,12 +9,13 @@
 #include "town/data.h"
 #include "town/person/object.h"
 
-/* Advance motion, clamp it to the directional bound, and update velocity. */
+/* Moves the actor; unless a script takes over, stops it at the edge of its roam range and restarts it, else speeds
+ * it up along its heading. */
 void advance_bounded_roaming_motion(TownObjectRecord *entity, ObjectPosition *motion_state, SpriteFrameState *sprite)
 {
     s32 quadrant;
-    s32 speed;
-    s32 step_x;
+    s32 speed_or_over;
+    s32 max_speed;
 
     quadrant = ((0x400 - entity->heading) / 0x400) & 3;
     motion_state->x.v += motion_state->velocity_x.v;
@@ -55,17 +56,17 @@ void advance_bounded_roaming_motion(TownObjectRecord *entity, ObjectPosition *mo
         }
         break;
     }
-    step_x = 0x20000;
-    speed = motion_state->velocity_x.v + town_x_acceleration[quadrant];
-    motion_state->velocity_x.v = speed;
-    speed = abs(speed);
-    speed = step_x < speed;
-    if (speed != 0)
+    max_speed = 0x20000;
+    speed_or_over = motion_state->velocity_x.v + town_x_acceleration[quadrant];
+    motion_state->velocity_x.v = speed_or_over;
+    speed_or_over = abs(speed_or_over);
+    speed_or_over = max_speed < speed_or_over;
+    if (speed_or_over != 0)
         motion_state->velocity_x.v = town_x_speed_limits[quadrant];
-    speed = motion_state->velocity_y.v + town_y_acceleration[quadrant];
-    motion_state->velocity_y.v = speed;
-    speed = abs(speed);
-    speed = step_x < speed;
-    if (speed != 0)
+    speed_or_over = motion_state->velocity_y.v + town_y_acceleration[quadrant];
+    motion_state->velocity_y.v = speed_or_over;
+    speed_or_over = abs(speed_or_over);
+    speed_or_over = max_speed < speed_or_over;
+    if (speed_or_over != 0)
         motion_state->velocity_y.v = town_y_speed_limits[quadrant];
 }

@@ -20,7 +20,8 @@
 #include "shared/audio_commands.h"
 
 
-/* Fades and reshapes the sprite, then removes the entity when the effect ends. */
+/* Waits for other actions, fades and squashes the defeated actor, then gives experience and removes it; one not in
+ * the party may drop its carried item. */
 void update_cyclone_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
 {
     u8 fade_phase;
@@ -80,13 +81,13 @@ void update_cyclone_defeat(ActorRecord *body, ObjectPosition *position, SpriteFr
         }
         if (get_entity_effect_value(&entity->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
             s32 entity_flags = entity->creature.state_flags;
-            s32 effect_color_0 = sprite->tile_x;
-            s32 effect_color_1 = sprite->tile_y;
-            s32 effect_mask = TILE_OTHER_SIDE_COUNT_MASK;
+            s32 tile_x = sprite->tile_x;
+            s32 tile_y = sprite->tile_y;
+            s32 tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
             if (entity_flags & ACTOR_PLAYER_SIDE) {
-                effect_mask = TILE_PLAYER_SIDE_COUNT_MASK;
+                tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             }
-            update_map_cell_flags_with_item_limit(effect_color_0, effect_color_1, effect_mask);
+            update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
         }
         unlink_entity_node(entity);
         NODE_MARK_REMOVE(entity);
@@ -100,13 +101,13 @@ void update_cyclone_defeat(ActorRecord *body, ObjectPosition *position, SpriteFr
     detach_record_and_update_slot_state(entity);
     if (get_entity_effect_value(&entity->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
         s32 entity_flags = entity->creature.state_flags;
-        s32 effect_color_0 = sprite->tile_x;
-        s32 effect_color_1 = sprite->tile_y;
-        s32 effect_mask = TILE_OTHER_SIDE_COUNT_MASK;
+        s32 tile_x = sprite->tile_x;
+        s32 tile_y = sprite->tile_y;
+        s32 tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
         if (entity_flags & ACTOR_PLAYER_SIDE) {
-            effect_mask = TILE_PLAYER_SIDE_COUNT_MASK;
+            tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
-        update_map_cell_flags_with_item_limit(effect_color_0, effect_color_1, effect_mask);
+        update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
     }
     unlink_entity_node(entity);
     NODE_MARK_REMOVE(entity);

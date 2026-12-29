@@ -5,7 +5,8 @@
 #include "shared/direction.h"
 
 
-/* Choose a random action and an in-bounds heading, then dispatch the action. */
+/* Stops the actor and runs a random reaction. For action 1 it needs a heading with room in the roam range, else it
+ * draws again; after 15 failed draws it takes action 0. */
 void choose_reaction_action_and_heading(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
     TownIndexedHandler *handlers;
     s32 x_radius;
@@ -36,9 +37,9 @@ void choose_reaction_action_and_heading(TownObjectRecord *actor, ObjectPosition 
                 continue;
             }
             if (direction == 1) {
-                s32 target_y = actor->origin_y;
+                s32 origin_y = actor->origin_y;
                 y_radius = actor->roam_range_y;
-                if (motion->y.w.i < (target_y + y_radius)) {
+                if (motion->y.w.i < (origin_y + y_radius)) {
                     actor->heading = 0;
                     break;
                 }

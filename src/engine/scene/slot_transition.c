@@ -11,16 +11,16 @@ s16 transition_runtime_slot_index = 0;
  * fades in. */
 void load_scene_dispatch_resources(void)
 {
-    struct SlotTransitionState *state;
+    struct SlotTransitionState *dispatch;
 
     gpu_scratch_write_pointer = gpu_scratch_buffer_base;
     update_controller_buttons_and_triggers();
 
-    state = &runtime_dispatch_state;
-    upload_dispatch_entry_images(state->current_entry);
-    upload_dispatch_entry_vram_rows(state->current_entry);
-    load_dispatch_entry_files(state->current_entry);
-    if (run_dispatch_entry_callbacks(state->current_entry)) {
+    dispatch = &runtime_dispatch_state;
+    upload_dispatch_entry_images(dispatch->current_entry);
+    upload_dispatch_entry_vram_rows(dispatch->current_entry);
+    load_dispatch_entry_files(dispatch->current_entry);
+    if (run_dispatch_entry_callbacks(dispatch->current_entry)) {
         save_previous_scene_and_load_next();
     } else {
         runtime_dispatch_state.status_flags &= ~SCENE_IS_LOADING;

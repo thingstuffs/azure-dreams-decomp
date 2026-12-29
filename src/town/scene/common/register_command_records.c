@@ -4,7 +4,7 @@
 #include "town/scene.h"
 #include "shared/town_root.h"
 #include "town/data.h"
-/* Register scene_command_records with the scene and keep the handle it returns. */
+/* Opens the meal menu; keeps and returns its handle. */
 struct ObjectNodeHeader *open_meal_menu_shop(void)
 {
     init_fifteen_meal_items(scene_command_records);

@@ -17,7 +17,7 @@ s16 try_begin_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteF
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
     ActorRecord *target;
     u16 status_flags;
-    u16 state_flag;
+    u16 is_wild;
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
@@ -59,9 +59,9 @@ s16 try_begin_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteF
     body->action_callback.handler = 0;
     actor->creature.accuracy = ACCURACY_NORMAL;
     actor->creature.attack_bonus = 0;
-    state_flag = body->action_state_flags & TYRANT_WILD;
+    is_wild = body->action_state_flags & TYRANT_WILD;
     /* BYTES: the original tests this value but the branch left no code; the assignment inside is a stand-in that nothing reads. */
-    if (state_flag) {
+    if (is_wild) {
         target = 0;
     }
     (sprite->frameTable) = tyrant_direction_frames;

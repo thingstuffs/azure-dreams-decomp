@@ -32,9 +32,10 @@ enum ActorStatusId {
     STATUS_WATER_PROTECT = 0x13, /* water-protection slot; end_actor_status_effect selects its elemental recovery text */
     STATUS_WIND_PROTECT = 0x14, /* wind-protection slot; end_actor_status_effect selects its elemental recovery text */
     STATUS_FIRE_MIRROR = 0x15, /* set by the technique of this name; it sends wind magic back */
-    STATUS_WATER_MIRROR = 0x16, /* the same for water */
+    STATUS_WATER_MIRROR = 0x16, /* set by the technique of this name; it sends fire, water and wind magic back */
     STATUS_WIND_MIRROR = 0x17, /* set by the technique of this name; it sends water magic back */
-    STATUS_GO_WILD = 0x1A, /* the rage of a tyrant: set by update_tyrant_go_wild, ended when its action ends */
+    STATUS_GO_WILD = 0x1A, /* the rage of a tyrant: set by update_tyrant_go_wild for 8 to 15 turns; it can end earlier,
+                            * as when the MP run out */
     STATUS_REVERSAL = 0x1C, /* the view is turned over: set by the reversal trap */
     STATUS_DAMAGE_GUARD = 0x1D, /* checked by HP-delta handling to suppress negative damage; uses the ordinary slot timer */
     STATUS_NO_MP_DRAIN = 0x20, /* sets base MP reduction to zero in spend_actor_mp; the end handler may print the recovery text */

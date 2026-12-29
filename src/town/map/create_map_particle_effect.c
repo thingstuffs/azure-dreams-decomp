@@ -25,7 +25,7 @@ void create_spinning_mesh_and_sprite_group(TownObjectRecord *parent, ObjectPosit
     s32 overlay_y;
     s32 center_y;
     u8 particle_blue;
-    s8 quadrant;
+    s8 active_child_index;
     ObjectNodeHeader *node;
     TownObjectRecord *child;
     ObjectNodeHeader **child_list;
@@ -34,9 +34,9 @@ void create_spinning_mesh_and_sprite_group(TownObjectRecord *parent, ObjectPosit
     ObjectPosition *child_pos;
 
     NODE_HEADER(parent)->update_callback = spin_object_until_outside_bounds;
-    parent->unk_66 = rand() % 0x1000;
+    parent->work_66 = rand() % ANGLE_FULL_TURN;
     parent->work_97 = rand() % 9 + 12;
-    quadrant = parent->unk_66 / 512 % 4;
+    active_child_index = parent->work_66 / ANGLE_STEP % 4;
 
     for (child_index = 0; child_index < 4; child_index++) {
         node = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &NODE_HEADER(parent)->next);
@@ -46,7 +46,7 @@ void create_spinning_mesh_and_sprite_group(TownObjectRecord *parent, ObjectPosit
             spawn_entry = parent->spawn_entry;
             child = NODE_BODY(node);
             child->parent = parent;
-            child->unk_66 = 0;
+            child->work_66 = 0;
             child->work_97 = child_index;
             child->spawn_entry = spawn_entry;
             mesh = (LitMeshSprite *)node->sprite;
@@ -61,9 +61,9 @@ void create_spinning_mesh_and_sprite_group(TownObjectRecord *parent, ObjectPosit
             child_pos = node->position;
             child_pos->x.v = position->x.v;
             child_pos->y.v = position->y.v;
-            if (child->work_97 == quadrant) {
-                child_pos->z.v = -((rsin((s16)(child->parent->unk_66 % 0x200) * 2) >> 4) * 0x1E00);
-                child->unk_66 = 0x1E;
+            if (child->work_97 == active_child_index) {
+                child_pos->z.v = -((rsin((s16)(child->parent->work_66 % ANGLE_STEP) * 2) >> 4) * 0x1E00);
+                child->work_66 = 0x1E;
             } else {
                 child_pos->z.v = 0;
             }
@@ -86,7 +86,7 @@ void create_spinning_mesh_and_sprite_group(TownObjectRecord *parent, ObjectPosit
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sprite->angle_x = 0x370;
             sprite->angle_y = 0;
-            sprite->angle_z = parent->unk_66 + (child_index << 10);
+            sprite->angle_z = parent->work_66 + (child_index << 10);
             sprite->scale_x = sprite->scale_y = ONE;
             child_pos = node->position;
             child_pos->x.v = position->x.v;
@@ -111,7 +111,7 @@ void create_spinning_mesh_and_sprite_group(TownObjectRecord *parent, ObjectPosit
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->angle_x = 0x370;
         sprite->angle_y = 0;
-        sprite->angle_z = parent->unk_66;
+        sprite->angle_z = parent->work_66;
         sprite->scale_x = sprite->scale_y = ONE;
         child_pos = node->position;
         child_pos->x.v = position->x.v;
@@ -133,7 +133,7 @@ void create_spinning_mesh_and_sprite_group(TownObjectRecord *parent, ObjectPosit
         mesh->scale[0] = ONE;
         mesh->scale[1] = ONE;
         mesh->scale[2] = ONE;
-        mesh->rotation[2] = parent->unk_66;
+        mesh->rotation[2] = parent->work_66;
         mesh->color.c.r = g_game_work.view.tint.parts.r;
         mesh->color.c.g = g_game_work.view.tint.parts.g;
         mesh->color.c.b = g_game_work.view.tint.parts.b;

@@ -46,14 +46,14 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
         s32 entry_index;
         ItemMenuPart **entries;
         ItemMenuPart *entry;
-        ItemMenuDisplayPosition *inner;
+        ItemMenuDisplayPosition *vector;
 
         entry_index = 14;
         entries = catalog_display_node_slots;
         while (entry_index < 28) {
             entry = entries[entry_index];
-            inner = entry->vector;
-            inner->position.rotation_y += 0x100;
+            vector = entry->vector;
+            vector->position.rotation_y += 0x100;
             entry_index++;
         }
 

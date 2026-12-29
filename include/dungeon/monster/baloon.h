@@ -19,7 +19,7 @@ void update_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
 
 void update_baloon_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_baloon_floor_ascent(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_baloon_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_ptr);
+void update_baloon_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -28,7 +28,7 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
 void create_baloon_translucent_copy(void *unused, ObjectPosition *source_motion,
     SpriteFrameState *source_sprite, ActorRecord *actor);
 
-void spawn_angled_random_velocity_effect(ObjectNodeHeader *parent, u32 angle, s32 effect_param);
+void spawn_angled_random_velocity_effect(ObjectNodeHeader *parent, u32 angle, s32 color);
 
 /* Timer and fade divisor for a directional random-velocity effect. */
 typedef struct DirectionalRandomVelocityEffectBody {
@@ -91,10 +91,15 @@ struct AnchoredDirectionalObjectBody;
 void advance_damped_fading_effect(DirectionalRandomVelocityEffectBody *, ObjectPosition *, SpriteFrameState *);
 void update_baloon_motion_and_facing(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 
+/* Baloon bobs once in 21 updates; the bob starts again with the idle animation. */
+#define BALOON_IDLE_START_TICKS 4
+#define BALOON_BOB_PERIOD 21
+#define BALOON_BOB_SHIFT 7
+
 extern ActorActionHandler baloon_callbacks[];
 
 /* Functions and data declared for other files. */
-void create_anchored_directional_object(ActorRecord *unused_actor, ObjectPosition *source_motion, SpriteFrameState *source_sprite, ActorRecord *facing_source, s32 initial_value);
+void create_anchored_directional_object(ActorRecord *unused_actor, ObjectPosition *source_motion, SpriteFrameState *source_sprite, ActorRecord *facing_source, s32 duration);
 
 void begin_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 

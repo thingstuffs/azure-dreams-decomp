@@ -19,7 +19,7 @@ struct ActorRecord *spawn_stealth_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y
 
 struct ActorRecord *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
-void begin_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *part, ActorRecord *actor);
+void begin_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *sprite, ActorRecord *actor);
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum StealthState {
     STEALTH_STATE_DISAPPEAR = 0x17, /* fade out and stay unseen until the floor shows its monsters; reveals nothing itself */

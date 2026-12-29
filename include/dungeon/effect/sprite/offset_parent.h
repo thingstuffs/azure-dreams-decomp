@@ -28,6 +28,6 @@ typedef struct VerticalQuadSlot {
 s32 directional_particle_node_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void directional_particle_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 struct DirectionalEffectWork;
-s32 project_linked_vertical_point_quads(struct DirectionalEffectWork *sprite_data,
+s32 project_linked_vertical_point_quads(struct DirectionalEffectWork *current_effect,
                                         struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 #endif

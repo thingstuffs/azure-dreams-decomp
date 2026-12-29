@@ -5,16 +5,16 @@
 
 /* Returns the fur shop response for the speaker (a fallback if the scene anchor is high), chosen by deepest floor
  * once the entry's flag is set. */
-void *select_interaction_result_with_refresh(struct SceneObjectSet *set, s32 check_value, s32 selector) {
+void *select_interaction_result_with_refresh(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
     void *result;
 
-    if (check_table_result_below_minus_47() != 0) {
-        return &scene_result_fallback;
+    if (is_scene_anchor_z_below_minus_47() != 0) {
+        return scene_result_fallback;
     }
-    result = update_entry_flags_and_get_response(&fur_shop_entry_flag_interaction_response_entries, fur_shop_override_required_flags, set, selector);
+    result = update_entry_flags_and_get_response(fur_shop_entry_flag_interaction_response_entries, fur_shop_override_required_flags, set, person_id);
     func_80019880();
-    if (resolve_entry_flag(&fur_shop_entry_flag_interaction_response_entries, set, selector) != 0) {
-        result = select_response_by_deepest_floor(set, check_value, selector);
+    if (resolve_entry_flag(fur_shop_entry_flag_interaction_response_entries, set, person_id) != 0) {
+        result = select_response_by_deepest_floor(set, entry_index, person_id);
     }
     return result;
 }

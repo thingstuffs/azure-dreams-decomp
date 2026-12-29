@@ -15,14 +15,14 @@
 
 /* Initialize directional animation and reset the actor action state. */
 void begin_player_damage_reaction(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 mode_mask;
+    s32 hurt_mask;
     u8 *direction_entry;
-    s32 mode_mask_2;
+    s32 hurt_mask_2;
     u8 *direction_table;
 
     player->damage_reaction_flags &= 0xFFFF & ~PLAYER_DAMAGE_REACTION_DUE;
-    mode_mask = ACTOR_HURT_BY_EFFECT;
-    if (actor->creature.state_flags & mode_mask) {
+    hurt_mask = ACTOR_HURT_BY_EFFECT;
+    if (actor->creature.state_flags & hurt_mask) {
         direction_table = player_damage_frames_2;
     } else {
         direction_table = player_damage_frames;
@@ -39,8 +39,8 @@ void begin_player_damage_reaction(PlayerRecord *player, ObjectPosition *unused_p
         end_actor_status_effects(actor, STATUS_PARALYSIS);
         end_actor_status_effects(actor, STATUS_CONFUSION);
     }
-    mode_mask_2 = ACTOR_HURT_BY_EFFECT;
-    if (actor->creature.state_flags & mode_mask_2) {
+    hurt_mask_2 = ACTOR_HURT_BY_EFFECT;
+    if (actor->creature.state_flags & hurt_mask_2) {
         player->actor.action_timer = pending_player_damage_kind;
     }
 }

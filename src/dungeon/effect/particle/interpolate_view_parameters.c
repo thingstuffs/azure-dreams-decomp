@@ -25,12 +25,16 @@ const SpriteDirectionSteps interpolation_direction_offsets = {{{32,0},{32,32},{0
 /* Apply the effect offset, update its object, and flag expired or inactive effects. */
 #include "dungeon/effect/sprite/directional_entries.h"
 
+enum { LABLIND_EMISSION_MASK = 3 };
+enum { LABLIND_PART_ACTIVE = 1 };
+enum { LABLIND_PART_IDLE = 0 };
+
 /* Moves, animates and enlarges a particle, and removes it when its lifetime ends or it is off screen. */
 void drift_and_grow_particle(ExpandingParticleBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
     position->x.v += body->velocity_x;
     position->y.v += body->velocity_y;
-    moving_particle_effect_updated = 1;
+    moving_particle_effect_updated = LABLIND_PART_ACTIVE;
     position->z.v += body->velocity_z;
     advance_sprite_animation_and_textures(sprite);
     sprite->scale_x += 0x80;
@@ -54,7 +58,7 @@ void advance_accelerating_particle(AcceleratingParticleBody *effect, ObjectPosit
     position->y.v += effect->velocity_y;
     position->z.v += effect->velocity_z;
 
-    moving_particle_effect_updated = 1;
+    moving_particle_effect_updated = LABLIND_PART_ACTIVE;
     effect->timer++;
     if (!(effect->timer & 1)) {
         advance_sprite_animation_and_textures(sprite);
@@ -77,8 +81,8 @@ void advance_accelerating_particle(AcceleratingParticleBody *effect, ObjectPosit
 /* Flies a spell to the target trailing particles, bursts around the target and then tries to confuse it unless a
  * mirror catches the spell. */
 void emit_particles_and_try_confusion(ParticleSpawningEffectBody *effect, ObjectPosition *position) {
-    s32 effect_mode;
-    s32 effect_value;
+    s32 confusion_threshold;
+    s32 duration;
     SpriteFrameState *sprite;
     ObjectPosition *target_position;
     ObjectPosition *particle_pos;
@@ -87,7 +91,7 @@ void emit_particles_and_try_confusion(ParticleSpawningEffectBody *effect, Object
     ActorRecord *source;
     ObjectNodeHeader *particle;
 
-    moving_particle_effect_updated = 1;
+    moving_particle_effect_updated = LABLIND_PART_ACTIVE;
     source = effect->source;
     if (effect->phase == 0) {
         particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
@@ -133,7 +137,7 @@ void emit_particles_and_try_confusion(ParticleSpawningEffectBody *effect, Object
     }
     if (effect->phase == 1) {
         effect->ticks++;
-        if ((effect->ticks & 3) == 1) {
+        if ((effect->ticks & LABLIND_EMISSION_MASK) == 1) {
             particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             particle_state = NODE_BODY(particle);
             if (particle != NULL) {
@@ -160,7 +164,7 @@ void emit_particles_and_try_confusion(ParticleSpawningEffectBody *effect, Object
                 select_record_entry_and_value(sprite, effect_sprite_sources, 0);
             }
         }
-        if ((effect->ticks & 3) == 2) {
+        if ((effect->ticks & LABLIND_EMISSION_MASK) == 2) {
             particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             expanding_state = NODE_BODY(particle);
             if (particle != NULL) {
@@ -191,9 +195,9 @@ void emit_particles_and_try_confusion(ParticleSpawningEffectBody *effect, Object
             if (try_reflect_spell_with_mirror(source->creature.target, ACTOR_ELEMENT_FIRE, source) == 0) {
                 s16 random_bonus = (generate_random_value() & 3) + 2;
 
-                effect_value = (effect->variant >> 2) + random_bonus;
-                effect_mode = current_spell_effect_variant == 0xFF ? 0xFF : 0x10;
-                try_apply_confusion_status(effect->target, effect_mode, effect_value);
+                duration = (effect->variant >> 2) + random_bonus;
+                confusion_threshold = current_spell_effect_variant == 0xFF ? 0xFF : 0x10;
+                try_apply_confusion_status(effect->target, confusion_threshold, duration);
             }
         }
     }
@@ -221,40 +225,33 @@ void update_lablind_spell(AttachedProjectileSpellBody *body, ObjectPosition *out
     SVECTOR delta;
     s32 mode;
     u16 angle;
-    u16 frame_count;
     SpriteDirectionSteps offsets;
-    ActorRecord *object;
+    ActorRecord *caster;
     ObjectNodeHeader *owner_node;
     ObjectPosition *owner_pos;
     ObjectNodeHeader *effect_node;
     ObjectPosition *effect_pos;
-    const SpriteDirectionSteps *offset_source = &interpolation_direction_offsets;
 
-    object = body->spell.caster;
-    offsets = *offset_source;
-    frame_count = body->frame_count;
+    caster = body->spell.caster;
+    offsets = interpolation_direction_offsets;
     mode = body->spell.phase;
-    owner_node = NODE_HEADER(object);
+    owner_node = NODE_HEADER(caster);
     owner_pos = owner_node->position;
-    frame_count++;
-    body->frame_count = frame_count;
+    body->frame_count++;
 
     switch (mode) {
     case ATTACHED_MOTION_BEGIN:
         part->color.word = COLOR_NEUTRAL;
         part->scale_x = part->scale_y = ONE;
         select_record_entry_and_value(part, directional_sprite_entries, 0);
-        angle = object->creature.facing;
-        moving_particle_effect_updated = 1;
+        angle = caster->creature.facing;
+        moving_particle_effect_updated = LABLIND_PART_ACTIVE;
         body->direction = FACING_DIRECTION(angle);
         body->spell.phase++;
     /* fallthrough */
     case ATTACHED_MOTION_AT_CASTER:
         {
             SpriteFrameState *owner_part;
-            u16 position_z;
-            u16 final_z;
-            u16 delta_z;
 
             owner_part = owner_node->sprite;
 
@@ -262,19 +259,14 @@ void update_lablind_spell(AttachedProjectileSpellBody *body, ObjectPosition *out
                 (owner_node->sprite->flags & SPRITE_OFFSCREEN)) {
                 output_pos->x.w.i = owner_pos->x.w.i;
                 output_pos->y.w.i = owner_pos->y.w.i;
-                position_z = owner_pos->z.w.i;
-                output_pos->z.w.i = position_z;
+                output_pos->z.w.i = owner_pos->z.w.i;
 
                 if (!(owner_node->sprite->flags & SPRITE_OFFSCREEN)) {
                     output_pos->x.w.i += delta.vx;
                     output_pos->y.w.i += delta.vy;
-                    final_z = output_pos->z.w.i;
-                    delta_z = delta.vz;
-                    final_z += delta_z;
-                    output_pos->z.w.i = final_z;
+                    output_pos->z.w.i += delta.vz;
                 } else {
-                    final_z = position_z - 0x40;
-                    output_pos->z.w.i = final_z;
+                    output_pos->z.w.i -= 0x40;
                 }
 
                 if (body->spell.context[0] & ACTION_SPELL_RELEASED) {
@@ -293,25 +285,25 @@ void update_lablind_spell(AttachedProjectileSpellBody *body, ObjectPosition *out
             if (effect_node != 0) {
                 SpriteFrameState *effect_part;
                 ParticleSpawningEffectBody *effect;
-                            SpriteFrameState *tile;
+                            SpriteFrameState *caster_sprite;
 
                 effect = NODE_BODY(effect_node);
 
                 effect->step_x = offsets.entries[body->direction].x << 16;
                 effect->step_y = offsets.entries[body->direction].y << 16;
-                effect->source = object;
-                effect->target = object->creature.target;
+                effect->source = caster;
+                effect->target = caster->creature.target;
                 effect->chain_index = (body->timer - 1) / 2;
                 effect->variant = body->spell.variant;
                 effect->direction = body->direction;
 
-                tile = NODE_HEADER(object)->sprite;
+                caster_sprite = NODE_HEADER(caster)->sprite;
                 body->tile_x =
-                    tile->tile_x + dir_step_x[body->direction];
+                    caster_sprite->tile_x + dir_step_x[body->direction];
                 body->tile_y =
-                    tile->tile_y + dir_step_y[body->direction];
+                    caster_sprite->tile_y + dir_step_y[body->direction];
 
-                if (object->creature.target != 0) {
+                if (caster->creature.target != 0) {
                     s32 tile_distance;
                     s32 duration;
                     ObjectPosition *target_pos;
@@ -319,27 +311,22 @@ void update_lablind_spell(AttachedProjectileSpellBody *body, ObjectPosition *out
                     u32 tile_coord;
 
                     effect->has_target = 1;
-                    tile_distance = object->creature.target_tile_x;
-                    tile_coord = tile->tile_x;
+                    tile_distance = caster->creature.target_tile_x;
+                    tile_coord = caster_sprite->tile_x;
                     if (tile_distance != tile_coord) {
                         tile_distance -= tile_coord;
                     } else {
-                        tile_distance = object->creature.target_tile_y;
-                        tile_coord = tile->tile_y;
+                        tile_distance = caster->creature.target_tile_y;
+                        tile_coord = caster_sprite->tile_y;
                         tile_distance -= tile_coord;
                     }
-                    if (tile_distance < 0) {
-                        tile_distance = -tile_distance;
-                        effect->ticks = tile_distance * 2;
-                    } else {
-                        effect->ticks = tile_distance * 2;
-                    }
+                    effect->ticks = tile_distance < 0 ? -tile_distance * 2 : tile_distance * 2;
 
-                    target_pos = NODE_HEADER(object->creature.target)->position;
+                    target_pos = NODE_HEADER(caster->creature.target)->position;
                     duration = effect->ticks;
                     if (duration != 0) {
                         effect->step_z =
-                            (target_pos->z.v - output_pos->z.v - 0x200000) /
+                            (target_pos->z.v - output_pos->z.v - WORLD_UNITS(32)) /
                             (duration - 1);
                     }
                     end_time = effect->ticks;
@@ -394,12 +381,12 @@ void update_lablind_spell(AttachedProjectileSpellBody *body, ObjectPosition *out
         s32 active_flag = moving_particle_effect_updated;
 
         body->timer = old_timer;
-        if (active_flag == 0) {
+        if (active_flag == LABLIND_PART_IDLE) {
             g_dungeon_status.active_actor = 0;
             NODE_MARK_REMOVE(body);
             return;
         } else {
-            moving_particle_effect_updated = 0;
+            moving_particle_effect_updated = LABLIND_PART_IDLE;
         }
     }
 }

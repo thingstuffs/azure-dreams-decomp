@@ -25,11 +25,11 @@ struct DroppedObjectMotionBody;
 
 /* Uses a trap revealing item: it sets the floor's reveal flag, or a monster eats it, or thrown it attacks. 0 while
  * deferred for the player. */
-s32 use_item_to_reveal_traps(ActorRecord *target, DungeonItemEntry *item, s16 use_type,
-    struct DroppedObjectMotionBody *use_context)
+s32 use_item_to_reveal_traps(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
+    struct DroppedObjectMotionBody *thrown)
 {
-    if (use_type == 13) {
-        return resolve_item_attack(item, use_context);
+    if (action_type == 13) {
+        return resolve_item_attack(item, thrown);
     }
 
     if (target == dungeon_player_actor) {
@@ -38,7 +38,7 @@ s32 use_item_to_reveal_traps(ActorRecord *target, DungeonItemEntry *item, s16 us
         return 0;
     }
 
-    if ((u32)target < KSEG1_BASE) {
+    if (!ITEM_TARGET_IS_RESUMED(target)) {
         display_actor_item_status_message(target, item);
         if (feed_actor_restore_mp(target,
                           species_feed_gains[target->creature.species] & FEED_GAIN_MASK,

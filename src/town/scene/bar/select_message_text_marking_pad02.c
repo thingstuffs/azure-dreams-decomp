@@ -12,7 +12,7 @@
 
 
 /* Select event response data and set flags when using fallback responses. */
-void *select_message_text_marking_pad02(struct SceneObjectSet *handler_arg_a, s32 handler_arg_b, s32 person_id)
+void *select_message_text_marking_pad02(struct SceneObjectSet *set, s32 entry_index, s32 person_id)
 {
     void *response;
 
@@ -20,7 +20,7 @@ void *select_message_text_marking_pad02(struct SceneObjectSet *handler_arg_a, s3
     case TOWN_PERSON_BARTEN:
         /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
         do {
-            response = get_bar_message_if_sbs32_pad06(handler_arg_a, handler_arg_b);
+            response = get_bar_message_if_sbs32_pad06(set, entry_index);
         } while (0);
         scene_event_results[0] = response;
         if (response != 0) {

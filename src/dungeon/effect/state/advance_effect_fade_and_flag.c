@@ -7,7 +7,8 @@
 
 
 
-/* Advance effect motion, fade its color, and flag it when its lifetime expires. */
+/* Moves a particle with growing vertical acceleration, fades each color channel at its own rate and removes it when
+ * its lifetime ends. */
 void update_accelerating_fading_sprite(OppositeOffsetEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 velocity_y;
     s32 velocity_z;

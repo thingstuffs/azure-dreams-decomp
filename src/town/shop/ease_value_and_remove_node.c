@@ -10,19 +10,19 @@
 void ease_value_and_remove_node(FloatingNumberWidgetBody *widget)
 {
     ItemMenuPartPosition *position;
-    u16 old_value;
-    s32 next_value;
+    u16 old_x;
+    s32 next_x;
     s32 delta_step;
 
     position = widget->display_part.position;
-    old_value = position->x;
-    next_value = old_value + 4;
-    delta_step = (s16)old_value;
+    old_x = position->x;
+    next_x = old_x + 4;
+    delta_step = (s16)old_x;
     delta_step += 4;
     delta_step -= widget->target_x;
     delta_step >>= 2;
-    next_value += delta_step;
-    position->x = next_value;
+    next_x += delta_step;
+    position->x = next_x;
 
     if (widget->target_x + 0x80 < widget->display_part.position->x) {
         void *body;

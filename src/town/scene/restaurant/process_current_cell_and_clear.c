@@ -13,7 +13,7 @@
 
 /* Process the current cell value and clear it when the handler returns nonzero. */
 s32 process_current_cell_and_clear(SceneObjectSet *set, s32 entry_index) {
-    u8 fallback_args[2] = { 2, 0xFF };
+    u8 hidden_indices[2] = { 2, 0xFF };
     s32 result;
 
     scene_cell_dispatch_code = town_scene_root->event_data[town_scene_root->entry_index].progress.state;
@@ -29,8 +29,8 @@ s32 process_current_cell_and_clear(SceneObjectSet *set, s32 entry_index) {
         scene_cell_dispatch_code = 0;
         set_scene_entry_flag_k();
     } else {
-        mark_indexed_records_8000(scene_current_cell_pointer, fallback_args);
-        call_scene_service_2f4_fixed();
+        mark_indexed_records_8000(restaurant_active_sets, hidden_indices);
+        reserve_no_town_sound_command();
     }
 
     return result;

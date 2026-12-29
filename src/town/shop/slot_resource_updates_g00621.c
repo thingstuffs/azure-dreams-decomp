@@ -10,14 +10,14 @@ void move_color_channels_toward_neutral(SpriteColor *channels)
     s32 delta;
     s32 magnitude;
     s32 adjusted_delta;
-    u8 value;
+    u8 channel_level;
 
     if ((channels->word << 8) == (COLOR_NEUTRAL << 8)) {
         return;
     }
 
-    value = channels->c.r;
-    delta = 0x80 - value;
+    channel_level = channels->c.r;
+    delta = COLOR_NEUTRAL_LEVEL - channel_level;
     magnitude = (s16)delta;
     if (delta < 0) {
         magnitude = 0 - magnitude;
@@ -27,13 +27,13 @@ void move_color_channels_toward_neutral(SpriteColor *channels)
         if (adjusted_delta < 0) {
             adjusted_delta += 3;
         }
-        channels->c.r = value + (adjusted_delta >> 2);
+        channels->c.r = channel_level + (adjusted_delta >> 2);
     } else {
         channels->c.r = COLOR_NEUTRAL_LEVEL;
     }
 
-    value = channels->c.g;
-    delta = COLOR_NEUTRAL_LEVEL - value;
+    channel_level = channels->c.g;
+    delta = COLOR_NEUTRAL_LEVEL - channel_level;
     magnitude = delta;
     magnitude = abs(magnitude);
     if (magnitude >= 5) {
@@ -41,18 +41,18 @@ void move_color_channels_toward_neutral(SpriteColor *channels)
         if (adjusted_delta < 0) {
             adjusted_delta += 3;
         }
-        channels->c.g = value + (adjusted_delta >> 2);
+        channels->c.g = channel_level + (adjusted_delta >> 2);
     } else {
         channels->c.g = COLOR_NEUTRAL_LEVEL;
     }
 
-    value = channels->c.b;
-    delta = COLOR_NEUTRAL_LEVEL - value;
+    channel_level = channels->c.b;
+    delta = COLOR_NEUTRAL_LEVEL - channel_level;
     magnitude = delta;
     magnitude = abs(magnitude);
     if (magnitude >= 5) {
         adjusted_delta = delta;
-        channels->c.b = value + (adjusted_delta / 4);
+        channels->c.b = channel_level + (adjusted_delta / 4);
     } else {
         channels->c.b = COLOR_NEUTRAL_LEVEL;
     }
@@ -62,23 +62,23 @@ void move_color_channels_toward_neutral(SpriteColor *channels)
 s32 select_choice_from_input_flags(StorageMenuObject *menu)
 {
     s32 choice;
-    s32 town_flags;
-    s32 selected_value;
+    s32 pressed_buttons;
+    s32 choice_ticks;
 
     choice = -1;
-    if (g_game_work.buttons != 0) {
-        town_flags = g_game_work.pressed_buttons;
-        if (town_flags & PAD_CROSS) {
+    if (g_game_work.controller.held != 0) {
+        pressed_buttons = g_game_work.controller.pressed;
+        if (pressed_buttons & PAD_CROSS) {
             choice = 2;
-        } else if (town_flags & PAD_TRIANGLE) {
+        } else if (pressed_buttons & PAD_TRIANGLE) {
             choice = 3;
-        } else if (town_flags & PAD_CIRCLE) {
+        } else if (pressed_buttons & PAD_CIRCLE) {
             choice = 4;
         }
     }
-    selected_value = 4;
+    choice_ticks = 4;
     if (choice != -1) {
-        *(menu->choice_ticks + (choice - 2)) = selected_value;
+        *(menu->choice_ticks + (choice - 2)) = choice_ticks;
     }
     return choice;
 }

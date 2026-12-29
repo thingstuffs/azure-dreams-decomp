@@ -10,8 +10,8 @@
 
 
 /* Set the record pointer and state, and copy its signed byte to the output in 16.16 format. */
-void start_random_radial_spawns(TownObjectRecord *record_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
-    NODE_HEADER(record_data)->update_callback = tick_random_radial_spawns;
-    position->z.v = (s8)record_data->variant << 0x10;
-    record_data->timer = 5;
+void start_random_radial_spawns(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
+    NODE_HEADER(object)->update_callback = tick_random_radial_spawns;
+    position->z.v = (s8)object->variant << 0x10;
+    object->timer = 5;
 }

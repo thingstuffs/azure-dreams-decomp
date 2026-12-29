@@ -11,21 +11,22 @@
  * flagged for removal. */
 void update_effect_motion_and_fade(ShortLivedParticleBody *effect, ObjectPosition *motion_data, SpriteFrameState *display_data) {
     s16 ticks_left;
-    s16 phase_value;
-    s32 random_drop;
+    s16 phase;
+    s16 blend_mode;
+    s32 z_step;
     s32 x_velocity;
     s32 height;
     s32 x_decay;
 
-    phase_value = effect->phase;
-    switch (phase_value) {
+    phase = effect->phase;
+    switch (phase) {
     case 0:
         motion_data->x.v += motion_data->velocity_x.v / effect->remaining_ticks;
         motion_data->y.v += motion_data->velocity_y.v / effect->remaining_ticks;
         ticks_left = --effect->remaining_ticks;
-        phase_value = BLEND_ADD_QUARTER;
+        blend_mode = BLEND_ADD_QUARTER;
         if (ticks_left <= 0) {
-            display_data->tpage_abr = phase_value;
+            display_data->tpage_abr = blend_mode;
             display_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect->phase += 1;
         }
@@ -45,9 +46,9 @@ void update_effect_motion_and_fade(ShortLivedParticleBody *effect, ObjectPositio
         break;
     }
     }
-    random_drop = (rand() & 7) << 0xF;
+    z_step = (rand() & 7) << 0xF;
     height = motion_data->z.v;
-    height -= random_drop;
+    height -= z_step;
     motion_data->z.v = height;
     advance_sprite_animation_and_textures(display_data);
 }

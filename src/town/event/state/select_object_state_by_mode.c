@@ -10,17 +10,17 @@
 
 
    /* Select a state value and update the record according to its mode flag. */
-void select_object_state_by_mode(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 *default_value,
-    s32 *alternate_value, struct CollisionBounds *bounds) {
+void select_object_state_by_mode(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 *default_commands,
+    s32 *alternate_commands, struct CollisionBounds *bounds) {
     u8 mode = object->state_index;
 
     if (mode != 0) {
-        sprite->source = alternate_value;
+        sprite->source = alternate_commands;
         init_scene_node_mode_3(&object->collider.head, position, bounds);
         initialize_optional_object_state(object, position, sprite, 0);
         return;
     }
-    sprite->source = default_value;
+    sprite->source = default_commands;
     init_scene_list_node(&object->collider.head, position, bounds);
     initialize_optional_object_state(object, position, sprite, common_object_state_handlers);
 }

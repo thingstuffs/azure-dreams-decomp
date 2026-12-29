@@ -11,12 +11,14 @@
 #include "sdk/memory.h"
 #include "shared/direction.h"
 
+enum { RIBBON_STRIPS = 8 };
+
 
 /* Creates eight effect segments with positions, colors, and vertex data. */
 void create_eight_part_textured_ribbon(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite, ObjectPosition *effect_position)
 {
     ActorRecord *owner = actor;
-    s16 directions[8][2] = {
+    s16 directions[DIRECTION_COUNT][2] = {
         { 10, 0 }, { 7, 7 }, { 0, 10 }, { -7, 7 }, { -10, 0 }, { -7, -7 }, { 0, -10 }, { 7, -7 }
     };
     ObjectNodeHeader *object;
@@ -25,7 +27,7 @@ void create_eight_part_textured_ribbon(ActorRecord *actor, ObjectPosition *origi
     ObjectPosition *position;
     s32 segment;
 
-    for (segment = 0; segment < 8; segment++) {
+    for (segment = 0; segment < RIBBON_STRIPS; segment++) {
         object = allocate_flagged_object_node(NODE_WITH_SPRITE);
         effect = NODE_BODY(object);
         if (object != 0) {

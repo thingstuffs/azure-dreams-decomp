@@ -6,7 +6,7 @@
 
 
 /* Dispatch a MIDI channel event and handle track state save, restore, and repeat controls. */
-void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_data, s32 second_data)
+void audio_dispatch_midi_event(SequenceTrack *track, s32 status, s32 first_data, s32 second_data)
 {
     s32 channel;
     u32 track_index;
@@ -47,14 +47,14 @@ void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_d
                     }
                 }
                 else {
-                    track_arg->loop_count = SEQUENCE_LOOP_FOREVER;
-                    track_arg->loop_position = track_arg->position;
+                    track->loop_count = SEQUENCE_LOOP_FOREVER;
+                    track->loop_position = track->position;
                 }
             }
             else if ((second_data & 0xFF) == SEQUENCE_LOOP_END) {
-                if (track_arg->loop_count != 0) {
-                    if (track_arg->loop_count < SEQUENCE_LOOP_FOREVER) {
-                        track_arg->loop_count--;
+                if (track->loop_count != 0) {
+                    if (track->loop_count < SEQUENCE_LOOP_FOREVER) {
+                        track->loop_count--;
                     }
                     if (audio_sequence_multitrack_mode != 0) {
                         for (track_index = 0; track_index < audio_sequence_track_count; track_index++) {
@@ -66,7 +66,7 @@ void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_d
                         }
                     }
                     else {
-                        track_arg->position = track_arg->loop_position;
+                        track->position = track->loop_position;
                     }
                 }
             }
@@ -87,7 +87,7 @@ void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_d
                     }
                 }
                 else {
-                    track_arg->loop_count = second_data & 0xFF;
+                    track->loop_count = second_data & 0xFF;
                     return;
                 }
             }

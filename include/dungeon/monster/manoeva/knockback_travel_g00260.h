@@ -8,7 +8,6 @@
 #include "engine/node.h"
 
 struct ObjectPosition;
-/* Samples nearby terrain and creates a copied-sprite travel effect for a reachable tile. */
 
 #include "common.h"
 #include "shared/dir_step.h"
@@ -20,13 +19,13 @@ struct ObjectPosition;
 
 #include "shared/vec3s.h"
 
-typedef struct KnockbackTravelObjectBody {
+typedef struct ManoevaSplitBody {
     s16 *facing;
     u8 pad04[8];
     ObjectNodeHeader *parent_node;
     ActorRecord *parent_actor;
     SpriteFrameState *source;
-    struct ObjectPosition *position;
+    struct ObjectPosition *source_position;
     u8 pad1C[2];
     s16 phase;
     s16 ticks_left;
@@ -37,15 +36,13 @@ typedef struct KnockbackTravelObjectBody {
     u16 inherited_flags;
     u16 source_clut;
     u16 parent_transform_mode;
-} KnockbackTravelObjectBody;
+} ManoevaSplitBody;
 
-typedef KnockbackTravelObjectBody Work;
-
-extern s8 manoeva_knockback_spawn_xy_offsets[];
+extern s8 manoeva_split_spawn_xy_offsets[];
 
 
 
 s16 check_adjacent_tile_height(s16 tile_x, s16 tile_y, s32 height, s16 direction, s16 *sample_out);
-void update_manoeva_split_and_spawn_child(KnockbackTravelObjectBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
+void update_manoeva_split_and_spawn_child(ManoevaSplitBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 
 #endif

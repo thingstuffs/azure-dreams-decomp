@@ -27,7 +27,6 @@ void advance_radial_grid_age_and_expire(RadialGridEffectBody *body);
 s32 draw_fading_radial_effect_grid(RadialGridEffectBody *grid, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 void update_player_fragment_emitter(TargetFragmentEmitterBody *effect);
-s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *node, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void mark_owner_while_sprite_animates(FragmentSpawningEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 #endif

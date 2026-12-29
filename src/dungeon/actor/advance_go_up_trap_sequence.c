@@ -26,7 +26,8 @@
 #include "dungeon/level/map_cell_flags.h"
 #include "shared/action_log_codes.h"
 
-/* Updates go-up trap motion, then advances the player or removes the affected actor. */
+/* Go-up trap: throws its victim upward, then removes it; the player goes up a floor instead, or to the title on a
+ * demo floor. */
 void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct ObjectPosition *motion_state, struct SpriteFrameState *sprite) {
     SpriteFrameState *actor_sprite;
     ObjectPosition *position;
@@ -38,7 +39,7 @@ void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct Ob
     position = NODE_HEADER(actor)->position;
     motion_state->velocity_z.v -= WORLD_UNITS(6);
     position->z.v += motion_state->velocity_z.v;
-    if ((++trap_state->ticks_remaining > 64) || (sprite->flags & SPRITE_OFFSCREEN)) {
+    if ((++trap_state->ticks > 64) || (sprite->flags & SPRITE_OFFSCREEN)) {
         if (actor == dungeon_player_actor) {
             if (GAME_STATE->log.head.flags & LOG_DEMO_FLOOR) {
                 request_scene_dispatch_state(SCENE_TITLE);

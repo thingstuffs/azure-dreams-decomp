@@ -494,7 +494,8 @@ def decoded_binding_plan(root, texts, changed, per_path, mapping):
         if json.loads(updated) != image:
             raise ValueError('unexpected decoded manifest change')
         sources = {u['source'] for u in image['units']}
-        tokens = {s: decoded.bindings.source_identifiers(changed.get(root / s, texts[root / s])) for s in sources}
+        tokens = {s: decoded.bindings.called_names(s, lambda name: changed.get(root / name, texts.get(root / name)))
+                  for s in sources}
         for old in shared_edits:
             if any(old in words for words in tokens.values()):
                 raise ValueError('partial shared decoded binding rewrite: ' + old)

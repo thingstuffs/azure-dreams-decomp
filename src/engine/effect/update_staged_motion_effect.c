@@ -9,6 +9,13 @@
 #include "slus/data.h"
 #include "slus/jtbl_80052144.h"
 
+enum {
+    STAGED_WAIT_ENTRY = 0,
+    STAGED_ARC_IN = 1,
+    STAGED_WAIT_EXIT = 2,
+    STAGED_MOVE_OUT = 3
+};
+
 /* Mark the object when its callback is update_staged_motion_effect. */
 void trigger_staged_motion_effect(ObjectNodeHeader *object) {
     if (object->update_callback == update_staged_motion_effect) {
@@ -19,38 +26,38 @@ void trigger_staged_motion_effect(ObjectNodeHeader *object) {
 }
 
 /* Moves a credits cue sprite in an arc and later off the screen, each on a signal, then tells the owner it is done. */
-void update_staged_motion_effect(CdCueEffectBody *obj, ObjectPosition *position, SpriteFrameState *sprite)
+void update_staged_motion_effect(CdCueEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     u16 *status_word;
 
-    obj->timer++;
+    effect->timer++;
     advance_sprite_animation_and_textures(sprite);
-    switch (obj->state) {
-    case 1:
-        position->x.v = 0x01C00000 - (((rsin(obj->timer << 4) >> 4) * 3) << 14);
-        position->y.v = ((rcos(obj->timer << 4) >> 4) << 13) + 0x900000;
-        if (obj->timer < 0x40) {
+    switch (effect->state) {
+    case STAGED_ARC_IN:
+        position->x.v = 0x01C00000 - (((rsin(effect->timer << 4) >> 4) * 3) << 14);
+        position->y.v = ((rcos(effect->timer << 4) >> 4) << 13) + 0x900000;
+        if (effect->timer < 0x40) {
             return;
         }
         position->x.v = WORLD_UNITS(0x100);
         position->y.v = WORLD_UNITS(144);
         position->z.v = WORLD_UNITS(112);
-        obj->timer = 0; obj->state++;
+        effect->timer = 0; effect->state++;
         return;
 
-    case 0:
-    case 2:
-        if (obj->trigger == 0) {
+    case STAGED_WAIT_ENTRY:
+    case STAGED_WAIT_EXIT:
+        if (effect->trigger == 0) {
             return;
         }
-        obj->trigger = 0;
-        obj->timer = 0; obj->state++;
+        effect->trigger = 0;
+        effect->timer = 0; effect->state++;
         return;
 
-    case 3:
+    case STAGED_MOVE_OUT:
         position->x.v += WORLD_UNITS(-12);
         position->y.v += WORLD_UNITS(2);
-        if (obj->timer < 0x40) {
+        if (effect->timer < 0x40) {
             return;
         }
         break;
@@ -59,9 +66,9 @@ void update_staged_motion_effect(CdCueEffectBody *obj, ObjectPosition *position,
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
         break;
     }
-    obj->owner->staged_motion_node = 0;
-    obj->owner->finished++;
-    status_word = &NODE_HEADER(obj)->flags;
+    effect->owner->staged_motion_node = 0;
+    effect->owner->finished++;
+    status_word = &NODE_HEADER(effect)->flags;
     *status_word |= NODE_REMOVE;
-    D_800814A0_abs |= OBJECT_REMOVE_PENDING;
+    object_removal_flags |= OBJECT_REMOVE_PENDING;
 }

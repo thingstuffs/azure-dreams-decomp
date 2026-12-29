@@ -6,21 +6,21 @@
 
 /* Selects a value with a fallback and stores its converted result in the town entry. */
 s32 pick_enabled_entry_choice(SceneObjectSet *set, s32 entry_index) {
-    s32 selected_value;
-    TownSpawnEntry *entry_value;
+    s32 entry_id;
+    TownSpawnEntry *spawn_entries;
 
     scene_update_state = 2;
     if (count_enabled_town_entries() == 0) {
         return 1;
     }
 
-    selected_value = find_first_enabled_paired_entry();
-    if (selected_value == 0) {
-        selected_value = select_next_eligible_wrapped_entry();
+    entry_id = find_first_enabled_paired_entry();
+    if (entry_id == 0) {
+        entry_id = select_next_eligible_wrapped_entry();
     }
 
-    entry_value = set_choice_callback_id_by_index(selected_value);
-    scene_choice_index = selected_value;
-    set->choices.rows[entry_index].spawn_entries = entry_value;
+    spawn_entries = set_choice_callback_id_by_index(entry_id);
+    scene_choice_index = entry_id;
+    set->choices.rows[entry_index].spawn_entries = spawn_entries;
     return 0;
 }

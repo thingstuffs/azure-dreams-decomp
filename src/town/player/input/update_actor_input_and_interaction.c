@@ -34,6 +34,7 @@ void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPo
     s16 timer;
     s32 buttons;
     s32 action_result;
+    s32 speed;
     resolve_collision_axis_order(motion);
     step_perpendicular_to_input(motion);
     map_work = &position_query_scratch;
@@ -54,7 +55,7 @@ void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPo
         action_state->timer = timer;
         spawn_directional_effects(motion, ((u16) scale_random_by_limit(2)) + 2);
     }
-    buttons = input_state->pressed_buttons;
+    buttons = input_state->controller.pressed;
     if (buttons & PAD_TRIANGLE) {
         begin_town_player_jump(action_state, motion, sprite);
         return;
@@ -87,7 +88,7 @@ void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPo
         init_movement_action(action_state, motion, sprite);
         return;
     }
-    buttons = input_state->buttons;
+    buttons = input_state->controller.held;
     if (!(buttons & PAD_CIRCLE)) {
         initialize_motion_action(action_state, motion, sprite);
         store_input_angle(action_state);
@@ -101,8 +102,8 @@ void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPo
         accelerate_toward_input_angle(motion);
         return;
     }
-    action_result = estimate_vector_length(motion->velocity_x.v, motion->velocity_y.v);
-    if (action_result > 0xFFFFF) {
+    speed = estimate_vector_length(motion->velocity_x.v, motion->velocity_y.v);
+    if (speed > 0xFFFFF) {
         init_unchanged_action_fallback(action_state, motion, sprite);
         return;
     }

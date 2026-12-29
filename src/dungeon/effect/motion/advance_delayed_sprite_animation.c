@@ -9,29 +9,29 @@
 
 /* Draws a spell sprite after a delay, steps its animation at intervals and removes it at the end; keeps the spell
  * marked alive. */
-void advance_delayed_sprite_animation(DelayedSpellSprite *state_data, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void advance_delayed_sprite_animation(DelayedSpellSprite *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s16 timer;
-    DirectionalSpell *linked_data;
+    DirectionalSpell *spell;
 
-    linked_data = state_data->owner;
-    linked_data->flags |= SPELL_PART_ALIVE;
-    switch (state_data->phase) {
+    spell = body->owner;
+    spell->flags |= SPELL_PART_ALIVE;
+    switch (body->phase) {
     case 0: {
-        state_data->delay--;
-        if (state_data->delay <= 0) {
-            register_node(NODE_HEADER(state_data), project_sprite_chain);
-            state_data->delay = state_data->interval; state_data->phase++;
+        body->delay--;
+        if (body->delay <= 0) {
+            register_node(NODE_HEADER(body), project_sprite_chain);
+            body->delay = body->interval; body->phase++;
         }
         break;
     }
     case 1: {
-        timer = state_data->delay--;
+        timer = body->delay--;
         if (timer <= 0) {
             advance_sprite_animation_and_textures(sprite);
-            state_data->delay = state_data->interval;
+            body->delay = body->interval;
         }
         if (sprite->flags & SPRITE_ANIM_DONE) {
-            NODE_MARK_REMOVE(state_data);
+            NODE_MARK_REMOVE(body);
         }
         break;
     }

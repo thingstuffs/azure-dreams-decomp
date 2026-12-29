@@ -13,7 +13,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 
-/* Updates directional motion, then recenters the entity on its tile and finishes the action. */
+/* Runs Mandara's recoil from a hit: applies the pending HP change, slides Mandara along and returns it to its tile;
+ * at 0 HP starts its defeat. */
 void update_mandara_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s16 timer;
     ObjectNodeHeader *owner_node;

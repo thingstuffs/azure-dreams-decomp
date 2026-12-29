@@ -13,20 +13,20 @@ void copy_and_scale_screen_outline_points(void)
     GameWork *state = &g_game_work;
     const SVECTOR *src_first = state->view.outline;
     s32 record_count = 0;
-    const s16 *src_third = &state->view.outline[0].vz;
+    const s16 *outline_z = &state->view.outline[0].vz;
     s32 z_index = 2;
 
     while (record_count < 6) {
-        u16 field_value = src_first->vx;
+        u16 coordinate = src_first->vx;
         src_first++;
         record_count++;
-        *dst_first = field_value;
-        field_value = src_third[-1];
+        *dst_first = coordinate;
+        coordinate = outline_z[-1];
         dst_first += 4;
-        dst_base[z_index - 1] = field_value;
-        field_value = *src_third;
-        src_third += sizeof(SVECTOR) / sizeof(s16);
-        dst_base[z_index] = field_value;
+        dst_base[z_index - 1] = coordinate;
+        coordinate = *outline_z;
+        outline_z += sizeof(SVECTOR) / sizeof(s16);
+        dst_base[z_index] = coordinate;
         z_index += 4;
     }
 

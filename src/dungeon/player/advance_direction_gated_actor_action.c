@@ -64,7 +64,7 @@ void update_player_directed_pose(PlayerRecord *controller, ObjectPosition *posit
     {
         controller->actor.action_timer--;
         if (controller->actor.action_timer <= 0) {
-            begin_player_directed_pose(&controller->actor, position, sprite, player_facing_camera_end_direction_frames, 0);
+            begin_player_directed_pose(controller, position, sprite, player_facing_camera_end_direction_frames, 0);
         }
         break;
     }

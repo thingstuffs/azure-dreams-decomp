@@ -9,6 +9,7 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/level.h"
 #include "dungeon/level/floor_object_positions.h"
+#include "dungeon/level/map_cell_flags.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/item/position.h"
 #include "dungeon/effect/dispatch.h"
@@ -19,11 +20,12 @@
 #include "dungeon/item/message.h"
 #include "dungeon/level/tile.h"
 
-/* Processes an actor's item and updates its object entry, effects, and item count. */
-s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry *item, s16 action) {
+/* Uses the item: the player's use is deferred; another actor gets a chaos trap on its tile, a confusion attempt, and
+ * the item is used up. */
+s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry *item, s16 action_type) {
     s16 entry_index;
-    u8 *message_handle;
-    void *saved_handle;
+    u8 *text_cursor;
+    void *message_start;
     ObjectNodeHeader *object_addr;
     DungeonGlobalStatus *counter_base;
     SpriteFrameState *sprite;
@@ -47,22 +49,22 @@ s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry 
         entries = dungeon_floor_object_positions;
         placed_effect->slot_index = entry_index;
         entries[entry_index].sprite_source = 0;
-        message_handle = get_unused_text_buffer();
-        saved_handle = message_handle;
+        text_cursor = get_unused_text_buffer();
+        message_start = text_cursor;
 
-        if (action == 0xD) {
-            message_handle = append_item_name_with_value(item, message_handle);
-            message_handle = expand_text_control_codes(malicious_light_after_item_name_text, message_handle);
-            message_handle = append_entity_display_text(actor, message_handle);
-            message_handle = expand_text_control_codes(malicious_light_period, message_handle);
-            message_handle = append_sixteen_frame_wait(message_handle);
-            clear_byte_and_advance(message_handle);
-            display_text_with_fullwidth_adjustment(saved_handle);
+        if (action_type == 0xD) {
+            text_cursor = append_item_name_with_value(item, text_cursor);
+            text_cursor = expand_text_control_codes(malicious_light_after_item_name_text, text_cursor);
+            text_cursor = append_entity_display_text(actor, text_cursor);
+            text_cursor = expand_text_control_codes(malicious_light_period, text_cursor);
+            text_cursor = append_sixteen_frame_wait(text_cursor);
+            clear_byte_and_advance(text_cursor);
+            display_text_with_fullwidth_adjustment(message_start);
         }
 
         display_formatted_context_message(malicious_light_follow_up_message);
         try_apply_confusion_status(actor, 0x100, 0x10);
-        set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, 0x10);
+        set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, TILE_MALICIOUS_LIGHT);
         clear_item_slot(item);
         counter_base = &g_dungeon_status;
         counter_base->activity_counts.parts.pending_action_count--;

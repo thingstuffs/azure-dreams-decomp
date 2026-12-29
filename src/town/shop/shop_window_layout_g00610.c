@@ -10,10 +10,10 @@
 /* Initialize UI resources and position five rows of display elements. */
 void initialize_shop_window_layout(ShopWindow *ui) {
     s32 row;
-    void *header;
+    ShopPanelCommands *header;
 
     ui->widgets->window->handler = shop_window_sprite_commands;
-    header = ui->header_record;
+    header = &ui->header_record;
     ui->widgets->header_panel->handler = header;
     ui->widgets->header_panel->position->y = 0x2F;
     build_shop_panel_records(header);
@@ -38,25 +38,26 @@ void initialize_shop_window_layout(ShopWindow *ui) {
     populate_shop_item_rows(ui);
 }
 
-/* Stores the supplied shop subrecord values, enables it, and installs its update callback. */
-void initialize_shop_window_state(ShopWindow *r, ObjectNodeHeader *owner, s32 value_08, s32 value_0c, s32 value_10,
-                   s32 value_14, DungeonItemEntry *items, s32 value_18) {
-    r->active = 1;
-    r->selected_entry = value_08;
-    r->entry_count = value_0c;
-    r->owner = owner;
-    NODE_HEADER(r)->update_callback = advance_shop_window_opening;
-    r->page = value_10;
-    r->page_limit = value_14;
-    r->items = items;
-    r->price_mode = value_18;
+/* Enable the shop window with the supplied owner, items, selection, count, page limits and price mode. Set its next
+ * update to advance the opening animation. */
+void initialize_shop_window_state(ShopWindow *window, ObjectNodeHeader *owner, s32 selected_entry, s32 entry_count, s32 page,
+                   s32 last_page, DungeonItemEntry *items, s32 price_mode) {
+    window->active = 1;
+    window->selected_entry = selected_entry;
+    window->entry_count = entry_count;
+    window->owner = owner;
+    NODE_HEADER(window)->update_callback = advance_shop_window_opening;
+    window->page = page;
+    window->page_limit = last_page;
+    window->items = items;
+    window->price_mode = price_mode;
 }
 
 /* Configure the object, update its embedded records, and finalize it. */
-void setup_shop_window(ShopWindow *window, ObjectNodeHeader *owner, s32 setup_value_2, s32 setup_value_3,
-                   s32 setup_value_4, s32 setup_value_5, DungeonItemEntry *items, s32 setup_value_7) {
-    initialize_shop_window_state(window, owner, setup_value_2, setup_value_3, setup_value_4, setup_value_5, items,
-        setup_value_7);
+void setup_shop_window(ShopWindow *window, ObjectNodeHeader *owner, s32 selected_entry, s32 entry_count,
+                   s32 page, s32 last_page, DungeonItemEntry *items, s32 price_mode) {
+    initialize_shop_window_state(window, owner, selected_entry, entry_count, page, last_page, items,
+        price_mode);
     initialize_shop_parts(&window->links, &window->display, &window->position);
     initialize_shop_window_layout(window);
 }

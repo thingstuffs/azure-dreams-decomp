@@ -3,6 +3,6 @@
 
 #include "common.h"
 
-extern u8 trap_always_works;
+extern u8 trap_ignores_luck;
 
 #endif

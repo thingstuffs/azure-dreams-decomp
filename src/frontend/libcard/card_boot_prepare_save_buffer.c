@@ -8,7 +8,7 @@
 
 /* Fills the save image for a slot: records money, resident mask and building total, marks a dungeon save when mode is
  * 2, and builds the title and icon. */
-void card_boot_prepare_save_buffer(CardSaveImage *save, s32 config, s32 mode) {
+void card_boot_prepare_save_buffer(CardSaveImage *save, s32 slot_index, s32 mode) {
     GameState *gs = GAME_STATE;
     s16 is_mode_two;
 
@@ -19,6 +19,6 @@ void card_boot_prepare_save_buffer(CardSaveImage *save, s32 config, s32 mode) {
     gs->saved_money = gs->town_money;
     gs->saved_flag_mask = card_boot_build_resident_bit_mask();
     gs->saved_building_total = card_boot_sum_slot_lookup_values();
-    card_boot_build_save_description(save, config);
-    card_boot_store_save_icon_clut_and_frames(save, config);
+    card_boot_build_save_description(save, slot_index);
+    card_boot_store_save_icon_clut_and_frames(save, slot_index);
 }

@@ -7,7 +7,7 @@ void remove_completed_race_track_object(KeimaExitState *effect) {
     KeimaState *owner;
 
     owner = effect->owner;
-    if (effect->phase == 0 && (owner->flags & NODE_REMOVE)) {
+    if (effect->phase == 0 && (owner->flags & KEIMA_CLOSE_DISPLAYS)) {
         NODE_MARK_REMOVE(effect);
     }
 }

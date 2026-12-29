@@ -10,15 +10,15 @@
 /* Resets transition slots, sprite caches and log flags, then loads the starting sound stream and effect bank. */
 void reset_runtime_slots_and_load_sounds(void)
 {
-    SpriteFrameState **state_words;
+    SpriteFrameState **sprite_slots;
     s32 word_index;
 
     zero_words(runtime_transition_slots, 0x10);
     zero_words(vram_row_upload_cache, 0x80);
 
-    state_words = sprite_resource_pointer_slots;
+    sprite_slots = sprite_resource_pointer_slots;
     for (word_index = 3; word_index >= 0; word_index--) {
-        state_words[word_index] = 0;
+        sprite_slots[word_index] = 0;
     }
 
     GAME_STATE->log.head.flags = 0;

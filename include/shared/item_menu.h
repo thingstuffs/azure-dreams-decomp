@@ -19,33 +19,29 @@ typedef struct ItemMenuSceneState {
     int phase;
 } ItemMenuSceneState;
 
-/* The delay callback and the cursor transition use the same display payload.
- * Its complete access view and callback declarations live in the shop header. */
-
-/* Signed flag word at +0x1C of the shop record. */
-
 /* Sixteen-byte display block copied from display_block_defaults. A menu head and each of its parts
  * (rebuild_pointer_pool bank B) own one: update_item_menu_selection stores item_menu_page_indicator_flash_color
  * in the colour word and fade_color_to_gray eases it toward grey; x and y are screen offsets. */
 typedef struct ItemMenuDisplayBlock {
     SpriteColor color; /* packed red/green/blue/code word */
-    short scale_x;
+    short scale_x; /* draw_tinted_node_sprites scales the parts of a head by these (ScaleMatrix) */
     short scale_y; /* 0..0x1000 opening ramp written by advance_item_menu_open_ramp; handler objects start at 0x1000 */
     short x; /* horizontal screen offset */
     short y; /* vertical screen offset */
     short depth;
     unsigned char type; /* release_monster_status_entries dispatches removal on this byte */
-    unsigned char order; /* place in the ordering table, as MenuDisplayBlock.fields.order; the initializers set 4 */
+    unsigned char order; /* added to the place in the ordering table: the head's and the part's add up; the initializers set 4 */
 } ItemMenuDisplayBlock;
 typedef ItemMenuDisplayBlock ItemMenuPartPosition;
 
-/* UNION: configure_storage_display_blocks copies the default block in as words and then links the same block
- * as the display record its sprite draws. */
-typedef union StorageDisplayBlock {
-    int words[4];
-    ItemMenuDisplayBlock display;
-    SpriteColor color; /* The fade steps update the first display word by channel. */
-} StorageDisplayBlock;
+/* UNION: the routines that set up a menu copy the default block in as four words and then set or link its fields
+ * (configure_storage_display_blocks). draw_tinted_node_sprites reads one node block through fields (x, y, depth, scales,
+ * order) and its colour through words[0], and copies the child block into its work area as four words before reading
+ * fields of that copy. */
+typedef union MenuDisplayBlock {
+    s32 words[4];
+    ItemMenuDisplayBlock fields;
+} MenuDisplayBlock;
 
 /* Item menu heads and parts use the same three-word display vector.
  * draw_tinted_node_sprites takes the first three halfwords as rotation
@@ -83,7 +79,7 @@ typedef struct ItemMenuPart {
 typedef struct ItemMenuState {
     struct ItemMenuObjectNode *menu_object; /* item-menu object node from create_item_menu_child_object */
     ObjectNodeHeader *display_controller; /* selected-entry display controller, or null */
-    ObjectNodeHeader *dual_buffer_object; /* create_floating_number_widget result; release_item_menu_object replaces its update callback */
+    ObjectNodeHeader *number_widget; /* create_floating_number_widget result; release_item_menu_object replaces its update callback */
     unsigned char pad_0C[0x4];
     int page; /* current page of ten entries */
     int last_page; /* (count - 1) / 10 */
@@ -94,18 +90,14 @@ typedef struct ItemMenuState {
     ObjectNodeHeader **list_head; /* list the menu node was linked into, or null */
 } ItemMenuState;
 
-/* Node whose payload is an ItemMenuState (create_item_menu_object). */
-typedef struct ItemMenuStateNode {
-    ObjectNodeHeader header;
-    ItemMenuState state;
-} ItemMenuStateNode;
-
-/* Link block the item-menu object's node addresses as its sprite part (node->sprite); it points at
- * the object's display block and display position (initialize_item_menu_linked_blocks). */
+/* Head of a menu's chain of parts, which the menu's node addresses as its sprite part (node->sprite): its display block
+ * and position place the whole chain (initialize_item_menu_linked_blocks), and each part has a position of its own.
+ * draw_tinted_node_sprites walks head and parts as MenuDisplayNode. */
 typedef struct ItemMenuDisplayLinks {
-    int draw_commands;
+    void *draw_commands; /* null: the head itself draws nothing */
     ItemMenuDisplayBlock *display;
     ItemMenuDisplayPosition *position;
+    ItemMenuPart *next; /* the first part of the chain */
 } ItemMenuDisplayLinks;
 
 /* Head of a list of menu rows that swings open: the town's item menu list and the dungeon's paged item menu begin with
@@ -138,14 +130,13 @@ typedef struct ItemMenuObject {
     /* 0x0C */ int repeat_delay; /* held-direction repeat counter */
     /* 0x10 */ int enabled;
     /* 0x14 */ unsigned int page_flags; /* bit 0: no next page, bit 1: no previous page */
-    /* 0x18 */ ItemMenuStateNode *owner; /* owning menu node */
+    /* 0x18 */ ObjectNodeHeader *owner; /* the owning node; menu is its body */
     /* 0x1C */ FrameState cursor; /* selection cursor colour stream */
     /* 0x28 */ PanelRectangleCommands panel; /* two-colour panel packet (initialize_item_menu_panel_rectangle) */
-    /* 0x70 */ StorageDisplayBlock display;
+    /* 0x70 */ MenuDisplayBlock display;
     /* 0x80 */ ItemMenuDisplayPosition display_position;
     /* 0x8C */ ItemMenuDisplayPosition part_vector; /* shared by all parts (ItemMenuPart.vector) */
     /* 0x98 */ ItemMenuDisplayLinks links; /* node->sprite */
-    /* 0xA4 */ ItemMenuPart *chain; /* head of the part draw chain */
     /* 0xA8 */ ItemMenuPart **parts; /* 40 part pointers */
     /* 0xAC */ void *allocations[8]; /* null-terminated buffer list (release_null_terminated_entries): part table, part banks, position banks */
 } ItemMenuObject;

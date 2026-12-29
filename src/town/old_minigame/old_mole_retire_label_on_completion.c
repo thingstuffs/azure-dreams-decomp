@@ -8,7 +8,7 @@
 
 /* Retire a waiting label once the controller marks the scene complete. */
 void old_mole_retire_label_on_completion(TextGlyphBody *label) {
-    FallingSceneController *owner;
+    MoleGameController *owner;
 
     owner = label->owner;
     if (label->state == 0) {

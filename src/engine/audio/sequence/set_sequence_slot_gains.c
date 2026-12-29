@@ -2,12 +2,12 @@
 #include "engine/audio/sequence.h"
 
 
-/* Stores two 7-bit values in the selected entry, then calls audio_refresh_sequence_voice_volumes for it. */
-void set_sequence_slot_gains(s16 index, s32 value_8, s32 value_a)
+/* Stores a sequence slot's left and right gain, then recomputes the volumes of all sequence voices. */
+void set_sequence_slot_gains(s16 index, s32 left_gain, s32 right_gain)
 {
     SoundSequenceSlot *entries = audio_sequence_slots;
     SoundSequenceSlot *entry = entries + index;
-    entry->left_gain = value_8 & 0x7F;
-    entry->right_gain = value_a & 0x7F;
+    entry->left_gain = left_gain & 0x7F;
+    entry->right_gain = right_gain & 0x7F;
     audio_refresh_sequence_voice_volumes();
 }

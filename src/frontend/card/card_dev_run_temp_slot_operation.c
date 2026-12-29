@@ -3,6 +3,6 @@
 #include "frontend/card.h"
 
 /* Calls card_dev_run_slot_operation with argument 5. */
-void card_dev_run_temp_slot_operation(void) {
+void card_dev_erase_temp_slot_file(void) {
     card_dev_run_slot_operation(5);
 }

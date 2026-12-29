@@ -20,18 +20,18 @@ s32 squared_distance_3s(SVECTOR *point_a, SVECTOR *point_b) {
 }
 
 /* Returns the lowest-valued entry and reports a player.c assertion if none is selected. */
-SVECTOR *find_nearest_point_3s(SVECTOR *entries, SVECTOR *eval_context, s32 entry_count) {
+SVECTOR *find_nearest_point_3s(SVECTOR *entries, SVECTOR *query_point, s32 entry_count) {
     SVECTOR *best_entry;
-    s32 best_value;
+    s32 best_distance_sq;
     s32 index;
-    s32 value;
-    best_value = 0x7FFFFFFF;
+    s32 distance_sq;
+    best_distance_sq = 0x7FFFFFFF;
     best_entry = 0;
     for (index = 0; index < entry_count; index++) {
-        value = squared_distance_3s(entries, eval_context);
-        if (value < best_value) {
+        distance_sq = squared_distance_3s(entries, query_point);
+        if (distance_sq < best_distance_sq) {
             best_entry = entries;
-            best_value = value;
+            best_distance_sq = distance_sq;
         }
         entries += 1;
     }

@@ -7,6 +7,7 @@
 
 struct NodeRemovalCounter;
 struct Vec3s;
+struct ViewSlotWork;
 
 /* reset_sequence_track_state.c */
 void reset_sequence_track_state(void);
@@ -20,17 +21,17 @@ struct SpritePartTextureRect;
 void offset_sprite_uv_and_copy_size(struct SpritePartTexture *destination, struct SpritePartTextureRect *source);
 
 /* alloc_pointer_pool.c */
-void *alloc_pointer_pool(void **pool, s32 record_count);
+void *alloc_pointer_pool(void **pool_slot, s32 record_count);
 void *func_80048EE4(void **pool, s32 record_count);
 
 /* bcd_to_int.c */
 s32 bcd_to_int(s32 packed_bcd);
 
 /* copy_view_source_position.c */
-void copy_view_source_position(struct Vec3s **source);
+void copy_view_source_position(struct ViewSlotWork *work);
 
 /* get_sequence_slot_gains.c */
-void get_sequence_slot_gains(short index, int unused, unsigned short *out_field_8, unsigned short *out_field_a);
+void get_sequence_slot_gains(short index, int unused, unsigned short *left_gain, unsigned short *right_gain);
 
 /* entry_sort_entries_by_key.c */
 s32 reserve_sound_ram_region(s32 size);
@@ -47,7 +48,7 @@ void flag_removal_when_value_zero(void *body, struct NodeRemovalCounter *counter
 void *reverse_bytes(u8 *buf, u16 len);
 
 /* advance_camera_interpolation.c */
-void advance_camera_interpolation(CameraInterpolationBody *record_data);
+void advance_camera_interpolation(struct ViewSlotWork *work);
 
 /* lookup_resident_byte_by_key.c */
 s32 lookup_resident_byte_by_key(s32 key);

@@ -15,7 +15,7 @@ s32 audio_stop_effect_voice(s16 slot_id)
     s32 *busy = &audio_update_guard;
     SoundVoiceRecord *voices = audio_voice_records;
     s32 slot_index = slot_id;
-    s32 slot_handle;
+    s32 voice_mask;
     SoundVoiceRecord *voice;
     s32 status;
     u16 active;
@@ -24,15 +24,15 @@ s32 audio_stop_effect_voice(s16 slot_id)
     active = voice->active;
     *busy = 1;
     if (!(active == 0 || voice->channel < 0x10)) {
-        slot_handle = audio_voice_masks[slot_index];
+        voice_mask = audio_voice_masks[slot_index];
         voice->active = 0;
         voice->note = 0;
         sound_apply_indexed_voice_envelope(slot_index, voice);
         sound_reset_indexed_voice_envelope(slot_index);
         SpuSetKey(SPU_OFF, audio_voice_masks[slot_index]);
         do {
-            SpuSetKey(SPU_OFF, slot_handle);
-            status = SpuGetKeyStatus(slot_handle);
+            SpuSetKey(SPU_OFF, voice_mask);
+            status = SpuGetKeyStatus(voice_mask);
             if (status == SPU_OFF_ENV_ON) {
                 break;
             }

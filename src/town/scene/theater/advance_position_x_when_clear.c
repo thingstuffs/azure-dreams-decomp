@@ -9,16 +9,16 @@
  * return 0. */
 s32 shift_scene_y_when_facing_zero(void) {
     TownResourceContext **context_ref;
-    TownPositionState *object_state;
+    TownPositionState *position;
 
     context_ref = &town_scene_root;
     (*context_ref)->services->player_now_pos_get(1);
     (*context_ref)->services->player_now_ang_get(1);
 
-    object_state = (*context_ref)->position;
-    if (object_state->script_var_0 != 0) {
+    position = (*context_ref)->position;
+    if (position->script_var_0 != 0) {
         return 0;
     }
-    object_state->y += 0x20;
+    position->y += 0x20;
     return 1;
 }

@@ -24,20 +24,20 @@ typedef struct AttachedSpriteWithOffsetBody {
     s16 offset_id;
 } AttachedSpriteWithOffsetBody;
 
-void sync_beldo_part_to_owner_copy_a(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos, SpriteFrameState *dst_part_arg);
+void sync_beldo_part_to_owner_copy_a(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos, SpriteFrameState *dst_part);
 void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition *output_pos, SpriteFrameState *sprite);
 void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition *base_position, SpriteFrameState *sprite_template, s16 offset_id);
 
 void finish_beldo_tile_move(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_beldo_motion_and_facing(ActorRecord *entity_arg, ObjectPosition *motion_arg, SpriteFrameState *monster_arg);
+void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
-void update_beldo_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_beldo_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_queued_movement_step(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
-struct ActorRecord *spawn_beldo_at_tile(s16 entity_id, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_beldo_at_tile(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void sync_beldo_part_to_owner_copy_b(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_out, SpriteFrameState *part_out);
-void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_data, SpriteFrameState *sprite);
-void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *part, ActorRecord *actor);
+void sync_beldo_part_to_owner_copy_c(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_data, SpriteFrameState *sprite);
+void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 extern u8 beldo_sleep_direction_frames[];

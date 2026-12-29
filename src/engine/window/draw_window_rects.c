@@ -17,11 +17,11 @@
 void draw_window_rects(DRAW_DESC *desc) {
     SVECTOR vertices[4];
     SVECTOR projected[4]; /* RotTransPers4 screen XY outputs, one per vertex slot */
-    s32 depth;
+    s32 depth_cue;
     s32 transform_flags;
     TEX_RECT *textured;
     TEX_RECT *solid;
-    WindowModel *owner;
+    WindowModel *model;
     POLY_FT4 *tex_quad;
     POLY_G4 *gradient_quad;
     DR_MODE *draw_mode;
@@ -32,7 +32,7 @@ void draw_window_rects(DRAW_DESC *desc) {
     s32 page_y;
     s32 tex_v;
 
-    owner = desc->render.model;
+    model = desc->render.model;
     textured = &desc->textured;
     solid = &desc->gradient;
     displays = &g_game_work.draw_buffer;
@@ -45,7 +45,7 @@ void draw_window_rects(DRAW_DESC *desc) {
 
     RotTransPers4(&vertices[0], &vertices[1], &vertices[2], &vertices[3],
                   (s32 *)&projected[0], (s32 *)&projected[1], (s32 *)&projected[2], (s32 *)&projected[3],
-                  &depth, &transform_flags);
+                  &depth_cue, &transform_flags);
 
     if (ON_SCREEN(projected[0]) | ON_SCREEN(projected[1]) |
         ON_SCREEN(projected[2]) | ON_SCREEN(projected[3])) {
@@ -56,7 +56,7 @@ void draw_window_rects(DRAW_DESC *desc) {
 
         tex_quad->clut = GetClut(textured->clut_x, textured->clut_y);
         tex_quad->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, textured->page.x, textured->page.y);
-        tex_quad->r0 = tex_quad->g0 = tex_quad->b0 = textured->color;
+        tex_quad->color.c.r = tex_quad->color.c.g = tex_quad->color.c.b = textured->color;
 
         page_u = (textured->page.x % 64) * 4;
         tex_u = (u8)textured->tex_x + page_u;
@@ -78,7 +78,7 @@ void draw_window_rects(DRAW_DESC *desc) {
         *(u32 *)&tex_quad->x2 = *(u32 *)&projected[2];
         /* BYTES: x and y are copied together as one word; copying the members separately does not match. */
         *(u32 *)&tex_quad->x3 = *(u32 *)&projected[3];
-        AddPrim(&g_game_work.draw_buffer->orderTag[owner->ordering_depth], tex_quad);
+        AddPrim(&g_game_work.draw_buffer->orderTag[model->ordering_depth], tex_quad);
     }
 
     vertices[0].vx = vertices[2].vx = solid->origin.x;
@@ -89,7 +89,7 @@ void draw_window_rects(DRAW_DESC *desc) {
 
     RotTransPers4(&vertices[0], &vertices[1], &vertices[2], &vertices[3],
                   (s32 *)&projected[0], (s32 *)&projected[1], (s32 *)&projected[2], (s32 *)&projected[3],
-                  &depth, &transform_flags);
+                  &depth_cue, &transform_flags);
 
     if (ON_SCREEN(projected[0]) | ON_SCREEN(projected[1]) |
         ON_SCREEN(projected[2]) | ON_SCREEN(projected[3])) {
@@ -111,12 +111,12 @@ void draw_window_rects(DRAW_DESC *desc) {
         *(u32 *)&gradient_quad->x2 = *(u32 *)&projected[2];
         /* BYTES: x and y are copied together as one word; copying the members separately does not match. */
         *(u32 *)&gradient_quad->x3 = *(u32 *)&projected[3];
-        AddPrim(&displays[0]->orderTag[owner->ordering_depth], gradient_quad);
+        AddPrim(&displays[0]->orderTag[model->ordering_depth], gradient_quad);
 
         display = displays[0];
         draw_mode = display->packetCursor;
         display->packetCursor = draw_mode + 1;
         SetDrawMode(draw_mode, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0x140, 0), 0);
-        AddPrim(&displays[0]->orderTag[owner->ordering_depth], draw_mode);
+        AddPrim(&displays[0]->orderTag[model->ordering_depth], draw_mode);
     }
 }

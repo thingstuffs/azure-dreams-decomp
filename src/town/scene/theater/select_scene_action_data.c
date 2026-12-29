@@ -20,10 +20,10 @@ void install_theater_sets_and_entry_script(void) {
     if (get_script_flag_mask(F_sbs11_pad31) != 0) {
         if (get_script_flag_mask(F_sbs11_pad28) != 0) {
             town_scene_root->position->default_script =
-                &theater_scene_entry_default_script;
+                theater_scene_entry_default_script;
         } else {
             town_scene_root->position->default_script =
-                &theater_scene_entry_alternate_default_script;
+                theater_scene_entry_alternate_default_script;
         }
         clear_script_flag_bit(F_sbs11_pad31);
         return;

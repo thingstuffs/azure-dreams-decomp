@@ -22,10 +22,10 @@ void restart_reaction_when_timer_ends(struct TownObjectRecord *object, struct Ob
 void init_fire_ball_object(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 void init_variant_sprite_and_collider(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-void initialize_person_resources(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *state);
+void initialize_person_resources(TownObjectRecord *object, ObjectPosition *transform, struct SpriteFrameState *anim_state);
 
 extern TownStateHandler person_resource_state_handlers[];
-extern void *person_resource_heading_entries[];
-extern void *reaction_movement_heading_entries[];
-extern void *input_flag_object_heading_entries[];
+extern TownAnimationSource person_resource_heading_entries[];
+extern TownAnimationSource reaction_movement_heading_entries[];
+extern TownAnimationSource input_flag_object_heading_entries[];
 #endif

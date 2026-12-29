@@ -8,17 +8,17 @@
 
 /* Writes the save to the selected slot; shows the overwrite failure notice if that fails, else refreshes the slot's
  * display and picks the next update callback. */
-void card_dev_write_selected_save(CardDevLoadSlotScreen *screen)
+void card_dev_write_selected_save(CardDevSaveDestinationScreen *screen)
 {
     CardDevSaveWork *save = CARD_DEV_SAVE_WORK;
     ObjectNodeHeader *state_base;
-    s32 check_result;
+    s32 written;
 
     init_save_header_buffer(save, screen->selection,
                   screen->mode);
-    check_result = card_dev_write_save_via_temporary_path(screen->selection, save);
+    written = card_dev_write_save_via_temporary_path(screen->selection, save);
     state_base = NODE_HEADER(screen);
-    if (check_result == 0) {
+    if (written == 0) {
         screen->state_callback = handle_menu_selection_input;
         card_dev_show_overwrite_failure_notice(state_base);
         state_base->update_callback = func_804069FC;

@@ -4,25 +4,27 @@
 #include "town/menu.h"
 #include "town/menu/catalog_cursor_data.h"
 
+enum { CATALOG_GRID_PART_COUNT = 0x46 };
+
 /* Lay out the catalog grid: its five fixed parts, sixteen entries in two columns of eight and the cursor. */
 void layout_catalog_entry_grid(void)
 {
     ItemMenuPart **node_slots;
-    ItemMenuPart **object_base_4;
-    ItemMenuPart **object_base_3;
-    ItemMenuPart **object_base_2;
+    ItemMenuPart **group_slots;
+    ItemMenuPart **entry_slots;
+    ItemMenuPart **display_slots;
     s32 object_index;
-    TownInitialPosition *initial_pos;
-    CatalogGridPacket *group_data;
-    CatalogGridPacket *entry_data;
+    CatalogPartLayout *initial_pos;
+    SpritePartCommand *group_data;
+    SpritePartCommand *entry_data;
     s16 detail_y;
     s32 row_offset;
     s32 row;
     s32 column_offset;
     s32 column;
     s32 initial_index;
-    s32 final_width;
-    s32 final_x;
+    s32 offset_x;
+    s32 offset_y;
     u16 initial_y;
     ItemMenuPart *object;
     ItemMenuPartPosition *position;
@@ -54,8 +56,8 @@ initial_loop:
 
     initial_index = 0;
     group_data = catalog_grid_packets;
-    object_base_4 = catalog_display_node_slots;
-    group_slot = &object_base_4[object_index];
+    group_slots = catalog_display_node_slots;
+    group_slot = &group_slots[object_index];
     while (initial_index < CATALOG_PAGE_ENTRIES) {
         object = *group_slot;
         column_offset = initial_index >> 3;
@@ -81,8 +83,8 @@ initial_loop:
     }
 
     initial_index = 0;
-    object_base_3 = catalog_display_node_slots;
-    entry_slot = &object_base_3[object_index];
+    entry_slots = catalog_display_node_slots;
+    entry_slot = &entry_slots[object_index];
     entry_data = catalog_grid_packets;
     while (initial_index < CATALOG_PAGE_ENTRIES) {
         column = initial_index >> 3;
@@ -96,16 +98,16 @@ initial_loop:
     }
 
     initial_index = 0;
-    final_width = 0x10;
-    final_x = 0xE0;
-    object_base_2 = catalog_display_node_slots;
-    display_slot = &object_base_2[0x1C];
-    object_base_2[0x61]->handler = catalog_cursor_commands;
+    offset_x = 0x10;
+    offset_y = 0xE0;
+    display_slots = catalog_display_node_slots;
+    display_slot = &display_slots[0x1C];
+    display_slots[CATALOG_CURSOR_PART]->handler = catalog_cursor_commands;
     do {
-        (*display_slot)->vector->position.offset_x = final_width;
+        (*display_slot)->vector->position.offset_x = offset_x;
         object = *display_slot;
         initial_index += 1;
-        object->vector->position.offset_y = final_x;
+        object->vector->position.offset_y = offset_y;
         display_slot += 1;
-    } while (initial_index < 0x46);
+    } while (initial_index < CATALOG_GRID_PART_COUNT);
 }

@@ -8,9 +8,9 @@
 #include "town/player/object.h"
 
 
-/* Initialize the record's pointers and clear the associated state field. */
-void init_hikewne_egg_pickup_check(TownObjectRecord *record_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
-    NODE_HEADER(record_data)->update_callback = &retire_object_on_check_or_callback;
-    record_data->state_callback = &set_ultima_egg_pickup_flag;
+/* Sets up the object to set F_ultima_egg_pickup and leave once the player has the egg, and sets its Z to 0. */
+void init_hikewne_egg_pickup_check(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
+    NODE_HEADER(object)->update_callback = &retire_object_on_check_or_callback;
+    object->state_callback = &set_ultima_egg_pickup_flag;
     position->z.v = 0;
 }

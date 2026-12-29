@@ -1,6 +1,7 @@
 #include "common.h"
 #include "town/scene/list_setup.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/audio_commands.h"
 #include "shared/object_flags.h"
 #include "engine/node.h"
 #include "sdk/libc.h"
@@ -11,13 +12,21 @@
 #include "town/data.h"
 
 
+static __inline__ void reset_mole_sprite(SpriteFrameState *anim)
+{
+    anim->frame_entry = minigame_sprite_entries;
+    anim->source = minigame_sprite_entries[0].source;
+    anim->frame_index = 0;
+    anim->frame_ticks = 0;
+}
+
 /* Updates actor movement, animation, and collision through its timed states. */
 void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosition *motion, SpriteFrameState *anim)
 {
     MoleGameController *owner = actor->controller;
     u16 scale_x[6] = { 0x200, 0x600, 0xC00, 0x1400, 0x2000, 0x1800 };
     u16 scale_y[6] = { 0x2800, 0x2000, 0x1400, 0xC00, 0x600, 0xA00 };
-    s32 duration_roll;
+    s32 roll_or_speed;
 
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
@@ -29,30 +38,30 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
     case MOLE_BEGIN:
     {
         s32 duration;
-        duration_roll = rand() & 0xF;
+        roll_or_speed = rand() & 0xF;
         if (owner->spawns_left >= 25) {
-            duration_roll = rand() & 7;
+            roll_or_speed = rand() & 7;
         } else if (owner->spawns_left >= 19) {
-            if (duration_roll < 3) {
-                duration_roll = -rand() & 3;
-            } else if (duration_roll < 5) {
-                duration_roll = (rand() % 23) + 44;
+            if (roll_or_speed < 3) {
+                roll_or_speed = -rand() & 3;
+            } else if (roll_or_speed < 5) {
+                roll_or_speed = (rand() % 23) + 44;
             }
         } else if (owner->spawns_left >= 7) {
-            if (duration_roll < 4) {
-                duration_roll = -rand() & 3;
-            } else if (duration_roll < 8) {
-                duration_roll = (rand() % 23) + 44;
+            if (roll_or_speed < 4) {
+                roll_or_speed = -rand() & 3;
+            } else if (roll_or_speed < 8) {
+                roll_or_speed = (rand() % 23) + 44;
             }
-        } else if (duration_roll < 6) {
-            duration_roll = -rand() & 3;
-        } else if (duration_roll < 7) {
-            duration_roll = (rand() % 23) + 44;
+        } else if (roll_or_speed < 6) {
+            roll_or_speed = -rand() & 3;
+        } else if (roll_or_speed < 7) {
+            roll_or_speed = (rand() % 23) + 44;
         }
-        duration = duration_roll + 14;
+        duration = roll_or_speed + 14;
         actor->ticks = duration;
         actor->duration = duration;
-        motion->velocity_y.v = -0x400000 / actor->ticks;
+        motion->velocity_y.v = WORLD_UNITS(-64) / actor->ticks;
         if (actor->hole < 2) {
             anim->flags |= SPRITE_FLIP_X;
         }
@@ -69,12 +78,10 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
 
     case MOLE_TUNNEL_1:
     {
-        s32 initial_duration;
         if (actor->ticks <= 0) {
             motion->velocity_y.v = 0;
-            initial_duration = actor->duration;
-            actor->ticks = initial_duration * 2;
-            motion->velocity_x.v = 0x800000 / (s16)(initial_duration * 2);
+            actor->ticks = actor->duration * 2;
+            motion->velocity_x.v = WORLD_UNITS(128) / actor->ticks;
             if (actor->hole < 2) {
                 motion->velocity_x.v = -motion->velocity_x.v;
             }
@@ -87,24 +94,22 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
     case MOLE_TUNNEL_2:
     {
         if (actor->ticks <= 0) {
-            s32 initial_duration;
-            u16 actor_type;
-            initial_duration = (u16)actor->duration;
-            actor_type = actor->hole;
-            actor->ticks = initial_duration;
-            duration_roll = -0x400000 / actor->ticks;
-            if ((actor_type & 1)) {
+            u16 hole;
+            hole = actor->hole;
+            actor->ticks = actor->duration;
+            roll_or_speed = WORLD_UNITS(-64) / actor->ticks;
+            if ((hole & 1)) {
                 s32 x_speed;
-                if ((s16)actor_type == 1) {
-                    x_speed = duration_roll;
+                if ((s16)hole == 1) {
+                    x_speed = roll_or_speed;
                 } else {
-                    x_speed = -duration_roll;
+                    x_speed = -roll_or_speed;
                 }
                 motion->velocity_x.v = x_speed;
                 motion->velocity_y.v = 0;
             } else {
                 motion->velocity_x.v = 0;
-                motion->velocity_y.v = duration_roll;
+                motion->velocity_y.v = roll_or_speed;
             }
             actor->phase = MOLE_TUNNEL_3;
         }
@@ -115,10 +120,7 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
         if (actor->ticks <= 0) {
             motion->velocity_x.v = motion->velocity_y.v = 0;
             motion->y.v += WORLD_UNITS(-4);
-            anim->frame_entry = minigame_sprite_entries;
-            anim->source = minigame_sprite_entries[0].source;
-            anim->frame_index = 0;
-            anim->frame_ticks = 0;
+            reset_mole_sprite(anim);
             if (rand() & 7) {
                 actor->ticks = 16;
                 actor->ticks = actor->duration;
@@ -145,10 +147,7 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
             owner->moles_surfaced++;
         }
         if (actor->ticks == 3) {
-            anim->frame_entry = minigame_sprite_entries;
-            anim->source = minigame_sprite_entries[0].source;
-            anim->frame_index = 0;
-            anim->frame_ticks = 0;
+            reset_mole_sprite(anim);
         }
         if (actor->ticks <= 0) {
             motion->velocity_z.v = 0;
@@ -175,7 +174,7 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
 
     case MOLE_UP:
         if (actor->ticks <= 0) {
-            u16 actor_type;
+            u16 hole;
 
             if (actor->hole & 1) {
                 select_record_entry_and_value(anim, mogura_horizontal_frames, 0);
@@ -186,20 +185,20 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
             actor->flags &= ~MOLE_CAN_BE_HIT;
             owner->flags &= ~MOLE_GAME_NONE_MISSED;
             actor->ticks = 8;
-            actor_type = actor->hole;
-            duration_roll = -0x80000;
-            if (actor_type & 1) {
+            hole = actor->hole;
+            roll_or_speed = -0x80000;
+            if (hole & 1) {
                 s32 x_speed;
-                if ((s16)actor_type != 1) {
+                if ((s16)hole != 1) {
                     x_speed = 0x80000;
                 } else {
-                    x_speed = duration_roll;
+                    x_speed = roll_or_speed;
                 }
                 motion->velocity_x.v = x_speed;
                 motion->velocity_y.v = 0;
             } else {
                 motion->velocity_x.v = 0;
-                motion->velocity_y.v = duration_roll;
+                motion->velocity_y.v = roll_or_speed;
             }
             actor->phase = MOLE_LEAVE;
         }
@@ -218,7 +217,7 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
 
     case MOLE_HIT:
         if (actor->ticks == 1) {
-            SD_Call(0x511);
+            SD_Call(AUDIO_PICK_UP);
         }
         if (actor->ticks < 6) {
             anim->scale_x = scale_x[actor->ticks];
@@ -235,10 +234,7 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         actor->controller->score++;
         actor->flags &= ~MOLE_CAN_BE_HIT;
-        anim->frame_entry = minigame_sprite_entries;
-        anim->source = minigame_sprite_entries[0].source;
-        anim->frame_index = 0;
-        anim->frame_ticks = 0;
+        reset_mole_sprite(anim);
         actor->ticks = 14;
         actor->phase = MOLE_HIT;
     }

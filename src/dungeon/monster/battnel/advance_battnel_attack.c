@@ -25,13 +25,15 @@
 /* ActorRecord.action_phase of the attack. */
 enum BattnelAttackPhase {
     BATTNEL_ATTACK_BEGIN = 0, /* take the height above the target; off screen do the damage at once and go to RETURN */
-    BATTNEL_ATTACK_RISE = 1, /* rise toward that height for two ticks */
+    BATTNEL_ATTACK_RISE = 1, /* two ticks: ease toward that height on the first, then take a fixed height on the
+                              * second */
     BATTNEL_ATTACK_APPROACH = 2, /* fly over the next tile for four ticks */
     BATTNEL_ATTACK_STRIKE = 3, /* hang over the target for ten ticks, do the damage when two are left */
     BATTNEL_ATTACK_RETURN = 0xFF, /* back off, then stand on the own tile, spend MP, give control back */
 };
 
-/* Advances the actor's movement sequence and resets motion and animation on landing. */
+/* Advances the actor's movement sequence and, when the return animation ends or off screen, stops it on its own tile
+ * and ends the turn step. */
 void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 direction_index;
     s32 x_step;

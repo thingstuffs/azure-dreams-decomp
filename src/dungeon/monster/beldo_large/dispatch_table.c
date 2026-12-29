@@ -21,19 +21,17 @@ static __inline__ void select_view_direction_frame(SpriteFrameState *sprite, Act
     select_sprite_entry(sprite, direction_table[direction_entry], 0);
 }
 
-/*
- * Starts the directional action for Beldo's current form, selects its sprite table, and advances
- * status and turn counts.
+/* Starts large Beldo's ribbon knock back with the frames of the current form and uses up one pending turn.
  */
 void begin_large_beldo_ribbon_knockback(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 table_kind;
+    s32 pose;
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
-    table_kind = body->tail.scratch.beldo_large.pose;
+    pose = body->tail.scratch.beldo_large.pose;
     body->action_id = BELDO_LARGE_STATE_RIBBON_KNOCK_BACK;
     body->action_callback.handler = 0;
     body->action_phase = 0;
-    switch (table_kind) {
+    switch (pose) {
     case BELDO_FORM_FIRST:
         select_view_direction_frame(sprite, actor, beldo_initial_form_spell_direction_frames + 0);
         break;

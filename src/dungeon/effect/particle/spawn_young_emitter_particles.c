@@ -12,13 +12,13 @@ void D_8010C994(void *body, struct ObjectPosition *position, struct SpriteFrameS
 
 /* Spawns randomized particles while the emitter is young and marks it inactive when its timer expires. */
 void spawn_young_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition *origin, SpriteFrameState *sprite) {
-    s32 spawn_count;
+    s32 spawn_index;
     ObjectPosition *position;
-    ActorRecord *emitter_data;
+    ActorRecord *source_actor;
     EmitterParticleNode *particle;
 
     if (++emitter->age < 40) {
-        for (spawn_count = 0; spawn_count < 2; spawn_count++) {
+        for (spawn_index = 0; spawn_index < 2; spawn_index++) {
             particle = func_7003CF18(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (particle != NULL) {
                 func_7010CD00(particle, emitter, origin, sprite);
@@ -28,9 +28,9 @@ void spawn_young_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition
                 particle->header.update_callback = D_8010C994;
                 position->x.w.i += (func_700750E0() & 0x3F) - 0x1F;
                 position->y.w.i += (func_700750E0() & 0x3F) - 0x1F;
-                emitter_data = emitter->source;
+                source_actor = emitter->source;
                 particle->body.origin_z = position->z.w.i;
-                position->z.w.i -= emitter_height_offsets[emitter_data->creature.species] + 0x20 - (func_700750E0() & 0xF);
+                position->z.w.i -= emitter_height_offsets[source_actor->creature.species] + 0x20 - (func_700750E0() & 0xF);
                 particle->header.sprite->color.word = 0;
             }
         }

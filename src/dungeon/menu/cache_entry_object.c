@@ -11,44 +11,44 @@
 #include "engine/menu/animated_selection_body.h"
 
 /* The decoded bank uses 25 entries; the existing town constructor uses 24. */
-AnimatedSelectionEntry *allocate_menu_entry_object(ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z)
+ObjectNodeHeader *allocate_menu_entry_object(ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z)
 {
-    ShopFirstCallbackObject *state;
+    ShopFirstCallbackObject *status;
     ObjectNodeHeader *object;
-    void *sprite;
+    void *display;
 
     object = allocate_flagged_object_node(0);
-    state = NODE_BODY(object);
+    status = NODE_BODY(object);
     if (object != 0) {
-        if (prepare_menu_entries(state, 25) != 0) {
-            sprite = &state->display;
-            object->sprite = sprite;
-            state->display.next = link_menu_entries(state->parts);
-            initialize_menu_entry(state, actor, slot_index, x, y, z);
+        if (prepare_menu_entries(status, 25) != 0) {
+            display = &status->display;
+            object->sprite = display;
+            status->display.next = link_menu_entries(status->parts);
+            initialize_menu_entry(status, actor, slot_index, x, y, z);
             object->update_callback = &invoke_menu_callback;
             register_node(object, draw_tinted_node_sprites_scratch);
         } else {
-            release_null_terminated_entries(state->allocations);
+            release_null_terminated_entries(status->allocations);
             object->flags |= NODE_REMOVE;
             object = 0;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }
-    return (AnimatedSelectionEntry *)object;
+    return object;
 }
 
-void release_menu_entry_object(AnimatedSelectionEntry *entry)
+void release_menu_entry_object(ObjectNodeHeader *entry)
 {
-    ShopFirstCallbackObject *state;
+    ShopFirstCallbackObject *status;
     ObjectNodeHeader *object;
     s32 flags;
 
     if (entry != 0) {
-        state = NODE_BODY(entry);
-        object = NODE_HEADER(state);
-        release_null_terminated_entries(state->allocations);
-        release_status_entries(state->parts);
-        release_monster_status_request_handles(state);
+        status = NODE_BODY(entry);
+        object = NODE_HEADER(status);
+        release_null_terminated_entries(status->allocations);
+        release_status_entries(status->parts);
+        release_monster_status_request_handles(status);
         flags = object_flag_block.flags;
         object->flags |= NODE_REMOVE;
         object_flag_block.flags = flags | OBJECT_REMOVE_PENDING;
@@ -88,23 +88,28 @@ ItemMenuPart *link_menu_entries(ItemMenuPart **entries)
     return build_reverse_indexed_chain(entries, menu_entry_link_table, 25);
 }
 
-void initialize_menu_entry(ShopFirstCallbackObject *state, ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z)
+void initialize_menu_entry(ShopFirstCallbackObject *status, ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z)
 {
-    initialize_positioned_display_templates(&state->display, &state->display_template, &state->display_position, x, y, z);
-    reset_status_parts(state);
-    initialize_status_state(state, actor, slot_index);
+    MenuPartCoordinate part_y;
+    MenuPartCoordinate part_z;
+
+    part_y.value = y;
+    part_z.value = z;
+    initialize_positioned_display_templates(&status->display, &status->display_template, &status->display_position, x, part_y, part_z);
+    reset_status_parts(status);
+    initialize_status_state(status, actor, slot_index);
 }
 
-s32 prepare_menu_entries(ShopFirstCallbackObject *state, s32 count)
+s32 prepare_menu_entries(ShopFirstCallbackObject *status, s32 count)
 {
     s32 ready = 0;
 
-    state->parts = rebuild_pointer_pool(state->allocations, count, 12);
-    if (state->parts != 0) {
-        state->resource_position.words.rotation_xy = display_vector_defaults.rotation_xy;
-        state->resource_position.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
-        state->resource_position.words.offset_yz = display_vector_defaults.offset_yz;
-        set_menu_part_vectors(state->parts, &state->resource_position, 25);
+    status->parts = rebuild_pointer_pool(status->allocations, count, 12);
+    if (status->parts != 0) {
+        status->resource_position.words.rotation_xy = display_vector_defaults.rotation_xy;
+        status->resource_position.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
+        status->resource_position.words.offset_yz = display_vector_defaults.offset_yz;
+        set_menu_part_vectors(status->parts, &status->resource_position, 25);
         ready = 1;
     }
     return ready;

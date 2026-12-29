@@ -24,8 +24,8 @@ void spawn_opposite_offset_effect(ObjectPosition *source, u32 direction_bits) {
     OppositeOffsetEffectBody *effect_params;
     ObjectNodeHeader *effect;
 
-    direction_bits >>= 9;
-    direction = direction_bits & 7;
+    direction_bits >>= DIRECTION_SHIFT;
+    direction = direction_bits & DIRECTION_MASK;
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         motion = effect->position;

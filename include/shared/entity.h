@@ -34,8 +34,8 @@ enum TownMonsterSlotMark {
     TOWN_MONSTER_EGG_BOMB = 0xFE,   /* hatched from an egg that was thrown as a bomb */
     TOWN_MONSTER_NONE = 0xFF        /* hatched or created in the tower */
 };
-/* FamiliarRecord.ai_mode: what the player told the familiar to do. The menu shows them in the opposite order; from left to
- * right they cost more MP. */
+/* FamiliarRecord.ai_mode: what the player told the familiar to do. The menu shows the modes from left to right in
+ * this order, but counts them the other way (4 less ai_mode). */
 enum FamiliarBehavior {
     FAMILIAR_USES_ALL = 0,       /* goes for enemies with spells and attacks; also every monster of the tower */
     FAMILIAR_ATTACKS = 1,        /* goes for enemies with direct attacks only; may still cast its spell of effect 0x1E on a party member low on HP */
@@ -55,7 +55,7 @@ enum FamiliarBehavior {
 #define ACCURACY_NORMAL 0x7C /* without that shield it misses only when the luck roll is 0 */
 #define ACCURACY_FULL 0x80 /* without that shield it needs no luck roll */
 
-#define ATTACK_HEIGHT_REACH 0x40 /* an attack finds a target whose height differs by less than this; the attack checks let the limit itself pass */
+#define ATTACK_HEIGHT_REACH 0x40 /* an attack finds a target whose height differs by less than this; most attack checks let the limit itself pass, those of Nyuel and Volcano do not */
 
 #define SPELL_CAST_SCAN_TILES 16 /* tiles ahead in which a caster first looks for a target; the range of the spell itself is SpellDefinition.range */
 
@@ -73,6 +73,7 @@ enum FamiliarBehavior {
 #include "shared/actor_status.h"
 #include "sdk/libgte_matrix.h"
 #include "shared/dungeon_item_entries.h" /* DungeonItemEntry (FamiliarRecord.carried_item) */
+#include "shared/sprite_frame_state.h" /* SpriteColor */
 
 struct DungeonItemEntry;
 
@@ -99,7 +100,8 @@ typedef union Fixed1616 {
  * view_reference_entity, which initialize_dungeon_player_and_camera clears with six words. add_motion_deltas_to_position adds each
  * velocity word to the matching coordinate. */
 /* World position and motion owned through ObjectNodeHeader.position.
- * Pooled storage lasts until node retirement; scene setup clears the separate static player position. */
+ * Pooled storage lasts until node retirement; scene setup clears the separate static player position.
+ * The nodes of lines, rays, trails and segments do not move by the velocity: they keep the other end of the line there. */
 typedef struct ObjectPosition {
     /* 0x00 */ Fixed1616 x; /* world X, signed 16.16; tile centers are tile * 64 + 32 */
     /* 0x04 */ Fixed1616 y; /* world Y on the ground plane, signed 16.16 */
@@ -156,9 +158,12 @@ typedef struct ActorRecord {
     /* 0x090 */ union {
         int value;
         struct { unsigned short low; short high; } parts;
-    } height_offset; /* height above ground_height: gravity and movement add velocity_z to the word and its high half to ground_height for motion z; the high half is signed (unsigned reads take value casts) */
+    } height_offset; /* offset from ground_height, negative above the ground: gravity and movement add velocity_z to
+                      * the word and its high half to ground_height for motion z; the high half is signed (unsigned
+                      * reads take value casts) */
     /* 0x094 */ short sprite_direction; /* the sprite direction frame shown, ((view angle + facing + 0x100) >> 9) & 7; the frame is reselected when it changes */
-    /* 0x096 */ short action_timer; /* timed movement uses -1 to wait for animation flags and zero when the wait ends */
+    /* 0x096 */ short action_timer; /* counts the ticks of the current action down; timed movement uses -1 to wait
+                                     * for animation flags and zero when the wait ends */
     /* 0x098 */ unsigned short action_state_flags;
     /* 0x09A */ unsigned char action_id; /* action-table selector */
     /* 0x09B */ unsigned char action_phase; /* phase within the selected action */
@@ -184,7 +189,7 @@ typedef struct ActorRecord {
      * create_salaman_at_tile keeps its frame table. */
     /* 0x0A4 */ union {
         int height; /* 16.16 height added to height_offset or taken from it; landing adds the fall up here */
-        ActorScratchHalves halves;
+        ActorScratchHalves halves; /* high: 1 while a Stealth is vanished */
         unsigned char bytes[4];
         struct SpriteSourceEntry **frames; /* the frame table of the tile actor, one entry for each direction */
         struct ObjectNodeHeader *nodes[1]; /* child nodes, indexed by the spawner's loop below action_count, which kid, univern and kraken set to 1; a Manoeva keeps the actor it turned into, its split bodies their parent. Flame keeps three, in this word and the two after it, and reads all three through this member */
@@ -196,7 +201,8 @@ typedef struct ActorRecord {
     /* 0x0A8 */ union {
         struct {
             /* 0x0A8 */ unsigned char attack_spell_id; /* Set by spell effects and cleared after the attack. */
-            /* 0x0A9 */ unsigned char attack_spell_variant; /* Scales the chance of blindness. */
+            /* 0x0A9 */ unsigned char attack_spell_variant; /* Scales the chance and the length of the blindness or
+                                                             * paralysis that the attack spell causes. */
             /* 0x0AA */ unsigned char pad_AA[2];
             /* Deployment fills slots 0 and 1. The detach scan checks all four slots,
              * and handle_player_input selects a slot with a two-bit index. */
@@ -207,42 +213,23 @@ typedef struct ActorRecord {
          * reads, and the spot of the scouting U-Boat reads the phase and step through its owner. */
         union {
             struct {
-                /* 0x0A8 */ short unk_A8;
-                /* 0x0AA */ short unk_AA;
-                /* UNION: update_salaman_dive_attack sends the color word to the spawner
-                 * and updates its three components on the same actor. The movement handler
-                 * update_actor_callbacks_movement_and_terrain adds to the word and reads its
-                 * high half. Other handlers use this slot for a borrowed pointer. */
-                /* 0x0AC */ union ActorScratchAC {
-                    void *address;
-                    int value;
-                    ActorScratchHalves halves;
-                    struct {
-                        unsigned char mode; /* Red in the damage fade. */
-                        unsigned char action_marker; /* Handler scratch: action marker or damage fade green. */
-                        unsigned char effect_state; /* Handler scratch: creature effect state or damage fade blue. */
-                        unsigned char motion_flag; /* Handler scratch: Beldo movement flag; the Golem height arc keeps its own flag here. */
-                    } parts;
-                } unk_AC; /* callback scratch */
-                /* 0x0B0 */ void *unk_B0;
-                /* UNION: update_flame_motion_and_facing adds to the whole bob offset and
-                 * subtracts its signed integer half from the drawn height on the same actor.
-                 * Ghosh uses the bytes for script progress. */
-                /* 0x0B4 */ union ActorScratchB4 {
-                    int value;
-                    ActorScratchHalves halves; /* plain signed halves: a choice, no use found that tells the sign */
-                    struct {
-                        unsigned char mode; /* Ghosh action counter. */
-                        unsigned char submerged; /* The byte of u_boat.submerged; nothing uses it by this path. */
-                        signed char unk_B6; /* Handler scratch: the scripted Ghosh creator sets it and descent clears it. */
-                        unsigned char pad_B7; /* Handler scratch: the last byte of the shared word. */
-                    } parts;
-                } unk_B4; /* callback scratch */
-                /* 0x0B8 */ unsigned char unk_B8;
-                /* 0x0B9 */ unsigned char unk_B9;
-                /* 0x0BA */ unsigned char unk_BA;
-                /* 0x0BB */ unsigned char unk_BB;
-            } common;
+                /* 0x0A8 */ short saved_species; /* species to restore when the frog status ends */
+                unsigned char pad_AA[2];
+                /* 0x0AC */ void (*saved_callback)(); /* update routine of the node before the change */
+            } frog;
+            struct {
+                /* 0x0A8 */ short tile_x; /* the egg on the floor that a Viper has seen; no reader found */
+                /* 0x0AA */ short tile_y;
+            } viper_egg;
+            struct {
+                unsigned char pad_A8[2];
+                /* 0x0AA */ short tile_x; /* the tile beside the player that move_actor_beside_player walks to */
+                unsigned char pad_AC[2];
+                /* 0x0AE */ short tile_y;
+            } join_player;
+            struct {
+                /* 0x0A8 */ short unk_A8; /* cleared when the replacement starts; no reader found */
+            } nyuel;
             struct {
                 /* 0x0A8 */ int jump_height; /* accumulated vertical motion, 16.16 */
             } ashra;
@@ -256,12 +243,13 @@ typedef struct ActorRecord {
             } snowman;
             struct {
                 /* 0x0A8 */ struct ObjectNodeHeader *effect; /* tint node retained across the replacement */
+                /* 0x0AC */ short unk_AC; /* cleared when the replacement starts, as in snowman */
             } arachne;
             struct {
                 /* 0x0A8 */ int velocity_step_x;
                 /* 0x0AC */ int velocity_step_y;
                 /* 0x0B0 */ short saved_facing;
-                /* 0x0B2 */ short charge_ticks;
+                /* 0x0B2 */ short idle_turn_ticks;
             } kewne;
             struct {
                 /* 0x0A8 */ int velocity_step_x;
@@ -281,7 +269,7 @@ typedef struct ActorRecord {
             } death;
             struct {
                 unsigned char pad_A8[12];
-                /* 0x0B4 */ union ActorScratchB4 bob_offset;
+                /* 0x0B4 */ Fixed1616 bob_offset; /* added to as a whole; its integer half is taken off the drawn height */
                 /* 0x0B8 */ unsigned short bob_frame;
                 /* 0x0BA */ short unk_BA;
             } flame;
@@ -318,11 +306,11 @@ typedef struct ActorRecord {
                 /* 0x0B1 */ unsigned char step;
                 /* 0x0B2 */ unsigned char substep;
                 /* 0x0B3 */ unsigned char phase;
-                /* 0x0B4 */ unsigned char mode;
+                /* 0x0B4 */ unsigned char mode; /* how it comes up, 0 to 2 (begin_u_boat_surface); in the search for a wall, before it follows one, the eighth turns tried */
                 /* 0x0B5 */ unsigned char submerged; /* only the periscope is above the floor */
                 /* 0x0B6 */ short saved_x;
-                /* 0x0B8 */ unsigned short saved_y;
-                /* 0x0BA */ unsigned short saved_ground_height;
+                /* 0x0B8 */ short saved_y;
+                /* 0x0BA */ short saved_ground_height;
             } u_boat;
             struct {
                 unsigned char pad_A8[4];
@@ -344,7 +332,9 @@ typedef struct ActorRecord {
             struct {
                 /* 0x0A8 */ short tile_x;
                 /* 0x0AA */ short tile_y;
-                /* 0x0AC */ union ActorScratchAC action;
+                /* 0x0AC */ short punch_distance; /* tiles to the target of the charged punch */
+                /* 0x0AE */ unsigned char charge_state; /* 0 not charged, 1 charged, 2 the charged punch has a target */
+                /* 0x0AF */ unsigned char jumps_in_place; /* nobody ahead and the next tile cannot be entered: the jump attack does not move forward */
                 /* 0x0B0 */ struct ObjectNodeHeader *child;
             } golem;
             struct {
@@ -372,21 +362,25 @@ typedef struct ActorRecord {
                 /* 0x0B1 */ unsigned char countdown;
                 /* 0x0B2 */ unsigned char script_active;
                 /* 0x0B3 */ unsigned char phase;
-                /* 0x0B4 */ union ActorScratchB4 progress;
+                /* 0x0B4 */ unsigned char mode; /* 1 while the death holds one pending action, until the end script starts; else 0 */
             } ghosh;
+            struct { /* the U-Boat of the scene before the fight with Ghosh */
+                unsigned char pad_A8[4];
+                /* 0x0AC */ struct ObjectNodeHeader *effect; /* the node made by create_tracked_fade_sprite; no reader found */
+                /* 0x0B0 */ unsigned char state; /* counts the effects of create_directional_child_effect; no reader found */
+                unsigned char pad_B1[3];
+                /* 0x0B4 */ short path_step;
+                /* 0x0B6 */ signed char submerged; /* 1 from its creation until it has surfaced; only written */
+            } scene_u_boat;
             struct {
                 unsigned char pad_A8[4];
-                /* 0x0AC */ union ActorScratchAC color;
+                /* 0x0AC */ SpriteColor color; /* eased toward red in the dive and back; the fire particles and the glow linked to the sprite take it, the fading copies the sprite's own colour */
                 /* 0x0B0 */ short saved_facing;
-                /* 0x0B2 */ short unk_B2;
-                /* 0x0B4 */ short unk_B4;
-                /* 0x0B6 */ short cycles_left;
-                /* 0x0B8 */ short fade_complete;
-            } damage;
-            struct {
-                unsigned char pad_A8[10];
                 /* 0x0B2 */ unsigned short grow_ticks; /* ticks the sprite still stretches before it shrinks away */
-            } shrink;
+                /* 0x0B4 */ short unk_B4;
+                /* 0x0B6 */ short cycles_left; /* attacks and moves before it is defeated, 16 at the start */
+                /* 0x0B8 */ short fade_complete;
+            } salaman; /* the summoned creature made by create_salaman_at_tile */
             struct {
                 /* 0x0A8 */ short saved_height;
                 /* 0x0AA */ short unk_AA;
@@ -432,7 +426,7 @@ typedef struct ActorRecord {
                 /* 0x0AA */ short saved_facing;
             } naplass;
             struct {
-                /* 0x0A8 */ short scatter_radius;
+                /* 0x0A8 */ short scatter_height;
             } ifrit;
             struct {
                 /* 0x0A8 */ short phase;
@@ -442,8 +436,9 @@ typedef struct ActorRecord {
             } mandara;
             struct {
                 /* 0x0A8 */ short timer;
-                /* 0x0AA */ short unk_AA;
-                /* 0x0AC */ union ActorScratchAC action;
+                /* 0x0AA */ short linked_child_count; /* creatures that split from it */
+                /* 0x0AC */ unsigned char transform_mode; /* what it turns into: ManoevaTransformMode */
+                /* 0x0AD */ unsigned char disguised; /* set on the Manoeva that looks like an item on the floor, cleared when it starts to fade out; the map draws it in the colour of floor items */
             } manoeva;
             struct {
                 /* 0x0A8 */ short unk_A8;
@@ -463,12 +458,12 @@ typedef struct ActorRecord {
             struct {
                 /* 0x0A8 */ short unk_A8;
                 /* 0x0AA */ short unk_AA;
-                /* 0x0AC */ union ActorScratchAC height_offset;
+                /* 0x0AC */ Fixed1616 height_offset;
             } kraken;
             struct {
                 /* 0x0A8 */ short unk_A8;
                 /* 0x0AA */ short timer;
-                /* 0x0AC */ union ActorScratchAC motion;
+                /* 0x0AC */ Fixed1616 motion;
                 /* 0x0B0 */ int unk_B0;
                 /* 0x0B4 */ short saved_ground_height;
                 /* 0x0B6 */ short height;
@@ -490,15 +485,16 @@ struct SpritePartCommand;
 
 typedef struct PlayerRecord {
     /* 0x000 */ ActorRecord actor; /* shared player statistics and action state; occupies the first 0xBC bytes */
-    /* 0x0BC */ struct DungeonItemEntry *held_item; /* item the player holds for the current action: begin_holding_item and the egg and menu target paths store it; the pickup animation renders it and tests its kind, the targeted action reads its slot number */
+    /* 0x0BC */ struct DungeonItemEntry *action_item; /* item the player holds for the current action: begin_holding_item and the egg and menu target paths store it; the pickup animation renders it and tests its kind, the targeted action reads its slot number */
     /* 0x0C0 */ struct DungeonItemEntry *saved_summoning_item; /* retained across the creature-save animation */
     unsigned char pad_C4[4];
-    /* 0x0C8 */ void * wait_object; /* borrowed menu/selection/transition node; waiters test its header flag 0x8000, then clear this pointer */
+    /* 0x0C8 */ struct ObjectNodeHeader *wait_object; /* the menu, selection or transition node waited for: when it has NODE_REMOVE the waiter goes on and clears this pointer */
     /* 0x0CC */ unsigned char *action_frames;
     /* 0x0D0 */ struct DungeonItemEntry *familiar_items[2]; /* the inventory entry bound to each deployed familiar, parallel to the first two familiar actor slots the player keeps at +0xAC (actor.tail.player.familiars[slot]): the floor restore stores &GAME_STATE->items[n] from the saved familiar item indexes, recall reads the familiar record index from the low five bits of the entry's flags byte, clears bit 0x20 there and clears the slot. */
     /* 0x0D8 */ DungeonItemEntry *additional_display_item;
     /* 0x0DC */ int unk_DC[2]; /* initialize_dungeon_player_and_camera stores the player's object colour in both words */
-    /* 0x0E4 */ void *replaced_familiars[2]; /* menu cache alternate familiar slots */
+    /* 0x0E4 */ void *replaced_familiars[2]; /* for each familiar slot, the familiar that a stand-in replaced there;
+                                              * the menu still finds it by that slot */
     /* 0x0EC */ unsigned char pad_EC[4];
     /* 0x0F0 */ DungeonItemEntry *selected_floor_entry; /* selected four-byte floor/map item entry, or null */
     /* 0x0F4 */ struct SpritePartCommand *trail_sprite_source;                       /* player transition data */

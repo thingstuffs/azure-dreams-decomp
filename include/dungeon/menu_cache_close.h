@@ -13,13 +13,25 @@ typedef struct CachedMenuOwnerLink {
     ObjectNodeHeader *owner;
 } CachedMenuOwnerLink;
 
+static inline ObjectNodeHeader *remove_menu_and_get_owner(ObjectNodeHeader *node,
+                                                       ObjectNodeHeader *const *owner_slot)
+{
+    s32 pending = object_flag_block.flags;
+    ObjectNodeHeader *owner;
+
+    node->flags |= NODE_REMOVE;
+    owner = *owner_slot;
+    object_flag_block.flags = pending | OBJECT_REMOVE_PENDING;
+    return owner;
+}
+
+
 /* The fusion constructor owns the two display nodes and the result node. */
 typedef struct CachedFusionMenu {
-    /* The actor preview ends where a live actor keeps its action handler (0x8C bytes, pointer fields included). */
-    u8 actor_preview[0x8C];
+    FamiliarRecord actor_preview; /* the creature that the fusion would give: the part of an actor before its action handler */
     ObjectNodeHeader *owner;
     ObjectNodeHeader *actor_choice;
-    struct AnimatedSelectionEntry *confirmation_panel;
+    ObjectNodeHeader *confirmation_panel;
     ObjectNodeHeader *indicator_node;
 } CachedFusionMenu;
 
@@ -55,7 +67,7 @@ extern char item_action_nothing_found_notice[];
 void show_cached_action_unavailable(void);
 void poll_item_action_confirmation(CachedItemActionMenu *menu);
 void initialize_item_action(CachedItemActionMenu *menu, ObjectNodeHeader *owner);
-ObjectNodeHeader *create_item_action_dialog(ObjectNodeHeader *owner, s32 item_index);
+ObjectNodeHeader *create_item_action_dialog(ObjectNodeHeader *owner, s32 unused_item_index);
 ObjectNodeHeader *open_cached_inventory_or_dialog(ObjectNodeHeader *owner, s32 index);
 void poll_item_action_notice(CachedItemActionMenu *menu);
 ObjectNodeHeader *create_cached_elevator_notice(ObjectNodeHeader *unused_owner, s32 unused_argument);
@@ -74,11 +86,10 @@ typedef struct CachedStoragePanel {
     s32 selected_extra_index;
     CachedStoragePanelPacket packet;
     DungeonItemEntry *extra_entries[2];
-    StorageDisplayBlock display;
+    MenuDisplayBlock display;
     ItemMenuDisplayPosition position;
     ItemMenuDisplayPosition part_common;
     ItemMenuDisplayLinks links;
-    ItemMenuPart *draw_chain;
     ItemMenuPart **parts;
     void *resources[8];
     ObjectNodeHeader *owner;
@@ -97,7 +108,7 @@ struct RECT;
 void initialize_storage_rectangle(CachedStoragePanelPacket *packet, s32 height_index);
 
 ItemMenuPart *link_storage_display_entries(ItemMenuPart **entries);
-void configure_storage_display_blocks(ItemMenuDisplayLinks *links, StorageDisplayBlock *primary,
+void configure_storage_display_blocks(ItemMenuDisplayLinks *links, MenuDisplayBlock *primary,
                                              ItemMenuDisplayPosition *secondary);
 void initialize_storage_item_selection(CachedStoragePanel *panel, ObjectNodeHeader *owner);
 void configure_storage_panel(CachedStoragePanel *panel, ObjectNodeHeader *owner);

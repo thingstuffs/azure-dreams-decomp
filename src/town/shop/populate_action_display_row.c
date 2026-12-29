@@ -7,7 +7,7 @@
 
 #include "town/shop/position.h"
 
-/* Populate a display row with entry text and a positioned icon. */
+/* Show the spell's name and effective level and position its element icon on the same row. */
 void populate_spell_display_row(ActorAbility *ability, ItemMenuPart **parts, s32 row_index) {
     u8 text_buffer[12];
     s32 icon_id;

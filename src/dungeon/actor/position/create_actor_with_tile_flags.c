@@ -24,7 +24,8 @@ struct ObjectNodeHeader;
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/tile.h"
 
-/* Creates an object at the given tile and height, initializing its sprite and tile flags. */
+/* Creates a rock on a tile, on the player's side if variant is 1. It starts as a Wall of Ice; the caller makes it a
+ * rock. Returns its actor record, or NULL. */
 ActorRecord *create_rock_actor(s16 variant, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ObjectPosition *position;
@@ -56,11 +57,11 @@ ActorRecord *create_rock_actor(s16 variant, s16 tile_x, s16 tile_y, s16 spawn_he
         sprite->tile_y = saved_tile_y;
         sprite->clut = CLUT_ID(0, 505);
         sprite->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(sprite, &volcano_rock_sprite_sources, 0);
+        select_record_entry_and_value(sprite, volcano_rock_sprite_sources, 0);
         object->update_callback = &update_actor_motion_and_brightness;
         entity->action_callback.handler = update_actor_turn_with_hp_decay;
         sprite->room_index =
-            find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
+            find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
         set_record_integer_tile_center(position, sprite->tile_x,
                      sprite->tile_y);
         ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,

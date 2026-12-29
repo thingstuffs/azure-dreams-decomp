@@ -12,7 +12,8 @@
 
 
 
-/* Advance motion, clamp at the facing boundary, and update directional speed. */
+/* Unless a script takes over, moves the actor; at the edge of its roam range it starts a wait, else it speeds up
+ * along its heading. */
 void advance_bounded_motion(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     s32 angle;

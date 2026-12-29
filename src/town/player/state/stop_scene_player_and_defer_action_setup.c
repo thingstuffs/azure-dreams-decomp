@@ -1,6 +1,7 @@
 #include "shared/town_handler.h"
 #include "common.h"
 #include "town/player/record.h"
+#include "town/player/motion.h"
 struct TownPlayerRecord;
 #include "shared/action_handler_tables_data.h"
 #include "shared/object_node.h"

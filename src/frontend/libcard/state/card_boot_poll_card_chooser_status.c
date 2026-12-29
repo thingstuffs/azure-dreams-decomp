@@ -16,7 +16,7 @@ void card_boot_poll_card_chooser_status(CardChooserBody *chooser) {
     s32 callback_index;
     void (*callback)(CardChooserBody *);
 
-    if ((g_game_work.buttons != 0) && (g_game_work.pressed_buttons & PAD_CIRCLE)) {
+    if ((g_game_work.controller.held != 0) && (g_game_work.controller.pressed & PAD_CIRCLE)) {
         card_boot_toggle_channel();
         chooser->wait_notice_state = 0;
         (NODE_HEADER(chooser))->update_callback = card_boot_update_card_chooser_input;

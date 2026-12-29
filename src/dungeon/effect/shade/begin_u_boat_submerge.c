@@ -12,8 +12,8 @@
 
 struct ActorRecord;
 
-/* Starts U-Boat's dive once the action slot is free: gives up its tile, ends the hovering and any poison, and
- * counts one turn down. */
+/* Tries to start U-Boat's dive: gives up its tile, ends hovering and any poison and counts one turn down. If the
+ * tile cannot be given up, drops the action. */
 void begin_u_boat_submerge(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && try_claim_dungeon_action_slot(actor) == 0 &&

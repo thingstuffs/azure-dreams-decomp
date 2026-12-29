@@ -9,32 +9,30 @@
 
 
 
-   /* D_800E3D7C[0] in update_ring_effect */
-
 #include "dungeon/effect/sprite_effect_count_data.h"
 
-/* Eases a sprite into position and brightness, optionally spawns a ring, then fades and removes the
-   sprite. */
+/* Eases a sprite into place and brightness, then fades and removes it. With radius_scale 0, the ring's first sprite
+ * also starts a linked chain and ring sparks. */
 void update_ring_effect(FollowingColorBlendEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
-    s16 value3C;
-    s32 byteDistance;
+    s16 radius_scale;
+    s32 brightness_gap;
     s16 stateId;
-    u16 value1E;
+    u16 scale_y;
     s32 byteValue;
     s32 nextByteValue;
     u8 tickCountNext;
-    u8 byteNext;
+    u8 brightness;
 
     sprite_effect_update_count++;
     stateId = body->stage;
     switch (stateId) {
     case 0:
-        value1E = sprite->scale_y;
+        scale_y = sprite->scale_y;
         byteValue = sprite->color.c.r;
-        sprite->scale_y = value1E + ((ONE - value1E) / body->stage_ticks);
-        byteDistance = COLOR_NEUTRAL_LEVEL - byteValue;
-        value3C = body->radius_scale;
-        nextByteValue = byteValue + ((byteDistance - value3C) / body->stage_ticks);
+        sprite->scale_y = scale_y + ((ONE - scale_y) / body->stage_ticks);
+        brightness_gap = COLOR_NEUTRAL_LEVEL - byteValue;
+        radius_scale = body->radius_scale;
+        nextByteValue = byteValue + ((brightness_gap - radius_scale) / body->stage_ticks);
         sprite->color.c.r = nextByteValue;
         sprite->color.c.g = nextByteValue;
         sprite->color.c.b = nextByteValue;
@@ -66,11 +64,11 @@ void update_ring_effect(FollowingColorBlendEffectBody *body, ObjectPosition *pos
         body->stage++;
         break;
     case 2:
-        byteNext = sprite->color.c.r;
-        byteNext -= byteNext / body->stage_ticks;
-        sprite->color.c.r = byteNext;
-        sprite->color.c.g = byteNext;
-        sprite->color.c.b = byteNext;
+        brightness = sprite->color.c.r;
+        brightness -= brightness / body->stage_ticks;
+        sprite->color.c.r = brightness;
+        sprite->color.c.g = brightness;
+        sprite->color.c.b = brightness;
         body->stage_ticks--;
         if (body->stage_ticks <= 0) {
             NODE_MARK_REMOVE(body);

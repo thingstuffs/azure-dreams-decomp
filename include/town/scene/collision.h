@@ -20,13 +20,13 @@ typedef struct SceneCollider {
     /* 0x10 */ struct SceneCollider *selected; /* the collider in contact, or the one the player acts on, such as the carried object */
     /* 0x14 */ unsigned char mode;
     /* 0x15 */ unsigned char active;
-    /* 0x16 */ short angle; /* facing used to pick the bounds of a turning object */
+    /* 0x16 */ short angle; /* facing that the overlap filter of modes 2 and 3 compares, within 511 angle units */
 } SceneCollider;
 
 /* A moving collider: the head, then the per-face contact state the overlap
  * resolver and its three responses keep for the collider being moved. Each
  * response stores the other collider into the face's slot and increments the
- * face's pending flag. */
+ * face's contact count. */
 typedef struct MovingCollider {
     /* 0x00 */ SceneCollider head;
     /* 0x18 */ int selected_face;
@@ -72,5 +72,11 @@ void apply_collider_y_response(MovingCollider *collider, ObjectPosition *positio
 void apply_collider_z_response(MovingCollider *collider, ObjectPosition *position, CollisionScratch *scratch);
 
 extern CollisionBounds view_reference_bounds;
+int test_three_axis_box_overlap(struct CollisionBounds *box, struct ObjectPosition *position);
+void stop_at_max_x(MovingCollider *collider, ObjectPosition *position, int x);
+void stop_at_min_x(MovingCollider *collider, ObjectPosition *position, int x);
+void stop_at_min_y(MovingCollider *collider, ObjectPosition *position, int y);
+void stop_at_max_y(MovingCollider *collider, ObjectPosition *position, int y);
+void stop_at_max_z(MovingCollider *collider, ObjectPosition *position, int height);
 
 #endif

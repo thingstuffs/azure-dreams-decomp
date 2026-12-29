@@ -8,14 +8,14 @@
 
 /* Creates a settings line panel with a copy of the given entry and the given update callback; does nothing if no node
  * is free. */
-void create_settings_value_entry(void (*update)(MainTitleValueEntry *), const MainTitleValueEntry *data) {
+void create_settings_value_entry(void (*update)(MainTitleValueEntry *), const MainTitleValueEntry *template) {
     ObjectNodeHeader *record;
     MainTitleValueEntry *entry;
 
     record = allocate_flagged_object_node(NODE_PLAIN_SPRITE);
     if (record != 0) {
         entry = NODE_BODY(record);
-        *entry = *data;
+        *entry = *template;
         record->update_callback = update;
         register_node(record, build_menu_line_tile_packets);
     }

@@ -23,7 +23,7 @@ enum GolemLinePhase {
     GOLEM_LINE_FLY_OUT = 1,
     GOLEM_LINE_WHIRL = 2, /* around the target; an attack hits when this ends */
     GOLEM_LINE_RETURN = 3,
-    GOLEM_LINE_WAIT = 4, /* until the sprite of the attack ends */
+    GOLEM_LINE_WAIT = 4, /* until the owner's sprite leaves the frame table of the punch hold */
 };
 
 typedef struct RandomizedOffsetObjectBody {
@@ -50,7 +50,7 @@ typedef struct RandomizedOffsetObjectBody {
 
 s16 try_golem_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *acting_actor);
 struct ObjectNodeHeader *create_golem_charge_sprite(ActorRecord *owner, ObjectPosition *origin, SpriteFrameState *source_sprite);
-s32 begin_golem_charge(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_ptr, ActorRecord *entity_ptr);
+s32 begin_golem_charge(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 
@@ -80,7 +80,7 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
 
 void update_golem_motion_and_facing(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 
-void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *effect, ObjectPosition *position, SpriteFrameState *effect_sprite);
 
 extern ActorActionHandler golem_behavior_handlers[];
 

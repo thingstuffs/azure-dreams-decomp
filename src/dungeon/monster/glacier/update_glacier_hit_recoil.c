@@ -29,7 +29,7 @@ void update_glacier_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprite
         body->action_phase++;
         if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, &glacier_defeat_direction_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, glacier_defeat_direction_frames);
             return;
         }
         if (!(sprite->flags & SPRITE_OFFSCREEN)) {
@@ -62,7 +62,7 @@ void update_glacier_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprite
     case ACTOR_RECOIL_RETURN_GLIDE_BACK:
         if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, &glacier_defeat_direction_frames);
+            begin_actor_defeat_with_frames(body, motion, sprite, glacier_defeat_direction_frames);
             return;
         }
         motion_timer = body->action_timer;

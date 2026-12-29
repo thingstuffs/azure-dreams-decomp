@@ -46,7 +46,7 @@ void initialize_actor_with_visual_child(TownObjectRecord *object, ObjectPosition
         child->update_callback = advance_object_bounded_movement_phases;
         mesh->scale[0] = ONE;
         mesh->scale[1] = ONE;
-        mesh->scale[2] = 0x1000;
+        mesh->scale[2] = ONE;
         mesh->rotation[2] = 0;
         mesh->color.word = COLOR_NEUTRAL;
         mesh->mesh_index = 0x75;

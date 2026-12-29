@@ -4,7 +4,8 @@
 #include "dungeon/level.h"
 #include "dungeon/actor.h"
 
-/* Resume the player handler after both lists have processed the linked actors. */
+/* Ready the actors other than the player for the turns, party members first, mark the player as having acted and
+ * give control back. */
 void resume_actor_after_linked_entries(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     advance_party_turn_fractions(actor->creature.next_actor_header);
     advance_non_party_turn_fractions(actor->creature.next_actor_header);

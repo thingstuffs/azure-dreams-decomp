@@ -22,7 +22,7 @@ void update_u_boat_parent_motion(ActorRecord *body, ObjectPosition *position, Sp
                !(entity->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_ASLEEP))) {
         u8 *direction_frames;
 
-        direction_frames = uboat_default_frames;
+        direction_frames = uboat_direction_frames;
         SELECT_VIEW_FRAMES(sprite, direction_frames, entity->creature.facing);
         if (body->tail.scratch.u_boat.state == 0) {
             create_owner_linked_directional_object(body, position, sprite);

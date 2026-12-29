@@ -30,16 +30,16 @@ struct ActorRecord;
 
 /* Run Ghosh's behavior: movement, sleep and hit reactions, and on its turn an attack, spell, wait or path step. */
 void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
-    u16 target_distance;
+    u16 facing_flags;
     s32 entity_flags;
-    s32 override_flag;
+    s32 push_pending;
     s16 target_angle;
     s32 action_id;
-    s8 tile_index;
+    s8 room_index;
     u16 action_flags;
-    DungeonRoom *tile_table;
-    DungeonRoom *tile_entry;
-    ActorRecord *active_actor;
+    DungeonRoom *rooms;
+    DungeonRoom *room;
+    ActorRecord *primary_actor;
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         actor->action_id = ACTOR_STATE_NO_OP;
         advance_entity_along_path(actor, position, sprite, entity);
@@ -58,8 +58,8 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *pos
         }
     }
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
-        override_flag = entity->creature.state_flags & ACTOR_PUSH_PENDING;
-        if (override_flag) {
+        push_pending = entity->creature.state_flags & ACTOR_PUSH_PENDING;
+        if (push_pending) {
             begin_pushed_actor_move(actor, position, sprite, entity);
             return;
         }
@@ -76,7 +76,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *pos
             actor->action_id = ACTOR_STATE_NO_OP;
         }
         actor->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
-        if (actor->tail.scratch.ghosh.progress.parts.mode == 0) {
+        if (actor->tail.scratch.ghosh.mode == 0) {
             if (!(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) {
                 if (entity->creature.hp_delta != 0) {
                     if (apply_healing_or_begin_recoil(actor, position, sprite, ghosh_hurt_direction_frames) != 0) {
@@ -109,8 +109,8 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *pos
             g_dungeon_status.active_actor = 0;
         }
     }
-    tile_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
-    sprite->room_index = tile_index;
+    room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
+    sprite->room_index = room_index;
     if (entity->creature.pending_turn_updates > 0) {
         if (entity->creature.state_flags & ACTOR_PARALYZED) {
             update_actor_status_and_mp(entity);
@@ -160,10 +160,10 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *pos
         case TURN_ACTION_COMBINED_2:
         case TURN_ACTION_COMBINED_3:
             target_angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
-                reference_tile_object.tile_y, &target_distance);
-            active_actor = primary_actor_record;
+                reference_tile_object.tile_y, &facing_flags);
+            primary_actor = primary_actor_record;
             entity->creature.facing = target_angle;
-            if (active_actor->action_id != ACTOR_STATE_ATTACK) {
+            if (primary_actor->action_id != ACTOR_STATE_ATTACK) {
                 update_actor_status_and_mp(entity);
                 return;
             }
@@ -186,10 +186,10 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *pos
     if (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) {
         return;
     }
-    if (tile_index >= 0) {
-        tile_table = dungeon_rooms;
-        tile_entry = &tile_table[tile_index];
-        if (tile_entry->flags & ROOM_HOLY_BEAM) {
+    if (room_index >= 0) {
+        rooms = dungeon_rooms;
+        room = &rooms[room_index];
+        if (room->flags & ROOM_HOLY_BEAM) {
             return;
         }
     }
@@ -200,5 +200,5 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *pos
         return;
     }
     entity->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
-        reference_tile_object.tile_y, &target_distance);
+        reference_tile_object.tile_y, &facing_flags);
 }

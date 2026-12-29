@@ -3,7 +3,8 @@
 #include "dungeon/monster/garuda_frames.h"
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
 #include "engine/entity/effect_slots.h"
-/* Updates Garuda's animation and dispatches callbacks for active status effects. */
+/* Updates Garuda's animation and its sleeping and MP-empty states; waking or regaining MP gives the action handler
+ * back. */
 
 #include "common.h"
 #include "dungeon/monster/garuda.h"
@@ -16,7 +17,7 @@
 
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/system/random.h"
-extern void func_80173834(void *, void *, void *, void *);
+void func_80173834(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 garuda_wake_direction_frames[];
 
 struct SpriteFrameState;

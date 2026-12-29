@@ -20,16 +20,16 @@ void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, Obje
 
         do {
             ObjectNodeHeader *object;
-            void *allocation = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            void *node_or_body = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
 
-            if (allocation != NULL) {
-                SpriteFrameState *primitive;
+            if (node_or_body != NULL) {
+                SpriteFrameState *sprite;
                 ShortLivedParticleBody *particle;
 
-                object = allocation;
+                object = node_or_body;
                 object->update_callback = callback;
                 register_node(object, project_sprite_chain);
-                primitive = object->sprite;
+                sprite = object->sprite;
                 *object->position = *origin;
 
                 object->position->x.v +=
@@ -37,18 +37,18 @@ void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, Obje
                 object->position->y.v +=
                     ((rand() % 255) - 0x80) * 0x40000;
 
-                primitive->scale_x = primitive->scale_y = ONE;
-                allocation = NODE_BODY(object);
+                sprite->scale_x = sprite->scale_y = ONE;
+                node_or_body = NODE_BODY(object);
                 if (origin->velocity_x.v < 0) {
-                    primitive->flags |= SPRITE_FLIP_X;
+                    sprite->flags |= SPRITE_FLIP_X;
                 }
                 resource = short_lived_particle_sprite_sources;
-                primitive->frame_entry = resource;
-                primitive->source = resource->source;
-                primitive->frame_index = 0;
-                primitive->frame_ticks = 0;
-                primitive->color.word = COLOR_NEUTRAL;
-                particle = allocation;
+                sprite->frame_entry = resource;
+                sprite->source = resource->source;
+                sprite->frame_index = 0;
+                sprite->frame_ticks = 0;
+                sprite->color.word = COLOR_NEUTRAL;
+                particle = node_or_body;
                 particle->remaining_ticks = 10;
             }
             remaining--;

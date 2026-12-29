@@ -32,7 +32,7 @@ enum TyrantGoWildPhase {
 
 /* Tyrant hops twice on its tile, then goes wild: it takes any actor for a target, its own side too, and
  * STATUS_GO_WILD starts for 8 to 15 turns. */
-void update_tyrant_go_wild(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *part_b, ActorRecord *actor) {
+void update_tyrant_go_wild(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     enum { ANIMATION_STOP_FLAGS = SPRITE_ANIM_DONE | SPRITE_OFFSCREEN };
     s32 state;
     s32 timer;
@@ -43,14 +43,14 @@ void update_tyrant_go_wild(ActorRecord *body, ObjectPosition *motion, SpriteFram
     case TYRANT_GO_WILD_FIRST_START:
     case TYRANT_GO_WILD_SECOND_START:
         play_sound_if_enabled(0x51C);
-        if (part_b->flags & SPRITE_OFFSCREEN) {
+        if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = TYRANT_GO_WILD_FINISH;
             return;
         }
-        if (!(part_b->flags & ANIMATION_STOP_FLAGS)) {
+        if (!(sprite->flags & ANIMATION_STOP_FLAGS)) {
             return;
         }
-        SELECT_VIEW_FRAMES(part_b, tyrant_hop_start_direction_frames, actor->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, tyrant_hop_start_direction_frames, actor->creature.facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         motion->velocity_z.v = WORLD_UNITS(-16);
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
@@ -80,27 +80,27 @@ void update_tyrant_go_wild(ActorRecord *body, ObjectPosition *motion, SpriteFram
     case TYRANT_GO_WILD_SECOND_LAND:
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, part_b->tile_x, part_b->tile_y);
-        SELECT_VIEW_FRAMES(part_b, tyrant_landing_direction_frames, actor->creature.facing);
+        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        SELECT_VIEW_FRAMES(sprite, tyrant_landing_direction_frames, actor->creature.facing);
         body->action_phase++;
         return;
     case TYRANT_GO_WILD_PAUSE:
-        if (!(part_b->flags & ANIMATION_STOP_FLAGS)) {
+        if (!(sprite->flags & ANIMATION_STOP_FLAGS)) {
             return;
         }
-        SELECT_VIEW_FRAMES(part_b, tyrant_go_wild_direction_frames, actor->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, tyrant_go_wild_direction_frames, actor->creature.facing);
         body->action_phase++;
         return;
     case TYRANT_GO_WILD_FINISH:
-        if (!(part_b->flags & ANIMATION_STOP_FLAGS)) {
+        if (!(sprite->flags & ANIMATION_STOP_FLAGS)) {
             return;
         }
-        SELECT_VIEW_FRAMES(part_b, tyrant_direction_frames, actor->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, tyrant_direction_frames, actor->creature.facing);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         advance_status_timers(actor);
         actor->creature.pending_turn_updates = 0;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        body->action_callback.handler = update_dungeon_actor_behavior;
+        body->action_callback.handler = update_tyrant_behavior;
         body->action_state_flags |= TYRANT_WILD;
         body->tail.scratch.tyrant.duration = (generate_random_value() & 7) + 8;
         set_or_clear_actor_status_slot(actor, STATUS_GO_WILD, body->tail.scratch.tyrant.duration);

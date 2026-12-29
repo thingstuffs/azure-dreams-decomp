@@ -9,17 +9,17 @@
  * timed_entity_motion_delta_alias at offset 6. */
 void apply_camera_shake(MATRIX *matrix)
 {
-    GameWork *direction_state = &g_game_work;
+    GameWork *game_work = &g_game_work;
     CameraShakeState *motion_state = &camera_shake_state;
 
     if (motion_state->ticks != 0) {
-        if (direction_state->frame_counter & 2) {
+        if (game_work->frame_counter & 2) {
             matrix->t[1] += motion_state->amplitude.w.i >> 1;
         } else {
             matrix->t[1] -= motion_state->amplitude.w.i >> 1;
         }
 
-        if (direction_state->frame_counter & 1) {
+        if (game_work->frame_counter & 1) {
             matrix->t[0] += (s16)timed_entity_motion_delta_alias[0] >> 2;
         } else {
             matrix->t[0] -= (s16)timed_entity_motion_delta_alias[0] >> 2;
@@ -38,8 +38,8 @@ void apply_camera_shake(MATRIX *matrix)
  * Stores the countdown and total amount, then computes the per-tick quotient in
  * camera_shake_state.
  */
-void start_camera_shake(unsigned short countdown, unsigned int amount) {
+void start_camera_shake(unsigned short countdown, unsigned int amplitude) {
     camera_shake_state.ticks = countdown;
-    camera_shake_state.amplitude.w.i = amount;
-    camera_shake_state.step = amount / countdown;
+    camera_shake_state.amplitude.w.i = amplitude;
+    camera_shake_state.step = amplitude / countdown;
 }

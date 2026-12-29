@@ -8,7 +8,7 @@
 /* Advances the effect timer and updates its interpolated and cycling values. */
 void update_ramping_color_effect(OffsetColorEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     s16 phase;
-    s32 cycle_value;
+    s32 clut;
     s32 scaled_step;
     s16 tick;
     s32 ticks;
@@ -36,7 +36,7 @@ void update_ramping_color_effect(OffsetColorEffectBody *effect, ObjectPosition *
     if (phase < 0x10) {
         effect->brightness = effect->elapsed_ticks << 3;
     } else if (phase < 0x30) {
-        effect->brightness = 0x80;
+        effect->brightness = COLOR_NEUTRAL_LEVEL;
     } else {
         effect->brightness = -0x80 - ((phase - 0x30) * 8);
     }
@@ -44,19 +44,19 @@ void update_ramping_color_effect(OffsetColorEffectBody *effect, ObjectPosition *
     phase = effect->elapsed_ticks % 4;
     switch (phase) {
     case 0:
-        cycle_value = CLUT_ID(240, 503);
+        clut = CLUT_ID(240, 503);
         break;
     case 1:
-        cycle_value = CLUT_ID(0, 504);
+        clut = CLUT_ID(0, 504);
         break;
     case 2:
-        cycle_value = CLUT_ID(16, 504);
+        clut = CLUT_ID(16, 504);
         break;
     case 3:
-        cycle_value = CLUT_ID(32, 504);
+        clut = CLUT_ID(32, 504);
         break;
     default:
         return;
     }
-    effect->clut = cycle_value;
+    effect->clut = clut;
 }

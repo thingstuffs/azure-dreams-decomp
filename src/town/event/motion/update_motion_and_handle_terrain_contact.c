@@ -20,7 +20,7 @@
 
 
 /* Update object motion, handle contact, and play the tile height sound. */
-void update_motion_and_handle_terrain_contact(TownObjectRecord *object, struct MovingCollider *collision, ObjectPosition *motion, s32 callback_arg) {
+void update_motion_and_handle_terrain_contact(TownObjectRecord *object, struct MovingCollider *collision, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 contact_height;
     s32 contact_height_ext;
 
@@ -35,10 +35,10 @@ void update_motion_and_handle_terrain_contact(TownObjectRecord *object, struct M
     contact_height_ext = contact_height;
     if (motion->z.w.i >= contact_height_ext) {
         stop_at_max_z(collision, motion, contact_height_ext);
-        object->state_handlers[MOVABLE_LANDED](object, collision, motion, callback_arg);
+        object->state_handlers[MOVABLE_LANDED](object, collision, motion, sprite);
     } else if (collision->contact_counts[1] != 0) {
         motion->velocity_z.v = 0;
-        object->state_handlers[MOVABLE_LANDED](object, collision, motion, callback_arg);
+        object->state_handlers[MOVABLE_LANDED](object, collision, motion, sprite);
     }
     if ((NODE_HEADER(object)->flags & NODE_REMOVE) == 0 &&
         update_actor_surface_motion == object->state_callback) {

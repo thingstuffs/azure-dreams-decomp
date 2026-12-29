@@ -17,13 +17,9 @@ static inline s32 shift10(s32 value)
     return value >> 10;
 }
 
-/* Swap draw buffers and update the animated coordinate history on a new display field. */
-
 
 extern u8 scene_sprite_glyph_ids[14];
 extern SpritePartTexture scene_sprite_object_storage[];
-
-/* Draw fourteen sprites with interpolated positions and pulsing color. */
 
 
 #endif

@@ -11,7 +11,8 @@
 #include "sdk/libgte.h"
 
 
-/* Packets that follow the first sprite quad: its second copy, the shade over it, and the draw mode and clip area. */
+/* Packets that follow the first sprite quad: its second copy, the shade drawn under both, and the draw mode and clip
+ * area. */
 typedef struct ViewportCopyPackets {
     POLY_FT4 sprite;
     POLY_F4 shade;
@@ -26,39 +27,39 @@ typedef struct ViewportStartPackets {
 } ViewportStartPackets;
 
 /* Build and enqueue transformed sprite quads and restore the drawing area. */
-s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, ObjectPosition *position, SpriteFrameState *sprite)
+s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    GameWork *state_ptr = &g_game_work;
-    GpuContext *state = state_ptr->draw_buffer;
+    GameWork *game_work = &g_game_work;
+    GpuContext *draw_buffer = game_work->draw_buffer;
     ViewportSpriteQuadScratch *scratch = VIEWPORT_SPRITE_QUAD_SCRATCH;
-    POLY_FT4 *packet = state->packetCursor;
-    ViewportStartPackets *start = state->packetCursor;
+    POLY_FT4 *packet = draw_buffer->packetCursor;
+    ViewportStartPackets *start = draw_buffer->packetCursor;
     POLY_FT4 *packet_view;
-    SpritePartCommand *frame;
+    SpritePartCommand *sprite_part;
     POLY_FT4 *copy;
     void *prim;
     ViewportCopyPackets *packets;
     POLY_F4 *quad;
-    POLY_FT4 *quad_source;
+    POLY_FT4 *source_end;
     POLY_FT4 *copied_quad;
-    s16 lower_buffer = state != upper_draw_context;
+    s16 lower_buffer = draw_buffer != upper_draw_context;
     s16 vertex_y;
     s16 vertex_x;
     RECT rect;
 
-    scratch->ordering_table = &state->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->scale.vz = 0x1000;
+    scratch->ordering_table = &draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->scale.vz = ONE;
     scratch->unk_48 = 0;
 
-    SetDrawArea(packet, &state->draw.clip);
+    SetDrawArea(&start->clip, &draw_buffer->draw.clip);
     AddPrim(scratch->ordering_table + position->z.w.i,
-                  packet);
+                  &start->clip);
 
     scratch->scale.vx = sprite->scale_x;
     scratch->scale.vy = sprite->scale_y;
     scratch->origin_x = position->x.w.i;
     scratch->origin_y = position->y.w.i;
-    frame = sprite->source;
+    sprite_part = sprite->source;
     scratch->sprite_flags = sprite->flags;
     PushMatrix();
 
@@ -84,17 +85,17 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
     scratch->center.vx -= scratch->origin_x;
     scratch->center.vy -= scratch->origin_y;
 
-    scratch->tex_u = frame->data.texture.u0;
-    scratch->tex_v = frame->data.texture.v0;
-    scratch->tex_width = frame->data.texture.width;
-    scratch->tex_height = frame->data.texture.height;
+    scratch->tex_u = sprite_part->data.texture.u0;
+    scratch->tex_v = sprite_part->data.texture.v0;
+    scratch->tex_width = sprite_part->data.texture.width;
+    scratch->tex_height = sprite_part->data.texture.height;
 
-    vertex_x = frame->offset_x;
+    vertex_x = sprite_part->offset_x;
     scratch->corners[0].vx = scratch->corners[2].vx = vertex_x;
     vertex_x += scratch->tex_width;
     scratch->corners[1].vx = scratch->corners[3].vx = vertex_x;
 
-    vertex_y = frame->offset_y;
+    vertex_y = sprite_part->offset_y;
     scratch->corners[0].vz = scratch->corners[1].vz = scratch->corners[2].vz =
         scratch->corners[3].vz = 0;
     scratch->corners[0].vy = scratch->corners[1].vy = vertex_y;
@@ -122,24 +123,23 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
     scratch->tex_v <<= 8;
 
     packet_view->clut = sprite->clut
-        + frame->clut;
+        + sprite_part->clut;
     /* BYTES: Write the prepared UV pairs as packed values. */
     (*(u16 *)&packet_view->u0) = scratch->tex_v + scratch->tex_u;
     /* BYTES: Writing the texture page separately changes the UV transfer. */
     (*(s32 *)&packet_view->u1) = scratch->tex_v +
         scratch->tex_width +
-        ((sprite->tpage_abr | (s16)frame->tpage) << 16);
+        ((sprite->tpage_abr | (s16)sprite_part->tpage) << 16);
     /* BYTES: Separate U and V stores change the texture setup. */
     (*(u16 *)&packet_view->u2) = scratch->tex_height + scratch->tex_u;
     /* BYTES: Separate U and V stores change the texture setup. */
     (*(u16 *)&packet_view->u3) = scratch->tex_height + scratch->tex_width;
-    /* BYTES: Copy the color word before SetPolyFT4 sets the command. */
-    (*(s32 *)&packet_view->r0) = sprite->color.word;
+    packet_view->color.word = sprite->color.word;
     SetPolyFT4(packet);
 
     copy = packet + 1;
     copy_words_forward(copy, packet, 0xA);
-    packet_view->code |= GPU_CODE_SEMI_TRANS;
+    packet_view->color.c.code |= GPU_CODE_SEMI_TRANS;
     packet = copy;
     packets = prim = packet;
     prim = &packets->shade;
@@ -154,17 +154,17 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
                   packet - 1);
 
     quad = &packets->shade;
-    quad_source = copied_quad + 1;
+    source_end = copied_quad + 1;
     /* BYTES: Keep the fill and the four packed corner copies in their original order. */
     *(u32 *)&quad->red = 0x00606060;
     /* BYTES: Separate X and Y copies change the corner transfer. */
-    *(u32 *)&quad->x0 = *(u32 *)&quad_source[-1].x0;
+    *(u32 *)&quad->x0 = *(u32 *)&source_end[-1].x0;
     /* BYTES: Separate X and Y copies change the corner transfer. */
-    *(u32 *)&quad->x1 = *(u32 *)&quad_source[-1].x1;
+    *(u32 *)&quad->x1 = *(u32 *)&source_end[-1].x1;
     /* BYTES: Separate X and Y copies change the corner transfer. */
-    *(u32 *)&quad->x2 = *(u32 *)&quad_source[-1].x2;
+    *(u32 *)&quad->x2 = *(u32 *)&source_end[-1].x2;
     /* BYTES: Separate X and Y copies change the corner transfer. */
-    *(u32 *)&quad->x3 = *(u32 *)&quad_source[-1].x3;
+    *(u32 *)&quad->x3 = *(u32 *)&source_end[-1].x3;
     quad->red >>= 1;
     quad->green >>= 1;
     quad->blue >>= 1;
@@ -174,7 +174,7 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
     AddPrim(scratch->ordering_table + position->z.w.i,
                   prim);
     prim = &packets->mode;
-    SetDrawMode(prim, 0, 0, 0x40, 0);
+    SetDrawMode(prim, 0, 0, BLEND_SUBTRACT, 0);
     AddPrim(scratch->ordering_table + position->z.w.i,
                   prim);
 
@@ -192,6 +192,6 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
                   prim);
     prim = packets + 1;
     PopMatrix();
-    state_ptr->draw_buffer->packetCursor = prim;
+    game_work->draw_buffer->packetCursor = prim;
     return 0;
 }

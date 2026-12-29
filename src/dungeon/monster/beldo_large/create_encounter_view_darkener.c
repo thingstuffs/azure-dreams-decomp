@@ -12,26 +12,26 @@ void create_encounter_view_darkener(void)
 {
     ObjectNodeHeader *object;
     EncounterDarkenerBody *effect;
-    ObjectPosition *axis_state;
-    SpriteFrameState *data_state;
+    ObjectPosition *position;
+    SpriteFrameState *sprite;
 
     object = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (object != 0) {
         object->update_callback = darken_encounter_view_color;
         register_node(object, draw_linked_sprites);
 
-        axis_state = object->position;
-        axis_state->x.w.i = axis_state->y.w.i = axis_state->z.w.i = 0;
+        position = object->position;
+        position->x.w.i = position->y.w.i = position->z.w.i = 0;
 
-        data_state = object->sprite;
-        data_state->scale_y = 0;
-        data_state->scale_x = 0;
-        data_state->color.c.b = 0;
-        data_state->color.c.g = 0;
-        data_state->color.c.r = 0;
+        sprite = object->sprite;
+        sprite->scale_y = 0;
+        sprite->scale_x = 0;
+        sprite->color.c.b = 0;
+        sprite->color.c.g = 0;
+        sprite->color.c.r = 0;
 
         effect = NODE_BODY(object);
         effect->command = encounter_overlay_part_command;
-        data_state->source = &effect->command;
+        sprite->source = &effect->command;
     }
 }

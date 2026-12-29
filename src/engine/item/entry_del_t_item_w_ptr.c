@@ -19,9 +19,9 @@ void delete_negative_town_slot_familiar_items(void)
 
             if (entry->kind == target_type) {
                 TownSlotSnapshot *snapshot = game->item_monsters + (entry->flags & FAMILIAR_RECORD_MASK);
-                s8 status = snapshot->town_monster_slot;
+                s8 town_slot = snapshot->town_monster_slot;
 
-                if (status < 0) {
+                if (town_slot < 0) {
                     del_t_item_w_ptr(entry);
                     continue;
                 }

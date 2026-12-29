@@ -6,4 +6,4 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 
-s32 test_town_counter_threshold(void) { return town_scene_root->town_state->town_money >= town_primary_price; }
+s32 can_afford_primary_price(void) { return town_scene_root->town_state->town_money >= town_primary_price; }

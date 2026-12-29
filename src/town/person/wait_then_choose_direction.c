@@ -6,7 +6,8 @@
 #include "town/person.h"
 #include "town/person/object.h"
 
-/* Count down after an unhandled entity update and choose a direction when the timer expires. */
+/* Lets the person rest until the timer runs out, then chooses a direction to walk; a running script takes over
+ * instead. */
 void wait_then_choose_roaming_action(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
     if (select_object_setup_path(entity, motion, sprite) == 0) {
         entity->timer--;

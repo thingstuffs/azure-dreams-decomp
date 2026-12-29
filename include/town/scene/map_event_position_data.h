@@ -3,6 +3,6 @@
 
 #include "town/scene/position_entry.h"
 
-extern ScenePositionEntry town_map_object_active_response_entries;
+extern ScenePositionEntry town_map_object_active_response_entries[];
 
 #endif

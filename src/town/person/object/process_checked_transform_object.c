@@ -5,7 +5,7 @@
 #include "town/person/object.h"
 #include "town/scene/object.h"
 
-/* Process the object and set its header and global flags when both checks pass. */
+/* Unlink the person and request removal when a script or map change is pending and the player has selected them. */
 void remove_selected_person_on_script(TownObjectRecord *object) {
     if ((is_runtime_script_or_map_change_pending() != 0) && (is_person_selected_for_player_action(object) != 0)) {
         unlink_scene_list_node(object);

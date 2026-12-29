@@ -25,9 +25,9 @@ void card_boot_position_four_display_items(struct CardDevDialogDisplay *dialog);
 void card_dev_show_no_saved_game_notice(struct ObjectNodeHeader *owner);
 
 /* init_card_message_object.c */
-struct ObjectNodeHeader *init_card_message_object(struct ObjectNodeHeader *owner, s32 message_param_2, s32 message_param_3, s32 *result_slot);
+struct ObjectNodeHeader *init_card_message_object(struct ObjectNodeHeader *owner, s32 layout_index, s32 mode, s32 *result_slot);
 
 /* store_first_coord.c */
-void configure_card_grid_entry(struct CardDevDialogDisplay *dialog, s32 column, s32 mode, s32 row, s32 value);
+void configure_card_grid_entry(struct CardDevDialogDisplay *dialog, s32 byte_offset, s32 glyph_count, s32 row, s32 first_glyph);
 
 #endif

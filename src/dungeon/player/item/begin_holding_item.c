@@ -24,24 +24,25 @@
 #include "shared/audio_commands.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Check the item, report restrictions, and create an action object for the actor and sprite. */
+/* Start holding an item: take it off if equipped, move it to the held slot and begin the lift. Returns 0 if holding
+ * another or if it is cursed on. */
 ObjectNodeHeader *begin_holding_item(PlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite, DungeonItemEntry *item)
 {
-    s32 data_word;
+    s32 item_word;
     void *message;
 
     s32 held_word;
     ActorRecord *actor_state;
     ObjectNodeHeader *result;
-    void *message_id;
-    ObjectPosition *primitive;
-    HeldItemAttachment *state;
+    void *message_start;
+    ObjectPosition *item_position;
+    HeldItemAttachment *attachment;
     void *text_cursor;
 
     actor_state = &player->actor;
     if (item != &held_item_record && held_item_record.kind != ITEM_KIND_NONE) {
-        message_id = get_unused_text_buffer();
-        text_cursor = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_id);
+        message_start = get_unused_text_buffer();
+        text_cursor = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start);
         text_cursor = append_item_name_with_value(item, text_cursor);
         text_cursor = expand_text_control_codes(dungeon_item_hold_conflict_lead_message, text_cursor);
         text_cursor = append_item_name_with_value(&held_item_record, text_cursor);
@@ -49,21 +50,21 @@ ObjectNodeHeader *begin_holding_item(PlayerRecord *player, ObjectPosition *posit
 print_message:
         text_cursor = expand_text_control_codes(message, text_cursor);
         clear_byte_and_advance(text_cursor);
-        display_text_with_fullwidth_adjustment(message_id);
+        display_text_with_fullwidth_adjustment(message_start);
 
         return 0;
     }
 
     if (item->flags & ITEM_IN_USE) {
-        message_id = get_unused_text_buffer();
-        text_cursor = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_id);
+        message_start = get_unused_text_buffer();
+        text_cursor = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start);
         if (item->flags & ITEM_CURSED) {
             play_sound_if_enabled(AUDIO_CURSE);
             text_cursor = append_item_name_with_value(item, text_cursor);
             message = dungeon_item_held_cursed_cannot_remove_tail_message;
             text_cursor = expand_text_control_codes(message, text_cursor);
             clear_byte_and_advance(text_cursor);
-            display_text_with_fullwidth_adjustment(message_id);
+            display_text_with_fullwidth_adjustment(message_start);
 
             return 0;
         }
@@ -71,7 +72,7 @@ print_message:
         text_cursor = append_item_name_with_value(item, text_cursor);
         text_cursor = expand_text_control_codes(dungeon_item_held_taken_off_tail_message, text_cursor);
         clear_byte_and_advance(text_cursor);
-        display_text_with_fullwidth_adjustment(message_id);
+        display_text_with_fullwidth_adjustment(message_start);
         if (item->kind == ITEM_KIND_SHIELD) {
             equip_or_remove_shield(actor_state, item);
         } else {
@@ -85,22 +86,22 @@ print_message:
     }
 
     result->update_callback = update_held_item_attachment;
-    primitive = result->position;
-    primitive->x.w.i = tile_center(sprite->tile_x);
-    primitive->y.w.i = tile_center(sprite->tile_y);
-    primitive->z.w.i = actor_state->creature.ground_height - 0x30;
+    item_position = result->position;
+    item_position->x.w.i = tile_center(sprite->tile_x);
+    item_position->y.w.i = tile_center(sprite->tile_y);
+    item_position->z.w.i = actor_state->creature.ground_height - 0x30;
 
-    state = NODE_BODY(result);
+    attachment = NODE_BODY(result);
     /* BYTES: Copy the packed item in one word, as in the carried slot. */
-    data_word = *(s32 *)item;
-    state->expiry_mode = 1;
-    state->source_sprite = sprite;
-    state->target_position = position;
-    state->lifetime = 6;
-    *(s32 *)&state->item_copy = data_word;
-    player->held_item = item;
+    item_word = *(s32 *)item;
+    attachment->expiry_mode = 1;
+    attachment->source_sprite = sprite;
+    attachment->target_position = position;
+    attachment->lifetime = 6;
+    *(s32 *)&attachment->item_copy = item_word;
+    player->action_item = item;
     held_word = *(s32 *)item;
-    state->item = &held_item_record;
+    attachment->item = &held_item_record;
     player->actor.action_callback.handler = 0;
     player->carried_or_pushed_object = NULL;
     *(s32 *)&held_item_record = held_word;

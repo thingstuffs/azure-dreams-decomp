@@ -4,6 +4,6 @@
 #include "shared/town_root.h"
 #include "town/scene/service.h"
 /* Call town service reserve_twch_load with 8. */
-void run_service_callback_8(struct MapRuntimeState *unused_0, struct CdReadCommand *unused_1) {
+void reserve_town_character_8(struct MapRuntimeState *unused_0, struct CdReadCommand *unused_1) {
     town_scene_root->services->reserve_twch_load(8);
 }

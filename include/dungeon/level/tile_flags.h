@@ -9,7 +9,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 s16 check_neighbor_tile_blocking(u32 direction_bits, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 
-/* Coordinates and height are passed in words and narrowed by the callee. */
+/* Return whether the tile ahead in the given direction is blocked or has no floor. x and y are world coordinates. */
 s16 is_next_tile_blocked_or_without_floor(u16 x, u16 y, s16 height, s16 direction_bits);
 
 /* Finds an eligible actor at a map tile. */

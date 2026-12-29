@@ -4,7 +4,8 @@
 #include "town/scene/record_actions.h"
 #include "town/scene/flags.h"
 
-/* Choice predicate: flag the current entry when Ft_s07_mia_bikou_end is set, then apply the selected entry's values. */
+/* Set the current object set's flag if Ft_s07_mia_bikou_end is set. Then try to set the chosen row's flag and clear
+ * its set's flag. */
 s32 apply_entry_mia_bikou_end(SquareSceneEntry *entry, s32 entry_index) {
     if (get_script_flag_mask(Ft_s07_mia_bikou_end) != 0) {
         set_current_entry_script_flag();

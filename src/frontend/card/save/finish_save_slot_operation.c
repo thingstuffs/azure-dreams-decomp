@@ -12,7 +12,7 @@
  */
 void card_dev_handle_delete_answer(CardSaveOperationBody *menu)
 {
-    s32 entry_count;
+    s32 window_index;
 
     if (menu->dialog_answer != 0) {
         NODE_HEADER(menu)->update_callback = card_dev_handle_load_and_manage_input;
@@ -21,8 +21,8 @@ void card_dev_handle_delete_answer(CardSaveOperationBody *menu)
 
     if (card_dev_run_slot_operation(menu->entry_index) != 0) {
         NODE_HEADER(menu)->update_callback = card_dev_handle_load_and_manage_input;
-        for (entry_count = 0; entry_count < 5; entry_count++) {
-            card_dev_refresh_slot_window_display(menu->windows[entry_count]);
+        for (window_index = 0; window_index < 5; window_index++) {
+            card_dev_refresh_slot_window_display(menu->windows[window_index]);
         }
     } else {
         menu->completion_callback = card_dev_handle_load_and_manage_input;

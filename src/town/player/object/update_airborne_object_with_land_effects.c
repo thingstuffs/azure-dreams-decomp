@@ -17,16 +17,16 @@ struct SVECTOR;
  * on the ground surface. */
 void update_airborne_object_with_land_effects(TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite)
 {
-    s16 table_value;
+    s16 ground_height;
 
     resolve_collision_axis_order(motion);
     store_input_angle(player);
     accelerate_toward_input_with_speed_cap(motion);
-    table_value = query_capped_surface_height(motion, &position_query_scratch);
+    ground_height = query_capped_surface_height(motion, &position_query_scratch);
 
-    if (motion->z.w.i >= table_value) {
+    if (motion->z.w.i >= ground_height) {
         play_overlay_height_sound();
-        set_height_and_slope_velocity(motion, table_value, &position_query_scratch);
+        set_height_and_slope_velocity(motion, ground_height, &position_query_scratch);
         spawn_person_radial_effects(motion);
         start_player_standing(player, motion, sprite);
     } else if (town_actor_control.collider.contact_counts[1] != 0) {

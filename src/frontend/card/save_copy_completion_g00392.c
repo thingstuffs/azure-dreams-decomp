@@ -20,15 +20,15 @@ void initialize_save_description(struct CardSaveImage *save, s32 record_index)
  * windows, else shows the copy failure notice. */
 void write_save_and_refresh_slot_windows(CardSlotMenuState *menu) {
     ObjectNodeHeader *window;
-    s32 entry_count;
+    s32 window_index;
 
     if (card_boot_load_save_and_clear_marker(menu->copy_source_slot, CARD_SAVE_IMAGE, 0) != 0) {
         initialize_save_description(CARD_SAVE_IMAGE, menu->selected_slot);
         if (card_boot_write_save_via_temporary_path(menu->selected_slot, CARD_SAVE_IMAGE) != 0) {
             no_op_card_hook(CARD_SAVE_IMAGE);
             card_boot_refresh_directory_summary();
-            for (entry_count = 0; entry_count < 5; entry_count++) {
-                window = menu->slots[entry_count];
+            for (window_index = 0; window_index < 5; window_index++) {
+                window = menu->slots[window_index];
                 card_boot_refresh_slot_window(window);
             }
             card_boot_resume_menu_after_slot_refresh(menu);

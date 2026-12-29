@@ -10,6 +10,9 @@
 
 
 #include "dungeon/effect/sprite/shared_entries.h"
+#include "shared/direction.h"
+
+enum { BURST_PALETTE_COUNT = 4 };
 
 /* Creates an effect with a selected appearance, random rotation, and a directional offset. */
 void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosition *origin, s16 direction)
@@ -37,7 +40,7 @@ void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosit
         sprite->tpage_abr |= BLEND_ADD_QUARTER;
         sprite->flags |= SPRITE_OWN_CLUT;
 
-        variant = source->color_step % 4;
+        variant = source->color_step % BURST_PALETTE_COUNT;
 
         switch (variant) {
         case 0:
@@ -54,7 +57,7 @@ void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosit
             break;
         }
         select_record_entry_and_value(sprite, shared_sprite_entries, 0);
-        sprite->angle_z = rand() % 4096;
+        sprite->angle_z = rand() % ANGLE_FULL_TURN;
         sprite->scale_x = sprite->scale_y = ONE;
         register_node(effect, project_sprite_chain);
 

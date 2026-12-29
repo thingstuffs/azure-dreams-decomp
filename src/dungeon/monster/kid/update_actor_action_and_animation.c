@@ -92,12 +92,12 @@ void update_sleeping_kid(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             if (has_pending_actor_or_turn_action(actor) != 0) {
                 void *current_body;
                 ActorRecord *current_actor;
-                ActorRecord *owner = primary_actor_record;
+                ActorRecord *primary_actor = primary_actor_record;
 
                 current_body = actor;
                 current_actor = current_body;
                 if (move_actor_after_in_turn_order(current_actor,
-                        NODE_BODY(owner->creature.previous_actor_header)) != 0) {
+                        NODE_BODY(primary_actor->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
@@ -105,9 +105,9 @@ void update_sleeping_kid(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             on_actor_status_updated(actor);
             if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
                 SpriteFrameState *origin = &reference_tile_object;
-                s8 tile = sprite->room_index;
+                s8 room_index = sprite->room_index;
 
-                if (((tile == origin->room_index) && (tile >= 0)) ||
+                if (((room_index == origin->room_index) && (room_index >= 0)) ||
                     (get_tile_chebyshev_distance(origin, sprite) < 2)) {
                     if (!(generate_random_value() & 7)) {
                         end_actor_status_effects(actor, STATUS_SLEEP);

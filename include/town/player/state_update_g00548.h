@@ -3,21 +3,12 @@
 #include "town/player/record.h"
 struct ObjectPosition;
 struct SpriteFrameState;
-/* Advance and update the player state. */
+/* The waiting player's input (a step up or down, or a timed action) and the return to standing. */
 
 #include "common.h"
 #include "shared/action_handler_tables_data.h"
 #include "shared/game_work.h"
 #include "shared/town_handler.h"
-
-typedef struct {
-    s32 unk0;
-    void *sub_callback;
-    u16 unk8;
-    s16 timer;
-    u8 padC[4];
-    s16 facing;
-} Entity;
 
 
 extern u8 *timed_action_direction_frames[];

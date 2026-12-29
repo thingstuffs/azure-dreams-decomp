@@ -4,13 +4,13 @@
 
 /* Returns whether the record has attached state with type 1 or 3. */
 s32 has_attached_state_type_1_or_3(SceneCollider *collider) {
-    SceneCollider *state;
+    SceneCollider *selected;
 
-    state = collider->selected;
-    if (state == 0) {
+    selected = collider->selected;
+    if (selected == 0) {
         return 0;
     }
-    if ((state->mode == 1) || (state->mode == 3)) {
+    if ((selected->mode == 1) || (selected->mode == 3)) {
         return 1;
     }
     return 0;

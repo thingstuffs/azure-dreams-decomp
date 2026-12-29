@@ -10,40 +10,40 @@ void old_snowball_create_line_cage(TownCollectionSequence *sequence)
     SVECTOR corner[4];
     SVECTOR center;
     SpriteColor color[2];
-    s32 index;
+    s32 index_or_shade;
     s32 layer;
 
     color[0].word = COLOR_NEUTRAL;
     color[1].word = 0x00FFFFFF;
-    for (index = 3, origin = town_motion_state_integer_position_alias; index >= 0; index--) {
-        s32 angle_offset = index << 10;
+    for (index_or_shade = 3, origin = town_motion_state_integer_position_alias; index_or_shade >= 0; index_or_shade--) {
+        s32 angle_offset = index_or_shade << 10;
         s32 x;
         s32 y;
 
         x = rsin_8006A3A4(sequence->timer_or_angle + angle_offset);
-        corner[index].vx = (x = (x >> 6) + origin[0]);
+        corner[index_or_shade].vx = (x = (x >> 6) + origin[0]);
         y = rcos_8006A470(sequence->timer_or_angle + angle_offset);
-        corner[index].vy = (y = (y >> 6) + origin[2]);
-        corner[index].vz = origin[4] - 0xA0;
+        corner[index_or_shade].vy = (y = (y >> 6) + origin[2]);
+        corner[index_or_shade].vz = origin[4] - 0xA0;
     }
     origin = town_motion_state_integer_position_alias;
     center.vx = origin[0];
     center.vy = origin[2];
     center.vz = origin[4] - 0x60;
-    index = (sequence->angle_step >> 1) + 0x80;
-    if (index < 0)
-        index = 0;
-    else if (index >= 0x100)
-        index = 0xFF;
-    color[1].word = index + (index << 8) + (index << 16);
+    index_or_shade = (sequence->angle_step >> 1) + 0x80;
+    if (index_or_shade < 0)
+        index_or_shade = 0;
+    else if (index_or_shade >= 0x100)
+        index_or_shade = 0xFF;
+    color[1].word = index_or_shade + (index_or_shade << 8) + (index_or_shade << 16);
     color[0].word = 0x00FFFFFF - color[1].word;
     for (layer = 2; layer >= 0; layer--) {
-        for (index = 3; index >= 0; index--) {
-            edge[0] = corner[index];
-            edge[1] = corner[(index + 1) & 3];
+        for (index_or_shade = 3; index_or_shade >= 0; index_or_shade--) {
+            edge[0] = corner[index_or_shade];
+            edge[1] = corner[(index_or_shade + 1) & 3];
             old_snowball_create_line(old_snowball_retire_transient_line, edge, color, sequence);
         }
-        for (index = 3; index >= 0; index--)
-            corner[index].vz += 0x20;
+        for (index_or_shade = 3; index_or_shade >= 0; index_or_shade--)
+            corner[index_or_shade].vz += 0x20;
     }
 }

@@ -13,5 +13,5 @@
 /* Draw the scanline effect and restore its clipping rectangle. */
 struct OrbChildEffect;
 void render_rotated_effect_quads(SignedPair16 *screen_pos, struct OrbChildEffect *effect, u32 *ordering_tag, u32 draw_mode);
-void draw_effect_and_restore_clip(struct OrbChildEffect *draw_data, GpuRectBuffer *clip_rect, SignedPair16 *screen_pos, u16 clear_rect, s16 draw_param);
+void draw_effect_and_restore_clip(struct OrbChildEffect *draw_data, GpuRectBuffer *clip_rect, SignedPair16 *screen_pos, u16 clear_rect, s16 draw_mode);
 #endif

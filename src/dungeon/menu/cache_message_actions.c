@@ -15,7 +15,7 @@ void queue_menu_message(ObjectNodeHeader *node)
     }
 }
 
-/* Queue a script message and resume the party preview when it closes. */
+/* Queue a script message and hand the menu over to finish_party_preview. */
 void queue_menu_restore_message(ObjectNodeHeader *node)
 {
     if (node != 0) {
@@ -24,7 +24,7 @@ void queue_menu_restore_message(ObjectNodeHeader *node)
     }
 }
 
-/* Run the message mode handler and defer showing the result. */
+/* Run the message mode handler and hand over to open_party_behavior_panel for the next update. */
 void schedule_party_behavior_panel(ObjectNodeHeader *node)
 {
     if (node != 0) {
@@ -36,7 +36,7 @@ void schedule_party_behavior_panel(ObjectNodeHeader *node)
 /* Play the cancellation sound and schedule the owning node to close. */
 void poll_party_menu_cancel(CachedPartyMenu *menu)
 {
-    if (g_game_work.buttons != 0 && (g_game_work.pressed_buttons & PAD_CIRCLE)) {
+    if (g_game_work.controller.held != 0 && (g_game_work.controller.pressed & PAD_CIRCLE)) {
         SD_Call(AUDIO_CANCEL);
         schedule_party_menu_close(NODE_HEADER(menu));
     }
@@ -45,7 +45,7 @@ void poll_party_menu_cancel(CachedPartyMenu *menu)
 /* Play the cancellation sound and schedule the action menu to close. */
 void poll_cached_action_owner_cancel(CachedItemActionMenu *menu)
 {
-    if (g_game_work.buttons != 0 && (g_game_work.pressed_buttons & PAD_CIRCLE)) {
+    if (g_game_work.controller.held != 0 && (g_game_work.controller.pressed & PAD_CIRCLE)) {
         SD_Call(AUDIO_CANCEL);
         schedule_action_menu_close(NODE_HEADER(menu));
     }

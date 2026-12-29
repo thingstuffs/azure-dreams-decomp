@@ -8,9 +8,8 @@
 #include "town/person/object.h"
 
 
-/*
- * Initializes entries from countdown_handler_heading_entries, clears the indexed object slot, and installs install_handler_on_timer_expiry
- * with count 13.
+/* Loads countdown_handler_heading_entries, clears the motion ID and installs install_handler_on_timer_expiry with a
+ * count of 13.
  */
 void init_countdown_handler_entry_group(TownObjectRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite)
 {

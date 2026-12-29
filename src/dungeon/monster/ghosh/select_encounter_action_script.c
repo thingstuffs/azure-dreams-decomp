@@ -4,11 +4,11 @@
 
 /* Select one of Ghosh's encounter action scripts by index, start it from the beginning and mark a script as active. */
 void select_encounter_action_script(s32 table_index) {
-    ActorRecord *state;
+    ActorRecord *actor;
 
     ghosh_script_repeat_count = 0;
-    state = NODE_BODY(ghosh_actor_node);
+    actor = NODE_BODY(ghosh_actor_node);
     ghosh_script_cursor = ghosh_encounter_action_scripts[table_index];
-    state->tail.scratch.ghosh.script_active = 1;
-    state->tail.scratch.ghosh.script_index = table_index;
+    actor->tail.scratch.ghosh.script_active = 1;
+    actor->tail.scratch.ghosh.script_index = table_index;
 }

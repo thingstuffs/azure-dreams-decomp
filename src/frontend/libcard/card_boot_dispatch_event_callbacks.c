@@ -11,11 +11,11 @@
 
 
 
-/* Dispatches a nonzero handler result through the current mode's callback table. */
+/* Polls the card events of the current mode and, if one came, returns its handler's result, else 0. */
 s32 card_boot_dispatch_event_callbacks(void)
 {
     CallbackWork callback_sets;
-    card_event_callback_fn *first_callbacks;
+    card_event_callback_fn *software_callbacks;
     s32 mode;
     s32 result;
 
@@ -23,11 +23,11 @@ s32 card_boot_dispatch_event_callbacks(void)
     callback_sets.hardware = card_hardware_handlers;
     result = 0;
     mode = card_event_backend_mode[0];
-    first_callbacks = callback_sets.software.handlers;
+    software_callbacks = callback_sets.software.handlers;
     if (mode == CARD_EVENTS_SOFTWARE) {
         result = card_boot_poll_software_events();
         if (result != 0) {
-            result = first_callbacks[result]();
+            result = software_callbacks[result]();
         }
     } else if (mode == CARD_EVENTS_HARDWARE) {
         result = card_boot_take_hardware_status();

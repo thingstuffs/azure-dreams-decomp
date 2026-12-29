@@ -7,19 +7,19 @@
 
 /* Applies an eligible nearby object's effects and updates its callback. */
 s32 trigger_effect_when_in_range(TownRangeEntry *entry) {
-    s32 coord_value_3;
+    s32 y_gap;
     s32 offset_x;
     TownRangeCallback callback;
     s16 distance_x;
-    s16 distance_z;
+    s16 distance_y;
 
     offset_x = entry->x - view_reference_entity.x.w.i;
     distance_x = abs(offset_x);
-    distance_z = abs(entry->y - view_reference_entity.y.w.i);
+    distance_y = abs(entry->y - view_reference_entity.y.w.i);
     if (test_resident_bitmap_bit(entry->required_flag) != 0) {
         if (entry->inner_range_x >= distance_x) {
-            coord_value_3 = distance_z;
-            if (entry->inner_range_y >= coord_value_3) {
+            y_gap = distance_y;
+            if (entry->inner_range_y >= y_gap) {
                 tw_sd_sq_ld_call(entry->stream_index, entry->sequence_command);
                 callback = replay_map_sequence_on_leaving_range;
                 entry->callback = callback;

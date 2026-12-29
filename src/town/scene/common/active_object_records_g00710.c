@@ -13,13 +13,13 @@
 
 /* Returns 1 if the item's record flags are 8 or 9 and get_goods_history_variant returns 0, else 0. */
 s32 is_locked_flags_8_or_9_item(DungeonItemEntry *item) {
-    s32 entry_value;
+    s32 item_flags;
     ItemRecord *records;
 
     records = town_scene_root->links->item_categories[item->kind].records.full;
-    entry_value = (s16)records[item->subtype].flags;
+    item_flags = (s16)records[item->subtype].flags;
     if (get_goods_history_variant() == 0) {
-        if (entry_value >= 8 && entry_value <= 9) {
+        if (item_flags >= 8 && item_flags <= 9) {
             return 1;
         }
     }
@@ -54,7 +54,7 @@ DungeonItemEntry *build_furniture_and_gift_shop_list(DungeonItemEntry *unused)
         optional_record->amount = 0;
     }
 
-    for (record_id = 1; record_id < 0x20; record_id++) {
+    for (record_id = 1; record_id < ITEM_REMOVE_ALL_FURNITURE; record_id++) {
         checked_count = record_count + record_id;
         slot = checked_count - 1;
         checked_record = &town_event_records[slot];
@@ -80,19 +80,21 @@ DungeonItemEntry *build_furniture_and_gift_shop_list(DungeonItemEntry *unused)
     end_record->kind = ITEM_KIND_FURNITURE;
     end_record->subtype = ITEM_REMOVE_ALL_FURNITURE;
     end_record = record_count + tail_base;
-    end_record->kind = 0;
+    end_record->kind = ITEM_KIND_NONE;
     end_record->subtype = 0;
     return tail_base;
 }
 
-/* Register the checked event records through the shared open_shop service in mode 0. */
+/* Opens the shop with the entries of build_furniture_and_gift_shop_list, furniture and gifts; keeps and returns its
+ * handle. */
 ObjectNodeHeader *open_furniture_and_gift_shop(void) {
     clear_bytes(town_event_records, 0x100);
     build_furniture_and_gift_shop_list(town_event_records);
     return fur_shop_menu_node = town_scene_root->services->open_shop(0, 0, 1, town_event_records);
 }
 
-/* Register coordinate event records through the shared open_shop service in mode 1. */
+/* Open the shop in mode 1 with a copy of the inventory, marking zero-price items unavailable. Save and return the
+ * menu node. */
 ObjectNodeHeader *open_shop_with_inventory_items(void) {
     clear_bytes(town_event_records, 0x100);
     copy_item_list_and_mark_unavailable(town_event_records);

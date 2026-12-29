@@ -3,7 +3,8 @@
 
 #include "common.h"
 
-/* Resident word saved to and restored from the runtime page at offset 0x3180. */
+/* Copies of the option color and draw mode kept outside the game state, written back into its options when a restore
+ * is requested. */
 extern u32 saved_option_color;
 extern u8 saved_option_draw_mode;
 

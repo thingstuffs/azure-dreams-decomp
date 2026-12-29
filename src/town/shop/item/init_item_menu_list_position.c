@@ -5,7 +5,7 @@
 #include "shared/direction.h"
 
 /* Copies two templates into linked records and initializes position and offset vectors. */
-void init_item_menu_list_position(ItemMenuListMotion *motion, ItemMenuDisplayLinks *config, StorageDisplayBlock *display,
+void init_item_menu_list_position(ItemMenuListMotion *motion, ItemMenuDisplayLinks *config, MenuDisplayBlock *display,
                                   ItemMenuDisplayPosition *position, s32 x, s32 y) {
     MenuDisplayBlock *display_defaults = &display_block_defaults;
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
@@ -21,7 +21,7 @@ void init_item_menu_list_position(ItemMenuListMotion *motion, ItemMenuDisplayLin
     position->words.rotation_z_offset_x = vector_defaults->rotation_z_offset_x;
     position->words.offset_yz = vector_defaults->offset_yz;
     config->position = position;
-    config->display = &display->display;
+    config->display = &display->fields;
     config->draw_commands = 0;
     config->position->position.rotation_y = -ANGLE_QUARTER_TURN;
     config->display->x = x;

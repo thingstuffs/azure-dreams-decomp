@@ -16,15 +16,15 @@
 /* Deactivate the object when triggered; otherwise update its spin from nearby motion and advance rotation. */
 void update_player_spun_object(TownObjectRecord *object, ObjectPosition *origin, LitMeshSprite *mesh) {
     TownSpawnEntry *spawn_entry;
-    ObjectPosition *town_state;
+    ObjectPosition *reference_position;
     s32 dx;
-    s32 dy;
+    s32 origin_x_or_dy;
     s32 near_x;
     s32 speed_sq;
-    s32 position_y;
+    s32 speed_or_origin_y;
     s32 raw_speed;
     s32 angle_step;
-    s32 t;
+    s32 raw_angle;
 
     if (classify_object_by_spawn_flags_and_window(object, origin) != 0) {
         spawn_entry = object->spawn_entry;
@@ -36,42 +36,42 @@ void update_player_spun_object(TownObjectRecord *object, ObjectPosition *origin,
         return;
     }
 
-    raw_speed = (u16)object->unk_66;
-    position_y = object->unk_66;
-    if (position_y >= 0x100) {
-        object->unk_66 = raw_speed - 0x20;
+    raw_speed = (u16)object->work_66;
+    speed_or_origin_y = object->work_66;
+    if (speed_or_origin_y >= 0x100) {
+        object->work_66 = raw_speed - 0x20;
     } else {
-        if (position_y >= 0x10) {
-            object->unk_66 = raw_speed - 0x10;
+        if (speed_or_origin_y >= 0x10) {
+            object->work_66 = raw_speed - 0x10;
         } else {
-            object->unk_66 = 0;
+            object->work_66 = 0;
         }
     }
-    town_state = &view_reference_entity;
-    dx = town_state->x.w.i;
-    dy = origin->x.w.i;
-    position_y = origin->y.w.i;
-    dx -= dy;
+    reference_position = &view_reference_entity;
+    dx = reference_position->x.w.i;
+    origin_x_or_dy = origin->x.w.i;
+    speed_or_origin_y = origin->y.w.i;
+    dx -= origin_x_or_dy;
     dx = abs(dx);
     dx = (s16)dx;
-    dy = town_state->y.w.i;
+    origin_x_or_dy = reference_position->y.w.i;
     near_x = dx < 0x81;
-    dy -= position_y;
-    dy = abs(dy);
+    origin_x_or_dy -= speed_or_origin_y;
+    origin_x_or_dy = abs(origin_x_or_dy);
 
-    if (near_x && ((s16)dy < 0x81)) {
-        speed_sq = (town_state->velocity_x.w.i * town_state->velocity_x.w.i) +
-              (town_state->velocity_y.w.i * town_state->velocity_y.w.i);
-        object->unk_66 += (s32)(speed_sq + ((u32)speed_sq >> 31)) >> 1;
+    if (near_x && ((s16)origin_x_or_dy < 0x81)) {
+        speed_sq = (reference_position->velocity_x.w.i * reference_position->velocity_x.w.i) +
+              (reference_position->velocity_y.w.i * reference_position->velocity_y.w.i);
+        object->work_66 += (s32)(speed_sq + ((u32)speed_sq >> 31)) >> 1;
     }
 
-    if (object->unk_66 >= 0x601) {
-        object->unk_66 = 0x600;
+    if (object->work_66 >= 0x601) {
+        object->work_66 = 0x600;
     }
 
-    angle_step = (u16)object->unk_66 + 0x80;
+    angle_step = (u16)object->work_66 + 0x80;
     mesh->rotation[2] += angle_step;
-    t = (u16)mesh->rotation[2];
-    mesh->rotation[2] = t & ANGLE_MASK;
+    raw_angle = (u16)mesh->rotation[2];
+    mesh->rotation[2] = raw_angle & ANGLE_MASK;
 
 }

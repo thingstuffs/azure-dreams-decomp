@@ -23,7 +23,8 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/actor/motion.h"
 
-/* Moves the actor and updates its animation, movement state, and map flags. */
+/* Starts the frog player's step onto an open tile ahead: moves its occupancy mark and picks the hop or the fast
+ * walk. If the way is blocked, gives control back to the player. */
 void begin_player_frog_step(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     GameWork *globals;
@@ -31,7 +32,7 @@ void begin_player_frog_step(PlayerRecord *player, ObjectPosition *position, Spri
     s16 move_result;
     DungeonGlobalStatus *move_state;
     DungeonGlobalStatus *updated_state;
-    void **anim_table;
+    SpriteSourceEntry **anim_table;
     s32 direction;
 
     globals = &g_game_work;
@@ -56,21 +57,21 @@ void begin_player_frog_step(PlayerRecord *player, ObjectPosition *position, Spri
 
         if (movement_kind != STEP_DROP) {
             if (GAME_STATE->log.head.flags & LOG_RESTORE) {
-                void **anim_entry;
+                SpriteSourceEntry **anim_entry;
 
                 move_state->flags |= TURN_FAST;
-                anim_table = actor_default_frames;
+                anim_table = player_frog_direction_frames;
                 if (sprite->frameTable != anim_table) {
                     sprite->frameTable = anim_table;
                     direction = (globals->view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
                     anim_entry = anim_table + (direction & DIRECTION_MASK);
                     select_record_entry_and_value(sprite, *anim_entry, 0);
                 }
-            } else if ((globals->buttons & PAD_CIRCLE) && check_fast_turn_allowed()) {
-                void **alternate_anim;
+            } else if ((globals->controller.held & PAD_CIRCLE) && check_fast_turn_allowed()) {
+                SpriteSourceEntry **alternate_anim;
 
                 move_state->flags |= TURN_FAST;
-                alternate_anim = actor_default_frames;
+                alternate_anim = player_frog_direction_frames;
                 sprite->frameTable = alternate_anim;
                 direction = (globals->view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
                 select_record_entry_and_value(sprite, alternate_anim[direction & DIRECTION_MASK], 0);
@@ -86,9 +87,9 @@ void begin_player_frog_step(PlayerRecord *player, ObjectPosition *position, Spri
             advance_party_turn_fractions(actor->creature.next_actor_header);
             advance_non_party_turn_fractions(actor->creature.next_actor_header);
             if (!(updated_state->flags & TURN_FAST)) {
-                sprite->frameTable = actor_default_frames;
+                sprite->frameTable = player_frog_direction_frames;
                 direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
-                select_record_entry_and_value(sprite, actor_default_frames[direction & DIRECTION_MASK], 0);
+                select_record_entry_and_value(sprite, player_frog_direction_frames[direction & DIRECTION_MASK], 0);
                 player->actor.action_id = PLAYER_STATE_FROG_WALK;
             } else {
                 player->actor.action_id = PLAYER_STATE_FROG_WALK;
@@ -96,9 +97,9 @@ void begin_player_frog_step(PlayerRecord *player, ObjectPosition *position, Spri
             updated_state->movement_frames_left = 8;
         } else {
             player->actor.action_state_flags |= ACTION_NO_GRAVITY | ACTION_NO_LANDING;
-            sprite->frameTable = actor_default_frames + 8;
+            sprite->frameTable = player_frog_direction_frames + 8;
             direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
-            select_record_entry_and_value(sprite, (actor_default_frames + 8)[direction & DIRECTION_MASK], 0);
+            select_record_entry_and_value(sprite, (player_frog_direction_frames + 8)[direction & DIRECTION_MASK], 0);
             if (move_kind < STEP_DROP) {
                 player->actor.action_work.player.input_flags |= PLAYER_LANDING_DUE;
             } else if (move_kind == STEP_DOWN || move_kind == STEP_DROP) {
@@ -114,9 +115,9 @@ void begin_player_frog_step(PlayerRecord *player, ObjectPosition *position, Spri
         }
         append_packed_action_record(actor, LOG_ACTION_MOVE, 0, 0);
     } else {
-        void **idle_anim;
+        SpriteSourceEntry **idle_anim;
 
-        idle_anim = actor_default_frames;
+        idle_anim = player_frog_direction_frames;
         sprite->frameTable = idle_anim;
         direction = (globals->view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
         select_record_entry_and_value(sprite, idle_anim[direction & DIRECTION_MASK], 0);

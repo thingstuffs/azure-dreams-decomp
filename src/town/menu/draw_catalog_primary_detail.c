@@ -9,7 +9,7 @@
 
 #include "sdk/libgpu_types.h"
 
-/* Clear display regions and draw the selected entry images and number label. */
+/* Clears the detail areas and draws the selected entry's text, habitat, description lines and number. */
 void draw_catalog_primary_detail(CatalogDisplay *entry_state)
 {
     RECT clear_rect;
@@ -44,7 +44,7 @@ void draw_catalog_primary_detail(CatalogDisplay *entry_state)
 
     entry_index = entry_state->selected_entry;
     draw_vram_glyph_text(*catalog_glyphs[entry_index].habitat_text_ref,
-                  0x1CF - catalog_glyphs[entry_index].label_width, 0xB0);
+                  0x1CF - catalog_glyphs[entry_index].habitat_text_length, 0xB0);
 
     entry_index = entry_state->selected_entry;
     pos = 0;

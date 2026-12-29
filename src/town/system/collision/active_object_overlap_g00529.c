@@ -33,23 +33,23 @@ s32 is_angle_within_tolerance(s32 value_a, s32 value_b) {
  * requiring a low-12-bit angle match within 511 for node types two and three.
  */
 SceneCollider *find_overlapping_active_node(SceneCollider *origin) {
-    CollisionBounds *node_field_c;
+    CollisionBounds *node_bounds;
     ObjectPosition *node_position;
     ObjectPosition *origin_position;
-    CollisionBounds *origin_field_c;
+    CollisionBounds *origin_bounds;
     SceneCollider *node;
 
     node = origin->next;
-    origin_field_c = origin->bounds;
+    origin_bounds = origin->bounds;
     origin_position = origin->position;
     if (node != origin) {
         do {
             node_position = node->position;
-            node_field_c = node->bounds;
+            node_bounds = node->bounds;
             if (node->active != 0) {
                 if (node->mode < 2 || node->mode > 3 ||
                     (is_angle_within_tolerance(node->angle, origin->angle) != 0)) {
-                    if (offset_boxes_overlap(origin_field_c, origin_position, node_field_c, node_position) != 0) {
+                    if (offset_boxes_overlap(origin_bounds, origin_position, node_bounds, node_position) != 0) {
                         return node;
                     }
                 }

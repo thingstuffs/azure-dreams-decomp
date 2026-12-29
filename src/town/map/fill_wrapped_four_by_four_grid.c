@@ -13,14 +13,14 @@ void fill_wrapped_four_by_four_grid(s32 start_x, s16 start_y, s16 unused_value) 
     s32 wrapped_y;
     s32 origin_x;
     s32 x_limit;
-    GameWork *state;
+    GameWork *game_work;
     MapGrid *grid;
     u16 *cells;
 
     x = (s16)start_x;
-    state = &g_game_work;
-    grid = &state->map;
-    cells = state->map.cells;
+    game_work = &g_game_work;
+    grid = &game_work->map;
+    cells = game_work->map.cells;
     origin_x = start_x;
     end_x = x + 4;
     if (x < end_x) {

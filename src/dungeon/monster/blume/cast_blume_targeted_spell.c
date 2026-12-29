@@ -29,17 +29,18 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/actor/state.h"
 
+enum { BLUME_SPELL_BRIGHT_MASK = 7 };
 
-/* Process item use, spawn its visual effect, and finish the action when ready. */
-/* Starts a targeted spell, emits randomly colored sprite particles during casting, then restores movement
- * and status. */
+
+/* Runs Blume's spell action: casts the chosen ability, scatters randomly colored particles until the cast pose, then
+ * stands again and ends the turn. */
 void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *action_sprite, ActorRecord *actor_body)
 {
     ActorAbility *ability;
     s16 use_player;
     ActorRecord *target_actor;
     s16 effect_count;
-    s32 dim_channel;
+    enum { BLUME_DIM_LEVEL = 0x20 };
 
     use_player = 0;
     switch (body->action_phase) {
@@ -87,22 +88,17 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
 
         if (ability->id != 0) {
             SpriteFrameState *target_sprite;
-            s32 target_player;
 
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
 
-            target_player = use_player;
-            if (target_player != 0) {
+            if (use_player != 0) {
                 target_actor = primary_actor_record;
                 actor_body->creature.target = target_actor;
                 target_sprite = NODE_HEADER(target_actor)->sprite;
                 actor_body->creature.target_tile_x = target_sprite->tile_x;
                 actor_body->creature.target_tile_y = target_sprite->tile_y;
             } else {
-                u8 item_id;
-
-                item_id = ability->id;
-                if (spell_definitions[item_id].aim == SPELL_AIM_TARGET) {
+                if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
                     target_actor = actor_body->creature.target;
                     if (target_actor != 0) {
                         target_sprite = NODE_HEADER(target_actor)->sprite;
@@ -110,16 +106,16 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
                         actor_body->creature.target_tile_y = target_sprite->tile_y;
                     }
                 } else {
-                    s32 dx;
-                    s32 dy;
+                    s32 target_x;
+                    s32 target_y;
 
                     actor_body->creature.target = scan_actor_along_heading(
                         actor_body, action_sprite->tile_x, action_sprite->tile_y,
                         actor_body->creature.facing, SPELL_CAST_SCAN_TILES);
-                    dx = abs(actor_body->creature.target_tile_x);
-                    dy = abs(actor_body->creature.target_tile_y);
-                    actor_body->creature.target_tile_x = dx;
-                    actor_body->creature.target_tile_y = dy;
+                    target_x = abs(actor_body->creature.target_tile_x);
+                    target_y = abs(actor_body->creature.target_tile_y);
+                    actor_body->creature.target_tile_x = target_x;
+                    actor_body->creature.target_tile_y = target_y;
                 }
             }
 
@@ -153,7 +149,6 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
     /* fallthrough */
     case ACTOR_HELD_SPELL_RELEASE:
         effect_count = 0;
-        dim_channel = 0x20;
         for (; effect_count < 1; effect_count++) {
             ObjectNodeHeader *effect_node;
 
@@ -162,8 +157,8 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
                 BlumeFadingMotionBody *effect_data;
                 SpriteFrameState *sprite;
                 ObjectPosition *effect_pos;
-                s32 dx;
-                s32 dy;
+                s32 offset_x;
+                s32 offset_y;
                 s32 color_bits;
 
                 effect_data = NODE_BODY(effect_node);
@@ -173,35 +168,35 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
                 register_node(effect_node, render_visible_sprite_chain);
 
                 sprite = effect_node->sprite;
-                sprite->tpage_abr = dim_channel;
+                sprite->tpage_abr = BLEND_ADD;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 effect_pos = effect_node->position;
                 effect_pos->x.w.i = motion->x.w.i;
                 effect_pos->y.w.i = motion->y.w.i;
                 effect_pos->z.w.i = motion->z.w.i;
 
-                dx = (rand() & 0x3F) - 0x20;
-                dy = (rand() & 0x3F) - 0x20;
-                effect_pos->x.w.i += dx;
-                effect_pos->y.w.i += dy;
+                offset_x = (rand() & 0x3F) - 0x20;
+                offset_y = (rand() & 0x3F) - 0x20;
+                effect_pos->x.w.i += offset_x;
+                effect_pos->y.w.i += offset_y;
                 sprite->scale_x = ONE;
                 sprite->scale_y = ONE;
 
-                color_bits = rand() & 7;
+                color_bits = rand() & BLUME_SPELL_BRIGHT_MASK;
                 if (color_bits & 1) {
                     sprite->color.c.r = COLOR_NEUTRAL_LEVEL;
                 } else {
-                    sprite->color.c.r = dim_channel;
+                    sprite->color.c.r = BLUME_DIM_LEVEL;
                 }
                 if (color_bits & 2) {
                     sprite->color.c.g = COLOR_NEUTRAL_LEVEL;
                 } else {
-                    sprite->color.c.g = dim_channel;
+                    sprite->color.c.g = BLUME_DIM_LEVEL;
                 }
                 if (color_bits & 4) {
                     sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 } else {
-                    sprite->color.c.b = dim_channel;
+                    sprite->color.c.b = BLUME_DIM_LEVEL;
                 }
                 effect_data->initial_red = sprite->color.c.r;
                 effect_data->initial_green = sprite->color.c.g;
@@ -245,10 +240,7 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, action_sprite->tile_x, action_sprite->tile_y);
         if (action_sprite->frameTable != blume_direction_frames) {
-            u8 *facing_frames;
-
-            facing_frames = blume_direction_frames;
-            SELECT_VIEW_FRAMES(action_sprite, facing_frames, actor_body->creature.facing);
+            SELECT_VIEW_FRAMES(action_sprite, blume_direction_frames, actor_body->creature.facing);
             action_sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         if (g_dungeon_status.active_actor != 0) {

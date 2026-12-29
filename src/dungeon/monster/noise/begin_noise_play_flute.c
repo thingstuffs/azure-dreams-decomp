@@ -38,9 +38,9 @@ void begin_noise_play_flute(ActorRecord *body, ObjectPosition *position, SpriteF
 /* ActorRecord.action_phase of the action with the flute. */
 enum NoiseFlutePhase {
     NOISE_FLUTE_WAIT = 0, /* wait for the ticks; off screen go on at once */
-    NOISE_FLUTE_PLAY = 1, /* play the sound and create the effect mesh */
+    NOISE_FLUTE_PLAY = 1, /* play the sound if on screen; create the effect sprite at the target or at Noise */
     NOISE_FLUTE_HOLD = 2, /* wait 45 ticks; off screen go on at once */
-    NOISE_FLUTE_FINISH = 3, /* bind the magic of the target, spend MP, give control back */
+    NOISE_FLUTE_FINISH = 3, /* try to bind the magic of the target if there is one, spend MP, give control back */
 };
 
 /* Noise plays: a sprite appears at the target, or at Noise without one. After 45 ticks, or at once off screen, it
@@ -49,21 +49,22 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
     SVECTOR delta;
     DepthProjectionWork projection;
     TimedActorVisualEffectBody *effect_body;
-    SpriteFrameState *effect_mesh;
+    SpriteFrameState *effect_sprite;
     ObjectPosition *anchor_pos;
     SpriteFrameState *owner_sprite;
-    ObjectPosition *linked_owner;
+    ObjectPosition *linked_position;
     ActorRecord *linked_body;
     ObjectNodeHeader *owner;
     s16 count;
     ObjectNodeHeader *node;
     ObjectPosition *spawn_position;
-    s32 anchor_height;
-    s32 first_height;
+    s32 anchor_depth;
+    s32 effect_depth;
     u16 anchor_z;
-    s32 call_value;
-    s32 mesh_flags;
-    s32 lookup_value;
+    s32 first_frame;
+    s32 sprite_flags;
+    s32 coordinate;
+    s32 direction_bias;
 
     owner = NODE_HEADER(body);
     switch (body->action_phase) {
@@ -96,25 +97,25 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
                 effect_body->reference_position = position;
                 effect_body->use_linked_position = 0;
             } else {
-                linked_owner = NODE_HEADER(linked_body)->position;
+                linked_position = NODE_HEADER(linked_body)->position;
                 effect_body->use_linked_position = 1;
-                effect_body->reference_position = linked_owner;
+                effect_body->reference_position = linked_position;
             }
             effect_body->direction = actor->creature.facing;
-            effect_mesh = node->sprite;
+            effect_sprite = node->sprite;
             anchor_pos = effect_body->reference_position;
-            *effect_mesh = *sprite;
-            mesh_flags = effect_mesh->flags;
-            effect_mesh->scale_x = effect_mesh->scale_y = ONE / 4;
-            effect_mesh->color.c.r = effect_mesh->color.c.g = effect_mesh->color.c.b = COLOR_NEUTRAL_LEVEL;
-            effect_mesh->tpage_abr = BLEND_ADD;
-            effect_mesh->clut = -CLUT_ROWS(2);
-            mesh_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            effect_mesh->flags = mesh_flags;
+            *effect_sprite = *sprite;
+            sprite_flags = effect_sprite->flags;
+            effect_sprite->scale_x = effect_sprite->scale_y = ONE / 4;
+            effect_sprite->color.c.r = effect_sprite->color.c.g = effect_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+            effect_sprite->tpage_abr = BLEND_ADD;
+            effect_sprite->clut = -CLUT_ROWS(2);
+            sprite_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            effect_sprite->flags = sprite_flags;
             register_node(node, project_sprite_chain);
-            call_value = noise_flute_effect_frames[0];
-            effect_mesh->frameTable = noise_flute_effect_frames;
-            select_sprite_entry(effect_mesh, call_value, 0);
+            first_frame = noise_flute_effect_frames[0];
+            effect_sprite->frameTable = noise_flute_effect_frames;
+            select_sprite_entry(effect_sprite, first_frame, 0);
             spawn_position = node->position;
             spawn_position->x.w.i = anchor_pos->x.w.i;
             spawn_position->y.w.i = anchor_pos->y.w.i;
@@ -131,22 +132,22 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
                 projection.position.vx = spawn_position->x.w.i;
                 projection.position.vy = spawn_position->y.w.i;
                 projection.position.vz = spawn_position->z.w.i;
-                first_height = RotTransPers(&projection.position, &projection.screen_xy,
+                effect_depth = RotTransPers(&projection.position, &projection.screen_xy,
                     &projection.depth_cue, &projection.gte_flag);
-                mesh_flags = ((u16)(anchor_pos->x.w.i));
-                projection.position.vx = mesh_flags;
-                mesh_flags = ((u16)(anchor_pos->y.w.i));
-                projection.position.vy = mesh_flags;
-                mesh_flags = ((u16)(anchor_pos->z.w.i));
-                projection.position.vz = mesh_flags;
-                anchor_height = RotTransPers(&projection.position, &projection.screen_xy,
+                coordinate = ((u16)(anchor_pos->x.w.i));
+                projection.position.vx = coordinate;
+                coordinate = ((u16)(anchor_pos->y.w.i));
+                projection.position.vy = coordinate;
+                coordinate = ((u16)(anchor_pos->z.w.i));
+                projection.position.vz = coordinate;
+                anchor_depth = RotTransPers(&projection.position, &projection.screen_xy,
                     &projection.depth_cue, &projection.gte_flag);
-                lookup_value = view_direction_depth_biases[VIEW_DIRECTION(effect_body->direction)];
-                effect_mesh->depth_bias = first_height - anchor_height - (lookup_value << 1);
+                direction_bias = view_direction_depth_biases[VIEW_DIRECTION(effect_body->direction)];
+                effect_sprite->depth_bias = effect_depth - anchor_depth - (direction_bias << 1);
                 continue;
             }
             spawn_position->z.w.i = anchor_z - 0x1E;
-            effect_mesh->depth_bias = 4;
+            effect_sprite->depth_bias = 4;
 
         } while (++count < 1);
         body->action_timer = 0x2D;

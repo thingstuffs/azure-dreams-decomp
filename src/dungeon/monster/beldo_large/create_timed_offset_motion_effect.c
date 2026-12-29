@@ -11,43 +11,43 @@
 
 /* Create an offset object and initialize its motion and render data. */
 void create_timed_offset_motion_effect(ObjectNodeHeader *unused, s16 duration, s32 offset_x, s32 offset_y, s32 offset_z) {
-    s32 fixed_value;
+    s32 target_y;
     ObjectNodeHeader *obj;
-    TimedOffsetMotionBody *work;
-    ObjectPosition *prim;
-    SpriteFrameState *packet;
+    TimedOffsetMotionBody *body;
+    ObjectPosition *position;
+    SpriteFrameState *sprite;
 
     obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (obj != 0) {
-        work = NODE_BODY(obj);
-        work->timer = duration;
+        body = NODE_BODY(obj);
+        body->timer = duration;
         obj->update_callback = advance_beldo_large_particle;
         register_node(obj, project_sprite_chain);
-        packet = obj->sprite;
-        packet->tpage_abr = BLEND_ADD;
-        packet->depth_bias = 0;
-        packet->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        prim = obj->position;
-        prim->x.v = view_reference_entity.x.v;
-        prim->y.v = view_reference_entity.y.v;
-        prim->z.v = view_reference_entity.z.v;
-        prim->x.w.i += offset_x;
-        prim->y.w.i += offset_y;
-        prim->z.w.i += offset_z;
-        work->target_x = view_reference_entity.x.w.i;
-        fixed_value = (u16)view_reference_entity.y.w.i;
-        work->target_y = fixed_value;
-        work->target_z = view_reference_entity.z.w.i;
-        work->velocity_x = (-(offset_x << 16) / (duration / 8)) / 2;
-        work->velocity_y = (-(offset_y << 16) / (duration / 8)) / 2;
-        work->velocity_z = (-(offset_z << 16) / (duration / 8)) / 2;
-        work->acceleration_x = (-(offset_x << 16) / (duration / 8)) / 4;
-        work->acceleration_y = (-(offset_y << 16) / (duration / 8)) / 4;
-        work->acceleration_z = (-(offset_z << 16) / (duration / 8)) / 4;
-        packet = obj->sprite;
-        packet->scale_x = packet->scale_y = ONE;
-        packet->color.c.r = packet->color.c.g = packet->color.c.b = 0;
-        __builtin_memcpy(work->sprite_commands, timed_offset_motion_effect_commands, sizeof(work->sprite_commands));
-        packet->source = work->sprite_commands;
+        sprite = obj->sprite;
+        sprite->tpage_abr = BLEND_ADD;
+        sprite->depth_bias = 0;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        position = obj->position;
+        position->x.v = view_reference_entity.x.v;
+        position->y.v = view_reference_entity.y.v;
+        position->z.v = view_reference_entity.z.v;
+        position->x.w.i += offset_x;
+        position->y.w.i += offset_y;
+        position->z.w.i += offset_z;
+        body->target_x = view_reference_entity.x.w.i;
+        target_y = (u16)view_reference_entity.y.w.i;
+        body->target_y = target_y;
+        body->target_z = view_reference_entity.z.w.i;
+        body->velocity_x = (-(offset_x << 16) / (duration / 8)) / 2;
+        body->velocity_y = (-(offset_y << 16) / (duration / 8)) / 2;
+        body->velocity_z = (-(offset_z << 16) / (duration / 8)) / 2;
+        body->acceleration_x = (-(offset_x << 16) / (duration / 8)) / 4;
+        body->acceleration_y = (-(offset_y << 16) / (duration / 8)) / 4;
+        body->acceleration_z = (-(offset_z << 16) / (duration / 8)) / 4;
+        sprite = obj->sprite;
+        sprite->scale_x = sprite->scale_y = ONE;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
+        __builtin_memcpy(body->sprite_commands, timed_offset_motion_effect_commands, sizeof(body->sprite_commands));
+        sprite->source = body->sprite_commands;
     }
 }

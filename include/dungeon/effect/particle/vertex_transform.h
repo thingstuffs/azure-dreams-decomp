@@ -13,6 +13,6 @@ typedef struct VertexTransformRequest {
     unsigned short rotation_mode;
 } VertexTransformRequest;
 
-void transform_rotated_vertices(void *transform_data);
+void transform_rotated_vertices(void *request);
 
 #endif

@@ -8,13 +8,13 @@
 
 /* Passes a nonzero table entry to display_message_after_actor_name in DUNGEON_MODE_FIRST_VISIT. */
 s32 reject_forbidden_familiar_recall(s32 entry_index) {
-    void *entry;
+    void *familiar;
 
 
-    entry = dungeon_player_actor->tail.player.familiars[(s16)entry_index];
-    if (entry != 0) {
+    familiar = dungeon_player_actor->tail.player.familiars[(s16)entry_index];
+    if (familiar != 0) {
         if (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_FIRST_VISIT) {
-            display_message_after_actor_name(entry, dungeon_familiar_recall_floor_forbidden_tail_message);
+            display_message_after_actor_name(familiar, dungeon_familiar_recall_floor_forbidden_tail_message);
             return 1;
         }
     }

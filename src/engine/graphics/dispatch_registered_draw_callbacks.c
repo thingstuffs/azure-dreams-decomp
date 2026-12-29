@@ -16,10 +16,10 @@ void dispatch_registered_draw_callbacks(void)
     for (i = 0; i < DRAW_CALLBACK_COUNT; i++) {
         s32 (*callback)() = registered_draw_callbacks[i];
         if (callback != 0) {
-            ObjectNodeHeader *entry = registered_draw_objects[i];
-            if (entry != 0) {
-                if (!(entry->flags & NODE_SKIP_DRAW)) {
-                    callback(entry + 1, entry->position, entry->sprite);
+            ObjectNodeHeader *node = registered_draw_objects[i];
+            if (node != 0) {
+                if (!(node->flags & NODE_SKIP_DRAW)) {
+                    callback(node + 1, node->position, node->sprite);
                     if (is_frame_packet_arena_overflowed(g_game_work.draw_buffer->packetCursor)) {
                         break;
                     }

@@ -6,7 +6,9 @@
  * a tile that is occupied, off the map or without a floor. */
 enum MovementCheck {
     MOVE_OCCUPIED = -1, /* another actor stands on the tile */
-    MOVE_BLOCKED = 0, /* wall, closed diagonal corner, blocked or Holy Beam tile, Holy Beam room, or no floor */
+    MOVE_BLOCKED = 0, /* wall, closed diagonal corner, blocked or Holy Beam tile, no floor, or a Holy Beam room entered
+                       * from outside the rooms by an actor not on the player's side;
+                       * check_movement_clearance_and_height also stops at a hover-only tile */
     MOVE_LEVEL = 1, /* free, same height */
     MOVE_DOWN = 2, /* free, the floor there is lower */
     MOVE_UP = 3, /* free, the floor there is higher */

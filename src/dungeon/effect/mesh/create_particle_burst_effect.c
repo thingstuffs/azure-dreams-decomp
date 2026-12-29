@@ -11,23 +11,23 @@ void create_radial_spell_vertex_strip(ObjectNodeHeader *line)
 {
     s32 entry_index;
     ObjectNodeHeader *object;
-    ShadedVertexStripRecord *data;
+    ShadedVertexStripRecord *strip;
     InterpolatedLineBody *motion;
 
     object = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
     entry_index = 0;
     if (object != NULL) {
         object->update_callback = D_800251E8;
-        data = NODE_BODY(object);
+        strip = NODE_BODY(object);
         motion = NODE_BODY(line);
-        data->spell = motion->spell;
-        data->phase = 0;
-        data->phase_ticks = 0;
-        data->angle_step = 0;
+        strip->spell = motion->spell;
+        strip->phase = 0;
+        strip->phase_ticks = 0;
+        strip->angle_step = 0;
         do {
-            data->radius[entry_index] = 0;
-            data->angle[entry_index] = ((entry_index % 6) * 0x2AA) + (rand() % 33) - 0x10;
-            data->height[entry_index] = (rand() % 9) - 4;
+            strip->radius[entry_index] = 0;
+            strip->angle[entry_index] = ((entry_index % 6) * 0x2AA) + (rand() % 33) - 0x10;
+            strip->height[entry_index] = (rand() % 9) - 4;
             entry_index++;
         } while (entry_index < 0x1E);
         register_node(object, D_80024D84);

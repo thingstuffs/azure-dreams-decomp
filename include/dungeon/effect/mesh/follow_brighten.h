@@ -59,16 +59,16 @@ typedef struct RadialTargetSpellBody {
 #include "sdk/libgte.h"
 #include "shared/scratchpad.h"
 extern u8 shaded_line_color_scale_table[];
-void apply_random_wind_hp_gain(ActorRecord *entity, s32 value_id, ActorRecord *source);
+void apply_random_wind_hp_gain(ActorRecord *entity, s32 variant, ActorRecord *source);
 void write_fixed_palette_pixels(void);
 void animate_sprite_once_counting_for_owner(OwnerCounterSpriteBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 ObjectNodeHeader *create_owner_counter_sprite_effect(RadialTargetSpellBody *owner, ObjectPosition *origin);
 void advance_height_offset_and_placement(RadialHeightSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);
-ObjectNodeHeader *create_radial_height_offset_effect(RadialTargetSpellBody *owner, ObjectPosition *origin, s16 motion, s16 frame);
+ObjectNodeHeader *create_radial_height_offset_effect(RadialTargetSpellBody *owner, ObjectPosition *origin, s16 height_offset, s16 frame);
 s32 queue_shaded_line_segments(RadialTargetSpellBody *unused_0, ObjectPosition *origin, SpriteFrameState *unused_sprite, s16 point_scale, s16 plane_z, s32 *points, u8 intensity, s16 color_phase);
 s32 queue_height_offset_rings(RadialTargetSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 s32 queue_phase_shifted_rings(RadialTargetSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 s32 draw_remaining_shaded_rings(RadialTargetSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-s32 draw_radial_target_rings(RadialTargetSpellBody *state_ptr, ObjectPosition *position, SpriteFrameState *sprite);
-void update_deoheal_spell(RadialTargetSpellBody *state_arg, ObjectPosition *motion, SpriteFrameState *draw_info);
+s32 draw_radial_target_rings(RadialTargetSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+void update_deoheal_spell(RadialTargetSpellBody *body, ObjectPosition *motion, SpriteFrameState *draw_info);
 #endif

@@ -19,7 +19,7 @@ void begin_player_menu_action(ActorRecord *actor, ObjectPosition *unused_positio
     struct ObjectNodeHeader *(*open)(struct ObjectNodeHeader *owner, s32 argument)) {
     if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
         if (dungeon_floor_flags & FLOOR_MENU_BLOCKED) {
-            if (g_game_work.pressed_buttons & PAD_SQUARE) {
+            if (g_game_work.controller.pressed & PAD_SQUARE) {
                 play_sound_if_enabled(AUDIO_REFUSED);
                 return;
             }

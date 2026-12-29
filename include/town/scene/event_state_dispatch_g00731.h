@@ -1,4 +1,5 @@
-/* Reset event state and dispatch the next eligible event. */
+/* Pool scene events: clears their flags and, when neither Bibian's nor Mia's pool event is pending, sets the next
+ * one whose condition matches. */
 #ifndef TOWN_SCENE_EVENT_STATE_DISPATCH_G00731_H
 #define TOWN_SCENE_EVENT_STATE_DISPATCH_G00731_H
 

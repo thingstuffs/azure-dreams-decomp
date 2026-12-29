@@ -18,13 +18,13 @@ struct Subject;
 
 /* throw_carried_object.c */
 struct MovingCollider;
-void throw_carried_object(TownObjectRecord *owner, struct MovingCollider *collider, ObjectPosition *motion);
+void throw_carried_object(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion);
 
 /* initialize_target_motion.c */
 void initialize_target_motion(TownObjectRecord *owner, struct MovingCollider *collider, ObjectPosition *motion, SpriteFrameState *sprite);
 
 /* initialize_target_motion_state.c */
-void initialize_target_motion_state(TownObjectRecord *object, struct MovingCollider *status, ObjectPosition *motion, struct SpriteFrameState *unused_sprite);
+void initialize_target_motion_state(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *unused_sprite);
 
 /* set_actor_motion_state.c */
 struct SceneCollider;
@@ -38,7 +38,7 @@ void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingC
 void update_player_with_orbit_effect_input(struct TownPlayerRecord *controller, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* update_motion_and_handle_terrain_contact.c */
-void update_motion_and_handle_terrain_contact(TownObjectRecord *object, struct MovingCollider *collision, ObjectPosition *motion, s32 callback_arg);
+void update_motion_and_handle_terrain_contact(TownObjectRecord *object, struct MovingCollider *collision, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 /* update_motion_toward_shared_target.c */
 void update_motion_toward_shared_target(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *sprite);

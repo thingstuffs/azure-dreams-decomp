@@ -77,8 +77,6 @@ void *get_shared_entry_buffer_y(void);
 /* get_shared_threshold_value.c */
 s32 get_scene_shop_price_total(void);
 
-/* increase_shared_byte_four_enter_state_eight.c */
-void scroll_catalog_text_down(struct CatalogDisplay *controller);
 
 /* has_carried_item.c */
 s32 has_carried_item(s32 item_kind, s32 item_id);
@@ -86,11 +84,8 @@ s32 has_carried_item(s32 item_kind, s32 item_id);
 /* no_op_callback.c */
 void no_op_callback_d(void);
 
-/* noop_at_ffc.c */
-void no_op_town_player_update(void);
 
 /* point_shared_buffer_at_data.c */
-void func_800161DC(void);
 void point_shared_buffer_at_data(void);
 
 /* install_object_set_table.c */
@@ -100,7 +95,7 @@ void install_object_set_table(void);
 void process_goods_and_charge_price(void);
 
 /* register_shared_data.c */
-struct ObjectNodeHeader *register_shared_data(void);
+struct ObjectNodeHeader *open_weapon_shop(void);
 
 /* request_entry_rescan.c */
 void request_entry_rescan(void);
@@ -118,7 +113,7 @@ s32 return_zero_fn(void);
 s32 return_zero_fn_p(void);
 
 /* send_shared_town_record.c */
-void send_shared_town_record(void);
+void open_shared_town_door(void);
 
 /* set_global_entry_pair.c */
 void set_global_entry_pair(struct SceneObjectSet *row, s32 entry_index);

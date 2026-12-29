@@ -14,8 +14,8 @@ void update_bouncing_fall(TownObjectRecord *entity, ObjectPosition *motion, Spri
     motion->z.v += motion->velocity_z.v;
     if (query_ground_height(motion) < motion->z.w.i) {
         motion->z.w.i = query_ground_height(motion);
-        entity->unk_90--;
-        if (entity->unk_90 <= 0) {
+        entity->work_90--;
+        if (entity->work_90 <= 0) {
             motion->velocity_z.v = 0;
             func_800CDF94(entity, motion, sprite);
             return;

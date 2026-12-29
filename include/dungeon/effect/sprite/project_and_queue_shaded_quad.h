@@ -32,7 +32,6 @@ typedef struct RadialSparkBody {
 } RadialSparkBody;
 
 
-/* Update effect values and flags, then mark the object when its countdown expires. */
 /* Body of the grey sprite that create_positioned_render_effect places at an item projectile's impact:
  * it sets both counts to 60 and keeps the projectile's target, and installs
  * spin_scale_and_flicker_sprite, which counts ticks_left down to removal. */
@@ -58,7 +57,8 @@ typedef struct FadingSpriteEffectBody {
     s16 tick_total;
 } FadingSpriteEffectBody;
 
-/* Phase, caster animation flag, and directional child for the resolved item effect. */
+/* Body of the spell that update_dark_wave_spell runs: its phase and direction, the flag that its projectile sets
+ * when it is done, and the projectile with its position. */
 typedef struct ResolvedItemEffect {
     /* PAD: Bytes 0x0C-0x7D, 0x80-0x83, 0x8A-0x9F, 0xA2-0xA7 keep the body layout.
      * Nothing uses them after the node is cleared. Observed from creation to removal. */
@@ -114,7 +114,6 @@ typedef struct ResolvedItemProjectile {
     s32 velocity_z;
 } ResolvedItemProjectile;
 
-/* Update the effect's color cycle, movement, bursts, and destruction. */
 #include "dungeon/system/project_and_queue_visible_shaded_quad.h"
 
 
@@ -126,9 +125,9 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
 s32 draw_linked_shaded_quads(RadialSparkBody *quad, ObjectPosition *position, SpriteFrameState *sprite);
 void fade_four_colors_to_black(RadialSparkBody *body);
 void create_randomized_radial_effect(ResolvedItemProjectile *projectile, ObjectPosition *origin, SpriteFrameState *unused_sprite);
-void spin_scale_and_flicker_sprite(PositionedRenderEffectBody *effect, s32 unused, SpriteFrameState *sprite);
+void spin_scale_and_flicker_sprite(PositionedRenderEffectBody *effect, s32 unused_position, SpriteFrameState *sprite);
 void create_positioned_render_effect(ResolvedItemProjectile *projectile, ObjectPosition *position, SpriteFrameState *unused_sprite);
-void grow_and_fade_trail_sprite(FadingSpriteEffectBody *effect_body, s32 unused, SpriteFrameState *sprite);
+void grow_and_fade_trail_sprite(FadingSpriteEffectBody *effect_body, s32 unused_position, SpriteFrameState *sprite);
 void create_random_offset_effect(ResolvedItemProjectile *projectile, ObjectPosition *origin, SpriteFrameState *unused_sprite);
 void update_item_projectile_and_bursts(ResolvedItemProjectile *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 #endif

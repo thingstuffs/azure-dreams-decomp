@@ -12,7 +12,4 @@ typedef struct MenuBackdropNode {
 
 extern MenuBackdropNode menu_backdrop_node_storage;
 
-/* Draw routine that the static menu backdrop node is registered with. */
-s32 menu_backdrop_tag(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-
 #endif

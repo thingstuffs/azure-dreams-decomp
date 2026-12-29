@@ -9,21 +9,21 @@
 
 /* Heals the target by a random amount from the given value, half more when its HP is odd, unless a mirror or shield
  * catches the spell. */
-void apply_large_random_wind_hp_gain(ActorRecord *target, s32 amount_param, ActorRecord *source)
+void apply_large_random_wind_hp_gain(ActorRecord *target, s32 variant, ActorRecord *source)
 {
-    s32 base_amount;
+    s32 gain_or_flags;
     s32 adjusted_amount;
 
     if (try_reflect_spell_with_mirror(target, ACTOR_ELEMENT_WIND, source) == 0) {
-        base_amount = get_random_scaled_value(amount_param & 0xFF) + 0x10;
-        adjusted_amount = base_amount;
+        gain_or_flags = get_random_scaled_value(variant & 0xFF) + 0x10;
+        adjusted_amount = gain_or_flags;
         if (target->creature.hp & 1) {
-            adjusted_amount = base_amount + ((s16)base_amount >> 1);
+            adjusted_amount = gain_or_flags + ((s16)gain_or_flags >> 1);
         }
         target->creature.hp_delta += adjusted_amount;
         cap_hp_delta_at_max_hp(target);
-        base_amount = POPUP_FLASHING | 4;
-        create_actor_value_popup(base_amount, target, target->creature.hp_delta, 1);
+        gain_or_flags = POPUP_FLASHING | 4;
+        create_actor_value_popup(gain_or_flags, target, target->creature.hp_delta, 1);
         apply_actor_hp_delta(target);
     }
 }

@@ -35,6 +35,6 @@ extern const EntryConditionTable page_1_flag_branch_table;
 extern const EntryConditionTable page_2_flag_branch_table;
 extern const EntryConditionTable page_2_flag_branch_table;
 extern const EntryConditionTable page_1_flag_branch_table;
-extern const EntryConditionCallback devkit_rejection_callbacks[2];
-extern const s8 devkit_rejection_callback_indices[];
+extern const EntryConditionCallback devkit_stage_row_callbacks[2];
+extern const s8 devkit_stage_row_callback_indices[];
 #endif

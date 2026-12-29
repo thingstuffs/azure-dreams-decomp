@@ -6,7 +6,7 @@
 
 
 /* Stops every active effect voice that plays the given note of the given bank and program. */
-void audio_stop_matching_effect_voices(s32 packed_key, s32 packed_channel)
+void audio_stop_matching_effect_voices(s32 bank_program, s32 note_pitch)
 {
     s32 combined_flags;
     s32 slot_index;
@@ -16,9 +16,9 @@ void audio_stop_matching_effect_voices(s32 packed_key, s32 packed_channel)
 
     for (slot_index = 0; slot_index < audio_voice_count; slot_index++) {
         if (audio_voice_records[slot_index].active != 0 && audio_voice_records[slot_index].channel >= 0x10 &&
-            audio_voice_records[slot_index].note == (packed_channel >> 8) &&
-            audio_voice_records[slot_index].bank_id == (packed_key >> 8) &&
-            audio_voice_records[slot_index].program_id == (packed_key & 0x7F)) {
+            audio_voice_records[slot_index].note == (note_pitch >> 8) &&
+            audio_voice_records[slot_index].bank_id == (bank_program >> 8) &&
+            audio_voice_records[slot_index].program_id == (bank_program & 0x7F)) {
             combined_flags |= audio_voice_masks[slot_index];
             audio_voice_records[slot_index].active = 0;
             audio_voice_records[slot_index].note = 0;

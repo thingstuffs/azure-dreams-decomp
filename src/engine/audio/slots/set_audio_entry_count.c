@@ -2,13 +2,13 @@
 #include "slus/audio_voice_data.h"
 #include "engine/audio/slots.h"
 
-/* Records a level index from 1 through 24, or returns 0xFF if invalid. */
-int set_audio_entry_count(int level_index) {
-    level_index &= 0xFF;
-    if ((unsigned)level_index >= 25)
+/* Sets how many of the 24 voices the sound driver uses, 1 to 24; any other count is refused with 0xFF. */
+int set_audio_entry_count(int voice_count) {
+    voice_count &= 0xFF;
+    if ((unsigned)voice_count >= 25)
         return 0xFF;
-    if (level_index == 0)
+    if (voice_count == 0)
         return 0xFF;
-    audio_voice_count = level_index;
-    return level_index;
+    audio_voice_count = voice_count;
+    return voice_count;
 }

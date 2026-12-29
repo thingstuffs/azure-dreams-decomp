@@ -3,8 +3,8 @@
 #include "frontend/card.h"
 
 /* Set bit 15 in the preceding halfword and the global value. */
-void mark_node_for_removal(unsigned short *data)
+void mark_node_for_removal(unsigned short *node_body)
 {
-    data[-1] |= 0x8000;
+    node_body[-1] |= 0x8000;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }

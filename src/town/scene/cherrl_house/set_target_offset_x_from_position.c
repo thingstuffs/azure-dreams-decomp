@@ -6,12 +6,12 @@
  * Y. */
 s32 set_target_offset_x_from_position(void)
 {
-    TownPositionState *state;
-    TownPositionState *state_2;
+    TownPositionState *position;
+    TownPositionState *same_position;
     town_scene_root->services->player_now_pos_get(0);
-    state = town_scene_root->position;
-    state->script_var_4 = state->x + 0x28;
-    state_2 = town_scene_root->position;
-    state_2->script_var_5 = state_2->y;
-    return state_2->script_var_5;
+    position = town_scene_root->position;
+    position->script_var_4 = position->x + 0x28;
+    same_position = town_scene_root->position;
+    same_position->script_var_5 = same_position->y;
+    return same_position->script_var_5;
 }

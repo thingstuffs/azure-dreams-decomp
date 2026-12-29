@@ -7,12 +7,13 @@
 #include "town/scene.h"
 #include "town/data.h"
 
-/* Build object-set records and object-select lists, then report their counts and the CD-header count. */
+/* Copy the selected spawns and report how many entries they take, list ends included, before grouping visible spawn
+ * lists by building. Then report the selection buffer position and the CD header count including the terminator. */
 void build_object_set_and_select_lists_rev_b(FlagPairObjectSet *entries, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w)
 {
-    TownSpawnEntry *p;
+    TownSpawnEntry *spawn_cursor;
     TownSpawnEntry *next;
-    TownSpawnEntry **pp;
+    TownSpawnEntry **list_cursor;
     PackedResourceEntry *header;
     FlagPairObjectSet *entry;
     s32 index;
@@ -24,7 +25,7 @@ void build_object_set_and_select_lists_rev_b(FlagPairObjectSet *entries, TownSpa
     s32 flags;
 
     index = 0;
-    p = ost_w;
+    spawn_cursor = ost_w;
     while (entries[index].flags != 0) {
         entry = &entries[index];
         group = (entry->flags >> OBJECT_SET_GROUP_SHIFT) & OBJECT_SET_GROUP_MASK;
@@ -33,25 +34,25 @@ void build_object_set_and_select_lists_rev_b(FlagPairObjectSet *entries, TownSpa
             if (entry->cd_header != 0) {
                 choice = find_first_zero_choice_predicate(entry);
                 entry->flags = (entry->flags & ~OBJECT_SET_CHOICE_MASK) | (choice & OBJECT_SET_CHOICE_MASK);
-                next = copy_records_with_control_bits(p, entry->choices.rows[choice].spawn_entries, entry->flags, index);
-                if (next - 1 != p) {
+                next = copy_records_with_control_bits(spawn_cursor, entry->choices.rows[choice].spawn_entries, entry->flags, index);
+                if (next - 1 != spawn_cursor) {
                     get_or_init_masked_entry(rev_b_keyed_entry_table, entry);
-                    entry->object_record = p;
-                    p = next;
+                    entry->object_record = spawn_cursor;
+                    spawn_cursor = next;
                 }
             } else {
-                entry->object_record = p;
-                p = copy_records_with_control_bits(p, entry->choices.spawn_entries, 0, index);
+                entry->object_record = spawn_cursor;
+                spawn_cursor = copy_records_with_control_bits(spawn_cursor, entry->choices.spawn_entries, 0, index);
             }
         }
         index++;
     }
 
     town_scene_root->services->assert_printf(object_count_trace_second_format, spawn_entry_count_expression_second_label,
-        ((u8 *)p - (u8 *)ost_w) / sizeof(*p));
+        ((u8 *)spawn_cursor - (u8 *)ost_w) / sizeof(*spawn_cursor));
 
     previous_group = 0;
-    pp = osel_w - 1;
+    list_cursor = osel_w - 1;
     if (entries->flags != 0) {
         FlagPairObjectSet *row = entries;
 
@@ -60,21 +61,21 @@ void build_object_set_and_select_lists_rev_b(FlagPairObjectSet *entries, TownSpa
             group = (flags >> OBJECT_SET_GROUP_SHIFT) & OBJECT_SET_GROUP_MASK;
             if (group != previous_group) {
                 bank = (flags >> OBJECT_SET_BANK_SHIFT) & 1;
-                pp++;
+                list_cursor++;
                 previous_group = group;
-                town_scene_root->banks[bank][group].position_entry.entry_list = pp;
-                *pp = 0;
+                town_scene_root->banks[bank][group].position_entry.entry_list = list_cursor;
+                *list_cursor = 0;
             }
             if (row->object_record != 0 && ((row->flags >> OBJECT_SET_HIDDEN_SHIFT) & 1) == 0) {
-                *pp++ = row->object_record;
-                *pp = 0;
+                *list_cursor++ = row->object_record;
+                *list_cursor = 0;
             }
             row++;
         } while (row->flags != 0);
     }
 
     town_scene_root->services->assert_printf(object_count_trace_second_format, object_select_count_expression_second_label,
-        ((u8 *)pp - (u8 *)osel_w) / sizeof(*pp));
+        ((u8 *)list_cursor - (u8 *)osel_w) / sizeof(*list_cursor));
 
     for (cdhd_cnt = 1, header = rev_b_object_selection_buffer.headers; header->descriptor != 0; header++) {
         cdhd_cnt++;

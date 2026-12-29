@@ -45,11 +45,11 @@ s32 advance_timed_tagged_stream(FrameState *stream)
 
 /* Start a timed stream at node: scale its duration by the animation tick rate and, when there is an
  * output word, write the node's value to it. */
-void initialize_scaled_entry_cursor(FrameState *stream, FrameNode *node, void **cursor) {
+void initialize_scaled_entry_cursor(FrameState *stream, FrameNode *node, void **output) {
     stream->node = node;
     stream->countdown = node->duration / animation_tick_scale;
-    stream->output = cursor;
-    if (cursor != 0) {
-        *cursor = node->value;
+    stream->output = output;
+    if (output != 0) {
+        *output = node->value;
     }
 }

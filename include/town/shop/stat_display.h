@@ -27,7 +27,7 @@ extern char attack_defense_value_separator[];
 #include "town/shop/position.h"
 
 /* Unified declarations, checked against definitions and every merged caller. */
-extern u8 stat_value_default_prefix_text[];
+extern char stat_value_default_prefix_text[];
 
 s32 compare_values_to_display_code(s32 left, s32 right);
 u8 *format_optional_signed_value(DungeonItemEntry *item, u8 *text);

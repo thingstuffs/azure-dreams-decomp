@@ -24,13 +24,13 @@
  * checks for a floor trap. */
 void update_movement_and_directional_animation(ActorRecord *body, ObjectPosition *motion,
                                                 SpriteFrameState *sprite, ActorRecord *entity) {
-    u16 direction_info;
+    u16 facing_flags;
     s32 move_ticks;
-    s32 tile_x;
-    s32 pixel_offset;
-    s32 pixel_y;
+    s32 target_x;
+    s32 current_x;
+    s32 current_y;
     s32 entity_flags;
-    u16 status_flags;
+    u16 action_flags;
     void *current_anims;
     u8 *anims;
 
@@ -46,11 +46,11 @@ void update_movement_and_directional_animation(ActorRecord *body, ObjectPosition
         move_ticks = body->action_count;
         body->height_offset.value -= body->action_work.height;
         if (move_ticks != 0) {
-            tile_x = tile_origin(sprite->tile_x);
-            pixel_offset = motion->x.w.i - TILE_SIZE / 2;
-            motion->velocity_x.v = ((tile_x - pixel_offset) << 0x10) / move_ticks;
-            pixel_y = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v = ((tile_origin(sprite->tile_y) - pixel_y)
+            target_x = tile_origin(sprite->tile_x);
+            current_x = motion->x.w.i - TILE_SIZE / 2;
+            motion->velocity_x.v = ((target_x - current_x) << 0x10) / move_ticks;
+            current_y = motion->y.w.i - TILE_SIZE / 2;
+            motion->velocity_y.v = ((tile_origin(sprite->tile_y) - current_y)
                 << 0x10) / body->action_count;
             body->action_work.height = (0 - rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES)))
                 << 0xA;
@@ -99,15 +99,15 @@ void update_movement_and_directional_animation(ActorRecord *body, ObjectPosition
         }
         entity_flags = entity->creature.state_flags;
         if (entity_flags & ACTOR_PLAYER_SIDE) {
-            status_flags = entity->creature.action_flags;
-            if (status_flags & ACTOR_ACTION_PENDING) {
-                entity->creature.action_flags = status_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
+            action_flags = entity->creature.action_flags;
+            if (action_flags & ACTOR_ACTION_PENDING) {
+                entity->creature.action_flags = action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
         } else {
             if (!(entity_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
                 if (entity_flags & ACTOR_PLAYER_AWARE) {
                     entity->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
-                        sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_info);
+                        sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
                 }
             }
         }

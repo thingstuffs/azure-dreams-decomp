@@ -16,10 +16,10 @@ void update_expanding_spiral_motion(ExpandingSpiralBody *motion, ObjectPosition 
     s16 next_angle;
     u16 cycle_tick;
     s16 next_tick;
-    GameWork *angle_table;
+    GameWork *game_work;
 
     motion->owner->child_updates++;
-    angle_table = &g_game_work;
+    game_work = &g_game_work;
     cycle_tick = motion->cycle_tick;
     next_tick = cycle_tick + 1;
     motion->cycle_tick = next_tick;
@@ -46,7 +46,7 @@ void update_expanding_spiral_motion(ExpandingSpiralBody *motion, ObjectPosition 
                      motion->radius) >> 8);
     sprite->angle_z =
         (0 - ((rcos(motion->angle -
-                                        angle_table->view.camera_rotation.parts.viewAngle) >> 4) << 8)) >> 8;
+                                        game_work->view.camera_rotation.parts.viewAngle) >> 4) << 8)) >> 8;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
         select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);

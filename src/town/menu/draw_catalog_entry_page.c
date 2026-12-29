@@ -25,7 +25,7 @@ void draw_catalog_entry_page(CatalogDisplay *display) {
     draw_rect.w = 0x36;
     draw_rect.h = 0x60;
     ClearImage(&draw_rect, 0, 0, 0);
-    draw_cached_catalog_text(&catalog_page_footer_text, 0x192, 0xD0);
+    draw_cached_catalog_text(catalog_page_footer_text, 0x192, 0xD0);
     DrawSync(0);
     slot = 0;
     if (display->page_index == 3) {

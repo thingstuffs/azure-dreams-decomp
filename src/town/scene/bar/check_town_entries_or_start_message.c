@@ -6,6 +6,7 @@
 #include "shared/town_root.h"
 #include "town/player/state.h"
 #include "town.h"
+#include "shared/town_building_ids.h"
 
 /* Sets F_sbs32_pad29 and returns 1 if F_sbs32_pad32 is clear or pad30 and pad17 are set; else reserves town stream
  * 0xF and returns 0. */
@@ -13,7 +14,7 @@ s32 check_bar_flags_or_reserve_sequence(void) {
     TownServiceTable *callback_object;
 
     set_script_flag_sbs32_pad34();
-    if (is_building_in_slot_first_byte(0xB) != 0) {
+    if (is_building_in_slot_first_byte(TOWN_BUILDING_THEATER) != 0) {
         set_script_flag_bit(F_sbs32_pad17);
     }
 

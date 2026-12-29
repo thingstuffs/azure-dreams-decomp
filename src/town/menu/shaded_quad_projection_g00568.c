@@ -1,4 +1,5 @@
-/* Builds a menu ring from sixteen segments between two radii around a shared center. */
+/* Draw a fading ring around the selected bobbing item using sixteen shaded quads between two radii with a common
+ * centre. */
 #include "shared/sprite_frame_state.h"
 #include "town/menu/shaded_quad_projection_g00568.h"
 #include "shared/game_work.h"
@@ -83,7 +84,7 @@ static __inline__ s16 offset_ring_coordinate(s16 base, s32 offset)
 }
 
 /* Builds 16 segments between two radii around a shared center. */
-void draw_fading_ring(struct ObjectPosition *center_source, s32 radius_a, s32 radius_b, s16 segment_arg)
+void draw_fading_ring(struct ObjectPosition *center_source, s32 radius_a, s32 radius_b, s16 shade)
 {
     SVECTOR center;
     SVECTOR prev_a;
@@ -127,7 +128,7 @@ void draw_fading_ring(struct ObjectPosition *center_source, s32 radius_a, s32 ra
             project_and_enqueue_shaded_quad(prev_a, prev_b,
                           point_a,
                           point_b,
-                          segment_arg);
+                          shade);
         } while (segment_count < 0x10);
     }
 }

@@ -22,12 +22,12 @@
 s32 old_snowball_initialize(void) {
     char *score_label;
     char *content;
-    TextGlyphBody content_record;
+    TextGlyphBody text_template;
     MenuLineBody rect_record;
-    s16 *clear_entry;
-    s16 *offset_entry;
-    s32 remaining;
-    s32 initial_offset;
+    s16 *round_item_count;
+    s16 *score_text;
+    s32 column_index;
+    s32 zero_char;
     s32 color_or_flags;
     ObjectNodeHeader *node;
     TownCollectionSequence *root;
@@ -44,8 +44,8 @@ s32 old_snowball_initialize(void) {
         node->update_callback = old_snowball_update_controller;
     }
     node = allocate_list_node_800374FC(0x136, &old_minigame_node_list);
-    /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null root part
-     * here; the low 64 KB is mapped on the console, so the store does not fault. */
+    /* BUG: Nothing here asks whether the root part was allocated. With the node pool exhausted, retail stores
+     * through the null root part pointer here; the low 64 KB is mapped on the console, so the store does not fault. */
     root->actor_node = node;
     if (node != 0) {
         node->update_callback = old_snowball_update_actor;
@@ -62,16 +62,16 @@ s32 old_snowball_initialize(void) {
         func_8023FAE8(NODE_BODY(node), node->position, collection_actor_collision_bounds);
     }
 
-    remaining = 7;
-    initial_offset = 0x30;
-    offset_entry = collection_round_score_texts_tail;
-    clear_entry = collection_round_item_counts_tail;
-    while (remaining >= 0) {
-        *clear_entry = 0;
-        *offset_entry = initial_offset;
-        offset_entry--;
-        remaining--;
-        clear_entry--;
+    column_index = 7;
+    zero_char = 0x30;
+    score_text = collection_round_score_texts_tail;
+    round_item_count = collection_round_item_counts_tail;
+    while (column_index >= 0) {
+        *round_item_count = 0;
+        *score_text = zero_char;
+        score_text--;
+        column_index--;
+        round_item_count--;
     }
 
     color_or_flags = 0x00404040;
@@ -98,11 +98,11 @@ s32 old_snowball_initialize(void) {
     rect_record.state = 0;
     rect_record.owner = root;
     rect_record.panel.flags |= 0xFFFD;
-    remaining = 8;
-    while (remaining >= 0) {
-        rect_record.panel.x = 0x60 + remaining * 0x10;
+    column_index = 8;
+    while (column_index >= 0) {
+        rect_record.panel.x = 0x60 + column_index * 0x10;
         old_snowball_create_panel_tile(old_snowball_show_tile_until_complete, &rect_record);
-        remaining--;
+        column_index--;
     }
 
     rect_record.panel.x = 0x32;
@@ -112,35 +112,35 @@ s32 old_snowball_initialize(void) {
     old_snowball_create_panel_tile(old_snowball_show_tile_until_complete, &rect_record);
 
     color_or_flags = COLOR_NEUTRAL;
-    content_record.color = color_or_flags;
+    text_template.color = color_or_flags;
     score_label = collection_score_label_pointer;
-    content_record.x = 0x34;
-    content_record.y = 0xB6;
-    content_record.blend_mode = BLEND_RATE_ADD_QUARTER;
-    content_record.flags = 2;
-    content_record.clut = CLUT_ID(0, 498);
-    content_record.state = 0;
-    content_record.timer = 0x10;
-    content_record.owner = root;
-    content_record.text = score_label;
-    old_minigame_create_text(old_snowball_retire_text_on_completion, &content_record);
+    text_template.x = 0x34;
+    text_template.y = 0xB6;
+    text_template.blend_mode = BLEND_RATE_ADD_QUARTER;
+    text_template.flags = TEXT_HIDDEN;
+    text_template.clut = CLUT_ID(0, 498);
+    text_template.state = 0;
+    text_template.timer = 0x10;
+    text_template.owner = root;
+    text_template.text = score_label;
+    old_minigame_create_text(old_snowball_retire_text_on_completion, &text_template);
 
-    content_record.y = 0xA4;
-    remaining = 8;
-    while (remaining >= 0) {
-        TownCollectionTextUpdate entry_template;
+    text_template.y = 0xA4;
+    column_index = 8;
+    while (column_index >= 0) {
+        TownCollectionTextUpdate update_callback;
 
-        entry_template = old_snowball_retire_text_on_completion;
-        content = collection_header_label_ptrs[remaining];
-        content_record.x = 0x64 + remaining * 0x10;
-        content_record.text = content;
-        old_minigame_create_text(entry_template, &content_record);
-        remaining--;
+        update_callback = old_snowball_retire_text_on_completion;
+        content = collection_header_label_ptrs[column_index];
+        text_template.x = 0x64 + column_index * 0x10;
+        text_template.text = content;
+        old_minigame_create_text(update_callback, &text_template);
+        column_index--;
     }
 
-    content_record.x = 0xF4;
-    content_record.y = 0xB6;
-    content_record.text = old_snowball_total_score_text;
-    old_minigame_create_text(old_snowball_update_total_text, &content_record);
+    text_template.x = 0xF4;
+    text_template.y = 0xB6;
+    text_template.text = old_snowball_total_score_text;
+    old_minigame_create_text(old_snowball_update_total_text, &text_template);
     return 0;
 }

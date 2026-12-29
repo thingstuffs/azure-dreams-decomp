@@ -12,11 +12,11 @@
 /* While no script runs and the player does not block the person, count down; then start orbiting or one other setup,
  * picked at random. */
 void count_down_and_select_next_setup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    CollisionOverlap *state;
+    CollisionOverlap *overlap;
     s16 ticks_left;
 
     if ((select_object_setup_path(object, position, sprite) == 0) &&
-        ((state = get_box_overlap_axis(&object->collider.head, &town_actor_control.collider), (state == 0)) || (state->axis == 2)) &&
+        ((overlap = get_box_overlap_axis(&object->collider.head, &town_actor_control.collider), (overlap == 0)) || (overlap->axis == 2)) &&
         (ticks_left = object->timer - 1,
          object->timer = ticks_left, ticks_left <= 0)) {
         if (scale_random_by_limit(2) & 0xFFFF) {

@@ -13,13 +13,13 @@ s32 CheckBuildBuildingLand(s32 record_key) {
     s32 key;
     TownBuildingRecord *record;
     s32 has_match;
-    u32 first_id;
-    u32 second_id;
+    u32 current_id;
+    u32 pending_id;
     u8 slot;
     s32 record_id;
     u8 pair_id;
     s32 slot_index;
-    u8 single_id;
+    u8 partner_id;
 
     key = record_key;
     records_2 = town_building_records;
@@ -46,10 +46,10 @@ s32 CheckBuildBuildingLand(s32 record_key) {
     {
         TownBuildingRecord *records = town_building_records;
         s32 entry_id = key & 0xFF;
-        single_id = records[entry_id].partner_building_id;
-        if (single_id == 0)
+        partner_id = records[entry_id].partner_building_id;
+        if (partner_id == 0)
             return 0;
-        if (GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][0] == single_id) {
+        if (GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][0] == partner_id) {
             if (GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][1] != entry_id)
                 return 1;
         }
@@ -62,17 +62,17 @@ s32 CheckBuildBuildingLand(s32 record_key) {
         record_id = key & 0xFF;
         do {
             slot_index = slot;
-            first_id = GAME_STATE->building_slots[slot_index][0];
-            if (first_id == record_id)
+            current_id = GAME_STATE->building_slots[slot_index][0];
+            if (current_id == record_id)
                 return 0;
-            second_id = GAME_STATE->building_slots[slot_index][1];
-            if (second_id == record_id)
+            pending_id = GAME_STATE->building_slots[slot_index][1];
+            if (pending_id == record_id)
                 return 0;
             if (town_building_slot_rectangles[slot_index].width == town_building_records[record_id].slot_width &&
                 town_building_slot_rectangles[slot_index].height == town_building_records[record_id].slot_height &&
-                first_id >= TOWN_BUILDING_FIRST_VACANT_LOT) {
+                current_id >= TOWN_BUILDING_FIRST_VACANT_LOT) {
                 excluded_id = TOWN_BUILDING_CLOSED_LOT;
-                if (first_id != excluded_id && second_id == 0)
+                if (current_id != excluded_id && pending_id == 0)
                     has_match = 1;
             }
             slot++;

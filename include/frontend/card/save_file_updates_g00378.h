@@ -7,7 +7,7 @@
 struct CardSaveImage;
 #include "modules/main_server_ship.h"
 
-extern void rename(void *old_name, void *new_name);
+extern void rename(const char *old_name, const char *new_name);
 
 
 #endif

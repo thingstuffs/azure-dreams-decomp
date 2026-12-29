@@ -6,43 +6,43 @@
 #include "dungeon/item.h"
 
 /* Fades the color toward the target, then back to neutral, and marks completion. */
-void tick_view_color_flash(ViewColorFlashState *state)
+void tick_view_color_flash(ViewColorFlashState *flash)
 {
-    GameView *color_state;
+    GameView *view;
 
-    color_state = &g_game_work.view;
-    if (state->phase == 0) {
-        color_state->tint.parts.r +=
-            (state->target.c.r - color_state->tint.parts.r) /
-            state->frames_remaining;
-        color_state->tint.parts.g +=
-            (state->target.c.g - color_state->tint.parts.g) /
-            state->frames_remaining;
-        color_state->tint.parts.b +=
-            (state->target.c.b - color_state->tint.parts.b) /
-            state->frames_remaining;
-        state->frames_remaining--;
-        if (state->frames_remaining <= 0) {
-            state->frames_remaining = 0x10;
-            state->phase++;
+    view = &g_game_work.view;
+    if (flash->phase == 0) {
+        view->tint.parts.r +=
+            (flash->target.c.r - view->tint.parts.r) /
+            flash->frames_remaining;
+        view->tint.parts.g +=
+            (flash->target.c.g - view->tint.parts.g) /
+            flash->frames_remaining;
+        view->tint.parts.b +=
+            (flash->target.c.b - view->tint.parts.b) /
+            flash->frames_remaining;
+        flash->frames_remaining--;
+        if (flash->frames_remaining <= 0) {
+            flash->frames_remaining = 0x10;
+            flash->phase++;
         }
     } else {
-        color_state->tint.parts.r +=
-            (COLOR_NEUTRAL_LEVEL - color_state->tint.parts.r) /
-            state->frames_remaining;
-        color_state->tint.parts.g +=
-            (COLOR_NEUTRAL_LEVEL - color_state->tint.parts.g) /
-            state->frames_remaining;
-        color_state->tint.parts.b +=
-            (COLOR_NEUTRAL_LEVEL - color_state->tint.parts.b) /
-            state->frames_remaining;
-        state->frames_remaining--;
-        if (state->frames_remaining <= 0) {
-            color_state->tint.parts.r = COLOR_NEUTRAL_LEVEL;
-            color_state->tint.parts.g = COLOR_NEUTRAL_LEVEL;
-            color_state->tint.parts.b = COLOR_NEUTRAL_LEVEL;
+        view->tint.parts.r +=
+            (COLOR_NEUTRAL_LEVEL - view->tint.parts.r) /
+            flash->frames_remaining;
+        view->tint.parts.g +=
+            (COLOR_NEUTRAL_LEVEL - view->tint.parts.g) /
+            flash->frames_remaining;
+        view->tint.parts.b +=
+            (COLOR_NEUTRAL_LEVEL - view->tint.parts.b) /
+            flash->frames_remaining;
+        flash->frames_remaining--;
+        if (flash->frames_remaining <= 0) {
+            view->tint.parts.r = COLOR_NEUTRAL_LEVEL;
+            view->tint.parts.g = COLOR_NEUTRAL_LEVEL;
+            view->tint.parts.b = COLOR_NEUTRAL_LEVEL;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            NODE_MARK_REMOVE(state);
+            NODE_MARK_REMOVE(flash);
         }
     }
 }

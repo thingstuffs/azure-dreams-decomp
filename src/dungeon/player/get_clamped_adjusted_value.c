@@ -5,7 +5,7 @@ s16 get_clamped_attack_bonus(ActorRecord *actor) {
     s16 adjusted_value;
     s8 modifier_byte;
 
-    adjusted_value = (u8)actor->creature.attack_bonus;
+    adjusted_value = actor->creature.attack_bonus;
     if (actor->creature.weapon != 0) {
         modifier_byte = actor->creature.weapon->amount;
         adjusted_value += modifier_byte;

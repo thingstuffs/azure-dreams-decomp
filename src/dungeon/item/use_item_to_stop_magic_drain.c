@@ -32,7 +32,7 @@ s32 use_item_to_stop_magic_drain(ActorRecord *target, DungeonItemEntry *item, s1
         return 0;
     }
 
-    if ((u32)target < KSEG1_BASE) {
+    if (!ITEM_TARGET_IS_RESUMED(target)) {
         show_item_feeding_or_hit_message(target, item, message_kind);
         if (feed_actor_restore_mp(
                 target, (species_feed_gains[target->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {

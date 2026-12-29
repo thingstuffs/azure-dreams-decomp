@@ -1,17 +1,18 @@
 #include "common.h"
 #include "frontend/card.h"
 
-/* Locate a space-delimited word in two-byte text and report its length and preceding character count. */
+/* Find word number limit in two-byte text: give its byte offset, its length and the characters in earlier words,
+ * spaces not counted. */
 void find_text_word_bounds(u8 *text, s32 limit, s32 *start_out,
-                   s32 *length_out, s32 *total_out)
+                   s32 *length_out, s32 *chars_before_out)
 {
     s32 byte_offset = 0;
     s32 word_length = 0;
     s32 word_index;
 
-    *total_out = 0;
+    *chars_before_out = 0;
     for (word_index = 0; word_index <= limit; word_index++) {
-        *total_out += word_length;
+        *chars_before_out += word_length;
         while (*text == ' ') {
             text++;
             byte_offset++;

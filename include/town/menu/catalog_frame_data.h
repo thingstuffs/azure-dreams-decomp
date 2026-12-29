@@ -3,12 +3,13 @@
 
 #include "common.h"
 
-typedef struct CatalogFrameEntry {
+/* What a fixed part of the catalog draws and where it stands: one row for each part of the frame and of the grid. */
+typedef struct CatalogPartLayout {
     void *draw_commands;
     u16 x;
     u16 y;
-} CatalogFrameEntry;
+} CatalogPartLayout;
 
-extern CatalogFrameEntry catalog_frame_layout[14];
+extern CatalogPartLayout catalog_frame_layout[14];
 
 #endif

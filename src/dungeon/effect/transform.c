@@ -6,38 +6,46 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/motion/advance_arc_motion_and_rotation.h"
+#include "shared/direction.h"
+
+enum {
+    TRANSFORM_GROW_WIDEN = 0,
+    TRANSFORM_GROW_STRETCH = 1,
+    TRANSFORM_GROW_BRIGHTEN = 2,
+    TRANSFORM_GROW_ANIMATE = 3
+};
 
 /* Creates one of the storm wall spell's half-size arc sprites with a random turn, moving like the spell. Returns NULL
  * if none is free. */
 ObjectNodeHeader *create_wall_of_storm_arc_sprite(TransformSpellState *owner, ObjectPosition *origin, s16 duration) {
     s32 random_or_height;
-    s32 rounded_random;
+    s32 roll;
     ObjectNodeHeader *object;
-    TransformArcSpriteBody *state;
+    TransformArcSpriteBody *arc;
     SpriteFrameState *display;
     ObjectPosition *input_copy;
 
     object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
-        state = NODE_BODY(object);
+        arc = NODE_BODY(object);
         object->update_callback = advance_arcing_effect_motion;
-        state->owner = owner;
-        state->elapsed = 0;
-        state->duration = duration;
+        arc->owner = owner;
+        arc->elapsed = 0;
+        arc->duration = duration;
         display = object->sprite;
         display->color.c.r = display->color.c.g = display->color.c.b = COLOR_NEUTRAL_LEVEL;
         display->source = wall_of_storm_arc_sprite_source;
         display->clut = CLUT_ID(32, 504);
         display->flags |= SPRITE_OWN_CLUT;
-        rounded_random = rand();
-        random_or_height = rounded_random;
-        display->angle_z = random_or_height % 4096;
+        roll = rand();
+        random_or_height = roll;
+        display->angle_z = random_or_height % ANGLE_FULL_TURN;
         display->scale_x = display->scale_y = ONE / 2;
         register_node(object, project_sprite_chain);
         input_copy = object->position;
         *input_copy = *origin;
         random_or_height = input_copy->z.v;
-        state->base_z = random_or_height;
+        arc->base_z = random_or_height;
         return object;
     }
     return 0;
@@ -47,27 +55,27 @@ ObjectNodeHeader *create_wall_of_storm_arc_sprite(TransformSpellState *owner, Ob
    growth. */
 void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
-    s16 word_or_frame;
-    s32 next_high_word;
+    s16 scale_or_tick;
+    s32 next_scale_y;
 
     growth->owner->active++;
     growth->stage_ticks++;
     advance_sprite_animation_and_textures(sprite);
 
     switch (growth->stage) {
-    case 0:
+    case TRANSFORM_GROW_WIDEN:
     {
         u8 channel_value;
-        u16 low_word;
+        u16 scale_x;
 
-        word_or_frame = sprite->scale_y;
+        scale_or_tick = sprite->scale_y;
         channel_value = ++sprite->color.c.b;
         sprite->color.c.r = sprite->color.c.g = channel_value;
-        low_word = sprite->scale_x;
-        word_or_frame += 0x10;
-        sprite->scale_y = word_or_frame;
-        low_word += 0x100;
-        sprite->scale_x = low_word;
+        scale_x = sprite->scale_x;
+        scale_or_tick += 0x10;
+        sprite->scale_y = scale_or_tick;
+        scale_x += 0x100;
+        sprite->scale_x = scale_x;
         if (growth->stage_ticks < growth->stage_length) {
             return;
         }
@@ -75,18 +83,18 @@ void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectP
         growth->stage++;
         return;
     }
-    case 1:
+    case TRANSFORM_GROW_STRETCH:
     {
         u8 channel_value;
-        u16 low_word;
+        u16 scale_x;
 
-        low_word = sprite->scale_x;
-        low_word += 0x80;
+        scale_x = sprite->scale_x;
+        scale_x += 0x80;
         channel_value = ++sprite->color.c.b;
         sprite->color.c.r = sprite->color.c.g = channel_value;
-        sprite->scale_x = low_word;
-        next_high_word = growth->stage_ticks << 8;
-        sprite->scale_y = next_high_word;
+        sprite->scale_x = scale_x;
+        next_scale_y = growth->stage_ticks << 8;
+        sprite->scale_y = next_scale_y;
         if (growth->stage_ticks < growth->stage_length) {
             return;
         }
@@ -94,16 +102,16 @@ void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectP
         growth->stage++;
         return;
     }
-    case 2:
+    case TRANSFORM_GROW_BRIGHTEN:
     {
         u8 channel_value;
 
         channel_value = sprite->color.c.b + 6;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = channel_value;
-        word_or_frame = growth->stage_ticks;
+        scale_or_tick = growth->stage_ticks;
 
-        next_high_word = (word_or_frame + 0x10) << 8;
-        sprite->scale_y = next_high_word;
+        next_scale_y = (scale_or_tick + 0x10) << 8;
+        sprite->scale_y = next_scale_y;
         if (growth->stage_ticks < growth->stage_length) {
             return;
         }
@@ -111,7 +119,7 @@ void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectP
         growth->stage++;
         return;
     }
-    case 3:
+    case TRANSFORM_GROW_ANIMATE:
         advance_sprite_animation_and_textures(sprite);
         return;
     default:
@@ -124,17 +132,17 @@ ObjectNodeHeader *create_growing_wall_sprite(TransformSpellState *owner, ObjectP
 {
     SpriteFrameState *sprite;
     ObjectNodeHeader *return_value;
-    TransformGrowthSpriteBody *state;
+    TransformGrowthSpriteBody *growth;
     ObjectPosition *object_transform;
 
     return_value = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (return_value != 0) {
-        state = NODE_BODY(return_value);
+        growth = NODE_BODY(return_value);
         return_value->update_callback = &update_brightening_growth_effect;
-        state->owner = owner;
-        state->stage = 0;
-        state->stage_ticks = 0;
-        state->stage_length = 0x10;
+        growth->owner = owner;
+        growth->stage = TRANSFORM_GROW_WIDEN;
+        growth->stage_ticks = 0;
+        growth->stage_length = 0x10;
         sprite = return_value->sprite;
         sprite->clut = CLUT_ID(32, 504);
         sprite->color.c.b = 0;

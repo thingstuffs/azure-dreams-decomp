@@ -7,48 +7,50 @@
 /* Steps a timed four-phase value sequence and counts completed cycles. */
 void step_heading_turn_sequence(TownObjectRecord *sequence)
 {
-    s32 value;
+    s32 heading;
+    s32 next_phase;
+    s32 ticks_left;
     s32 state;
 
     state = (s16)sequence->sequence_step;
     switch (state) {
     case 0:
-        value = 3 * ANGLE_QUARTER_TURN;
-        sequence->heading = value;
+        heading = 3 * ANGLE_QUARTER_TURN;
+        sequence->heading = heading;
         sequence->timer = 3;
         sequence->sequence_step++;
         return;
     case 1:
-        value = --sequence->timer;
-        if (value != 0) {
+        ticks_left = --sequence->timer;
+        if (ticks_left != 0) {
             return;
         }
-        value = 0x800;
-        sequence->heading = value;
+        heading = ANGLE_HALF_TURN;
+        sequence->heading = heading;
         sequence->timer = 3;
         sequence->sequence_step++;
         return;
     case 2:
-        value = --sequence->timer;
-        if (value != 0) {
+        ticks_left = --sequence->timer;
+        if (ticks_left != 0) {
             return;
         }
-        value = 0x400;
-        sequence->heading = value;
+        heading = ANGLE_QUARTER_TURN;
+        sequence->heading = heading;
         sequence->timer = 3;
         sequence->sequence_step++;
         return;
     case 3:
-        value = --sequence->timer;
-        if ((value << 16) != 0) {
+        ticks_left = --sequence->timer;
+        if ((ticks_left << 16) != 0) {
             return;
         }
-        value = (u16)sequence->phase;
+        next_phase = (u16)sequence->phase;
         sequence->heading = 0;
         sequence->timer = 3;
         sequence->sequence_step = 0;
-        value++;
-        sequence->phase = value;
+        next_phase++;
+        sequence->phase = next_phase;
         return;
     }
 }

@@ -6,7 +6,8 @@
 #include "slus.h"
 #include "slus/data.h"
 
-/* Reset graphics state and clear both image regions to black. */
+/* Reinitialize the resource directory and script controller, clear script requests and clear both image regions to
+ * black. */
 void reset_resources_scripts_and_images(void) {
     initialize_runtime_resource_directory();
     clear_script_controller_requests(&runtime_script_state);

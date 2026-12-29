@@ -12,24 +12,24 @@
 static u32 is_position_near_grid_cell(s32 target_x, s32 target_y)
 {
     TownBuildingRecord **banks;
-    SVECTOR current_rect;
-    SVECTOR target_rect;
+    SVECTOR current_point;
+    SVECTOR target_point;
     s32 coord_offset;
 
-    copy_scene_payload_position(&current_rect);
+    copy_scene_payload_position(&current_point);
     target_x <<= 6;
     target_y <<= 6;
-    current_rect.vz = 0;
+    current_point.vz = 0;
     banks = town_scene_root->banks;
     coord_offset = banks[0][town_scene_root->entry_index].position_entry.origin_x + 0x20;
     target_x += coord_offset;
-    target_rect.vx = target_x;
+    target_point.vx = target_x;
     banks = town_scene_root->banks;
     coord_offset = banks[0][town_scene_root->entry_index].position_entry.origin_y + 0x20;
-    target_rect.vz = 0;
+    target_point.vz = 0;
     target_y += coord_offset;
-    target_rect.vy = target_y;
-    return points_within_squared_threshold(&current_rect, &target_rect, 0x20);
+    target_point.vy = target_y;
+    return points_within_distance(&current_point, &target_point, 0x20);
 }
 
 /* Calls is_position_near_grid_cell with 0x10, 7. */

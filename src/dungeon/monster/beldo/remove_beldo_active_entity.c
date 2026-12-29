@@ -21,22 +21,22 @@ void remove_scene_actor(void) {
     active_slot = &beldo_active_entity;
     active_obj = *active_slot;
     if (active_obj != 0) {
-        ActorRecord *obj_state = NODE_BODY(active_obj);
-        SpriteFrameState *obj_data = active_obj->sprite;
-        s32 sound_x;
-        s32 sound_y;
-        s32 effect_id;
+        ActorRecord *actor = NODE_BODY(active_obj);
+        SpriteFrameState *sprite = active_obj->sprite;
+        s32 tile_x;
+        s32 tile_y;
+        s32 tile_mask;
 
-        detach_record_and_update_slot_state(obj_state);
-        sound_x = obj_data->tile_x;
-        sound_y = obj_data->tile_y;
-        effect_id = TILE_OTHER_SIDE_COUNT_MASK;
-        if (obj_state->creature.state_flags & ACTOR_PLAYER_SIDE) {
-            effect_id = TILE_PLAYER_SIDE_COUNT_MASK;
+        detach_record_and_update_slot_state(actor);
+        tile_x = sprite->tile_x;
+        tile_y = sprite->tile_y;
+        tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
-        update_map_cell_flags_with_item_limit(sound_x, sound_y, effect_id);
-        unlink_entity_node(obj_state);
-        NODE_HEADER(obj_state)->flags |= NODE_REMOVE;
+        update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
+        unlink_entity_node(actor);
+        NODE_HEADER(actor)->flags |= NODE_REMOVE;
         *active_slot = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

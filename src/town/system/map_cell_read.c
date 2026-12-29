@@ -2,10 +2,7 @@
 #include "common.h"
 #include "shared/game_work.h"
 
-/*
- * Wraps X/Y with the map masks, combines them using the row shift, and returns the cell at the
- * signed low-halfword tile index of the cell data.
- */
+/* Returns the address of the town map cell (a halfword) at the tile, with x and y wrapped by the map masks. */
 static s16 *map_cell_address_at_tile(s32 tile_x, s32 tile_y)
 {
     GameWork *work = &g_game_work;
@@ -19,18 +16,15 @@ static s16 *map_cell_address_at_tile(s32 tile_x, s32 tile_y)
     return cells + cell_index;
 }
 
-/* Include the public prototypes after the file-private definition to keep its internal linkage. */
 #include "town.h"
 
-/*
- * Divides signed world X/Y by 64 with truncation toward zero and returns the map cell at the
- * resulting tile coordinates (map_cell_address_at_tile).
+/* Returns the address of the map cell under world X, Y; one tile is 64 units, divided toward zero.
  */
 s16 *town_map_mod_read_p(s16 world_x, s16 world_y) {
     s32 tile_x;
-    s32 tile_y;
+    s32 y;
 
     tile_x = world_x / 64;
-    tile_y = world_y;
-    return map_cell_address_at_tile(tile_x, (tile_y / 64));
+    y = world_y;
+    return map_cell_address_at_tile(tile_x, (y / 64));
 }

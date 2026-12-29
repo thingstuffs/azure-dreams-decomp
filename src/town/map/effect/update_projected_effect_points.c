@@ -17,7 +17,7 @@ void update_projected_effect_points(SpriteLinkedScratch *ring, s32 phase, Object
     s32 y_offset;
     s32 x_offset;
     SVECTOR *start_point;
-    s32 *projection_scale;
+    s32 *depth_cue;
     s32 *projection_flags;
     SVECTOR *mid_point;
     SVECTOR *end_point;
@@ -37,19 +37,19 @@ void update_projected_effect_points(SpriteLinkedScratch *ring, s32 phase, Object
     copy_position_integer_parts(end_point, position);
     x_offset = (rsin(offset_phase) * sprite->scale_x) / 4096;
     y_offset = (rcos(offset_phase) * sprite->scale_y) / 4096;
-    projection_scale = &ring->depth_cue;
+    depth_cue = &ring->depth_cue;
     projection_flags = &ring->gte_flag;
     ring->vertices[0].vx += x_offset;
     ring->vertices[0].vy += y_offset;
-    ring->ordering_depth = RotTransPers(start_point, &ring->screen[0].word, projection_scale, projection_flags);
+    ring->ordering_depth = RotTransPers(start_point, &ring->screen[0].word, depth_cue, projection_flags);
     ring->vertices[1].vx += x_offset;
     ring->vertices[1].vy += y_offset;
     z_extent = sprite->offset_x;
     ring->vertices[1].vz += z_extent / 2;
     ring->ordering_depth = ((ring->ordering_depth + RotTransPers(mid_point, &ring->screen[1].word,
-        projection_scale, projection_flags)) / 2) - 8;
+        depth_cue, projection_flags)) / 2) - 8;
     ring->vertices[2].vx += x_offset;
     ring->vertices[2].vy += y_offset;
     ring->vertices[2].vz = (ring->vertices[2].vz + sprite->offset_x);
-    RotTransPers(end_point, &ring->outer.word, projection_scale, projection_flags);
+    RotTransPers(end_point, &ring->outer.word, depth_cue, projection_flags);
 }

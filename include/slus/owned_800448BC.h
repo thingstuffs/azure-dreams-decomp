@@ -7,8 +7,6 @@
 
 extern TileCoordinateRecord *tile_coordinate_records;
 
-/* Returns whether the terminated record array contains both input values truncated to 16 bits. */
-
 #include "engine/effect.h"
 
 #endif

@@ -8,27 +8,27 @@
 void *create_motion_copy_sprite(DirectedMovementSpell *owner, ObjectPosition *origin)
 {
     ObjectNodeHeader *node;
-    MotionCopyQuadBody *fields;
+    MotionCopyQuadBody *quad;
     SpriteFrameState *display;
-    ObjectPosition *node_data;
+    ObjectPosition *position;
 
     node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (node != 0) {
 
         node->update_callback = update_fading_intensity_effect;
         register_node(node, draw_shaded_textured_quad);
-        fields = NODE_BODY(node);
-        fields->owner = owner;
-        fields->timer = 0;
-        fields->unk_06 = 0;
-        fields->clut = CLUT_ID(240, 503);
-        fields->intensity = 0;
+        quad = NODE_BODY(node);
+        quad->owner = owner;
+        quad->timer = 0;
+        quad->unk_06 = 0;
+        quad->clut = CLUT_ID(240, 503);
+        quad->intensity = 0;
 
         display = node->sprite;
         display->scale_x = display->scale_y = ONE;
 
-        node_data = node->position;
-        *node_data = *origin;
+        position = node->position;
+        *position = *origin;
         return node;
     }
     return 0;

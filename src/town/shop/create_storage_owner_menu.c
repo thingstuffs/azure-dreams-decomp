@@ -24,7 +24,7 @@ ObjectNodeHeader *create_storage_owner_menu(ObjectNodeHeader *owner) {
     if (object != 0) {
         if (initialize_storage_menu_resources(menu, 41) != 0) {
             object->sprite = &menu->links;
-            menu->chain = link_storage_owner_menu_parts(menu->parts);
+            menu->links.next = link_storage_owner_menu_parts(menu->parts);
             initialize_storage_owner_menu_display(menu, owner);
             register_node(object, draw_tinted_node_sprites_scratch);
             return object;

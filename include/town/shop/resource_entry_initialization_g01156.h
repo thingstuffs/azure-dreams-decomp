@@ -1,44 +1,15 @@
 #ifndef TOWN_SHOP_RESOURCE_ENTRY_INITIALIZATION_G01156_H
 #define TOWN_SHOP_RESOURCE_ENTRY_INITIALIZATION_G01156_H
-/* resource entry initialization g01156. Shared declarations. */
-
-/* Resource entry initialization. */
-/* Resource entry initialization declarations. */
 #include "common.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
 #include "shared/item_menu.h"
 #include "town/shop/storage_menu.h"
 #include "town/shop/item_menu_actions.h"
-#include "town/shop/group_index.h"
-
-enum {
-    ITEM_MOVE_MENU_ITEMS,
-    ITEM_MOVE_MENU_STORAGE,
-    ITEM_MOVE_MENU_COMMANDS,
-    ITEM_MOVE_MENU_COUNT
-};
-
-typedef struct ItemMenuInputObject {
-    ObjectNodeHeader *menus[ITEM_MOVE_MENU_COUNT]; /* preset selects one of the first two */
-    s32 preset;
-    s32 input_repeat_ticks;
-    s32 source_index;
-    s32 destination_index;
-    TownGroupIndex groups[2];
-    DungeonItemEntry **lists[2]; /* carried slots followed by the storage pointer list */
-    s32 storage_capacity;
-    s32 option;
-} ItemMenuInputObject;
-
-s32 func_800B0718(void);
-
-
-
-
+#include "town/shop/storage_page.h"
 
 void handle_item_move_menu_input(ItemMenuInputObject *menu);
-extern void func_800B3A80(s32);
+extern void func_800B3A80(ObjectNodeHeader *);
 extern void release_storage_owner_menu(ObjectNodeHeader *object);
 #include "slus/gp_shared_8099c.h"
 #include "town/map.h"

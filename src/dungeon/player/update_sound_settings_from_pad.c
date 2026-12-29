@@ -27,22 +27,22 @@
 s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_motion,
     SpriteFrameState *unused_sprite, ActorRecord *unused_actor)
 {
-    GameWork *base;
+    GameWork *game_work;
     short stopped;
     short result;
     s32 changed;
-    u16 value;
-    u16 input_flags;
+    u16 preset_index;
+    u16 log_flags;
     stopped = 0;
     result = 0;
     changed = 0;
-    base = &g_game_work;
+    game_work = &g_game_work;
     if (dungeon_floor_flags & FLOOR_CAMERA_LOCKED) {
         stopped = 1;
     }
     else {
-        input_flags = GAME_STATE->log.head.flags;
-        if (((input_flags & (LOG_SCRIPTED_SCENE | LOG_DEMO_FLOOR)) || (input_flags & LOG_PLAYBACK)) || (actor->action_id == PLAYER_STATE_MENU)) {
+        log_flags = GAME_STATE->log.head.flags;
+        if (((log_flags & (LOG_SCRIPTED_SCENE | LOG_DEMO_FLOOR)) || (log_flags & LOG_PLAYBACK)) || (actor->action_id == PLAYER_STATE_MENU)) {
             stopped = 1;
         }
         else
@@ -55,23 +55,23 @@ s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_mo
     }
     if (stopped == 0) {
         if (g_game_work.view.slot[2].callback == 0) {
-            if ((base->buttons & PAD_TRIANGLE) == 0) {
-                if (base->buttons & PAD_R1) {
+            if ((game_work->controller.held & PAD_TRIANGLE) == 0) {
+                if (game_work->controller.held & PAD_R1) {
                     changed = 1;
-                    dungeon_camera_targets.rotation.z -= 0x200;
+                    dungeon_camera_targets.rotation.z -= ANGLE_STEP;
                 }
                 else
-                    if (base->buttons & PAD_L1) {
+                    if (game_work->controller.held & PAD_L1) {
                         changed = 1;
-                        dungeon_camera_targets.rotation.z += 0x200;
+                        dungeon_camera_targets.rotation.z += ANGLE_STEP;
                     }
             }
-            if (base->buttons & PAD_TRIANGLE) {
-                if (base->pressed_buttons & PAD_L2) {
+            if (game_work->controller.held & PAD_TRIANGLE) {
+                if (game_work->controller.pressed & PAD_L2) {
                     changed = 1;
-                    value = (GAME_STATE->camera_pitch_index + 1) & 3;
-                    GAME_STATE->camera_pitch_index = value;
-                    dungeon_camera_targets.rotation.x = camera_pitch_presets[value];
+                    preset_index = (GAME_STATE->camera_pitch_index + 1) & 3;
+                    GAME_STATE->camera_pitch_index = preset_index;
+                    dungeon_camera_targets.rotation.x = camera_pitch_presets[preset_index];
                 }
             }
             if (changed != 0) {
@@ -80,25 +80,25 @@ s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_mo
                 set_camera_targets(0, &dungeon_camera_targets.rotation, 1);
             }
         }
-        if (base->buttons & PAD_TRIANGLE) {
-            if (base->pressed_buttons & PAD_L1) {
-                value = (GAME_STATE->camera_depth_index + 1) & 3;
-                GAME_STATE->camera_depth_index = value;
+        if (game_work->controller.held & PAD_TRIANGLE) {
+            if (game_work->controller.pressed & PAD_L1) {
+                preset_index = (GAME_STATE->camera_depth_index + 1) & 3;
+                GAME_STATE->camera_depth_index = preset_index;
                 dungeon_floor_flags |= FLOOR_CAMERA_REFRESH;
-                camera_depth_target[0] = camera_depth_presets[value];
+                camera_depth_target[0] = camera_depth_presets[preset_index];
             }
         }
-        if (base->buttons & PAD_TRIANGLE) {
-            if (base->pressed_buttons & PAD_R2) {
+        if (game_work->controller.held & PAD_TRIANGLE) {
+            if (game_work->controller.pressed & PAD_R2) {
                 advance_wrapped_cycle_index();
             }
         }
         if (test_resident_bit(F_end_ending) != 0) {
-            if (base->pressed_buttons & PAD_SECOND(PAD_L1 | PAD_R1)) {
+            if (game_work->controller.pressed & PAD_SECOND(PAD_L1 | PAD_R1)) {
                 animation_tick_scale = 1;
             }
             else
-                if (base->buttons & PAD_SECOND(PAD_L2 | PAD_R2)) {
+                if (game_work->controller.held & PAD_SECOND(PAD_L2 | PAD_R2)) {
                     animation_tick_scale = 2;
                 }
         }

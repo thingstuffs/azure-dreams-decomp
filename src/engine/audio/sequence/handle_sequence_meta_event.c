@@ -5,13 +5,13 @@
 #include "engine/audio/data.h"
 
 /* Add delta to the pointed-to counter and return its new value. */
-int add_to_sequence_counter(int *counter, int delta)
+int add_to_sequence_counter(u32 *counter, int delta)
 {
     *counter += delta;
     return *counter;
 }
 
-/* An empty hook. Its one caller, w_8005947C, passes it the masked status byte. */
+/* An empty hook that dispatch_sequence_event calls with the event byte. */
 void noop_sequence_status_hook(u8 status) {
 }
 
@@ -24,14 +24,15 @@ void handle_sequence_meta_event(SequenceTrack *track, s32 event_type)
     u32 track_limit;
     u32 track_count;
     u32 bpm;
-    u32 timing_value;
+    u32 scaled_step;
+    u32 timing_division;
     u32 track_index;
     u32 scaled_tempo;
 
     event_or_bpm = event_type & 0xFF;
     switch (event_or_bpm) {
     case 0 ... 0xF:
-        add_to_sequence_counter(track, read_base_128_vlq(track));
+        add_to_sequence_counter(&track->position, read_base_128_vlq(track));
         return;
     case MIDI_META_END_OF_TRACK:
         track->track_finished = 1;
@@ -49,15 +50,15 @@ void handle_sequence_meta_event(SequenceTrack *track, s32 event_type)
         track->tick_step = bpm;
         track->tempo = bpm;
         event_or_bpm = track->tick_step;
-        timing_value = (event_or_bpm * 100U) / 115U;
-        track->tick_step = timing_value;
-        timing_value = timing_value < 0x100U;
-        if (timing_value == 0) {
+        scaled_step = (event_or_bpm * 100U) / 115U;
+        track->tick_step = scaled_step;
+        scaled_step = scaled_step < 0x100U;
+        if (scaled_step == 0) {
             track->tick_step = 0xFF;
         }
-        timing_value = audio_sequence_timing_division;
-        if (timing_value != 0x1E) {
-            if (timing_value < 0x1FU ? timing_value == 0x18 : timing_value == 0x3C) {
+        timing_division = audio_sequence_timing_division;
+        if (timing_division != 0x1E) {
+            if (timing_division < 0x1FU ? timing_division == 0x18 : timing_division == 0x3C) {
                 scaled_tempo = track->tick_step >> 1;
                 track->tick_step = scaled_tempo;
             }
@@ -96,7 +97,7 @@ void handle_sequence_meta_event(SequenceTrack *track, s32 event_type)
         read_sequence_byte(track);
         return;
     default:
-        add_to_sequence_counter(track, read_base_128_vlq(track));
+        add_to_sequence_counter(&track->position, read_base_128_vlq(track));
         return;
     }
 }

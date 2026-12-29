@@ -38,14 +38,13 @@ s32 list_menu_linked_actor_records(struct ActorRecord **records);
 s32 get_familiar_menu_state_mask(void);
 s32 count_menu_familiars(void);
 
-s32 prepare_menu_entries(ShopFirstCallbackObject *state, s32 count);
+s32 prepare_menu_entries(ShopFirstCallbackObject *status, s32 count);
 ItemMenuPart *link_menu_entries(ItemMenuPart **entries);
-void initialize_menu_entry(ShopFirstCallbackObject *state, ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z);
+void initialize_menu_entry(ShopFirstCallbackObject *status, ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z);
 void invoke_menu_callback(ShopFirstCallbackObject *state);
 struct MenuDisplayNode;
-struct AnimatedSelectionEntry;
-struct AnimatedSelectionEntry *allocate_menu_entry_object(ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z);
-void release_menu_entry_object(struct AnimatedSelectionEntry *entry);
+ObjectNodeHeader *allocate_menu_entry_object(ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z);
+void release_menu_entry_object(ObjectNodeHeader *entry);
 ObjectNodeHeader *allocate_menu_pair(ObjectNodeHeader *owner, s32 position, s32 mode);
 ObjectNodeHeader *allocate_menu_pair_default(ObjectNodeHeader *owner, s32 position);
 
@@ -82,13 +81,12 @@ typedef struct MenuPanelState {
     s32 last_visible_page;
     FrameState cursor;
     PanelRectangleCommands panel; /* two-colour panel packet */
-    StorageDisplayBlock display;
+    MenuDisplayBlock display;
     ItemMenuDisplayPosition display_position;
     ItemMenuDisplayPosition part_common;
     ItemMenuDisplayLinks links;
-    ItemMenuPart *draw_chain;
     ItemMenuPart **parts;
-    void *part_resources[1];
+    void *part_resources[8]; /* part table, three banks of parts, three of places and the 0 that ends the list */
 } MenuPanelState;
 
 
@@ -103,7 +101,7 @@ void poll_item_display_input(MenuPanelState *display);
 void cancel_item_selection(MenuPanelState *display);
 void populate_item_page_text(MenuPanelState *display);
 void mark_assigned_familiars_on_item_page(ItemMenuPart **parts, MenuPanelState *display);
-void refresh_item_cursor_pair(MenuPanelState *display);
+void refresh_item_cursor_pair(MenuPanelState *panel);
 void initialize_item_parts(MenuPanelState *panel);
 
 void populate_item_labels(ItemMenuPart **parts, MenuPanelState *display);

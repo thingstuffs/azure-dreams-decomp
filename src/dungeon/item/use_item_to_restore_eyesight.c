@@ -22,10 +22,10 @@
 #include "shared/dungeon_floor.h"
 
 /* Uses a blindness curing item. The player's use is deferred (returns 0); a refused item is dropped. */
-s32 use_item_to_restore_eyesight(ActorRecord *actor, DungeonItemEntry *item, s16 effect_arg)
+s32 use_item_to_restore_eyesight(ActorRecord *actor, DungeonItemEntry *item, s16 action_type)
 {
-    void *initial_id;
-    void *selected_id;
+    void *message_start;
+    void *text_end;
 
     if (actor == dungeon_player_actor) {
         ((PlayerRecord *)actor)->pending_item_action = item;
@@ -33,9 +33,9 @@ s32 use_item_to_restore_eyesight(ActorRecord *actor, DungeonItemEntry *item, s16
         return 0;
     }
 
-    if ((u32)actor < KSEG1_BASE) {
+    if (!ITEM_TARGET_IS_RESUMED(actor)) {
 
-        show_item_feeding_or_hit_message(actor, item, effect_arg);
+        show_item_feeding_or_hit_message(actor, item, action_type);
         if (feed_actor_restore_mp(actor,
                           (species_feed_gains[actor->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
                           0) == 0) {
@@ -46,13 +46,13 @@ s32 use_item_to_restore_eyesight(ActorRecord *actor, DungeonItemEntry *item, s16
 
     create_timed_paired_particle_emitter(NODE_HEADER(actor)->position, 0xC02020, actor);
     if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
-        initial_id = get_unused_text_buffer();
-        selected_id = initial_id;
+        message_start = get_unused_text_buffer();
+        text_end = message_start;
         if (!(actor->creature.state_flags & ACTOR_BLIND)) {
-            selected_id = expand_text_control_codes(eyesight_restored_message, initial_id);
+            text_end = expand_text_control_codes(eyesight_restored_message, message_start);
         }
-        clear_byte_and_advance(selected_id);
-        display_text_with_fullwidth_adjustment(initial_id);
+        clear_byte_and_advance(text_end);
+        display_text_with_fullwidth_adjustment(message_start);
     }
     end_actor_status_effects(actor, STATUS_BLIND);
     clear_item_slot(item);

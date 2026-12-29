@@ -14,9 +14,10 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/actor/state.h"
 
-/* Advance the actor action state, handle status flags, and update directional animation. */
+/* Show Death asleep and update its status and MP on its turns. When sleep ends, select the wake animation, restore
+ * hovering and return to action selection. */
 void update_sleeping_death(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    DungeonGlobalStatus *world_state;
+    DungeonGlobalStatus *dungeon_status;
     u8 *direction_anims_2;
 
     switch (body->action_phase) {
@@ -36,8 +37,8 @@ void update_sleeping_death(ActorRecord *body, ObjectPosition *position, SpriteFr
         if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
             u8 *direction_anims;
 
-            world_state = &g_dungeon_status;
-            if (world_state->flags & TURN_ACTORS_MOVE) {
+            dungeon_status = &g_dungeon_status;
+            if (dungeon_status->flags & TURN_ACTORS_MOVE) {
                 return;
             }
 
@@ -48,7 +49,7 @@ void update_sleeping_death(ActorRecord *body, ObjectPosition *position, SpriteFr
             }
 
             if (actor->creature.mp == 0) {
-                if (world_state->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
+                if (dungeon_status->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                     return;
                 }
                 begin_actor_out_of_mp(body, position, sprite, actor);
@@ -66,19 +67,19 @@ void update_sleeping_death(ActorRecord *body, ObjectPosition *position, SpriteFr
             }
 
             if (actor_flags & ACTOR_LIFTED) {
-                u16 current_amount;
-                u16 pending_amount;
+                u16 height_offset;
+                u16 action_height;
                 u32 packed_adjustment;
 
                 begin_carried_actor_state(body, position, sprite, actor);
-                current_amount = body->height_offset.parts.high;
-                pending_amount = body->action_data.halves.high;
+                height_offset = body->height_offset.parts.high;
+                action_height = body->action_data.halves.high;
                 packed_adjustment = body->action_data.height;
                 body->action_data.halves.high = 0;
                 body->tail.scratch.death.unk_B8 = 0;
                 body->tail.scratch.death.velocity = 0;
                 body->tail.scratch.death.acceleration = 0;
-                body->height_offset.parts.high = current_amount - pending_amount;
+                body->height_offset.parts.high = height_offset - action_height;
                 body->tail.scratch.death.saved_motion = packed_adjustment;
                 func_801743F0(body, position, sprite, actor);
                 return;
@@ -210,19 +211,19 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *position, Spr
         }
 
         if (entity_flags & ACTOR_LIFTED) {
-            u16 actor_value;
-            u16 value_delta;
+            u16 height_offset;
+            u16 action_height;
             u32 packed_delta;
 
             begin_carried_actor_state(actor, position, animation, entity);
-            actor_value = actor->height_offset.parts.high;
-            value_delta = actor->action_data.halves.high;
+            height_offset = actor->height_offset.parts.high;
+            action_height = actor->action_data.halves.high;
             packed_delta = actor->action_data.height;
             actor->action_data.halves.high = 0;
             actor->tail.scratch.death.unk_B8 = 0;
             actor->tail.scratch.death.velocity = 0;
             actor->tail.scratch.death.acceleration = 0;
-            actor->height_offset.parts.high = actor_value - value_delta;
+            actor->height_offset.parts.high = height_offset - action_height;
             actor->tail.scratch.death.saved_motion = packed_delta;
             func_801743F0(actor, position, animation, entity);
             return;

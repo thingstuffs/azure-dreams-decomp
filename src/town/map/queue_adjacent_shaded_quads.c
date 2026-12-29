@@ -7,7 +7,7 @@
 #include "town/map.h"
 #include "town/map/effect.h"
 
-/* Queue two adjoining shaded quads whose vertices fall within the screen margin. */
+/* Queue each of two adjoining shaded quads if any of its corners is on the screen or just off it. */
 void queue_adjacent_shaded_quads(SpriteLinkedScratch *strip)
 {
     POLY_G4 *poly;

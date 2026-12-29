@@ -12,7 +12,7 @@
 void update_cursor_blink_colors(WindowCursorBody *cursor, ObjectPosition *position, SpriteFrameState *sprite) {
     u8 entry_flags;
 
-    if (unlink_cursor_when_finished(&cursor->head) != 0) {
+    if (unlink_window_part_when_asked(&cursor->head) != 0) {
         return;
     }
 

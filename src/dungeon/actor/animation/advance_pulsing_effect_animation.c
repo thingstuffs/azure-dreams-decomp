@@ -9,8 +9,8 @@
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/player/object.h"
 
-/* The actor action of slot 8 in actor_facing_callbacks: stretch the sprite for four ticks, shrink and fade it, then take the actor
- * out of the level. */
+/* The actor action of slot 8 in actor_facing_callbacks: widen the sprite for four ticks, then narrow and lengthen it
+ * as it rises and fades, and remove the actor. */
 void shrink_and_remove_salaman_actor(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 counter;
     u8 shade;
@@ -21,7 +21,7 @@ void shrink_and_remove_salaman_actor(ActorRecord *body, ObjectPosition *position
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
-        body->tail.scratch.shrink.grow_ticks = 4;
+        body->tail.scratch.salaman.grow_ticks = 4;
         body->action_timer = 0;
         body->action_phase++;
     /* fallthrough */
@@ -29,8 +29,8 @@ void shrink_and_remove_salaman_actor(ActorRecord *body, ObjectPosition *position
         counter = ++body->action_timer;
         sprite->scale_x = sprite->scale_x + rsin((counter << 16) >> 11);
         sprite->scale_y -= rsin(body->action_timer << 5);
-        body->tail.scratch.shrink.grow_ticks--;
-        if ((s16)body->tail.scratch.shrink.grow_ticks <= 0) {
+        body->tail.scratch.salaman.grow_ticks--;
+        if ((s16)body->tail.scratch.salaman.grow_ticks <= 0) {
             body->action_phase++;
         }
         return;

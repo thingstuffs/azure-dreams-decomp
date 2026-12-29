@@ -15,10 +15,10 @@ s32 query_position_upper_bound(ObjectPosition *position) {
     return find_greatest_surface_z_over_probes(&pos, town_upper_bound_probe_samples_pointer, 4);
 }
 
-/* Set the player's Z to value, stop vertical motion, copy Z to the collision motion and raise player_z_sync_flag. */
-void set_player_z_and_sync_collision(ObjectPosition *motion, s32 value) {
+/* Set the player's Z to z, stop vertical motion, copy Z to the collision motion and raise player_z_sync_flag. */
+void set_player_z_and_sync_collision(ObjectPosition *motion, s32 z) {
     player_z_sync_flag = 1;
-    motion->z.v = value;
+    motion->z.v = z;
     motion->velocity_z.v = 0;
     copy_z_to_collision_motion(motion);
 }

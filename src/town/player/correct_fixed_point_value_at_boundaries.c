@@ -6,7 +6,8 @@
 
 #include "town/player/probe_offset_data.h"
 
-/* Applies fixed-point boundary corrections according to town_secondary_probe_offset. */
+/* Keeps the town player's Y inside the collision limits: a positive town_secondary_probe_offset tests only the upper
+ * limit, a negative one only the lower, zero both. */
 void clamp_y_to_probe_bounds(ObjectPosition *position) {
     s32 upper_bound;
     s32 neutral_upper_bound;

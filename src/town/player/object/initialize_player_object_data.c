@@ -12,16 +12,16 @@ struct TownPlayerRecord;
 /* Stops the town player, selects standing frames and starts a scene action handled by
  * update_standing_player_and_item_menu. */
 void stop_player_and_return_to_standing(void) {
-    TownPlayerRecord *dataBuffer;
+    TownPlayerRecord *player;
     ObjectNodeHeader *bufferHeader;
-    SpriteFrameState *headerValue0C;
+    SpriteFrameState *sprite;
     ObjectPosition *position;
 
-    dataBuffer = &town_player_record;
-    bufferHeader = NODE_HEADER(dataBuffer);
+    player = &town_player_record;
+    bufferHeader = NODE_HEADER(player);
     position = bufferHeader->position;
-    headerValue0C = bufferHeader->sprite;
+    sprite = bufferHeader->sprite;
     clear_object_velocity(position);
-    dispatch_selected_entry_if_nonzero(standing_direction_frames, dataBuffer, headerValue0C);
-    start_player_standing(dataBuffer, position, headerValue0C);
+    dispatch_selected_entry_if_nonzero(standing_direction_frames, player, sprite);
+    start_player_standing(player, position, sprite);
 }

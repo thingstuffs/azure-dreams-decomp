@@ -2,6 +2,7 @@
 #define TOWN_SCENE_LIST_SETUP_H
 
 #include "common.h"
+#include "shared/town_object.h"
 #include "town/scene/collision.h"
 #include "town/map/variant_data.h"
 
@@ -35,12 +36,12 @@ extern char devkit_indexed_list_assert_filename[];
 extern TownSpawnEntry *devkit_indexed_scene_row_tables[];
 extern s32 devkit_indexed_list_entered_flag;
 extern s32 *devkit_indexed_row_index_lookup_pointer[];
-extern void *countdown_follow_up_heading_entries[];
-extern void *scene_group_9_initial_entries[];
-extern void *scene_group_8_initial_entries[];
-extern void *offset_target_motion_heading_entries[];
-extern void *offset_town_position_heading_entries[];
-extern void *scene_group_28_initial_entries[];
-extern void *countdown_handler_heading_entries[];
-extern void *scene_group_4_initial_entries[];
+extern TownAnimationSource countdown_follow_up_heading_entries[];
+extern TownAnimationSource scene_group_9_initial_entries[];
+extern TownAnimationSource scene_group_8_initial_entries[];
+extern TownAnimationSource offset_target_motion_heading_entries[];
+extern TownAnimationSource offset_town_position_heading_entries[];
+extern TownAnimationSource scene_group_28_initial_entries[];
+extern TownAnimationSource countdown_handler_heading_entries[];
+extern TownAnimationSource scene_group_4_initial_entries[];
 #endif

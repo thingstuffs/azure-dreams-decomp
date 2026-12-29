@@ -19,7 +19,8 @@ void damp_and_fade_effect_sprite(NoiseAttackParticleBody *effect, ObjectPosition
     DepthProjectionWork projection;
     s16 life;
     s32 effect_depth;
-    s32 render_value;
+    s32 scale;
+    s32 brightness;
     ObjectPosition *anchor;
 
     motion->x.v += motion->velocity_x.v;
@@ -33,8 +34,8 @@ void damp_and_fade_effect_sprite(NoiseAttackParticleBody *effect, ObjectPosition
         sprite->scale_x = sprite->scale_y = ONE / 4;
     }
 
-    render_value = sprite->scale_y + 0x32;
-    sprite->scale_x = sprite->scale_y = render_value;
+    scale = sprite->scale_y + 0x32;
+    sprite->scale_x = sprite->scale_y = scale;
 
     projection.position.vx = motion->x.w.i;
     projection.position.vy = motion->y.w.i;
@@ -54,8 +55,8 @@ void damp_and_fade_effect_sprite(NoiseAttackParticleBody *effect, ObjectPosition
         sprite->tpage_abr = BLEND_ADD;
         sprite->clut = -CLUT_ROWS(2);
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        render_value = (life << 7) / 10;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = render_value;
+        brightness = (life << 7) / 10;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
     }
 
     advance_sprite_animation_and_textures(sprite);

@@ -6,6 +6,6 @@
 
 
 /* Call the town service tw_sd_sq_ld_call with 0x25 and 0x200. */
-void invoke_system_callback_25(void) {
+void load_scene_sound_sequence_25(void) {
     town_scene_root->services->tw_sd_sq_ld_call(0x25, 0x200);
 }

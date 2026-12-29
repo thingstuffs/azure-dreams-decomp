@@ -33,10 +33,8 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
     GpuContext *area_state;
     ReturnMagicClipDraw draw_data;
     s16 use_alt_buffer;
-    u32 buffer_diff;
     GpuContext **render_state_slot;
     GpuContext *render_state;
-    GpuContext *call_state;
     DR_AREA *area;
     u32 *prim_list;
     s32 index_or_phase;
@@ -47,33 +45,25 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
     render_state = g_game_work.draw_buffer;
     area = render_state->packetCursor;
     render_state->packetCursor = area + 1;
-    buffer_diff = (u32)render_state ^ (u32)upper_draw_context;
+    use_alt_buffer = render_state != upper_draw_context;
     prim_list = &render_state->orderTag[528];
-    call_state = g_game_work.draw_buffer;
-    use_alt_buffer = buffer_diff != 0;
-    SetDrawArea(area, &call_state->draw.clip);
+    SetDrawArea(area, &g_game_work.draw_buffer->draw.clip);
     AddPrim(prim_list, area);
 
     for (index_or_phase = 0; index_or_phase < obj->streak_count; index_or_phase++) {
         s32 y_offset;
-        s32 bottom_y;
         GpuContext *streak_state = *render_state_slot;
-        ShadedLinePacket *prim;
+        FlatLineXYPacket *prim;
         prim = streak_state->packetCursor;
         streak_state->packetCursor = prim + 1;
         prim->x1 = (rand() & 0x3F) + 0x340;
         prim->x0 = prim->x1;
         y_offset = rand() & 0x3F;
         prim->y0 = 0x180 - y_offset;
-        /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
-        do {
-            bottom_y = 0x1BF - y_offset;
-        } while (0);
-        prim->y1 = bottom_y;
+        prim->y1 = 0x1BF - y_offset;
         if (use_alt_buffer) {
-            bottom_y -= 0xE0;
-            prim->y1 = bottom_y;
             prim->y0 -= 0xE0;
+            prim->y1 -= 0xE0;
         }
         *(s32 *)&prim->r0 = 0;
         SetLineF2(prim);

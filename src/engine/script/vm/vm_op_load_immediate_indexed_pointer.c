@@ -11,7 +11,7 @@ void script_load_indirect(MessageWindow *window) {
     u8 dst_index;
     u32 table_offset;
     u32 table_addr;
-    s32 *value;
+    s32 *source;
 
     cursor = window->cursor;
     dst_index = cursor[0];
@@ -27,6 +27,6 @@ void script_load_indirect(MessageWindow *window) {
     window->cursor = cursor + 5;
     table_entry = script_address_from_word(table_addr + table_offset);
 
-    value = read_script_address(table_entry);
-    window->controller->variables[dst_index] = *value;
+    source = read_script_address(table_entry);
+    window->controller->variables[dst_index] = *source;
 }

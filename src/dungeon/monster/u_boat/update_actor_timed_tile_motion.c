@@ -27,7 +27,7 @@
 void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 actor_flags;
-    u16 target_distance;
+    u16 facing_flags;
     u8 *anim_table_2;
 
     switch (body->action_phase) {
@@ -98,7 +98,7 @@ void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, S
         break;
     case ACTOR_HOP_RECOVER:
     {
-        u8 *anim_table = uboat_default_frames;
+        u8 *anim_table = uboat_direction_frames;
 
         if (sprite->frameTable != anim_table) {
             SELECT_VIEW_FRAMES(sprite, anim_table, actor->creature.facing);
@@ -133,7 +133,7 @@ void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, S
         if (actor_flags & ACTOR_PLAYER_AWARE) {
             actor->creature.facing = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_x, reference_tile_object.tile_y, &target_distance);
+                reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
         }
     }
 

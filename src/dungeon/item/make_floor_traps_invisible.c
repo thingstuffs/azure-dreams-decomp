@@ -22,38 +22,38 @@
 struct DroppedObjectMotionBody;
 /* Uses the trap hiding item: hides the floor's traps if the player is in a room. A monster eats it instead, and
  * thrown it attacks. */
-s32 make_floor_traps_invisible(ActorRecord *entity, DungeonItemEntry *event, s16 event_type,
-    struct DroppedObjectMotionBody *event_arg) {
-    void *message_arg;
+s32 make_floor_traps_invisible(ActorRecord *entity, DungeonItemEntry *item, s16 action_type,
+    struct DroppedObjectMotionBody *thrown) {
+    void *empty_message;
     DungeonItemEntry *slot;
-    DungeonGlobalStatus *event_state;
+    DungeonGlobalStatus *dungeon_status;
     u16 *pending_count;
     void *message_buf;
     void *message_end;
     s32 slot_index;
 
-    if (event_type == 0xD) {
-        return resolve_item_attack(event, event_arg);
+    if (action_type == 0xD) {
+        return resolve_item_attack(item, thrown);
     }
     if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = event;
+        ((PlayerRecord *)entity)->pending_item_action = item;
         begin_mode_selected_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
-    if ((u32)entity < KSEG1_BASE) {
-        display_actor_item_status_message(entity, event);
+    if (!ITEM_TARGET_IS_RESUMED(entity)) {
+        display_actor_item_status_message(entity, item);
         if (feed_actor_restore_mp(
                 entity,
                 species_feed_gains[entity->creature.species] & FEED_GAIN_MASK,
-                event) == 0) {
-            place_actor_item(entity, event);
+                item) == 0) {
+            place_actor_item(entity, item);
             return 1;
         }
     } else {
         create_view_color_flash(0xC02020, 1);
         message_buf = get_unused_text_buffer();
 
-        message_arg = message_buf;
+        empty_message = message_buf;
         if (reference_tile_object.room_index >= 0) {
             for (slot_index = 0; slot_index < FLOOR_OBJECT_COUNT; slot_index++) {
                 slot = &floor_objects[slot_index];
@@ -64,16 +64,16 @@ s32 make_floor_traps_invisible(ActorRecord *entity, DungeonItemEntry *event, s16
                 }
             }
 
-            clear_byte_and_advance(message_arg);
+            clear_byte_and_advance(empty_message);
         } else {
             message_end = expand_text_control_codes(trap_hiding_fallback_message, message_buf);
             clear_byte_and_advance(message_end);
         }
         display_text_with_fullwidth_adjustment(message_buf);
     }
-    event_state = &g_dungeon_status;
-    pending_count = &event_state->activity_counts.parts.pending_action_count;
+    dungeon_status = &g_dungeon_status;
+    pending_count = &dungeon_status->activity_counts.parts.pending_action_count;
     *pending_count = *pending_count - 1;
-    clear_item_slot(event);
+    clear_item_slot(item);
     return 1;
 }

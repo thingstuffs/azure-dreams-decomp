@@ -7,13 +7,12 @@
 #include "shared/movie_list.h"
 
 
-struct RisingScoreChild;
+struct TakoHitSparkBody;
 
 /* old_tako_drift_and_shrink_effect.c */
-void old_tako_drift_and_shrink_effect(struct RisingScoreChild *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void old_tako_drift_and_shrink_effect(struct TakoHitSparkBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 struct TownObjectRecord;
-void create_spinning_mesh_and_sprite_group(struct TownObjectRecord *parent, ObjectPosition *position, SpriteFrameState *unused_sprite);
 
 /* Callback entry points. */
 struct MenuLineBody;
@@ -30,8 +29,6 @@ extern u8 old_tako_target_bounds[];
 
 extern u8 offset_seed_effect_frames[];
 extern void *offset_seed_effect_frames_source_alias[];
-struct RisingScorePanel;
-struct TownScoreCounterBody;
 void old_tako_move_particle_until_animation_ends(void *, ObjectPosition *, SpriteFrameState *);
 struct TextGlyphBody;
 
@@ -39,6 +36,5 @@ extern MovieListNode reload_town_files_and_reserve_character_3_callback;
 
 struct BettingCoin;
 struct ObjectPosition;
-void old_wheel_create_bouncing_pickup(struct BettingCoin *source_data, struct ObjectPosition *source_motion);
 
 #endif

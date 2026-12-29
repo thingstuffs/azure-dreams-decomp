@@ -1,21 +1,23 @@
 #include "common.h"
 #include "engine/node.h"
 
-/* Unlinks the node from its doubly-linked list and clears its links. */
+/* Takes the node out of the chain of its draw callback. What points to it is another node or a slot of the registry. */
 void unlink_node(ObjectNodeHeader *node) {
-    ObjectNodeHeader *prev_node;
+    ObjectNodeHeader *draw_prev;
+    ObjectNodeHeader **slot;
     ObjectNodeHeader *next_node;
 
-    prev_node = node->draw_prev;
-    if (prev_node != 0) {
+    draw_prev = node->draw_prev;
+    slot = node->draw_prev;
+    if (draw_prev != 0) {
         next_node = node->chain_next;
         if (next_node != 0) {
-            next_node->draw_prev = prev_node;
+            next_node->draw_prev = draw_prev;
         }
-        if ((ObjectNodeHeader **)prev_node >= registered_draw_objects && (ObjectNodeHeader **)prev_node < &registered_draw_objects[0x20]) {
-            prev_node->next = next_node;
+        if (slot >= registered_draw_objects && slot < &registered_draw_objects[DRAW_CALLBACK_COUNT]) {
+            *slot = next_node;
         } else {
-            prev_node->chain_next = next_node;
+            draw_prev->chain_next = next_node;
         }
         node->chain_next = 0;
         node->draw_prev = 0;

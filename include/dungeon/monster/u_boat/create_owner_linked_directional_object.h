@@ -17,5 +17,4 @@ struct OwnerFacingEffectBody;
 #include "shared/view_direction_depth_data.h"
 extern u8 u_boat_linked_effect_direction_frames[];
 
-/* Creates an owner-linked object with copied position and direction-adjusted sprite data. */
 #endif

@@ -6,7 +6,7 @@
 
 
 
-/* Return whether the referenced record's unk_38 field is nonzero. */
+/* Returns whether script_var_14 of the scene position is nonzero. */
 s32 is_player_state_nonzero(void) {
     return town_scene_root->position->script_var_14 != 0;
 }

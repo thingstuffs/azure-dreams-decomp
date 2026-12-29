@@ -24,14 +24,14 @@ struct ObjectPosition;
 void update_player_frog_attack(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 dir_offset;
     s32 dir_y;
-    ActorRecord *linked_object;
+    ActorRecord *target;
 
     switch (player->actor.action_phase) {
     case FROG_ATTACK_LEAP:
         start_camera_tracking_if_near(NODE_HEADER(actor), motion, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
-        sprite->frameTable = actor_alternate_frames;
+        sprite->frameTable = player_frog_jump_direction_frames;
         select_record_entry_and_value(sprite,
-            actor_alternate_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
+            player_frog_jump_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
         dir_offset = FACING_DIRECTION(actor->creature.facing);
         motion->velocity_x.v = (dir_step_x[dir_offset] << 0x11);
         dir_y = dir_step_y[dir_offset];
@@ -51,20 +51,20 @@ void update_player_frog_attack(PlayerRecord *player, ObjectPosition *motion, Spr
             if (player->special_attack == 0) {
                 actor->creature.attack_power = 1;
                 if (resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1) == 0) {
-                    linked_object = actor->creature.target;
-                    if (linked_object != 0) {
+                    target = actor->creature.target;
+                    if (target != 0) {
                         actor->creature.target = 0;
-                        linked_object->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;
-                        NODE_HEADER(linked_object)->sprite->color.word = COLOR_NEUTRAL;
+                        target->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;
+                        NODE_HEADER(target)->sprite->color.word = COLOR_NEUTRAL;
                     }
                 }
             }
         }
         if (player->actor.action_timer <= 0) {
             if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-                sprite->frameTable = actor_default_frames;
+                sprite->frameTable = player_frog_direction_frames;
                 select_record_entry_and_value(sprite,
-                    actor_default_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
+                    player_frog_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
                 player->actor.action_phase++;
             }
         }
@@ -77,9 +77,9 @@ void update_player_frog_attack(PlayerRecord *player, ObjectPosition *motion, Spr
         if (player->actor.action_timer > 0) {
             return;
         }
-        sprite->frameTable = actor_default_frames;
+        sprite->frameTable = player_frog_direction_frames;
         select_record_entry_and_value(sprite,
-            actor_default_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
+            player_frog_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
         player->actor.action_phase = FROG_ATTACK_RECOVER;
         return;
     case FROG_ATTACK_RECOVER:

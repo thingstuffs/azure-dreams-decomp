@@ -1,4 +1,4 @@
-/* Sprite display cancellation flags and per-node transform, draw and update dispatch. */
+/* The sprite display cancel switch and the drawing of linked sprite models with their transforms. */
 #include "slus/gp_shared_8099c.h"
 #include "engine/object.h"
 #include "sdk/libgpu.h"
@@ -17,8 +17,6 @@
 s32 object_render_cancel_switch = 0;
 
 
-/* obj_disp23_cancel_sw_set: sets the display cancellation switch and returns it. */
-
 /* Stores the supplied object_render_cancel_switch and returns the stored value. */
 s32 obj_disp23_cancel_sw_set(s32 cancel_switch)
 {
@@ -27,6 +25,32 @@ s32 obj_disp23_cancel_sw_set(s32 cancel_switch)
 }
 
 
+/* Save the world transform for children before composing the view. */
+#define SET_LINKED_VIEW(model, work_area, world, view, offset_ptr) { \
+    (model)->matrix.words.rotation_row0_xy = (work_area)->matrix.words.rotation_row0_xy; \
+    (model)->matrix.words.rotation_row0_z_row1_x = (work_area)->matrix.words.rotation_row0_z_row1_x; \
+    (model)->matrix.words.rotation_row1_yz = (work_area)->matrix.words.rotation_row1_yz; \
+    (model)->matrix.words.rotation_row2_xy = (work_area)->matrix.words.rotation_row2_xy; \
+    (model)->matrix.words.rotation_row2_z_pad = (work_area)->matrix.words.rotation_row2_z_pad; \
+    (model)->matrix.words.translation_x = (work_area)->matrix.words.translation_x; \
+    (model)->matrix.words.translation_y = (work_area)->matrix.words.translation_y; \
+    (model)->matrix.words.translation_z = (work_area)->matrix.words.translation_z; \
+    (work_area)->translation.vx = (model)->offset.vx; \
+    (work_area)->translation.vy = (model)->offset.vy; \
+    (work_area)->translation.vz = (model)->offset.vz; \
+    TransMatrix((view), (offset_ptr)); \
+    RotMatrix(&object_render_rotation_angles, (view)); \
+    CompMatrix((world), (view), (world)); \
+    SetRotMatrix((world)); \
+    SetTransMatrix((world)); \
+}
+
+/* The projected halves wrap at 16 bits. Allow a 32-pixel margin on every side. */
+#define CHECK_LINKED_CORNER(result, point) { \
+    if ((u16)((point).x + 0x20) < 0x181U) { \
+        (result) = (u16)((point).y + 0x20) < 0x121U; \
+    } \
+}
 
 /*
  * Composes each linked object transform with its parent and the render rotation, then projects
@@ -37,16 +61,16 @@ s32 obj_disp23_cancel_sw_set(s32 cancel_switch)
 s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transform, SpriteFrameState *sprite) {
     SpriteLinkedScratch *scratch;
     ObjectPosition *transform;
-    SpriteFrameState *context;
-    WindowModel *object;
+    SpriteFrameState *current_sprite;
+    WindowModel *model;
     SpritePartCommand *part;
     SpriteQuadPacket *primitive;
     GpuContext *render_state;
     GameWork *work;
     ObjectNodeHeader *next_node;
     MATRIX *matrix;
-    void *translation;
-    void *work_matrix;
+    VECTOR *translation;
+    MATRIX *work_matrix;
     DRAW_DESC *node; /* the bodies without an extra drawer keep the room of its two rectangles unused */
     void (*callback)(struct WindowDrawDescriptor *);
     u8 left_u;
@@ -55,13 +79,13 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
     s32 third_visible;
     s32 corner_visible;
     s32 context_flags;
-    u8 *prim_cursor;
+    SpriteQuadPacket *prim_cursor;
     s32 visible;
     s32 visible_corners;
 
     node = first_node;
     transform = first_transform;
-    context = sprite;
+    current_sprite = sprite;
 
     work = &g_game_work;
     scratch = LINKED_SPRITE_SCRATCH;
@@ -70,13 +94,13 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
     }
 
     matrix = &scratch->matrix.transform;
-    translation = &scratch->translation.vx;
-    work_matrix = &scratch->work_matrix.m[0][0];
+    translation = &scratch->translation;
+    work_matrix = &scratch->work_matrix;
 
     render_state = g_game_work.draw_buffer;
     prim_cursor = render_state->packetCursor;
     scratch->ordering_table = render_state->orderTag;
-    scratch->scale.vz = 0x1000;
+    scratch->scale.vz = ONE;
     scratch->translation.vz = 0;
     scratch->vertices[3].vz = 0;
     scratch->vertices[2].vz = 0;
@@ -86,65 +110,32 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
     PushMatrix();
 
     while (1) {
-        object = node->render.model;
+        model = node->render.model;
         callback = node->render.draw_callback;
-        scratch->ordering_depth = object->ordering_depth;
-        context_flags = context->flags;
-        part = context->source;
+        scratch->ordering_depth = model->ordering_depth;
+        context_flags = current_sprite->flags;
+        part = current_sprite->source;
         scratch->context_flags = context_flags;
-        scratch->scale.vx = object->scale.vx;
-        scratch->scale.vy = object->scale.vy;
-        scratch->scale.vz = object->scale.vz;
+        scratch->scale.vx = model->scale.vx;
+        scratch->scale.vy = model->scale.vy;
+        scratch->scale.vz = model->scale.vz;
 
-        if (object->parent == 0) {
+        if (model->parent == 0) {
             scratch->translation.vx = transform->x.w.i;
             scratch->translation.vy = transform->y.w.i;
             scratch->translation.vz = transform->z.w.i;
             TransMatrix(matrix, translation);
-            RotMatrix(&object->rotation, matrix);
+            RotMatrix(&model->rotation, matrix);
             ScaleMatrix(matrix, &scratch->scale);
 
-            object->matrix.words.rotation_row0_xy = scratch->matrix.words.rotation_row0_xy;
-            object->matrix.words.rotation_row0_z_row1_x = scratch->matrix.words.rotation_row0_z_row1_x;
-            object->matrix.words.rotation_row1_yz = scratch->matrix.words.rotation_row1_yz;
-            object->matrix.words.rotation_row2_xy = scratch->matrix.words.rotation_row2_xy;
-            object->matrix.words.rotation_row2_z_pad = scratch->matrix.words.rotation_row2_z_pad;
-            object->matrix.words.translation_x = scratch->matrix.words.translation_x;
-            object->matrix.words.translation_y = scratch->matrix.words.translation_y;
-            object->matrix.words.translation_z = scratch->matrix.words.translation_z;
-
-            scratch->translation.vx = object->offset.vx;
-            scratch->translation.vy = object->offset.vy;
-            scratch->translation.vz = object->offset.vz;
-            TransMatrix(work_matrix, translation);
-            RotMatrix(&object_render_rotation_angles, work_matrix);
-            CompMatrix(matrix, work_matrix, matrix);
-            SetRotMatrix(matrix);
-            SetTransMatrix(matrix);
+            SET_LINKED_VIEW(model, scratch, matrix, work_matrix, translation);
         } else {
-            TransMatrix(matrix, &object->translation);
-            RotMatrix(&object->rotation, matrix);
+            TransMatrix(matrix, &model->translation);
+            RotMatrix(&model->rotation, matrix);
             ScaleMatrix(matrix, &scratch->scale);
-            /* The eight cached words are the packed rotation and translation of a MATRIX. */
-            CompMatrix(&object->parent->matrix.transform, matrix, matrix);
+            CompMatrix(&model->parent->matrix.transform, matrix, matrix);
 
-            object->matrix.words.rotation_row0_xy = scratch->matrix.words.rotation_row0_xy;
-            object->matrix.words.rotation_row0_z_row1_x = scratch->matrix.words.rotation_row0_z_row1_x;
-            object->matrix.words.rotation_row1_yz = scratch->matrix.words.rotation_row1_yz;
-            object->matrix.words.rotation_row2_xy = scratch->matrix.words.rotation_row2_xy;
-            object->matrix.words.rotation_row2_z_pad = scratch->matrix.words.rotation_row2_z_pad;
-            object->matrix.words.translation_x = scratch->matrix.words.translation_x;
-            object->matrix.words.translation_y = scratch->matrix.words.translation_y;
-            object->matrix.words.translation_z = scratch->matrix.words.translation_z;
-
-            scratch->translation.vx = object->offset.vx;
-            scratch->translation.vy = object->offset.vy;
-            scratch->translation.vz = object->offset.vz;
-            TransMatrix(work_matrix, &scratch->translation);
-            RotMatrix(&object_render_rotation_angles, work_matrix);
-            CompMatrix(matrix, work_matrix, matrix);
-            SetRotMatrix(matrix);
-            SetTransMatrix(matrix);
+            SET_LINKED_VIEW(model, scratch, matrix, work_matrix, &scratch->translation);
         }
 
         while (part != NULL) {
@@ -194,23 +185,15 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
                           &scratch->depth_cue, &scratch->gte_flag);
 
             visible = 0;
-            if ((u16)(scratch->projected_vertices[0].corner.point.x + 0x20) < 0x181U) {
-                visible = (u16)(scratch->projected_vertices[0].corner.point.y + 0x20) < 0x121U;
-            }
+            CHECK_LINKED_CORNER(visible, scratch->projected_vertices[0].corner.point);
             corner_visible = 0;
-            if ((u16)(scratch->projected_vertices[1].corner.point.x + 0x20) < 0x181U) {
-                corner_visible = (u16)(scratch->projected_vertices[1].corner.point.y + 0x20) < 0x121U;
-            }
+            CHECK_LINKED_CORNER(corner_visible, scratch->projected_vertices[1].corner.point);
             third_visible = 0;
             visible |= corner_visible;
-            if ((u16)(scratch->projected_vertices[2].corner.point.x + 0x20) < 0x181U) {
-                third_visible = (u16)(scratch->projected_vertices[2].corner.point.y + 0x20) < 0x121U;
-            }
+            CHECK_LINKED_CORNER(third_visible, scratch->projected_vertices[2].corner.point);
             corner_visible = 0;
             visible_corners = visible | third_visible;
-            if ((u16)(scratch->projected_vertices[3].corner.point.x + 0x20) < 0x181U) {
-                corner_visible = (u16)(scratch->projected_vertices[3].corner.point.y + 0x20) < 0x121U;
-            }
+            CHECK_LINKED_CORNER(corner_visible, scratch->projected_vertices[3].corner.point);
 
             if ((visible_corners | corner_visible) != 0) {
                 primitive->xy0.word = scratch->projected_vertices[0].corner.word;
@@ -218,7 +201,7 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
                 primitive->xy2.word = scratch->projected_vertices[2].corner.word;
                 primitive->xy3.word = scratch->projected_vertices[3].corner.word;
                 primitive->tag.len = GPU_POLY_FT4_LENGTH;
-                context->flags &= ~SPRITE_OFFSCREEN;
+                current_sprite->flags &= ~SPRITE_OFFSCREEN;
 
                 scratch->uv_u_extent += scratch->uv_u_start;
                 if (scratch->uv_u_extent & 0x100) {
@@ -231,11 +214,11 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
 
                 scratch->uv_v_extent <<= 8;
                 scratch->uv_v_start <<= 8;
-                primitive->tex0.word = scratch->uv_v_start + scratch->uv_u_start + ((context->clut != 0 ? context->clut : part->clut) << 16);
+                primitive->tex0.word = scratch->uv_v_start + scratch->uv_u_start + ((current_sprite->clut != 0 ? current_sprite->clut : part->clut) << 16);
 
                 primitive->tex1.halves.uv = scratch->uv_v_start + scratch->uv_u_extent;
-                if (context->tpage_abr != 0) {
-                    primitive->tex1.halves.attr = context->tpage_abr + (part->tpage & ~BLEND_MASK);
+                if (current_sprite->tpage_abr != 0) {
+                    primitive->tex1.halves.attr = current_sprite->tpage_abr + (part->tpage & ~BLEND_MASK);
                 } else {
                     primitive->tex1.halves.attr = part->tpage;
                 }
@@ -259,24 +242,24 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
                     primitive->tex3.bytes.v--;
                 }
 
-                context->color.c.code = part->code;
+                current_sprite->color.c.code = part->code;
                 if (scratch->context_flags & SPRITE_SET_SEMI_TRANS) {
                     if (scratch->context_flags & SPRITE_SEMI_TRANS) {
-                        context->color.c.code |= GPU_CODE_SEMI_TRANS;
+                        current_sprite->color.c.code |= GPU_CODE_SEMI_TRANS;
                     } else {
-                        context->color.c.code &= ~GPU_CODE_SEMI_TRANS;
+                        current_sprite->color.c.code &= ~GPU_CODE_SEMI_TRANS;
                     }
                 }
                 if (scratch->context_flags & SPRITE_SHADE_TEXTURE) {
-                    context->color.c.code &= ~GPU_CODE_RAW_TEXTURE;
+                    current_sprite->color.c.code &= ~GPU_CODE_RAW_TEXTURE;
                 } else {
-                    context->color.c.code |= GPU_CODE_RAW_TEXTURE;
+                    current_sprite->color.c.code |= GPU_CODE_RAW_TEXTURE;
                 }
 
-                primitive->color.word = context->color.word;
+                primitive->color.word = current_sprite->color.word;
                 AddPrim(&scratch->ordering_table[scratch->ordering_depth], primitive);
             } else {
-                context->flags |= SPRITE_OFFSCREEN;
+                current_sprite->flags |= SPRITE_OFFSCREEN;
             }
 
             if ((s8)part->flags < 0) {
@@ -297,7 +280,7 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
         }
         node = NODE_BODY(next_node);
         transform = next_node->position;
-        context = next_node->sprite;
+        current_sprite = next_node->sprite;
     }
 
     PopMatrix();

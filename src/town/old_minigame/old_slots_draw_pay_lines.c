@@ -17,14 +17,14 @@ s32 old_slots_draw_pay_lines(PairedIndicators *indicators, struct ObjectPosition
     DR_MODE *draw_mode;
     void *next_packet;
     ObjectNodeHeader *next_node;
-    s32 screen_coords[2];
-    s32 *screen_y;
+    s32 cue_and_flag[2];
+    s32 *flag_out;
     s16 start_depth;
     s32 depth_index;
     u32 tpage;
 
     render_context = &devkit_game_work.draw_buffer;
-    screen_y = &screen_coords[1];
+    flag_out = &cue_and_flag[1];
     for (;;) {
         if (!(indicators->flags & INDICATORS_HIDDEN)) {
             next_packet = 0;
@@ -32,16 +32,21 @@ s32 old_slots_draw_pay_lines(PairedIndicators *indicators, struct ObjectPosition
             line_packet = line_pool->packet_cursor;
             line_buffer = *render_context;
             if (line_packet != 0) {
-                next_packet = line_packet + 1 <= (FlatLinePacket *)(line_pool + 1) ? line_packet + 1 : 0;
+                void *packet_end = line_packet + 1;
+                void *storage_end = &line_pool->packets[sizeof(line_pool->packets)];
+
+                if (packet_end <= storage_end) {
+                    next_packet = line_packet + 1;
+                }
             }
             line_buffer->packet_cursor = next_packet;
             /* BUG: The cursor is null once the packet storage is full; see DevkitMinigameDrawBuffer. */
             line_packet->color.word = indicators->blink_color;
             func_8006DD38(line_packet);
             func_8006DBBC(line_packet, 1);
-            start_depth = func_8006BC50(&indicators->first.vx, &line_packet->first_xy, &screen_coords[0], screen_y);
+            start_depth = func_8006BC50(&indicators->first.vx, &line_packet->first_xy, &cue_and_flag[0], flag_out);
             depth_index = (start_depth + func_8006BC50(&indicators->second.vx, &line_packet->second_xy,
-                &screen_coords[0], screen_y)) >> 1;
+                &cue_and_flag[0], flag_out)) >> 1;
             if ((u16)depth_index < 0x200) {
                 depth_index = (s16)depth_index;
                 addPrim(&(*render_context)->buckets[depth_index], line_packet);
@@ -51,7 +56,12 @@ s32 old_slots_draw_pay_lines(PairedIndicators *indicators, struct ObjectPosition
                 draw_mode = mode_pool->packet_cursor;
                 mode_buffer = *render_context;
                 if (draw_mode != 0) {
-                    next_packet = draw_mode + 1 <= (DR_MODE *)(mode_pool + 1) ? draw_mode + 1 : 0;
+                    void *packet_end = draw_mode + 1;
+                    void *storage_end = &mode_pool->packets[sizeof(mode_pool->packets)];
+
+                    if (packet_end <= storage_end) {
+                        next_packet = draw_mode + 1;
+                    }
                 }
                 mode_buffer->packet_cursor = next_packet;
                 /* BUG: The cursor is null once the packet storage is full; see DevkitMinigameDrawBuffer. */

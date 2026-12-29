@@ -8,19 +8,19 @@
 s32 count_selected_inventory_items(DungeonItemEntry *entries) {
     s32 count;
     DungeonItemEntry *entry;
-    u8 entry_id;
+    u8 item_kind;
 
-    entry_id = entries->kind;
+    item_kind = entries->kind;
     count = 0;
-    if (entry_id != 0) {
+    if (item_kind != 0) {
         entry = entries;
         do {
-            if ((entry->flags & SHOP_ENTRY_SELECTED) && (entry_id < ITEM_KIND_BUILDING || entry_id > ITEM_KIND_FURNITURE)) {
+            if ((entry->flags & SHOP_ENTRY_SELECTED) && (item_kind < ITEM_KIND_BUILDING || item_kind > ITEM_KIND_FURNITURE)) {
                 count += 1;
             }
             entry++;
-            entry_id = entry->kind;
-        } while (entry_id != 0);
+            item_kind = entry->kind;
+        } while (item_kind != 0);
     }
     return count;
 }

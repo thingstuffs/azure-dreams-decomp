@@ -4,7 +4,8 @@
 #include "dungeon/monster/ghosh.h"
 #include "shared/actor_action_flags.h"
 
-/* Restore the action callback, decrement the shared count, and clear the target flag. */
+/* Restore Ghosh's action and facing handler, decrement the pending action count and clear the actor's pending action
+ * bit. */
 void finish_ghosh_pending_action(ActorRecord *body, ObjectPosition *unused_position,
                                             SpriteFrameState *unused_sprite, ActorRecord *actor) {
     body->action_callback.handler = update_main_actor_action_and_facing;

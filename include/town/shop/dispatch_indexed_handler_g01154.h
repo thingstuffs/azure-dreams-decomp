@@ -1,6 +1,6 @@
 #ifndef TOWN_SHOP_DISPATCH_INDEXED_HANDLER_G01154_H
 #define TOWN_SHOP_DISPATCH_INDEXED_HANDLER_G01154_H
-/* dispatch indexed handler g01154. Shared declarations. */
+/* The item menu's page change and entry change handlers, called by index. */
 
 #include "common.h"
 

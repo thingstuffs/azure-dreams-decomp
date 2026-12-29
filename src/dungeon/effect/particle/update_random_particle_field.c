@@ -12,9 +12,10 @@
 #include "dungeon/effect/particle.h"
 #include "dungeon/system.h"
 
-/* Selector bank entry calls the complete native initialization member. */
+/* The module entry: a pointer to the Acid Rain spell update. */
 void (*const random_particle_field_entry_pointer)(FallingParticleFieldSpellBody *, ObjectPosition *) = update_acid_rain_spell;
-/* Decrements the amounts of flagged entries in the object's two item slots and returns how many changed. */
+/* Lowers by one the amount of the actor's metal weapon and metal shield, down to -99, unless the equipment is
+ * rustproof; returns how many changed. */
 s32 rust_metal_weapon_and_shield(ActorRecord *actor) {
     s32 changed_count;
     DungeonItemEntry *entry;
@@ -59,9 +60,9 @@ enum ParticleFieldSpellPhase {
  * rust metal weapons and shields there, allies' too. */
 void update_acid_rain_spell(FallingParticleFieldSpellBody *self, ObjectPosition *position)
 {
-    ActorRecord *effect;
-    ObjectPosition *output_data;
-    FallingParticleEffectBody *search_origin;
+    ActorRecord *caster;
+    ObjectPosition *field_position;
+    FallingParticleEffectBody *particle_body;
     ActorRecord *target;
     ObjectNodeHeader *particle;
     s32 rand_quotient;
@@ -69,25 +70,26 @@ void update_acid_rain_spell(FallingParticleFieldSpellBody *self, ObjectPosition 
     s32 spawn_index;
     s32 origin_component;
     s32 random_value;
-    s32 value;
-    s32 page_value;
+    s32 spawn_coord;
+    s32 particle_flags;
+    s32 center_z;
 
     state = self->spell.phase;
-    effect = self->spell.caster;
-    output_data = position;
+    caster = self->spell.caster;
+    field_position = position;
     switch (state) {
     case PARTICLE_FIELD_WAIT_RELEASE:
     {
         if ((*self->spell.context & ACTION_SPELL_RELEASED) == 0) {
             return;
         }
-        *output_data = view_reference_entity;
+        *field_position = view_reference_entity;
         self->center_x = view_reference_entity.x.w.i;
         self->center_y = view_reference_entity.y.w.i;
-        page_value = (u16)view_reference_entity.z.w.i;
+        center_z = (u16)view_reference_entity.z.w.i;
         self->phase_ticks_left = 0x3C;
         self->spell.phase++;
-        self->center_z = page_value;
+        self->center_z = center_z;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
     }
         /* fallthrough */
@@ -102,34 +104,34 @@ void update_acid_rain_spell(FallingParticleFieldSpellBody *self, ObjectPosition 
                 if (particle != NULL) {
                     particle->update_callback = drop_particle_to_terrain_and_spawn_impact;
                     register_node(particle, draw_gradient_line_chain);
-                    search_origin = NODE_BODY(particle);
+                    particle_body = NODE_BODY(particle);
 
                     rand_quotient = rand();
                     random_value = rand_quotient;
                     origin_component = self->center_x;
                     rand_quotient = random_value / 512;
-                    value = origin_component + ((random_value % 512)) - 0x100;
-                    if (value < 0) {
-                        value = 0;
+                    spawn_coord = origin_component + ((random_value % 512)) - 0x100;
+                    if (spawn_coord < 0) {
+                        spawn_coord = 0;
                     }
-                    search_origin->tail.vx = value;
-                    search_origin->pos_x.w.i = value;
+                    particle_body->tail.vx = spawn_coord;
+                    particle_body->pos_x.w.i = spawn_coord;
 
                     rand_quotient = rand();
                     random_value = rand_quotient;
                     origin_component = self->center_y;
                     rand_quotient = random_value / 512;
-                    value = origin_component + ((random_value % 512)) - 0x100;
-                    if (value < 0) {
-                        value = 0;
+                    spawn_coord = origin_component + ((random_value % 512)) - 0x100;
+                    if (spawn_coord < 0) {
+                        spawn_coord = 0;
                     }
-                    search_origin->tail.vy = value;
-                    search_origin->pos_y.w.i = value;
+                    particle_body->tail.vy = spawn_coord;
+                    particle_body->pos_y.w.i = spawn_coord;
 
-                    value = self->center_z - 0x100;
-                    search_origin->tail.vz = value;
-                    search_origin->pos_z.w.i = value;
-                    search_origin->owner = self;
+                    spawn_coord = self->center_z - 0x100;
+                    particle_body->tail.vz = spawn_coord;
+                    particle_body->pos_z.w.i = spawn_coord;
+                    particle_body->owner = self;
                 }
                 spawn_index--;
             } while (spawn_index >= 0);
@@ -142,7 +144,7 @@ void update_acid_rain_spell(FallingParticleFieldSpellBody *self, ObjectPosition 
                 while ((target = find_next_actor_in_room_or_adjacent(reference_tile_object.tile_x, reference_tile_object.tile_y, lookup_origin, target)) != NULL) {
                     if ((target->creature.state_flags & ACTOR_PLAYER_SIDE) == 0) {
                         apply_attack_power_and_element_effects(target, 0x20, self->spell.variant, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
-                                      effect->creature.facing, effect, 2);
+                                      caster->creature.facing, caster, 2);
                     }
                     rust_metal_weapon_and_shield(target);
                 }
@@ -162,8 +164,8 @@ void update_acid_rain_spell(FallingParticleFieldSpellBody *self, ObjectPosition 
         if (self->phase_ticks_left > 0) {
             return;
         }
-        value = (s16)self->particle_flags;
-        if ((value & SPELL_PART_ALIVE) != 0) {
+        particle_flags = (s16)self->particle_flags;
+        if ((particle_flags & SPELL_PART_ALIVE) != 0) {
             self->particle_flags &= ~SPELL_PART_ALIVE;
             return;
         }
@@ -179,7 +181,7 @@ void update_acid_rain_spell(FallingParticleFieldSpellBody *self, ObjectPosition 
 void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect) {
     s32 ticks_left;
     s32 surface_height;
-    s16 final_display_y;
+    s16 tail_z;
     SpriteFrameState *impact_sprite;
     ObjectNodeHeader *impact_effect;
     FallingParticleImpactBody *impact_body;
@@ -250,9 +252,9 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
         return;
     case FALLING_PARTICLE_LAND:
         effect->tail.vx += (effect->velocity_x.w.i * 3) >> 2;
-        final_display_y = effect->tail.vz + ((effect->velocity_z.w.i * 3) >> 2);
-        effect->tail.vz = final_display_y;
-        if (effect->pos_z.w.i < final_display_y) {
+        tail_z = effect->tail.vz + ((effect->velocity_z.w.i * 3) >> 2);
+        effect->tail.vz = tail_z;
+        if (effect->pos_z.w.i < tail_z) {
             effect->tail.vz = effect->pos_z.w.i;
             effect->phase = FALLING_PARTICLE_END;
         }

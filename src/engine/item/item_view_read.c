@@ -18,10 +18,10 @@ void submit_global_cd_command_six(void)
  */
 void finish_cd_load_and_create_item_view(struct ObjectNodeHeader *owner)
 {
-    DungeonItemEntry local_copy = *cd_load_item_entry;
+    DungeonItemEntry saved_item = *cd_load_item_entry;
     submit_global_cd_command_six();
     drain_cd_command_queue();
-    allocate_item_without_data_override(owner, 0, 0, &local_copy);
+    allocate_item_without_data_override(owner, 0, 0, &saved_item);
 }
 
 /* Submits CD command six using the global command state. */

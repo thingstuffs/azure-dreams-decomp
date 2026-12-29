@@ -34,7 +34,8 @@ void apply_actor_template_and_direction(ActorRecord *actor, s16 unused, DungeonI
     actor->creature.state_flags |= ACTOR_PLAYER_AWARE;
 }
 
-/* Configure an entity with a signed halfword value and update its status. */
+/* Copy the item's familiar record to the actor, if there is an item, mark it aware of the player and, for species
+ * from MONSTER_DRAGON to MONSTER_MAXIMUM, set the palette by class. */
 void apply_actor_template_and_class(ActorRecord *entity, int species, DungeonItemEntry *item)
 {
     apply_actor_template_and_direction(entity, species, item);

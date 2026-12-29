@@ -7,7 +7,7 @@
 #include "town.h"
 
 /* Opens the weapon shop with its two goods, keeps the shop's node and returns it to the calling script. */
-struct ObjectNodeHeader *register_shared_data(void) {
+struct ObjectNodeHeader *open_weapon_shop(void) {
 
     init_weapon_shop_goods(&weapon_shop_registered_scene_entries);
 

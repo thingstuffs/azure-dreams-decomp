@@ -12,35 +12,36 @@
 
 #include "town/map/camera.h"
 
-/* Pick the title-screen object's next handler and timing from the current scene and progress flags. */
-void choose_view_offset_for_player_state(MapSecondaryCallbackState *obj)
+/* Choose camera offsets and a handler to restore them based on the player's bicycle action, speed or a pending
+ * script or map change. */
+void choose_view_offset_for_player_state(MapSecondaryCallbackState *view_state)
 {
-    ObjectNodeHeader *context = &scene_object_list_anchor;
-    TownPlayerRecord *player = NODE_BODY(context);
+    ObjectNodeHeader *player_node = &scene_object_list_anchor;
+    TownPlayerRecord *player = NODE_BODY(player_node);
 
-    if ((context->update_callback == update_player_on_bicycle) &&
+    if ((player_node->update_callback == update_player_on_bicycle) &&
         ((player->action_callback == update_camera_steered_bicycle) ||
          (player->action_callback == update_object_view_transition))) {
-        obj->target_y = 0x80;
-        obj->target_z = 0x300;
-        obj->update_view_target = restore_view_offset_after_player_action;
+        view_state->target_y = 0x80;
+        view_state->target_z = 0x300;
+        view_state->update_view_target = restore_view_offset_after_player_action;
         return;
     }
 
     if ((estimate_vector_length(town_position_reference_state.velocity_x.v,
                        town_position_reference_state.velocity_y.v) > 0xDFFFF) &&
         (map_runtime_state.scene_selector != SCENE_PLACE)) {
-        obj->target_z = 0x448;
-        obj->update_view_target = restore_view_depth_when_player_slows;
+        view_state->target_z = 0x448;
+        view_state->update_view_target = restore_view_depth_when_player_slows;
         return;
     }
 
     if (is_runtime_script_or_map_change_pending() != 0) {
         if (map_runtime_state.scene_selector == SCENE_PLACE && map_runtime_state.map_index == 56) {
-            obj->target_z = 0x448;
+            view_state->target_z = 0x448;
         } else {
-            obj->target_z = 0x380;
+            view_state->target_z = 0x380;
         }
-        obj->update_view_target = reset_view_depth_when_script_idle;
+        view_state->update_view_target = reset_view_depth_when_script_idle;
     }
 }

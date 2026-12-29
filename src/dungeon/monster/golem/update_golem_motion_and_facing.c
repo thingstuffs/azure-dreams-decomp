@@ -27,11 +27,11 @@ void update_golem_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
     ActorRecord *actor = body;
     s32 direction;
     s16 direction_copy;
-    s16 old_direction;
+    s16 previous_turn_updates;
     ActorActionHandler callback;
-    u16 monster_flags;
+    u16 sprite_flags;
     s16 floor_height;
-    s16 actor_height;
+    s16 ground_height;
     s16 direction_index;
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
@@ -45,22 +45,22 @@ void update_golem_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
         return;
     }
 
-    old_direction = body->creature.pending_turn_updates;
+    previous_turn_updates = body->creature.pending_turn_updates;
     if (refresh_actor_facing_and_lifecycle(body, motion, sprite, body) != 0) {
         return;
     }
 
-    monster_flags = sprite->flags;
-    if (!(monster_flags & SPRITE_OFFSCREEN)) {
+    sprite_flags = sprite->flags;
+    if (!(sprite_flags & SPRITE_OFFSCREEN)) {
         direction = VIEW_DIRECTION(body->creature.facing);
         direction_index = direction;
         direction_copy = direction;
 
         if (body->sprite_direction != direction_index) {
-            u8 *tile_map = sprite->frameTable;
+            u8 *direction_frames = sprite->frameTable;
 
-            if (tile_map != 0) {
-                set_sprite_group_frame(sprite, tile_map[direction_index],
+            if (direction_frames != 0) {
+                set_sprite_group_frame(sprite, direction_frames[direction_index],
                               sprite->frame_index);
             }
             body->sprite_direction = direction;
@@ -82,10 +82,10 @@ void update_golem_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
 
         apply_actor_status_tint(actor->creature.state_flags, &sprite->color);
     } else {
-        if (monster_flags & SPRITE_ANIM_PAUSED) {
-            sprite->flags = monster_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
+        if (sprite_flags & SPRITE_ANIM_PAUSED) {
+            sprite->flags = sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
         } else {
-            sprite->flags = monster_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
+            sprite->flags = sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
         }
     }
 
@@ -96,7 +96,7 @@ void update_golem_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
 
     golem_behavior_handlers[body->action_id](body, motion, sprite, actor);
 
-    if (old_direction != actor->creature.pending_turn_updates) {
+    if (previous_turn_updates != actor->creature.pending_turn_updates) {
         try_move_actor_to_valid_position(body, motion, sprite, actor);
     }
 
@@ -116,11 +116,11 @@ void update_golem_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
         floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                               actor->creature.ground_height - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
-            actor_height = actor->creature.ground_height;
-            if (body->height_offset.parts.high + actor_height < floor_height) {
+            ground_height = actor->creature.ground_height;
+            if (body->height_offset.parts.high + ground_height < floor_height) {
                 actor->creature.state_flags &= ~ACTOR_GROUNDED;
             } else {
-                if (floor_height >= actor_height) {
+                if (floor_height >= ground_height) {
                     body->height_offset.value = 0;
                 } else {
                     body->height_offset.parts.high = floor_height - actor->creature.ground_height;

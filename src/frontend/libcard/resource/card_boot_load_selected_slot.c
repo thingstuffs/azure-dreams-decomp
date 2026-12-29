@@ -10,7 +10,7 @@
 /* Loads the selected save and goes on to the scene change, or shows a failure notice and returns to the slot
  * selection. */
 void card_boot_load_selected_slot(CardSlotMenuState *menu) {
-    void *next_state;
+    void (*next_callback)();
     s32 result;
     ObjectNodeHeader *owner;
 
@@ -19,12 +19,12 @@ void card_boot_load_selected_slot(CardSlotMenuState *menu) {
     if (result == 0) {
         menu->saved_callback = card_boot_handle_slot_selection_input;
         card_boot_show_load_failure_notice(owner);
-        next_state = card_boot_restore_saved_selection_callback;
+        next_callback = card_boot_restore_saved_selection_callback;
     } else {
         no_op_card_hook(CARD_SAVE_IMAGE);
-        next_state = card_boot_finish_slot_load_and_change_scene;
+        next_callback = card_boot_finish_slot_load_and_change_scene;
     }
-    NODE_HEADER(menu)->update_callback = next_state;
+    NODE_HEADER(menu)->update_callback = next_callback;
     card_boot_recheck_selected_channel();
     menu->progress_dialog_active = 0;
 }

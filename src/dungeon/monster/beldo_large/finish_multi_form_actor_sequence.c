@@ -19,11 +19,11 @@ void finish_multi_form_actor_sequence(void)
 {
     s32 i;
     ActorRecord *familiar;
-    ActorRecord *object;
+    ActorRecord *actor;
 
-    object = NODE_BODY(beldo_actor_node);
+    actor = NODE_BODY(beldo_actor_node);
     g_dungeon_status.activity_counts.parts.pending_action_count--;
-    object->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     GAME_STATE->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
     restore_action_log_data_pointer();
     func_8016ECFC();

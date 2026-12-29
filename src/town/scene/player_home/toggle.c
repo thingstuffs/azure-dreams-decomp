@@ -14,15 +14,15 @@
  * F_act_sun. */
 void toggle_active_scene_event(void) {
     u8 *toggle;
-    TownResourceContext *state;
+    TownResourceContext *root;
 
-    state = town_scene_root;
+    root = town_scene_root;
     scene_toggle_active_object_sets = scene_toggle_event_data;
-    toggle = &state->event_data[state->entry_index].toggle;
+    toggle = &root->event_data[root->entry_index].toggle;
     if (*toggle != 0) {
-        state->position->default_script = home_bath_alt_default_script;
+        root->position->default_script = home_bath_alt_default_script;
     } else {
-        state->position->default_script = scene_default_script;
+        root->position->default_script = scene_default_script;
     }
     *toggle = (*toggle + 1) & 1;
     clear_script_flag_bit(0x7E);

@@ -10,7 +10,7 @@
 #include "slus.h"
 
 
-/* Creates sixteen effects at the given position with increasing sprite scales. */
+/* Creates sixteen sprites, 64 units above the given position, each wider and taller than the one before. */
 void create_layered_sprite_pulse(ObjectPosition *origin) {
     s32 effect_index;
     s16 initial_ticks;

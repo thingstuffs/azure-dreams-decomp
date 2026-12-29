@@ -78,10 +78,10 @@ u32 read_big_endian_word(SequenceTrack *stream)
 /* Combines the low bytes of two successive calls with the same input and returns the low 16 bits. */
 int read_sequence_halfword(SequenceTrack *track)
 {
-    int first_result;
-    int second_result;
+    int high_byte;
+    int low_byte;
 
-    first_result = read_sequence_byte(track);
-    second_result = read_sequence_byte(track);
-    return pack_big_endian_halfword(first_result & 0xFF, second_result & 0xFF) & 0xFFFF;
+    high_byte = read_sequence_byte(track);
+    low_byte = read_sequence_byte(track);
+    return pack_big_endian_halfword(high_byte & 0xFF, low_byte & 0xFF) & 0xFFFF;
 }

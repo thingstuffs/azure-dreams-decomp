@@ -1,4 +1,5 @@
-/* Transform state. */
+/* Set the object's height for the map and face its collider opposite its heading. Choose between two collision
+ * bounds by angle. */
 #include "slus/map_state.h"
 #include "town/person/transform_state_g00657.h"
 #include "town/person.h"
@@ -10,7 +11,8 @@ CollisionBounds *get_transform_entry_by_index(s32 entry_index) {
     return &transform_collision_bounds[entry_index];
 }
 
-/* Sets the motion page and updates the object state and orientation. */
+/* Set Z to -160 on SCENE_PLACE map 23 and -32 elsewhere. Face the mode 1 collider opposite the person and schedule
+ * angle-based bounds selection. */
 void set_map_height_and_init_reversed_collider(TownObjectRecord *object_data, ObjectPosition *motion) {
     if (map_runtime_state.scene_selector == SCENE_PLACE && map_runtime_state.map_index == 23) {
         motion->z.v = WORLD_UNITS(-160);

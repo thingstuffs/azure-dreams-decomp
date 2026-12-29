@@ -5,11 +5,11 @@
 #include "slus/resource_transition_task.h"
 #include "frontend/card.h"
 
-/* Assigns the object descriptor when the object check succeeds. */
-void start_title_menu_after_transition(void *object_data_addr) {
+/* If the resource transition starts, installs the update that brings back the title menu once it is done. */
+void start_title_menu_after_transition(void *body) {
     ObjectNodeHeader *object;
 
-    object = NODE_HEADER(object_data_addr);
+    object = NODE_HEADER(body);
     if (create_resource_transition_for_descriptor_check(object) != 0) {
         object->update_callback = create_title_menu_when_task_done;
     }

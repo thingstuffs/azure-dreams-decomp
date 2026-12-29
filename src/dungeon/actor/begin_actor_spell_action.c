@@ -22,26 +22,27 @@ struct ObjectPosition;
 
 struct ActorRecord;
 
-/* Updates the object action state and applies direction data to its target. */
+/* Starts the actor's ability as ACTOR_STATE_SPELL when turns allow. A familiar with action code 5 or more must also
+ * join the player's attack, else it loses the turn and goes on to next_state. */
 void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_table, ActorActionHandler next_state) {
     ActorRecord *object;
-    s32 special_action;
+    s32 joins_attack;
     SpellDefinition *type_data;
     SpellDefinition *type_table;
     u16 *slot_flags;
-    u16 input_flags;
+    u16 turn_flags;
     s32 slot_offset;
-    s32 type_index;
+    s32 slot_or_spell;
 
     object = actor;
     object->creature.movement_queue_state &= PATH_LENGTH_MASK;
-    input_flags = g_dungeon_status.flags;
-    special_action = 0;
+    turn_flags = g_dungeon_status.flags;
+    joins_attack = 0;
 
-    if (!(input_flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP))) {
+    if (!(turn_flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP))) {
         if ((object->creature.state_flags & ACTOR_PLAYER_SIDE) &&
             (((s16)object->creature.action_flags & ACTOR_ACTION_CODE_MASK) >= 5)) {
-            special_action = 1;
+            joins_attack = 1;
             if ((dungeon_player_actor->action_state_flags & PLAYER_ATTACK_JOINABLE) &&
                 !(dungeon_player_actor->action_state_flags & PLAYER_ATTACK_JOINED) &&
                 ((unsigned short)dungeon_player_actor->action_data.halves.high == 0)) {
@@ -56,7 +57,7 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
                 return;
             }
         } else {
-            if ((input_flags & TURN_PLAYER_STEP) || ((try_claim_dungeon_action_slot(object) << 16) != 0)) {
+            if ((turn_flags & TURN_PLAYER_STEP) || ((try_claim_dungeon_action_slot(object) << 16) != 0)) {
                 return;
             }
             start_camera_tracking_if_near(NODE_HEADER(object), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
@@ -64,7 +65,7 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
                 return;
             }
         }
-        if (!special_action) {
+        if (!joins_attack) {
             if (object->creature.state_flags & ACTOR_CONFUSED) {
                 s32 object_flags;
                 object_flags = object->creature.property_flags;
@@ -79,11 +80,11 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
             if (!(*slot_flags & ACTOR_ACTION_AUTOMATIC)) {
                 slot_offset = *slot_flags;
                 slot_offset &= 0x3FFF;
-                type_index = slot_offset;
-                type_index--;
+                slot_or_spell = slot_offset;
+                slot_or_spell--;
                 type_table = spell_definitions;
-                type_index = object->creature.abilities[type_index].id;
-                type_data = type_table + type_index;
+                slot_or_spell = object->creature.abilities[slot_or_spell].id;
+                type_data = type_table + slot_or_spell;
                 if ((type_data->aim == SPELL_AIM_TARGET) && (object->creature.target == 0)) {
                     object->creature.target = scan_actor_along_heading(
                         object,

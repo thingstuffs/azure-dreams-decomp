@@ -83,10 +83,10 @@ void dispatch_actor_actions_and_integrate_gravity(ActorRecord *body, ObjectPosit
         }
 
         if ((update_obj->creature.state_flags) & ACTOR_REFRESH_GROUND) {
-            s32 tile_x;
+            s32 center_x;
             update_obj->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
-            tile_x = tile_origin(sprite->tile_x) | TILE_SIZE / 2;
-            ground_height = sample_terrain_surface_height(tile_x, tile_origin(sprite->tile_y) | TILE_SIZE / 2, (update_obj->creature.ground_height) - HEIGHT_STEP);
+            center_x = tile_origin(sprite->tile_x) | TILE_SIZE / 2;
+            ground_height = sample_terrain_surface_height(center_x, tile_origin(sprite->tile_y) | TILE_SIZE / 2, (update_obj->creature.ground_height) - HEIGHT_STEP);
             body->height_offset.parts.high += (update_obj->creature.ground_height) - ground_height;
             update_obj->creature.ground_height = ground_height;
         }

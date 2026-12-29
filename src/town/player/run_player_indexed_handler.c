@@ -10,7 +10,8 @@
 
 #include "town/player/call_the_handler_selects_nonzero_entry_g01123.h"
 
-/* Run the object's indexed handler, clear its table flag, and reset its state. */
+/* Select the player's frame set at index 5 and clear the slot's motion ID. Stop in standing pose and schedule
+ * dispatch by mode. */
 void reset_player_motion_and_stand(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(player->direction_frame_sets[5], player, sprite);
     object_index_slots[player->slot].motion_id = 0;

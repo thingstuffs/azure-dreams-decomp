@@ -26,13 +26,11 @@ enum BarongReplaceItemPhase {
     BARONG_REPLACE_ITEM_FINISH = 5, /* spend MP, give control back */
 };
 
-/*
- * Runs Barong's item replacement action: turns toward the target, plays the squash and stretch
- * animation, creates a random item object, then releases the action.
- */
+/* Barong faces the player and waits up to 120 ticks for the item event. If it arrives in time, Barong squashes and
+ * stretches and tosses a random item (the old one, if no draw fits) before spending MP and releasing the turn. */
 void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_in, ActorRecord *actor_in)
 {
-    void *direction_data = position;
+    void *position_alias = position;
     SpriteFrameState *sprite = sprite_in;
     ActorRecord *actor = actor_in;
 
@@ -43,7 +41,7 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         s16 timer;
         u32 actor_flags;
 
-        facing_angle = get_direction_to_player(direction_data);
+        facing_angle = get_direction_to_player(position_alias);
         facing_angle = (facing_angle << 16) >> 7;
         actor->creature.facing = facing_angle;
 
@@ -140,7 +138,7 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
         sprite->scale_x = sprite->scale_y = ONE;
         SELECT_VIEW_FRAMES(sprite, barong_item_replacement_restored_scale_frames, actor->creature.facing);
         play_sound_if_enabled(0x509);
-        create_randomized_item_object(body, direction_data, sprite, actor);
+        create_randomized_item_object(body, position_alias, sprite, actor);
         return;
     }
 

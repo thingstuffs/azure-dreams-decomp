@@ -25,7 +25,7 @@ s16 init_sound_slot_from_header(struct VabHdr *header, s16 requested_slot, u32 s
 s32 init_sound_slot(struct VabHdr *sound, s16 requested_slot);
 
 /* read_sound_slot_chunk.c */
-s32 write_sound_bank_chunk_to_spu(void *data, u32 read_size, s16 entry_id);
+s32 write_sound_bank_chunk_to_spu(void *data, u32 write_size, s16 entry_id);
 
 /* release_sound_ram_block.c */
 void release_sound_ram_block(u32 addr);
@@ -37,10 +37,10 @@ s32 reserve_sound_ram_block(u32 addr, s32 size);
 void reset_sound_slots(void);
 
 /* reverb.c */
-s16 set_spu_reverb_mode(s16 value);
+s16 set_spu_reverb_mode(s16 reverb_mode);
 
 /* set_audio_entry_count.c */
-int set_audio_entry_count(int level_index);
+int set_audio_entry_count(int voice_count);
 
 /* apply_scaled_sound_slot_volume.c */
 void apply_scaled_sound_slot_volume(void);

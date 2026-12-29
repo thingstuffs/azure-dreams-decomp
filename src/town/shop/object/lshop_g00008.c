@@ -1,4 +1,3 @@
-/* Lshop. */
 #include "shared/dungeon_item_entries.h"
 #include "town/shop/object/lshop_g00008.h"
 #include "town/shop/object.h"
@@ -10,13 +9,13 @@
 void clear_carried_familiar_and_town_monster(DungeonItemEntry *object_ref)
 {
     TownResourceContext *context;
-    GameState *state;
+    GameState *game;
     TownSlotSnapshot *snapshots;
     s32 slot;
 
     context = town_scene_root;
     snapshots = context->town_state->item_monsters;
-    state = context->town_state;
+    game = context->town_state;
     slot = object_ref->flags & FAMILIAR_RECORD_MASK;
 
     if (object_ref->subtype != snapshots[slot].species) {
@@ -25,26 +24,26 @@ void clear_carried_familiar_and_town_monster(DungeonItemEntry *object_ref)
     }
 
     snapshots[slot].species = 0;
-    slot = snapshots[slot].town_monster_slot & 0x3F;
-    state->town_monster_entries[slot].subtype = 0;
-    state->town_monster_entries[slot].kind = 0;
-    state->town_monsters[slot].species = 0;
+    slot = snapshots[slot].town_monster_slot & TOWN_MONSTER_RECORD_MASK;
+    game->town_monster_entries[slot].subtype = 0;
+    game->town_monster_entries[slot].kind = ITEM_KIND_NONE;
+    game->town_monsters[slot].species = 0;
 }
 
-/* Clears a shop slot, releases the associated actor data for kind ITEM_KIND_FAMILIAR, and marks the slot unused with -1. */
+/* Zeroes the carried item at this list position, erasing a familiar it holds, and marks the position with -1. */
 void release_lshop_entry(s32 slotIndex) {
-    GameState *objectTableBase;
+    GameState *game;
     DungeonItemEntry **objectSlot;
     DungeonItemEntry *object;
 
-    objectTableBase = town_scene_root->town_state;
-    objectSlot = objectTableBase->item_list;
+    game = town_scene_root->town_state;
+    objectSlot = game->item_list;
     objectSlot += slotIndex;
     object = *objectSlot;
     if (object->kind == ITEM_KIND_FAMILIAR) {
         clear_carried_familiar_and_town_monster(object);
     }
-    *(s32 *)*objectSlot = 0;
+    CLEAR_ITEM_ENTRY(*objectSlot);
     *objectSlot = SHOP_ITEM_SLOT_EMPTY;
 }
 
@@ -82,7 +81,7 @@ DungeonItemEntry *find_unused_item_slot(DungeonItemEntry **slot_list)
     DungeonItemEntry *items = town_scene_root->town_state->items;
     s32 slot;
 
-    clear_bytes(used_slots, 0x14);
+    clear_bytes(used_slots, CARRIED_ITEM_COUNT);
     while (*slot_list != 0) {
         if (used_slots[((u8 *)*slot_list - (u8 *)items) / sizeof(*items)] != 0) {
             town_scene_root->services->assert_printf(lshop_assert_format, lshop_assert_filename, 0x71);
@@ -95,7 +94,7 @@ DungeonItemEntry *find_unused_item_slot(DungeonItemEntry **slot_list)
     for (slot = 0; used_slots[slot] != 0; slot++) {
     }
 
-    if (slot >= 0x14) {
+    if (slot >= CARRIED_ITEM_COUNT) {
         town_scene_root->services->assert_printf(lshop_assert_format, lshop_assert_filename, 0x76);
         town_scene_root->services->assert_exit(1);
     }

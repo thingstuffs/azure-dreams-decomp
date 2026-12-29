@@ -13,13 +13,13 @@
 
 struct SpriteFrameState;
 
-/* Run a Cyclone spell: send its bobbing effect ahead (not when off screen), then spend 4 MP and return to its action
- * dispatch. */
+/* Play Cyclone's appetite spell without changing a target's status. Send the bobbing effect ahead if on screen, then
+ * spend 4 MP and resume action selection. */
 void update_cyclone_appetite_no_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 state;
     u16 delay;
     u16 object_flags;
-    s32 actor_selector;
+    s32 alternate_message;
 
     state = body->action_phase;
     switch (state) {
@@ -35,9 +35,9 @@ void update_cyclone_appetite_no_effect(ActorRecord *body, ObjectPosition *positi
             break;
         }
         create_cyclone_travel_effect(body, position, sprite);
-        actor_selector = 1;
-        if ((actor->creature.property_flags & ACTOR_PARTY_MEMBER) || (actor_selector = 0, (actor->creature.target->creature.property_flags & ACTOR_PARTY_MEMBER) != 0)) {
-            show_entity_message(actor_selector, actor);
+        alternate_message = 1;
+        if ((actor->creature.property_flags & ACTOR_PARTY_MEMBER) || (alternate_message = 0, (actor->creature.target->creature.property_flags & ACTOR_PARTY_MEMBER) != 0)) {
+            show_entity_message(alternate_message, actor);
         }
         play_sound_if_enabled(0x80D);
         delay = 0x20;

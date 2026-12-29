@@ -1,7 +1,6 @@
 /* Card event service */
 #include "frontend/card.h"
 
-/* Private declarations retained from the member sources. */
 /* Card event service */
 
 #include "common.h"
@@ -115,7 +114,7 @@ void card_boot_init_server(void) {
     }
     card_boot_open_events();
     card_filtered_status[0] = 0;
-    card_filtered_status[1] = 0;
+    card_filtered_status[1] = CARD_STATUS_PENDING;
     card_presence_flags[0] = 0;
     card_presence_flags[1] = 0;
     card_operation_state[0] = CARD_OPERATION_NONE;

@@ -3,7 +3,7 @@
 #include "dungeon/globals.h"
 
 
-/* Returns encounter_cd_ready converted to an unsigned byte. */
+/* Returns whether the read of the encounter has ended. */
 s32 get_encounter_cd_ready(void) {
-    return (u8) encounter_cd_ready;
+    return encounter_cd_ready;
 }

@@ -2,16 +2,16 @@
 #include "town/devkit.h"
 #include "town/data.h"
 
-/* Returns whether the indexed secondary check passes while both primary checks fail. */
+/* Return true when the indexed page flag is set and both its target flag and the first target flag are clear. */
 s32 test_page_flag_with_targets_clear(s32 value_index) {
-    s16 *primary_values;
+    s16 *target_flags;
     s32 passes;
 
-    primary_values = devkit_page_target_flags;
+    target_flags = devkit_page_target_flags;
     passes = 0;
-    if (test_indexed_flag(primary_values[value_index]) == 0) {
+    if (test_indexed_flag(target_flags[value_index]) == 0) {
         passes = 0;
-        if (test_indexed_flag(primary_values[0]) == 0) {
+        if (test_indexed_flag(target_flags[0]) == 0) {
             passes = test_indexed_flag(devkit_flag_ids[value_index]) != 0;
         }
     }

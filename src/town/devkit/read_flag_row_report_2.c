@@ -10,7 +10,7 @@ s32 read_flag_row_report_2(void) {
     s32 row_value;
 
     row_index = devkit_selected_shop_row;
-    row_value = devkit_shop_row_second_values[row_index * 8];
+    row_value = devkit_shop_entry_2_values[row_index * 8];
     set_entry_bit_flag(row_index, 2);
     dev_report_kind_mode_sno(2);
     return row_value;

@@ -2,6 +2,6 @@
 #include "town/scene.h"
 
 /* Returns the address of fur_shop_entry_flag_set_response. */
-s8 *get_fur_shop_flag_set_response(void) {
-    return &fur_shop_entry_flag_set_response;
+u8 *get_fur_shop_flag_set_response(void) {
+    return fur_shop_entry_flag_set_response;
 }

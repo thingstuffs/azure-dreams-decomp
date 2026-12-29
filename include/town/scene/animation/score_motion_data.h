@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-extern u8 devkit_view_reference_bounds[24];
-extern u8 falling_object_bounds[24];
+extern CollisionBounds devkit_view_reference_bounds;
+extern CollisionBounds falling_object_bounds;
 
 #endif

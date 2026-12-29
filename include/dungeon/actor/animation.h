@@ -6,7 +6,7 @@
 #include "dungeon/actor/motion.h"
 #include "shared/sprite_part_command.h"
 void *turn_actor_into_frog(ActorRecord *body);
-void begin_player_frog_sleep(ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *context);
+void begin_player_frog_sleep(ActorRecord *entity, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 
 
 void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *transform, SpriteFrameState *sprite);
@@ -28,7 +28,7 @@ typedef struct FloorAnimationBody {
 } FloorAnimationBody;
 
 /* Active node update receives the body, motion record and sprite. */
-void animate_and_schedule_dungeon_spawn(FloorAnimationBody *state, struct ObjectPosition *unused_position,
+void animate_and_schedule_dungeon_spawn(FloorAnimationBody *animation, struct ObjectPosition *unused_position,
                                         struct SpriteFrameState *unused_sprite);
 
 #endif

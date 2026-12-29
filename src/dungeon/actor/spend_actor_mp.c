@@ -22,13 +22,13 @@
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction) {
     s32 remaining_amount;
     s32 reduction;
-    u8 initial_level;
-    u8 level_limit;
+    u8 initial_mp;
+    u8 max_mp;
 
     reduction = base_reduction;
     if ((s8)entity->creature.species > 0) {
         remaining_amount = *(u16 *)&entity->creature.mp_fraction;
-        initial_level = entity->creature.mp;
+        initial_mp = entity->creature.mp;
         if (get_entity_effect_value(&entity->creature, STATUS_NO_MP_DRAIN) != 0) {
             reduction = 0;
         } else if (entity->creature.talent_flags & TALENT_MP_USE_DECREASED) {
@@ -43,10 +43,10 @@ void spend_actor_mp(ActorRecord *entity, s32 base_reduction) {
         } else if (remaining_amount > 0x10000) {
             remaining_amount = 0xFFFF;
         }
-        level_limit = entity->creature.max_mp;
+        max_mp = entity->creature.max_mp;
         *(u16 *)&entity->creature.mp_fraction = remaining_amount;
-        if (level_limit < entity->creature.mp) {
-            entity->creature.mp = level_limit;
+        if (max_mp < entity->creature.mp) {
+            entity->creature.mp = max_mp;
             entity->creature.mp_fraction = 0xFF;
         }
         if (entity->creature.mp == 0) {
@@ -62,7 +62,7 @@ void spend_actor_mp(ActorRecord *entity, s32 base_reduction) {
             if (entity->creature.state_flags & ACTOR_LIFTED) {
                 clear_player_linked_action_flags();
             }
-            if (initial_level != 0) {
+            if (initial_mp != 0) {
                 g_dungeon_status.activity_counts.parts.pending_action_count++;
             }
         }

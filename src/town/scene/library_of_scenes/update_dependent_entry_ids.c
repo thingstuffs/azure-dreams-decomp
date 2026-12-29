@@ -5,13 +5,13 @@
 
 
 /* If the checked flag is set, sets both dependent flags, else clears only the first one; then sets the checked flag. */
-void update_dependent_script_flags(s16 checked_id, s16 first_id, s16 second_id)
+void update_dependent_script_flags(s16 source_flag, s16 clear_flag, s16 target_flag)
 {
-    if (get_script_flag_mask(checked_id) != 0) {
-        set_script_flag_bit(first_id);
-        set_script_flag_bit(second_id);
+    if (get_script_flag_mask(source_flag) != 0) {
+        set_script_flag_bit(clear_flag);
+        set_script_flag_bit(target_flag);
     } else {
-        clear_script_flag_bit(first_id);
+        clear_script_flag_bit(clear_flag);
     }
-    set_script_flag_bit(checked_id);
+    set_script_flag_bit(source_flag);
 }

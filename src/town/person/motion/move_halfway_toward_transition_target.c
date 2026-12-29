@@ -11,7 +11,7 @@ void move_halfway_toward_transition_target(TownObjectRecord *object, ObjectPosit
 {
     object->timer--;
     if (object->timer <= 0) {
-        object->unk_90 = 1;
+        object->work_90 = 1;
         func_800CE9EC(object, position, sprite);
     }
 

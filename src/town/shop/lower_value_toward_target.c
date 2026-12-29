@@ -5,23 +5,23 @@
 
 /* Lowers the display part's x toward the widget's target, or snaps to it and switches callbacks. */
 void lower_value_toward_target(FloatingNumberWidgetBody *widget) {
-    ItemMenuPartPosition *state;
+    ItemMenuPartPosition *position;
     s32 target_value;
     s32 current_value;
     u16 current_bits;
     s32 adjustment;
 
-    state = widget->display_part.position;
+    position = widget->display_part.position;
     target_value = widget->target_x;
-    current_value = state->x;
-    current_bits = state->x;
+    current_value = position->x;
+    current_bits = position->x;
     if (target_value < current_value) {
         adjustment = current_value + 4;
         adjustment = target_value - adjustment;
         adjustment >>= 2;
-        state->x = current_bits + adjustment;
+        position->x = current_bits + adjustment;
     } else {
-        state->x = widget->target_x;
+        position->x = widget->target_x;
         NODE_HEADER(widget)->update_callback = refresh_money_display;
     }
 

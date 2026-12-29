@@ -1607,7 +1607,7 @@ def familiar_spell_banks(items, handlers, alternate, stats):
         scene.item_action_flags(item, items, handlers, scene.MAGIC_BALL_HANDLER)
         selectors.update(range(3 * item - 2, 3 * item + 1))
     # src/engine/entity/init_monster_from_stats.c copies the first 20 bytes.
-    # src/dungeon/monster/hikewne/advance_item_use_and_cleanup.c:46-90,129-144 uses the
+    # src/dungeon/monster/hikewne/advance_item_use_and_cleanup.c:46-89,128-143 uses the
     # same ability with alternate_table 0 and 1. It treats 46..48 specially after loading.
     if len(stats) != 24 or not 46 <= stats[8] <= 48 or not stats[9] or not stats[10]:
         raise ValueError('missing Hikewne initial ability')
@@ -2025,7 +2025,7 @@ def ability_label_spans(root, retail, code, rows):
         scene_read_spans.check_reader(retail[a:b], size, digest, name)
         return a, int(symbol.removeprefix('func_'), 16), retail[a:b]
 
-    # src/dungeon/actor/state/build_status_effect_name_list.c:16-144
+    # src/dungeon/actor/state/build_status_effect_name_list.c:17-145
     start, address, text = reader('build_actor_talent_name_list', 1452,
                                   'ddc3dbe93a8d57d7209bda267a662feb0dfe74850db8aac7ef8b28cf27d5ae49')
     _, expand, _ = reader('expand_text_control_codes', 192,
@@ -8313,7 +8313,7 @@ RECORD_CHECKS = {
         '(`src/dungeon/item/use_magic_ball.c:69-95`). Hikewne gets a separate initial ability '
         'from the resident stat table (`src/engine/entity/init_monster_from_stats.c`). '
         'Its action handler uses the first slot for both normal and coordinated casting '
-        '(`src/dungeon/monster/hikewne/advance_item_use_and_cleanup.c:46-90,129-144`). '
+        '(`src/dungeon/monster/hikewne/advance_item_use_and_cleanup.c:46-89,128-143`). '
         'The census checks the normal and equipped alternate mappings, the 12-sector extent and '
         'the entry word returned by `src/dungeon/actor/spell_resource_ids_g01008.c:17-34,200-248`. '
         'The entry must point at compiled C. Where the first unit owns the entry and switch tables, '
@@ -8414,11 +8414,11 @@ RECORD_CHECKS = {
         'by 1 to 512 bytes gave 0 matches in 1,536 trials over the three pairs.'),
     HOME_SIDE: (
         'The home event handler selects either of two tables through service 0x2D4 '
-        '(`src/town/scene/player_home/flags/call_reset_dispatch_state_flags_g01229.c:29-47,83-90`). '
+        '(`src/town/scene/player_home/flags/call_reset_dispatch_state_flags_g01229.c:28-46,82-89`). '
         'It calls `src/town/shop/get_player_homerank.c:9-23` using the building in '
         'slot 11. Both tables agree on a direct spawn list for each rank. Each has a '
         'single variant-0 interior door with a constant true bitmap entry. '
-        '`src/town/map/door.c:235-274` passes its map record directly to the same '
+        '`src/town/map/door.c:235-275` passes its map record directly to the same '
         'scene loader as the hut. Check all three transfers, plus the '
         'short cache at rank 1 through the object-set reader. Two empty choice lists '
         'provide no such cache evidence.'),
@@ -8627,7 +8627,7 @@ RECORD_CHECKS = {
         'of draft layout only.'),
     ABILITY_END: (
         'Resolve 19 labels and their separator from the compiled '
-        'addresses in `src/dungeon/actor/state/build_status_effect_name_list.c:16-144`. '
+        'addresses in `src/dungeon/actor/state/build_status_effect_name_list.c:17-145`. '
         'Validate the direct double-byte form read by '
         '`src/dungeon/item/message/expand_text_control_codes.c:14-48`. '
         'Every terminator rounds up to the next label. The final one '
@@ -8918,7 +8918,7 @@ RECORD_CHECKS = {
         '(`src/engine/object/dispatch_town_transition.c:45-55` and '
         '`src/engine/scene/change_map_by_home_rank_secondary.c:11-12`). '
         'The three map records share the checked transition scene. '
-        '`src/town/menu/window.c:417-444` copies the one-based map index '
+        '`src/town/menu/window.c:418-445` copies the one-based map index '
         'and invokes its initializer. `src/town/scene/player_home/process_history_and_copy_entry_value.c:11-15` '
         'uses that index to select an object-set table. Check three distinct, '
         'terminated tables with matching keys and require the same cache '
@@ -8944,8 +8944,8 @@ RECORD_CHECKS = {
         'nonzero shifts of the three payloads.'),
     HUT_SCENE: (
         'From the verified room 1 image, both direct home object sets have a variant-1 '
-        'door (`src/town/menu/window.c:356-372,611-643`). '
-        '`src/town/map/door.c:256-274` indexes the destination table using the '
+        'door (`src/town/menu/window.c:357-373,613-645`). '
+        '`src/town/map/door.c:256-275` indexes the destination table using the '
         'capacity-building ID in slot 33 (`src/town/shop/find_target_index_in_list.c:7-31`). '
         'The five IDs match the possible upgrades. All five maps name the same sector '
         'transfer to the scene base, via `src/engine/object/change_map.c:50-68`, '
@@ -8953,7 +8953,7 @@ RECORD_CHECKS = {
         'The five hut tables selected by `src/town/scene/monster_hut/select_scene_data_table_by_entry_index.c:11-26` '
         'also agree on a short cache record. Check its sector count against the '
         'installed length and count just that length, following the same masked-key '
-        'installer as for the other object sets (`src/town/menu/window.c:439-444` and '
+        'installer as for the other object sets (`src/town/menu/window.c:440-445` and '
         '`src/dungeon/system/resource.c:205-219`).'),
     OBJECT_CACHE: (
         'Starting from the checked Town Square and door modules, the census follows each '

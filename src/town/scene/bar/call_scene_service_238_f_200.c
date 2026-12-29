@@ -3,6 +3,6 @@
 #include "shared/town_root.h"
 #include "town/scene/service.h"
 
-void call_scene_service_238_f_200(void) {
+void load_bar_sound_sequence_f(void) {
     town_scene_root->services->tw_sd_sq_ld_call(0xF, 0x200);
 }

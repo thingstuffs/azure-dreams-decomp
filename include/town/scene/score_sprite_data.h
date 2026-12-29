@@ -4,54 +4,19 @@
 #include "common.h"
 #include "engine/menu.h"
 #include "engine/text/glyph_body.h"
-#include "shared/minigame_body.h"
+#include "town/minigame/tako.h"
+#include "town/minigame/tako_child_body.h"
 #include "shared/object_node.h"
 #include "town/scene/animation.h"
 
-/* Ten timed steps for each area. Each panel uses the launch data of its column. */
-typedef struct ScoreColumnMotion {
-    s32 velocity_x;
-    s32 accel_x;
-    u16 timer;
-} ScoreColumnMotion;
-
-typedef struct ScoreTimingStep {
-    u16 delay;
-    u16 pad_02;
-    ScoreColumnMotion columns[3];
-} ScoreTimingStep;
-
-extern ScoreTimingStep old_tako_timing_table[][10];
-
-/* The panel stores its address in the rising sprite's initial body. The sprite
- * copies that address to both children, which set the panel flag while shrinking. */
-typedef struct RisingScorePanel {
-    TownScoreCounterBody *parent;
-    u8 scene[0x48];
-    const u8 *interaction_script;
-    s16 mode;
-    s16 timer;
-    s16 deflect_count;
-    s16 column;
-    u16 flags;
-} RisingScorePanel;
-
-typedef struct RisingScoreChild {
-    RisingScorePanel *panel;
-    s32 step_x;
-} RisingScoreChild;
-
-typedef struct RisingScorePanelNode {
-    ObjectNodeHeader header;
-    RisingScorePanel panel;
-} RisingScorePanelNode;
+extern TakoRoundTiming old_tako_timing_table[][10];
 
 struct ObjectPosition;
 struct SpriteFrameState;
-void old_tako_update_target(RisingScorePanel *panel, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void old_tako_create_projectile(const RisingEffectObject *init_data, s32 y_position, s32 unused);
+void old_tako_update_target(TakoChildBody *target, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void old_tako_create_projectile(const TakoProjectileBody *init_data, s32 y_position, s32 unused);
 
-void old_tako_update_controller(TownScoreCounterBody *controller);
+void old_tako_update_controller(TakoMinigameState *controller);
 void old_tako_retire_label_on_exit(TextGlyphBody *text_display);
 void old_tako_update_value_text(TextGlyphBody *text_display);
 

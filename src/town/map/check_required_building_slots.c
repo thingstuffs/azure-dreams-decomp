@@ -8,11 +8,14 @@
 #include "shared/game_state.h"
 #include "town/data.h"
 
+enum { REQUIRED_VENUE_COUNT = 4 };
+enum { VENUE_LOT_COUNT = 5 };
+
 /* Checks fixed value pairs and requires all four table values among five indexed pairs. */
 s32 check_required_building_slots(void)
 {
     TownFiveWords slot_indices = building_pair_indices;
-    s32 required_values[4] = {
+    s32 required_buildings[REQUIRED_VENUE_COUNT] = {
         TOWN_BUILDING_CASINO, TOWN_BUILDING_GYM, TOWN_BUILDING_THEATER, TOWN_BUILDING_BOWLING_ALLEY
     };
     s32 i;
@@ -30,14 +33,14 @@ s32 check_required_building_slots(void)
     if (GAME_STATE->building_slots[TOWN_LOT_CIRCUIT][0] != TOWN_BUILDING_CIRCUIT && GAME_STATE->building_slots[TOWN_LOT_CIRCUIT][1] != TOWN_BUILDING_CIRCUIT) {
         return 0;
     }
-    for (i = 0; i < 4; i++) {
-        for (j = 0; j < 5; j++) {
-            if (GAME_STATE->building_slots[slot_indices.lot_indices[j]][0] == required_values[i] ||
-                GAME_STATE->building_slots[slot_indices.lot_indices[j]][1] == required_values[i]) {
+    for (i = 0; i < REQUIRED_VENUE_COUNT; i++) {
+        for (j = 0; j < VENUE_LOT_COUNT; j++) {
+            if (GAME_STATE->building_slots[slot_indices.lot_indices[j]][0] == required_buildings[i] ||
+                GAME_STATE->building_slots[slot_indices.lot_indices[j]][1] == required_buildings[i]) {
                 break;
             }
         }
-        if (j == 5) {
+        if (j == VENUE_LOT_COUNT) {
             return 0;
         }
     }

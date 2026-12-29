@@ -62,28 +62,29 @@ s32 clear_confusion_status(ActorRecord *actor) {
     return 1;
 }
 
-/* Calls the selected handler and updates object and slot status on success. */
-s32 run_floor_trap_effect(s32 handler_id, ActorRecord *actor, s32 slot_id, s8 update_state) {
+/* Run the selected trap handler and return its result. On success, advance turns if trap_ignores_luck is set and
+ * restart the trap sprite only for animated slots. */
+s32 run_floor_trap_effect(s32 handler_id, ActorRecord *actor, s32 slot_id, s8 ignores_luck) {
     s32 result;
-    DungeonFloorObjectPosition *status;
+    DungeonFloorObjectPosition *object_position;
     DungeonFloorObjectPosition *slot_base;
     s16 slot_index = slot_id;
 
-    trap_always_works = update_state;
+    trap_ignores_luck = ignores_luck;
     result = floor_trap_effect_handlers[(s16) handler_id](actor, slot_index, slot_id << 0x10);
     if (result != 0) {
-        if (trap_always_works != 0) {
+        if (trap_ignores_luck != 0) {
             advance_party_turn_fractions(actor->creature.next_actor_header);
             advance_non_party_turn_fractions(actor->creature.next_actor_header);
             g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
         }
         slot_base = dungeon_floor_object_positions;
-        status = &slot_base[slot_index];
-        if (status->flags & FLOOR_OBJECT_ANIMATED) {
+        object_position = &slot_base[slot_index];
+        if (object_position->flags & FLOOR_OBJECT_ANIMATED) {
             s32 trap_type = floor_objects[slot_index].subtype;
 
-            select_record_entry_and_value(status, floor_object_sprite_sources[trap_type].list, 0);
-            status->flags &= (0xFFFF & ~SPRITE_ANIM_PAUSED);
+            select_record_entry_and_value(object_position, floor_object_sprite_sources[trap_type].list, 0);
+            object_position->flags &= (0xFFFF & ~SPRITE_ANIM_PAUSED);
         }
     }
     return result;

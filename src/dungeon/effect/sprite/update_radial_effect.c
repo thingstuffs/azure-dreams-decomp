@@ -11,15 +11,16 @@
 #include "engine/node.h"
 #include "engine/scene.h"
 #include "dungeon/system.h"
+#include "shared/direction.h"
 
 
 /* Updates the effect position, spawns eight objects per tick, and expires after a delay. */
 void update_radial_effect(RadialEffectState *effect) {
-    SpriteFrameState *position_table;
+    SpriteFrameState *reference_sprite;
     SVECTOR position_offset;
 
-    position_table = &reference_tile_object;
-    if (get_sprite_attachment_offset(position_table->source, position_table, &position_offset, 0) != 0) {
+    reference_sprite = &reference_tile_object;
+    if (get_sprite_attachment_offset(reference_sprite->source, reference_sprite, &position_offset, 0) != 0) {
         effect->center.x = view_reference_entity.x.w.i + position_offset.vx;
         effect->center.y = view_reference_entity.y.w.i + position_offset.vy;
         effect->center.z = view_reference_entity.z.w.i + position_offset.vz + 0x20;
@@ -36,34 +37,34 @@ void update_radial_effect(RadialEffectState *effect) {
     {
         s32 spawn_index = 7;
         void (*update)(RadialEffectBody *, ObjectPosition *, SpriteFrameState *) = update_spiral_effect;
-        DungeonGlobalStatus *object_counter = &g_dungeon_status;
+        DungeonGlobalStatus *dungeon_status = &g_dungeon_status;
         SpriteSourceEntry *object_template = &secondary_sprite;
 
         while (spawn_index >= 0) {
             ObjectNodeHeader *object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE,
                 &scene_object_list_anchor.next);
             if (object != NULL) {
-                SpriteFrameState *object_inner;
+                SpriteFrameState *sprite;
                 RadialEffectBody *spiral;
 
                 object->update_callback = update;
-                object_counter->activity_counts.parts.pending_action_count += 1;
+                dungeon_status->activity_counts.parts.pending_action_count += 1;
                 register_node(object, project_sprite_chain);
-                object_inner = object->sprite;
+                sprite = object->sprite;
                 spiral = NODE_BODY(object);
 
                 object->position->velocity_z.v = WORLD_UNITS(-4);
-                object_inner->scale_x = object_inner->scale_y = ONE * 3 / 8;
-                object_inner->tpage_abr = BLEND_ADD;
-                object_inner->frame_entry = object_template;
-                object_inner->flags = object_inner->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-                object_inner->source = object_template->source;
-                object_inner->frame_index = 0;
-                object_inner->frame_ticks = 0;
-                object_inner->color.word = effect->color;
+                sprite->scale_x = sprite->scale_y = ONE * 3 / 8;
+                sprite->tpage_abr = BLEND_ADD;
+                sprite->frame_entry = object_template;
+                sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+                sprite->source = object_template->source;
+                sprite->frame_index = 0;
+                sprite->frame_ticks = 0;
+                sprite->color.word = effect->color;
                 spiral->center = effect->center;
                 object->position->z.w.i = effect->center.z;
-                spiral->angle = (spawn_index << 9) + (effect->timer * 0x28);
+                spiral->angle = (spawn_index << DIRECTION_SHIFT) + (effect->timer * 0x28);
                 spiral->radius.v = 0x180000 - ((0x3C - effect->timer) << 0xD);
                 spiral->radius_speed.w.i = 6;
                 spiral->radius_accel = (effect->timer - 0x3C) << 0xC;

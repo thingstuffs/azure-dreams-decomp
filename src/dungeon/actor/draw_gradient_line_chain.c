@@ -21,7 +21,7 @@ s32 draw_gradient_line_chain(FallingParticleEffectBody *body, struct ObjectPosit
     SVECTOR endpoint;
     s32 projection_param;
     s32 projection_flags;
-    GameWork *town;
+    GameWork *game_work;
     GpuContext *render;
     GradientLinePacket *line;
     DR_MODE *draw_mode;
@@ -30,10 +30,10 @@ s32 draw_gradient_line_chain(FallingParticleEffectBody *body, struct ObjectPosit
     s16 mean_depth;
     s32 zero;
 
-    town = &g_game_work;
+    game_work = &g_game_work;
     do {
-        line = town->draw_buffer->packetCursor;
-        town->draw_buffer->packetCursor = line + 1;
+        line = game_work->draw_buffer->packetCursor;
+        game_work->draw_buffer->packetCursor = line + 1;
         init_line_colors(line, 0x202020, 0);
         SetLineG2(line);
         SetSemiTrans(line, 1);
@@ -45,12 +45,12 @@ s32 draw_gradient_line_chain(FallingParticleEffectBody *body, struct ObjectPosit
                                                  &projection_flags)) >> 1;
         zero = 0;
         if ((u16)mean_depth < GPU_ORDER_DEPTH_LIMIT) {
-            addPrim(&town->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + mean_depth], line);
-            render = town->draw_buffer;
+            addPrim(&game_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + mean_depth], line);
+            render = game_work->draw_buffer;
             draw_mode = render->packetCursor;
             render->packetCursor = draw_mode + 1;
             SetDrawMode(draw_mode, 0, 0, GetTPage(zero, BLEND_RATE_ADD, zero, zero) & 0xFFFF, 0);
-            addPrim(&town->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + mean_depth], draw_mode);
+            addPrim(&game_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + mean_depth], draw_mode);
         }
         next_node = NODE_HEADER(body)->chain_next;
         if (next_node != 0) {

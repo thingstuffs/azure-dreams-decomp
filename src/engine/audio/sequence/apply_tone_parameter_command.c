@@ -4,55 +4,57 @@
 #include "sdk/libsnd.h"
 #include "engine/audio/spu.h"
 
+enum { VAB_DECAY_MASK = 0xF0 };
+
 
 
 /*
  * Changes a selected tone's fields and envelope bits, or configures SPU reverb from a channel command.
  */
 void apply_tone_parameter_command(AudioChannelControl *command) {
-    VagAtr *cell;
+    VagAtr *tone;
     SpuReverbAttr attributes;
 
-    cell = audio_get_current_bank_tone_record(command, command->nrpn_high & 0xF);
+    tone = audio_get_current_bank_tone_record(command, command->nrpn_high & 0xF);
     switch (command->tone_operation) {
     case TONE_SET_MODE:
-        cell->mode = command->tone_value;
+        tone->mode = command->tone_value;
         break;
     case TONE_SET_LOWEST_NOTE:
-        cell->min = command->tone_value;
+        tone->min = command->tone_value;
         break;
     case TONE_SET_HIGHEST_NOTE:
-        cell->max = command->tone_value;
+        tone->max = command->tone_value;
         break;
     case TONE_SET_ATTACK_LINEAR:
-        cell->adsr1 = (cell->adsr1 & 0xFF) | ((0x7F - command->tone_value) << 8);
+        tone->adsr1 = (tone->adsr1 & 0xFF) | ((0x7F - command->tone_value) << 8);
         break;
     case TONE_SET_ATTACK_EXPONENTIAL:
-        cell->adsr1 = (cell->adsr1 & 0xFF) | ((0x7F - command->tone_value) << 8) | 0x8000;
+        tone->adsr1 = (tone->adsr1 & 0xFF) | ((0x7F - command->tone_value) << 8) | 0x8000;
         break;
     case TONE_SET_DECAY:
-        cell->adsr1 = (cell->adsr1 & 0xFF0F) | ((command->tone_value << 1) & 0xF0);
+        tone->adsr1 = (tone->adsr1 & 0xFF0F) | ((command->tone_value << 1) & VAB_DECAY_MASK);
         break;
     case TONE_SET_SUSTAIN_LEVEL:
-        cell->adsr1 = (cell->adsr1 & 0xFFF0) | (command->tone_value >> 3);
+        tone->adsr1 = (tone->adsr1 & 0xFFF0) | (command->tone_value >> 3);
         break;
     case TONE_SET_SUSTAIN_LINEAR:
-        cell->adsr2 = (cell->adsr2 & 0x603F) | ((0x7F - command->tone_value) << 6);
+        tone->adsr2 = (tone->adsr2 & 0x603F) | ((0x7F - command->tone_value) << 6);
         break;
     case TONE_SET_SUSTAIN_EXPONENTIAL:
-        cell->adsr2 = (cell->adsr2 & 0x603F) | ((0x7F - command->tone_value) << 6) | 0x8000;
+        tone->adsr2 = (tone->adsr2 & 0x603F) | ((0x7F - command->tone_value) << 6) | 0x8000;
         break;
     case TONE_SET_RELEASE_LINEAR:
-        cell->adsr2 = (cell->adsr2 & 0xFFC0) | ((0x7F - command->tone_value) >> 3);
+        tone->adsr2 = (tone->adsr2 & 0xFFC0) | ((0x7F - command->tone_value) >> 3);
         break;
     case TONE_SET_RELEASE_EXPONENTIAL:
-        cell->adsr2 = ((cell->adsr2 & 0xFFC0) | ((0x7F - command->tone_value) >> 3)) | 0x20;
+        tone->adsr2 = ((tone->adsr2 & 0xFFC0) | ((0x7F - command->tone_value) >> 3)) | 0x20;
         break;
     case TONE_SET_SUSTAIN_DIRECTION:
         if (command->tone_value < 0x41) {
-            cell->adsr2 |= 0x4000;
+            tone->adsr2 |= 0x4000;
         } else {
-            cell->adsr2 &= 0xBFFF;
+            tone->adsr2 &= 0xBFFF;
         }
         break;
     case TONE_SET_REVERB_TYPE:

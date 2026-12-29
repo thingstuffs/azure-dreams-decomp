@@ -3,6 +3,7 @@
 #include "shared/game_work.h"
 #include "shared/pad_state.h"
 #include "town/player/action_object.h"
+#include "town/system.h"
 
 /* Converts directional button bits to an eight-way angle, returning -1 when no direction is held. */
 static s32 directional_buttons_to_angle(s32 buttons) {
@@ -48,7 +49,7 @@ static s32 directional_buttons_to_angle(s32 buttons) {
 s32 input_angle_with_offset(s32 unused, s32 angle_offset) {
     s32 base_angle;
 
-    base_angle = directional_buttons_to_angle(g_game_work.buttons);
+    base_angle = directional_buttons_to_angle(g_game_work.controller.held);
     if ((s16)base_angle == -1) {
         return -1;
     }

@@ -3,12 +3,13 @@
 #include "town/scene/dispatch_town_callback_fallback_g00763.h"
 #include "town/scene.h"
 
-/* Runs the current town cell's callback, or installs shared buffer pointers when the callback is absent. */
+/* Run the current town progress entry's next step. If none is set, install the fallback object sets and default
+ * script. */
 void run_entry_callback_or_set_buffers(s32 value0, s32 value1)
 {
     TownResourceContext *context = town_scene_root;
     s32 index = context->entry_index;
-    union TownProgressEntry *entries = context->event_data;
+    TownProgressEntry *entries = context->event_data;
     void (*next_step)(void);
 
     entries += index;

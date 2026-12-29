@@ -7,17 +7,15 @@
 
 /* Stores the next callback in runtime_dispatch_state and clears its two phase flag bytes. */
 void set_scene_phase_callback(SceneUpdateCallback update) {
-    RuntimeDispatchState *state = &runtime_dispatch_state;
+    RuntimeDispatchState *dispatch = &runtime_dispatch_state;
 
-    state->update = update;
-    state->field_D = 0;
-    state->field_C = 0;
+    dispatch->update = update;
+    dispatch->field_D = 0;
+    dispatch->field_C = 0;
 }
 
-/*
- * Sign-extends the current dispatch mode into its saved field, then activates the scene resource
- * and clears view callbacks.
- */
+/* Save the current scene index as an unsigned byte. Make the next scene current, load its resources and clear the
+ * view callbacks. */
 void save_previous_scene_and_load_next(void)
 {
     runtime_dispatch_state.previous_entry = runtime_dispatch_state.current_entry;
@@ -30,10 +28,10 @@ void save_previous_scene_and_load_next(void)
  */
 void load_scene_resource_and_clear_views(void)
 {
-    u8 state_byte = runtime_dispatch_state.next_entry;
+    u8 entry_index = runtime_dispatch_state.next_entry;
 
-    runtime_dispatch_state.current_entry = state_byte;
-    load_scene_resource_group(state_byte);
+    runtime_dispatch_state.current_entry = entry_index;
+    load_scene_resource_group(entry_index);
 
     runtime_dispatch_state.transition_requested = 0;
     runtime_dispatch_state.next_entry = 0;

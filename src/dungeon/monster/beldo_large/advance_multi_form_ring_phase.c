@@ -5,10 +5,10 @@
 /* Reset the timer and advance each ring segment to its next phase. */
 void advance_multi_form_ring_phase(void) {
     s32 object_index;
-    MultiFormSegmentRingBody *state;
+    MultiFormSegmentRingBody *segment;
 
     for (object_index = 0; object_index < 16; object_index++) {
-        state = NODE_BODY(multi_form_ring_segments[object_index]);
-        state->phase_timer = 0; state->phase++;
+        segment = NODE_BODY(multi_form_ring_segments[object_index]);
+        segment->phase_timer = 0; segment->phase++;
     }
 }

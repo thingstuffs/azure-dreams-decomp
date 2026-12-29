@@ -6,9 +6,9 @@
 
 /* Clear both item-row groups, then give up to ten rows (parts 16-25) the labels of the current page's entries. */
 void populate_current_item_menu_page(ItemMenuObject *menu) {
-    s32 conversion_aux;
+    s32 text_style;
     ItemMenuPart *output_slot;
-    const char *item_data;
+    const char *item_text;
     void *label;
     s32 entry_index;
     s32 slot_index;
@@ -17,9 +17,9 @@ void populate_current_item_menu_page(ItemMenuObject *menu) {
     clear_item_menu_entry_groups(menu->parts);
     entry_index = menu->menu->page * 0xA;
     while (slot_index < 0x1A && entry_index < menu->menu->count) {
-        item_data = get_item_label_and_text_style(menu->menu->entries[entry_index], &conversion_aux);
+        item_text = get_item_label_and_text_style(menu->menu->entries[entry_index], &text_style);
         entry_index += 1;
-        label = create_label_glyph_entries(item_data, conversion_aux);
+        label = create_label_glyph_entries(item_text, text_style);
         output_slot = menu->parts[slot_index];
         slot_index += 1;
         output_slot->handler = label;

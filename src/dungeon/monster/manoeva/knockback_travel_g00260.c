@@ -1,4 +1,4 @@
-/* Samples nearby terrain and creates a copied-sprite travel effect for a reachable tile. */
+/* Manoeva's split: sends a copy to a free tile nearby. */
 #include "dungeon/monster/manoeva/knockback_travel_g00260.h"
 #include "engine/camera.h"
 #include "shared/entity.h"
@@ -21,7 +21,7 @@ s16 check_adjacent_tile_height(s16 tile_x, s16 tile_y, s32 height, s16 direction
     if (!(tile_flags & (TILE_OCCUPANT_COUNT_MASK | TILE_BLOCKED | TILE_HOVER_ONLY))) {
         sample = sample_terrain_surface_height(tile_center(tile_x + dir_step_x[direction]),
             tile_center(tile_y + dir_step_y[direction]),
-            height - 0x20);
+            height - HEIGHT_STEP);
         *sample_out = sample;
         if (sample < TERRAIN_NO_FLOOR) {
             return 1;
@@ -35,7 +35,7 @@ s16 check_adjacent_tile_height(s16 tile_x, s16 tile_y, s32 height, s16 direction
 void try_launch_manoeva_split(ActorRecord *body, ObjectPosition *origin, SpriteFrameState *source_sprite, ActorRecord *actor) {
     Vec3s world_offset;
     Vec3s local_offset;
-    u16 hit;
+    u16 target_height;
     u16 property_flags;
     s32 direction;
     s32 trial_dir;
@@ -43,18 +43,18 @@ void try_launch_manoeva_split(ActorRecord *body, ObjectPosition *origin, SpriteF
     s32 target_x;
     ObjectNodeHeader *object;
     SpriteFrameState *display;
-    Work *work;
-    DungeonItemEntry *special_data;
+    ManoevaSplitBody *travel_body;
+    DungeonItemEntry *target_weapon;
     s32 offset_x_index;
-    s32 owner_byte;
+    s32 transform_mode;
     s32 offset_y_index;
     u32 initial_result;
 
     target_y = target_x = 0;
     if (actor->creature.target == dungeon_player_actor) {
-        special_data = actor->creature.target->creature.weapon;
-        if (special_data != 0) {
-            if (special_data->kind == ITEM_KIND_SWORD && special_data->subtype == ITEM_VITAL_SWORD) {
+        target_weapon = actor->creature.target->creature.weapon;
+        if (target_weapon != 0) {
+            if (target_weapon->kind == ITEM_KIND_SWORD && target_weapon->subtype == ITEM_VITAL_SWORD) {
                 return;
             }
         }
@@ -68,12 +68,12 @@ void try_launch_manoeva_split(ActorRecord *body, ObjectPosition *origin, SpriteF
     }
 
     direction = ((actor->creature.facing >> DIRECTION_SHIFT) + 4) & DIRECTION_MASK;
-    initial_result = check_adjacent_tile_height(source_sprite->tile_x, source_sprite->tile_y, origin->z.w.i, direction, &hit) << 16;
+    initial_result = check_adjacent_tile_height(source_sprite->tile_x, source_sprite->tile_y, origin->z.w.i, direction, &target_height) << 16;
     if (initial_result == 0) {
         for (trial_dir = 0; trial_dir < DIRECTION_COUNT; trial_dir++) {
             if (check_adjacent_tile_height(source_sprite->tile_x + dir_step_x[direction],
                                    source_sprite->tile_y + dir_step_y[direction],
-                                   origin->z.w.i, trial_dir, &hit) != 0) {
+                                   origin->z.w.i, trial_dir, &target_height) != 0) {
                 target_x = (u16)dir_step_x[trial_dir] + (source_sprite->tile_x + (u16)dir_step_x[direction]);
                 target_y = (u16)dir_step_y[trial_dir] + (source_sprite->tile_y + (u16)dir_step_y[direction]);
                 break;
@@ -93,10 +93,10 @@ void try_launch_manoeva_split(ActorRecord *body, ObjectPosition *origin, SpriteF
     }
 
     display = object->sprite;
-    work = NODE_BODY(object);
+    travel_body = NODE_BODY(object);
     object->update_callback = update_manoeva_split_and_spawn_child;
-    work->source = source_sprite;
-    work->position = origin;
+    travel_body->source = source_sprite;
+    travel_body->source_position = origin;
 
     display->scale_x = display->scale_y = ONE;
     display->color.word = COLOR_NEUTRAL;
@@ -104,9 +104,9 @@ void try_launch_manoeva_split(ActorRecord *body, ObjectPosition *origin, SpriteF
     display->clut = source_sprite->clut;
 
     offset_x_index = VIEW_DIRECTION(actor->creature.facing);
-    local_offset.x = manoeva_knockback_spawn_xy_offsets[offset_x_index * 2];
+    local_offset.x = manoeva_split_spawn_xy_offsets[offset_x_index * 2];
     offset_y_index = VIEW_DIRECTION(actor->creature.facing);
-    local_offset.y = manoeva_knockback_spawn_xy_offsets[offset_y_index * 2 + 1];
+    local_offset.y = manoeva_split_spawn_xy_offsets[offset_y_index * 2 + 1];
     local_offset.z = 0;
     project_vector_by_view_angle(&local_offset, &world_offset);
 
@@ -116,18 +116,18 @@ void try_launch_manoeva_split(ActorRecord *body, ObjectPosition *origin, SpriteF
     select_sprite_entry(display, 0x41, 0);
     register_node(object, project_sprite_chain);
 
-    work->facing = &actor->creature.facing;
-    work->ticks_left = 8;
-    work->target_tile_x = target_x;
-    work->target_tile_y = target_y;
-    work->target_height = hit;
+    travel_body->facing = &actor->creature.facing;
+    travel_body->ticks_left = 8;
+    travel_body->target_tile_x = target_x;
+    travel_body->target_tile_y = target_y;
+    travel_body->target_height = target_height;
     property_flags = actor->creature.property_flags;
-    work->inherited_flags = property_flags & (ACTOR_BASE_PLAYER_SIDE | ACTOR_ELEMENT_MASK);
-    work->source_clut = source_sprite->clut;
-    owner_byte = body->tail.scratch.manoeva.action.parts.mode;
-    work->parent_node = NODE_HEADER(actor);
-    work->parent_actor = actor;
-    work->parent_transform_mode = owner_byte;
+    travel_body->inherited_flags = property_flags & (ACTOR_BASE_PLAYER_SIDE | ACTOR_ELEMENT_MASK);
+    travel_body->source_clut = source_sprite->clut;
+    transform_mode = body->tail.scratch.manoeva.transform_mode;
+    travel_body->parent_node = NODE_HEADER(actor);
+    travel_body->parent_actor = actor;
+    travel_body->parent_transform_mode = transform_mode;
 
     g_dungeon_status.activity_counts.parts.pending_action_count++;
 

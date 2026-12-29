@@ -6,7 +6,7 @@
 
 #include "town/menu/catalog_parts.h"
 
-/* Save and clear the values referenced by slots sixteen through twenty-seven. */
+/* Save and clear the handlers for catalog detail slots 16 through 27. */
 void save_and_hide_catalog_detail_handlers(struct CatalogDisplay *unused_display) {
     s32 i = 16;
     void **backup = catalog_handler_backup;

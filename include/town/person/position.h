@@ -6,7 +6,7 @@ struct ObjectPosition;
 struct TownObjectRecord;
 struct SpriteFrameState;
 
-short query_ground_height(void *position);
+short query_ground_height(const struct ObjectPosition *position);
 #include "town/person/motion.h"
 
 /* Functions and data declared for other files. */

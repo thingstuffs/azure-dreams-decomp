@@ -7,7 +7,7 @@
 
 
 /* Advance motion and rotation, update facing, and flag the object when its timer expires. */
-void update_offset_motion_object(OffsetMotionObjectBody *object, ObjectPosition *motion_data, SpriteFrameState *sprite)
+void update_offset_motion_object(OffsetMotionObjectBody *object, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     u16 facing_test;
     s32 facing;
@@ -16,16 +16,16 @@ void update_offset_motion_object(OffsetMotionObjectBody *object, ObjectPosition 
     s32 next_velocity_y;
     s32 velocity_x;
 
-    motion_data->x.v += motion_data->velocity_x.v;
-    motion_data->y.v += motion_data->velocity_y.v;
-    motion_data->z.v += motion_data->velocity_z.v;
-    velocity_x = motion_data->velocity_x.v;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
+    velocity_x = motion->velocity_x.v;
     accel_x = velocity_x >> 5;
-    velocity_y = motion_data->velocity_y.v;
+    velocity_y = motion->velocity_y.v;
     next_velocity_y = velocity_y;
-    motion_data->velocity_x.v = velocity_x + accel_x;
+    motion->velocity_x.v = velocity_x + accel_x;
     next_velocity_y += next_velocity_y >> 5;
-    motion_data->velocity_y.v = next_velocity_y;
+    motion->velocity_y.v = next_velocity_y;
     object->remaining_ticks--;
     if (object->remaining_ticks <= 0) {
         NODE_MARK_REMOVE(object);

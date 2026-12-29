@@ -4,12 +4,6 @@
 #include "engine/audio/spu.h"
 #include "slus/data.h"
 
-/* D_80073734: s32 count array (established elsewhere; index 0 = active-entry count). */
-/* D_80073740: s32 flag-value array, one entry per D_80085458 slot. */
-
-
-/* D_80085F98: mode/busy flag, set while this function runs. */
-
 #include "engine/audio/channel_voice.h"
 
 /* Starts the voice on the first channel whose key is off, or else on the first inactive one; returns -1 if there is

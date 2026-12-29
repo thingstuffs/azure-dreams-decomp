@@ -8,15 +8,15 @@
 
 /* Once the player leaves the close view actions, put the view offset targets back and hand over to
  * choose_view_offset_for_player_state. */
-void restore_view_offset_after_player_action(MapSecondaryCallbackState *state) {
-    ObjectNodeHeader *base = &scene_object_list_anchor;
-    TownPlayerRecord *player = NODE_BODY(base);
+void restore_view_offset_after_player_action(MapSecondaryCallbackState *view_state) {
+    ObjectNodeHeader *player_node = &scene_object_list_anchor;
+    TownPlayerRecord *player = NODE_BODY(player_node);
 
-    if ((base->update_callback != update_player_on_bicycle) ||
+    if ((player_node->update_callback != update_player_on_bicycle) ||
         ((player->action_callback != update_camera_steered_bicycle) &&
          (player->action_callback != update_object_view_transition))) {
-        state->target_y = 0x20;
-        state->target_z = 0x400;
-        state->update_view_target = choose_view_offset_for_player_state;
+        view_state->target_y = 0x20;
+        view_state->target_z = 0x400;
+        view_state->update_view_target = choose_view_offset_for_player_state;
     }
 }

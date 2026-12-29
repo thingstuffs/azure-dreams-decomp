@@ -16,63 +16,64 @@
  * An attack of 1 stays, and is_actor_attack_loss_proof protects. Returns 1 when the attack was lowered. */
 s32 roll_actor_attack_loss(ActorRecord *actor, s16 chance)
 {
-    s32 work;
-    ActorRecord *object;
+    s32 passed;
+    s32 always_chance;
+    ActorRecord *affected_actor;
     s32 decremented;
-    s32 named;
-    void *msg;
+    s32 is_party_member;
+    void *actor_or_suffix;
     s32 mod;
-    void *handle;
-    u8 *text;
-    u8 count;
-    s32 signed_arg;
+    void *message_start;
+    u8 *text_cursor;
+    u8 attack;
+    s32 roll_or_chance;
 
     if (is_actor_attack_loss_proof(actor) != 0) {
         return 0;
     }
 
-    signed_arg = generate_random_value() & 0xFFFF;
+    roll_or_chance = generate_random_value() & 0xFFFF;
     if (actor->creature.luck != 0) {
-        mod = signed_arg % actor->creature.luck;
+        mod = roll_or_chance % actor->creature.luck;
     } else {
         mod = 0;
     }
 
-    signed_arg = chance;
-    work = mod < signed_arg;
-    if (!work) {
-        work = 0xFF;
-        if (signed_arg != work) {
+    roll_or_chance = chance;
+    passed = mod < roll_or_chance;
+    if (!passed) {
+        always_chance = 0xFF;
+        if (roll_or_chance != always_chance) {
             return 0;
         }
     }
 
-    count = actor->creature.current_attack;
-    if (count < 2) {
+    attack = actor->creature.current_attack;
+    if (attack < 2) {
         return 0;
     }
 
-    object = actor;
-    decremented = count - 1;
+    affected_actor = actor;
+    decremented = attack - 1;
     actor->creature.current_attack = decremented;
-    apply_entity_effects(&object->creature);
-    handle = get_unused_text_buffer();
-    text = expand_text_control_codes(attack_loss_opening_text, handle);
+    apply_entity_effects(&affected_actor->creature);
+    message_start = get_unused_text_buffer();
+    text_cursor = expand_text_control_codes(attack_loss_opening_text, message_start);
 
-    named = actor->creature.property_flags & ACTOR_PARTY_MEMBER;
-    msg = actor;
-    if (named) {
-        text = append_entity_display_text(msg, text);
-        text = expand_text_control_codes(attack_loss_named_text, text);
+    is_party_member = actor->creature.property_flags & ACTOR_PARTY_MEMBER;
+    actor_or_suffix = actor;
+    if (is_party_member) {
+        text_cursor = append_entity_display_text(actor_or_suffix, text_cursor);
+        text_cursor = expand_text_control_codes(attack_loss_named_text, text_cursor);
     } else {
-        text = expand_text_control_codes(attack_loss_unnamed_text, text);
-        text = append_entity_display_text(actor, text);
-        msg = attack_loss_text;
-        text = expand_text_control_codes(msg, text);
+        text_cursor = expand_text_control_codes(attack_loss_unnamed_text, text_cursor);
+        text_cursor = append_entity_display_text(actor, text_cursor);
+        actor_or_suffix = attack_loss_text;
+        text_cursor = expand_text_control_codes(actor_or_suffix, text_cursor);
     }
 
-    clear_byte_and_advance(text);
-    display_text_with_fullwidth_adjustment(handle);
+    clear_byte_and_advance(text_cursor);
+    display_text_with_fullwidth_adjustment(message_start);
     play_sound_if_enabled(AUDIO_HARM);
     return 1;
 }

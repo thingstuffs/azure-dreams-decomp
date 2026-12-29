@@ -31,10 +31,15 @@ enum DeathSpellPhase {
     DEATH_SPELL_GATHER = 2, /* hold frame 2 for 22 ticks and draw particles in; off screen go on at once */
     DEATH_SPELL_RELEASE = 3, /* at frame 5 let the spell go with a burst of particles */
     DEATH_SPELL_HOLD = 4, /* hold that frame for 20 ticks, or until the frames or the spell end */
-    DEATH_SPELL_FINISH = 5, /* wait until the spell has ended, then end the pose and give control back */
+    DEATH_SPELL_FINISH = 5, /* when the frames end, stand again; once the spell has ended, give control back */
 };
 
-/* Advances an actor's item-use sequence, animation, and particle effects. */
+#define COPY_SPELL_TARGET_TILE(caster, target_sprite) { \
+    (target_sprite) = NODE_HEADER((caster)->creature.target)->sprite; \
+    (caster)->creature.target_tile_x = (target_sprite)->tile_x; \
+    (caster)->creature.target_tile_y = (target_sprite)->tile_y; \
+}
+
 /* Starts a targeted spell, emits returning particles and a 20-particle burst, then restores the actor's
  * idle state. */
 void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -96,24 +101,19 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
             if (on_player != 0) {
                 actor->creature.target = primary_actor_record;
-                target_sprite = NODE_HEADER(actor->creature.target)->sprite;
-                actor->creature.target_tile_x = target_sprite->tile_x;
-                actor->creature.target_tile_y = target_sprite->tile_y;
+                COPY_SPELL_TARGET_TILE(actor, target_sprite);
             } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
                 if (actor->creature.target != NULL) {
-                    target_sprite = NODE_HEADER(actor->creature.target)->sprite;
-                    actor->creature.target_tile_x = target_sprite->tile_x;
-                    actor->creature.target_tile_y = target_sprite->tile_y;
+                    COPY_SPELL_TARGET_TILE(actor, target_sprite);
                 }
             } else {
                 actor->creature.target = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing, SPELL_CAST_SCAN_TILES);
                 actor->creature.target_tile_x = abs(actor->creature.target_tile_x);
                 actor->creature.target_tile_y = abs(actor->creature.target_tile_y);
             }
-            if (create_actor_spell_effect(actor, ability, on_player, &body->action_state_flags) == 0) {
-                return;
+            if (create_actor_spell_effect(actor, ability, on_player, &body->action_state_flags) != 0) {
+                body->action_phase++;
             }
-            body->action_phase++;
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
@@ -184,7 +184,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         fade_sprite->depth_bias = 0x64;
         fade_sprite->color.word = 0;
         fade_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        fade->base_red = fade->base_green = fade->base_blue = 0x80;
+        fade->base_red = fade->base_green = fade->base_blue = COLOR_NEUTRAL_LEVEL;
         return;
     case DEATH_SPELL_RELEASE:
         if ((sprite->frame_index == 5 && (sprite->flags & SPRITE_ANIM_STEPPED)) || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {

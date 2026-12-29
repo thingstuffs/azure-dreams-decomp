@@ -25,19 +25,19 @@
 
 
 /* Processes an entity event, handling the player separately and completing other events. */
-s32 use_item_to_wake_actor(ActorRecord *entity, DungeonItemEntry *event, s16 event_type)
+s32 use_item_to_wake_actor(ActorRecord *entity, DungeonItemEntry *item, s16 action_type)
 {
     if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = event;
+        ((PlayerRecord *)entity)->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
 
-    if ((u32)entity < KSEG1_BASE) {
-        show_item_feeding_or_hit_message(entity, event, event_type);
+    if (!ITEM_TARGET_IS_RESUMED(entity)) {
+        show_item_feeding_or_hit_message(entity, item, action_type);
         if (feed_actor_restore_mp(
                 entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
-            place_actor_item(entity, event);
+            place_actor_item(entity, item);
             return 1;
         }
     }
@@ -48,7 +48,7 @@ s32 use_item_to_wake_actor(ActorRecord *entity, DungeonItemEntry *event, s16 eve
         display_formatted_context_message(wake_actor_fallback_message);
     }
     end_actor_status_effects(entity, STATUS_SLEEP);
-    clear_item_slot(event);
+    clear_item_slot(item);
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }

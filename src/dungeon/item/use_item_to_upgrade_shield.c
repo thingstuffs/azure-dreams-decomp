@@ -22,16 +22,16 @@ struct DungeonItemEntry;
 struct DroppedObjectMotionBody;
 /* Upgrades the player's shield by 1, up to 99, unless cursed or missing. A monster eats the item instead, and thrown
  * it attacks. */
-s32 use_item_to_upgrade_shield(ActorRecord *target_addr, DungeonItemEntry *item, s16 effect_type,
-    struct DroppedObjectMotionBody *effect_value) {
-    u8 *text_target;
+s32 use_item_to_upgrade_shield(ActorRecord *target_addr, DungeonItemEntry *item, s16 action_type,
+    struct DroppedObjectMotionBody *thrown) {
+    u8 *article_end;
     u8 *text_cursor;
     DungeonItemEntry *linked_item;
     u8 *text_start;
 
 
-    if (effect_type == 0xD) {
-        return resolve_item_attack(item, effect_value);
+    if (action_type == 0xD) {
+        return resolve_item_attack(item, thrown);
     }
 
     if (target_addr == dungeon_player_actor) {
@@ -41,7 +41,7 @@ s32 use_item_to_upgrade_shield(ActorRecord *target_addr, DungeonItemEntry *item,
         return 0;
     }
 
-    if ((u32)target_addr < KSEG1_BASE) {
+    if (!ITEM_TARGET_IS_RESUMED(target_addr)) {
         display_actor_item_status_message(target_addr, item);
         if (feed_actor_restore_mp(target_addr, species_feed_gains[target_addr->creature.species] & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(target_addr, item);
@@ -55,11 +55,11 @@ s32 use_item_to_upgrade_shield(ActorRecord *target_addr, DungeonItemEntry *item,
     linked_item = dungeon_player_actor->creature.shield;
     if (linked_item != 0) {
         u8 *text_end;
-        u8 *message_end;
+        u8 *name_start;
 
         if (!(item->flags & ITEM_IN_USE)) {
             ((PlayerRecord *)dungeon_player_actor)->upgrade_effect_color = 0x802020;
-            begin_player_directed_pose(dungeon_player_actor, &view_reference_entity, &reference_tile_object, equipment_upgrade_action_sequence, 0);
+            begin_player_directed_pose((PlayerRecord *)dungeon_player_actor, &view_reference_entity, &reference_tile_object, equipment_upgrade_action_sequence, 0);
             item->flags |= ITEM_IN_USE;
             return 0;
         }
@@ -74,12 +74,12 @@ s32 use_item_to_upgrade_shield(ActorRecord *target_addr, DungeonItemEntry *item,
             }
             text_cursor = append_article_a_and_two_sevens(expand_text_control_codes(equipment_upgrade_lead_text, text_cursor));
             next_cursor = expand_text_control_codes(equipment_upgrade_space_text, text_cursor);
-            text_target = text_cursor - 2;
+            article_end = text_cursor - 2;
             text_cursor = next_cursor;
             next_cursor = append_item_name_with_value(linked_item, text_cursor);
-            message_end = text_cursor;
+            name_start = text_cursor;
             text_cursor = next_cursor;
-            append_article_n_before_fullwidth_vowel(text_target, message_end);
+            append_article_n_before_fullwidth_vowel(article_end, name_start);
             clear_byte_and_advance(expand_text_control_codes(equipment_upgrade_period, text_cursor));
         } else {
             text_start = get_unused_text_buffer();

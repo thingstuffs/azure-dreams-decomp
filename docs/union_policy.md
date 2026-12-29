@@ -21,6 +21,9 @@ review statuses, cast evidence and retired rows already in the ledger.
 `count_basis` distinguishes field-path counts from standalone typedef or named
 union member-suffix counts.  The latter are global upper bounds because the
 union's instance names vary; a zero count is still a useful retirement lead.
+`declared_object_lexical` marks a typedef union that the source declares objects
+with: only accesses through their names are counted.  It is no upper bound, for
+a cast to the type and a second typedef of it are not seen.
 The lexical index includes the root of `local_union.member` accesses as well
 as `object->field.member` chains.
 

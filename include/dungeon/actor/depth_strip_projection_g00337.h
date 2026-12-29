@@ -15,8 +15,15 @@ struct ObjectPosition;
 #include "sdk/libgpu_types.h"
 #include "sdk/libgpu_packets.h"
 
-/* The circular segment drawer fills the four vertices and hands this
- * scratchpad block to the strip projector on each step. */
+enum {
+    DEPTH_STRIP_COUNT = 14,
+    DEPTH_STRIP_HEIGHT = 0xE00,
+    DEPTH_STRIP_SHADE_STEP = 0x10,
+    DEPTH_STRIP_START_SHADE = 0xE0
+};
+
+/* For each segment of the background cylinder, the drawer puts four X and Y pairs in this scratchpad block. The
+ * strip projector supplies Z. */
 typedef struct DepthStripScratch {
     u8 pad_00[8];
     s32 texture_u;

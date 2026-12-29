@@ -26,7 +26,7 @@ typedef struct {
 
 /* Cycles a floor palette and, after the ending, places a Wind Crystal on the floor after a delay if none is held or
  * lying there. */
-void animate_and_schedule_dungeon_spawn(FloorAnimationBody *state, struct ObjectPosition *unused_position,
+void animate_and_schedule_dungeon_spawn(FloorAnimationBody *animation, struct ObjectPosition *unused_position,
                                         struct SpriteFrameState *unused_sprite) {
     DungeonItemEntry spawn_data;
     CoordBuf spawn_tile;
@@ -35,28 +35,28 @@ void animate_and_schedule_dungeon_spawn(FloorAnimationBody *state, struct Object
     s16 anim_ticks;
     s16 anim_offset;
 
-    anim_ticks = state->row_ticks - 1;
-    state->row_ticks = anim_ticks;
+    anim_ticks = animation->row_ticks - 1;
+    animation->row_ticks = anim_ticks;
     if (anim_ticks <= 0) {
-        state->row_ticks = 1;
-        anim_offset = state->row + 8;
-        state->row = anim_offset;
+        animation->row_ticks = 1;
+        anim_offset = animation->row + 8;
+        animation->row = anim_offset;
         if (anim_offset >= 0x70) {
-            state->row = 0;
+            animation->row = 0;
         }
-        upload_vram_row_and_cache(spawn_animation_vram_rows + (state->row * 2), CLUT_ID(0, 462), 1, PALETTES_NOT_KEPT);
+        upload_vram_row_and_cache(spawn_animation_vram_rows + (animation->row * 2), CLUT_ID(0, 462), 1, PALETTES_NOT_KEPT);
     }
     if ((test_resident_bit(F_end_ending) != 0) && (has_inventory_item(ITEM_KIND_CRYSTAL, ITEM_WIND_CRYSTAL) == 0) && (has_ground_item(ITEM_KIND_CRYSTAL, ITEM_WIND_CRYSTAL) == 0)) {
         DungeonItemEntry *item = &held_item_record;
         if ((item->subtype != ITEM_WIND_CRYSTAL) || (item->kind != ITEM_KIND_CRYSTAL)) {
-            if (state->spawn_delay == 0) {
-                state->spawn_delay = 0x40;
+            if (animation->spawn_delay == 0) {
+                animation->spawn_delay = 0x40;
             }
         }
     }
-    if (state->spawn_delay != 0) {
-        state->spawn_delay--;
-        if (state->spawn_delay == 0) {
+    if (animation->spawn_delay != 0) {
+        animation->spawn_delay--;
+        if (animation->spawn_delay == 0) {
             spawn_data.subtype = ITEM_WIND_CRYSTAL;
             spawn_data.kind = ITEM_KIND_CRYSTAL;
             spawn_data.amount = 0;

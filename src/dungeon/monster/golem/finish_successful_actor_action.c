@@ -4,7 +4,8 @@
 #include "dungeon/actor/spell_resource_ids_g01008.h"
 #include "dungeon/actor/position.h"
 
-/* Update the actor after a successful action and reset the entity script on a positive result. */
+/* When Golem finishes moving to a tile, spend MP, advance status timers and check for a trap. Unless a trap goes
+ * off, restore its action handler and clear its height offset. */
 void finish_golem_tile_move(ActorRecord *action_entity, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if (update_actor_movement_to_tile(action_entity, position, sprite, actor) != 0) {
         spend_actor_mp(actor, 5);

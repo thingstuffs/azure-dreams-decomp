@@ -10,7 +10,7 @@
 #include "town/event/state.h"
 
 
-/* Initializes the state value and sets up the context using common_object_bounds. */
+/* Give the Fire Ball its item sprite, a mode 3 collider with common_object_bounds and an idle state callback. */
 void init_fire_ball_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     sprite->source = lookup_item_category_mapped_value(ITEM_KIND_BALL, ITEM_FIRE_BALL);
     init_scene_node_mode_3(&object->collider.head, position, &common_object_bounds);

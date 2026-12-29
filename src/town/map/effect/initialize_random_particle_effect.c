@@ -26,7 +26,7 @@
 void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosition *origin, struct SpriteFrameState *sprite_unused)
 {
     s32 random_value;
-    s32 quotient;
+    s32 angle;
     s32 child_index;
     TownSpawnEntry *spawn_entry;
     s32 particle_y;
@@ -38,22 +38,22 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
     TownObjectRecord *child_core;
     ObjectNodeHeader **child_list;
     LitMeshSprite *mesh;
-    SpriteFrameState *texture_prim;
+    SpriteFrameState *child_sprite;
     ObjectPosition *child_pos;
 
     NODE_HEADER(parent_core)->update_callback = spin_object_until_outside_bounds;
-    quotient = rand();
-    random_value = quotient;
-    quotient >>= 12;
+    angle = rand();
+    random_value = angle;
+    angle >>= 12;
     if (random_value < 0) {
-        quotient = (random_value + 0xFFF) >> 12;
+        angle = (random_value + 0xFFF) >> 12;
     }
 
-    quotient <<= 12;
-    quotient = random_value - quotient;
+    angle <<= 12;
+    angle = random_value - angle;
     /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
     do {
-        parent_core->unk_66 = quotient;
+        parent_core->work_66 = angle;
     } while (0);
     parent_core->work_97 = 0;
     for (child_index = 0; child_index < 4; child_index++) {
@@ -64,7 +64,7 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
             spawn_entry = parent_core->spawn_entry;
             child_core = NODE_BODY(child_obj);
             child_core->parent = parent_core;
-            child_core->unk_66 = 0;
+            child_core->work_66 = 0;
             child_core->work_97 = child_index;
             child_core->spawn_entry = spawn_entry;
             mesh = (LitMeshSprite *)child_obj->sprite;
@@ -95,13 +95,13 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
             child_core->parent = parent_core;
             child_core->work_97 = child_index;
             child_core->spawn_entry = spawn_entry;
-            texture_prim = child_obj->sprite;
-            texture_prim->source = map_particle_first_sprite_entries;
-            texture_prim->color.c.r = texture_prim->color.c.g = texture_prim->color.c.b = COLOR_NEUTRAL_LEVEL;
-            texture_prim->angle_x = 0x370;
-            texture_prim->angle_y = 0;
-            texture_prim->angle_z = parent_core->unk_66 + (child_index << 10);
-            texture_prim->scale_x = texture_prim->scale_y = ONE;
+            child_sprite = child_obj->sprite;
+            child_sprite->source = map_particle_first_sprite_entries;
+            child_sprite->color.c.r = child_sprite->color.c.g = child_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+            child_sprite->angle_x = 0x370;
+            child_sprite->angle_y = 0;
+            child_sprite->angle_z = parent_core->work_66 + (child_index << 10);
+            child_sprite->scale_x = child_sprite->scale_y = ONE;
             child_pos = child_obj->position;
             child_pos->x.v = origin->x.v;
             sprite_y = origin->y.v;
@@ -120,13 +120,13 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
         child_core = NODE_BODY(child_obj);
         child_core->parent = parent_core;
         child_core->spawn_entry = spawn_entry;
-        texture_prim = child_obj->sprite;
-        texture_prim->source = map_particle_second_sprite_entries;
-        texture_prim->color.c.r = texture_prim->color.c.g = texture_prim->color.c.b = COLOR_NEUTRAL_LEVEL;
-        texture_prim->angle_x = 0x370;
-        texture_prim->angle_y = 0;
-        texture_prim->angle_z = parent_core->unk_66;
-        texture_prim->scale_x = texture_prim->scale_y = ONE;
+        child_sprite = child_obj->sprite;
+        child_sprite->source = map_particle_second_sprite_entries;
+        child_sprite->color.c.r = child_sprite->color.c.g = child_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+        child_sprite->angle_x = 0x370;
+        child_sprite->angle_y = 0;
+        child_sprite->angle_z = parent_core->work_66;
+        child_sprite->scale_x = child_sprite->scale_y = ONE;
         child_pos = child_obj->position;
         child_pos->x.v = origin->x.v;
         center_sprite_y = origin->y.v;
@@ -147,7 +147,7 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
         mesh->scale[0] = ONE;
         mesh->scale[1] = ONE;
         mesh->scale[2] = ONE;
-        mesh->rotation[2] = parent_core->unk_66;
+        mesh->rotation[2] = parent_core->work_66;
         mesh->color.c.r = g_game_work.view.tint.parts.r;
         mesh->color.c.g = g_game_work.view.tint.parts.g;
         mesh->color.c.b = g_game_work.view.tint.parts.b;

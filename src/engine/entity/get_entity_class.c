@@ -5,7 +5,8 @@
 #include "engine/entity.h"
 #include "shared/entity.h"
 
-/* Returns the entity class from shared initial-stat flags or its lowest class flag. */
+/* Returns 0 unless ACTOR_BASE_PLAYER_SIDE is set; else the class of the elements shared with the species' stats, or
+ * of the actor's first element: 1 fire, 2 water, 3 wind. */
 s32 get_entity_class(ActorRecord *actor)
 {
     s32 flags = actor->creature.property_flags;

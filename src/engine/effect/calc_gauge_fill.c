@@ -6,17 +6,17 @@
 /* Scales the current value between two bounds, capping the result at 20. */
 s32 calc_gauge_fill(ActorRecord *actor)
 {
-    s32 lower;
+    s32 threshold_or_progress;
     s32 upper;
-    s32 range;
+    s32 span_or_fill;
 
-    lower = lookup_level_experience_threshold(actor, -1);
+    threshold_or_progress = lookup_level_experience_threshold(actor, -1);
     upper = lookup_level_experience_threshold(actor, 0);
-    range = upper - lower;
-    lower = actor->creature.experience - lower;
-    range = (lower * 20) / range;
-    if (range >= 21) {
-        range = 20;
+    span_or_fill = upper - threshold_or_progress;
+    threshold_or_progress = actor->creature.experience - threshold_or_progress;
+    span_or_fill = (threshold_or_progress * 20) / span_or_fill;
+    if (span_or_fill >= 21) {
+        span_or_fill = 20;
     }
-    return range;
+    return span_or_fill;
 }

@@ -75,8 +75,7 @@ typedef struct LinkedHomingPosition {
 /* Animation, movement phases, and links for the launcher's nine parts. */
 typedef struct LinkedHomingEffectBody {
     MATRIX frame;
-    /* The high bit selects the saved-position path and is restored in the node address. */
-    u32 parent_link;
+    ObjectNodeHeader *parent_link; /* the part that this one copies, 0 for the first; see HOMING_LIVE_PARENT */
     ObjectNodeHeader *next_part;
     SVECTOR target_position;
     s16 phase;
@@ -90,7 +89,7 @@ typedef struct LinkedHomingEffectBody {
     s16 tile_x;
     s16 tile_y;
     u16 attack_direction;
-    u16 tiles_left;
+    s16 tiles_left;
     LinkedHomingPosition history[8];
     s16 part_index;
     s16 phase_counter;
@@ -99,11 +98,18 @@ typedef struct LinkedHomingEffectBody {
     s16 turn_direction;
     u8 previous_tile_x;
     u8 previous_tile_y;
-    u16 aim_timer;
+    s16 aim_timer;
     ActorRecord *target;
 } LinkedHomingEffectBody;
+
+/* parent_link without the top bit of the address: the copy stands where its parent stands now. With it, the copy
+ * follows through the positions that the parent has saved. */
+#define HOMING_LIVE_PARENT(node) ((ObjectNodeHeader *)((u32)(node) & 0x7FFFFFFF))
+#define HOMING_FOLLOWS_HISTORY(link) ((u32)(link) & 0x80000000)
+#define HOMING_PARENT(link) ((ObjectNodeHeader *)((u32)(link) | 0x80000000))
+
 extern s16 launcher_part_updates;
-extern s32 D_800269D0;
+extern s32 snow_shoot_value_cleared_at_begin;
 extern u8 tint_transition_image[];
 extern u16 tint_transition_vram_row[];
 extern s16 homing_attack_pending;
@@ -125,14 +131,14 @@ extern u8 linked_homing_part_parent_indices[];
 #include "dungeon/effect/mesh_callbacks_api.h"
 extern u8 launcher_camera_z_ease_pending_flag[16];
 void update_snow_shoot_spell(ImageTintTransitionBody *transition);
-void update_nine_effect_launcher(EllipseEffectBody *entity, ObjectPosition *position, SpriteFrameState *sprite);
+void update_nine_effect_launcher(EllipseEffectBody *launcher, ObjectPosition *position, SpriteFrameState *sprite);
 EllipseEffectBody *create_double_ellipse_sprite_effect(ObjectPosition *source_position, ActorRecord *owner_body);
-void move_fade_and_shrink_effect(HomingEffectBody *effect_data, ObjectPosition *motion, SpriteFrameState *sprite_data);
+void move_fade_and_shrink_effect(HomingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite_data);
 void *spawn_random_motion_particles(s16 x, s16 y, s16 z, s16 heading, s16 count);
 void advance_effect_motion_and_color_fade(HomingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 void *spawn_thirty_two_angled_particles(s16 x, s16 y, s16 z, s16 angle, s32 unused_context);
 void fade_effect_color_by_quarter(TrailFadeBody *effect_data, ObjectPosition *unused_position, SpriteFrameState *sprite);
-ObjectNodeHeader *spawn_fading_sprite_or_curved_trail(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor);
+ObjectNodeHeader *spawn_fading_sprite_or_curved_trail(s16 x, s16 y, s16 z, s16 angle, s16 single_sprite);
 void update_homing_attack_and_copies(LinkedHomingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *visual);
 void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle);
 void select_sprite_entry_and_clear_flags(SpriteFrameState *sprite, s16 entry_index);
@@ -141,5 +147,5 @@ void clear_nonplayer_actor_node_flag(PlayerRecord *unused_actor);
 ActorRecord *find_eligible_nearby_entity(SpriteFrameState *source_sprite);
 struct ViewSlotWork;
 void ease_launcher_camera(struct ViewSlotWork *tracker);
-s32 set_camera_track_target(ObjectNodeHeader *unused, ObjectPosition *target_position, s32 transition_frames_left, s16 secondary_value);
+s32 set_camera_track_target(ObjectNodeHeader *unused, ObjectPosition *target_position, s32 transition_frames_left, s16 view_offset_z);
 #endif

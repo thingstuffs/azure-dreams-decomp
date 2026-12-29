@@ -18,7 +18,7 @@
 
 /* Starts Stealth's fade once no activity is pending, and marks it unseen in action_data.halves.high; a confused Stealth
  * first turns at random. */
-void begin_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *part, ActorRecord *actor) {
+void begin_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) &&
@@ -26,12 +26,12 @@ void begin_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position,
         u8 *facing_frames;
 
         if (actor->creature.state_flags & ACTOR_CONFUSED) {
-            s32 link;
+            s32 property_flags;
 
-            link = actor->creature.property_flags;
-            if (!(link & ACTOR_CONFUSION_ROLLED)) {
-                link |= ACTOR_CONFUSION_ROLLED;
-                actor->creature.property_flags = link;
+            property_flags = actor->creature.property_flags;
+            if (!(property_flags & ACTOR_CONFUSION_ROLLED)) {
+                property_flags |= ACTOR_CONFUSION_ROLLED;
+                actor->creature.property_flags = property_flags;
                 actor->creature.facing +=
                     (generate_random_value() & 7) << 9;
             }
@@ -43,16 +43,16 @@ void begin_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position,
         body->action_data.halves.high = 1;
         body->action_timer = 0;
 
-        part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        part->clut -= CLUT_ROWS(2);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        sprite->clut -= CLUT_ROWS(2);
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         actor->creature.pending_turn_updates--;
-        part->frameTable = stealth_disappear_direction_frames;
-        part->color.word = 0xFFFFFF;
-        part->tpage_abr = BLEND_ADD_QUARTER;
+        sprite->frameTable = stealth_disappear_direction_frames;
+        sprite->color.word = 0xFFFFFF;
+        sprite->tpage_abr = BLEND_ADD_QUARTER;
         play_sound_if_enabled(AUDIO_STEALTH_VANISH);
-        facing_frames = part->frameTable;
-        select_sprite_entry(part,
+        facing_frames = sprite->frameTable;
+        select_sprite_entry(sprite,
             facing_frames[
                 VIEW_DIRECTION(actor->creature.facing)],
             0);

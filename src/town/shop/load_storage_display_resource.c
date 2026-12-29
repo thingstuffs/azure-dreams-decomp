@@ -12,10 +12,11 @@
 #include "town/person.h"
 #include "town/shop/object.h"
 #include "town/shop/state.h"
+#include "town/shop/monster_status_initialization_g00634.h"
 
-s32 allocate_monster_status_parts(ShopFirstCallbackObject *status, s32 resource) {
+s32 allocate_monster_status_parts(ShopFirstCallbackObject *status, s32 entry_count) {
     s32 success = 0;
-    ItemMenuPart **parts = rebuild_pointer_pool(status->allocations, resource, 12);
+    ItemMenuPart **parts = rebuild_pointer_pool(status->allocations, entry_count, 12);
     status->parts = parts;
     if (parts != 0) {
         status->resource_position.words.rotation_xy = display_vector_defaults.rotation_xy;

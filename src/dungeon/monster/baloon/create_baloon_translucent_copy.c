@@ -12,18 +12,18 @@ void create_baloon_translucent_copy(void *unused, ObjectPosition *source_motion,
 {
     ObjectNodeHeader *object;
     SpriteFrameState *sprite;
-    AnchoredDirectionalObjectBody *work;
+    AnchoredDirectionalObjectBody *body;
     ObjectPosition *position;
 
     object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != 0) {
         u8 *frames;
 
-        work = NODE_BODY(object);
-        work->remaining = 4;
-        work->duration = 4;
+        body = NODE_BODY(object);
+        body->remaining = 4;
+        body->duration = 4;
         object->update_callback = follow_source_and_animate_timed_effect;
-        work->source_position = source_motion;
+        body->source_position = source_motion;
         sprite = object->sprite;
         *sprite = *source_sprite;
         sprite->scale_x = sprite->scale_y = ONE;

@@ -4,6 +4,7 @@
 #include "shared/object_node.h"
 #include "town/scene/dialogue.h"
 #include "town/data.h"
+#include "town/minigame/snowball.h"
 
 /* Clears text flag 2 after a delay, then marks the text node for removal when the linked flag is set. */
 void old_snowball_retire_text_on_completion(TextGlyphBody *text) {

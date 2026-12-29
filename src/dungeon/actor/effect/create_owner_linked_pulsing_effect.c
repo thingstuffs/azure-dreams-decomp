@@ -24,11 +24,11 @@ struct ObjectNodeHeader;
 void *create_reflected_spell_effect(ObjectPosition *spawn_pos, ActorRecord *source_state, ActorRecord *owner) {
     u16 object_flags;
     s32 global_flags;
-    SpriteFrameState *map_data;
+    SpriteFrameState *effect_sprite;
     OwnerLinkedPulseBody *object_state;
     ObjectPosition *position;
     ObjectNodeHeader *object;
-    SpriteFrameState *owner_map;
+    SpriteFrameState *owner_sprite;
 
     object = allocate_flagged_object_node(NODE_ANIMATION | NODE_SPRITE);
     if (object != NULL) {
@@ -38,19 +38,19 @@ void *create_reflected_spell_effect(ObjectPosition *spawn_pos, ActorRecord *sour
         position->x.w.i = spawn_pos->x.w.i;
         position->y.w.i = spawn_pos->y.w.i;
         position->z.w.i = spawn_pos->z.w.i;
-        map_data = object->sprite;
-        map_data->source = &pulsing_effect_sprite_source;
-        map_data->flags = map_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        map_data->tile_x = position->x.w.i >> TILE_SHIFT;
-        map_data->tile_y = position->y.w.i >> TILE_SHIFT;
+        effect_sprite = object->sprite;
+        effect_sprite->source = &pulsing_effect_sprite_source;
+        effect_sprite->flags = effect_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        effect_sprite->tile_x = position->x.w.i >> TILE_SHIFT;
+        effect_sprite->tile_y = position->y.w.i >> TILE_SHIFT;
         object_state = NODE_BODY(object);
         object_state->scale_ticks = 0x10;
         object_state->ability.id = active_spell_parameters[0];
         object_state->ability.effective_level = active_spell_parameters[1];
         object_state->owner = owner;
-        owner_map = NODE_HEADER(owner)->sprite;
-        object_state->owner_tile_x = owner_map->tile_x;
-        object_state->owner_tile_y = owner_map->tile_y;
+        owner_sprite = NODE_HEADER(owner)->sprite;
+        object_state->owner_tile_x = owner_sprite->tile_x;
+        object_state->owner_tile_y = owner_sprite->tile_y;
         object_state->ground_height = source_state->creature.ground_height;
         object_state->species = 0xFF;
         object_state->property_flags = source_state->creature.property_flags;

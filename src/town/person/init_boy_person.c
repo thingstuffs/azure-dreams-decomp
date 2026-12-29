@@ -3,6 +3,7 @@
 #include "town/person.h"
 #include "town/scene.h"
 #include "town/person/object.h"
+#include "town/scene/object_slots.h"
 
 
 /* Registers the object as TOWN_PERSON_BOY with the setup tables of TOWN_PERSON_JACOF. */

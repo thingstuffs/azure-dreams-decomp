@@ -97,15 +97,15 @@ s32 calc_item_value(struct DungeonItemEntry *item, s32 use_value1);
 s32 get_coin_value(struct DungeonItemEntry *item);
 
 /* create_item_label.c */
-void *create_item_label(struct DungeonItemEntry *item);
+struct SpritePartTexture *create_item_label(struct DungeonItemEntry *item);
 void submit_item_description_or_fallback(struct DungeonItemEntry *item, char *const *fallbacks);
 int is_lifted_familiar_item(struct DungeonItemEntry *item);
 
 /* create_item_view_for_entry.c */
-void *create_item_view_for_entry(struct ObjectNodeHeader *owner, char *item_text, int entry_value);
+void *create_item_view_for_entry(struct ObjectNodeHeader *owner, char *item_text, int subtype);
 
 /* decode_item_code.c */
-void *decode_glyph_rectangle(void *dest, u8 item_code);
+void *decode_glyph_rectangle(void *dest, u8 glyph_code);
 
 /* delete_items_and_reset_state.c */
 void delete_items_and_reset_state(void);
@@ -114,10 +114,10 @@ void delete_items_and_reset_state(void);
 void delete_negative_town_slot_familiar_items(void);
 
 /* find_item_data_slot.c */
-int find_item_data_slot(int first_value, int second_value);
+int find_item_data_slot(int kind, int subtype);
 
 /* free_item_data_slot.c */
-void free_item_data_slot(int first_value, int second_value);
+void free_item_data_slot(int kind, int subtype);
 
 /* generate_random_value.c */
 void shuffle_byte_array(u8 *bytes, s32 length);
@@ -136,16 +136,16 @@ struct NodeRemovalCounter;
 void update_node_removal_counter(void *body, struct NodeRemovalCounter *counter);
 
 /* open_view_alternate.c */
-struct ObjectNodeHeader *open_familiar_assignment_item_view(struct ObjectNodeHeader *owner, s32 item_index, struct DungeonItemEntry *item);
+struct ObjectNodeHeader *open_familiar_assignment_item_view(struct ObjectNodeHeader *owner, s32 list_index, struct DungeonItemEntry *item);
 
 /* open_view_default.c */
-struct ObjectNodeHeader *open_familiar_item_view(struct ObjectNodeHeader *owner, s32 item_index, struct DungeonItemEntry *item);
+struct ObjectNodeHeader *open_familiar_item_view(struct ObjectNodeHeader *owner, s32 list_index, struct DungeonItemEntry *item);
 
 /* open_view_primary.c */
-struct ObjectNodeHeader *open_view_primary(struct ObjectNodeHeader *owner, s32 item_index, struct DungeonItemEntry *item);
+struct ObjectNodeHeader *open_view_primary(struct ObjectNodeHeader *owner, s32 list_index, struct DungeonItemEntry *item);
 
 /* open_view_secondary.c */
-struct ObjectNodeHeader *open_action_menu_item_view(struct ObjectNodeHeader *owner, s32 item_index, struct DungeonItemEntry *item);
+struct ObjectNodeHeader *open_action_menu_item_view(struct ObjectNodeHeader *owner, s32 list_index, struct DungeonItemEntry *item);
 
 /* release_counted_entries.c */
 void release_counted_entries(void **entries, s32 count);
@@ -176,6 +176,6 @@ union CommandSlot *format_item_amount_and_marks(struct SpritePartTexture *glyphs
 extern char item_description_buffer[0x40];
 
 struct ItemDataSlotRecord;
-struct ItemDataSlotRecord *alloc_item_data_slot(s32 first_value, s32 second_value);
+struct ItemDataSlotRecord *alloc_item_data_slot(s32 kind, s32 subtype);
 
 #endif

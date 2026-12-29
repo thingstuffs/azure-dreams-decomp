@@ -22,5 +22,6 @@ extern u8 cd_command_mode_byte;
 /* cd_command_phase[0], of the first entry of the queue. */
 #define CD_PHASE_IDLE 0xFF /* its command is to be sent */
 #define CD_PHASE_SENT 1    /* its command is sent: wait for the drive */
+/* Byte 0 is the phase. Byte 1 is cd_command_mode_byte, which the queue sets by that name and hands to CdlSetmode by this one. */
 extern u8 cd_command_phase[2];
 #endif

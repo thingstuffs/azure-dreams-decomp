@@ -7,9 +7,9 @@
 #include "main/data.h"
 #include "frontend/libcard/state.h"
 
-/* Set record pointers around an update of its base record. */
-void card_boot_enter_insufficient_space_advice(CardSaveMenuBody *record_part) {
-    record_part->saved_callback = card_boot_update_save_slot_menu_input;
-    card_boot_show_no_space_overwrite_notice(NODE_HEADER(record_part));
-    NODE_HEADER(record_part)->update_callback = card_boot_poll_status_and_dismiss_dialog;
+/* Show the no-space overwrite notice and arrange to return to the slot menu input after it. */
+void card_boot_enter_insufficient_space_advice(CardSaveMenuBody *menu) {
+    menu->saved_callback = card_boot_update_save_slot_menu_input;
+    card_boot_show_no_space_overwrite_notice(NODE_HEADER(menu));
+    NODE_HEADER(menu)->update_callback = card_boot_poll_status_and_dismiss_dialog;
 }

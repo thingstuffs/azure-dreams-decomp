@@ -1,11 +1,11 @@
 #ifndef FRONTEND_LIBCARD_SLOT_LIST_H
 #define FRONTEND_LIBCARD_SLOT_LIST_H
 #include "shared/sprite_part_command.h"
+#include "shared/object_node.h"
 #include "shared/menu_display.h"
 #include "frontend/libcard/display_node.h"
 #include "frontend/libcard/paired_choice.h"
-/* Body of one save-slot window node (card_boot_create_slot_window: node
- * card_boot_slot_window_nodes + index * 0x3E4, body cleared as 0x3C4 bytes). The glyph and
+/* Body of one node of card_boot_slot_window_nodes (card_boot_create_slot_window clears its 0x3C4 bytes). The glyph and
  * panel buffers are bounded by the next field; their own extents are not
  * established. */
 typedef struct CardSlotWindow {
@@ -24,6 +24,12 @@ typedef struct CardSlotWindow {
     /* 0x284 */ CardChoiceDisplayNode nodes[10];
     /* 0x324 */ MenuDisplayBlock blocks[10];
 } CardSlotWindow;
+
+typedef struct CardSlotWindowNode {
+    ObjectNodeHeader header;
+    CardSlotWindow body;
+} CardSlotWindowNode;
+extern CardSlotWindowNode card_boot_slot_window_nodes[];
 
 void card_boot_initialize_slot_window(CardSlotWindow *window, struct ObjectNodeHeader *owner, s32 slot_index);
 void init_card_slot_list_nodes(CardSlotWindow *window, s32 count);

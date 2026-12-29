@@ -21,16 +21,16 @@ void sync_u_boat_child_sprite_with_parent(ActorRecord *actor_arg, ObjectPosition
     ObjectPosition *position;
     SpriteFrameState *sprite;
     ObjectNodeHeader *owner;
-    ActorRecord *base;
-    ActorRecord *saved_base;
+    ActorRecord *parent_actor;
+    ActorRecord *saved_parent;
     SpriteFrameState *linked;
     ObjectPosition *source;
     s32 facing_index;
     s32 direction_index;
-    s32 effect_index;
+    s32 view_direction;
     s32 global_flags;
     s16 direction_short;
-    s32 effect;
+    s32 depth_bias;
     s16 old_angle;
     s16 new_angle;
     u16 new_angle_bits;
@@ -41,15 +41,15 @@ void sync_u_boat_child_sprite_with_parent(ActorRecord *actor_arg, ObjectPosition
     owner = actor->tail.scratch.ghosh_child.parent;
     linked = owner->sprite;
     source = owner->position;
-    base = NODE_BODY(owner);
-    saved_base = base;
+    parent_actor = NODE_BODY(owner);
+    saved_parent = parent_actor;
 
     if (actor->action_id != 0) {
         return;
     }
 
-    apply_actor_status_tint(base->creature.state_flags, &sprite->color);
-    if ((base->creature.state_flags & ACTOR_PARALYZED) == 0) {
+    apply_actor_status_tint(parent_actor->creature.state_flags, &sprite->color);
+    if ((parent_actor->creature.state_flags & ACTOR_PARALYZED) == 0) {
         advance_sprite_animation_and_textures(sprite);
     }
 
@@ -59,8 +59,8 @@ void sync_u_boat_child_sprite_with_parent(ActorRecord *actor_arg, ObjectPosition
     }
 
     old_angle = actor->creature.facing;
-    new_angle = base->creature.facing;
-    new_angle_bits = base->creature.facing;
+    new_angle = parent_actor->creature.facing;
+    new_angle_bits = parent_actor->creature.facing;
     if (old_angle != new_angle) {
         u8 *facing_frames;
 
@@ -83,9 +83,9 @@ void sync_u_boat_child_sprite_with_parent(ActorRecord *actor_arg, ObjectPosition
     position->y.w.i = source->y.w.i;
     position->z.w.i = source->z.w.i;
 
-    effect_index = VIEW_DIRECTION(actor->creature.facing);
-    effect = view_direction_depth_biases[effect_index];
-    sprite->depth_bias = effect << 2;
+    view_direction = VIEW_DIRECTION(actor->creature.facing);
+    depth_bias = view_direction_depth_biases[view_direction];
+    sprite->depth_bias = depth_bias << 2;
     sprite->scale_x = linked->scale_x;
     sprite->scale_y = linked->scale_y;
     sprite->clut = linked->clut;
@@ -94,7 +94,7 @@ void sync_u_boat_child_sprite_with_parent(ActorRecord *actor_arg, ObjectPosition
         NODE_MARK_REMOVE(actor);
     }
 
-    if (saved_base->action_id == 0x13) {
+    if (saved_parent->action_id == 0x13) {
         actor->action_id++;
         NODE_HEADER(actor)->flags |= NODE_REMOVE;
         global_flags = object_flag_block.flags;

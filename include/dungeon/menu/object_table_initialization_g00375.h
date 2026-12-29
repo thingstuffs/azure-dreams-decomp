@@ -46,7 +46,7 @@ extern void *dungeon_menu_element_record_lists; /* first of nine command pointer
 extern MenuDisplayBlock dungeon_menu_element_blocks[9];
 extern StorageVector dungeon_menu_element_vectors[9];
 void invalidate_hud_cache(ObjectNodeHeader *node);
-MenuDisplayNode *link_menu_nodes_and_copy_vram_block(MenuTableSetup *setup, s32 context);
+MenuDisplayNode *link_menu_nodes_and_copy_vram_block(MenuTableSetup *setup, s32 alternate_layout);
 
 
 void initialize_nine_records_and_vectors(MenuTableSetup *setup);

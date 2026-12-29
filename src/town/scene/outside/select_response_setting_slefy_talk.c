@@ -17,9 +17,9 @@
 void *select_response_setting_slefy_talk(struct SceneObjectSet *set, s32 unused, s32 entry_key) {
     void *result;
 
-    result = update_entry_flags_and_get_response(&town_map_selfi_talk_response_entries, active_scene_dispatch_required_flags, set, entry_key);
-    if (resolve_entry_flag(&town_map_selfi_talk_response_entries, set, entry_key) != 0) {
-        return &town_map_square_flag_override_response;
+    result = update_entry_flags_and_get_response(town_map_selfi_talk_response_entries, active_scene_dispatch_required_flags, set, entry_key);
+    if (resolve_entry_flag(town_map_selfi_talk_response_entries, set, entry_key) != 0) {
+        return town_map_square_flag_override_response;
     }
     set_script_flag_bit(F_slefy_all_talk_town);
     return result;

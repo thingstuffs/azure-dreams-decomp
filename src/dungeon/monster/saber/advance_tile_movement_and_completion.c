@@ -20,6 +20,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "dungeon/monster/path_choice.h"
 
 
 /* Move Saber one step with a hop onto the tile; at the end of the step spend its MP, advance status timers and check
@@ -33,8 +34,8 @@ void advance_tile_movement_and_completion(ActorRecord *body, ObjectPosition *mot
     s32 pos_y;
     s32 next_move_ticks;
     s32 actor_flags;
-    u16 direction_aux;
-    DungeonGlobalStatus *globals;
+    u16 facing_flags;
+    DungeonGlobalStatus *dungeon_status;
 
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
@@ -110,14 +111,14 @@ void advance_tile_movement_and_completion(ActorRecord *body, ObjectPosition *mot
     spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
     advance_status_timers(actor);
 
-    globals = &g_dungeon_status;
-    if (globals->activity_counts.parts.pending_movement_count != 0) {
-        globals->activity_counts.parts.pending_movement_count--;
+    dungeon_status = &g_dungeon_status;
+    if (dungeon_status->activity_counts.parts.pending_movement_count != 0) {
+        dungeon_status->activity_counts.parts.pending_movement_count--;
     }
 
     actor_flags = actor->creature.state_flags;
     if (actor_flags & ACTOR_PLAYER_SIDE) {
-        if (actor->creature.action_flags & ACTOR_ACTION_PENDING) {
+        if (action_pending(actor)) {
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         }
     } else if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
@@ -127,7 +128,7 @@ void advance_tile_movement_and_completion(ActorRecord *body, ObjectPosition *mot
                 sprite->tile_y,
                 reference_tile_object.tile_x,
                 reference_tile_object.tile_y,
-                &direction_aux);
+                &facing_flags);
         }
     }
     if (check_actor_floor_trap(sprite, actor) > 0) {

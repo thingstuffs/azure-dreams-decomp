@@ -34,7 +34,8 @@ typedef struct GymTimerBody {
     u16 counter;
 } GymTimerBody;
 
-void old_gym_count_up(GymTimerBody *body);
 extern u8 gym_timer_format[];
+s32 has_listed_resource_in_slots(void);
+s32 find_queued_reusable_character_resource(void);
 
 #endif

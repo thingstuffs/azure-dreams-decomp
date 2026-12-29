@@ -1,6 +1,6 @@
 #ifndef DUNGEON_ACTOR_ACTION_CONTROL_DISPATCH_G00352_H
 #define DUNGEON_ACTOR_ACTION_CONTROL_DISPATCH_G00352_H
-/* Action control dispatch shared declarations. */
+/* Handlers that request the ending scene when its conditions hold, and otherwise read a level module. */
 
 #include "common.h"
 #include "shared/runtime_dispatch.h"

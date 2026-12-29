@@ -14,19 +14,19 @@
 
 
 
-/* Creates and initializes a display object from the source position and appearance. */
 /* Creates a moving display for the held item, selecting its texture by item category and preserving its
  * item data. */
 void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *holder_sprite, ActorRecord *actor)
 {
     s32 coord_z;
-    s32 record_byte;
-    s32 coord_value;
+    s32 tile_x;
+    s32 tile_y;
+    s32 origin_x;
     void *init_object;
     void *active_object;
     SpriteFrameState *sprite;
-    ActorRecord *data_base;
-    ActorRecord *object_data;
+    ActorRecord *drop;
+    ActorRecord *drop_alias;
     void *texture;
     ObjectNodeHeader *object;
     ObjectPosition *transform;
@@ -35,9 +35,9 @@ void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *ho
         (object = allocate_flagged_object_node(NODE_WITH_SPRITE), object != NULL)) {
         init_object = object;
         transform = object->position;
-        coord_value = origin->x.v;
+        origin_x = origin->x.v;
         sprite = object->sprite;
-        transform->x.v = coord_value;
+        transform->x.v = origin_x;
         transform->y.v = origin->y.v;
         coord_z = origin->z.v;
         transform->velocity_x.v = transform->velocity_y.v = 0;
@@ -45,24 +45,24 @@ void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *ho
         transform->z.v = coord_z;
         register_node(init_object, project_sprite_chain);
         sprite->color.word = COLOR_NEUTRAL;
-        object_data = NODE_BODY(object);
+        drop_alias = NODE_BODY(object);
         sprite->scale_x = sprite->scale_y = 0xC90;
-        data_base = NODE_BODY(object);
+        drop = NODE_BODY(object);
         if (actor->creature.carried_item.kind == ITEM_KIND_EGG) {
             texture = item_effect_descriptor;
             sprite->source = texture;
-            record_byte = holder_sprite->tile_x;
+            tile_x = holder_sprite->tile_x;
         } else {
             texture = lookup_item_category_mapped_value(actor->creature.carried_item.kind,
                           actor->creature.carried_item.subtype);
             sprite->source = texture;
-            record_byte = holder_sprite->tile_x;
+            tile_x = holder_sprite->tile_x;
         }
         active_object = object;
-        data_base->tail.scratch.picket_drop.tile_x = record_byte;
-        record_byte = holder_sprite->tile_y;
-        data_base->tail.scratch.picket_drop.tile_y = record_byte;
-        object_data->creature.carried_item = actor->creature.carried_item;
+        drop->tail.scratch.picket_drop.tile_x = tile_x;
+        tile_y = holder_sprite->tile_y;
+        drop->tail.scratch.picket_drop.tile_y = tile_y;
+        drop_alias->creature.carried_item = actor->creature.carried_item;
         create_tracked_effect(active_object, 0, NULL, NULL);
         object->update_callback = update_carried_item_drop_effect;
     }

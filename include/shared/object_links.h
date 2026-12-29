@@ -10,6 +10,4 @@ typedef struct ObjectRetirementFlags {
     unsigned short flags; /* object flags immediately before the payload; 0x8000 marks retirement */
 } ObjectRetirementFlags;
 
-/* Byte-pointer backlink in the 0x14 bytes before the actor working record. */
-
 #endif

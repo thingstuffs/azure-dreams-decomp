@@ -21,7 +21,7 @@ typedef struct MonsterModule {
 typedef struct MonsterResourceSlot {
     u8 type; /* enum MonsterSlotType */
     u8 resource_id;
-    u8 ref_count;
+    s8 ref_count;
     u8 cache_index;
     MonsterFactory factory;
 } MonsterResourceSlot;
@@ -37,6 +37,6 @@ extern MonsterModule monster_slot_g_module_base[];
 
 MonsterFactory load_monster_code_module(s32 resource_id, MonsterResourceSlot *entry, s32 wait_for_read);
 
-s16 is_monster_bank_cached(s32 entry_id_word);
+s16 is_monster_bank_cached(s32 entry_id);
 
 #endif

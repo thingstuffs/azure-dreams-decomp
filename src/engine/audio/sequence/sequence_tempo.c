@@ -10,8 +10,8 @@ int read_sequence_tempo_step(void) {
     return sequence_tempo_step[0];
 }
 
-/* Sets the tick step and tempo of every sequence track to value; the first argument is unused. */
-void audio_set_all_track_tempo_steps(int unused, int value) {
+/* Sets the tick step and tempo of every sequence track to tempo; the first argument is unused. */
+void audio_set_all_track_tempo_steps(int unused, int tempo) {
     unsigned int index;
     unsigned int count;
 
@@ -19,8 +19,8 @@ void audio_set_all_track_tempo_steps(int unused, int value) {
     if (audio_sequence_track_count != 0) {
         count = audio_sequence_track_count;
         do {
-            audio_sequence_tracks[index].tick_step = value;
-            audio_sequence_tracks[index].tempo = value;
+            audio_sequence_tracks[index].tick_step = tempo;
+            audio_sequence_tracks[index].tempo = tempo;
             index++;
         } while (index < count);
     }

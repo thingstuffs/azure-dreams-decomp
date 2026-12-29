@@ -15,7 +15,5 @@ extern void trigger_timed_animation_sequence(struct ObjectNodeHeader *node);
 extern void trigger_fade_in_out_effect(struct ObjectNodeHeader *);
 extern void trigger_color_fade_effect(struct ObjectNodeHeader *);
 
-/* Advances the timed child sequence and retires the controller when all children finish. */
-
 
 #endif

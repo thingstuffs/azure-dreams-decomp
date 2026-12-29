@@ -28,8 +28,8 @@ void initialize_object_with_six_tick_counter(struct TownObjectRecord *object, Ob
 void *create_positioned_graphic_object(s16 x, s16 y, s16 z, s16 graphic_index, struct ActorRecord *target);
 
 extern SpritePartCommand offset_sprite_object_source;
-extern void *short_countdown_heading_entries[];
-extern void *long_countdown_heading_entries[];
+extern TownAnimationSource short_countdown_heading_entries[];
+extern TownAnimationSource long_countdown_heading_entries[];
 
 struct OffsetSpritePulseBody;
 
@@ -44,7 +44,7 @@ void func_800CB570(struct TownObjectRecord *, struct ObjectPosition *, struct Sp
 void func_800C68E0(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 void func_800C899C(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
-void apply_actor_status_effect(ActorRecord *actor, s32 action);
+void apply_actor_status_effect(ActorRecord *actor, s32 status_type);
 
 struct TownPlayerRecord;
 void init_radial_effects_action(struct TownPlayerRecord *player, ObjectPosition *unused_position, struct SpriteFrameState *sprite);

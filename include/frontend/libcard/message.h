@@ -83,7 +83,7 @@ typedef struct CardShadedPanelPackets {
 typedef struct CardBootSlotDetailsEntry {
     CardMenuDisplayNode display;
     DisplayPositionWords *vector;
-    s32 next;
+    struct ItemMenuPart *next;
 } CardBootSlotDetailsEntry;
 
 /* Body of card_boot_slot_details_object. The heading holds its own display block
@@ -103,9 +103,15 @@ typedef struct CardBootSlotDetails {
     /* 0xCE0 */ MenuDisplayBlock blocks[21];
 } CardBootSlotDetails;
 
+typedef struct CardBootSlotDetailsNode {
+    ObjectNodeHeader header;
+    CardBootSlotDetails body;
+} CardBootSlotDetailsNode;
+extern CardBootSlotDetailsNode card_boot_slot_details_object;
+
 struct CardChoiceOwner;
 struct CardSlotWindow;
-void card_boot_initialize_slot_window_frame(CardChoiceDisplayNode *node, MenuDisplayBlock *primary, DisplayPositionWords *secondary, s32 slot_index);
+void card_boot_initialize_slot_window_frame(CardChoiceDisplayNode *node, MenuDisplayBlock *block, DisplayPositionWords *vector, s32 slot_index);
 void init_card_choice_templates(CardChoiceDisplayNode *node, MenuDisplayBlock *block, DisplayPositionWords *vector);
 void init_card_choice_nodes(struct CardChoiceOwner *choice, s32 count);
 void init_card_continue_nodes(struct CardCommandPanelBody *panel, s32 count);
@@ -117,7 +123,7 @@ extern CardMessageDialogBody card_boot_message_dialog_body;
 
 extern CardSaveIconPalette card_boot_save_icon_palettes[];
 
-void card_boot_position_dialog_selection_marker(CardMessageDialogBody *dialog, s32 column, s32 mode, s32 row, s32 row_value);
+void card_boot_position_dialog_selection_marker(CardMessageDialogBody *dialog, s32 byte_offset, s32 word_length, s32 row, s32 prior_chars);
 
 /* Linked copy of init_card_continue_templates. */
 void func_800271C0(CardChoiceDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector);

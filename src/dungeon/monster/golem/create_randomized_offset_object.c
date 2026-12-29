@@ -14,58 +14,59 @@
 
 
 
-/* Creates an object with randomized initial state and source-derived offsets. */
+/* Create Golem's punch line with random elevation and azimuth. Start it at Golem's position plus the offset of
+ * attachment 3 when available. */
 void *create_golem_punch_line_effect(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *sprite)
 {
     SVECTOR delta;
     s32 random_value;
     ObjectNodeHeader *object;
-    RandomizedOffsetObjectBody *work;
-    SpriteFrameState *node;
+    RandomizedOffsetObjectBody *effect;
+    SpriteFrameState *effect_sprite;
     SpriteFrameState *source;
-    ObjectPosition *copy;
+    ObjectPosition *effect_position;
 
     object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &NODE_HEADER(actor)->next);
     if (object != NULL) {
         object->update_callback = &update_golem_punch_line_and_damage;
         register_node(object, project_sprite_chain);
-        work = NODE_BODY(object);
+        effect = NODE_BODY(object);
 
         random_value = rand();
-        work->elevation_angle = random_value % 0x1000;
+        effect->elevation_angle = random_value % 0x1000;
 
         random_value = rand();
-        work->azimuth_angle = random_value % 0x1000;
+        effect->azimuth_angle = random_value % 0x1000;
 
-        work->owner = actor;
-        work->owner_position = origin;
-        work->owner_sprite = sprite;
-        work->source_actor = actor;
+        effect->owner = actor;
+        effect->owner_position = origin;
+        effect->owner_sprite = sprite;
+        effect->source_actor = actor;
 
-        node = object->sprite;
-        node->animation_resource = sprite->animation_resource;
-        node->color.c.r = node->color.c.g = node->color.c.b = COLOR_NEUTRAL_LEVEL;
-        node->scale_x = node->scale_y = ONE;
-        node->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        node->tpage_abr |= BLEND_ADD;
-        select_sprite_entry(node, 0x3F, 0);
+        effect_sprite = object->sprite;
+        effect_sprite->animation_resource = sprite->animation_resource;
+        effect_sprite->color.c.r = effect_sprite->color.c.g = effect_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+        effect_sprite->scale_x = effect_sprite->scale_y = ONE;
+        effect_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        effect_sprite->tpage_abr |= BLEND_ADD;
+        select_sprite_entry(effect_sprite, 0x3F, 0);
 
-        copy = object->position;
-        *copy = *origin;
+        effect_position = object->position;
+        *effect_position = *origin;
 
         delta.vx = delta.vy = delta.vz = 0;
-        source = work->owner_sprite;
+        source = effect->owner_sprite;
         if (get_sprite_attachment_offset(source->source, source, &delta, 3) != 0) {
-            copy->x.w.i += delta.vx;
-            copy->y.w.i += delta.vy;
-            copy->z.w.i += delta.vz;
-            work->attach_offset_x = delta.vx;
-            work->attach_offset_y = delta.vy;
-            work->attach_offset_z = delta.vz;
+            effect_position->x.w.i += delta.vx;
+            effect_position->y.w.i += delta.vy;
+            effect_position->z.w.i += delta.vz;
+            effect->attach_offset_x = delta.vx;
+            effect->attach_offset_y = delta.vy;
+            effect->attach_offset_z = delta.vz;
         } else {
-            work->attach_offset_x = 0;
-            work->attach_offset_y = 0;
-            work->attach_offset_z = -0x40;
+            effect->attach_offset_x = 0;
+            effect->attach_offset_y = 0;
+            effect->attach_offset_z = -0x40;
         }
         return object;
     }

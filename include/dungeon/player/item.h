@@ -38,7 +38,7 @@ void begin_player_eating(ActorRecord *body, ObjectPosition *unused_position, str
 ObjectNodeHeader *begin_holding_item(PlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite, struct DungeonItemEntry *item);
 void set_thrown_item_attack_and_luck(struct ActorRecord *actor, struct DungeonItemEntry *item);
 void snapshot_inventory_familiar_records(void);
-void begin_deferred_player_item_effect(void *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *actor);
+void begin_deferred_player_item_effect(void *player_arg, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *actor);
 
 
 /* Sets the action to PLAYER_STATE_USE_ITEM, or to the next one (0x2D) when actor_or_null is null. */
@@ -47,12 +47,12 @@ void begin_mode_selected_item_action(ActorRecord *body, ObjectPosition *unused_p
 /* Functions and data declared for other files. */
 s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite, struct ActorRecord *stats_actor);
 
-s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_id, s16 other_item_id);
+s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_selector, s16 secondary_selector);
 
 
 void update_item_target_selection(PlayerRecord *player, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *actor);
 
-void snapshot_inventory_and_familiars(void *input_state);
+void snapshot_inventory_and_familiars(void *player_arg);
 
 extern char dungeon_ground_item_bag_full_message[];
 extern char dungeon_ground_item_collect_obtained_tail_message[];
@@ -71,6 +71,6 @@ extern u8 item_kind_damage_values[];
 
 extern char dungeon_ground_item_underfoot_message_suffix[];
 
-void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, u16 base_x, u16 base_y);
+void restore_inventory_and_familiars(PlayerRecord *player, ActorRecord *actor, u16 base_x, u16 base_y);
 
 #endif

@@ -9,10 +9,10 @@
  * entry 0 again. */
 void play_movie_with_fixed_display_flag(s32 file, s32 last_frame)
 {
-    s32 table_value = media_start_sectors[file];
+    s32 start_sector = media_start_sectors[file];
 
     movie_frame_control = last_frame | MOVIE_FROM_TOP;
-    movie_start_sector = table_value;
+    movie_start_sector = start_sector;
     play_selected_movie_and_restore_display();
     load_dispatch_entry_files(0);
 }

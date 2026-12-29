@@ -24,11 +24,10 @@ typedef struct ItemMenuTransition {
     u8 *entry_ids; /* selected callback indices in the display controller */
     struct ObjectNodeHeader *owner;
     OutlinedGradientCommands row_panel; /* +0x40: drawn behind every text row */
-    StorageDisplayBlock display;
+    MenuDisplayBlock display;
     ItemMenuDisplayPosition display_position;
     ItemMenuDisplayPosition part_vector;
     ItemMenuDisplayLinks position_links;
-    ItemMenuPart *chain; /* head of the part draw chain */
     ItemMenuPart **parts; /* the row part pool; the loaders and release paths pass it as the part list */
     void *allocations[6]; /* entry table, two buffers per bank and null terminator */
 } ItemMenuTransition;

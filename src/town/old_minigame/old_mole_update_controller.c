@@ -16,26 +16,26 @@
 
 
 /* Runs the older mole game: lets the moles appear, shows the result and keeps the best score. */
-void old_mole_update_controller(FallingSceneController *self) {
-    char *result_data;
+void old_mole_update_controller(MoleGameController *self) {
+    char *finish_text;
     s16 level_period;
     s16 spawn_period;
-    s32 *target_y;
+    s32 *player_y;
     ObjectNodeHeader *obj;
-    SpriteFrameState *part;
-    TownObjectRecord *actor;
+    SpriteFrameState *mole_sprite;
+    MoleActorBody *mole;
     TextGlyphBody *label;
     MenuLineBody *panel;
 
     level_period = 42 - self->moles_surfaced / 6;
     spawn_period = level_period;
-    result_data = timed_round_finish_label;
+    finish_text = timed_round_finish_label;
     if (level_period < 16) {
         spawn_period = 16;
     }
-    target_y = &town_motion_state.y.v;
-    if (*target_y > 0x03200000) {
-        *target_y = 0x03200000;
+    player_y = &town_motion_state.y.v;
+    if (*player_y > 0x03200000) {
+        *player_y = 0x03200000;
     }
     switch (self->state) {
     case MOLE_GAME_ROUND:
@@ -43,7 +43,7 @@ void old_mole_update_controller(FallingSceneController *self) {
         if (self->timer % spawn_period == 0) {
             if (self->spawns_left > 0 ||
                 (self->state == MOLE_GAME_SURVIVAL && (self->flags & MOLE_GAME_NONE_MISSED))) {
-                self->path_index = (self->path_index + 1) & 3;
+                self->hole_index = (self->hole_index + 1) & 3;
                 self->timer = 0;
                 if (self->state == MOLE_GAME_ROUND) {
                     self->spawns_left--;
@@ -52,17 +52,17 @@ void old_mole_update_controller(FallingSceneController *self) {
                 if (obj != 0) {
                     obj->update_callback = old_mole_update_mole;
                     register_node_8003BC18(obj, project_sprite_chain_8003C558);
-                    part = obj->sprite;
-                    actor = NODE_BODY(obj);
+                    mole_sprite = obj->sprite;
+                    mole = NODE_BODY(obj);
                     obj->position->x.v = WORLD_UNITS(0x320);
                     obj->position->y.v = WORLD_UNITS(0x2E0);
                     obj->position->z.v = WORLD_UNITS(-4);
-                    actor->tail.falling.path = self->path_index;
-                    actor->tail.falling.owner = self;
-                    part->scale_x = part->scale_y = ONE;
-                    part->depth_bias = -0x100;
-                    select_record_entry_and_value_80034A1C(part, falling_timed_object_spawn_frames, 0);
-                    part->color.word = COLOR_NEUTRAL;
+                    mole->hole = self->hole_index;
+                    mole->controller = self;
+                    mole_sprite->scale_x = mole_sprite->scale_y = ONE;
+                    mole_sprite->depth_bias = -0x100;
+                    select_record_entry_and_value_80034A1C(mole_sprite, old_mole_spawn_frames, 0);
+                    mole_sprite->color.word = COLOR_NEUTRAL;
                 }
                 self->flags |= MOLE_GAME_MOLE_ALIVE;
             }
@@ -87,7 +87,7 @@ void old_mole_update_controller(FallingSceneController *self) {
             label->y = 0x78;
             label->clut = CLUT_ID(0, 498);
             label->color = COLOR_NEUTRAL;
-            label->text = result_data;
+            label->text = finish_text;
             label->timer = 0x96;
         }
         obj = allocate_list_node_800374FC(1, &old_minigame_node_list);

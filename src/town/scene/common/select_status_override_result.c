@@ -9,14 +9,14 @@
 
 /* Returns the entry's response; once its flag is set, one of two status responses replaces it, according to the set's
  * flag. */
-void *select_status_override_result(SceneObjectSet *set, s32 unused, s32 mode)
+void *select_status_override_result(SceneObjectSet *set, s32 unused, s32 person_id)
 {
-    void *base;
+    ScenePositionEntry *response_entries;
     void *result;
 
-    base = status_override_response_entries;
-    result = update_entry_flags_and_get_response(base, status_override_required_flags, set, mode);
-    if (resolve_entry_flag(base, set, mode) != 0) {
+    response_entries = status_override_response_entries;
+    result = update_entry_flags_and_get_response(response_entries, status_override_required_flags, set, person_id);
+    if (resolve_entry_flag(response_entries, set, person_id) != 0) {
         if (get_script_flag_mask(set->entry_flag) != 0) {
             result = status_flag_set_response;
         } else {

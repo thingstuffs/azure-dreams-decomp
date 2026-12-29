@@ -4,7 +4,8 @@
 #include "town/player/probe_offset_data.h"
 #include "town/player/position_handlers.h"
 
-/* Applies fixed-point boundary corrections according to D_800FE5CC. */
+/* Keeps the town player's X inside the collision limits: a positive town_primary_probe_offset tests only the upper
+ * limit, a negative one only the lower, zero both. */
 #include "town/player.h"
 
 void clamp_x_to_probe_bounds(ObjectPosition *position) {

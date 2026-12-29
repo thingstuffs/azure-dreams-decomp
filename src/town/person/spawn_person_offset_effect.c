@@ -17,7 +17,7 @@
 
 
 /* Spawns an offset effect with randomized motion opposite the source velocity. */
-void spawn_person_offset_effect(PersonRadialEffectSource *radial_source, s16 angle)
+void spawn_person_offset_effect(ObjectPosition *radial_source, s16 angle)
 {
     s16 *y_step;
     s16 *x_steps;
@@ -39,16 +39,16 @@ void spawn_person_offset_effect(PersonRadialEffectSource *radial_source, s16 ang
         x_steps = dir_step_x;
         y_step = &dir_step_y[direction];
         motion->x.w.i =
-            (radial_source->x -
+            (radial_source->x.w.i -
                   (x_steps[direction] * 0x10));
         motion->y.w.i =
-            (radial_source->y - (*y_step * 0x10));
-        motion->z.w.i = radial_source->z;
+            (radial_source->y.w.i - (*y_step * 0x10));
+        motion->z.w.i = radial_source->z.w.i;
         motion->velocity_x.v =
-            0 - (radial_source->velocity_x *
+            0 - (radial_source->velocity_x.v *
                  ((rand() & 1) + 2));
         motion->velocity_y.v =
-            0 - (radial_source->velocity_y *
+            0 - (radial_source->velocity_y.v *
                  ((rand() & 1) + 2));
         motion->velocity_z.v = (~rand() & 1) << 0xF;
         select_record_entry_and_value(sprite, &radial_sprite_entries, 0);

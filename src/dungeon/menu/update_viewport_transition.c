@@ -23,15 +23,11 @@ enum ViewportState {
 };
 
 /* Update the viewport transition, blending its bounds, center, scale, and brightness. */
-void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, ObjectPosition *center, SpriteFrameState *sprite,
+void update_viewport_transition(MapViewportTransition *transition, ObjectPosition *center, SpriteFrameState *sprite,
     s32 *context) {
     GameWork *input;
-    s32 state;
     s32 flags;
-    s32 flags_mask;
     u8 brightness;
-    DungeonActorPage *flags_page;
-    s32 shared_flags;
 
     input = &g_game_work;
     if (dungeon_floor_flags & FLOOR_MAP_VIEW_HIDDEN) {
@@ -72,7 +68,7 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
             brightness = sprite->color.c.b;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness + ((COLOR_NEUTRAL_LEVEL
                 - brightness) / transition->frames_left);
-            sprite->scale_y += (0x3000 - sprite->scale_y) / transition->frames_left;
+            sprite->scale_y += (ONE * 3 - sprite->scale_y) / transition->frames_left;
             sprite->scale_x = sprite->scale_y;
             sprite->offset_x += (0x20 - sprite->offset_x) / transition->frames_left;
             sprite->offset_y += (0x20 - sprite->offset_y) / transition->frames_left;
@@ -98,7 +94,7 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
             if (dungeon_floor_flags & FLOOR_MAP_VIEW_HOLD) {
                 transition->frames_left = 0x1E;
                 transition->state++;
-            } else if (!(input->buttons & PAD_SELECT)) {
+            } else if (!(input->controller.held & PAD_SELECT)) {
                 transition->frames_left = 4;
                 transition->state = VIEWPORT_FOLLOW;
             }
@@ -109,15 +105,9 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
         if (transition->frames_left > 0) {
             break;
         }
-        flags_mask = ~FLOOR_MAP_VIEW_HOLD;
-        shared_flags = 8;
-        flags_page = (DungeonActorPage *)0x800E0000;
-        transition->frames_left = shared_flags;
-        shared_flags = flags_page->floor_flags;
-        state = VIEWPORT_FOLLOW;
-        transition->state = state;
-        shared_flags &= flags_mask;
-        flags_page->floor_flags = shared_flags;
+        transition->frames_left = 8;
+        transition->state = VIEWPORT_FOLLOW;
+        dungeon_floor_flags &= ~FLOOR_MAP_VIEW_HOLD;
         break;
     case VIEWPORT_FOLLOW:
         if (transition->frames_left != 0) {
@@ -148,10 +138,10 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
             sprite->offset_x = reference_tile_object.tile_x;
             sprite->offset_y = reference_tile_object.tile_y;
         }
-        if (input->buttons & PAD_TRIANGLE) {
-            if (input->pressed_buttons & PAD_R1) {
-                if (transition->target_scale < 0x5000) {
-                    transition->target_scale += 0x1000;
+        if (input->controller.held & PAD_TRIANGLE) {
+            if (input->controller.pressed & PAD_R1) {
+                if (transition->target_scale < ONE * 5) {
+                    transition->target_scale += ONE;
                     GAME_STATE->map_view.scale = transition->target_scale;
                 } else {
                     transition->target_scale = 0;
@@ -160,22 +150,17 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
                 transition->frames_left = 4;
             }
         }
-        if (!(input->buttons & PAD_SELECT)) {
+        if (!(input->controller.held & PAD_SELECT)) {
             break;
         }
         if (has_pending_actor_or_turn_action(0) != 0) {
             break;
         }
         restore_actor_script_when_unblocked();
-        flags_mask = ~FLOOR_MAP_BACKDROP;
-        flags_page = (DungeonActorPage *)0x800E0000;
-        shared_flags = flags_page->floor_flags;
         transition->idle_frames = 0;
         transition->state = VIEWPORT_RESET;
-        state = 1;
-        transition->frames_left = state;
-        shared_flags &= flags_mask;
-        flags_page->floor_flags = shared_flags;
+        transition->frames_left = 1;
+        dungeon_floor_flags &= ~FLOOR_MAP_BACKDROP;
         break;
     case VIEWPORT_SHRINK:
         sprite->scale_y -= sprite->scale_y >> 2;

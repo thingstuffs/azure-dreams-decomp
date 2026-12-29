@@ -34,9 +34,8 @@ extern struct Vec3s ghosh_camera_rotation_target;
 extern u8 ghosh_pulunpa_direction_frames[];
 
 /* The companion creator installs the facing update in the node. */
-void update_facing_sprite_actor(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_facing_sprite_actor(struct ActorRecord *actor, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
 struct GhoshTrailFade;
-void tick_scaled_rgb_fade(struct GhoshTrailFade *fade, struct ObjectPosition *position);
 
 #endif

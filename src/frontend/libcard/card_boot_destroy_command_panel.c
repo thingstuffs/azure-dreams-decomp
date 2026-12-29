@@ -4,7 +4,7 @@
 #include "frontend/libcard.h"
 #include "frontend/libcard/message.h"
 
-/* Releases a three-row panel's text and flags its node and the object list for removal, when the panel exists. */
+/* Marks the command panel's node for removal, if there is a panel; releasing its three labels does nothing. */
 void card_boot_destroy_command_panel(ObjectNodeHeader *header) {
     CardCommandPanelBody *panel;
 

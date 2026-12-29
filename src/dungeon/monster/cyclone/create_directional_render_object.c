@@ -15,8 +15,8 @@ ObjectNodeHeader *create_directional_render_object(ActorRecord *actor, ObjectPos
     SpriteFrameState *render_data;
     DirectionalRenderObjectBody *object_state;
     ObjectNodeHeader *object;
-    ObjectPosition *data_dst;
-    u16 render_attr;
+    ObjectPosition *effect_position;
+    u16 clut;
 
     object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_EVICTABLE);
     if (object != NULL) {
@@ -28,17 +28,17 @@ ObjectNodeHeader *create_directional_render_object(ActorRecord *actor, ObjectPos
         render_data = object->sprite;
         render_data->animation_resource =
             source_sprite->animation_resource;
-        render_attr = source_sprite->clut;
+        clut = source_sprite->clut;
         render_data->color.word = COLOR_NEUTRAL;
         render_data->scale_x = render_data->scale_y = ONE / 2;
-        render_data->clut = render_attr;
+        render_data->clut = clut;
         select_sprite_entry(
             render_data,
             cyclone_view_direction_entries[
                 VIEW_DIRECTION(object_state->facing_angle)],
             0);
-        data_dst = object->position;
-        *data_dst = *origin;
+        effect_position = object->position;
+        *effect_position = *origin;
         return object;
     }
     return NULL;

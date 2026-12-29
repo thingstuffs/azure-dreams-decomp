@@ -7,7 +7,7 @@
 /* Turns the person a quarter turn per call until the timer ends, then starts hover_kewne_follower_in_place; a counter
  * below 100 selects move_person_toward_sample. */
 void turn_kewne_follower_back_by_quarters(TownObjectRecord *object) {
-    if (object->unk_90 < 100) {
+    if (object->work_90 < 100) {
         object->state_callback = move_person_toward_sample;
     }
     object->timer--;

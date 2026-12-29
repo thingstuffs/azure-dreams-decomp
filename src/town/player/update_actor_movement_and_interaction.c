@@ -55,11 +55,11 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
             set_height_and_slope_velocity((position), ground_height, &position_query_scratch);
         }
     }
-    if (input->pressed_buttons & PAD_TRIANGLE) {
+    if (input->controller.pressed & PAD_TRIANGLE) {
         begin_town_jump_while_carrying(actor, (position), sprite);
         return;
     }
-    if (input->pressed_buttons & PAD_SQUARE) {
+    if (input->controller.pressed & PAD_SQUARE) {
         if ((town_actor_control.collider.head.selected != NULL) && (town_actor_control.collider.head.selected->mode == 4)) {
             sync_collision_motion_xyz(position);
             start_player_pick_up_animation(actor, position, sprite);
@@ -74,7 +74,7 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
             return;
         }
     } else {
-        if (input->pressed_buttons & PAD_CROSS) {
+        if (input->controller.pressed & PAD_CROSS) {
             begin_town_player_throw(actor, position, sprite);
             return;
         }
@@ -99,7 +99,7 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
             town_player_action_callback = &begin_town_actor_interaction;
             return;
         }
-        if (input->buttons & PAD_DIRECTIONS) {
+        if (input->controller.held & PAD_DIRECTIONS) {
             initialize_actor_position_interaction_action(actor, (position), sprite);
         }
     }

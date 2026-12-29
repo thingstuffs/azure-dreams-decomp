@@ -14,7 +14,8 @@ typedef struct MenuPanelStyle {
 
 extern MenuPanelStyle menu_mask_value_records[13];
 
-/* Panel and backdrop chains link the preceding display directly. */
+/* A display entry of a panel or a backdrop. A panel links its entries in the order of an index table, a backdrop in
+ * the reverse order. */
 typedef struct AnimatedPanelLink {
     void *draw_commands;
     MenuDisplayBlock *block;
@@ -49,6 +50,6 @@ typedef struct AnimatedMenuPanelNode {
     ObjectNodeHeader header;
     AnimatedMenuPanelBody body;
 } AnimatedMenuPanelNode;
-void init_menu_record_from_template(AnimatedMenuPanelBody *panel, Template96 *dst, u32 value, u32 unused_word);
-void ease_panel_toward_target(AnimatedMenuPanelBody *position);
+void init_menu_record_from_template(AnimatedMenuPanelBody *panel, Template96 *dst, u32 width_or_left, u32 unused_word);
+void ease_panel_toward_target(AnimatedMenuPanelBody *panel);
 #endif

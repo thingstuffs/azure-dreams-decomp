@@ -6,15 +6,15 @@
 #include "dungeon/player/familiar_record.h"
 #include "shared/item_ids.h"
 
-/* A slot points to either the live actor or its saved 0x8C prefix. */
+/* A familiar_record_slots entry points to the live actor or to its saved copy in familiar_record_storage. */
 
 /* Resets slot state and updates slots referenced by records of type 0x13. */
 void snapshot_inventory_familiar_records(void)
 {
     TownSlotSnapshot *slot;
-    u8 *record;
+    u8 *item_flags;
     void **slot_table;
-    s32 record_type;
+    s32 familiar_kind;
     void *linked_slot;
     s32 count;
     u32 slot_index;
@@ -26,19 +26,19 @@ void snapshot_inventory_familiar_records(void)
     }
 
     count = 0;
-    record_type = ITEM_KIND_FAMILIAR;
+    familiar_kind = ITEM_KIND_FAMILIAR;
     slot_table = familiar_record_slots;
-    record = &GAME_STATE->items[0].flags;
+    item_flags = &GAME_STATE->items[0].flags;
 loop_1:
-    if (record[-2] == record_type) {
-        slot_index = record[0] & FAMILIAR_RECORD_MASK;
+    if (item_flags[-2] == familiar_kind) {
+        slot_index = item_flags[0] & FAMILIAR_RECORD_MASK;
         linked_slot = slot_table[slot_index];
         if (linked_slot != 0) {
             build_entity_slot_snapshot(&GAME_STATE->item_monsters[slot_index], linked_slot);
         }
     }
     count++;
-    record += 4;
+    item_flags += 4;
     if (count < CARRIED_ITEM_COUNT)
         goto loop_1;
 }

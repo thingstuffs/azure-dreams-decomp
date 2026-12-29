@@ -16,16 +16,16 @@
 void start_beldo_transition_script(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor)
 {
     GameState *gs = GAME_STATE;
-    s32 object_index;
-    ObjectNodeHeader *object_header;
-    ActorRecord *object;
-    DungeonGlobalStatus *state;
+    s32 familiar_index;
+    ObjectNodeHeader *familiar_node;
+    ActorRecord *familiar;
+    DungeonGlobalStatus *dungeon_status;
 
-    state = &g_dungeon_status;
+    dungeon_status = &g_dungeon_status;
 
-    gs->log.head.flags = gs->log.head.flags | LOG_SCRIPTED_SCENE; state->activity_counts.parts.pending_action_count++;
-    if (state->pending_display_owner == NODE_HEADER(actor)) {
-        state->pending_display_owner = DISPLAY_OWNER_DONE(state->pending_display_owner);
+    gs->log.head.flags = gs->log.head.flags | LOG_SCRIPTED_SCENE; dungeon_status->activity_counts.parts.pending_action_count++;
+    if (dungeon_status->pending_display_owner == NODE_HEADER(actor)) {
+        dungeon_status->pending_display_owner = DISPLAY_OWNER_DONE(dungeon_status->pending_display_owner);
     }
 
     queue_pool_service_script(encounter_transition_pool_script);
@@ -33,12 +33,12 @@ void start_beldo_transition_script(ActorRecord *body, ObjectPosition *unused_pos
     body->action_phase = 0;
     body->action_callback.handler = update_multi_form_actor_control;
 
-    for (object_index = 0; object_index < 2; object_index++) {
-        object = dungeon_player_actor->tail.player.familiars[object_index];
-        if (object != 0) {
-            func_80164BA4(object);
-            object_header = NODE_HEADER(dungeon_player_actor->tail.player.familiars[object_index]);
-            *(u32 *)&object_header->update_callback |= NODE_CALLBACK_RUNS;
+    for (familiar_index = 0; familiar_index < 2; familiar_index++) {
+        familiar = dungeon_player_actor->tail.player.familiars[familiar_index];
+        if (familiar != 0) {
+            func_80164BA4(familiar);
+            familiar_node = NODE_HEADER(dungeon_player_actor->tail.player.familiars[familiar_index]);
+            *(u32 *)&familiar_node->update_callback |= NODE_CALLBACK_RUNS;
         }
     }
 }

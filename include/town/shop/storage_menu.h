@@ -9,22 +9,10 @@
 #include "shared/sprite_part_command.h"
 #include "shared/sprite_frame_state.h"
 
-/* Storage menu display parts; offsets follow complete recovered callbacks. */
-typedef struct StorageEntryPosition {
-    u8 pad_00[8];
-    s16 x;
-    s16 y;
-    u8 pad_0C[2];
-    s8 mode;
-} StorageEntryPosition;
-typedef struct StorageEntry {
-    void *text;
-    StorageEntryPosition *position;
-} StorageEntry;
 typedef struct StorageOwner {
-    StorageSource *owner;
+    ItemMenuInputObject *owner;
     u8 pad_04[8];
-    s32 edge_flags; /* +0x0C: low two bits mark the control range bounds */
+    s32 edge_flags; /* +0x0C: SHOP_PAGE_IS_ bits */
     u8 pad_10[4];
     FrameState cursor; /* +0x14: cursor stream initialize_storage_cursor starts on part 4 */
     u8 pad_20[0x38];
@@ -45,22 +33,20 @@ typedef struct StorageMenuObject {
      * keeps its timed cursor here (StorageOwner.cursor). */
     s32 choice_ticks[3];
     struct StorageMenuStrips *strips;
-    StorageDisplayBlock display;
+    MenuDisplayBlock display;
     ItemMenuDisplayPosition position;
     ItemMenuDisplayPosition vector;
     ItemMenuDisplayLinks links;
-    ItemMenuPart *chain;
     ItemMenuPart **parts;
     void *allocations[8];
 } StorageMenuObject;
 
-void arrange_storage_item_columns(StorageEntry **objects);
+void arrange_storage_item_columns(ItemMenuPart **parts);
 void refresh_storage_page(StorageOwner *storage);
 ItemMenuPart *link_storage_item_menu_parts(ItemMenuPart **parts);
 ItemMenuPart *link_storage_owner_menu_parts(ItemMenuPart **parts);
 ObjectNodeHeader *create_storage_item_menu(ObjectNodeHeader *owner);
 ObjectNodeHeader *create_storage_owner_menu(ObjectNodeHeader *owner);
-s32 allocate_monster_status_parts(struct ShopFirstCallbackObject *status, s32 resource);
 
 void update_storage_display_node(ObjectNodeHeader *node);
 

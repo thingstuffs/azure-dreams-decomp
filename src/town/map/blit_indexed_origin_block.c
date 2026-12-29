@@ -10,23 +10,24 @@ void blit_indexed_tile_block_with_origin(s32 dst_x, s32 dst_y, s32 image_id, u16
     u16 *src;
     u16 height;
     s16 width;
-    u16 value;
+    u16 origin_x;
+    u16 tile;
     u16 origin_y;
 
     src = town_tile_blocks_by_image[(s16)image_id];
     row = 0;
     width = *src++;
     height = *src++;
-    value = *src++;
+    origin_x = *src++;
     origin_y = *src++;
-    dst_x -= value;
+    dst_x -= origin_x;
     dst_y -= origin_y;
     while ((row << 0x10) < (height << 0x10)) {
         col = 0;
         while (col < width) {
-            value = *src;
-            if (value != 0) {
-                dst[((row + (s16)dst_y) << 7) + col + (s16)dst_x] = value;
+            tile = *src;
+            if (tile != 0) {
+                dst[((row + (s16)dst_y) << 7) + col + (s16)dst_x] = tile;
             }
             src++;
             col++;

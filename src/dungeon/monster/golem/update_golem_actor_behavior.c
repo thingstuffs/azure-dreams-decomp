@@ -38,15 +38,9 @@
  * charged frames with an extra additive sprite. */
 void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 heading_flags;
-    s32 tile_index;
-    u32 state;
-    u32 active_state;
-    u32 idle_state;
-    u8 *active_anims;
-    u8 *anim_entry;
-    SpriteFrameState *anim_sprite;
+    s32 room_index;
 
-    if ((body->tail.scratch.golem.action.parts.effect_state == 0) && (g_dungeon_status.flags & TURN_ACTORS_MOVE)) {
+    if ((body->tail.scratch.golem.charge_state == 0) && (g_dungeon_status.flags & TURN_ACTORS_MOVE)) {
         body->action_id = ACTOR_STATE_NO_OP;
         begin_monster_path_step_or_hop(body, position, sprite, actor);
         return;
@@ -82,26 +76,19 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
             return;
         }
 
-        state = body->action_id;
-        active_state = GOLEM_STATE_CHARGED;
-        idle_state = 14;
-        if (state != active_state && body->tail.scratch.golem.action.parts.effect_state != 0) {
-            u8 *active_table = golem_charged_direction_frames;
-            if (sprite->frameTable != active_table) {
+        if (body->action_id != GOLEM_STATE_CHARGED && body->tail.scratch.golem.charge_state != 0) {
+            if (sprite->frameTable != golem_charged_direction_frames) {
                 create_golem_charge_sprite(body, position, sprite);
-                SELECT_VIEW_FRAMES(sprite, active_table, actor->creature.facing);
+                SELECT_VIEW_FRAMES(sprite, golem_charged_direction_frames, actor->creature.facing);
             }
-            body->action_id = active_state;
+            body->action_id = GOLEM_STATE_CHARGED;
         } else {
-            state = body->action_id;
-            idle_state = ACTOR_STATE_NO_OP;
-            if (state != idle_state) {
-                if (body->tail.scratch.golem.action.parts.effect_state == 0) {
-                    u8 *idle_table = golem_direction_frames;
-                    if (sprite->frameTable != idle_table) {
-                        SELECT_VIEW_FRAMES(sprite, idle_table, actor->creature.facing);
+            if (body->action_id != ACTOR_STATE_NO_OP) {
+                if (body->tail.scratch.golem.charge_state == 0) {
+                    if (sprite->frameTable != golem_direction_frames) {
+                        SELECT_VIEW_FRAMES(sprite, golem_direction_frames, actor->creature.facing);
                     }
-                    body->action_id = idle_state;
+                    body->action_id = ACTOR_STATE_NO_OP;
                 }
             }
         }
@@ -120,11 +107,11 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
         if (can_entity_gain_level(actor) != 0) {
             apply_pending_actor_level_up(body, position, sprite, actor);
         }
-        tile_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
-        sprite->room_index = tile_index;
+        room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
+        sprite->room_index = room_index;
     } else {
-        tile_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
-        sprite->room_index = tile_index;
+        room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
+        sprite->room_index = room_index;
     }
 
     if (actor->creature.pending_turn_updates > 0) {
@@ -134,7 +121,7 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
         }
         if (((sprite->tile_x == reference_tile_object.tile_x &&
             sprite->tile_y == reference_tile_object.tile_y)) &&
-            (body->tail.scratch.golem.action.parts.effect_state == 0)) {
+            (body->tail.scratch.golem.charge_state == 0)) {
             consume_golem_charge(body, actor);
             choose_monster_move_reaiming_while_pending(body, position, sprite, actor);
             return;
@@ -147,7 +134,7 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
                     return;
                 }
             }
-            if (body->tail.scratch.golem.action.parts.effect_state == 0) {
+            if (body->tail.scratch.golem.charge_state == 0) {
                 if (func_801727D8(body, position, sprite, 0) == 0) {
                     return;
                 }
@@ -155,7 +142,7 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
             actor->creature.action_flags |= ACTOR_ACTION_AUTOMATIC;
             if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
                 choose_monster_move_reaiming_while_pending(body, position, sprite, actor);
-                if (body->tail.scratch.golem.action.parts.effect_state != 0) {
+                if (body->tail.scratch.golem.charge_state != 0) {
                     consume_golem_charge(body, actor);
                 }
                 return;
@@ -186,13 +173,13 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
             return;
 
         case TURN_ACTION_SPECIAL:
-            if (body->tail.scratch.golem.action.parts.effect_state != 0) {
+            if (body->tail.scratch.golem.charge_state != 0) {
                 if (actor->creature.state_flags & ACTOR_CONFUSED) {
-                    s32 turn_flags = actor->creature.property_flags;
-                    if ((turn_flags & ACTOR_CONFUSION_ROLLED) == 0) {
-                        actor->creature.property_flags = turn_flags | ACTOR_CONFUSION_ROLLED;
+                    s32 property_flags = actor->creature.property_flags;
+                    if ((property_flags & ACTOR_CONFUSION_ROLLED) == 0) {
+                        actor->creature.property_flags = property_flags | ACTOR_CONFUSION_ROLLED;
                         actor->creature.facing +=
-                            (generate_random_value() & 7) << 9;
+                            (generate_random_value() & DIRECTION_MASK) << DIRECTION_SHIFT;
                     }
                 }
                 begin_golem_charged_punch(body, position, sprite, actor);
@@ -206,14 +193,12 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
         case TURN_ACTION_COMBINED_3:
         {
             s16 heading;
-            ActorRecord *leader;
 
             heading = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y, &heading_flags);
-            leader = primary_actor_record;
             actor->creature.facing = heading;
-            if (leader->action_id != ACTOR_STATE_ATTACK) {
+            if (primary_actor_record->action_id != ACTOR_STATE_ATTACK) {
                 update_actor_status_and_mp(actor);
                 return;
             }
@@ -229,16 +214,16 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
 
         default:
             choose_monster_move_reaiming_while_pending(body, position, sprite, actor);
-            if (body->tail.scratch.golem.action.parts.effect_state != 0) {
+            if (body->tail.scratch.golem.charge_state != 0) {
                 consume_golem_charge(body, actor);
             }
             return;
         }
     } else {
-        if (body->tail.scratch.golem.action.parts.effect_state == 0) {
+        if (body->tail.scratch.golem.charge_state == 0) {
             u32 flags = actor->creature.state_flags;
             if (!(flags & ACTOR_PLAYER_SIDE)) {
-                if (!((s8)tile_index >= 0 && (dungeon_rooms[(s8)tile_index].flags & ROOM_HOLY_BEAM)) && !(flags & (ACTOR_CONFUSED | ACTOR_PARALYZED | ACTOR_BLIND))) {
+                if (!((s8)room_index >= 0 && (dungeon_rooms[(s8)room_index].flags & ROOM_HOLY_BEAM)) && !(flags & (ACTOR_CONFUSED | ACTOR_PARALYZED | ACTOR_BLIND))) {
                     if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y,
                             reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                         actor->creature.facing = get_rounded_facing_and_rounding_flag(
@@ -260,29 +245,12 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
     if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {
         return;
     }
-    if (body->tail.scratch.golem.action.parts.effect_state != 0) {
-        active_anims = golem_charged_direction_frames;
-        if (sprite->frameTable == active_anims) {
-            return;
+    if (body->tail.scratch.golem.charge_state != 0) {
+        if (sprite->frameTable != golem_charged_direction_frames) {
+            create_golem_charge_sprite(body, position, sprite);
+            SELECT_VIEW_FRAMES(sprite, golem_charged_direction_frames, actor->creature.facing);
         }
-        create_golem_charge_sprite(body, position, sprite);
-        sprite->frameTable = active_anims;
-        anim_sprite = sprite;
-        anim_entry = active_anims + VIEW_DIRECTION(actor->creature.facing);
-    } else {
-        void *current_anims;
-        u8 *idle_anims;
-
-        current_anims = sprite->frameTable;
-        idle_anims = golem_direction_frames;
-        if (current_anims == idle_anims) {
-            return;
-        }
-
-        sprite->frameTable = idle_anims;
-        anim_sprite = sprite;
-        anim_entry = &idle_anims[VIEW_DIRECTION(actor->creature.facing)];
+    } else if (sprite->frameTable != golem_direction_frames) {
+        SELECT_VIEW_FRAMES(sprite, golem_direction_frames, actor->creature.facing);
     }
-
-    select_sprite_entry(anim_sprite, *anim_entry, 0);
 }

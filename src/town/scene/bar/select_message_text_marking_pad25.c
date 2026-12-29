@@ -8,19 +8,18 @@
 #include "town/scene/event.h"
 #include "town/player/state.h"
 #include "town/scene.h"
+#include "town/scene/object.h"
 
 
 /* Select event response data, using a fallback when an event handler returns null. */
-void *select_message_text_marking_pad25(struct SceneObjectSet *handler_arg_a, s32 handler_arg_b, s32 person_id)
+void *select_message_text_marking_pad25(struct SceneObjectSet *set, s32 entry_index, s32 person_id)
 {
     void *result;
+    SquareSceneEntry *barten_entry = set;
 
     switch (person_id) {
     case TOWN_PERSON_BARTEN:
-        /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
-        do {
-            result = get_bar_message_if_sbs32_pad06(handler_arg_a, handler_arg_b);
-        } while (0);
+        result = get_bar_message_if_sbs32_pad06(barten_entry, entry_index);
         scene_event_results[0] = result;
         if (result != 0) {
             return result;

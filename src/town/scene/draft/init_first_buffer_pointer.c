@@ -11,9 +11,9 @@ const SmallScene14Data func_8094ECC4 __attribute__((section(".text.func_8094ECC4
     { { 0, 0x80 }, 0, { 1 }, { 0, 0x80 }, { 0x101, 0x3F0 }, { 0 }, { 0x16000, mia_scene_dev_asset_path } },
     { 0, 0x626F2064 },
     {
-        { 0, 0x40, 1, 1, 0, 0, 0, (unsigned long)&mia_scene_exit_map_change_input, 0x50, 0x180, 0x260 },
-        { 0, 0x40, 1, 1, 0, 0, 0, 0, 0x66, 0x180, 0x120 },
-        { 0, 0x40, 1, 1, 0, 0, 0, 0, 0x67, 0x140, 0x140 },
+        { 0, 0x40, 1, 1, 0, 0, 0, { .map_change = &mia_scene_exit_map_change_input }, { 0x50 }, 0x180, 0x260 },
+        { 0, 0x40, 1, 1, 0, 0, 0, { 0 }, { 0x66 }, 0x180, 0x120 },
+        { 0, 0x40, 1, 1, 0, 0, 0, { 0 }, { 0x67 }, 0x140, 0x140 },
         { 0, 0x80 },
     },
     { 0 },

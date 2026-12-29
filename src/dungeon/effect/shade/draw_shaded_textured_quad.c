@@ -11,7 +11,7 @@
 #include "dungeon/effect/projected_quad_scratch.h"
 
 /* Builds and queues a shaded textured quad with texture-window commands. */
-s32 draw_shaded_textured_quad(MotionCopyQuadBody *sprite, ObjectPosition *position, struct SpriteFrameState *unused_sprite)
+s32 draw_shaded_textured_quad(MotionCopyQuadBody *quad, ObjectPosition *position, struct SpriteFrameState *unused_sprite)
 {
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     s32 angle;
@@ -47,16 +47,16 @@ s32 draw_shaded_textured_quad(MotionCopyQuadBody *sprite, ObjectPosition *positi
     setlen(poly, GPU_POLY_GT4_LENGTH);
     poly->code = GPU_POLY_GT4 | GPU_CODE_SEMI_TRANS;
     poly->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x280, 0x100);
-    poly->clut = sprite->clut;
+    poly->clut = quad->clut;
     poly->r0 = 0; poly->g0 = 0; poly->b0 = 0;
     poly->r1 = 0; poly->g1 = 0; poly->b1 = 0;
-    poly->r2 = sprite->intensity;
-    poly->g2 = sprite->intensity;
-    poly->b2 = sprite->intensity;
-    poly->r3 = sprite->intensity;
-    poly->g3 = sprite->intensity;
-    poly->b3 = sprite->intensity;
-    texture_v = (sprite->timer % 4) << 3;
+    poly->r2 = quad->intensity;
+    poly->g2 = quad->intensity;
+    poly->b2 = quad->intensity;
+    poly->r3 = quad->intensity;
+    poly->g3 = quad->intensity;
+    poly->b3 = quad->intensity;
+    texture_v = (quad->timer % 4) << 3;
     poly->u0 = 0; poly->v0 = texture_v;
     poly->u1 = 0x3F; poly->v1 = texture_v;
     poly->u2 = 0x3F; poly->v2 = texture_v + 0x3F;

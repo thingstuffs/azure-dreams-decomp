@@ -10,30 +10,30 @@
 void create_gym_mesh_object(ObjectPosition *position, s32 mesh_index, void (*update)(), struct GymState *parent) {
     ObjectNodeHeader *object;
     GymMeshWork *work;
-    LitMeshSprite *object_data;
+    LitMeshSprite *mesh;
 
     object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object != NULL) {
         register_node(object, draw_linked_lit_meshes);
         *object->position = *position;
-        object_data = (LitMeshSprite *)object->sprite;
+        mesh = (LitMeshSprite *)object->sprite;
         work = NODE_BODY(object);
         work->parent = parent;
         object->update_callback = update;
-        object_data->scale[0] = ONE;
-        object_data->scale[1] = ONE;
-        object_data->scale[2] = ONE;
-        object_data->clut = 0;
-        object_data->flags = 0;
-        object_data->tpage_abr = 0;
-        object_data->rotation[0] = 0;
-        object_data->rotation[1] = 0;
-        object_data->rotation[2] = 0;
-        object_data->frame_entry = 0;
-        object_data->frame_index = 0;
-        object_data->frame_ticks = 0;
-        object_data->depth_bias = 0xA;
-        object_data->color.word = COLOR_NEUTRAL;
-        object_data->mesh_index = mesh_index;
+        mesh->scale[0] = ONE;
+        mesh->scale[1] = ONE;
+        mesh->scale[2] = ONE;
+        mesh->clut = 0;
+        mesh->flags = 0;
+        mesh->tpage_abr = 0;
+        mesh->rotation[0] = 0;
+        mesh->rotation[1] = 0;
+        mesh->rotation[2] = 0;
+        mesh->frame_entry = 0;
+        mesh->frame_index = 0;
+        mesh->frame_ticks = 0;
+        mesh->depth_bias = 0xA;
+        mesh->color.word = COLOR_NEUTRAL;
+        mesh->mesh_index = mesh_index;
     }
 }

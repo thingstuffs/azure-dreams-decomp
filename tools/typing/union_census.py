@@ -42,6 +42,8 @@ WIDTHS = {
 LOAD_OPS = ('lb', 'lbu', 'lh', 'lhu', 'lw', 'sb', 'sh', 'sw', 'unmapped')
 SIGNED_LOADS = ('lb', 'lh')
 UNSIGNED_LOADS = ('lbu', 'lhu')
+# The count_basis values of a row that names a union type, not a field.
+TYPE_BASES = ('member_suffix_upper_bound', 'declared_object_lexical')
 
 
 def empty_loads(members):
@@ -86,7 +88,7 @@ def load_member(row, access):
     # base_type is the union itself, while member_path includes the instance
     # field (for example object->extent.signed_value). The exact base type
     # identifies the declaration; the final path component is its member.
-    if row.get('count_basis') == 'member_suffix_upper_bound' and row['path'] == row['owner']:
+    if row.get('count_basis') in TYPE_BASES and row['path'] == row['owner']:
         if parts[-1] not in row['loads']:
             return None
         if len(parts) > 1:
@@ -324,7 +326,8 @@ def member_decls(tokens, pairs, body, end):
                 shared_type = ''
                 for piece in pieces:
                     raw = ' '.join(t.value for t in piece)
-                    fp = re.search(r'\(\s*\*\s*([A-Za-z_]\w*)\s*\)', raw)
+                    # A callback inside a struct arm is a member of that arm, not its name.
+                    fp = None if '{' in raw else re.search(r'\(\s*\*\s*([A-Za-z_]\w*)\s*\)', raw)
                     if fp:
                         name = fp.group(1)
                         typ = raw.replace(name, '', 1).strip()
@@ -399,6 +402,71 @@ def access_index(texts):
     return counts, examples
 
 
+def base_of(text, at):
+    """The name whose member the accessor at `at` reads; '' when the text does not show it (the result of a call)."""
+    i = at - 1
+    while i >= 0:
+        if text[i].isspace():
+            i -= 1
+        elif text[i] in ')]':
+            close, depth, end = {')': '(', ']': '['}[text[i]], 0, i
+            shut = text[i]
+            while i >= 0:
+                depth += (text[i] == shut) - (text[i] == close)
+                if not depth:
+                    break
+                i -= 1
+            if shut == ')':
+                if re.search(r'[A-Za-z_]\w*\s*$', text[:max(i, 0)][-80:]):
+                    return ''
+                inside = text[i + 1:end].rstrip(' )')
+                return base_of(inside, len(inside))
+            i -= 1
+        else:
+            word = re.search(r'[A-Za-z_]\w*$', text[max(0, i - 80):i + 1])
+            return word.group() if word else ''
+    return ''
+
+
+def declared_names(text, name):
+    """Objects, tables, parameters and members that the text declares with the type `name`."""
+    found = set()
+    for match in re.finditer(r'\b%s\b' % re.escape(name), text):
+        if text[:match.start()].rstrip().endswith('}'):
+            continue
+        rest = match.end()
+        while True:
+            one = re.compile(r'(?:\s|\*|\bconst\b|\bvolatile\b)*([A-Za-z_]\w*)\s*((?:\[[^\]]*\]\s*)*)([;,)=])').match(text, rest)
+            if not one:
+                break
+            found.add(one[1])
+            if one[3] != ',' or re.match(r'\s*(?:const\s+|struct\s+|union\s+)?[A-Za-z_]\w*[\s*]+[A-Za-z_]', text[one.end():]):
+                break
+            rest = one.end()
+    return found
+
+
+def typed_uses(texts, types, members):
+    """(counts, examples) by (area, member) through objects declared with the union (its tag or typedef name); None when nothing is.
+
+    A member name such as `frames` belongs to other records too.  An access whose object the text does not name still counts."""
+    names = {rel: set().union(*(declared_names(text, name) for name in types if name in text)) for rel, text in texts.items()}
+    shared = set().union(*(found for rel, found in names.items() if rel.startswith('include/')))
+    if not shared and not any(names.values()):
+        return None
+    counts, examples = Counter(), defaultdict(list)
+    wanted = re.compile(r'(?:\.|->)\s*(%s)\b' % '|'.join(map(re.escape, members)))
+    for rel, text in texts.items():
+        here = shared | names.get(rel, set())
+        for match in wanted.finditer(text) if here else ():
+            if base_of(text, match.start()) in here | {''}:
+                key = rel.split('/', 1)[0], match[1]
+                counts[key] += 1
+                if len(examples[key]) < 3:
+                    examples[key].append(f'{rel}:{text.count(chr(10), 0, match.start()) + 1}')
+    return counts, examples
+
+
 def union_definitions(rel, source, tokens=None, pairs=None):
     """(id, aggregate, enclosing aggregate, field, owner, line) of every union definition in one file.
 
@@ -430,6 +498,9 @@ def union_definitions(rel, source, tokens=None, pairs=None):
 def census(root: Path):
     texts = {p.relative_to(root).as_posix(): p.read_text(errors='replace') for p in source_paths(root)}
     counts, examples = access_index(texts)
+    bare = {rel: score.LEX.sub(lambda m: re.sub(r'[^\n]', ' ', m.group())
+                               if m.lastgroup in {'comment', 'directive', 'literal'} else m.group(), text)
+            for rel, text in texts.items()}
     rows = []
     for rel, source in texts.items():
         if not re.search(r'\bunion\b', source):
@@ -443,13 +514,22 @@ def census(root: Path):
             # A standalone typedef names a type, not an instance.  Its uses
             # appear under arbitrary field/variable names.  The member-only
             # suffix count is an upper bound, but zero is a sound lexical lead.
+            # When the source declares an object with the type, only accesses
+            # through such names are counted.  A cast to the type and another
+            # typedef of it are not seen then, so a zero there is no proof.
             is_typedef = (agg['start'] > 0 and tokens[agg['start'] - 1].value == 'typedef')
             standalone_type = parent is None and (is_typedef or field is None)
             path = () if standalone_type else (field,) if field else (agg['name'],) if agg['name'] else ()
             uses = {}
             sites = {}
+            spelled = [m['name'] for m in members if ID.fullmatch(m['name'])]
+            typed = typed_uses(bare, {agg['name'], field} - {None}, spelled) if standalone_type and is_typedef and spelled else None
             for member in members:
                 name = member['name']
+                if typed:
+                    uses[name] = {area: typed[0][area, name] for area in ('src', 'include')}
+                    sites[name] = typed[1]['src', name] + typed[1]['include', name]
+                    continue
                 chain = path + (name,)
                 if not path:
                     chain = (name,)
@@ -465,7 +545,8 @@ def census(root: Path):
                         'Lexical use counts only; creator and same-object proof pending.')
             rows.append(dict(id=key, file=rel, line=line, owner=owner, path=field or '',
                              members=members, kind=kind, uses=uses, example_sites=sites,
-                             count_basis=('member_suffix_upper_bound' if standalone_type else 'field_path_lexical'),
+                             count_basis=('declared_object_lexical' if typed else 'member_suffix_upper_bound' if standalone_type
+                                          else 'field_path_lexical'),
                              status=status, evidence=evidence, retired_to_cast=[]))
     return sorted(rows, key=lambda r: (r['file'], r['line'], r['id']))
 

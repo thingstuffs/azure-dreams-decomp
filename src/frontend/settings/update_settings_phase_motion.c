@@ -13,7 +13,8 @@ void update_title_menu_cursor(TitleMenuSpriteBody *effect, ObjectPosition *motio
     TitleMenuBody *owner;
     s16 step;
     s32 x_velocity;
-    s32 horizontal_value;
+    s32 marker_x;
+    s32 launch_velocity;
     s32 previous_y;
 
     owner = effect->owner;
@@ -37,17 +38,17 @@ void update_title_menu_cursor(TitleMenuSpriteBody *effect, ObjectPosition *motio
         return;
 
     case TITLE_MARK_AT_ENTRY:
-        horizontal_value = 232;
+        marker_x = 232;
         if (effect->index != 0)
-            horizontal_value = 88;
-        motion->x.w.i = horizontal_value;
+            marker_x = 88;
+        motion->x.w.i = marker_x;
         motion->y.w.i = owner->selected_item * 16 + 168;
         if (owner->state != TITLE_CHOSEN)
             return;
-        horizontal_value = -0x20000;
+        launch_velocity = -0x20000;
         if (effect->index != 0)
-            horizontal_value = 0x20000;
-        motion->velocity_x.v = horizontal_value;
+            launch_velocity = 0x20000;
+        motion->velocity_x.v = launch_velocity;
         motion->velocity_y.v = WORLD_UNITS(-4);
         effect->state++;
         return;

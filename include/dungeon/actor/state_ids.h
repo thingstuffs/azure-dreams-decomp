@@ -3,8 +3,9 @@
 
 /* ActorRecord.action_id selects an entry of the actor's callback table. These entries do the same in the tables of
  * the monsters and, up to 21, in the player's table where that has an entry; from 23 up each table has its own.
- * Exceptions: 8 of the large Beldo queues a transition script and removes nothing, 0xD of Dreamin does nothing, 0xE of
- * the small Beldo queues a script on a button press and its 0x11 is empty. */
+ * Exceptions: 8 of the large Beldo queues a transition script and removes nothing, 8 of Ghosh brightens the scene and
+ * goes back to its turn routine until the end script starts (resume_ghosh_action_when_idle), 0xD of Dreamin does nothing,
+ * 0xE of the small Beldo queues a script on a button press and its 0x11 is empty. */
 enum ActorState {
     ACTOR_STATE_ARRIVE = 0, /* a called party member hops to its tile and grows to full size */
     ACTOR_STATE_RECALL = 1, /* a leaving party member hops to the player and shrinks away */

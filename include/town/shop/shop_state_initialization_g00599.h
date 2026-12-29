@@ -12,7 +12,7 @@
 #include "town/shop/paged_selection_refresh_g00598.h"
 
 
-void advance_dispatch_when_countdown_expires(GridMenuObject *state_data);
+void advance_dispatch_when_countdown_expires(GridMenuObject *grid);
 
 typedef struct ShopMenu {
     GridMenuObject grid;
@@ -22,6 +22,6 @@ typedef struct ShopMenu {
 
 void save_shop_script_state(struct ShopMenu *shop);
 void restore_shop_script_state(struct ShopMenu *shop);
-struct ObjectNodeHeader *open_shop(s32 unused, s32 primary_param, s32 secondary_param, DungeonItemEntry *items);
+struct ObjectNodeHeader *open_shop(s32 unused, s32 price_mode, s32 dispatch_mode, DungeonItemEntry *items);
 
 #endif

@@ -41,7 +41,7 @@ void wait_pulunpa_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
         if (body->action_data.bytes[3] != 0) {
             sprite->frameTable = pulunpa_alternate_sleep_direction_frames;
         } else {
-            sprite->frameTable = pulunpa_direction_frames;
+            sprite->frameTable = pulunpa_sleep_direction_frames;
         }
         facing_frames = sprite->frameTable;
         select_sprite_entry(
@@ -91,11 +91,11 @@ void wait_pulunpa_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
             if (has_pending_actor_or_turn_action(actor) != 0) {
                 ObjectNodeHeader *previous_node;
                 ActorRecord *previous_actor;
-                ActorRecord *owner;
+                ActorRecord *primary_actor;
 
-                owner = primary_actor_record;
+                primary_actor = primary_actor_record;
 
-                previous_node = owner->creature.previous_actor_header;
+                previous_node = primary_actor->creature.previous_actor_header;
                 previous_actor = NODE_BODY(previous_node);
                 if (move_actor_after_in_turn_order(
                         actor, previous_actor) != 0) {

@@ -52,16 +52,16 @@ typedef struct SourceLinkedFadeEffectBody {
     u8 pad_AC[0x8];
     s16 copy_position;
 } SourceLinkedFadeEffectBody;
-void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_target, ActorRecord *actor);
+void apply_spell_element_bonus(s16 spell_id, ActorRecord *unused_target, ActorRecord *actor);
 void *create_manoeva_actor_at_tile(s16 mode, s32 tile_x, s32 tile_y, s32 spawn_height, struct SpritePartCommand *sprite_source);
 void create_record_with_effect_callback(void);
 struct ActorRecord;
-void *create_actor_value_popup(s32 flags, struct ActorRecord *actor, s16 value, u16 callback_mode);
+void *create_actor_value_popup(s32 flags_or_letter, struct ActorRecord *actor, s16 value, u16 callback_mode);
 void advance_actor_hop_and_dispatch(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_manoeva_item_disguise_and_fade(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void spawn_ground_burst_for_tile(ObjectPosition *origin);
 void process_nearby_object_midpoint(SpriteFrameState *start_sprite, SpriteFrameState *end_sprite,
-    s16 start_height, s16 end_height, s16 call_param, s32 call_arg);
+    s16 start_height, s16 end_height, s16 transition_frames, s32 view_offset_z);
 void run_indexed_callback_list(s16 list_index);
 void spawn_directed_and_scattered_particles(s32 x, s32 y, s32 z);
 void *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 color, u16 blend_mode, s16 play_sound);
@@ -100,9 +100,9 @@ void follow_sprite_point_and_emit_trail(PayloadObjectBody *body, ObjectPosition 
 
 struct Other;
 s32 prepare_quarter_damage_return(ActorRecord *target, ActorRecord *source);
-s32 draw_linked_segment_aligned_quads(void *initial_state, struct ObjectPosition *position, SpriteFrameState *sprite);
-s16 start_camera_tracking_if_near(struct ObjectNodeHeader *tracked_object, ObjectPosition *target, s32 target_id, s32 slot_value);
-void start_camera_tracking_of_point_if_near(struct ObjectNodeHeader *object, s32 x, s32 y, s32 height, s32 mode, s32 settings);
+s32 draw_linked_segment_aligned_quads(void *first_body, struct ObjectPosition *position, SpriteFrameState *sprite);
+s16 start_camera_tracking_if_near(struct ObjectNodeHeader *tracked_object, ObjectPosition *target, s32 transition_frames, s32 view_offset_z);
+void start_camera_tracking_of_point_if_near(struct ObjectNodeHeader *object, s32 x, s32 y, s32 height, s32 frames_or_distance, s32 view_offset_z);
 
 struct ObjectNodeHeader;
 struct DungeonItemEntry;
@@ -110,21 +110,21 @@ void *create_item_drop_effect(u32 x, u32 y, s32 z, struct DungeonItemEntry *item
 void *create_radial_shaded_line_segment(ObjectPosition *origin, s16 angle, s16 radius, s16 height_offset, struct ObjectNodeHeader **allocation_head);
 void transform_mesh_and_append_draw_packets(struct OrbitingTeleportEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite, s32 depth_offset);
 
-s32 apply_camera_offset_and_select_target(ObjectNodeHeader *object, struct ObjectPosition *source_pos, s32 helper_arg, s32 slot_value);
+s32 apply_camera_offset_and_select_target(ObjectNodeHeader *object, struct ObjectPosition *source_pos, s32 transition_frames, s32 view_offset_z);
 
-void adjust_tile_item_and_object_heights(s16 x, s16 y, s16 amount);
+void adjust_tile_item_and_object_heights(s16 x, s16 y, s16 height_delta);
 void * create_uneven_ground_trap(s32 center_x, s32 center_y, s16 unused_value, ActorRecord *unused_actor, s32 reverse_offset);
 void create_bomb_trap_explosion(u16 x, u16 y, s16 z);
 struct ObjectNodeHeader *create_go_up_trap_effect(s16 tile_x, u16 tile_y, s16 height, struct ActorRecord *owner);
-void *create_bomb_trap_ray(s16 tile_x, s16 tile_y, s16 z, s16 tail_value, s16 render_mode, u16 tail_config);
+void *create_bomb_trap_ray(s16 tile_x, s16 tile_y, s16 z, s16 angle, s16 render_mode, u16 paired_segment);
 struct DampedParticleBurstBody;
-void damp_effect_motion_and_fade(struct DampedParticleBurstBody *body, ObjectPosition *motion, SpriteFrameState *primitive);
+void damp_effect_motion_and_fade(struct DampedParticleBurstBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
 struct FloorCollapseWork;
-void update_floor_collapse(struct FloorCollapseWork *w);
+void update_floor_collapse(struct FloorCollapseWork *collapse);
 void draw_sprite_parts_as_quad_grid(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 void *create_radial_shaded_line_segment(ObjectPosition *origin, s16 angle, s16 radius, s16 height_offset, ObjectNodeHeader **allocation_head);
 void flag_all_actors_for_ground_refresh(void);
-s32 apply_frog_status_if_eligible(ActorRecord *entity, s8 action_arg);
+s32 apply_frog_status_if_eligible(ActorRecord *entity, s8 duration);
 void set_tile_item_and_object_heights(s16 x, s16 y, s16 ground_height);
 void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, struct SpriteSourceEntry *sprite_source, s16 play_sound);
 s32 spring_bomb_trap(ActorRecord *actor, s16 slot);

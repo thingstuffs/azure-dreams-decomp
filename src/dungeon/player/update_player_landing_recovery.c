@@ -14,11 +14,12 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/player/action_handlers_data.h"
 
-/* Advances an actor's timed animation state and selects its next behavior. */
+/* The player's landing from a fall: a drop of more than 64 units makes the player let go of anything carried and
+ * recover longer. */
 void update_player_landing_recovery(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     u16 state_or_ticks;
     u16 sprite_flags;
-    s32 saved_status;
+    s32 held_item_word;
     s32 entity_flags;
     s32 object_flags;
     ActorRecord *linked_object;
@@ -33,12 +34,12 @@ void update_player_landing_recovery(PlayerRecord *player, ObjectPosition *motion
             start_camera_shake(8, 0x10);
             if (entity->creature.state_flags & ACTOR_CARRYING) {
                 linked_object = player->carried_or_pushed_object;
-                saved_status = *(s32 *)&held_item_record;
+                held_item_word = *(s32 *)&held_item_record;
                 object_flags = linked_object->creature.state_flags;
                 CLEAR_ITEM_ENTRY(&held_item_record);
                 linked_object->creature.state_flags = object_flags & ~ACTOR_LIFTED;
                 entity_flags = entity->creature.state_flags;
-                saved_held_item_word = saved_status;
+                *(s32 *)&saved_held_item = held_item_word;
                 entity->creature.state_flags = entity_flags & ~ACTOR_CARRYING;
             }
             state_or_ticks = 0xC;
@@ -53,9 +54,9 @@ void update_player_landing_recovery(PlayerRecord *player, ObjectPosition *motion
             player->actor.action_callback.player_handler = handle_carrying_player_input;
             return;
         }
-        sprite->frameTable = player_landing_frame_set;
+        sprite->frameTable = player_landing_direction_frames;
         set_sprite_animation_frame(sprite,
-            player_landing_frame_set[VIEW_DIRECTION(entity->creature.facing)],
+            player_landing_direction_frames[VIEW_DIRECTION(entity->creature.facing)],
             0, 1);
         sprite->flags |= SPRITE_ANIM_PAUSED;
         player->actor.action_phase++;

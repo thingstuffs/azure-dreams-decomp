@@ -15,8 +15,12 @@
 #include "dungeon/effect/shaded_quad_scratch.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/actor.h"
+#include "dungeon/level/movement_limits.h"
 #include "dungeon/effect/shade.h"
 #include "engine/graphics/sprite_scratch.h"
+#include "dungeon/system/random.h"
+
+enum { RADIAL_SPARK_CORNERS = 4 };
 
 /* Transforms four colored vertices and queues a visible shaded quad with the requested depth bias. */
 void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias)
@@ -28,7 +32,7 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
     u8 *texture;
     s32 ot_index;
     u16 render_flags;
-    u8 texture_flags;
+    u8 prim_code;
     GameWork *render_state_ptr = &g_game_work;
     MATRIX current_matrix;
 
@@ -89,12 +93,12 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
             SPRITE_ON_SCREEN(packet->x2, packet->y2) |
             SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
             render_state->flags &= ~SPRITE_OFFSCREEN;
-            texture_flags = texture[1];
-            render_state->color.c.code = texture_flags;
+            prim_code = texture[1];
+            render_state->color.c.code = prim_code;
             render_flags = scratch->render_flags;
             if (render_flags & SPRITE_SET_SEMI_TRANS) {
                 render_state->color.c.code = (render_flags & SPRITE_SEMI_TRANS) ?
-                    (texture_flags | 2) : (texture_flags & 0xFD);
+                    (prim_code | GPU_CODE_SEMI_TRANS) : (prim_code & 0xFD);
             }
 
             /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
@@ -142,7 +146,7 @@ void fade_four_colors_to_black(RadialSparkBody *body)
     shaded_effect_update_flag = 1;
     body->remaining--;
 
-    for (color_index = 0; color_index < 4; color_index++) {
+    for (color_index = 0; color_index < RADIAL_SPARK_CORNERS; color_index++) {
         body->colors[color_index].c.r =
             (body->original[color_index].c.r * body->remaining) / body->duration;
         body->colors[color_index].c.g =
@@ -164,33 +168,33 @@ void create_randomized_radial_effect(ResolvedItemProjectile *projectile, ObjectP
     s32 azimuth;
     s32 random_value;
     ObjectNodeHeader *effect;
-    RadialSparkBody *state;
+    RadialSparkBody *spark;
     SpriteFrameState *sprite;
     ObjectPosition *position;
 
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
-        state = NODE_BODY(effect);
-        state->remaining = 10;
-        state->duration = 10;
+        spark = NODE_BODY(effect);
+        spark->remaining = 10;
+        spark->duration = 10;
         random_value = rand_below_clamped_limit(8);
-        state->original[2].word = 0x303030;
+        spark->original[2].word = 0x303030;
         if (random_value & 1) {
-            state->original[2].c.r = 0x90;
+            spark->original[2].c.r = 0x90;
         }
         if (random_value & 2) {
-            state->original[2].c.g = 0x90;
+            spark->original[2].c.g = 0x90;
         }
         if (random_value & 4) {
-            state->original[2].c.b = 0x90;
+            spark->original[2].c.b = 0x90;
         }
-        state->original[0].word = 0;
-        state->original[1].word = 0;
-        state->original[3].word = state->original[2].word;
-        state->colors[0].word = state->original[0].word;
-        state->colors[1].word = state->original[1].word;
-        state->colors[2].word = state->original[2].word;
-        state->colors[3].word = state->original[3].word;
+        spark->original[0].word = 0;
+        spark->original[1].word = 0;
+        spark->original[3].word = spark->original[2].word;
+        spark->colors[0].word = spark->original[0].word;
+        spark->colors[1].word = spark->original[1].word;
+        spark->colors[2].word = spark->original[2].word;
+        spark->colors[3].word = spark->original[3].word;
         effect->update_callback = fade_four_colors_to_black;
         register_node(effect, draw_linked_shaded_quads);
 
@@ -199,21 +203,21 @@ void create_randomized_radial_effect(ResolvedItemProjectile *projectile, ObjectP
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         elevation = rand() & ANGLE_MASK;
         planar_radius = (projectile->burst_scale * rcos(elevation)) >> 12;
-        state->vertices[0][2] = (projectile->burst_scale * rsin(elevation)) >> 12;
+        spark->vertices[0][2] = (projectile->burst_scale * rsin(elevation)) >> 12;
         azimuth = rand() & ANGLE_MASK;
-        state->vertices[0][0] = (planar_radius * rcos(azimuth)) >> 12;
-        state->vertices[0][1] = (planar_radius * rsin(azimuth)) >> 12;
+        spark->vertices[0][0] = (planar_radius * rcos(azimuth)) >> 12;
+        spark->vertices[0][1] = (planar_radius * rsin(azimuth)) >> 12;
 
-        state->vertices[1][0] = state->vertices[0][0] + rand_below_clamped_limit(0x10) - 8;
-        state->vertices[1][1] = state->vertices[0][1] + rand_below_clamped_limit(0x10) - 8;
+        spark->vertices[1][0] = spark->vertices[0][0] + rand_below_clamped_limit(0x10) - 8;
+        spark->vertices[1][1] = spark->vertices[0][1] + rand_below_clamped_limit(0x10) - 8;
         random_value = rand_below_clamped_limit(0x10);
-        state->vertices[3][2] = 0;
-        state->vertices[3][1] = 0;
-        state->vertices[3][0] = 0;
-        state->vertices[2][2] = 0;
-        state->vertices[2][1] = 0;
-        state->vertices[2][0] = 0;
-        state->vertices[1][2] = state->vertices[0][2] + random_value - 8;
+        spark->vertices[3][2] = 0;
+        spark->vertices[3][1] = 0;
+        spark->vertices[3][0] = 0;
+        spark->vertices[2][2] = 0;
+        spark->vertices[2][1] = 0;
+        spark->vertices[2][0] = 0;
+        spark->vertices[1][2] = spark->vertices[0][2] + random_value - 8;
 
         position = effect->position;
         position->x.w.i = origin->x.w.i;
@@ -228,29 +232,29 @@ void create_randomized_radial_effect(ResolvedItemProjectile *projectile, ObjectP
 
 /* Rotates, grows, and shrinks a sprite, updates its visibility flag, and removes it when the countdown
    ends. */
-void spin_scale_and_flicker_sprite(PositionedRenderEffectBody *effect, s32 unused, SpriteFrameState *sprite) {
+void spin_scale_and_flicker_sprite(PositionedRenderEffectBody *effect, s32 unused_position, SpriteFrameState *sprite) {
     s32 ticks_left;
-    s16 check_result;
+    s16 roll;
     u16 flags;
-    u16 paired_value;
+    u16 scale;
 
     sprite->angle_z += 0x2BC;
     ticks_left = effect->ticks_left;
     shaded_effect_update_flag = 1;
 
     if (ticks_left >= 0x29) {
-        paired_value = sprite->scale_y + 0xC8;
-        sprite->scale_x = sprite->scale_y = paired_value;
+        scale = sprite->scale_y + 0xC8;
+        sprite->scale_x = sprite->scale_y = scale;
     } else {
         if (ticks_left < 0x15) {
-            paired_value = sprite->scale_y - 0xBE;
-            sprite->scale_x = sprite->scale_y = paired_value;
+            scale = sprite->scale_y - 0xBE;
+            sprite->scale_x = sprite->scale_y = scale;
         }
     }
 
-    check_result = rand_below_clamped_limit(3);
+    roll = rand_below_clamped_limit(3);
     flags = sprite->flags;
-    if ((flags & SPRITE_HIDDEN) || check_result != 0) {
+    if ((flags & SPRITE_HIDDEN) || roll != 0) {
         sprite->flags = flags & ~SPRITE_HIDDEN;
     } else {
         sprite->flags = flags | SPRITE_HIDDEN;
@@ -296,9 +300,9 @@ void create_positioned_render_effect(ResolvedItemProjectile *projectile, ObjectP
 
 /* Grows a sprite toward twice normal scale, advances animation every fourth update, and fades it to
    removal. */
-void grow_and_fade_trail_sprite(FadingSpriteEffectBody *effect_body, s32 unused, SpriteFrameState *sprite) {
+void grow_and_fade_trail_sprite(FadingSpriteEffectBody *effect_body, s32 unused_position, SpriteFrameState *sprite) {
     u16 ticks_left;
-    u16 updated_value;
+    u16 next_ticks;
     s32 fade_level;
 
     ticks_left = effect_body->ticks_left;
@@ -317,9 +321,9 @@ void grow_and_fade_trail_sprite(FadingSpriteEffectBody *effect_body, s32 unused,
         sprite->scale_y = ONE * 2;
     }
 
-    updated_value = effect_body->ticks_left - 1;
-    fade_level = ((updated_value << 16) >> 9) / effect_body->tick_total;
-    effect_body->ticks_left = updated_value;
+    next_ticks = effect_body->ticks_left - 1;
+    fade_level = ((next_ticks << 16) >> 9) / effect_body->tick_total;
+    effect_body->ticks_left = next_ticks;
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = fade_level;
 
     if (effect_body->ticks_left <= 0) {
@@ -372,264 +376,295 @@ void create_random_offset_effect(ResolvedItemProjectile *projectile, ObjectPosit
 }
 
 
-/* Runs an item's color-cycling projectile: it flies to the target and bursts there, or without a target flies until
- * its range ends. Terrain stops it too. */
-void update_item_projectile_and_bursts(ResolvedItemProjectile *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
-    s32 delta_x;
-    s16 reduced_scale;
-    u8 *height_table;
-    s32 travel_distance;
-    s16 travel_frames;
-    s16 next_burst;
-    s16 next_pair;
-    s16 next_triple;
-    s16 next_quad;
-    s16 next_trail;
-    s16 trail_index;
-    s16 burst_index;
-    s16 pair_index;
-    s16 triple_index;
-    s16 quad_index;
-    s32 velocity_y;
-    s32 target_y;
-    s32 velocity_z;
-    s32 target_z;
-    s32 current_x;
-    s32 end_frame;
-    s32 target_x_or_z_step;
-    s32 distance_x;
-    s32 near_target;
-    u16 next_color;
-    s16 start_frame;
-    u16 scale;
-    u16 color_cycle;
-    u16 initial_state;
-    u16 clamped_scale;
-    u8 effect_id;
-    ObjectPosition *target_position;
+enum DarkWaveTint {
+    WAVE_DIM = 60,
+    WAVE_RED = 1,
+    WAVE_GREEN = 2,
+    WAVE_BLUE = 4,
+    WAVE_RGB = WAVE_RED | WAVE_GREEN | WAVE_BLUE
+};
 
-    initial_state = effect->phase;
-    shaded_effect_update_flag = 1;
-    if (initial_state < ITEM_PROJECTILE_BURST) {
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x3C;
-        color_cycle = effect->color_cycle;
-        next_color = color_cycle + 1;
-        effect->color_cycle = next_color;
-        if (!(next_color & 7)) {
-            effect->color_cycle = color_cycle + 2;
-        }
-        if (effect->color_cycle & 1) {
-            sprite->color.c.r = COLOR_NEUTRAL_LEVEL;
-        }
-        if (effect->color_cycle & 2) {
-            sprite->color.c.g = COLOR_NEUTRAL_LEVEL;
-        }
-        if (effect->color_cycle & 4) {
-            sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        }
+/* Cycle through the seven tints with at least one channel at neutral. */
+static __inline__ void cycle_dark_wave_tint(ResolvedItemProjectile *effect,
+                                            SpriteFrameState *sprite)
+{
+    sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = WAVE_DIM;
+    effect->color_cycle++;
+    if ((effect->color_cycle & WAVE_RGB) == 0) {
+        effect->color_cycle++;
     }
-    if (effect->phase == ITEM_PROJECTILE_BEGIN) {
-        start_frame = effect->phase_timer++;
-        if (start_frame >= 6) {
-            effect_id = shaded_quad_frame_set[0];
-            sprite->frameTable = shaded_quad_frame_set;
-            select_sprite_entry(sprite, effect_id, 0);
-            effect->phase_timer = 0;
-            effect->phase++;
-            motion->z.w.i -= 0x5A;
-        }
+
+    if (effect->color_cycle & WAVE_RED) {
+        sprite->color.c.r = COLOR_NEUTRAL_LEVEL;
     }
-    if (effect->phase == ITEM_PROJECTILE_FLY) {
-        if (is_over_floor_gap_without_target(motion->x.w.i, motion->y.w.i,
-            motion->z.w.i, effect->target) == 0) {
-            if (effect->has_target != 0) {
-                target_position = NODE_HEADER(effect->target)->position;
-                sprite->depth_bias = 8;
-                if (effect->phase_timer == 0) {
-                    delta_x = target_position->x.w.i;
-                    delta_x -= motion->x.w.i;
-                    distance_x = abs(delta_x);
-                    if (distance_x < 0) {
-                        distance_x += 0x3F;
-                    }
-                    travel_distance = abs(target_position->y.w.i -
-                                          motion->y.w.i);
-                    if (travel_distance < 0) {
-                        travel_distance += 0x3F;
-                    }
-                    travel_distance = (distance_x >> 6) + (travel_distance >> 6);
-                    effect->phase_timer = ((travel_distance << 0x10) >> 0xF) + 0xB;
-                }
-                height_table = entity_height_offsets;
-                travel_frames = effect->phase_timer;
-                target_z = target_position->z.v
-                - ((*(effect->target->creature.species + height_table) >> 1)
-                    << 0x10);
-                near_target = travel_frames < 0xE;
-                target_x_or_z_step = target_position->x.v;
-                target_y = target_position->y.v;
-                if (near_target == 0) {
-                    current_x = motion->x.v;
-                    motion->velocity_x.v = (target_x_or_z_step - current_x) / (travel_frames
-                        - 0xB);
-                    motion->velocity_y.v = (target_y
-                        - motion->y.v) / (effect->phase_timer
-                        - 0xB);
-                    motion->velocity_z.v = (target_z
-                        - motion->z.v) / (effect->phase_timer - 0xB);
-                } else {
-                    if (travel_frames >= 0xB) {
-                        current_x = motion->x.v;
-                        motion->velocity_x.v = (target_x_or_z_step
-                            - current_x) / (travel_frames - 9);
-                        motion->velocity_y.v = (target_y
-                            - motion->y.v) / (effect->phase_timer
-                            - 9);
-                        motion->velocity_z.v = (target_z
-                            - motion->z.v) / (effect->phase_timer - 9);
-                    } else {
-                        if (travel_frames >= 5) {
-                            s32 divisor;
-                            s32 z_step;
-                            current_x = motion->x.v;
-                            motion->velocity_x.v = (target_x_or_z_step
-                                - current_x) / (travel_frames - 4);
-                            motion->velocity_y.v = (target_y
-                                - motion->y.v) / (effect->phase_timer
-                                - 4);
-                            z_step = target_z - motion->z.v;
-                            divisor = effect->phase_timer - 4;
-                            z_step /= divisor;
-                            motion->velocity_z.v = z_step;
-                        } else {
-                            motion->velocity_x.v = (target_x_or_z_step
-                                - motion->x.v) / travel_frames;
-                            motion->velocity_y.v = (target_y
-                                - motion->y.v) / effect->phase_timer;
-                            motion->velocity_z.v = (target_z
-                                - motion->z.v) / effect->phase_timer;
-                        }
-                    }
-                }
-                velocity_y = motion->velocity_y.v;
-                velocity_z = motion->velocity_z.v;
-                motion->x.v += motion->velocity_x.v;
-                motion->y.v += velocity_y;
-                motion->z.v += velocity_z;
-                effect->phase_timer--;
-                if (effect->phase_timer == 0) {
-                    effect->phase = ITEM_PROJECTILE_HIT;
-                    effect->impact_delay = 6;
-                    effect->phase_timer = 0;
-                    motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-                    effect->burst_scale = 0x1E;
-                }
-            } else {
-                effect->phase_timer = 0xA;
-                effect->range--;
-                motion->x.v += effect->velocity_x;
-                motion->y.v += effect->velocity_y;
-                motion->z.v += effect->velocity_z;
-                if (effect->range <= 0) {
-                    effect->controller->complete = 1;
-                    NODE_MARK_REMOVE(effect);
-                    return;
-                }
-            }
-            if (effect->phase_timer >= 5) {
-                trail_index = 0;
-                do {
-                    create_random_offset_effect(effect, motion, sprite);
-                    next_trail = trail_index + 1;
-                    trail_index = next_trail;
-                } while (next_trail < 4);
-            }
+    if (effect->color_cycle & WAVE_GREEN) {
+        sprite->color.c.g = COLOR_NEUTRAL_LEVEL;
+    }
+    if (effect->color_cycle & WAVE_BLUE) {
+        sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+    }
+}
+
+enum DarkWaveFlight {
+    WAVE_LAUNCH_DELAY = 6,
+    WAVE_LAUNCH_LIFT = 90,
+    WAVE_TARGET_DEPTH_BIAS = 8,
+    WAVE_TICKS_PER_TILE = 2,
+    WAVE_BASE_FLIGHT_TICKS = 11,
+    WAVE_STRAIGHT_TIMER = 10,
+    WAVE_TRAIL_MIN_TICKS = 5,
+    WAVE_TRAIL_COUNT = 4,
+
+    /* Far, mid and near refer to the time left before taking a step. */
+    WAVE_FAR_MIN_TICKS = 14, WAVE_FAR_RESERVE = 11,
+    WAVE_MID_MIN_TICKS = 11, WAVE_MID_RESERVE = 9,
+    WAVE_NEAR_MIN_TICKS = 5, WAVE_NEAR_RESERVE = 4
+};
+
+static __inline__ void aim_dark_wave(s32 reserved_ticks, const ResolvedItemProjectile *effect,
+                                     ObjectPosition *motion, s32 target_x, s32 target_y, s32 target_z)
+{
+    motion->velocity_x.v = (target_x - motion->x.v) / (effect->phase_timer - reserved_ticks);
+    motion->velocity_y.v = (target_y - motion->y.v) / (effect->phase_timer - reserved_ticks);
+    motion->velocity_z.v = (target_z - motion->z.v) / (effect->phase_timer - reserved_ticks);
+}
+
+/* Set the flight time once, then follow the target's current position.
+ * Return the number of flight ticks left after the move. */
+static __inline__ s16 advance_dark_wave_to_target(ResolvedItemProjectile *effect,
+                                                  ObjectPosition *motion,
+                                                  SpriteFrameState *sprite)
+{
+    const ObjectPosition *target_position = NODE_HEADER(effect->target)->position;
+    s32 target_x, target_y, target_z;
+
+    sprite->depth_bias = WAVE_TARGET_DEPTH_BIAS;
+    if (effect->phase_timer == 0) {
+        /* Discard partial tiles on each axis before adding the distances. */
+        s16 tiles = abs(target_position->x.w.i - motion->x.w.i) / TILE_SIZE
+                  + abs(target_position->y.w.i - motion->y.w.i) / TILE_SIZE;
+
+        effect->phase_timer = tiles * WAVE_TICKS_PER_TILE + WAVE_BASE_FLIGHT_TICKS;
+    }
+
+    /* Z grows downward. Halve the height offset in whole units before converting to 16.16. */
+    target_x = target_position->x.v;
+    target_y = target_position->y.v;
+    target_z = target_position->z.v
+             - WORLD_UNITS(entity_height_offsets[effect->target->creature.species] / 2);
+
+    /* Aim to cover the gap in fewer ticks than remain. For the last four moves,
+     * divide by the full countdown. */
+    if (effect->phase_timer >= WAVE_FAR_MIN_TICKS) {
+        aim_dark_wave(WAVE_FAR_RESERVE, effect, motion, target_x, target_y, target_z);
+    } else if (effect->phase_timer >= WAVE_MID_MIN_TICKS) {
+        aim_dark_wave(WAVE_MID_RESERVE, effect, motion, target_x, target_y, target_z);
+    } else if (effect->phase_timer >= WAVE_NEAR_MIN_TICKS) {
+        aim_dark_wave(WAVE_NEAR_RESERVE, effect, motion, target_x, target_y, target_z);
+    } else {
+        aim_dark_wave(0, effect, motion, target_x, target_y, target_z);
+    }
+
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
+    return --effect->phase_timer;
+}
+
+/* The fixed timer keeps the trail active. Return the range left after moving. */
+static __inline__ s16 advance_dark_wave_straight(ResolvedItemProjectile *effect,
+                                                 ObjectPosition *motion)
+{
+    effect->phase_timer = WAVE_STRAIGHT_TIMER;
+    effect->range--;
+    motion->x.v += effect->velocity_x;
+    motion->y.v += effect->velocity_y;
+    motion->z.v += effect->velocity_z;
+    return effect->range;
+}
+
+enum DarkWaveParticle {
+    WAVE_TRAIL_SPRITE,
+    WAVE_RADIAL_SPARK
+};
+
+static __inline__ void emit_dark_wave_group(enum DarkWaveParticle kind, s16 count,
+                                            ResolvedItemProjectile *effect, ObjectPosition *motion,
+                                            SpriteFrameState *sprite)
+{
+    s16 i;
+
+    for (i = 0; i < count; i++) {
+        if (kind == WAVE_TRAIL_SPRITE) {
+            create_random_offset_effect(effect, motion, sprite);
         } else {
-            effect->controller->complete = 1;
-            NODE_MARK_REMOVE(effect);
+            create_randomized_radial_effect(effect, motion, sprite);
+        }
+    }
+}
+
+enum DarkWaveImpact {
+    WAVE_IMPACT_DELAY = 6, /* No reader of impact_delay found. Purpose unknown. */
+    WAVE_INITIAL_RADIUS = 30,
+    WAVE_RADIUS_STEP = 3,
+    WAVE_FLASH_TICK = 2,
+    WAVE_SHRINK_FROM = 10,
+    WAVE_SHRINK_STEP = 200,
+    WAVE_ONE_SPARK_FROM = 30,
+    WAVE_TWO_SPARKS_FROM = 40,
+    WAVE_THREE_SPARKS_FROM = 45,
+    WAVE_HIDE_TICK = 50
+};
+
+static __inline__ void add_impact_spark_from(s16 first_tick, ResolvedItemProjectile *effect,
+                                             ObjectPosition *motion, SpriteFrameState *sprite)
+{
+    if (effect->phase_timer >= first_tick) {
+        create_randomized_radial_effect(effect, motion, sprite);
+    }
+}
+
+/* Request the flash and audio cue first, then shrink the sprite and expand the spark radius. */
+static __inline__ void update_dark_wave_impact(ResolvedItemProjectile *effect,
+                                               ObjectPosition *motion,
+                                               SpriteFrameState *sprite)
+{
+    if (effect->phase_timer == WAVE_FLASH_TICK) {
+        create_positioned_render_effect(effect, motion, sprite);
+        play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
+    }
+
+    if (effect->phase_timer >= WAVE_SHRINK_FROM && sprite->scale_x != 0) {
+        s16 reduced_scale = sprite->scale_x - WAVE_SHRINK_STEP;
+
+        sprite->scale_x = reduced_scale < 0 ? 0 : reduced_scale;
+        sprite->scale_y = sprite->scale_x;
+    }
+
+    if (effect->phase_timer < WAVE_ONE_SPARK_FROM) {
+        return;
+    }
+
+    /* Grow the radius once even when two or three sparks share it. */
+    effect->burst_scale += WAVE_RADIUS_STEP;
+    create_randomized_radial_effect(effect, motion, sprite);
+    add_impact_spark_from(WAVE_TWO_SPARKS_FROM, effect, motion, sprite);
+    add_impact_spark_from(WAVE_THREE_SPARKS_FROM, effect, motion, sprite);
+}
+
+enum DarkWaveBurst {
+    WAVE_ATTACH_TICK = 1,
+    WAVE_EXTRA_PAIR_TICK = 16,
+    WAVE_EXTRA_TRIPLE_TICK = 17,
+    WAVE_LAST_SPARK_TICK = 18,
+    WAVE_END_TICK = 27
+};
+
+/* The pair and triple add to the usual five for totals of seven and eight.
+ * The last four sparks use the preceding tick's radius. */
+static __inline__ void emit_dark_wave_burst(ResolvedItemProjectile *effect, ObjectPosition *motion,
+                                            SpriteFrameState *sprite)
+{
+    if (effect->phase_timer < WAVE_LAST_SPARK_TICK) {
+        effect->burst_scale -= WAVE_RADIUS_STEP;
+        emit_dark_wave_group(WAVE_RADIAL_SPARK, 5, effect, motion, sprite);
+    }
+    if (effect->phase_timer == WAVE_EXTRA_PAIR_TICK) {
+        emit_dark_wave_group(WAVE_RADIAL_SPARK, 2, effect, motion, sprite);
+    }
+    if (effect->phase_timer == WAVE_EXTRA_TRIPLE_TICK) {
+        emit_dark_wave_group(WAVE_RADIAL_SPARK, 3, effect, motion, sprite);
+    }
+    if (effect->phase_timer == WAVE_LAST_SPARK_TICK) {
+        emit_dark_wave_group(WAVE_RADIAL_SPARK, 4, effect, motion, sprite);
+    }
+}
+
+/* Signal the controller now. The trail and sparks have their own lifetimes. */
+static __inline__ void finish_dark_wave_projectile(ResolvedItemProjectile *effect)
+{
+    effect->controller->complete = 1;
+    NODE_MARK_REMOVE(effect);
+}
+
+/* Cycle the projectile's colour as it flies to its target and bursts there. Without a target it flies on until its
+ * range runs out or it comes over a gap in the floor. */
+void update_item_projectile_and_bursts(ResolvedItemProjectile *effect, ObjectPosition *motion,
+                                    SpriteFrameState *sprite)
+{
+    /* The spell controller checks this flag while waiting for the last effects. */
+    shaded_effect_update_flag = 1;
+    if (effect->phase >= ITEM_PROJECTILE_BEGIN && effect->phase <= ITEM_PROJECTILE_HIT) {
+        cycle_dark_wave_tint(effect, sprite);
+    }
+
+    /* Keep the tests independent. Launch, arrival and hiding each run the
+     * first tick of the next phase immediately. */
+    if (effect->phase == ITEM_PROJECTILE_BEGIN &&
+        effect->phase_timer++ >= WAVE_LAUNCH_DELAY) {
+        u8 table_index = item_projectile_frames[0];
+
+        sprite->frameTable = item_projectile_frames;
+        select_sprite_entry(sprite, table_index, 0);
+        effect->phase_timer = 0;
+        effect->phase++;
+        motion->z.w.i -= WAVE_LAUNCH_LIFT;
+    }
+
+    if (effect->phase == ITEM_PROJECTILE_FLY) {
+        /* The terrain check only probes when there is no target. */
+        if (is_over_floor_gap_without_target(motion->x.w.i, motion->y.w.i,
+                                                 motion->z.w.i, effect->target) != 0) {
+            finish_dark_wave_projectile(effect);
             return;
         }
+
+        if (effect->has_target != 0) {
+            if (advance_dark_wave_to_target(effect, motion, sprite) == 0) {
+                effect->phase = ITEM_PROJECTILE_HIT;
+                effect->impact_delay = WAVE_IMPACT_DELAY;
+                /* BYTES: The timer is already zero. Omitting this reset drops a store. */
+                effect->phase_timer = 0;
+                motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+                effect->burst_scale = WAVE_INITIAL_RADIUS;
+            }
+        } else if (advance_dark_wave_straight(effect, motion) <= 0) {
+            finish_dark_wave_projectile(effect);
+            return;
+        }
+
+        /* A targeted shot needs at least five ticks left after the move to leave a trail. */
+        if (effect->phase_timer >= WAVE_TRAIL_MIN_TICKS) {
+            emit_dark_wave_group(WAVE_TRAIL_SPRITE, WAVE_TRAIL_COUNT, effect, motion, sprite);
+        }
     }
-update_impact:
+
     if (effect->phase == ITEM_PROJECTILE_HIT) {
         effect->phase_timer++;
-        if (effect->phase_timer == 2) {
-            create_positioned_render_effect(effect, motion, sprite);
-            play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-        }
-        if (effect->phase_timer >= 0xA) {
-            scale = sprite->scale_x;
-            if (scale != 0) {
-                reduced_scale = scale - 0xC8;
-                clamped_scale = reduced_scale;
-                if (reduced_scale < 0) {
-                    clamped_scale = 0;
-                }
-                sprite->scale_x = clamped_scale;
-                sprite->scale_y = clamped_scale;
-            }
-        }
-        if (effect->phase_timer >= 0x1E) {
-            effect->burst_scale += 3;
-            create_randomized_radial_effect(effect, motion, sprite);
-            if (effect->phase_timer >= 0x28) {
-                create_randomized_radial_effect(effect, motion, sprite);
-            }
-            if (effect->phase_timer >= 0x2D) {
-                create_randomized_radial_effect(effect, motion, sprite);
-            }
-        }
-        if (effect->phase_timer >= 0x32) {
+        update_dark_wave_impact(effect, motion, sprite);
+
+        if (effect->phase_timer >= WAVE_HIDE_TICK) {
+            /* Burst tick one requests five more sparks on this same update. */
             effect->phase = ITEM_PROJECTILE_BURST;
             effect->phase_timer = 0;
             sprite->flags |= SPRITE_HIDDEN;
         }
     }
+
     if (effect->phase == ITEM_PROJECTILE_BURST) {
         effect->phase_timer++;
-        if (effect->phase_timer < 0x12) {
-            burst_index = 0;
-            effect->burst_scale -= 3;
-            do {
-                create_randomized_radial_effect(effect, motion, sprite);
-                next_burst = burst_index + 1;
-                burst_index = next_burst;
-            } while (next_burst < 5);
-        }
-        if (effect->phase_timer == 0x10) {
-            pair_index = 0;
-            do {
-                create_randomized_radial_effect(effect, motion, sprite);
-                next_pair = pair_index + 1;
-                pair_index = next_pair;
-            } while (next_pair < 2);
-        }
-        triple_index = 0;
-        if (effect->phase_timer == 0x11) {
-            do {
-                create_randomized_radial_effect(effect, motion, sprite);
-                next_triple = triple_index + 1;
-                triple_index = next_triple;
-            } while (next_triple < 3);
-        }
-        quad_index = 0;
-        if (effect->phase_timer == 0x12) {
-            do {
-                create_randomized_radial_effect(effect, motion, sprite);
-                next_quad = quad_index + 1;
-                quad_index = next_quad;
-            } while (next_quad < 4);
-        }
-        end_frame = effect->phase_timer;
-        if (end_frame == 1) {
+        emit_dark_wave_burst(effect, motion, sprite);
+
+        /* The new sprite follows the target. Sparks originate at the impact point. */
+        if (effect->phase_timer == WAVE_ATTACH_TICK) {
             create_attached_effect(effect, motion, sprite);
-            end_frame = effect->phase_timer;
         }
-        if (end_frame >= 0x1B) {
-            effect->controller->complete = 1;
-            NODE_MARK_REMOVE(effect);
+        if (effect->phase_timer >= WAVE_END_TICK) {
+            finish_dark_wave_projectile(effect);
             return;
         }
     }
+
+    /* Hiding the projectile does not suspend its animation and texture update. */
     advance_sprite_animation_and_textures(sprite);
 }

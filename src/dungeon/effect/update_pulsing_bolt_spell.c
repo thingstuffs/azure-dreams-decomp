@@ -25,7 +25,8 @@
 #include "shared/sprite_part_command.h"
 
 
-/* Set by the spell and by its child callbacks while they run; the spell retires once it stays clear. */
+/* pulsing_bolt_effect_updated is set by the spell and its child callbacks while they run; the spell is removed once
+ * it stays clear. */
 #include "dungeon/effect.h"
 #include "dungeon/data.h"
 #include "shared/actor_property_flags.h"
@@ -39,7 +40,7 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
     ActorRecord *caster = spell->effect.caster;
     SVECTOR offset;
     GpuRectBuffer rect;
-    s16 steps[8][2] = {
+    s16 steps[DIRECTION_COUNT][2] = {
         { 32, 0 }, { 32, 32 }, { 0, 32 }, { -32, 32 }, { -32, 0 }, { -32, -32 }, { 0, -32 }, { 32, -32 }
     };
     ObjectNodeHeader *caster_node;
@@ -113,9 +114,9 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
             spell->target_height = caster->creature.ground_height - 80;
             spell->flight_ticks = 32;
         }
-        position->velocity_x.v = steps[spell->direction][0] << 16;
-        position->velocity_y.v = steps[spell->direction][1] << 16;
-        position->velocity_z.v = ((spell->target_height << 16) - position->z.v) / spell->flight_ticks;
+        position->velocity_x.v = WORLD_UNITS(steps[spell->direction][0]);
+        position->velocity_y.v = WORLD_UNITS(steps[spell->direction][1]);
+        position->velocity_z.v = (WORLD_UNITS(spell->target_height) - position->z.v) / spell->flight_ticks;
         spell->timer = 0;
         spell->shrinking = 0;
         spell->pulse_ticks = 0;
@@ -127,8 +128,8 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
         break;
     case PULSING_SPELL_TRAVEL:
         for (i = 0; i < 16; i++) {
-            /* Each particle starts at the spell's node with the spell's direction, a fixed colour word and a
-   random value. */
+            /* Sixteen particles jittered around the spell, each with its direction, one colour and a random
+             * brightness. */
             create_jittered_countdown_effect(NODE_HEADER(spell), spell->direction, 0xFF4040, (rand() & 63) | 64, 0, 0, 0);
         }
         if (is_over_floor_gap_without_target(position->x.w.i, position->y.w.i, position->z.w.i, caster->creature.target)) {
@@ -179,10 +180,10 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
                     burst_position = node->position;
                     burst_position->x.v = target_position->x.v;
                     burst_position->y.v = target_position->y.v;
-                    burst_position->z.v = target_position->z.v - (20 << 16);
-                    burst_position->z.v = -((entity_height_offsets[caster->creature.target->creature.species] >> 1) << 16);
-                    if (burst_position->z.v > -(20 << 16)) {
-                        burst_position->z.v = -(20 << 16);
+                    burst_position->z.v = target_position->z.v - WORLD_UNITS(20);
+                    burst_position->z.v = -WORLD_UNITS(entity_height_offsets[caster->creature.target->creature.species] >> 1);
+                    if (burst_position->z.v > -WORLD_UNITS(20)) {
+                        burst_position->z.v = -WORLD_UNITS(20);
                     }
                     burst_position->z.v += target_position->z.v;
                     burst->base_height = target_position->z.v;

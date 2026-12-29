@@ -8,14 +8,14 @@
 #include "shared/entity.h"
 
 /* Lifetime, facing, and reference position for selected-item effects. */
-typedef struct SelectedItemActionEffectBody {
+typedef struct SpellCastEffectBody {
     /* PAD: Bytes 0x00-0x93, 0x98-0xA7 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x94];
     s16 facing;
     s16 ticks_remaining;
     u8 pad_98[0x10];
-    void *reference_position;
-} SelectedItemActionEffectBody;
+    ObjectPosition *reference_position;
+} SpellCastEffectBody;
 
 /* The sprite moves toward its origin as its color and size fade. */
 typedef struct ReturningSpriteEffect {
@@ -43,7 +43,7 @@ extern const EffectDirectionOffsets saber_direction_tile_offsets;
 /* Monster-owned imports; preserve their registered declaration contracts. */
 void saber_behavior_entry(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 saber_direction_frames[];
-extern u8 saber_direction_frames_2[];
+extern u8 saber_sleep_direction_frames[];
 
 
 
@@ -53,7 +53,7 @@ extern u8 saber_direction_frames_2[];
 
 void advance_saber_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
-void wait_monster_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity_in);
+void wait_monster_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 
 
 
@@ -66,7 +66,7 @@ void update_saber_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
 void advance_tile_movement_and_completion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-void walk_monster_to_tile_and_reset_height(ActorRecord *entity_arg, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_arg);
+void walk_monster_to_tile_and_reset_height(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_arg);
 
 void begin_monster_hop_to_tile_from_ground(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -75,13 +75,13 @@ void strike_actors_and_obstacles_on_tile(ActorRecord *actor, s32 target_x, s32 t
 void begin_monster_special_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *anim_state, ActorRecord *actor);
 
 
-extern u8 saber_hop_start_frames;
+extern u8 saber_hop_start_frames[8];
 
 extern u8 saber_break_obstacles_direction_frames[];
 extern u8 saber_action_direction_frames[];
 
 void update_saber_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
+void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 
 extern ActorActionHandler saber_callbacks[];
 
@@ -96,7 +96,6 @@ struct SpriteFrameState;
 /* Linked copy of begin_monster_hop_to_tile_from_ground. */
 void func_8016C698(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
-/* Item effect update and its entry in the item use image. */
 struct ObjectPosition;
 /* Node body of the fading sprite effect: it moves toward x by an accelerating step and dims its color as scale falls. */
 typedef struct {
@@ -113,10 +112,10 @@ typedef struct {
     s32 acceleration[3];
 } FadingApproachEffectBody;
 
-void update_timed_effect_depth_against_owner(SelectedItemActionEffectBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_timed_effect_depth_against_owner(SpellCastEffectBody *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #include "shared/object_node.h"
-void create_returning_sprite_effect(ObjectNodeHeader *origin, s16 effect_id, s32 effect_value, s16 duration, s32 offset_x, s32 offset_y, s32 offset_z);
+void create_returning_sprite_effect(ObjectNodeHeader *origin, s16 effect_id, s32 color, s16 duration, s16 offset_x, s16 offset_y, s16 offset_z);
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum SaberState {
     SABER_STATE_BREAK_OBSTACLES = 0x17, /* strong attack on the tile ahead, also breaks walls and rocks */

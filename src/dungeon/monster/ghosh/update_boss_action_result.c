@@ -13,7 +13,7 @@
 
 /* Handles the turn choice of the Selfi in Ghosh's scene: it waits or moves and returns 0; returns 1 when the caller
  * should go on to act. */
-s16 resolve_selfi_turn_choice(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s16 force_action) {
+s16 resolve_selfi_turn_choice(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s16 force_move) {
     ActorRecord *entity_data = body;
     s16 action_result;
 
@@ -22,7 +22,7 @@ s16 resolve_selfi_turn_choice(ActorRecord *body, ObjectPosition *position, Sprit
         if (action_result < 0) {
             return 0;
         }
-        if (force_action != 0) {
+        if (force_move != 0) {
             choose_selfi_move(entity_data, position, sprite, entity_data);
             return 0;
         }

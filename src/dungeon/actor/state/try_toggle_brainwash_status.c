@@ -43,18 +43,18 @@ u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target) {
                     end_actor_status_effects(target, STATUS_BRAINWASH);
                     status = 0;
                 } else {
-                    void *session;
-                    void *saved;
+                    void *text_cursor;
+                    void *message_start;
 
                     status = set_or_clear_actor_status_slot(target, STATUS_PLAYER_SIDE, 0x10);
                     if (status < 0) {
                         goto block_error;
                     }
-                    session = get_unused_text_buffer();
-                    saved = session;
-                    session = expand_text_control_codes(brainwash_player_side_prefix_text, session);
-                    clear_byte_and_advance(expand_text_control_codes(brainwash_period, append_entity_display_text(target, session)));
-                    display_text_with_fullwidth_adjustment(saved);
+                    text_cursor = get_unused_text_buffer();
+                    message_start = text_cursor;
+                    text_cursor = expand_text_control_codes(brainwash_player_side_prefix_text, text_cursor);
+                    clear_byte_and_advance(expand_text_control_codes(brainwash_period, append_entity_display_text(target, text_cursor)));
+                    display_text_with_fullwidth_adjustment(message_start);
                 }
             }
         } else if (target->creature.state_flags & ACTOR_PLAYER_SIDE) {

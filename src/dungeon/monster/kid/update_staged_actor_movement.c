@@ -34,32 +34,23 @@
 /* ActorRecord.action_phase of the attack. Phases 1 to 3 leave particles. */
 enum KidAttackPhase {
     KID_ATTACK_WAIT_FRAMES = 0, /* wait for the end of the running frames; off screen do the damage at once and go to RETURN */
-    KID_ATTACK_LEAP_BACK = 1, /* leap back, faster and faster */
+    KID_ATTACK_LEAP_BACK = 1, /* leap back, rising faster and faster */
     KID_ATTACK_SLOW_DOWN = 2, /* slow down in the air */
     KID_ATTACK_STRIKE = 3, /* fly forward and do the damage */
     KID_ATTACK_RETURN = 0xFF, /* glide back to the tile centre, spend MP, give control back */
 };
 
-/* Updates an actor's staged movement, particle effects, and return to its tile. */
 /* Animates a backward leap and forward strike with particle trails, resolves damage, then recenters and
  * spends MP. */
-void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *actor)
+void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *actor_sprite, ActorRecord *actor)
 {
     s32 particle_x_offset;
-    u8 *move_frames;
-    s32 move_angle;
-    s32 move_direction;
-    u8 *idle_frames;
-    s32 idle_angle;
-    s32 idle_direction;
     s32 index;
-    s32 return_y_speed;
     s32 return_x_speed;
-    s32 random_offset;
+    s32 particle_y_offset;
     u16 flags;
     s32 vertical_speed;
-    s32 origin_x;
-    s32 origin_y;
+    s32 tilt_or_origin_x;
     s32 x_speed;
     s32 y_speed;
     s32 z_speed;
@@ -91,23 +82,23 @@ void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
                 sprite = particle->sprite;
                 if (body->action_phase < KID_ATTACK_STRIKE) {
                     particle_motion->translation.vx = motion->x.w.i + (rand() & 0xF) - 8;
-                    random_offset = rand();
-                    origin_x = -0x500;
+                    particle_y_offset = rand();
+                    tilt_or_origin_x = -0x500;
                     particle_y = (u16) motion->y.w.i;
-                    random_offset &= 0xF;
-                    particle_motion->rotation.vy = origin_x;
-                    particle_y += random_offset;
+                    particle_y_offset &= 0xF;
+                    particle_motion->rotation.vy = tilt_or_origin_x;
+                    particle_y += particle_y_offset;
                     particle_y -= 8;
                 } else {
                     particle_motion->translation.vx = motion->x.w.i + (rand() & 0xF) + particle_x_offset;
-                    random_offset = rand();
-                    origin_x = -0x200;
+                    particle_y_offset = rand();
+                    tilt_or_origin_x = -ANGLE_STEP;
                     particle_y = (u16) motion->y.w.i;
-                    random_offset &= 0xF;
-                    particle_motion->rotation.vy = origin_x;
-                    particle_y += random_offset;
-                    random_offset = (y_step << 5) - 8;
-                    particle_y += random_offset;
+                    particle_y_offset &= 0xF;
+                    particle_motion->rotation.vy = tilt_or_origin_x;
+                    particle_y += particle_y_offset;
+                    particle_y_offset = (y_step << 5) - 8;
+                    particle_y += particle_y_offset;
                 }
                 particle_motion->translation.vy = particle_y;
                 particle_motion->translation.vz = motion->z.w.i + 8;
@@ -134,19 +125,15 @@ void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
     switch (body->action_phase) {
     case KID_ATTACK_WAIT_FRAMES:
-        flags = tile->flags;
+        flags = actor_sprite->flags;
         if (flags & SPRITE_OFFSCREEN) {
             body->action_phase = KID_ATTACK_RETURN;
-            tile->flags |= SPRITE_ANIM_DONE;
-            resolve_attack_damage_and_effects(actor, tile, actor->creature.facing, 1);
+            actor_sprite->flags |= SPRITE_ANIM_DONE;
+            resolve_attack_damage_and_effects(actor, actor_sprite, actor->creature.facing, 1);
             return;
         }
         if (flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            move_frames = kid_backward_leap_direction_frames;
-            tile->frameTable = move_frames;
-            move_angle = g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing;
-            move_direction = NEAREST_DIRECTION(move_angle);
-            select_sprite_entry(tile, move_frames[move_direction], 0);
+            SELECT_VIEW_FRAMES(actor_sprite, kid_backward_leap_direction_frames, actor->creature.facing);
             motion->velocity_x.v = (-x_step) << 0x12;
             motion->velocity_y.v = (-y_step) << 0x12;
             body->action_state_flags |= ACTION_NO_GRAVITY;
@@ -195,7 +182,7 @@ void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
             motion->velocity_x.v = motion->velocity_y.v = 0;
         }
         if (body->action_timer == 1) {
-            resolve_attack_damage_and_effects(actor, tile, actor->creature.facing, 1);
+            resolve_attack_damage_and_effects(actor, actor_sprite, actor->creature.facing, 1);
             play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         }
         if (body->action_timer <= 0) {
@@ -206,29 +193,24 @@ void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         return;
 
     case KID_ATTACK_RETURN:
-        return_x_speed = tile->tile_x << TILE_SHIFT;
-        origin_x = motion->x.w.i - TILE_SIZE / 2;
-        return_x_speed -= origin_x;
+        return_x_speed = actor_sprite->tile_x << TILE_SHIFT;
+        tilt_or_origin_x = motion->x.w.i - TILE_SIZE / 2;
+        return_x_speed -= tilt_or_origin_x;
         return_x_speed <<= 0xF;
         return_x_speed >>= 1;
         motion->velocity_x.v = return_x_speed;
-        return_y_speed = tile_origin(tile->tile_y);
-        origin_y = motion->y.w.i - TILE_SIZE / 2;
-        return_y_speed -= origin_y;
-        return_y_speed <<= 0xF;
-        return_y_speed >>= 1;
-        motion->velocity_y.v = return_y_speed;
+        motion->velocity_y.v = (distance_to_tile_center(actor_sprite->tile_y, motion->y.w.i) << 15) >> 1;
         if (body->action_timer >= 0xA) {
             motion->velocity_z.v += WORLD_UNITS(1);
         } else {
             motion->velocity_z.v = -body->height_offset.parts.high << 0xD;
         }
-        if (body->action_timer > 0 && !(tile->flags & SPRITE_OFFSCREEN)) {
+        if (body->action_timer > 0 && !(actor_sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = 0;
         actor->creature.state_flags |= ACTOR_HOVERING;
-        set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
+        set_record_integer_tile_center(motion, actor_sprite->tile_x, actor_sprite->tile_y);
         spend_actor_mp(actor, MP_POINTS(1));
         body->action_callback.handler = update_kid_behavior;
         g_dungeon_status.active_actor = 0;
@@ -237,11 +219,8 @@ void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         actor->creature.state_flags |= ACTOR_GROUNDED;
         body->tail.scratch.kid.bob_frame = 7;
-        idle_frames = kid_alt_direction_frames;
-        tile->frameTable = idle_frames;
-        idle_angle = g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing;
-        idle_direction = NEAREST_DIRECTION(idle_angle);
-        select_sprite_entry(tile, idle_frames[idle_direction], 2);
+        actor_sprite->frameTable = kid_alt_direction_frames;
+        select_sprite_entry(actor_sprite, kid_alt_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 2);
         if (actor->creature.pending_turn_updates == 0) {
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         } else {

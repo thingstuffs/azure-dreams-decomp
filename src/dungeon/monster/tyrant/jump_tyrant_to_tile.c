@@ -20,6 +20,7 @@
 #include "dungeon/data.h"
 #include "dungeon/monster/tyrant_frames.h"
 #include "dungeon/monster/tyrant/spawn.h"
+#include "dungeon/monster/tyrant/update_tyrant_actor.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
@@ -114,7 +115,7 @@ void jump_tyrant_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
 finish:
         if (check_actor_floor_trap(sprite, actor) > 0) {
-            body->action_callback.handler = tyrant_slot_f_action_callback;
+            body->action_callback.handler = update_tyrant_behavior;
             on_actor_status_updated(actor);
         }
     }

@@ -1,4 +1,4 @@
-/* Dispatch idle town actors and clear their status before target updates. */
+/* Town sprite animation: advance it unless it is held, or end the hold and select a frame. */
 
 #include "common.h"
 #include "town/system/person_idle_dispatch.h"
@@ -9,8 +9,6 @@
 
 
 
-/* Calls the handler when the object status is zero. */
-
 /* Advances the sprite animation only while the object's animation_hold is zero. */
 void advance_sprite_unless_held(TownObjectRecord *object, struct SpriteFrameState *sprite, s32 unused_a, s32 unused_b) {
     if (object->animation_hold == 0) {
@@ -20,13 +18,13 @@ void advance_sprite_unless_held(TownObjectRecord *object, struct SpriteFrameStat
 
 
 /* End the animation hold and select the sprite frame.
- * source is the address of a SpriteSourceEntry or, when the object has shared_animation, the number of a table. */
-void clear_animation_hold_and_select_sprite_frame(TownObjectRecord *object, struct SpriteFrameState *sprite, void *source, s16 frame_index) {
+ * source_or_index holds the frames or, when the object has shared_animation, the number of a sprite group. */
+void clear_animation_hold_and_select_sprite_frame(TownObjectRecord *object, struct SpriteFrameState *sprite,
+                                             TownAnimationSource source_or_index, s16 frame_index) {
     object->animation_hold = 0;
     if (object->shared_animation == 0) {
-        select_record_entry_and_value(sprite, source, frame_index);
+        select_record_entry_and_value(sprite, source_or_index.frames, frame_index);
         return;
-    } else {
-        select_sprite_entry(sprite, (s32)source, frame_index); /* a shared animation passes its table number here */
     }
+    select_sprite_entry(sprite, source_or_index.group, frame_index);
 }

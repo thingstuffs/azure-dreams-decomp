@@ -36,12 +36,10 @@ enum BlumeBrainwashPhase {
  * to its action dispatch. */
 void update_blume_brainwash(ActorRecord *body, ObjectPosition *source_pos, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    SVECTOR map_offset;
-    SignedPair16 velocity_table[8] = {
+    SVECTOR attachment_offset;
+    SignedPair16 velocity_table[DIRECTION_COUNT] = {
         { 1, 0 }, { 2, 2 }, { 0, 1 }, { -2, 2 }, { -1, 0 }, { -2, -2 }, { 0, -1 }, { 2, -2 }
     };
-    s16 frame;
-    s16 timer;
 
     switch (body->action_phase) {
     case BLUME_BRAINWASH_BEGIN:
@@ -54,24 +52,21 @@ void update_blume_brainwash(ActorRecord *body, ObjectPosition *source_pos, Sprit
 
     /* fallthrough */
     case BLUME_BRAINWASH_SPREAD:
-        frame = body->action_timer;
-        if (frame == 0 || frame == 7) {
+        if (body->action_timer == 0 || body->action_timer == 7) {
             s16 particle_index;
 
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 play_sound_if_enabled(0x80D);
             }
 
-            particle_index = 0;
-
-            for (; particle_index < 5; particle_index++) {
+            for (particle_index = 0; particle_index < 5; particle_index++) {
                 s16 offset_x;
                 s16 offset_y;
                 ObjectPosition *position;
                 SpriteFrameState *render;
                 DirectionalParticlesAndResetActorBody *motion;
                 u8 animation;
-                SpriteFrameState *map;
+                SpriteFrameState *actor_sprite;
                 ObjectNodeHeader *particle;
 
                 particle = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
@@ -97,11 +92,11 @@ void update_blume_brainwash(ActorRecord *body, ObjectPosition *source_pos, Sprit
                 position->y.w.i = source_pos->y.w.i;
                 position->z.w.i = source_pos->z.w.i;
 
-                map = NODE_HEADER(body)->sprite;
-                if (get_sprite_attachment_vector(map->source, map, &map_offset, 1)) {
-                    position->x.w.i += map_offset.vx;
-                    position->y.w.i += map_offset.vy;
-                    position->z.w.i += map_offset.vz;
+                actor_sprite = NODE_HEADER(body)->sprite;
+                if (get_sprite_attachment_vector(actor_sprite->source, actor_sprite, &attachment_offset, 1)) {
+                    position->x.w.i += attachment_offset.vx;
+                    position->y.w.i += attachment_offset.vy;
+                    position->z.w.i += attachment_offset.vz;
                 }
 
                 offset_x = (rand() & 0x1F) - 0x10;
@@ -121,15 +116,14 @@ void update_blume_brainwash(ActorRecord *body, ObjectPosition *source_pos, Sprit
                 render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
             }
 
-            particle_index = 0;
             {
-                for (; particle_index < 4; particle_index++) {
+                for (particle_index = 0; particle_index < 4; particle_index++) {
                     s16 offset_x;
                     s16 offset_y;
                     ObjectPosition *position;
                     GrowingCollidingEffectBody *motion;
                     SpriteFrameState *render;
-                    SpriteFrameState *map;
+                    SpriteFrameState *actor_sprite;
                     ObjectNodeHeader *particle;
 
                     particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
@@ -152,11 +146,11 @@ void update_blume_brainwash(ActorRecord *body, ObjectPosition *source_pos, Sprit
                     position->y.w.i = source_pos->y.w.i;
                     position->z.w.i = source_pos->z.w.i;
 
-                    map = NODE_HEADER(body)->sprite;
-                    if (get_sprite_attachment_offset(map->source, map, &map_offset, 1)) {
-                        position->x.w.i += map_offset.vx;
-                        position->y.w.i += map_offset.vy;
-                        position->z.w.i += map_offset.vz;
+                    actor_sprite = NODE_HEADER(body)->sprite;
+                    if (get_sprite_attachment_offset(actor_sprite->source, actor_sprite, &attachment_offset, 1)) {
+                        position->x.w.i += attachment_offset.vx;
+                        position->y.w.i += attachment_offset.vy;
+                        position->z.w.i += attachment_offset.vz;
                     }
 
                     offset_x = (rand() & 0x1F) - 0x10;
@@ -184,20 +178,15 @@ void update_blume_brainwash(ActorRecord *body, ObjectPosition *source_pos, Sprit
 
         body->action_timer++;
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            void *active_object;
-
             body->action_phase++;
-            active_object = actor->creature.target;
-            if (active_object != 0) {
-                try_toggle_brainwash_status(actor, active_object);
+            if (actor->creature.target != 0) {
+                try_toggle_brainwash_status(actor, actor->creature.target);
             }
         }
         return;
 
     case BLUME_BRAINWASH_WAIT_FRAMES:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            s32 direction_index;
-
             source_pos->velocity_x.v = source_pos->velocity_y.v = source_pos->velocity_z.v = 0;
             set_record_integer_tile_center(source_pos, sprite->tile_x, sprite->tile_y);
             if (sprite->frameTable != blume_direction_frames) {
@@ -205,9 +194,8 @@ void update_blume_brainwash(ActorRecord *body, ObjectPosition *source_pos, Sprit
 
                 sprite->frameTable = blume_direction_frames;
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
-                direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
                 facing_frames = sprite->frameTable;
-                select_sprite_entry(sprite, facing_frames[direction_index & DIRECTION_MASK], 0);
+                select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
                 body->action_timer = 0x14;
                 body->action_phase++;
             }
@@ -215,8 +203,7 @@ void update_blume_brainwash(ActorRecord *body, ObjectPosition *source_pos, Sprit
         return;
 
     case BLUME_BRAINWASH_FINISH:
-        timer = body->action_timer--;
-        if (timer <= 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if (body->action_timer-- <= 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             spend_actor_mp(actor, MP_POINTS(16));
             body->action_callback.handler = dispatch_monster_actions_with_special;
             g_dungeon_status.active_actor = 0;

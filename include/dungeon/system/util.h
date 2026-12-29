@@ -26,7 +26,7 @@
 typedef struct PulsingEffectWork {
     /* PAD: Bytes 0x00-0x03, 0x08-0x63 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[4];
-    void *target;
+    ActorRecord *target;
     u8 pad_08[0x5C];
     s16 phase;
     s16 timer;
@@ -34,7 +34,7 @@ typedef struct PulsingEffectWork {
     s16 brightness;
 } PulsingEffectWork;
 
-void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition *unused_position, SpriteFrameState *render_state);
 
 /* Tick counter stored in the body of each timed status node. */
 typedef struct TimedStatusObjectBody {
@@ -46,12 +46,12 @@ void finish_pending_action_after_delay(TimedStatusObjectBody *counter);
 /* Text glyphs and the two lists read by transform_linked_quad_batches. */
 typedef struct SinePulseBody {
     CommandSlot **commands;
-    u32 *colors;
-    u16 draw_flags;
+    SpriteColor *tints;
+    u16 projection_mode;
     u8 pad_0A[2];
     s32 phase;
     SpritePartTexture glyphs[12];
-    u32 glyph_color;
+    SpriteColor glyph_color;
     u8 pad_A4[0x2C];
     CommandSlot *command_list[2];
 } SinePulseBody;
@@ -61,7 +61,7 @@ typedef struct SinePulseNode {
     SinePulseBody body;
 } SinePulseNode;
 
-void update_sine_pulse_color(SinePulseBody *, s32, SpriteFrameState *);
+void update_sine_pulse_color(SinePulseBody *, ObjectPosition *, SpriteFrameState *);
 
 struct DungeonParameters;
 extern struct DungeonParameters pulsing_effect_ellipse_parameters; /* create_textured_ellipse_effect gives it to draw_textured_ellipse */

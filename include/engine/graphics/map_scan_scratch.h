@@ -23,7 +23,7 @@ typedef struct MapScanScratch {
     s32 depth; /* average of the first three corners, then of all four */
     u8 pad_CC[0x8];
     s32 fourth_depth;
-    s32 flag; /* the tower's: GTE flag of the projection */
+    s32 flag; /* the tower's: GTE flag after the projection and the test for faces turned away */
     s32 clip_area; /* negative: the face is turned away */
     MapCellVertex v[4];
     u8 pad_100[0x10];
@@ -41,7 +41,7 @@ typedef struct MapScanScratch {
     s32 neighbor_index; /* the tower's, as is min_height */
     u8 pad_140[0x4];
     s32 cell_index;
-    s32 min_height; /* a side face with a corner below this is not drawn */
+    s32 min_height; /* a side face with no corner above this height (a smaller Z) is not drawn */
     s32 last_normal; /* the normal lit_color was made for */
 } MapScanScratch;
 

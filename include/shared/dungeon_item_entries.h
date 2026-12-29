@@ -28,7 +28,8 @@ typedef struct DungeonItemEntry {
 #define TRAP_HIDDEN 0x80 /* not seen yet; only a hidden trap goes off */
 
 /* The flags of a familiar. */
-#define FAMILIAR_RECORD_MASK 0x1F /* carried by the player: index of its record, 0 to 19 */
+#define FAMILIAR_RECORD_MASK 0x1F /* carried by the player: index of its record, 0 to 19, or 20 for the familiar the
+                                   * player lifts */
 #define TOWN_MONSTER_RECORD_MASK 0x3F /* kept in town: index into GameState.town_monsters */
 
 /* The flags in a list of goods. */
@@ -48,6 +49,7 @@ extern DungeonItemEntry temporary_item_record;
 /* Position metadata paired with a floor item. The floor generators walk
  * twelve-byte entries. Setup clears 64 entries with 0x300 bytes. The lift and
  * drop paths read both heights. The renderer consumes the sprite source at +8. */
+struct SpritePartCommand;
 typedef struct DungeonItemPosition {
     unsigned char x;
     unsigned char y;
@@ -55,7 +57,7 @@ typedef struct DungeonItemPosition {
     short ground_height;
     unsigned char pad_06;
     unsigned char field_07;
-    void *sprite_source_word; /* the item's sprite source: get_item_sprite_source, or the thrown item's own source */
+    struct SpritePartCommand *sprite_source; /* the item's sprite source: get_item_sprite_source, or the thrown item's own source */
 } DungeonItemPosition;
 extern DungeonItemPosition dungeon_ground_item_positions[GROUND_ITEM_COUNT];
 #endif

@@ -38,7 +38,7 @@ s32 apply_monster_location_reveal_item(ActorRecord *target, DungeonItemEntry *it
         return 0;
     }
 
-    if ((u32)target < KSEG1_BASE) {
+    if (!ITEM_TARGET_IS_RESUMED(target)) {
         display_actor_item_status_message(target, item);
         if (feed_actor_restore_mp(target,
                           species_feed_gains[target->creature.species] & FEED_GAIN_MASK,

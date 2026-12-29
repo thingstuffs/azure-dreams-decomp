@@ -5,12 +5,13 @@
 #include "town/shop/state.h"
 #include "town/shop/item.h"
 #include "shared/game_state.h"
+#include "town/shop/item_lookup.h"
 
 /* Create an object (linked at list_head when one is given) and initialize its state, releasing the state if setup fails. */
 ObjectNodeHeader *create_item_menu_object(ObjectNodeHeader **list_head) {
     ObjectNodeHeader *object;
-    ItemMenuState *state;
-    DungeonItemEntry **initializer;
+    ItemMenuState *menu_state;
+    DungeonItemEntry **items;
     s32 count;
     void *result;
 
@@ -21,28 +22,28 @@ ObjectNodeHeader *create_item_menu_object(ObjectNodeHeader **list_head) {
     }
 
     if (object != 0) {
-        initializer = GAME_STATE->item_list;
-        state = NODE_BODY(object);
-        state->entries = initializer;
-        state->count = func_800B0718();
-        state->list_head = list_head;
-        count = state->count;
+        items = GAME_STATE->item_list;
+        menu_state = NODE_BODY(object);
+        menu_state->entries = items;
+        menu_state->count = func_800B0718();
+        menu_state->list_head = list_head;
+        count = menu_state->count;
         if (count != 0) {
-            state->last_page = (count - 1) / 10;
+            menu_state->last_page = (count - 1) / 10;
         }
         set_message_mode(1);
         call_message_mode_handler();
-        state->menu_object = create_item_menu_child_object((ItemMenuStateNode *)object);
-        result = state->menu_object;
+        menu_state->menu_object = create_item_menu_child_object(object);
+        result = menu_state->menu_object;
         if (result != 0) {
             result = create_floating_number_widget(object, 0x48, -0x5C);
-            state->dual_buffer_object = result;
+            menu_state->number_widget = result;
         }
     }
     if (object == 0 || result != 0) {
         return object;
     }
-    release_item_menu_object(state);
+    release_item_menu_object(menu_state);
     return 0;
 }
 
@@ -52,7 +53,7 @@ void release_item_menu_object(ItemMenuState *menu_state) {
     NODE_MARK_REMOVE(menu_state);
     release_item_menu_child_object(child);
     schedule_item_menu_child_release(menu_state->display_controller);
-    set_advance_inner_value_callback(menu_state->dual_buffer_object);
+    set_advance_inner_value_callback(menu_state->number_widget);
     enqueue_script_message_command();
     check_and_carry_selected_item();
 }

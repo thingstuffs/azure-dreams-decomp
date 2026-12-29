@@ -10,7 +10,7 @@
  */
 void set_animation_part_draw_callback_by_id(SpriteFrameState *sprite, SpritePartCallback callback, s32 entry_id) {
     SpriteBundle **resource = sprite->animation_resource;
-    AnimationFrameEntry *entry = (AnimationFrameEntry *)&(*resource)->parts.list.groups[(*resource)->parts.group_count];
+    AnimationFrameEntry *entry = sprite_list_frame_entries(&(*resource)->parts);
     SpritePartCommand *part;
 
     for (; entry < (*resource)->parts.listEnd.entry; entry++) {

@@ -14,19 +14,20 @@
 #include "script_symbols.h"
 
 
-/* Spawns particles around the origin, emits a burst, then marks the effect finished. */
+/* Spawns particles that draw in to the origin until F_selfy_magic_trg is set, then spawns a burst outward and
+ * retires. */
 void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, ObjectPosition *origin)
 {
     s32 state;
     s16 timer;
-    s32 spawn_count;
+    s32 spawn_index;
     s32 rand_value;
     ObjectNodeHeader *object;
     SpriteFrameState *sprite;
-    TownBurstParticleBody *motion;
+    TownBurstParticleBody *particle;
     ObjectPosition *position;
     ObjectPosition *velocity;
-    void (*object_type_2)();
+    void (*update_callback)();
     SpriteSourceEntry *sprite_type_2;
 
     timer = self->timer - 1;
@@ -34,16 +35,16 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
     self->timer = timer;
     switch (state) {
     case 0:
-        spawn_count = 7;
-        object_type_2 = update_effect_motion_size_and_brightness;
+        spawn_index = 7;
+        update_callback = update_effect_motion_size_and_brightness;
         sprite_type_2 = town_burst_particle_sprite_sources;
-        while (spawn_count >= 0) {
+        while (spawn_index >= 0) {
             object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (object != 0) {
-                object->update_callback = object_type_2;
+                object->update_callback = update_callback;
                 register_node(object, project_sprite_chain);
                 sprite = object->sprite;
-                motion = NODE_BODY(object);
+                particle = NODE_BODY(object);
 
                 rand_value = rand();
                 position = object->position;
@@ -55,20 +56,20 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
                 position = object->position;
                 position->z.v = origin->z.v + (((rand_value & 0x1FF) - 0x100) << 13);
 
-                motion->target_x = origin->x.w.i;
-                motion->target_y = origin->y.w.i;
-                motion->target_z = origin->z.w.i;
+                particle->target_x = origin->x.w.i;
+                particle->target_y = origin->y.w.i;
+                particle->target_z = origin->z.w.i;
                 sprite->scale_x = sprite->scale_y = 0x100;
                 sprite->tpage_abr = BLEND_ADD;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                motion->ticks_left = 6;
+                particle->ticks_left = 6;
                 sprite->frame_entry = sprite_type_2;
                 sprite->source = sprite_type_2->source;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 sprite->color.word = 0x101010;
             }
-            spawn_count--;
+            spawn_index--;
         }
         if (test_resident_bit(F_selfy_magic_trg) != 0) {
             self->state++;
@@ -78,16 +79,16 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
 
     case 1:
     {
-        void (*object_type)();
+        void (*burst_callback)();
         SpriteSourceEntry *sprite_type;
-        spawn_count = 0x64;
-        object_type = update_effect_motion_size_and_brightness;
+        spawn_index = 0x64;
+        burst_callback = update_effect_motion_size_and_brightness;
         sprite_type = town_burst_particle_sprite_sources;
-        while (spawn_count >= 0) {
+        while (spawn_index >= 0) {
             object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-            motion = NODE_BODY(object);
+            particle = NODE_BODY(object);
             if (object != 0) {
-                object->update_callback = object_type;
+                object->update_callback = burst_callback;
                 register_node(object, project_sprite_chain);
                 sprite = object->sprite;
 
@@ -113,15 +114,15 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
                 sprite->scale_x = sprite->scale_y = ONE / 8;
                 sprite->tpage_abr = BLEND_ADD;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                motion->ticks_left = 0xF;
-                motion->phase = 1;
+                particle->ticks_left = 0xF;
+                particle->phase = 1;
                 sprite->frame_entry = sprite_type;
                 sprite->source = sprite_type->source;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 sprite->color.word = COLOR_NEUTRAL;
             }
-            spawn_count--;
+            spawn_index--;
         }
         self->timer = 0x10; self->state++;
         return;

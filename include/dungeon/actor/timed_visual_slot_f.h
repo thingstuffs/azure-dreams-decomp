@@ -6,12 +6,12 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-extern u8 timed_visual_slot_f_return_frames[];
-extern u8 timed_visual_slot_f_wait_frames[];
+extern u8 zu_slot_f_bark_return_direction_frames[];
+extern u8 zu_slot_f_bark_wait_direction_frames[];
 
-void update_zu_bark_slot_f(ActorRecord *body, ObjectPosition *motion_input, SpriteFrameState *sprite, ActorRecord *actor);
+void update_zu_bark_slot_f(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 #include "dungeon/actor/timed_visual_scale_steps.h"
-extern const ParameterRecord5 zu_slot_f_timed_effect_scale_x_steps;
-extern const ParameterRecord5 zu_slot_f_timed_effect_scale_y_steps;
+extern const ParameterRecord5 zu_slot_f_bark_scale_x_steps;
+extern const ParameterRecord5 zu_slot_f_bark_scale_y_steps;
 #endif

@@ -20,7 +20,7 @@
 /* Advance the entity along its path and update its heading and movement state. */
 void advance_entity_along_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 heading;
-    s32 x;
+    s32 x_result_or_steps;
     s32 y;
 
 
@@ -42,15 +42,15 @@ void advance_entity_along_path(ActorRecord *body, ObjectPosition *position, Spri
         SELECT_VIEW_FRAMES(sprite, ghosh_move_direction_frames, actor->creature.facing);
     }
 
-    x = sprite->tile_x;
+    x_result_or_steps = sprite->tile_x;
     y = sprite->tile_y;
-    update_map_cell_flags_with_item_limit(x, y,
+    update_map_cell_flags_with_item_limit(x_result_or_steps, y,
                   (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
-    heading = get_rounded_facing_and_rounding_flag(x, y,
+    heading = get_rounded_facing_and_rounding_flag(x_result_or_steps, y,
                             actor->creature.path_x[actor->creature.action_param],
                             actor->creature.path_y[actor->creature.action_param],
                             &body->action_state_flags);
-    x = check_movement_clearance_and_height(heading, sprite, actor, HEIGHT_STEP);
+    x_result_or_steps = check_movement_clearance_and_height(heading, sprite, actor, HEIGHT_STEP);
     sprite->tile_x = actor->creature.path_x[actor->creature.action_param];
     sprite->tile_y = actor->creature.path_y[actor->creature.action_param];
     actor->creature.action_param++;
@@ -58,7 +58,7 @@ void advance_entity_along_path(ActorRecord *body, ObjectPosition *position, Spri
                   (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
     actor->creature.facing = heading;
 
-    if (x == MOVE_UP) {
+    if (x_result_or_steps == MOVE_UP) {
         if (!(g_dungeon_status.flags & TURN_FAST) && !(sprite->flags & SPRITE_OFFSCREEN)) {
             func_8016C698(body, position, sprite, actor);
         } else {
@@ -76,8 +76,8 @@ void advance_entity_along_path(ActorRecord *body, ObjectPosition *position, Spri
     }
 
     body->action_timer = 8;
-    x = actor->creature.movement_queue_state;
-    if (x > 0) {
-        body->action_timer = 8 / x;
+    x_result_or_steps = actor->creature.movement_queue_state;
+    if (x_result_or_steps > 0) {
+        body->action_timer = 8 / x_result_or_steps;
     }
 }

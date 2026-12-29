@@ -12,21 +12,21 @@ s32 process_current_cell_and_clear(struct SceneObjectSet *set, s32 entry_index);
 s32 apply_choice_or_reserve_sequence(struct SceneObjectSet *set, s32 entry_index);
 s32 apply_flagged_choice_and_reserve_unless_pad20(struct SceneObjectSet *set, s32 entry_index);
 s32 select_based_parameters(struct SceneObjectSet *set, s32 entry_index);
-void *select_hospital_response_by_naoruru_flag(struct SceneObjectSet *callerValue, s32 unused, s32 callerData);
-s32 *set_entry_flag_and_get_response(struct SceneObjectSet *first_input, s32 second_input);
-s32 process_entry_unless_sbs22_pad28(struct SceneObjectSet *handler_arg_a, s32 handler_arg_b);
-s32 apply_choice_or_mark_by_sbs22_pad28(struct SceneObjectSet *handler_arg_a, s32 handler_arg_b);
-s32 pass_entry_unless_pad29_set(struct SceneObjectSet *slot_index, s32 slot_value);
-s32 pass_entry_unless_pad28_set(struct SceneObjectSet *slot_index, s32 slot_value);
+void *select_hospital_response_by_naoruru_flag(struct SceneObjectSet *set, s32 unused, s32 person_id);
+u8 *set_entry_flag_and_get_response(struct SceneObjectSet *set, s32 entry_index);
+s32 process_entry_unless_sbs22_pad28(struct SceneObjectSet *set, s32 entry_index);
+s32 apply_choice_or_mark_by_sbs22_pad28(struct SceneObjectSet *set, s32 entry_index);
+s32 pass_entry_unless_pad29_set(struct SceneObjectSet *set, s32 entry_index);
+s32 pass_entry_unless_pad28_set(struct SceneObjectSet *set, s32 entry_index);
 s32 pass_entry_if_pad28_or_pad29(struct SceneObjectSet *set, s32 entry_index);
 s32 forward_to_process_checked_entry(struct SceneObjectSet *set, s32 entry_index);
 s32 process_entry_if_sbs22_pad29(struct SceneObjectSet *set, s32 entryIndex);
 void *get_gym_fixed_entry_record(void);
 s32 apply_choice_with_sbs22_pad28_29_bypass(struct SceneObjectSet *set, s32 entry_index);
-s32 run_sbs22_pad28_hooks_or_mark_choice(SceneObjectSet *primaryInput, s32 secondaryInput);
+s32 run_sbs22_pad28_hooks_or_mark_choice(SceneObjectSet *set, s32 entry_index);
 s32 snap_player_beside_actor(void);
 void remove_carried_item_and_compact_list(s32 slotIndex);
-s32 record_checked_entry_result(struct SceneObjectSet *check_input_1, s32 check_input_2);
+s32 record_checked_entry_result(struct SceneObjectSet *set, s32 entry_index);
 void set_flag_from_indexed_entry(struct SceneObjectSet *set, s32 entry_index);
 
 s32 func_80019928(void *object, s32 entry_index);
@@ -34,7 +34,7 @@ s32 process_entry_set_pad36_on_failure(struct SceneObjectSet *set, s32 entry_ind
 
 u8 *get_second_weapon_shop_followup_script(void);
 u8 *get_shared_scene_result(void);
-void *lookup_scene_entry_with_kind_overrides(struct SceneObjectSet *key, s32 unused, s32 person_id);
+void *lookup_scene_entry_with_kind_overrides(struct SceneObjectSet *set, s32 unused, s32 person_id);
 s32 apply_scene_entry_values(struct SceneObjectSet *set, s32 entry_index);
 void *apply_scene_record_value(struct SceneObjectSet *set, s32 unused, s32 lookup_key);
 void dispatch_scene_entry_table(void);
@@ -46,13 +46,13 @@ s32 apply_flagged_choice_after_library_step(struct SceneObjectSet *set, s32 entr
 void store_scene_value_pair(struct SceneObjectSet *set, s32 choice_index);
 s32 store_pair_and_process_entry(struct SceneObjectSet *row, s32 entry_index);
 
-s32 store_pair_and_test_entry_flags(struct SceneObjectSet *set, s32 value);
+s32 store_pair_and_test_entry_flags(struct SceneObjectSet *set, s32 entry_index);
 
 void *lookup_race_track_entry(struct SceneObjectSet *set, s32 unused, s32 person_id);
 
 void release_lshop_entry_and_compact(s32 slot_index);
 
-s32 are_all_script_flags_set(s16 *values);
+s32 are_all_script_flags_set(s16 *flag_ids);
 
 /* Set the current town scene entry state byte to 3. */
 void set_selected_entry_state_3(void);
@@ -61,5 +61,9 @@ extern u8 race_track_entry_50_override_response[];
 extern u8 race_track_entry_21_override_response[];
 extern u8 grandpa_house_kind_46_override_response[];
 extern ScenePositionEntry scene_operation_5be_entries[];
+void request_home_bath_rescan(void);
+
+/* enable_position_offset.c */
+void request_vivian_outing_rescan(void);
 
 #endif

@@ -4,13 +4,13 @@
 #include "engine/util.h"
 
 /* Allocates and initializes sub-buffers, returning 1 if all steps succeed. */
-s32 allocate_selection_menu_entry_buffers(MenuSelectionBody *menu, s32 allocation_arg)
+s32 allocate_selection_menu_entry_buffers(MenuSelectionBody *menu, s32 entry_count)
 {
     void **sub_buffers = menu->buffers;
     s32 success = 0;
     void *buffer_address;
 
-    buffer_address = rebuild_pointer_pool(sub_buffers, allocation_arg, 0xC);
+    buffer_address = rebuild_pointer_pool(sub_buffers, entry_count, 0xC);
     menu->widgets = buffer_address;
     if (buffer_address != 0) {
         buffer_address = allocate_entry_slots(sub_buffers, 9, 0xC);

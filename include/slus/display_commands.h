@@ -92,9 +92,8 @@ typedef struct TextureWindowCommand {
  * part of a shaded textured quad, color of a flat or shaded quad or a line, fan of an ellipse, mode of a draw mode and
  * window of a texture window. The slot after a shaded command has no code of its own: the command before it says that it
  * holds colors. build_tinted_gradient_rect writes quads, colours and a draw mode slot by slot, card_background_init_prims a
- * fan, its colours and a draw mode, the text builders part (a glyph or an icon). init_tpage_prims and
- * card_background_build_draw_packets write their four commands, the texture windows among them, through Prim12, another
- * record of the slot.
+ * fan, its colours and a draw mode, the text builders part (a glyph or an icon), init_tpage_prims and
+ * card_background_build_draw_packets two windows, a part and a draw mode.
  * common is the frame every kind begins with, and the texture of a textured quad: for that kind common and part have the
  * same members, and the drawing routines read as common.texture what the text builders wrote as part. words is the slot
  * as draw_tinted_node_sprites copies it, whatever its kind. It places no corners when words[2] is zero. */
@@ -108,6 +107,14 @@ typedef union CommandSlot {
     SpritePartTexture part;
     PacketColorWords colors;
 } CommandSlot;
+
+/* An address in the list that transform_linked_quad_batches draws (QuadBatch.commands) may stand there without its top
+ * bit. When a floating number widget has faded out, update_floating_number_widget_fade calls noop_release_notification, an
+ * empty routine in this game, for the slots marked so. create_pulsing_effect_object marks its text too, but nothing reads the
+ * mark there. The drawer puts the bit back on its own copy, never in the list. */
+#define COMMAND_SLOT_WITH_NOTICE(slot) ((CommandSlot *)((unsigned long)(slot) & 0x7FFFFFFF))
+#define COMMAND_SLOT_HAS_NOTICE(slot) ((s32)(slot) > 0)
+#define COMMAND_SLOT_ADDRESS(slot) ((CommandSlot *)((unsigned long)(slot) | 0x80000000))
 
 /* Shaded quad (0x38, 0x3A semi-transparent): the command carries the first corner's colour, the slot
  * after it the other three corners' colours. */

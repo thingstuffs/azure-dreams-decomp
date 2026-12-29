@@ -16,7 +16,7 @@ CommandSlot *format_item_amount_and_marks(SpritePartTexture *glyphs, DungeonItem
 {
     u8 text[0x20];
     s32 category;
-    s32 kind;
+    s32 name_format;
 
     memset(text, ' ', 0x20);
     text[0x1F] = 0;
@@ -26,15 +26,15 @@ CommandSlot *format_item_amount_and_marks(SpritePartTexture *glyphs, DungeonItem
     }
 
     category = item->kind;
-    kind = itemCategoryTable[category].name_format;
-    if (kind >= ITEM_FORMAT_TRAP) {
+    name_format = itemCategoryTable[category].name_format;
+    if (name_format >= ITEM_FORMAT_TRAP) {
         return 0;
     }
 
-    if (kind == ITEM_FORMAT_FAMILIAR) {
-        s32 subtype = item->flags & FAMILIAR_RECORD_MASK;
-        if ((subtype < 0x14) && (runtime_dispatch_mode_alias[0] != SCENE_CATEGORY_TOWN)) {
-            ActorRecord *entry = resolve_familiar_slot_value(subtype);
+    if (name_format == ITEM_FORMAT_FAMILIAR) {
+        s32 familiar_slot = item->flags & FAMILIAR_RECORD_MASK;
+        if ((familiar_slot < FAMILIAR_RECORD_COUNT) && (runtime_dispatch_mode_alias[0] != SCENE_CATEGORY_TOWN)) {
+            ActorRecord *entry = resolve_familiar_slot_value(familiar_slot);
             if (entry->creature.hp == 0) {
                 text[0] = GLYPH_BAD_MARK;
             }
@@ -63,7 +63,7 @@ CommandSlot *format_item_amount_and_marks(SpritePartTexture *glyphs, DungeonItem
             text[0xD] = '9';
             text[0x10] = 'G';
         }
-        else if (kind == ITEM_FORMAT_EQUIPMENT) {
+        else if (name_format == ITEM_FORMAT_EQUIPMENT) {
             s8 modifier = item->amount;
             if (modifier != 0) {
                 text[0xA] = (modifier > 0) ? GLYPH_SMALL_PLUS : GLYPH_SMALL_MINUS;
@@ -72,7 +72,7 @@ CommandSlot *format_item_amount_and_marks(SpritePartTexture *glyphs, DungeonItem
             }
         }
 
-        if (kind == ITEM_FORMAT_EQUIPMENT) {
+        if (name_format == ITEM_FORMAT_EQUIPMENT) {
             if (item->flags & ITEM_CURSED) {
                 text[0xD] = '\n';
                 text[0xE] = GLYPH_BAD_MARK;

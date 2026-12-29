@@ -13,7 +13,7 @@ void fade_completed_race_track_color(KeimaFadeState *effect) {
     phase_value = effect->phase;
     switch (phase) {
     case 0:
-        if (owner->flags & NODE_REMOVE) {
+        if (owner->flags & KEIMA_CLOSE_DISPLAYS) {
             effect->phase = phase_value + 1;
         }
         break;

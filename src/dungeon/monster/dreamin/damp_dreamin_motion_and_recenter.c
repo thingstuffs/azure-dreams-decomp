@@ -15,7 +15,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 
-/* Updates timed directional movement and settles the entity at its grid position. */
+/* Applies the HP change; at zero HP starts the defeat sequence, else knocks the actor after a short delay, eases it
+ * onto its tile and resumes its actions. */
 void update_dreamin_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
     s16 *direction_y;

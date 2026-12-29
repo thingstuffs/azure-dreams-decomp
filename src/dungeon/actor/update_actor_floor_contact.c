@@ -14,16 +14,16 @@
 
 
 
-/* Run entity callbacks, advance movement, and resolve floor contact. */
+/* Runs the Wall of Fire: its action, motion and landing. It is always marked as asleep. */
 void update_wall_of_fire(ActorRecord *actor, ObjectPosition *motion_arg, SpriteFrameState *sprite)
 {
     ActorRecord *object = actor;
     register ObjectPosition *motion = motion_arg;
-    SpriteFrameState *entity = sprite;
+    SpriteFrameState *actor_sprite = sprite;
     ActorRecord *object_base = object;
     ActorActionHandler callback;
     s16 floor_height;
-    u16 entity_flags;
+    u16 sprite_flags;
     u16 global_flags = g_dungeon_status.flags;
 
     if (global_flags & TURN_ACTORS_CHOOSE) {
@@ -33,14 +33,14 @@ void update_wall_of_fire(ActorRecord *actor, ObjectPosition *motion_arg, SpriteF
 
     callback = object_base->action_callback.handler;
     if (callback != 0) {
-        callback(object_base, motion, entity, object_base);
+        callback(object_base, motion, actor_sprite, object_base);
     }
-    floor_contact_callbacks[object_base->action_id](object_base, motion, entity, object_base);
+    floor_contact_callbacks[object_base->action_id](object_base, motion, actor_sprite, object_base);
 
-    entity_flags = entity->flags;
-    if (!(entity_flags & SPRITE_OFFSCREEN)) {
-        if (!(entity_flags & SPRITE_UPDATED_THIS_FRAME)) {
-            advance_sprite_animation_and_textures(entity);
+    sprite_flags = actor_sprite->flags;
+    if (!(sprite_flags & SPRITE_OFFSCREEN)) {
+        if (!(sprite_flags & SPRITE_UPDATED_THIS_FRAME)) {
+            advance_sprite_animation_and_textures(actor_sprite);
         }
     }
 
@@ -75,7 +75,7 @@ void update_wall_of_fire(ActorRecord *actor, ObjectPosition *motion_arg, SpriteF
 
             if ((object_base->creature.state_flags) & ACTOR_REFRESH_GROUND) {
                 object_base->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
-                floor_height = sample_terrain_surface_height(tile_center(entity->tile_x), tile_center(entity->tile_y),
+                floor_height = sample_terrain_surface_height(tile_center(actor_sprite->tile_x), tile_center(actor_sprite->tile_y),
                     (object_base->creature.ground_height) - HEIGHT_STEP);
                 object->height_offset.parts.high += (object_base->creature.ground_height) - floor_height;
                 object_base->creature.ground_height = floor_height;
@@ -89,6 +89,6 @@ void update_wall_of_fire(ActorRecord *actor, ObjectPosition *motion_arg, SpriteF
 
     motion->z.w.i = (object_base->creature.ground_height)
         + object->height_offset.parts.high;
-    entity->flags |= SPRITE_UPDATED_THIS_FRAME;
+    actor_sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
     object_base->creature.state_flags |= ACTOR_ASLEEP;
 }

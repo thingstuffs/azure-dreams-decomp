@@ -1,18 +1,18 @@
-/* Actor data references. */
+/* Switch the person's animation lists and check whether both the first list and the descriptor use the followed
+ * sprite's headings. */
 #include "town/person/actor_data_references_g00663.h"
 #include "town/person.h"
 
-/* Set both linked pointers to owner_followed_heading_entries. */
 void use_followed_sprite_animations(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     *object->animation_tables.lists = owner_followed_heading_entries;
     object->descriptor->entries[1] = owner_followed_heading_entries;
 }
 
 /* Replaces the person's first animation list and entry 1 of its descriptor with
- * person_linked_variant_animation_entries. */
+ * fur_sweeping_animation_entries. */
 void set_linked_data_pointers_variant_2(TownObjectRecord *object) {
-    *object->animation_tables.lists = person_linked_variant_animation_entries;
-    object->descriptor->entries[1] = person_linked_variant_animation_entries;
+    *object->animation_tables.lists = fur_sweeping_animation_entries;
+    object->descriptor->entries[1] = fur_sweeping_animation_entries;
 }
 
 /* Makes person_linked_field_descriptor_entries the animations that reset_person_animation_and_script_handler gives the person. */
@@ -22,7 +22,7 @@ void set_linked_data_field_pointer(TownObjectRecord *object) {
 
 /* Check whether both actor data references match owner_followed_heading_entries. */
 s32 check_actor_uses_owner_followed_headings(TownObjectRecord *actor) {
-    void **data_addr;
+    TownAnimationSource *data_addr;
 
     data_addr = *actor->animation_tables.lists;
     if ((data_addr == owner_followed_heading_entries) &&

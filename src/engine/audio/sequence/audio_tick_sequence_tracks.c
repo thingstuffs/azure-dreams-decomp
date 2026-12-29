@@ -8,59 +8,59 @@
 
 
 
-/* Advances active entities' tick accumulators and processes actions when their delays expire. */
+/* Advances the clock of each unfinished sequence track and handles the events whose delay has run out. Returns 0. */
 s32 audio_tick_sequence_tracks(void)
 {
-    unsigned int entity_index;
-    SequenceTrack *entity;
+    unsigned int track_index;
+    SequenceTrack *track;
     s32 tick_total;
     s32 delay_ticks;
     s32 step_or_count;
 
-    entity_index = 0;
+    track_index = 0;
     if (audio_sequence_track_count == 0) {
         return 0;
     }
     do {
-        entity = &audio_sequence_tracks[entity_index];
-        if (entity->track_finished == 0) {
-            step_or_count = (u16)entity->tick_step;
-            tick_total = entity->tick_accumulator;
+        track = &audio_sequence_tracks[track_index];
+        if (track->track_finished == 0) {
+            step_or_count = (u16)track->tick_step;
+            tick_total = track->tick_accumulator;
             tick_total += step_or_count;
-            entity->tick_accumulator = tick_total;
+            track->tick_accumulator = tick_total;
             if ((unsigned int)tick_total >= 0x100) {
-                delay_ticks = entity->delay_ticks;
-                entity->tick_accumulator = tick_total & 0xFF;
+                delay_ticks = track->delay_ticks;
+                track->tick_accumulator = tick_total & 0xFF;
                 if (delay_ticks == 0) {
                     do {
                         if (audio_sequence_format != SEQUENCE_FORMAT_KDT) {
-                            dispatch_sequence_event(entity);
-                            if (entity->track_finished != 0) {
+                            dispatch_sequence_event(track);
+                            if (track->track_finished != 0) {
                                 break;
                             }
-                            entity->delay_ticks = read_base_128_vlq(entity);
-                        } else if ((play_compact_sequence_event(entity) & 0xFF) == 0) {
-                            if (entity->track_finished != 0) {
+                            track->delay_ticks = read_base_128_vlq(track);
+                        } else if ((play_compact_sequence_event(track) & 0xFF) == 0) {
+                            if (track->track_finished != 0) {
                                 break;
                             }
-                            entity->delay_ticks = read_base_128_vlq(entity);
-                        } else if (entity->track_finished != 0) {
+                            track->delay_ticks = read_base_128_vlq(track);
+                        } else if (track->track_finished != 0) {
                             break;
                         }
-                        if (entity->delay_ticks != 0 && audio_sequence_active_division != 0) {
-                            scale_value_with_remainder(entity);
+                        if (track->delay_ticks != 0 && audio_sequence_active_division != 0) {
+                            scale_value_with_remainder(track);
                         }
-                    } while (entity->delay_ticks == 0);
-                    if (entity->delay_ticks != 0) {
-                        entity->delay_ticks -= 1;
+                    } while (track->delay_ticks == 0);
+                    if (track->delay_ticks != 0) {
+                        track->delay_ticks -= 1;
                     }
                 } else {
-                    entity->delay_ticks = delay_ticks - 1;
+                    track->delay_ticks = delay_ticks - 1;
                 }
             }
         }
         step_or_count = audio_sequence_track_count;
-        entity_index++;
-    } while (entity_index < (unsigned int)step_or_count);
+        track_index++;
+    } while (track_index < (unsigned int)step_or_count);
     return 0;
 }

@@ -16,8 +16,9 @@
 #include "town/player/initialize_scene_for_mode.h"
 
 
-/* Updates a bouncing pickup, awards its value on collision, and expires it. */
-void update_slot_payout_coin(BouncingPickupAfterHitObject *pickup, ObjectPosition *motion, SpriteFrameState *sprite)
+/* Runs a coin that the slot machine pays out: it falls, bounces, lies and blinks away. From its last bounces on the
+ * player can pick it up, for 100, 1,000 or 10,000. */
+void update_slot_payout_coin(SlotPayoutBody *pickup, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     int reward_values[3] = { 1, 10, 100 };
     SpritePartCommand *sprite_data;
@@ -29,7 +30,7 @@ void update_slot_payout_coin(BouncingPickupAfterHitObject *pickup, ObjectPositio
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
-    pickup->slot_state->win_flags |= SLOTS_COIN_ALIVE;
+    pickup->machine->win_flags |= SLOTS_COIN_ALIVE;
 
     switch (pickup->state) {
     case SLOT_COIN_FALLS:
@@ -76,7 +77,7 @@ void update_slot_payout_coin(BouncingPickupAfterHitObject *pickup, ObjectPositio
         if (motion->z.v >= 0) {
             motion->z.v = 0;
             if (pickup->timer < 0) {
-                sprite_data = pickup_denomination_sprites[pickup->denomination];
+                sprite_data = pickup_denomination_sprites[pickup->place];
                 sprite->clut = 0;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
@@ -92,14 +93,14 @@ void update_slot_payout_coin(BouncingPickupAfterHitObject *pickup, ObjectPositio
             return;
         }
         SD_Call(AUDIO_COINS);
-        reward_units = reward_values[pickup->denomination];
+        reward_units = reward_values[pickup->place];
 
         {
-            s32 reward_total, collected_total;
+            s32 town_money, collected_total;
             reward_amount = reward_units * 100;
-            reward_total = GAME_STATE->town_money;
+            town_money = GAME_STATE->town_money;
             collected_total = pickup_reward_total[0];
-            GAME_STATE->town_money = reward_total + reward_amount;
+            GAME_STATE->town_money = town_money + reward_amount;
             pickup_reward_total[0] = collected_total + reward_amount;
         }
         pickup->state = SLOT_COIN_GONE;
@@ -116,13 +117,13 @@ void update_slot_payout_coin(BouncingPickupAfterHitObject *pickup, ObjectPositio
             return;
         }
         SD_Call(AUDIO_COINS);
-        reward_units = reward_values[pickup->denomination];
+        reward_units = reward_values[pickup->place];
         {
-            s32 reward_total, collected_total;
+            s32 town_money, collected_total;
             reward_amount = reward_units * 100;
-            reward_total = GAME_STATE->town_money;
+            town_money = GAME_STATE->town_money;
             collected_total = pickup_reward_total[0];
-            GAME_STATE->town_money = reward_total + reward_amount;
+            GAME_STATE->town_money = town_money + reward_amount;
             pickup_reward_total[0] = collected_total + reward_amount;
         }
         pickup->state = SLOT_COIN_GONE;
@@ -131,7 +132,7 @@ void update_slot_payout_coin(BouncingPickupAfterHitObject *pickup, ObjectPositio
     case SLOT_COIN_BLINKS:
         if (offset_boxes_overlap(minigame_pickup_bounds, motion, &view_reference_bounds, &view_reference_entity) != 0) {
             SD_Call(AUDIO_COINS);
-            reward_amount = reward_values[pickup->denomination] * 100;
+            reward_amount = reward_values[pickup->place] * 100;
             GAME_STATE->town_money += reward_amount;
             pickup_reward_total[0] += reward_amount;
             pickup->state = SLOT_COIN_GONE;

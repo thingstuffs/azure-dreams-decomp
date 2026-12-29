@@ -10,16 +10,16 @@
 
 /* Creates an offset object and initializes its source position and motion parameters. */
 void create_converging_fading_particle(
-    ObjectNodeHeader *source, s32 initial_value, s32 duration, s32 offset_x,
+    ObjectNodeHeader *source, s32 color, s32 fade_level, s32 offset_x,
     s32 offset_y, s32 offset_z)
 {
     ObjectNodeHeader *object;
-    ConvergingFadeBody *state;
-    s32 calculation;
+    ConvergingFadeBody *body;
+    s32 velocity_term;
     s32 quotient_x;
     s32 quotient_y;
     s32 quotient_z;
-    s32 rounded_x;
+    s32 motion_or_color;
 
     object = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &source->next);
     if (object != 0) {
@@ -32,38 +32,38 @@ void create_converging_fading_particle(
         object->position->z.w.i =
             source->position->z.w.i + offset_z - 40;
 
-        state = NODE_BODY(object);
-        state->target_x = source->position->x.w.i;
-        state->target_y = source->position->y.w.i;
-        state->target_z = source->position->z.w.i;
+        body = NODE_BODY(object);
+        body->target_x = source->position->x.w.i;
+        body->target_y = source->position->y.w.i;
+        body->target_z = source->position->z.w.i;
 
-        quotient_x = -(offset_x << 16) / ((s16)duration / 8);
-        calculation = quotient_x / 2;
-        state->velocity_x = calculation;
-        calculation = -(offset_y << 16);
-        quotient_y = calculation / ((s16)duration / 8);
-        calculation = quotient_y / 2;
-        state->velocity_y = calculation;
-        calculation = -(offset_z << 16);
-        quotient_z = calculation / ((s16)duration / 8);
-        rounded_x = quotient_z / 2;
-        state->velocity_z = rounded_x;
+        quotient_x = -(offset_x << 16) / ((s16)fade_level / 8);
+        velocity_term = quotient_x / 2;
+        body->velocity_x = velocity_term;
+        velocity_term = -(offset_y << 16);
+        quotient_y = velocity_term / ((s16)fade_level / 8);
+        velocity_term = quotient_y / 2;
+        body->velocity_y = velocity_term;
+        velocity_term = -(offset_z << 16);
+        quotient_z = velocity_term / ((s16)fade_level / 8);
+        motion_or_color = quotient_z / 2;
+        body->velocity_z = motion_or_color;
 
-        rounded_x = quotient_x;
-        if (rounded_x < 0) {
-            rounded_x += 3;
+        motion_or_color = quotient_x;
+        if (motion_or_color < 0) {
+            motion_or_color += 3;
         }
-        state->acceleration_x = rounded_x >> 2;
+        body->acceleration_x = motion_or_color >> 2;
 
-        state->acceleration_y = quotient_y / 4;
+        body->acceleration_y = quotient_y / 4;
 
-        state->acceleration_z = quotient_z / 4;
+        body->acceleration_z = quotient_z / 4;
 
-        state->fade_level = duration;
+        body->fade_level = fade_level;
         register_node(object, child_particle_draw_address);
-        rounded_x = initial_value;
-        state->base_color.word = rounded_x;
-        state->draw_color = initial_value;
+        motion_or_color = color;
+        body->base_color.word = motion_or_color;
+        body->draw_color = color;
     }
 
 }

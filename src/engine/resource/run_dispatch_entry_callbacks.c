@@ -18,9 +18,8 @@ int count_null_terminated_pointers(void **entries)
     return count;
 }
 
-/*
- * Runs the selected resource entry callbacks until the null terminator or
- * runtime_dispatch_state.unk_0E becomes nonzero; returns one only for that completion signal.
+/* Runs the selected resource entry's callbacks until the null terminator or until
+ * runtime_dispatch_state.transition_requested is set; returns 1 only in the second case.
  */
 s32 run_dispatch_entry_callbacks(u16 entry_id)
 {

@@ -10,8 +10,6 @@
 #include "shared/town_root.h"
 #include "script_symbols.h"
 
-extern void func_8001E578(s32 id);
-extern void func_8001E5F0(s32 id);
 #include "town/scene.h"
 
 s32 start_dispatch_event(struct SceneObjectSet *unused_set);

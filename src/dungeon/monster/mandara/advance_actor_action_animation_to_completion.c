@@ -17,7 +17,8 @@
 
 
 
-/* Advances the actor action animation and handles completion. */
+/* Runs Mandara's attack: strikes at frame 3, or at once offscreen; at the end recenters Mandara, spends 1 MP and
+ * resumes update_mandara_behavior. */
 void update_mandara_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor) {
     s32 state;
 

@@ -12,7 +12,6 @@ void copy_vertex_xyz(struct SVECTOR *dst, const struct SVECTOR *src);
 #include "shared/catalog_text.h"
 
 struct ItemMenuObject;
-struct ItemMenuStateNode;
 
 struct ShopWindow;
 s32 allocate_shop_window_widgets(struct ShopWindow *, s32);
@@ -36,9 +35,7 @@ void refresh_storage_page_slots_and_indicators(AlternateStorageOwner *menu);
 struct ObjectPosition;
 struct IntVector3;
 struct CollisionBounds;
-s32 test_three_axis_box_overlap(struct CollisionBounds *box, struct ObjectPosition *position);
 
-void create_town_spawn_and_camera_controller(void);
 struct TownRectangle;
 extern struct TownRectangle *town_script_state_slots[];
 struct TownRectangle **reset_script_rect_list(void);
@@ -50,20 +47,19 @@ s32 classify_town_object_by_flag_and_view(struct TownObjectRecord *object, struc
 #include "shared/town_object.h"
 #include "shared/entity.h"
 struct DungeonItemEntry;
-struct ObjectNodeHeader *move_inventory_item_into_town_object(struct DungeonItemEntry *item, Fixed1616 source_position[3], s32 alternate_callback);
+struct ObjectNodeHeader *move_inventory_item_into_town_object(struct DungeonItemEntry *item, Fixed1616 source_position[3], s32 use_alternate);
 s16 *get_cached_catalog_glyph(u16 char_code);
 struct CardDevSlotDetails;
 struct ObjectNodeHeader;
-void card_dev_initialize_slot_details(struct CardDevSlotDetails *panel, struct ObjectNodeHeader *owner);
 void initialize_randomized_scale_timer(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 void update_opposing_scale_effect(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 unused_3);
 u8 is_catalog_entry_available(u8 index);
 void no_op_callback_a(struct DoorTransitionEffect *unused_effect, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 s32 store_target_item_amount_and_subtype_word(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
 
-void advance_effect_ramp_and_spawn_pair(TownObjectRecord *object, struct ObjectPosition *position, struct IntVector3 *origin, SpriteFrameState *sprite);
+void advance_effect_ramp_and_spawn_pair(TownObjectRecord *object, struct ObjectPosition *unused_object, struct IntVector3 *origin, SpriteFrameState *sprite);
 void draw_random_tinted_triangle_outlines(struct DoorTransitionEffect *effect);
-void draw_fading_ring(struct ObjectPosition *center_source, s32 radius_a, s32 radius_b, s16 segment_arg);
+void draw_fading_ring(struct ObjectPosition *center_source, s32 radius_a, s32 radius_b, s16 shade);
 void initialize_catalog_entry_packets(void);
 void initialize_catalog_glyph_cache(void);
 void layout_catalog_entry_grid(void);
@@ -81,5 +77,9 @@ void set_familiar_sprite_by_subtype_and_flags(struct TownObjectRecord *owner, st
 void spawn_randomized_motion_burst(ObjectPosition *origin);
 
 void start_effect_when_bookshelf_fell(struct TownObjectRecord *object);
+void bind_catalog_detail_parts_turned_away(void);
+void restore_catalog_detail_handlers(struct CatalogDisplay *unused_display);
+void save_and_hide_catalog_detail_handlers(struct CatalogDisplay *unused_display);
+void reset_catalog_lookup_count(void);
 
 #endif

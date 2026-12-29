@@ -17,44 +17,44 @@ void begin_u_boat_surface(ActorRecord *entity, ObjectPosition *unused_position, 
     s32 mode;
     s32 state_or_flags;
     ActorRecord *saved_entity = entity;
-    u8 flags_71 = entity->creature.movement_queue_state;
+    u8 queue_state = entity->creature.movement_queue_state;
     s32 initial_mode = requested_mode;
     s16 raw_mode;
 
-    flags_71 &= PATH_LENGTH_MASK;
+    queue_state &= PATH_LENGTH_MASK;
     raw_mode = initial_mode;
     initial_mode = (s16)initial_mode;
-    entity->creature.movement_queue_state = flags_71;
+    entity->creature.movement_queue_state = queue_state;
     if (initial_mode != 2) {
-        DungeonGlobalStatus *state = &g_dungeon_status;
+        DungeonGlobalStatus *dungeon_status = &g_dungeon_status;
 
-        state_or_flags = state->flags;
+        state_or_flags = dungeon_status->flags;
         if (state_or_flags & TURN_ACTORS_CHOOSE) {
             saved_entity->action_id = ACTOR_STATE_NO_OP;
             return;
         }
-        if (state->active_actor != entity) {
-            if (state->active_actor != 0 || state->pending_display_owner != 0 || (state_or_flags & TURN_PLAYER_STEP)) {
+        if (dungeon_status->active_actor != entity) {
+            if (dungeon_status->active_actor != 0 || dungeon_status->pending_display_owner != 0 || (state_or_flags & TURN_PLAYER_STEP)) {
                 entity->action_id = ACTOR_STATE_NO_OP;
                 return;
             }
         }
     } else {
-        DungeonGlobalStatus *state = &g_dungeon_status;
+        DungeonGlobalStatus *dungeon_status = &g_dungeon_status;
 
-        if ((state->flags & TURN_ACTORS_CHOOSE) ||
-            (s16)state->activity_counts.parts.pending_action_count != 0) {
+        if ((dungeon_status->flags & TURN_ACTORS_CHOOSE) ||
+            (s16)dungeon_status->activity_counts.parts.pending_action_count != 0) {
             saved_entity->action_id = ACTOR_STATE_NO_OP;
             return;
         }
-        state->activity_counts.parts.pending_action_count++;
+        dungeon_status->activity_counts.parts.pending_action_count++;
     }
 
     mode = raw_mode;
 
     if (mode == 0) {
-        DungeonGlobalStatus *state = &g_dungeon_status;
-        state->activity_counts.parts.pending_action_count++;
+        DungeonGlobalStatus *dungeon_status = &g_dungeon_status;
+        dungeon_status->activity_counts.parts.pending_action_count++;
     }
     entity->action_callback.handler = 0;
     entity->action_id = U_BOAT_STATE_SURFACE;

@@ -24,7 +24,7 @@
 
 /* Updates a jump toward the destination tile and completes movement when its timer expires. */
 void complete_actor_jump_to_destination(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    u16 facing_aux;
+    u16 facing_flags;
     s32 frames_left;
     s32 actor_flags;
 
@@ -105,7 +105,7 @@ void complete_actor_jump_to_destination(ActorRecord *body, ObjectPosition *motio
 
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_aux);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
             }
         }
 

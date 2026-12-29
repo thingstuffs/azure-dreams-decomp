@@ -3,7 +3,8 @@
 #include "engine/audio.h"
 #include "engine/audio/sequence.h"
 
-/* Dispatches an audio action by its low byte, preserving the low 16 bits for volume updates. */
+/* Dispatches an audio action by its low byte: 1 mono mix, 2 stereo mix, 3 resets the CD stream state, 4 keys off the
+ * voices and resets the reverb; 0 and values above 4 do nothing. */
 void dispatch_audio_mix_action(s32 action) {
     u16 action_value = action;
     action &= 0xFF;

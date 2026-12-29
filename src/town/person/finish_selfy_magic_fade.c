@@ -8,7 +8,7 @@
 #include "town/person.h"
 
 
-// Decrements the countdown and resets the state and color when it expires.
+// Counts down, then sets F_selfy_magic_trg, restores the neutral colour and starts the scale animation.
 void finish_selfi_magic_fade(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *sprite) {
     if (--object->timer <= 0) {
         set_resident_bitmap_bit(F_selfy_magic_trg);

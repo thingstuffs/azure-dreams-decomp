@@ -6,6 +6,6 @@
 
 
 /* Reserve town stream 17. */
-void invoke_callback_event_11(void) {
+void reserve_town_stream_11(void) {
     town_scene_root->services->town_seq_reserve(0x11, 0x200);
 }

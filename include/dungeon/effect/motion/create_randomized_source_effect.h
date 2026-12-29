@@ -45,10 +45,10 @@ typedef struct RandomizedSourceEffectBody {
     u16 unk_04;
     u16 unk_06;
     s16 heading;
-    s16 radius;
+    s16 radial_step;
 } RandomizedSourceEffectBody;
 
-/* Updates object motion and timers through movement, waiting, falling, and completion states. */
+/* Body of the sprite that create_scaled_rotating_effect makes: it moves, waits, rises and is removed. */
 typedef struct ScaledRotatingEffectBody {
     TargetLiftSpellBody *parent;
     u8 pad_04[0xA];

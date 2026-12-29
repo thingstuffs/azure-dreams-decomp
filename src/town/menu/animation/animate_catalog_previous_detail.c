@@ -15,7 +15,7 @@ void animate_catalog_previous_detail(CatalogDisplay *display)
 {
     s32 object_index;
     ItemMenuPart *target_object;
-    ItemMenuDisplayPosition *object_data;
+    ItemMenuDisplayPosition *vector;
     s32 clear_index;
     ItemMenuPart **clear_base;
     ItemMenuPart **clear_cursor;
@@ -52,8 +52,8 @@ void animate_catalog_previous_detail(CatalogDisplay *display)
     case 10:
     case 11:
         for (object_index = 14; object_index < 28; object_index++) {
-            object_data = catalog_display_node_slots[object_index]->vector;
-            object_data->position.rotation_y -= 0x100;
+            vector = catalog_display_node_slots[object_index]->vector;
+            vector->position.rotation_y -= 0x100;
         }
         return;
     case 12:
@@ -63,8 +63,8 @@ void animate_catalog_previous_detail(CatalogDisplay *display)
     case 14:
     case 15:
         for (object_index = 14; object_index < 28; object_index++) {
-            object_data = catalog_display_node_slots[object_index]->vector;
-            object_data->position.rotation_y -= 0x100;
+            vector = catalog_display_node_slots[object_index]->vector;
+            vector->position.rotation_y -= 0x100;
         }
         break;
     case 17:
@@ -85,4 +85,5 @@ void animate_catalog_previous_detail(CatalogDisplay *display)
     }
 }
 
-/* The two clearing loops each have their own variables, to match the original. */
+/* The two clearing loops share the index and cursor but have their own base and entry variables, to match the
+ * original. */

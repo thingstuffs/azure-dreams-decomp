@@ -16,7 +16,7 @@ struct CatalogDisplay;
  * update_viewport_transition as its update callback and build_transformed_sprite_quads as its draw callback.
  * The creator copies each x/y and width/height pair from the viewport configuration words at
  * 0x80013630/0x80013634 as one word; the callbacks read and write the halves. */
-typedef struct InactiveTypeTwelveObjectBody {
+typedef struct MapViewportTransition {
     u8 pad_00[0x4];
     /* 0x04 */ s16 view_x; /* current viewport left, eased toward target_x */
     /* 0x06 */ s16 view_y; /* current viewport top, eased toward target_y */
@@ -35,7 +35,7 @@ typedef struct InactiveTypeTwelveObjectBody {
     u8 pad_20[0xC];
     /* 0x2C */ s16 idle_frames; /* frames spent in the reset state without the map view held */
     u8 pad_2E[0x2];
-} InactiveTypeTwelveObjectBody;
+} MapViewportTransition;
 /* Body of a map marker node: create_map_marker allocates it at a projected map position and installs
  * update_map_marker_reveal, which waits, fades the node sprite's color in to color, shrinks the sprite and
  * finally sets floor_flags in dungeon_floor_flags (the floor marker drawers pass visibility bits such as
@@ -54,7 +54,7 @@ struct DungeonMenuSetupBody;
 void hud_dispatch_no_op(struct DungeonMenuSetupBody *unused_menu, struct MenuDisplayNode *unused_node);
 void advance_wrapped_cycle_index(void);
 void or_record_list_halfword_flags(struct SpritePartTexture *record, s32 flag_mask);
-void build_hud_button_label_widget(s16 icon, s32 value_a, s32 value_b, s32 style, s16 compact, u16 unused_flags);
+void build_hud_button_label_widget(s16 icon, s32 x, s32 y, s32 label_or_width, s16 mirrored, u16 fade_in_delay);
 union CommandSlot *copy_record_list(union CommandSlot *dest, const struct SpritePartTexture *src);
 struct ObjectNodeHeader *get_item_view_menu(struct ObjectNodeHeader *parent);
 struct ObjectNodeHeader *get_item_view_selection_child(struct ObjectNodeHeader *parent);
@@ -62,12 +62,12 @@ char *get_editor_child_text(struct ObjectNodeHeader *node);
 void copy_string_to_object_buffer(struct ObjectNodeHeader *object, char *source);
 void write_text_and_advance_selection(struct ObjectNodeHeader *node, char *text);
 #include "shared/catalog_text.h"
-void draw_hud_number_tall(s32 first_number, s32 second_number, u16 width, s16 y, u16 x, s16 mode);
-void open_name_entry_grid(struct ObjectNodeHeader *node, s32 initial_value);
+void draw_hud_number_tall(s32 first_number, s32 second_number, u16 width, s16 dest_x, u16 dest_y, s16 mode);
+void open_name_entry_grid(struct ObjectNodeHeader *node, s32 resource_kind);
 void offset_record_coordinates(struct SpritePartTexture *record, s32 x_offset, s32 y_offset);
 void copy_menu_vram_block(void);
-void queue_map_markers_with_black_background(InactiveTypeTwelveObjectBody *transition);
-void draw_floor_map_dots(u32 *ordering_table, InactiveTypeTwelveObjectBody *unused_object);
+void queue_map_markers_with_black_background(MapViewportTransition *transition);
+void draw_floor_map_dots(u32 *ordering_table, MapViewportTransition *unused_object);
 void append_map_dot_tile(s32 x, s32 y, const SpriteColor *color_data, u32 *submissionTarget);
 void retire_menu_object(struct ObjectNodeHeader *header);
 void select_active_and_alternate_catalog_values(struct CatalogDisplay *display);
@@ -79,7 +79,7 @@ struct SelectionBlinkBody;
 void follow_selection_and_blink_sprite(struct SelectionBlinkBody *blink, ObjectPosition *position, SpriteFrameState *sprite);
 
 
-void draw_hud_number_short(s32 first, s32 second, u16 width, s16 y, u16 x, s16 mode);
+void draw_hud_number_short(s32 first_number, s32 second_number, u16 width, s16 dest_x, u16 dest_y, s16 mode);
 
 /* GTE transforms, frame texture coordinates and placement for the viewport transition sprite. */
 typedef struct ViewportSpriteQuadScratch {
@@ -112,14 +112,14 @@ typedef struct ViewportSpriteQuadScratch {
 
 /* Callback entry points. */
 void update_map_marker_reveal(MapMarkerRevealBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
-s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, ObjectPosition *position, SpriteFrameState *sprite);
+s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Functions and data declared for other files. */
-void build_item_icon_and_name_widget(struct DungeonItemEntry *owner, s32 value_a, s32 value_b, s32 style, s16 compact, u16 flags);
-void *create_actor_status_panel(ActorRecord *owner);
+void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y, s32 label_and_predicate, s16 mirrored, u16 fade_in_delay);
+void *create_actor_status_panel(ActorRecord *actor);
 
 struct ObjectNodeHeader *create_selection_child_object(struct ObjectNodeHeader *parent_object, s32 type_code, char *text);
-void *create_menu_child_object(struct ObjectNodeHeader *parent, s32 descriptor_value);
+void *create_menu_child_object(struct ObjectNodeHeader *parent, s32 initial_resource_kind);
 struct SpritePartTexture *find_record_list_end(struct SpritePartTexture *record);
 void *get_name_entry_preset_name(s32 row_id, s32 entry_index);
 void show_hud_status_label(char *label);
@@ -132,21 +132,21 @@ void draw_monster_map_markers(void);
 s32 get_packed_tile_height(s16 x, s16 y);
 void redraw_map_cell_markers(void);
 struct SpritePartCommand;
-void set_hud_bar_fill(struct SpritePartCommand *command, s32 input_value);
+void set_hud_bar_fill(struct SpritePartCommand *command, s32 hp);
 void begin_map_marker_draw(void);
 struct DungeonParameters;
 extern u8 map_marker_sprite_source[]; /* create_map_marker stores it as the marker sprite source */
 extern struct DungeonParameters map_marker_ellipse_parameters; /* the map marker ellipse begin_map_marker_draw gives draw_textured_ellipse */
 
-void create_floor_exit_platform(s32 world_x, s32 world_z);
+void create_floor_exit_platform(s32 world_x, s32 world_y);
 
-extern u8 menu_entry_link_order;
+extern u8 menu_entry_link_order[];
 extern u8 menu_entry_link_order_alt[];
 
 struct MenuDisplayNode;
 struct MenuDisplayNode *link_indexed_entry_chain(struct MenuDisplayNode *nodes, s32 use_alt_order);
 
-void *create_selection_menu_controller(s16 initialValue);
+void *create_selection_menu_controller(s16 selected_slot);
 
 void switch_selected_preview(struct ObjectNodeHeader *object, s16 new_index);
 
@@ -154,7 +154,7 @@ extern u32 is_text_editor_cursor_at_start(struct ObjectNodeHeader *object);
 
 extern s32 has_text_editor_content(struct ObjectNodeHeader *);
 
-void *create_map_marker(s16 x, s16 y, s32 initial_value, s32 update_param, s32 mode);
+void *create_map_marker(s16 x, s16 y, s32 color, s32 visible_flag, s32 marker_index);
 
 struct MenuTableSetup;
 void position_dungeon_menu_base_block(struct MenuTableSetup *setup, s32 alternate_position);

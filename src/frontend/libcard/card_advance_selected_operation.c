@@ -5,13 +5,14 @@
 /* Advance the selected entry through its completion states and return its status. */
 s32 card_advance_selected_operation(void)
 {
-    u32 state;
+    u32 operation;
+    u32 card_result;
     s32 result;
 
-    state = card_operation_state[0];
+    operation = card_operation_state[0];
     result = CARD_STATUS_PENDING;
-    if (state != CARD_OPERATION_NONE) {
-        switch (state) {
+    if (operation != CARD_OPERATION_NONE) {
+        switch (operation) {
         case CARD_OPERATION_INFO:
             {
                 s32 *completion_flag;
@@ -27,8 +28,8 @@ s32 card_advance_selected_operation(void)
                            (_card_status(1) & 1) != 0) {
                     card_boot_drain_software_events();
                     do {
-                        state = _card_load(card_selected_channel_alias[0]);
-                    } while (state == 0);
+                        card_result = _card_load(card_selected_channel_alias[0]);
+                    } while (card_result == 0);
                     card_event_backend_mode[0] = CARD_EVENTS_SOFTWARE;
                     card_operation_state[0] = CARD_OPERATION_LOAD;
                 }

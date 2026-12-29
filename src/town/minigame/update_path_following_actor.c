@@ -22,6 +22,21 @@
 
 
 
+/* Test the travel axis for arrival and sign the steering limit for this direction. */
+#define CHECK_KEIMA_POINT(axis, runner, pos, point, limit, reached) {           \
+    if ((point)->flags & KEIMA_POINT_FORWARD) {                                \
+        (limit) = town_minigame_path_records[(runner)->path_index].turn_limit; \
+        if ((pos)->axis.w.i >= (point)->axis) {                               \
+            (reached) = 1;                                                     \
+        }                                                                      \
+    } else {                                                                   \
+        (limit) = -town_minigame_path_records[(runner)->path_index].turn_limit;\
+        if ((pos)->axis.w.i <= (point)->axis) {                               \
+            (reached) = 1;                                                     \
+        }                                                                      \
+    }                                                                          \
+}
+
 /* Updates path following, turning, sprite state, and ground movement. */
 void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
     ObjectPosition ground_probe;
@@ -29,13 +44,12 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
     s32 state;
     s16 turn_bias;
     s32 damped_bias;
-    s32 surface_kind;
+    s32 runner_zone;
     s32 turn_limit;
     s32 abs_bias;
-    KeimaState *model_base;
+    KeimaState *game;
     s32 path_speed;
     s32 speed;
-    s32 idle_state;
     s32 offset_x;
     s32 offset_y;
     s32 final_state;
@@ -45,7 +59,6 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
     s32 reached_point;
     u16 old_state;
     s16 path_ticks;
-    s16 clamp_value;
     KeimaPath *paths;
     MinigameProgressPair16 *progress;
     KeimaPathPoint *waypoint;
@@ -54,12 +67,12 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
 
     actor_ref = actor;
     paths = town_minigame_path_records;
-    model_base = actor->owner;
+    game = actor->owner;
     waypoint = paths[actor->path_index].points + actor->waypoint_index;
     advance_sprite_animation_and_textures(sprite);
     progress = &actor->progress;
     advance_path_waypoint(motion, progress);
-    record_race_track_finisher_after_four_laps(model_base, progress, actor->lane);
+    record_race_track_finisher_after_four_laps(game, progress, actor->lane);
     add_motion_deltas_to_position(motion);
     reached_point = 0;
     motion->x.v += actor->impulse_x;
@@ -70,7 +83,6 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
     actor->impulse_x = offset_x >> 1;
     actor->impulse_y = offset_y >> 1;
     state = actor->state;
-    idle_state = KEIMA_RUNNER_STAND;
     switch (state) {
     case KEIMA_RUNNER_BEGIN:
         actor->state = old_state + 1;
@@ -86,20 +98,20 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
         actor->state++;
         break;
     case KEIMA_RUNNER_SET_VIEW:
-        SELECT_VIEW_FRAMES(sprite, path_actor_direction_frames - 8, actor->facing);
-        actor->state = idle_state;
+        SELECT_VIEW_FRAMES(sprite, path_actor_direction_frames - DIRECTION_COUNT, actor->facing);
+        actor->state = KEIMA_RUNNER_STAND;
         break;
     case KEIMA_RUNNER_RUN:
         path_ticks = ++actor->path_ticks;
-        if ((actor->speed <= 0x200000) && (waypoint->flags & KEIMA_POINT_SPURT)) {
+        if ((actor->speed <= KEIMA_SPURT_LIMIT) && (waypoint->flags & KEIMA_POINT_SPURT)) {
             if ((path_ticks % paths[actor->path_index].effect_period) == 0) {
                 spawn_person_radial_effects(motion);
-                actor->speed += 0x80000;
+                actor->speed += WORLD_UNITS(8);
             }
         }
         path_speed = actor->speed;
-        if ((path_speed <= 0xFFFFF) && (waypoint->flags & KEIMA_POINT_FASTER)) {
-            actor->speed = path_speed + 0x20000;
+        if ((path_speed <= KEIMA_FASTER_LIMIT - 1) && (waypoint->flags & KEIMA_POINT_FASTER)) {
+            actor->speed = path_speed + WORLD_UNITS(2);
         }
         angle_delta = actor_ref->facing - waypoint->heading;
         turn_step = 0;
@@ -110,41 +122,21 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
             angle_delta += ANGLE_FULL_TURN;
         }
         if (waypoint->flags & KEIMA_POINT_ALONG_X) {
-            if (waypoint->flags & KEIMA_POINT_FORWARD) {
-                turn_limit = town_minigame_path_records[actor->path_index].turn_limit;
-                if (motion->x.w.i >= waypoint->x) {
-                    reached_point = 1;
-                }
-            } else {
-                turn_limit = -town_minigame_path_records[actor->path_index].turn_limit;
-                if (motion->x.w.i <= waypoint->x) {
-                    reached_point = 1;
-                }
-            }
-            if (abs(waypoint->y - motion->y.w.i) >= 5) {
+            CHECK_KEIMA_POINT(x, actor, motion, waypoint, turn_limit, reached_point);
+            if (abs(waypoint->y - motion->y.w.i) >= KEIMA_STEER_DISTANCE) {
                 if (motion->y.w.i >= waypoint->y) {
-                    turn_step = -turn_limit < angle_delta ? -0x20 : 0x20;
+                    turn_step = -turn_limit < angle_delta ? -KEIMA_TURN_STEP : KEIMA_TURN_STEP;
                 } else {
-                    turn_step = turn_limit < angle_delta ? -0x20 : 0x20;
+                    turn_step = turn_limit < angle_delta ? -KEIMA_TURN_STEP : KEIMA_TURN_STEP;
                 }
             }
         } else {
-            if (waypoint->flags & KEIMA_POINT_FORWARD) {
-                turn_limit = town_minigame_path_records[actor->path_index].turn_limit;
-                if (motion->y.w.i >= waypoint->y) {
-                    reached_point = 1;
-                }
-            } else {
-                turn_limit = -town_minigame_path_records[actor->path_index].turn_limit;
-                if (motion->y.w.i <= waypoint->y) {
-                    reached_point = 1;
-                }
-            }
-            if (abs(waypoint->x - motion->x.w.i) >= 5) {
+            CHECK_KEIMA_POINT(y, actor, motion, waypoint, turn_limit, reached_point);
+            if (abs(waypoint->x - motion->x.w.i) >= KEIMA_STEER_DISTANCE) {
                 if (motion->x.w.i < waypoint->x) {
-                    turn_step = -turn_limit < angle_delta ? -0x20 : 0x20;
+                    turn_step = -turn_limit < angle_delta ? -KEIMA_TURN_STEP : KEIMA_TURN_STEP;
                 } else {
-                    turn_step = turn_limit < angle_delta ? -0x20 : 0x20;
+                    turn_step = turn_limit < angle_delta ? -KEIMA_TURN_STEP : KEIMA_TURN_STEP;
                 }
             }
         }
@@ -154,6 +146,7 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
         actor_ref->facing += turn_step;
         actor->turn_bias += turn_step >> 4;
         actor->waypoint_index += reached_point;
+        /* The chance roll acts on the next point, before the route wraps. */
         if (reached_point != 0 && (waypoint->flags & KEIMA_POINT_CHANCE)) {
             if (rand() & 1) {
                 waypoint[1].flags |= KEIMA_POINT_SPURT;
@@ -161,7 +154,7 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
                 waypoint[1].flags &= 0xFFFF & ~KEIMA_POINT_SPURT;
             }
         }
-        if (actor->waypoint_index >= 0xF) {
+        if (actor->waypoint_index >= KEIMA_PATH_POINTS) {
             actor->path_ticks = 0;
             actor->waypoint_index = 0;
         }
@@ -177,27 +170,23 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
         actor->turn_bias++;
     }
     damped_bias = actor->turn_bias;
-    if (damped_bias < -9) {
-        clamp_value = -9;
-        actor->turn_bias = clamp_value;
-    } else {
-        clamp_value = damped_bias < 0xA;
-        if (clamp_value == 0) {
-            clamp_value = 9;
-            actor->turn_bias = clamp_value;
-        }
+    if (damped_bias < -KEIMA_MAX_TURN_BIAS) {
+        actor->turn_bias = -KEIMA_MAX_TURN_BIAS;
+    } else if (damped_bias > KEIMA_MAX_TURN_BIAS) {
+        actor->turn_bias = KEIMA_MAX_TURN_BIAS;
     }
     abs_bias = actor->turn_bias;
     if (abs_bias < 0) {
         abs_bias = 0 - abs_bias;
     }
-    if ((abs_bias >= 6) && ((actor->path_ticks >> 1) & 1)) {
+    if ((abs_bias >= KEIMA_DUST_BIAS) && ((actor->path_ticks >> 1) & 1)) {
         spawn_person_radial_effects(motion);
     }
     ground_probe = *motion;
-    surface_kind = model_base->runner_zone[actor->lane];
-    if ((surface_kind == 2) || (surface_kind == 6)) {
-        ground_probe.z.v = WORLD_UNITS(-0x200);
+    runner_zone = game->runner_zone[actor->lane];
+    /* Zones 2 and 6 start the ground test high above the track. */
+    if ((runner_zone == 2) || (runner_zone == 6)) {
+        ground_probe.z.v = KEIMA_HIGH_PROBE_Z;
     }
     ground_height = query_ground_height(&ground_probe);
     motion->velocity_x.v =
@@ -209,24 +198,24 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
         if (motion->velocity_z.v >= 0) {
             motion->velocity_z.v = 0;
         }
-        if (actor->flags & 1) {
+        if (actor->flags & KEIMA_LANDING_DUST) {
             spawn_person_radial_effects(motion);
         }
-        actor->flags &= -2;
+        actor->flags &= ~KEIMA_LANDING_DUST;
     } else {
-        actor->flags |= 1;
+        actor->flags |= KEIMA_LANDING_DUST;
     }
     speed = actor->speed;
-    if (speed < -0x10000) {
-        actor->speed = speed + 0x10000;
-    } else if (speed > 0x10000) {
-        actor->speed = speed - 0x10000;
+    if (speed < -WORLD_UNITS(1)) {
+        actor->speed = speed + WORLD_UNITS(1);
+    } else if (speed > WORLD_UNITS(1)) {
+        actor->speed = speed - WORLD_UNITS(1);
     } else {
         actor->speed = 0;
     }
     motion->velocity_z.v += WORLD_UNITS(2);
     final_state = actor->state;
-    if (final_state != 0) {
+    if (final_state != KEIMA_RUNNER_BEGIN) {
         update_racer_sprite_direction(actor_ref, actor, sprite);
     }
 }

@@ -3,7 +3,8 @@
 #include "town/person.h"
 
 
-/* Return whether the rounded, wrapped angle difference exceeds half the divisions. */
+/* Returns 1 when the sprite should be flipped: the camera-relative heading, rounded to one of `divisions` sectors,
+ * lies past half of them. Returns 0 for fewer than two divisions. */
 s16 check_heading_needs_sprite_flip(s32 angle, s16 divisions) {
     GameWork *angle_data;
     s16 step;
@@ -11,6 +12,7 @@ s16 check_heading_needs_sprite_flip(s32 angle, s16 divisions) {
     s32 division_count;
     s32 distance;
     s16 result;
+    s16 full_turn;
 
     angle_data = &g_game_work;
     shifted_divisions = divisions << 16;
@@ -20,8 +22,8 @@ s16 check_heading_needs_sprite_flip(s32 angle, s16 divisions) {
         return 0;
     }
 
-    result = 0x1000;
-    step = result / division_count;
+    full_turn = 0x1000;
+    step = full_turn / division_count;
     distance = (angle_data->view.camera_rotation.parts.viewAngle + (step / 2) - angle) & ANGLE_MASK;
     distance /= step;
     result = (division_count / 2) < distance;

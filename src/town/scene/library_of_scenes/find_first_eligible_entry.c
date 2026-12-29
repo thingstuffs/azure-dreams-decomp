@@ -8,7 +8,7 @@
 #include "town/data.h"
 
 /* Return the first entry whose flag is clear and whose callback returns zero, rescanning while scene_entry_rescan_requested is set. */
-s32 find_first_eligible_entry(SceneObjectSet *set, s32 unused_group_bits) {
+s32 find_first_eligible_entry(SceneObjectSet *set) {
     s32 entry_index;
 
     update_flag_dependencies_and_clear_sources(set->flag_dependencies, set->flag_dependency_count);

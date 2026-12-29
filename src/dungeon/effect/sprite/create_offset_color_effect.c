@@ -10,7 +10,7 @@
  * offset. */
 ObjectNodeHeader *create_offset_color_effect(ColorCyclingShrinkEffect *source_effect, ObjectPosition *origin, s16 offset)
 {
-    ObjectPosition *object_data;
+    ObjectPosition *position;
     ObjectNodeHeader *obj;
     SpriteFrameState *scale_state;
 
@@ -33,10 +33,10 @@ ObjectNodeHeader *create_offset_color_effect(ColorCyclingShrinkEffect *source_ef
         scale_state = obj->sprite;
         scale_state->scale_x = scale_state->scale_y = ONE;
 
-        object_data = obj->position;
-        *object_data = *origin;
+        position = obj->position;
+        *position = *origin;
 
-        object_data->z.w.i += offset * 3 / 4;
+        position->z.w.i += offset * 3 / 4;
         return obj;
     }
     return NULL;

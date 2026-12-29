@@ -1,6 +1,6 @@
 #ifndef TOWN_PERSON_MOTHER_EVENT_MOTION_G00670_H
 #define TOWN_PERSON_MOTHER_EVENT_MOTION_G00670_H
-/* shared declarations for mother event motion. */
+/* Mother's event movement: roaming inside her area, pausing, and returning to her starting point. */
 
 #include "common.h"
 #include "town/scene/collision.h"
@@ -10,9 +10,9 @@
 
 extern void func_800C7C3C(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *update_arg);
 #include "town/person/object_setup.h"
-extern void *mother_event_idle_heading_entries[];
+extern TownAnimationSource mother_event_idle_heading_entries[];
 
-extern void *mother_event_object_entries[];
+extern TownAnimationSource mother_event_object_entries[];
 
 extern s32 mother_event_ticks; /* frames left in the mother event pause or step */
 

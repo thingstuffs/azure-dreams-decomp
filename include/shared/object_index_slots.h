@@ -1,6 +1,8 @@
 #ifndef SHARED_OBJECT_INDEX_SLOTS_H
 #define SHARED_OBJECT_INDEX_SLOTS_H
 
+struct ObjectNodeHeader;
+
 /* object_index_slots: 8-byte slots indexed by the slot number of an object; initialize_message_window_runtime_task
  * clears 107 of them. Town objects keep the number in their record, event-script commands take it as a byte operand,
  * and ms_mot_accpt_ow treats slot 1 specially. motion_id picks the handler of the object: for persons 2 to 21 a common
@@ -13,7 +15,7 @@ typedef struct ObjectIndexSlot {
     /* 0x01 */ signed char active;
     /* 0x02 */ signed char motion_param;
     /* 0x03 */ unsigned char pad_03;
-    /* 0x04 */ void *node;
+    /* 0x04 */ struct ObjectNodeHeader *node;
 } ObjectIndexSlot;
 
 extern ObjectIndexSlot object_index_slots[];

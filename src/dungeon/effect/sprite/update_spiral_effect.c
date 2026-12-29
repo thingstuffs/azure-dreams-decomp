@@ -8,7 +8,8 @@
 #include "slus.h"
 
 
-/* Update a spiraling effect's motion and color, then retire it below its height limit. */
+/* Updates a spiraling effect's motion and color, and removes it once it has risen more than 96 units above its
+ * center. */
 void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 radius_step;
     s32 velocity_y;

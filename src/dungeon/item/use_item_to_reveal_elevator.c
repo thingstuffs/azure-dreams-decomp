@@ -25,25 +25,25 @@ struct DroppedObjectMotionBody;
 
 /* Uses the elevator revealing item: sets the floor's elevator flag. A monster eats it instead, and thrown it
  * attacks. */
-s32 use_item_to_reveal_elevator(ActorRecord *target, DungeonItemEntry *action_id, s16 action_type,
-    struct DroppedObjectMotionBody *action_param)
+s32 use_item_to_reveal_elevator(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
+    struct DroppedObjectMotionBody *thrown)
 {
     if (action_type == 13) {
-        return resolve_item_attack(action_id, action_param);
+        return resolve_item_attack(item, thrown);
     }
 
     if (target == dungeon_player_actor) {
-        ((PlayerRecord *)target)->pending_item_action = action_id;
+        ((PlayerRecord *)target)->pending_item_action = item;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
 
-    if ((u32)target < KSEG1_BASE) {
-        display_actor_item_status_message(target, action_id);
+    if (!ITEM_TARGET_IS_RESUMED(target)) {
+        display_actor_item_status_message(target, item);
         if (feed_actor_restore_mp(target,
                           species_feed_gains[target->creature.species] & FEED_GAIN_MASK,
-                          action_id) == 0) {
-            place_actor_item(target, action_id);
+                          item) == 0) {
+            place_actor_item(target, item);
             return 1;
         }
     } else {
@@ -52,6 +52,6 @@ s32 use_item_to_reveal_elevator(ActorRecord *target, DungeonItemEntry *action_id
     }
 
     g_dungeon_status.activity_counts.parts.pending_action_count--;
-    clear_item_slot(action_id);
+    clear_item_slot(item);
     return 1;
 }

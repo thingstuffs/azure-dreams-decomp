@@ -15,12 +15,12 @@
  * the action log back at its first entry. */
 void end_ghosh_scene(void) {
     ActorRecord *actor;
-    GameState *state = GAME_STATE;
+    GameState *game = GAME_STATE;
 
     actor = NODE_BODY(ghosh_actor_node);
     actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     dungeon_floor_flags &= ~FLOOR_PLAYER_SURVIVES;
-    state->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
+    game->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
     restore_action_log_data_pointer();
     func_8016E264();
 }

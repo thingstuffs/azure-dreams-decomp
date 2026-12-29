@@ -8,7 +8,7 @@
 
 #include "shared/object_node.h"
 
-// Process the flagged event, clear the object's indexed flag, and reset its state pointer.
+// Once the animation is done, loads the next one, clears the motion ID and hands over to restore_handler_when_animation_done.
 void switch_to_next_animation_when_done(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     if (sprite->flags & SPRITE_ANIM_DONE) {
         set_direction_animations(object, sprite, input_flag_object_heading_entries);

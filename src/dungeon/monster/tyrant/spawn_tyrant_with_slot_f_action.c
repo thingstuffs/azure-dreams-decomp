@@ -22,61 +22,61 @@
  * tries to place it on a valid tile. Returns it, or 0 without a free node. */
 ActorRecord *spawn_tyrant_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
-    ActorRecord *result;
+    ActorRecord *spawned_actor;
     ObjectNodeHeader *object;
     ObjectPosition *motion;
     s8 saved_tile_x;
-    ActorRecord *state_data;
-    SpriteFrameState *part_data;
-    u16 tail_flags;
+    ActorRecord *actor;
+    SpriteFrameState *sprite;
+    u16 sprite_flags;
 
     saved_tile_x = tile_x;
-    result = 0;
+    spawned_actor = 0;
     object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != 0) {
-        result = NODE_BODY(object);
+        spawned_actor = NODE_BODY(object);
         object->update_callback = update_tyrant_actor;
-        result->creature.species = MONSTER_TYRANT;
+        spawned_actor->creature.species = MONSTER_TYRANT;
         register_node(object, project_sprite_chain);
 
         motion = object->position;
         motion->z.w.i = spawn_height;
-        part_data = object->sprite;
-        part_data->tile_y = tile_y;
-        part_data->frameTable = tyrant_slot_f_direction_frames;
-        part_data->tile_x = saved_tile_x;
-        state_data = result;
+        sprite = object->sprite;
+        sprite->tile_y = tile_y;
+        sprite->frameTable = tyrant_slot_f_direction_frames;
+        sprite->tile_x = saved_tile_x;
+        actor = spawned_actor;
 
         if ((spawn_flags & MONSTER_SPAWN_SIDE_MASK) == MONSTER_SPAWN_FAMILIAR) {
-            result->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
-            result->creature.state_flags |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-            result->action_state_flags |= TYRANT_PLAYER_SIDE;
+            spawned_actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
+            spawned_actor->creature.state_flags |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            spawned_actor->action_state_flags |= TYRANT_PLAYER_SIDE;
         } else {
             if ((spawn_flags & MONSTER_SPAWN_SIDE_MASK) >= MONSTER_SPAWN_HELPER) {
-                result->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
-                result->creature.state_flags |= ACTOR_PLAYER_SIDE;
-                result->action_state_flags |= TYRANT_PLAYER_SIDE;
+                spawned_actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
+                spawned_actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
+                spawned_actor->action_state_flags |= TYRANT_PLAYER_SIDE;
             } else {
-                if ((spawn_flags & -4) == 0 &&
-                    !(result->creature.property_flags & ACTOR_RESIST_SLEEP)) {
+                if ((spawn_flags & ~MONSTER_SPAWN_SIDE_MASK) == 0 &&
+                    !(spawned_actor->creature.property_flags & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
-                        result->creature.state_flags |= ACTOR_ASLEEP;
-                        set_or_clear_actor_status_slot(result, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
-                        part_data->frameTable = tyrant_slot_f_sleep_direction_frames;
+                        spawned_actor->creature.state_flags |= ACTOR_ASLEEP;
+                        set_or_clear_actor_status_slot(spawned_actor, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
+                        sprite->frameTable = tyrant_slot_f_sleep_direction_frames;
                     }
                 }
             }
         }
-        initialize_actor_sprite_and_animation(object, motion, part_data, spawn_flags);
+        initialize_actor_sprite_and_animation(object, motion, sprite, spawn_flags);
 
-        state_data->action_id = ACTOR_STATE_NONE;
-        state_data->route_room = -1;
-        state_data->action_callback.handler = tyrant_slot_f_action_callback;
-        tail_flags = part_data->flags;
-        tail_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        part_data->flags = tail_flags;
-        state_data->tail.scratch.tyrant.element = result->creature.property_flags & ACTOR_ELEMENT_MASK;
-        try_move_actor_to_valid_position(state_data, motion, part_data, result);
+        actor->action_id = ACTOR_STATE_NONE;
+        actor->route_room = -1;
+        actor->action_callback.handler = update_tyrant_behavior;
+        sprite_flags = sprite->flags;
+        sprite_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        sprite->flags = sprite_flags;
+        actor->tail.scratch.tyrant.element = spawned_actor->creature.property_flags & ACTOR_ELEMENT_MASK;
+        try_move_actor_to_valid_position(actor, motion, sprite, spawned_actor);
     }
-    return result;
+    return spawned_actor;
 }

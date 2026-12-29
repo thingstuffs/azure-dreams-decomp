@@ -5,11 +5,11 @@
 #include "common.h"
 
 extern u8 viper_sleep_direction_frames[];
-extern u8 viper_frame_set[];
+extern u8 viper_defeat_direction_frames[];
 extern u8 viper_egg_grab_direction_frames[ ];
 extern u8 viper_idle_direction_frames[ ];
-extern u8 viper_frame_set_3[ ];
-extern u8 viper_frame_set_4[ ];
-extern u8 viper_frame_set_5[ ];
+extern u8 viper_attack_recover_direction_frames[ ];
+extern u8 viper_attack_strike_direction_frames[ ];
+extern u8 viper_egg_grab_hold_direction_frames[ ];
 
 #endif

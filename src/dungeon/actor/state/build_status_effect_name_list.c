@@ -3,7 +3,8 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/data.h"
 #include "shared/actor_property_flags.h"
-/* Build the status-effect name list for the actor's status flag word, comma-separated; returns the fallback when no flag is set. */
+/* List the actor's recognised talents under the heading, inserting the separator between names and starting each on
+ * a new line. Return the original fallback pointer if none match. */
 void *build_actor_talent_name_list(ActorRecord *actor, u8 *fallback)
 {
     u8 *text;

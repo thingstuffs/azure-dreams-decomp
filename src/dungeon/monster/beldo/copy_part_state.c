@@ -9,7 +9,8 @@
 #include "dungeon/system.h"
 #include "shared/object_node.h"
 
-/* Copies part state, applies averaged position offsets, and updates phase-based shading. */
+/* Keeps Beldo's sprite part at its owner's position plus the average of the current and previous attachment offsets
+ * when available. Copies scale and flags and shades parts 1 and 2 by the owner's animation frame. */
 void sync_beldo_part_to_owner_copy_a(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos, SpriteFrameState *dst_part)
 {
     SVECTOR pos_offset;

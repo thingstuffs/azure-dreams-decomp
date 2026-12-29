@@ -7,13 +7,11 @@
 #include "dungeon/player/object/action_state.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-void begin_throw_carried_object(ActorRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void begin_throw_carried_object(ActorRecord *player_actor, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 void clear_counted_action(void);
 s32 find_free_familiar_record_slot(void);
-struct DungeonItemEntry *register_item_object_in_free_slot(struct DungeonItemEntry *item_record, const u8 *ptr1, const u8 *ptr2, s16 flag);
-void try_begin_put_down_carried_object(ActorRecord *state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-
-
+struct DungeonItemEntry *register_item_object_in_free_slot(struct DungeonItemEntry *item_record, const u8 *lead_text, const u8 *tail_text, s16 show_message);
+void try_begin_put_down_carried_object(ActorRecord *player_actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *entity);
@@ -30,13 +28,12 @@ void mark_linked_manoevas_to_leave(struct ActorRecord *owner_entity);
 struct DungeonItemEntry *detach_record_and_update_slot_state(ActorRecord *actor);
 
 
-void update_lift_object(PlayerRecord *effect_state, ObjectPosition *unused_position, SpriteFrameState *animation, PlayerRecord *owner);
+void update_lift_object(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *animation, PlayerRecord *owner);
 s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 extern u8 dungeon_item_registered_into_bag_tail_message[];
 extern u8 dungeon_lift_floor_forbidden_tail_message[];
 extern u8 dungeon_lift_object_dislike_tail_message[];
 extern u8 dungeon_lift_object_too_heavy_tail_message[];
-s32 distribute_experience_awards(ActorRecord *defeated_actor);
 
 #endif

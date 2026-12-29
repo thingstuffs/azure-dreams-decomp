@@ -5,7 +5,7 @@
 #include "shared/town_pointees.h"
 #include "shared/town_root.h"
 
-/* Store the step count and advance the state counter by twice that count plus one. */
+/* Saves step_count as the progress step and adds twice it, plus one, to the total progress value. */
 void store_fountain_payment_and_advance_progress(s32 step_count) {
     TownResourceContext *root;
     TownProgressEntry *entries;

@@ -4,7 +4,7 @@
 #include "common.h"
 #include "town/scene/position_entry.h"
 
-/* Shared 16-byte context passed to town scene entry lookups. */
+/* Zero-terminated list of required script flags: when all are set, the entry lookup sets the scene's entry flag. */
 extern s16 scene_event_required_flags[8];
 
 extern ScenePositionEntry nico_house_low_id_override_entries[2];
@@ -17,8 +17,8 @@ extern u8 home_mode_one_event_response[];
 extern u8 carpenter_fixed_response[];
 
 extern ScenePositionEntry nico_house_event_position_entries[2];
-extern ScenePositionEntry scene_override_fallback_response_entries;
-extern s32 scene_override_fallback_response;
-extern ScenePositionEntry cherrl_house_oyako_genka_response_entries;
+extern ScenePositionEntry scene_override_fallback_response_entries[];
+extern u8 scene_override_fallback_response[];
+extern ScenePositionEntry cherrl_house_oyako_genka_response_entries[];
 
 #endif

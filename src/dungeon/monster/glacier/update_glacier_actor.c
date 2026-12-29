@@ -29,20 +29,20 @@ struct SpriteFrameState;
 void update_glacier_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     ActorActionHandler callback;
-    SpriteFrameState *monster = sprite;
+    SpriteFrameState *sprite_alias = sprite;
     ActorRecord *actor = body;
     s32 direction;
     s16 direction_copy;
-    s16 old_direction;
+    s16 previous_turn_updates;
     void *call_entity;
     void *call_motion;
-    void *call_monster;
-    void *call_context;
+    void *call_sprite;
+    void *call_actor;
     s16 direction_index;
-    u16 monster_flags;
+    u16 sprite_flags;
     u16 new_flags;
     s16 floor_height;
-    s16 actor_height;
+    s16 ground_height;
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         ActorActionHandler first_callback;
@@ -58,85 +58,85 @@ void update_glacier_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrame
     } else {
         call_entity = body;
         call_motion = motion;
-        call_monster = monster;
-        old_direction = body->creature.pending_turn_updates;
-        call_context = body;
+        call_sprite = sprite_alias;
+        previous_turn_updates = body->creature.pending_turn_updates;
+        call_actor = body;
     }
 
-    if (refresh_actor_facing_and_lifecycle(call_entity, call_motion, call_monster, call_context) != 0) {
+    if (refresh_actor_facing_and_lifecycle(call_entity, call_motion, call_sprite, call_actor) != 0) {
         return;
     }
 
     callback = body->action_callback.handler;
     if (callback != 0) {
-        callback(body, motion, monster, body);
+        callback(body, motion, sprite_alias, body);
     }
-    glacier_callbacks[body->action_id](body, motion, monster, body);
+    glacier_callbacks[body->action_id](body, motion, sprite_alias, body);
 
-    if (old_direction != body->creature.pending_turn_updates) {
-        try_move_actor_to_valid_position(body, motion, monster, body);
+    if (previous_turn_updates != body->creature.pending_turn_updates) {
+        try_move_actor_to_valid_position(body, motion, sprite_alias, body);
     }
 
-    monster_flags = monster->flags;
-    if (!(monster_flags & SPRITE_OFFSCREEN)) {
+    sprite_flags = sprite_alias->flags;
+    if (!(sprite_flags & SPRITE_OFFSCREEN)) {
         direction = VIEW_DIRECTION(body->creature.facing);
         direction_copy = direction;
         direction_index = direction;
 
         if (body->sprite_direction != direction_index) {
-            u8 *tile_map = monster->frameTable;
+            u8 *direction_frames = sprite_alias->frameTable;
 
-            if (tile_map != 0) {
-                set_sprite_group_frame(monster, tile_map[direction_index],
-                              monster->frame_index);
+            if (direction_frames != 0) {
+                set_sprite_group_frame(sprite_alias, direction_frames[direction_index],
+                              sprite_alias->frame_index);
             }
             body->sprite_direction = direction;
         }
 
         if (dir_sprite_flag[direction_copy] != 0) {
-            monster->flags |= SPRITE_FLIP_X;
+            sprite_alias->flags |= SPRITE_FLIP_X;
         } else {
-            monster->flags &= ~SPRITE_FLIP_X;
+            sprite_alias->flags &= ~SPRITE_FLIP_X;
         }
 
         if (!((actor->creature.state_flags) & ACTOR_PARALYZED)) {
-            if (!(monster->flags & SPRITE_UPDATED_THIS_FRAME)) {
-                advance_sprite_animation_and_textures(monster);
+            if (!(sprite_alias->flags & SPRITE_UPDATED_THIS_FRAME)) {
+                advance_sprite_animation_and_textures(sprite_alias);
             }
         } else {
-            monster->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
+            sprite_alias->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
         }
 
         if (!(actor->creature.state_flags & ACTOR_NO_STATUS_TINT)) {
             if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
-                s32 monster_state = monster->frame_index;
+                s32 frame_index = sprite_alias->frame_index;
                 s32 shade;
-                if (monster_state == 0) {
-                    monster->color.c.b = COLOR_NEUTRAL_LEVEL;
-                    monster->color.c.g = COLOR_NEUTRAL_LEVEL;
-                    monster->color.c.r = COLOR_NEUTRAL_LEVEL;
+                if (frame_index == 0) {
+                    sprite_alias->color.c.b = COLOR_NEUTRAL_LEVEL;
+                    sprite_alias->color.c.g = COLOR_NEUTRAL_LEVEL;
+                    sprite_alias->color.c.r = COLOR_NEUTRAL_LEVEL;
                 } else {
-                    if (monster_state == 1) {
+                    if (frame_index == 1) {
                         shade = 0x64;
-                    } else if (monster_state == 2) {
+                    } else if (frame_index == 2) {
                         shade = 0x50;
-                    } else if (monster_state == 3) {
+                    } else if (frame_index == 3) {
                         shade = 0x64;
                     } else {
                         goto flags_done;
                     }
-                    monster->color.c.b = shade;
-                    monster->color.c.g = shade;
-                    monster->color.c.r = shade;
+                    sprite_alias->color.c.b = shade;
+                    sprite_alias->color.c.g = shade;
+                    sprite_alias->color.c.r = shade;
                 }
             } else {
                 apply_actor_status_tint((actor->creature.state_flags),
-                              &monster->color);
+                              &sprite_alias->color);
             }
         }
     } else {
-        new_flags = (monster_flags & SPRITE_ANIM_PAUSED) ? (monster_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (monster_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
-        monster->flags = new_flags;
+        new_flags = (sprite_flags & SPRITE_ANIM_PAUSED) ? (sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
+        sprite_alias->flags = new_flags;
     }
 
 flags_done:
@@ -155,10 +155,10 @@ flags_done:
     if (!(body->action_state_flags & ACTION_NO_LANDING) && (floor_height = sample_terrain_surface_height(motion->x.w.i,
         motion->y.w.i,
                               actor->creature.ground_height - HEIGHT_STEP)) < TERRAIN_NO_FLOOR) {
-        actor_height = actor->creature.ground_height;
-        if (body->height_offset.parts.high + actor_height < floor_height) {
+        ground_height = actor->creature.ground_height;
+        if (body->height_offset.parts.high + ground_height < floor_height) {
             actor->creature.state_flags &= ~ACTOR_GROUNDED;
-        } else if (floor_height >= actor_height) {
+        } else if (floor_height >= ground_height) {
             body->height_offset.value = 0;
             motion->velocity_z.v = 0;
             actor->creature.state_flags |= ACTOR_GROUNDED;
@@ -171,7 +171,7 @@ flags_done:
         }
         if ((actor->creature.state_flags) & ACTOR_REFRESH_GROUND) {
             actor->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
-            floor_height = sample_terrain_surface_height(tile_center(monster->tile_x), tile_center(monster->tile_y),
+            floor_height = sample_terrain_surface_height(tile_center(sprite_alias->tile_x), tile_center(sprite_alias->tile_y),
                 actor->creature.ground_height - HEIGHT_STEP);
             body->height_offset.parts.high +=
                 actor->creature.ground_height - floor_height;
@@ -182,6 +182,6 @@ flags_done:
     }
     motion->z.w.i =
         actor->creature.ground_height + body->height_offset.parts.high;
-    monster->flags |= SPRITE_UPDATED_THIS_FRAME;
+    sprite_alias->flags |= SPRITE_UPDATED_THIS_FRAME;
 
 }

@@ -11,7 +11,7 @@
  */
 void card_dev_release_save_destination_parts(ObjectNodeHeader *screen)
 {
-    CardDevLoadSlotScreen *body;
+    CardDevSaveDestinationScreen *body;
     s32 i;
 
     body = NODE_BODY(screen);

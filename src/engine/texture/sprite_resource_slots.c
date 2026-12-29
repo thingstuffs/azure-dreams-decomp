@@ -37,12 +37,12 @@ s32 find_free_sprite_resource_slot(void)
 }
 
 /* Searches six sprite_resource_slots for the requested ID and returns its index, or -1 when absent. */
-s32 find_sprite_resource_slot_by_id(s32 slot_id) {
+s32 find_sprite_resource_slot_by_id(s32 resource_id) {
     s32 match_index = -1;
     s32 slot_index = 0;
 
     for (; slot_index < 6; slot_index++) {
-        if (sprite_resource_slots[slot_index].id == slot_id) {
+        if (sprite_resource_slots[slot_index].id == resource_id) {
             match_index = slot_index;
             break;
         }
@@ -53,7 +53,7 @@ s32 find_sprite_resource_slot_by_id(s32 slot_id) {
 /* Compute a block index from a raw address using signed division by 0xD000. */
 s32 get_resource_block_index_from_address(struct SpriteBundle *address)
 {
-    return ((s32)address - (s32)sprite_resource_slot_buffers) / 0xD000;
+    return ((u8 *)address - sprite_resource_slot_buffers[0]) / 0xD000;
 }
 
 /*

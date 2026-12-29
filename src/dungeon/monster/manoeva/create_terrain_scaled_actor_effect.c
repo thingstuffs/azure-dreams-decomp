@@ -43,7 +43,7 @@ void create_terrain_scaled_actor_effect(ObjectNodeHeader *source, s16 *facing, u
         register_node(effect, draw_linked_sprites_with_zero_depth_adjustment);
         effect_state->owner_facing = facing;
         effect_state->owner_action = action;
-        effect_state->owner_action_flags = flags;
+        effect_state->owner_action_state_flags = flags;
         effect_state->owner_node = source;
         effect_state->base_scale = ONE;
     }

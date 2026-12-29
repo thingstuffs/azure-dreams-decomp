@@ -1,7 +1,7 @@
 #include "town/shop/object/lshop_g00008.h"
 #include "common.h"
 
-/* This function is a second copy of refresh_lshop_entry_list. */
+/* This function is a second copy of release_lshop_entry_and_compact. */
 
 /* Release the object in the given slot and compact the slot list. */
 #include "town/scene/entry_requests.h"

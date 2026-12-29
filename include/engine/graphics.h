@@ -74,14 +74,14 @@ typedef struct DisplayFlatPacket {
 } DisplayFlatPacket;
 
 /* apply_command_colors.c */
-union CommandSlot *build_tinted_command_packet(SpriteColor *tint0, SpriteColor *tint1, void *packet, union CommandSlot *record, union CommandSlot *command, s32 *count);
+union CommandSlot *build_tinted_command_packet(SpriteColor *tint0, SpriteColor *tint1, void *packet, union CommandSlot *command_cursor, union CommandSlot *slot, s32 *count);
 
 /* begin_sprite_resource_load.c */
-struct SpriteBundle *begin_sprite_resource_load(s32 packed_code, s32 *callback_state);
+struct SpriteBundle *begin_sprite_resource_load(s32 species, s32 *callback_state);
 
 /* build_gouraud_quad_packet.c */
 union CommandSlot *build_gouraud_quad_packet(SpriteColor *tint_a, SpriteColor *tint_b, struct POLY_GT4 *packet,
-                                union CommandSlot *record, SpritePartTexture *command);
+                                union CommandSlot *command_cursor, SpritePartTexture *command);
 
 /* build_screen_outline.c */
 void build_screen_outline(struct GameView *view, SVECTOR *points, s32 depth);
@@ -99,7 +99,6 @@ struct CdReadCommand *build_sprite_metadata_read_descriptor(s16 record_id, struc
 /* build_tinted_gradient_rect.c */
 struct RECT;
 union CommandSlot *build_tinted_gradient_rect(union CommandSlot *command, const struct RECT *rect, const SpriteColor *tint);
-struct ColorCommand *func_800499E8(struct ColorCommand *command, const struct RECT *rect, const SpriteColor *tint);
 
 /* clear_alternate_texture_regions.c */
 void clear_alternate_texture_regions(s16 use_alt_rect);
@@ -117,7 +116,7 @@ SpriteColor *convert_hsv_to_rgb(u32 hue, s32 saturation, s32 value, SpriteColor 
 void update_blinking_cursor_with_bright_idle(struct WindowCursorBody *cursor, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
 /* copy_processed_vram_tile_backward.c */
-s32 copy_processed_vram_tile_backward(s32 tile_index);
+s32 copy_processed_vram_tile_backward(s32 clut_id);
 
 /* decompress_lz.c */
 u8 *decompress_lz(u8 *src, void *output);
@@ -153,7 +152,7 @@ int func_8004CAA0(void *forwarded_ptr, int unused_arg, void *second_ptr);
 
 /* emit_gpu_packets.c */
 struct DisplayCommand;
-void *emit_gpu_packets(u32 *ot, SpriteFrameState *sprite, union CommandSlot **anchor, GpuLinkTag *packet);
+void *emit_gpu_packets(u32 *ot, SpriteFrameState *sprite, union CommandSlot **command_cursor, struct POLY_FT4 *quad);
 
 /* fill_primitive_pair.c */
 void *fill_primitive_pair(struct ColorCommand *line, const struct RECT *rect);
@@ -249,6 +248,9 @@ void reset_resources_scripts_and_images(void);
 
 /* load_indexed_sprite_bundle.c */
 struct SpriteBundle **load_indexed_sprite_bundle(s32 resource_id);
+struct SpriteBundle **load_dungeon_sprite_bundle(void);
+struct SpriteBundle **load_town_sprite_bundle(void);
+struct SpriteBundle **load_alternate_town_sprite_bundle(void);
 
 /* transform_sprite_attachment_point.c */
 void transform_sprite_attachment_point(struct SpriteFrameState *sprite, SpritePartCommand *point, struct SVECTOR *result);
@@ -271,20 +273,20 @@ void load_scene_texture_and_data(s8 *status);
 void load_variant_texture_set(void);
 
 /* set_gauge_color_ratio.c */
-void set_selection_menu_opening_ratio(struct MenuDisplayNode *outputs, s32 numerator, s32 denominator);
+void set_selection_menu_opening_ratio(struct MenuDisplayNode *gauge, s32 numerator, s32 denominator);
 
 /* set_color_components_and_scaled_fields_second.c */
 void advance_selection_menu_opening(struct MenuSelectionBody *menu, struct ObjectPosition *position, struct MenuDisplayNode *gauge);
 
 /* sprite_projection.c */
-void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
+void project_sprite_commands(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
 
 /* update_tagged_record_flag.c */
 struct DisplayCommand;
 void set_display_chain_semi_transparency(struct DisplayCommand *record, s32 set_status_bit);
 
 /* service_sound_on_vsync_elapsed_change.c */
-s32 service_sound_on_vsync_elapsed_change(s32 id_mode);
+s32 service_sound_on_vsync_elapsed_change(s32 mask_mode);
 
 /* upload_dispatch_entry_vram_rows.c */
 void upload_dispatch_entry_vram_rows(u16 entry_index);
@@ -325,7 +327,7 @@ extern s32 sprite_command_depth_scale;
 void step_actor_animation(SpriteFrameState *sprite, s32 slot_index);
 
 struct Controller;
-void init_arc_motion_sprite(struct ObjectNodeHeader *object, struct Controller *sub_object);
+void init_arc_motion_sprite(struct ObjectNodeHeader *object, struct Controller *owner);
 
 
 extern SpritePartCommand shaded_line_render_templates[16];

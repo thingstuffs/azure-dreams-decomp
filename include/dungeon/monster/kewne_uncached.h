@@ -41,7 +41,7 @@ void func_801753DC(struct ObjectNodeHeader *source, s16 *source_facing);
 void advance_kewne_uncached_trail_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_kewne_uncached_ellipse_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-void advance_kewne_uncached_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_kewne_uncached_lunge_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 
 extern u8 kewne_uncached_slot_a_reset_direction_frames[];
@@ -49,7 +49,7 @@ extern u8 kewne_uncached_slot_f_reset_direction_frames[];
 
 extern u8 kewne_uncached_ellipse_attack_rise_direction_frames[8];
 extern u8 kewne_uncached_ellipse_attack_strike_direction_frames[8];
-extern u8 kewne_uncached_leap_attack_direction_frames[];
+extern u8 kewne_uncached_lunge_attack_direction_frames[];
 extern u8 kewne_uncached_trail_attack_leap_direction_frames[];
 extern u8 kewne_uncached_trail_attack_recover_direction_frames[];
 extern u8 kewne_uncached_trail_attack_strike_direction_frames[];
@@ -84,8 +84,8 @@ extern u8 kewne_uncached_slot_f_sleep_direction_frames[];
 extern u8 kewne_uncached_slot_f_spell_direction_frames[];
 extern u8 kewne_uncached_slot_f_turn_direction_frames[];
 
-void update_actor_animation_and_dispatch_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void dispatch_kewne_uncached_actions_slot_c(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_actor_animation_and_dispatch_actions(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
+void dispatch_kewne_uncached_actions_slot_c(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 void dispatch_kewne_uncached_actions_slot_b(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 void dispatch_kewne_uncached_actions_slot_e(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 void dispatch_kewne_uncached_actions_slot_d(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
@@ -100,7 +100,7 @@ void func_801550A8(ActorRecord *controller, ObjectPosition *action_context, Spri
 
 void func_8016F078(void *, void *, void *, void *);
 void func_8015D078(void *, void *, void *, void *);
-void func_80154510(void *motion, ObjectPosition *unused, SpriteFrameState *actor, void *path_state);
+void func_80154510(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void func_801546C8(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 s16 func_80154E10(ActorRecord *action_state, ObjectPosition *action_param, SpriteFrameState *visual_data, ActorRecord *actor);
 s16 func_801551CC(void *, void *, void *, void *);
@@ -109,5 +109,14 @@ void func_80169078(void *, void *, void *, void *);
 void func_80163078(void *, void *, void *, void *);
 
 extern u8 kewne_uncached_idle_direction_frames[16];
+void update_kewne_uncached_parent_motion(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+
+/* Starts the standing frames at the first one, and the bob of the hover with no height and no ticks. */
+#define RESET_KEWNE_IDLE(actor, sprite, frames, facing) { \
+    SELECT_VIEW_FRAMES(sprite, frames, facing); \
+    (sprite)->frame_ticks = 1; \
+    (actor)->action_work.parts.high = 0; \
+    (actor)->action_count = 0; \
+}
 
 #endif

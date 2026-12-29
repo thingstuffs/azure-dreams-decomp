@@ -15,20 +15,20 @@ struct TownPlayerRecord;
 /* Keep the player on the ground or start a fall, outside special maps, and call install_actor_interaction_handler
  * when the timer runs out. */
 void update_player_slide_until_actions_resume(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
-    s16 target_value;
+    s16 ground_height;
 
     resolve_collision_axis_order(position);
     apply_velocity_friction(position);
     if (is_in_monster_hut_map() == 0) {
-        target_value = query_capped_surface_height(position, &position_query_scratch);
-        if (target_value - position->z.w.i >= 4) {
+        ground_height = query_capped_surface_height(position, &position_query_scratch);
+        if (ground_height - position->z.w.i >= 4) {
             if (town_actor_control.collider.contact_counts[1] == 0) {
                 initialize_action_object(player, position, sprite);
                 return;
             }
         } else {
             if (town_actor_control.collider.contact_counts[1] == 0) {
-                set_height_and_slope_velocity(position, target_value, &position_query_scratch);
+                set_height_and_slope_velocity(position, ground_height, &position_query_scratch);
             }
         }
     }

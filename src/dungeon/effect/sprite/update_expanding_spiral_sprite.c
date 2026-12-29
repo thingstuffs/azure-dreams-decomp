@@ -12,13 +12,13 @@
 void update_expanding_spiral_sprite(ExpandingSpiralBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s16 angle;
-    GameWork *angle_table;
+    GameWork *game_work;
 
     body->owner->child_updates++;
     sprite->color.word += 0xFFF7F7F8;
 
     angle = body->angle + body->angle_step;
-    angle_table = &g_game_work;
+    game_work = &g_game_work;
     body->angle = angle;
     body->angle = angle % ANGLE_FULL_TURN;
     body->radius += 4;
@@ -30,7 +30,7 @@ void update_expanding_spiral_sprite(ExpandingSpiralBody *body, ObjectPosition *p
         (((rcos(body->angle) >> 4) *
           body->radius) >> 8);
     sprite->angle_z =
-        (0 - ((rcos(body->angle - angle_table->view.camera_rotation.parts.viewAngle) >> 4) << 8)) >> 8;
+        (0 - ((rcos(body->angle - game_work->view.camera_rotation.parts.viewAngle) >> 4) << 8)) >> 8;
 
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {

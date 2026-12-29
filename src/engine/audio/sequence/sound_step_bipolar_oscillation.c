@@ -3,7 +3,7 @@
 
 /* Step the enabled oscillation between its limits, or reset its value to zero. */
 void sound_step_bipolar_oscillation(AudioChannelControl *channel) {
-    s32 next_value;
+    s32 next_offset;
     s32 lower_limit;
 
     if (channel->modulation != 0) {
@@ -17,9 +17,9 @@ void sound_step_bipolar_oscillation(AudioChannelControl *channel) {
             return;
         }
 
-        next_value = channel->vibrato_offset - channel->vibrato_step;
+        next_offset = channel->vibrato_offset - channel->vibrato_step;
         lower_limit = -channel->vibrato_limit;
-        if (lower_limit < next_value) {
+        if (lower_limit < next_offset) {
             channel->vibrato_offset -= channel->vibrato_step;
             return;
         }

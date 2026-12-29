@@ -12,15 +12,15 @@ s8 loaded_sound_set_index = -1;
 
 static s16 sound_stream_buffer_index;
 /* Set the CD cue parameters from the four values and play the cue. */
-void set_cd_cue_and_submit_sound_command(int first, int second, int third, int fourth)
+void set_cd_cue_and_submit_sound_command(int attenuation_mode, int base_sector, int channel_and_from, int file_and_to)
 {
-    sound_set_cd_cue_parameters(first, second, third, fourth);
+    sound_set_cd_cue_parameters(attenuation_mode, base_sector, channel_and_from, file_and_to);
     SD_Call(AUDIO_PLAY_CD_CUE);
 }
 
 /* Switches to a buffered sound entry, reading it and the mode's sound set from disc as needed. Returns 1 if it is
  * already current. */
-s32 load_sound_stream_and_sound_set(s16 entry_index, s16 mode)
+s32 load_sound_stream_and_sound_set(s16 entry_index, s16 sound_set_index)
 {
     if (sound_stream_resource_entries[entry_index] == sound_stream_buffer_entries[sound_stream_buffer_index]) {
         return 1;
@@ -31,20 +31,20 @@ s32 load_sound_stream_and_sound_set(s16 entry_index, s16 mode)
     if (sound_stream_resource_entries[entry_index] != sound_stream_buffer_entries[sound_stream_buffer_index]) {
         drain_audio_commands_and_service_channels();
 
-        if (loaded_sound_set_index != mode) {
+        if (loaded_sound_set_index != sound_set_index) {
             fade_sequence_and_wait_until_idle();
         }
 
-        sound_stream_resource_entries[entry_index]->sectors_and_destination &= ~0x7FFFFF;
+        sound_stream_resource_entries[entry_index]->sectors_and_destination &= ~CD_READ_ADDRESS_MASK;
         sound_stream_resource_entries[entry_index]->sectors_and_destination |=
-            ((sound_stream_buffer_index != 0) ? (s32) sound_stream_secondary_marker_address : (s32) sound_stream_primary_marker_address) & 0x7FFFFF;
+            ((sound_stream_buffer_index != 0) ? (s32) &sound_stream_secondary_marker_address : (s32) &sound_stream_primary_marker_address) & CD_READ_ADDRESS_MASK;
 
         Control_CD(CdlReadN, sound_stream_resource_entries[entry_index], 0);
         sound_stream_buffer_entries[sound_stream_buffer_index] = sound_stream_resource_entries[entry_index];
         drain_cd_command_queue();
     }
 
-    load_sound_set(mode);
+    load_sound_set(sound_set_index);
 
     SD_Call((sound_stream_buffer_index != 0) ? 0x22 : 0x21);
 
@@ -52,17 +52,17 @@ s32 load_sound_stream_and_sound_set(s16 entry_index, s16 mode)
 }
 
 /* Loads a changed sound set and its payload from CD, submits it to the driver and waits for readiness. */
-s32 load_sound_set(s16 state_index)
+s32 load_sound_set(s16 sound_set_index)
 {
-    if (loaded_sound_set_index != state_index) {
-        SoundSetResourceEntry *state_table = sound_set_resources;
-        SoundSetResourceEntry *state_entry = state_table + state_index;
+    if (loaded_sound_set_index != sound_set_index) {
+        SoundSetResourceEntry *sound_sets = sound_set_resources;
+        SoundSetResourceEntry *sound_set = sound_sets + sound_set_index;
 
-        Control_CD(CdlReadN, state_entry->field4, 0);
+        Control_CD(CdlReadN, sound_set->first_cd_command, 0);
         DrawSync(0);
         gpu_scratch_write_pointer = gpu_scratch_buffer_base;
-        Control_CD(CdlReadN, state_entry->field0, 0);
-        loaded_sound_set_index = state_index;
+        Control_CD(CdlReadN, sound_set->second_cd_command, 0);
+        loaded_sound_set_index = sound_set_index;
         drain_cd_command_queue();
         set_sound_payload_slot(gpu_scratch_buffer_base);
         SD_Call(0x11);
@@ -78,8 +78,8 @@ s32 load_sound_set(s16 state_index)
  * callers seek there in advance. */
 int get_stream_cue_seek_sector(void)
 {
-    int *status = read_sound_stream_cue_pointer();
-    int ticks = status[2] & 0xFFFFFF;
-    ticks -= 0x20;
-    return ticks + status[1];
+    int *cue = read_sound_stream_cue_pointer();
+    int sector_offset = cue[2] & 0xFFFFFF;
+    sector_offset -= 0x20;
+    return sector_offset + cue[1];
 }

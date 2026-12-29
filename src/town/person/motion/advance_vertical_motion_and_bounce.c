@@ -17,8 +17,8 @@ void advance_vertical_motion_and_bounce(TownObjectRecord *actor, ObjectPosition 
     motion->z.v += motion->velocity_z.v;
     if (query_ground_height(motion) < motion->z.w.i) {
         motion->z.w.i = query_ground_height(motion);
-        bounces_left = actor->unk_90 - 1;
-        actor->unk_90 = bounces_left;
+        bounces_left = actor->work_90 - 1;
+        actor->work_90 = bounces_left;
         if (bounces_left <= 0) {
             motion->velocity_z.v = 0;
             reset_person_animation_and_script_handler(actor, motion, sprite);

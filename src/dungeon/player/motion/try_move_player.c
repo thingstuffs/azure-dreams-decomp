@@ -27,28 +27,23 @@
 #include "shared/action_log_codes.h"
 #include "dungeon/player/action_handlers_data.h"
 
-/* Update movement state, position, and animation from the movement result. */
+/* Step the player forward: walk or hop to the next tile, stand, or try a push after being blocked for some ticks (at
+ * once in playback). */
 void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    GameWork *dungeon_state = &g_game_work;
+    GameWork *game_work = &g_game_work;
     u8 *alt_anim;
     s16 move_result;
     u16 direction_index;
     s32 update_mask;
-    s16 blocked_ticks;
 
     move_result = classify_adjacent_tile_height(actor->creature.facing, motion, sprite,
                                 actor->creature.ground_height, HEIGHT_STEP);
     if (move_result > STEP_NONE) {
-        u8 x;
-
         player->actor.action_phase = 0;
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         direction_index = FACING_DIRECTION(actor->creature.facing);
-        x = sprite->tile_x;
-        x += dir_step_x[direction_index];
-        sprite->tile_x = x;
-        sprite->tile_y =
-            (sprite->tile_y + dir_step_y[direction_index]);
+        sprite->tile_x += dir_step_x[direction_index];
+        sprite->tile_y += dir_step_y[direction_index];
         set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         g_dungeon_status.flags |= TURN_PLAYER_STEP;
         player->actor.action_callback.handler = 0;
@@ -56,7 +51,7 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
         if (move_result != STEP_DROP) {
             /* BYTES: the flag word keeps its own name; read as GAME_STATE->log.head.flags it changes the registers of the whole routine. */
             if ((system_update_flags & LOG_RESTORE) ||
-                (((dungeon_state->buttons & PAD_CIRCLE) != 0) &&
+                (((game_work->controller.held & PAD_CIRCLE) != 0) &&
                  ((player->actor.action_work.player.input_flags & PLAYER_WAKE_DUE) == 0) &&
                  check_fast_turn_allowed())) {
                 g_dungeon_status.flags |= TURN_FAST;
@@ -64,7 +59,7 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
                     sprite->frameTable = player_move_frames;
                     set_sprite_animation_frame(
                         sprite,
-                        player_move_frames[NEAREST_DIRECTION(dungeon_state->view.camera_rotation.parts.viewAngle + actor->creature.facing)],
+                        player_move_frames[NEAREST_DIRECTION(game_work->view.camera_rotation.parts.viewAngle + actor->creature.facing)],
                         0, 1);
                 }
             }
@@ -74,13 +69,11 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
             advance_party_turn_fractions(actor->creature.next_actor_header);
             advance_non_party_turn_fractions(actor->creature.next_actor_header);
             if (!(g_dungeon_status.flags & TURN_FAST) &&
-                ((active_actor_command_code == 8) || (active_actor_command_code == 0))) {
+                ((active_actor_command_code == LOG_ACTION_MOVE) || (active_actor_command_code == 0))) {
                 if (sprite->frameTable != player_push_start_frames) {
-                    void *anim_sprite;
-                    anim_sprite = sprite;
                     sprite->frameTable = player_push_start_frames;
                     set_sprite_animation_frame(
-                        anim_sprite,
+                        sprite,
                         player_push_start_frames[VIEW_DIRECTION(actor->creature.facing)],
                         0, 1);
                 }
@@ -121,9 +114,7 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
 
         if (move_result < STEP_NONE) {
             if ((system_update_flags & LOG_PLAYBACK) ||
-                (blocked_ticks = player->actor.action_timer + 1,
-                 player->actor.action_timer = blocked_ticks,
-                 blocked_ticks >= 0x15)) {
+                ++player->actor.action_timer >= 0x15) {
                 begin_player_push(player, motion, sprite, actor, move_result);
                 if (player->actor.action_phase >= PLAYER_PUSH_LEAN) {
                     actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
@@ -137,7 +128,7 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
         idle_sprite->frameTable = player_wait_frames;
         set_sprite_animation_frame(
             idle_sprite,
-            player_wait_frames[NEAREST_DIRECTION(dungeon_state->view.camera_rotation.parts.viewAngle + actor->creature.facing)],
+            player_wait_frames[NEAREST_DIRECTION(game_work->view.camera_rotation.parts.viewAngle + actor->creature.facing)],
             0, 1);
         player->actor.action_callback.player_handler = handle_player_input;
         return;
@@ -150,7 +141,7 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
         return;
     }
 
-    if (active_actor_command_code == 0xF0) {
+    if (active_actor_command_code == LOG_ACTION_MOVE_FAST) {
         SpriteFrameState *turn_sprite;
 
         if (sprite->frameTable == player_move_frames) {
@@ -161,15 +152,14 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
         turn_sprite->frameTable = player_move_frames;
         set_sprite_animation_frame(
             turn_sprite,
-            *(player_move_frames +
-                    VIEW_DIRECTION(actor->creature.facing)),
+            player_move_frames[VIEW_DIRECTION(actor->creature.facing)],
             0, 1);
         g_dungeon_status.movement_frames_left >>= 1;
         return;
     }
 
-    if (active_actor_command_code == 0xF8) {
-        alt_anim = player_push_start_frames + 8;
+    if (active_actor_command_code == LOG_ACTION_MOVE_WAKE) {
+        alt_anim = player_push_start_frames + DIRECTION_COUNT;
         player->actor.action_work.player.input_flags |= PLAYER_WAKE_DUE;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         if (sprite->frameTable == alt_anim) {
@@ -185,7 +175,7 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
         return;
     }
 
-    if (active_actor_command_code == 0xE8) {
+    if (active_actor_command_code == LOG_ACTION_MOVE_BACK) {
         sprite->frameTable = player_damage_frames;
         set_sprite_animation_frame(
             sprite,
@@ -200,7 +190,7 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
         return;
     }
 
-    if (active_actor_command_code == 0xE0) {
+    if (active_actor_command_code == LOG_ACTION_MOVE_IN_PLACE) {
         u8 x;
 
         sprite->frameTable = player_put_down_frames;

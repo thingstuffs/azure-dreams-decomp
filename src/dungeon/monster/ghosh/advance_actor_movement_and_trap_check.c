@@ -6,7 +6,8 @@
 #include "dungeon/monster/ghosh.h"
 
 
-/* Initializes the state fields when the availability and value checks pass. */
+/* When the step ends, advances status timers; if the floor trap check is positive, returns to the main action
+ * handler and zeroes the height offset. */
 void advance_actor_movement_and_trap_check(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if (update_actor_movement_to_tile(body, position, sprite, actor) != 0) {
         advance_status_timers(actor);

@@ -8,24 +8,24 @@
 #include "town/map.h"
 
 /* Returns the smaller query result capped at 0x80 and writes its associated output. */
-s32 get_min_surface_probe_capped(ObjectPosition *motion, struct SVECTOR **out_detail) {
+s32 get_min_surface_probe_capped(ObjectPosition *motion, struct SVECTOR **plane_out) {
     TownPositionQueryScratch query;
-    struct SVECTOR *detail;
+    struct SVECTOR *plane;
     s16 candidate;
     s16 minimum;
 
     query.position.x = motion->x.v;
     query.position.y = motion->y.v;
     query.position.z = motion->z.v - motion->velocity_z.v;
-    minimum = find_min_qualifying_plane_height_at(&query.position, &detail);
-    *out_detail = detail;
+    minimum = find_min_qualifying_plane_height_at(&query.position, &plane);
+    *plane_out = plane;
     query.position.x = motion->x.v;
     query.position.y = motion->y.v;
     query.position.z = motion->z.v - motion->velocity_z.v;
-    candidate = find_smallest_corrected_probe_z(&query.position, surface_probe_sample_offsets, 4, &detail, minimum, *out_detail);
+    candidate = find_smallest_corrected_probe_z(&query.position, surface_probe_sample_offsets, 4, &plane, minimum, *plane_out);
     if (candidate < minimum) {
         minimum = candidate;
-        *out_detail = detail;
+        *plane_out = plane;
     }
     if (minimum >= 0x80) {
         minimum = 0x80;

@@ -14,11 +14,11 @@
 void register_sprite_when_timer_expires(TownObjectRecord *object) {
     s16 countdown;
 
-    countdown = object->unk_90 - 1;
-    object->unk_90 = countdown;
+    countdown = object->work_90 - 1;
+    object->work_90 = countdown;
     if (countdown <= 0) {
         register_node_if_unregistered(object, project_sprite_chain);
-        object->unk_90 = 0xA;
+        object->work_90 = 0xA;
         object->state_callback = unregister_sprite_when_timer_expires;
     }
 }

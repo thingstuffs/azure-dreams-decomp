@@ -17,8 +17,6 @@
 #include "dungeon/monster/blume/directional_action_frames.h"
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
 
-/* Sparse views for fields not covered by the existing record types. */
-
 
 
 
@@ -36,7 +34,7 @@
 void update_sleeping_blume(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_in) {
     ActorRecord *actor;
     u8 state;
-    DungeonGlobalStatus *global_state;
+    DungeonGlobalStatus *dungeon_status;
 
     state = body->action_phase;
     actor = actor_in;
@@ -55,8 +53,8 @@ void update_sleeping_blume(ActorRecord *body, ObjectPosition *position, SpriteFr
 
     case ACTOR_REST_WAIT:
         if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
-            global_state = &g_dungeon_status;
-            if (global_state->flags & TURN_ACTORS_MOVE) {
+            dungeon_status = &g_dungeon_status;
+            if (dungeon_status->flags & TURN_ACTORS_MOVE) {
                 break;
             }
 
@@ -67,7 +65,7 @@ void update_sleeping_blume(ActorRecord *body, ObjectPosition *position, SpriteFr
             }
 
             if (actor->creature.mp == 0) {
-                if (global_state->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
+                if (dungeon_status->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                     break;
                 }
                 begin_actor_out_of_mp(body, position, sprite, actor);
@@ -108,9 +106,9 @@ void update_sleeping_blume(ActorRecord *body, ObjectPosition *position, SpriteFr
             on_actor_status_updated(actor);
             if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
                 SpriteFrameState *origin = &reference_tile_object;
-                s8 tile = sprite->room_index;
+                s8 room_index = sprite->room_index;
 
-                if (((tile == origin->room_index) && (tile >= 0)) ||
+                if (((room_index == origin->room_index) && (room_index >= 0)) ||
                     (get_tile_chebyshev_distance(origin, sprite) < 2)) {
                     if (!(generate_random_value() & 7)) {
                         end_actor_status_effects(actor, STATUS_SLEEP);

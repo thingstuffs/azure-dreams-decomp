@@ -15,7 +15,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 
-/* Update directional motion, then settle the entity at its grid position. */
+/* Picket takes a hit: applies the HP change, makes it slide and returns it to its tile, or starts its defeat at zero
+ * HP. */
 void update_picket_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s16 *direction_y;
     s32 direction;

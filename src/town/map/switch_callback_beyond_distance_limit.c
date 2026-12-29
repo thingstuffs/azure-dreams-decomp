@@ -4,7 +4,7 @@
 #include "town/map.h"
 #include "town/map/object_callback.h"
 
-/* Switches the object callback when its distance from the global position exceeds either limit. */
+/* Replays the town's sound sequence when the player leaves the outer range, and arms the entry trigger again. */
 s32 replay_map_sequence_on_leaving_range(TownRangeEntry *entry) {
     s16 y_distance;
     s32 x_distance;

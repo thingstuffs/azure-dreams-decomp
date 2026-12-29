@@ -8,17 +8,17 @@
  * mode and filter. */
 void sound_begin_cd_playback_setup(void) {
     SoundPlaybackState *status;
-    u8 pending_2c;
-    u8 pending_2d;
+    u8 xa_file;
+    u8 xa_channel;
 
     audio_sequence_task_mode.ramp_mode = SOUND_FADE_DOWN;
 
     status = &sound_playback_state;
-    pending_2c = status->stream_xa_file;
-    pending_2d = status->stream_xa_channel;
+    xa_file = status->stream_xa_file;
+    xa_channel = status->stream_xa_channel;
 
-    status->cd_filter_file = pending_2c;
-    status->cd_filter_channel = pending_2d;
+    status->cd_filter_file = xa_file;
+    status->cd_filter_channel = xa_channel;
     status->flags04 |= SOUND_STREAM_STARTING;
 
     set_cd_ext_reverb_or_mix(0, 0, 0);

@@ -42,7 +42,6 @@ void replay_actor_status_slots(struct ActorRecord *actor);
 void apply_actor_template_and_direction(struct ActorRecord *actor, s16 unused, struct DungeonItemEntry *item);
 
 /* init_monster_from_stats.c */
-void func_80042640(void *obj, s16 monsterId);
 void init_monster_from_stats(struct ActorRecord *actor, s16 monsterId);
 
 short enqueue_audio_command(u16 command);
@@ -78,13 +77,12 @@ s32 test_spell_element_pattern(s16 entry_id);
 void mark_scripted_boundary_cells(void);
 
 /* update_owner_class_bits.c */
-void func_80042984(void *entity);
 void set_monster_sprite_clut_by_class(struct ActorRecord *entity);
 
 /* Functions and data declared for other files. */
 #include "shared/entity.h"
 
-void map_familiar_spawn_variant_code(DungeonItemEntry *input);
+void map_familiar_spawn_variant_code(DungeonItemEntry *item);
 
 s32 get_entity_class(ActorRecord *actor);
 void copy_entity_record(ActorRecord *dst_record, struct FamiliarRecord *src_record);

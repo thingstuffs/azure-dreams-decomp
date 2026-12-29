@@ -7,7 +7,7 @@
 #include "shared/object_node.h"
 
 
-/* Calls func_800C3050 with actor, 0x5, weedy_state_handlers, weedy_script_action_handlers, weedy_animation_lists, weedy_descriptor. */
+/* Sets up TOWN_PERSON_WEEDY with Weedy's handlers, animations and descriptor. */
 #include "town/person/object_slots.h"
 
 void init_weedy_person(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {

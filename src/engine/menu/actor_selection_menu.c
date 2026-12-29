@@ -14,22 +14,22 @@ void noop_selection_menu_animation_idle(AnimatedSelectionMenuBody *unused) {
 /* Sort operands are addresses of entry-pointer slots. The caller supplies the slot width. */
 s32 compare_selection_menu_entry_order(void *left, void *right)
 {
-    AnimatedSelectionEntry *const *left_entry = left;
-    AnimatedSelectionEntry *const *right_entry = right;
+    ObjectNodeHeader *const *left_entry = left;
+    ObjectNodeHeader *const *right_entry = right;
 
-    return (*left_entry)->display->block->fields.depth
-         - (*right_entry)->display->block->fields.depth;
+    return menu_entry_display_head(*left_entry)->block->fields.depth
+         - menu_entry_display_head(*right_entry)->block->fields.depth;
 }
 
 /* Sorts and relinks the list entries, then runs the list update hooks. */
 void reorder_selection_menu_entries(AnimatedSelectionMenuBody *list) {
-    AnimatedSelectionEntry *sorted[4];
+    ObjectNodeHeader *sorted[4];
     s32 index;
 
     index = 0;
     if (list->count > 0) {
         do {
-            AnimatedSelectionEntry *entry = list->entries[index];
+            ObjectNodeHeader *entry = list->entries[index];
             sorted[index] = entry;
             index++;
         } while (index < list->count);
@@ -59,16 +59,16 @@ void initialize_menu_record_value(AnimatedSelectionMenuBody *menu) {
 
 /* Initializes items using the selected table row, then activates and updates the state. */
 s32 create_animated_selection_menu_entries(AnimatedSelectionMenuBody *menu) {
-    AnimatedSelectionEntry *entry;
-    s32 item_index;
+    ObjectNodeHeader *entry;
+    s32 entry_index;
     u8 position;
 
-    for (item_index = 0; item_index < menu->count; item_index++) {
-        position = selection_menu_animation_keys[menu->selected_index][item_index];
-        entry = allocate_menu_entry_object(menu->actors[item_index], item_index, 0x18,
+    for (entry_index = 0; entry_index < menu->count; entry_index++) {
+        position = selection_menu_animation_keys[menu->selected_index][entry_index];
+        entry = allocate_menu_entry_object(menu->actors[entry_index], entry_index, 0x18,
                                position * 0xC - 0x40,
                                position * 0x1E + 0x200);
-        menu->entries[item_index] = entry;
+        menu->entries[entry_index] = entry;
         if (entry == 0) {
             return 0;
         }

@@ -4,9 +4,7 @@
 #include "engine/window.h"
 #include "engine/window/choice_info.h"
 
-/*
- * Marks the selected menu buffer byte 0xFF and installs noop_after_menu_slot_release as the
- * callback.
+/* Signals the parent window that this overlay is done and leaves the overlay idle.
  */
 void signal_window_close_to_parent(WindowOverlayBody *overlay) {
     overlay->head.parent->finished[overlay->head.index] = 0xFF;

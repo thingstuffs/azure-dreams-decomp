@@ -7,16 +7,16 @@
 #include "town/menu/window.h"
 
 /* CheckBuildBuildingLandNo collects eligible land slots for a building and returns their count. */
-s32 CheckBuildBuildingLandNo(u8 record_key, s8 *slots_out)
+s32 CheckBuildBuildingLandNo(u8 record_key, u8 *slots_out)
 {
     TownBuildingRecord *records_2;
-    s8 *slots_start;
+    u8 *slots_start;
     TownBuildingRecord *record;
     u8 slot_count;
     u8 slot;
     s32 slot_index;
-    u32 first_id;
-    u8 single_id;
+    u32 current_id;
+    u8 partner_id;
 
     slot_count = 0;
     records_2 = town_building_records;
@@ -51,10 +51,10 @@ s32 CheckBuildBuildingLandNo(u8 record_key, s8 *slots_out)
     {
         TownBuildingRecord *records = town_building_records;
         s32 entry_id = record_key & 0xFF;
-        single_id = records[entry_id].partner_building_id;
-        if (single_id == 0)
+        partner_id = records[entry_id].partner_building_id;
+        if (partner_id == 0)
             break;
-        if (GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][0] == single_id) {
+        if (GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][0] == partner_id) {
             if (GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][1] != entry_id) {
                 *slots_out++ = TOWN_LOT_PLAYER_HOME;
                 slot_count++;
@@ -68,17 +68,17 @@ s32 CheckBuildBuildingLandNo(u8 record_key, s8 *slots_out)
         slot = 0;
         do {
             slot_index = slot;
-            first_id = GAME_STATE->building_slots[slot_index][0];
-            if (first_id == record_key || GAME_STATE->building_slots[slot_index][1] == record_key) {
+            current_id = GAME_STATE->building_slots[slot_index][0];
+            if (current_id == record_key || GAME_STATE->building_slots[slot_index][1] == record_key) {
                 slots_out = slots_start;
                 slot_count = 0;
                 break;
             }
             if (town_building_slot_rectangles[slot_index].width == town_building_records[record_key].slot_width &&
                 town_building_slot_rectangles[slot_index].height == town_building_records[record_key].slot_height &&
-                first_id >= TOWN_BUILDING_FIRST_VACANT_LOT) {
+                current_id >= TOWN_BUILDING_FIRST_VACANT_LOT) {
                 excluded_id = TOWN_BUILDING_CLOSED_LOT;
-                if (first_id != excluded_id && GAME_STATE->building_slots[slot_index][1] == 0) {
+                if (current_id != excluded_id && GAME_STATE->building_slots[slot_index][1] == 0) {
                     *slots_out++ = slot;
                     slot_count++;
                 }

@@ -3,7 +3,7 @@
 
 #include "town/scene/active_object_overlap_g00529.h"
 
-/* Source pickup collision bounds at 0x80024420; extent is not established. */
+/* Collision box of the bouncing casino pickup; the array length is not known. */
 extern CollisionBounds casino_pickup_bounds[];
 
 #endif

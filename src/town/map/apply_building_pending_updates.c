@@ -8,7 +8,7 @@ void apply_building_pending_updates(void) {
     s32 entry_index;
     s32 byte_index;
     u8 pending_value;
-    u8 source_value;
+    u8 building_id;
 
     for (entry_index = 0; entry_index < 0x22; entry_index++) {
         pending_value = GAME_STATE->building_slots[entry_index][1];
@@ -18,7 +18,7 @@ void apply_building_pending_updates(void) {
         }
     }
     for (byte_index = 0; byte_index < 2; byte_index++) {
-        source_value = GAME_STATE->recent_building_ids[1][byte_index];
-        GAME_STATE->recent_building_ids[0][byte_index] = source_value;
+        building_id = GAME_STATE->recent_building_ids[1][byte_index];
+        GAME_STATE->recent_building_ids[0][byte_index] = building_id;
     }
 }

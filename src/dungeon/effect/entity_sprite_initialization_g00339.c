@@ -1,6 +1,6 @@
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
-/* Entity sprite initialization. */
+/* Creation and placing of a Manoeva actor. */
 #include "dungeon/effect/entity_sprite_initialization_g00339.h"
 #include "dungeon/effect.h"
 #include "shared/sprite_frame_state.h"
@@ -10,16 +10,17 @@
 #include "dungeon/level/tile.h"
 #include "sdk/gpu_codes.h"
 
-/* Initialize the entity sprite position, scale, color, and active state. */
+/* Puts Manoeva on its tile: sets room, ground height, scale and color, links it into the actor ring and counts it on
+ * the tile. */
 void place_manoeva_actor(ObjectNodeHeader *node, ObjectPosition *position, SpriteFrameState *sprite, s16 unused)
 {
-    ActorRecord *state = NODE_BODY(node);
+    ActorRecord *actor = NODE_BODY(node);
 
     sprite->room_index =
-        find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
+        find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
     set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
 
-    state->creature.ground_height =
+    actor->creature.ground_height =
         sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                       position->z.w.i - 0x20);
 
@@ -29,12 +30,12 @@ void place_manoeva_actor(ObjectNodeHeader *node, ObjectPosition *position, Sprit
     insert_node_before_primary_actor(node);
 
     set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
-                  (state->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                  (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
 
-    state->tail.scratch.common.unk_AC.parts.action_marker = 1;
-    state->creature.movement_queue_state = 0;
-    state->creature.state_flags |= ACTOR_REFRESH_GROUND;
-    create_tracked_effect(node, 0, &sprite->frameTable, &state->creature.facing);
+    actor->tail.scratch.manoeva.disguised = 1;
+    actor->creature.movement_queue_state = 0;
+    actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
+    create_tracked_effect(node, 0, &sprite->frameTable, &actor->creature.facing);
 }
 
 /* Creates a Manoeva on a tile with the given sprite parts; the mode sets whether it joins the player's side. Returns
@@ -45,25 +46,25 @@ void *create_manoeva_actor_at_tile(s16 mode, s32 tile_x, s32 tile_y, s32 spawn_h
     s16 saved_tile_x;
     SpriteFrameState *sprite;
     s16 saved_height;
-    ActorRecord *saved_work;
+    ActorRecord *actor;
     s16 saved_tile_y;
     s32 kind;
     s16 kind_test;
-    s32 flags_14;
-    s32 flags_1c;
+    s32 property_flags;
+    s32 state_flags;
     ObjectPosition *position;
     ObjectNodeHeader *obj;
-    ActorRecord *work;
+    ActorRecord *spawned_actor;
 
-    work = 0;
+    spawned_actor = 0;
     saved_tile_x = tile_x;
     saved_height = spawn_height;
     saved_tile_y = tile_y;
     obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (obj != 0) {
-        work = NODE_BODY(obj);
+        spawned_actor = NODE_BODY(obj);
         obj->update_callback = update_actor_motion_and_rendering;
-        work->creature.species = MONSTER_MANOEVA;
+        spawned_actor->creature.species = MONSTER_MANOEVA;
         register_node(obj, project_sprite_chain);
 
         position = obj->position;
@@ -71,30 +72,30 @@ void *create_manoeva_actor_at_tile(s16 mode, s32 tile_x, s32 tile_y, s32 spawn_h
         sprite = obj->sprite;
         kind_test = 1;
         sprite->tile_y = saved_tile_y;
-        saved_work = work;
+        actor = spawned_actor;
         sprite->tile_x = saved_tile_x;
 
         kind = mode & 3;
         if (kind == kind_test) {
-            flags_14 = work->creature.property_flags | (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-            flags_1c = work->creature.state_flags | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            property_flags = spawned_actor->creature.property_flags | (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            state_flags = spawned_actor->creature.state_flags | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
         } else {
             kind_test = kind < 2;
             if (kind_test) {
                 goto post_kind;
             }
-            flags_14 = work->creature.property_flags | ACTOR_BASE_PLAYER_SIDE;
-            flags_1c = work->creature.state_flags | ACTOR_PLAYER_SIDE;
+            property_flags = spawned_actor->creature.property_flags | ACTOR_BASE_PLAYER_SIDE;
+            state_flags = spawned_actor->creature.state_flags | ACTOR_PLAYER_SIDE;
         }
-        work->creature.property_flags = flags_14;
-        work->creature.state_flags = flags_1c;
+        spawned_actor->creature.property_flags = property_flags;
+        spawned_actor->creature.state_flags = state_flags;
 
 post_kind:
         place_manoeva_actor(obj, position, sprite, mode);
-        saved_work->action_id = ACTOR_STATE_NONE;
-        saved_work->route_room = -1;
-        saved_work->action_callback.handler = update_manoeva_item_disguise_and_fade;
+        actor->action_id = ACTOR_STATE_NONE;
+        actor->route_room = -1;
+        actor->action_callback.handler = update_manoeva_item_disguise_and_fade;
         sprite->source = sprite_source;
     }
-    return work;
+    return spawned_actor;
 }

@@ -28,7 +28,7 @@ void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *posit
     switch (phase) {
     case 0:
         quarter_ticks = phase_ticks / 4;
-        object->unk_66 = quarter_ticks * 3;
+        object->work_66 = quarter_ticks * 3;
         radius_bias = object->timer / 2;
         object->work_97 = radius_bias;
         if (object->timer < 0x40) {
@@ -42,7 +42,7 @@ void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *posit
         s32 inner_phase_ticks;
 
         inner_phase_ticks = phase_ticks / 4;
-        object->unk_66 = 0x30 - inner_phase_ticks * 3;
+        object->work_66 = 0x30 - inner_phase_ticks * 3;
         object->work_97 = 0x20;
         if (object->timer >= 0x40) {
             object->timer = 0;
@@ -55,7 +55,7 @@ void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *posit
         s32 half_ticks;
 
         quarter_ticks = phase_ticks / 4;
-        object->unk_66 = quarter_ticks * 3;
+        object->work_66 = quarter_ticks * 3;
         half_ticks = object->timer / 2;
         radius_bias = 0x20 - half_ticks;
         object->work_97 = radius_bias;
@@ -71,7 +71,7 @@ void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *posit
         s32 inner_phase_ticks;
 
         inner_phase_ticks = phase_ticks / 4;
-        object->unk_66 = 0x30 - inner_phase_ticks * 3;
+        object->work_66 = 0x30 - inner_phase_ticks * 3;
         object->work_97 = 0;
         if (object->timer < 0x40) {
             break;

@@ -3,7 +3,7 @@
 #include "engine/entity.h"
 #include "slus/data.h"
 
-/* Stop drawing when the packet cursor exceeds the selected frame arena address. */
+/* Return nonzero when the packet cursor is past the limit for the current draw buffer. */
 s32 is_frame_packet_arena_overflowed(const u8 *cursor)
 {
     const u8 **limit = &frame_packet_limit_pointers[0];

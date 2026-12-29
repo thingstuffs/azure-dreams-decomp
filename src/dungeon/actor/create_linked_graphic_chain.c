@@ -14,7 +14,8 @@
 
 
 
-/* Creates six linked objects at the source position and initializes their position histories. */
+/* Build a trail of up to six linked sprites, stopping if allocation fails. Start all eight history samples for each
+ * sprite at the source position. */
 
 void *create_linked_graphic_chain(ObjectPosition *source_pos, ActorRecord *owner, s32 sprite_id, s16 effect_option) {
     s32 object_index;

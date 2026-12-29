@@ -2,7 +2,7 @@
 #include "town/player/script_flags.h"
 #include "town/scene/flags.h"
 
-/* Set the object's script flag under flag 1455, then process the entry. */
+/* Sets the set's entry flag if script flag 0x1455 is set, then processes the entry. */
 s32 apply_flagged_choice_marking_when_niko_selro_asa(SceneObjectSet *set, s32 entry_index)
 {
     if (get_script_flag_mask(0x1455) != 0) {

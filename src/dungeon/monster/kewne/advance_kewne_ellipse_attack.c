@@ -19,7 +19,8 @@
 
 
 
-/* Updates the actor's staged movement, animation, and return to idle. */
+/* Runs Kewne's ellipse attack: draws back, rises and dives to strike (at once off screen), then spends a base 1 MP
+ * and gives control back. */
 void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     u32 direction_index;
@@ -27,7 +28,7 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, Spr
     switch (body->action_phase) {
     case KEWNE_ELLIPSE_ATTACK_BEGIN:
         if (!(sprite->flags & SPRITE_OFFSCREEN)) {
-            play_sound_if_enabled(0x80E);
+            play_sound_if_enabled(AUDIO_MONSTER_LUNGE);
         }
         body->action_phase++;
 

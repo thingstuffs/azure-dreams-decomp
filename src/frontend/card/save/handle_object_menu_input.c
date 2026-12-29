@@ -12,25 +12,27 @@ extern s32 boot_pad_state;
 extern s32 boot_pressed_buttons;
 
 
-/* Handles menu navigation, button actions, and display refreshes. */
+/* Navigate four management options or five save slots and refresh the selection. Circle enters slot selection or
+ * runs the option, and Cross returns to the card chooser. */
 void card_dev_handle_load_and_manage_input(CardSaveOperationBody *menu)
 {
     s32 held_buttons;
     s32 pressed_buttons;
-    s32 nav_result;
+    s32 direction;
+    s32 card_status;
     s32 needs_refresh;
     s32 repeat_ticks;
     s32 *held_p = &boot_pad_state;
     s32 *press_p = &boot_pressed_buttons;
 
     held_buttons = boot_pad_state;
-    nav_result = 0;
+    direction = 0;
     needs_refresh = 0;
     if (held_buttons != 0) {
         pressed_buttons = boot_pressed_buttons;
         if (pressed_buttons & PAD_CROSS) {
             SD_Call_80063FF8(0x515);
-            card_dev_refresh_save_screen(NODE_HEADER(menu));
+            release_card_screen_parts(NODE_HEADER(menu));
             create_card_dev_chooser(menu->request, 0);
             return;
         } else if (pressed_buttons & PAD_CIRCLE) {
@@ -45,18 +47,18 @@ void card_dev_handle_load_and_manage_input(CardSaveOperationBody *menu)
             if (pressed_buttons & (PAD_UP | PAD_DOWN)) {
                 menu->repeat_ticks = 0;
                 if (*press_p & PAD_UP) {
-                    nav_result = -1;
+                    direction = -1;
                 } else if (*press_p & PAD_DOWN) {
-                    nav_result = 1;
+                    direction = 1;
                 }
             } else {
                 repeat_ticks = menu->repeat_ticks;
                 if (repeat_ticks >= 13) {
                     menu->repeat_ticks = repeat_ticks - 4;
                     if (*held_p & PAD_UP) {
-                        nav_result = -1;
+                        direction = -1;
                     } else if (*held_p & PAD_DOWN) {
-                        nav_result = 1;
+                        direction = 1;
                     }
                 } else {
                     menu->repeat_ticks = repeat_ticks + 1;
@@ -71,22 +73,22 @@ void card_dev_handle_load_and_manage_input(CardSaveOperationBody *menu)
             needs_refresh = 1;
         }
 
-        if (nav_result != 0) {
+        if (direction != 0) {
             SD_Call_80063FF8(0x502);
             if (menu->slot_mode == 1) {
-                menu->entry_index = advance_card_menu_index_80058FF0(menu->entry_index, nav_result, 5);
+                menu->entry_index = advance_index_with_single_wrap_80058FF0(menu->entry_index, direction, 5);
             } else {
-                menu->option_index = advance_card_menu_index_80058FF0(menu->option_index, nav_result, 4);
+                menu->option_index = advance_index_with_single_wrap_80058FF0(menu->option_index, direction, 4);
             }
             card_devkit_refresh_save_slot_selection(menu);
         }
     }
 
-    nav_result = card_devkit_poll_and_debounce_slot_state();
+    card_status = card_devkit_poll_and_debounce_slot_state();
     card_dev_print_status();
-    if (nav_result != CARD_STATUS_PENDING) {
-        if (nav_result != CARD_STATUS_READY) {
-            card_dev_refresh_save_screen(NODE_HEADER(menu));
+    if (card_status != CARD_STATUS_PENDING) {
+        if (card_status != CARD_STATUS_READY) {
+            release_card_screen_parts(NODE_HEADER(menu));
             create_card_dev_chooser(menu->request, 0);
         }
     }

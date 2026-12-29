@@ -11,10 +11,10 @@
 
 /* Runs one particle of a trail: it spawns the next one, waits for the release flag and is removed shortly after. */
 void emit_particle_then_wait_for_path_release(GradientLineParticleBody *effect, ObjectPosition *transform, SpriteFrameState *visual) {
-    u16 rising_value;
-    s16 decaying_value;
-    void *call_transform;
-    s32 base_value;
+    u16 height_offset;
+    s16 radius;
+    void *origin;
+    s32 angle;
 
     staged_fade_count++;
     switch (effect->phase) {
@@ -25,16 +25,16 @@ void emit_particle_then_wait_for_path_release(GradientLineParticleBody *effect, 
         }
         visual->depth_bias = 0x100;
         if (effect->slot < 0x61) {
-            call_transform = transform;
-            base_value = effect->angle;
-            decaying_value = effect->radius;
-            decaying_value -= decaying_value >> 3;
-            effect->radius = decaying_value;
-            rising_value = effect->height_offset;
-            rising_value += 0x80;
-            effect->height_offset = rising_value;
-            create_radial_shaded_line_segment(call_transform, base_value,
-                effect->radius, rising_value,
+            origin = transform;
+            angle = effect->angle;
+            radius = effect->radius;
+            radius -= radius >> 3;
+            effect->radius = radius;
+            height_offset = effect->height_offset;
+            height_offset += 0x80;
+            effect->height_offset = height_offset;
+            create_radial_shaded_line_segment(origin, angle,
+                effect->radius, height_offset,
                 &NODE_HEADER(effect)->next);
         }
         effect->phase++;

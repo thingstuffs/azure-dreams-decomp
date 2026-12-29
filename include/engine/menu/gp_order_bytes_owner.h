@@ -6,7 +6,5 @@
 #include "engine/menu/animated_panel.h"
 
 
-/* Initialize element defaults and link elements in the configured order. */
-
 
 #endif

@@ -7,6 +7,6 @@
 
 
 /* Call the town service town_sd_sq_callagain_sub with 0x9000 and return its result. */
-s32 invoke_callback_30_c_9000(void) {
+s32 call_town_sequence_again_9000(void) {
     return town_scene_root->services->town_sd_sq_callagain_sub(0x9000);
 }

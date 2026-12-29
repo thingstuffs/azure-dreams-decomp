@@ -22,9 +22,6 @@ void insert_active_node_after(struct ObjectNodeHeader *anchor, struct ObjectNode
 /* integrate_active_node_vectors.c */
 void integrate_active_node_vectors(void);
 
-/* register_node.c: callback addresses are opaque keys until draw dispatch. */
-s32 func_8004491C(struct ObjectNodeHeader *entry, void *registration_id);
-
 /* register_node_if_unregistered.c */
 void register_node_if_unregistered(void *block_data, s32 (*draw_callback)());
 

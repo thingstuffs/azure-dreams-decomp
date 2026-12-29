@@ -2,6 +2,9 @@
 
 #include "engine/graphics.h"
 
+enum { IMAGE_PAGE_X_MASK = 0x3C0 };
+enum { IMAGE_PAGE_Y_MASK = 0x100 };
+
 /* Uploads consecutive 0x2000-byte image blocks at offsets derived from the selected VRAM tile. */
 void upload_tile_image_blocks(u32 *image, s32 tile_id, s32 num_blocks) {
     u32 *image_data;
@@ -22,12 +25,12 @@ void upload_tile_image_blocks(u32 *image, s32 tile_id, s32 num_blocks) {
         tile = tile_id & 0xFFFF;
         tile_y_bits = tile << 4;
 loop_0:
-        x = (tile << 6) & 0x3C0;
+        x = (tile << 6) & IMAGE_PAGE_X_MASK;
         if ((block_index / 2) != 0) {
             x += 0x20;
         }
         image_block_upload_x = x;
-        y = tile_y_bits & 0x100;
+        y = tile_y_bits & IMAGE_PAGE_Y_MASK;
         if ((block_index & 1) != 0) {
             y += 0x80;
         }

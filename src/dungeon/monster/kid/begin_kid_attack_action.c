@@ -14,8 +14,8 @@
 
 typedef struct Ent Ent;
 
-/* Start a directional attack in the current frames with gravity off, once the actor gets the action slot; a pending
- * turn is used up. */
+/* Starts the monster's attack in its current frames with gravity off, once it gets the action slot; a pending turn
+ * is used up. */
 void begin_monster_attack_without_gravity_in_current_frames(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(entity) == 0)) {

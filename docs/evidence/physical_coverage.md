@@ -428,7 +428,7 @@ subtype 16 the three elements select three abilities
 (`src/dungeon/item/use_magic_ball.c:69-95`). Hikewne gets a separate initial ability
 from the resident stat table (`src/engine/entity/init_monster_from_stats.c`). Its action
 handler uses the first slot for both normal and coordinated casting
-(`src/dungeon/monster/hikewne/advance_item_use_and_cleanup.c:46-90,129-144`). The census
+(`src/dungeon/monster/hikewne/advance_item_use_and_cleanup.c:46-89,128-143`). The census
 checks the normal and equipped alternate mappings, the 12-sector extent and the entry
 word returned by `src/dungeon/actor/spell_resource_ids_g01008.c:17-34,200-248`. The
 entry must point at compiled C. Where the first unit owns the entry and switch tables,
@@ -534,10 +534,10 @@ matches in 1,536 trials over the three pairs.
 
 **`home_side_room_read` (286 bytes checked).** The home event handler selects either of
 two tables through service 0x2D4
-(`src/town/scene/player_home/flags/call_reset_dispatch_state_flags_g01229.c:29-47,83-90`).
+(`src/town/scene/player_home/flags/call_reset_dispatch_state_flags_g01229.c:28-46,82-89`).
 It calls `src/town/shop/get_player_homerank.c:9-23` using the building in slot 11. Both
 tables agree on a direct spawn list for each rank. Each has a single variant-0 interior
-door with a constant true bitmap entry. `src/town/map/door.c:235-274` passes its map
+door with a constant true bitmap entry. `src/town/map/door.c:235-275` passes its map
 record directly to the same scene loader as the hut. Check all three transfers, plus the
 short cache at rank 1 through the object-set reader. Two empty choice lists provide no
 such cache evidence.
@@ -722,7 +722,7 @@ extra register in the records are evidence of draft layout only.
 
 **`ability_label_ending` (2 bytes checked).** Resolve 19 labels and their separator from
 the compiled addresses in
-`src/dungeon/actor/state/build_status_effect_name_list.c:16-144`. Validate the direct
+`src/dungeon/actor/state/build_status_effect_name_list.c:17-145`. Validate the direct
 double-byte form read by `src/dungeon/item/message/expand_text_control_codes.c:14-48`.
 Every terminator rounds up to the next label. The final one aligns to the start of the
 following compiled text. Count that last terminator and its zero alignment.
@@ -973,7 +973,7 @@ inside each complete declaration preserved 0 of 512 series.
 **`exit_home_cache_read` (279 bytes checked).** The Dungeon exit selects the secondary
 home map by rank (`src/engine/object/dispatch_town_transition.c:45-55` and
 `src/engine/scene/change_map_by_home_rank_secondary.c:11-12`). The three map records
-share the checked transition scene. `src/town/menu/window.c:417-444` copies the
+share the checked transition scene. `src/town/menu/window.c:418-445` copies the
 one-based map index and invokes its initializer.
 `src/town/scene/player_home/process_history_and_copy_entry_value.c:11-15` uses that
 index to select an object-set table. Check three distinct, terminated tables with
@@ -999,7 +999,7 @@ matches over all 58,537 nonzero shifts of the three payloads.
 
 **`town_hut_scene_read` (4,353 bytes checked).** From the verified room 1 image, both
 direct home object sets have a variant-1 door
-(`src/town/menu/window.c:356-372,611-643`). `src/town/map/door.c:256-274` indexes the
+(`src/town/menu/window.c:357-373,613-645`). `src/town/map/door.c:256-275` indexes the
 destination table using the capacity-building ID in slot 33
 (`src/town/shop/find_target_index_in_list.c:7-31`). The five IDs match the possible
 upgrades. All five maps name the same sector transfer to the scene base, via
@@ -1008,7 +1008,7 @@ upgrades. All five maps name the same sector transfer to the scene base, via
 by `src/town/scene/monster_hut/select_scene_data_table_by_entry_index.c:11-26` also
 agree on a short cache record. Check its sector count against the installed length and
 count just that length, following the same masked-key installer as for the other object
-sets (`src/town/menu/window.c:439-444` and `src/dungeon/system/resource.c:205-219`).
+sets (`src/town/menu/window.c:440-445` and `src/dungeon/system/resource.c:205-219`).
 
 **`object_set_cache_payload` (5,671 bytes checked).** Starting from the checked Town
 Square and door modules, the census follows each supported initializer to the object-set

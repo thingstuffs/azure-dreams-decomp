@@ -10,5 +10,5 @@
 void run_handler_and_enter_state_four(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     func_800CEB00(object, position, sprite);
     person_slot_reset_byte = 0;
-    object->unk_90 = 4;
+    object->work_90 = 4;
 }

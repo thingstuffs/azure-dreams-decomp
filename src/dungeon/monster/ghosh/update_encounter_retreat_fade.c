@@ -11,56 +11,62 @@ struct ObjectPosition;
 #include "shared/game_work.h"
 #include "dungeon/system.h"
 
+enum {
+    GHOSH_PULUNPA_INIT = 0,
+    GHOSH_PULUNPA_WAIT_FOR_IMPACT = 1,
+    GHOSH_PULUNPA_SLIDE_AND_FADE = 2
+};
 
-/* Delays an effect, then moves and fades its sprite before finishing. */
+
+/* After a short wait, shows an impact on Pulunpa, then makes it slide off toward smaller X while it fades out. */
 void update_encounter_retreat_fade(void) {
-    ActorRecord *effect;
+    ActorRecord *actor;
     ObjectPosition *position;
     SpriteFrameState *sprite;
-    ActorRecord *direction_data;
+    ActorRecord *actor_alias;
     ObjectNodeHeader *node;
     s32 intensity;
     s16 elapsed;
     s32 duration;
 
     node = ghosh_pulunpa_node;
-    effect = NODE_BODY(node);
+    actor = NODE_BODY(node);
     position = node->position;
     sprite = node->sprite;
-    direction_data = effect;
+    actor_alias = actor;
 
-    switch (effect->action_id) {
-    case 0:
-        effect->action_id = 1;
-        effect->action_timer = 0;
+    switch (actor->action_id) {
+    case GHOSH_PULUNPA_INIT:
+        actor->action_id = GHOSH_PULUNPA_WAIT_FOR_IMPACT;
+        actor->action_timer = 0;
 
     /* fallthrough */
-    case 1:
-        elapsed = effect->action_timer++;
+    case GHOSH_PULUNPA_WAIT_FOR_IMPACT:
+        elapsed = actor->action_timer++;
         if (elapsed >= 0x24) {
-            effect->action_timer = 0x14;
-            effect->action_count = 0x14;
-            effect->action_id++;
+            actor->action_timer = 0x14;
+            actor->action_count = 0x14;
+            actor->action_id++;
             start_camera_shake(6, 12);
-            create_fixed_offset_effect_sprite(effect, position, sprite);
+            create_fixed_offset_effect_sprite(actor, position, sprite);
             play_sound_if_enabled(AUDIO_IMPACT_1);
             position->velocity_x.v = WORLD_UNITS(-32);
             sprite->tpage_abr = BLEND_ADD;
             sprite->frameTable = ghosh_retreat_fade_direction_frames;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            select_sprite_entry(sprite, ghosh_retreat_fade_direction_frames[VIEW_DIRECTION(direction_data->creature.facing)],
+            select_sprite_entry(sprite, ghosh_retreat_fade_direction_frames[VIEW_DIRECTION(actor_alias->creature.facing)],
                 0);
         }
         break;
 
-    case 2:
+    case GHOSH_PULUNPA_SLIDE_AND_FADE:
         position->x.v += position->velocity_x.v;
         position->velocity_x.v /= 2;
-        duration = effect->action_count;
-        intensity = ((s16)(effect->action_timer - 1) << 7) / duration;
-        effect->action_timer--;
+        duration = actor->action_count;
+        intensity = ((s16)(actor->action_timer - 1) << 7) / duration;
+        actor->action_timer--;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
-        if (effect->action_timer <= 0) {
+        if (actor->action_timer <= 0) {
             func_80170CE0();
         }
     }

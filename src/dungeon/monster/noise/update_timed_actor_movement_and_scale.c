@@ -15,7 +15,7 @@
 /* Moves Noise through its hop, stretching it in the air; when the move timer ends, charges the step's MP and checks
  * for a floor trap. */
 void update_timed_actor_movement_and_scale(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    s16 direction_scratch;
+    s16 facing_flags;
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
     {
@@ -120,7 +120,7 @@ void update_timed_actor_movement_and_scale(ActorRecord *body, ObjectPosition *mo
                 if (actor_flags & ACTOR_PLAYER_AWARE) {
                     actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
                                                     reference_tile_object.tile_x, reference_tile_object.tile_y,
-                                                    &direction_scratch);
+                                                    &facing_flags);
                 }
             }
         }

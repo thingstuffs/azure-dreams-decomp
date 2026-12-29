@@ -7,11 +7,12 @@
 #include "town/map/object.h"
 #include "town/map.h"
 
-/* Select an override or object position, falling back after nine idle calls. */
+/* While a script or map change is pending, aims the camera at the override or the script's chosen object, else (at
+ * once or after a wait) at the default target. */
 void select_camera_target(TownCameraState *camera) {
     ScriptController *controller;
     ObjectNodeHeader *selected;
-    ObjectPosition *value;
+    ObjectPosition *override_target;
     u8 state_index;
 
     if (is_runtime_script_or_map_change_pending() != 0) {
@@ -19,9 +20,9 @@ void select_camera_target(TownCameraState *camera) {
         if (controller->speaker_id != 0) {
             camera->idle_calls = 0;
         }
-        value = camera->override_target;
-        if (value != 0) {
-            camera->target = value;
+        override_target = camera->override_target;
+        if (override_target != 0) {
+            camera->target = override_target;
             return;
         }
         state_index = controller->speaker_id;

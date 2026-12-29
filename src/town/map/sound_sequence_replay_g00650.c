@@ -8,9 +8,9 @@
 /* town_sd_sq_callagain_sub: replay and record the town or fallback sequence with the supplied flags. */
 s32 town_sd_sq_callagain_sub(s32 sequence_flags) {
     s32 entry_index;
-    s16 town_effect;
+    s16 town_stream;
     s16 town_sequence;
-    u16 fallback_effect;
+    u16 fallback_stream;
     u16 fallback_sequence;
     MapSoundSetting *town_entry;
     MapSoundSetting *town_entries;
@@ -27,9 +27,9 @@ s32 town_sd_sq_callagain_sub(s32 sequence_flags) {
         current_sound = town_saved_sound;
         town_entries = map_sound_settings;
         town_entry = town_entries + entry_index;
-        town_effect = town_entry->stream_index;
-        current_sound[2] = town_effect;
-        if (town_effect != -1) {
+        town_stream = town_entry->stream_index;
+        current_sound[2] = town_stream;
+        if (town_stream != -1) {
             load_sound_stream_and_sound_set(town_entry->stream_index, 0);
         }
         town_sequence = town_entry->sequence_command;
@@ -44,9 +44,9 @@ s32 town_sd_sq_callagain_sub(s32 sequence_flags) {
         fallback_index = get_monster_hut_size_index();
         fallback_entries = fallback_sound_pairs;
         fallback_entry = fallback_entries + (fallback_index * 2);
-        fallback_effect = fallback_entry[0];
-        town_saved_sound[2] = fallback_effect;
-        load_sound_stream_and_sound_set(fallback_effect, 0);
+        fallback_stream = fallback_entry[0];
+        town_saved_sound[2] = fallback_stream;
+        load_sound_stream_and_sound_set(fallback_stream, 0);
         fallback_sequence = fallback_entry[1];
         town_saved_sound[3] = fallback_sequence;
         sequence = fallback_sequence | sequence_flags;

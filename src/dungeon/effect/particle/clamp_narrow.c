@@ -13,8 +13,9 @@
 #include "slus.h"
 #include "shared/direction.h"
 
-/* Update trail motion, emit interpolated particles, and build fading trail segments. */
-void update_targeted_ribbon_trail(TargetedRibbonBody *effect_data, ObjectPosition *origin, SpriteFrameState *color) {
+/* Move a ribbon that slows, then dashes at its target, with trail and particles; on tick 12 of the dash the player
+ * reacts to the hit. */
+void update_targeted_ribbon_trail(TargetedRibbonBody *effect_data, ObjectPosition *origin, SpriteFrameState *ribbon_sprite) {
     ObjectPosition *target = effect_data->target;
     ObjectNodeHeader *node;
     RibbonSegmentBody *segment;
@@ -25,7 +26,7 @@ void update_targeted_ribbon_trail(TargetedRibbonBody *effect_data, ObjectPositio
     s32 y;
     s32 z;
     s32 threshold;
-    s32 rise;
+    s32 z_compensation;
     s32 delta_x;
     s32 delta_y;
     s32 delta_z;
@@ -58,8 +59,8 @@ void update_targeted_ribbon_trail(TargetedRibbonBody *effect_data, ObjectPositio
             effect_data->acceleration_y = (target->y.v - effect_data->velocity_y * 20 -
                                            (origin->y.v +
                                             (ribbon_vertices[effect_data->ribbon_index][0][0][1] << 17))) >> 7;
-            rise = effect_data->velocity_z * 20 + 0x200000;
-            effect_data->acceleration_z = (target->z.v - rise -
+            z_compensation = effect_data->velocity_z * 20 + 0x200000;
+            effect_data->acceleration_z = (target->z.v - z_compensation -
                                            (origin->z.v +
                                             (ribbon_vertices[effect_data->ribbon_index][0][0][2] << 17))) >> 7;
             effect_data->phase_ticks = 0;
@@ -68,7 +69,7 @@ void update_targeted_ribbon_trail(TargetedRibbonBody *effect_data, ObjectPositio
     case 1:
         effect_data->phase_ticks++;
         if (effect_data->phase_ticks == 0xC) {
-            create_ribbon_head_sprite(effect_data, origin, color);
+            create_ribbon_head_sprite(effect_data, origin, ribbon_sprite);
             ((PlayerRecord *)primary_actor_record)->damage_reaction_flags |= PLAYER_DAMAGE_REACTION_DUE;
             primary_actor_record->creature.movement_facing = primary_actor_record->creature.facing + ANGLE_HALF_TURN;
             start_camera_shake(6, 0xC);
@@ -127,7 +128,7 @@ void update_targeted_ribbon_trail(TargetedRibbonBody *effect_data, ObjectPositio
         x = trail[2][0][0] + trail[2][1][0] + delta_x * i / steps;
         y = trail[2][0][1] + trail[2][1][1] + delta_y * i / steps;
         z = trail[2][0][2] + trail[2][1][2] + delta_z * i / steps;
-        create_jittered_child_effect(NODE_HEADER(effect_data), color->color.word, 10, x, y, z);
+        create_jittered_child_effect(NODE_HEADER(effect_data), ribbon_sprite->color.word, 10, x, y, z);
     }
     if (ribbon_vertices[effect_data->ribbon_index][0][0][0] != 400 &&
         ribbon_vertices[effect_data->ribbon_index][0][0][1] != 400 &&
@@ -151,9 +152,9 @@ void update_targeted_ribbon_trail(TargetedRibbonBody *effect_data, ObjectPositio
                 sprite->scale_x = sprite->scale_y = ONE;
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 for (i = 0; i < 4; i++) {
-                    segment->colors[i].c.r = color->color.c.r * (8 - row) / 8;
-                    segment->colors[i].c.g = color->color.c.g * (8 - row) / 8;
-                    segment->colors[i].c.b = color->color.c.b * (8 - row) / 8;
+                    segment->colors[i].c.r = ribbon_sprite->color.c.r * (8 - row) / 8;
+                    segment->colors[i].c.g = ribbon_sprite->color.c.g * (8 - row) / 8;
+                    segment->colors[i].c.b = ribbon_sprite->color.c.b * (8 - row) / 8;
                 }
                 sprite->depth_bias = 0;
                 select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);

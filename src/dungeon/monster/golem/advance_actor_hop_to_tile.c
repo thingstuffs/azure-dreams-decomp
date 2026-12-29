@@ -21,7 +21,7 @@
 /* Advance the actor's hop to its tile and finish the motion when its timer expires. */
 void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    u16 coord_result;
+    u16 facing_flags;
     u32 actor_flags;
 
     switch (body->action_phase) {
@@ -103,7 +103,7 @@ void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
             if (actor_flags & ACTOR_PLAYER_AWARE) {
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_x, reference_tile_object.tile_y, &coord_result);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
             }
         }
     }

@@ -11,7 +11,7 @@
 typedef struct KrakenParticleBody {
     /* PAD: Bytes 0x00-0x47 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x48];
-    u16 lifetime;
+    s16 lifetime;
 } KrakenParticleBody;
 
 void update_kraken_charge_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);

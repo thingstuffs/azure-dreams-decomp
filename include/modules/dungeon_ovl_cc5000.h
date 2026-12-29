@@ -1,5 +1,6 @@
 #ifndef MODULE_DUNGEON_OVL_CC5000_H
 #define MODULE_DUNGEON_OVL_CC5000_H
+#include "engine/scene/command_words.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "shared/dungeon_height_query.h"
 #include "engine/node.h"
@@ -143,8 +144,6 @@ struct SpriteFrameState;
 
 
 
-/* Update an effect's color phases, burst, movement, and remaining lifetime. */
-
 
 
 
@@ -196,7 +195,7 @@ extern u8 block_slot_d_spell_direction_frames[8];
 extern u8 block_slot_d_reset_direction_frames[8];
 extern u8 block_slot_d_sleep_direction_frames[];
 extern u8 cc5000_status_frames[];
-extern s32 block_slot_d_image_commands;
+extern CdReadCommand block_slot_d_image_commands;
 extern s16 block_slot_d_linked_effect_initial_state;
 extern s32 block_slot_d_replacement_effect_offsets[];
 extern SpritePartTexture block_slot_d_gray_sprite_source;
@@ -223,8 +222,6 @@ struct ObjectNodeHeader;
 
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 #include "dungeon/actor/state.h"
-/* Retail banks use the signed-halfword height-query return view; this
- * is the existing certified fa7000 contract, not a per-function flag. */
 
 void init_neutral_sprite_effect_at_position(ObjectNodeHeader *object, ActorRecord *owner, ObjectPosition *source_coords);
 void update_growing_rotating_fade_slot_d(ExpandShrinkEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *visual);
@@ -233,7 +230,7 @@ void advance_block_path_slot_d(ActorRecord *body, ObjectPosition *position, Spri
 void choose_block_move_slot_d(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
 s16 try_begin_block_attack_slot_d(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_block_attack_slot_d(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
-s16 resolve_block_turn_choice_slot_d(struct ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
+s16 resolve_block_turn_choice_slot_d(struct ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);
 void update_block_hop_slot_d(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_block_linked_motion_slot_d(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -244,13 +241,13 @@ void update_block_hop_shrink_slot_d(ActorRecord *body,ObjectPosition *position,S
 void update_block_removal_slot_d(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void finish_block_hop_grow_slot_d(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void update_sleeping_grounded_monster_slot_d(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void wait_block_mp_recovery_slot_d(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity_in);
+void wait_block_mp_recovery_slot_d(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 void update_block_parent_motion_slot_d(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_block_thrown_travel_slot_d(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_block_terrain_move_slot_d(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void update_block_random_warp_slot_d(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void finish_block_fade_in_slot_d(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
-void spin_and_fade_gray_sprite_slot_d(TimedPrimitiveFade *effect, s32 unused, SpriteFrameState *sprite);
+void spin_and_fade_gray_sprite_slot_d(TimedPrimitiveFade *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void finish_block_floor_trap_slot_d(ActorRecord *body,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity);
 void finish_block_action_flag_slot_d(ActorRecord *body,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity);
 #endif

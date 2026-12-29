@@ -8,7 +8,8 @@
 #include "town/system.h"
 #include "shared/object_node_flags.h"
 
-/* Run the object callback and update its selected entry and record flags when enabled. */
+/* Runs the object's state callback and, unless it removed the object, sets the animation and mirroring for its
+ * heading. */
 void run_object_state_and_facing_sprite(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 entry_index;
     u16 flags;

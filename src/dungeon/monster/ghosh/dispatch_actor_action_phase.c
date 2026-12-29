@@ -11,11 +11,12 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/actor/awareness.h"
 
-/* Dispatches the actor's action state and updates its activity flags. */
-s16 resolve_ghosh_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_action)
+/* Carries out Ghosh's choice to wait or move; returns 1 if it may act instead, else 0. */
+s16 resolve_ghosh_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move)
 {
     ActorRecord *base = actor;
     s16 action_state;
+    s32 action_id;
     s32 result;
 
     if (base->tail.scratch.ghosh.relink_enabled != 0) {
@@ -24,7 +25,7 @@ s16 resolve_ghosh_turn_choice(ActorRecord *actor, ObjectPosition *position, Spri
         if (action_state < 0) {
             return 0;
         }
-        if ((s16)force_action != 0) {
+        if ((s16)force_move != 0) {
             advance_actor_path(base, position, sprite, base);
             return 0;
         }
@@ -34,8 +35,8 @@ s16 resolve_ghosh_turn_choice(ActorRecord *actor, ObjectPosition *position, Spri
 
     switch (action_state) {
     case TURN_CHOICE_WAIT:
-        result = ACTOR_STATE_NO_OP;
-        actor->action_id = result;
+        action_id = ACTOR_STATE_NO_OP;
+        actor->action_id = action_id;
         update_actor_status_and_mp(base);
         return 0;
 

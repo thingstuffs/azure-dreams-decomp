@@ -11,29 +11,29 @@
 void select_record_by_four_flags(void)
 {
     if (home_flag_pattern_records[0].script_var_4 != 0) {
-        s16 *check_values = home_flag_pattern_check_flags;
+        s16 *flag_ids = home_flag_pattern_check_flags;
         s32 ri = 0;
         HomeFlagPattern *record;
-        s16 *check_value;
+        s16 *flag_cursor;
         s32 flag_index;
 
         do {
             record = &home_flag_pattern_records[ri];
             flag_index = 0;
-            check_value = check_values;
+            flag_cursor = flag_ids;
 
             while (flag_index < 4) {
-                if ((record->flags[flag_index] != 0) != (get_script_flag_mask(*check_value) != 0)) {
+                if ((record->flags[flag_index] != 0) != (get_script_flag_mask(*flag_cursor) != 0)) {
                     break;
                 }
                 flag_index++;
-                check_value++;
+                flag_cursor++;
             }
 
             if (flag_index == 4) {
-                TownPositionState *owner = town_scene_root->position;
+                TownPositionState *position = town_scene_root->position;
 
-                owner->script_var_4 = record->script_var_4;
+                position->script_var_4 = record->script_var_4;
                 return;
             }
             ri++;

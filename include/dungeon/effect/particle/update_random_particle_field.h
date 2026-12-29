@@ -70,8 +70,6 @@ typedef struct FallingParticleImpactBody {
 #include "dungeon/effect/sprite/moving_entries.h"
 #include "dungeon/effect/sprite/rising_entries.h"
 
-/* Updates effect motion and spawns an impact effect on reaching the surface. */
-
 
 
 #include "engine/node/allocation.h"

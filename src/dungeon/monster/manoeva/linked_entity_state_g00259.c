@@ -3,7 +3,8 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/actor_status_ids.h"
-/* Transfers state between linked objects and initializes or resets Manoeva's action state. */
+/* Manoeva's transformation: starting it, following the stand-in and taking the record back when the stand-in is
+ * removed. */
 #include "dungeon/monster/manoeva/linked_entity_state_g00259.h"
 #include "dungeon/monster/manoeva.h"
 #include "shared/actor_action_flags.h"
@@ -19,15 +20,16 @@
 void update_manoeva_stand_in_and_restore(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ObjectNodeHeader *linked_object;
     ActorRecord *linked_state;
-    ActorRecord *current_state;
+    ActorRecord *linked_actor;
     SpriteFrameState *source_object;
-    PlayerRecord *state_slot;
-    ActorRecord *state_table;
+    PlayerRecord *player;
+    ActorRecord *player_actor;
     struct MonsterResourceSlot *kind_entry;
-    s16 call_result;
+    s16 slot_index;
+    s16 sleep_status;
     u8 kind_unlisted;
     u8 can_release;
-    s16 state_kind;
+    s16 species;
 
     linked_object = body->action_data.nodes[0];
     linked_state = NODE_BODY(linked_object);
@@ -44,13 +46,13 @@ void update_manoeva_stand_in_and_restore(ActorRecord *body, ObjectPosition *posi
         }
         /* BUG: A missing slot returns -1. Both stores use it unchecked, writing before their arrays. */
         if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
-            call_result = find_player_familiar_slot(linked_state);
-            state_table = dungeon_player_actor;
-            state_slot = (PlayerRecord *)state_table;
-            state_slot->actor.tail.player.familiars[call_result] = actor;
-            state_slot->replaced_familiars[call_result] = 0;
-            if (state_table->creature.target == linked_state) {
-                state_table->creature.target = actor;
+            slot_index = find_player_familiar_slot(linked_state);
+            player_actor = dungeon_player_actor;
+            player = (PlayerRecord *)player_actor;
+            player->actor.tail.player.familiars[slot_index] = actor;
+            player->replaced_familiars[slot_index] = 0;
+            if (player_actor->creature.target == linked_state) {
+                player_actor->creature.target = actor;
             }
         }
 
@@ -69,8 +71,8 @@ void update_manoeva_stand_in_and_restore(ActorRecord *body, ObjectPosition *posi
         actor->creature.state_flags = 0;
         copy_entity_record(actor, &linked_state->creature);
         actor->creature.property_flags &= ~ACTOR_STAND_IN;
-        call_result = get_entity_effect_value(&actor->creature, STATUS_SLEEP);
-        if (call_result != 0) {
+        sleep_status = get_entity_effect_value(&actor->creature, STATUS_SLEEP);
+        if (sleep_status != 0) {
             actor->creature.state_flags |= ACTOR_ASLEEP;
         } else {
             actor->creature.state_flags &= ~ACTOR_ASLEEP;
@@ -90,21 +92,21 @@ void update_manoeva_stand_in_and_restore(ActorRecord *body, ObjectPosition *posi
         return;
     }
 
-    current_state = NODE_BODY(linked_object);
-    state_kind = current_state->creature.species;
-    kind_entry = find_monster_entry_by_type_and_id(state_kind, MONSTER_SLOT_FLOOR);
+    linked_actor = NODE_BODY(linked_object);
+    species = linked_actor->creature.species;
+    kind_entry = find_monster_entry_by_type_and_id(species, MONSTER_SLOT_FLOOR);
     if (kind_entry == 0) {
         kind_unlisted = 1;
     } else {
-        kind_unlisted = kind_entry->resource_id != state_kind;
+        kind_unlisted = kind_entry->resource_id != species;
     }
     can_release = kind_unlisted;
     if (can_release == 0) {
         return;
     }
 
-    kind_entry = find_monster_entry_by_type_and_id(state_kind, MONSTER_SLOT_FAMILIAR);
-    if ((kind_entry != 0) && (kind_entry->resource_id == state_kind)) {
+    kind_entry = find_monster_entry_by_type_and_id(species, MONSTER_SLOT_FAMILIAR);
+    if ((kind_entry != 0) && (kind_entry->resource_id == species)) {
         kind_unlisted = 0;
     }
     can_release = kind_unlisted;

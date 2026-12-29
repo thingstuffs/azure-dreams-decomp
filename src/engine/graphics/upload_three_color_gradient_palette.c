@@ -3,6 +3,9 @@
 #include "sdk/libgpu.h"
 #include "slus/data.h"
 
+enum { GRADIENT_CHANNEL_MASK = 0x3E0 };
+enum { GRADIENT_SLOT_MASK = 0xF };
+
 /* Uploads a palette of eight colors that blend from the first color through the second to the third, after an empty
  * entry. The other seven entries sent are not set. */
 void upload_three_color_gradient_palette(s32 palette_slot, u8 *rgb_start, u8 *rgb_mid, u8 *rgb_end, s32 blend_row, s32 semitrans_end)
@@ -37,9 +40,9 @@ void upload_three_color_gradient_palette(s32 palette_slot, u8 *rgb_start, u8 *rg
             channel_sum = red_end + red_start;
             packed_color += channel_sum >> 5;
             channel_sum = green_end + green_start;
-            packed_color += channel_sum & 0x3E0;
+            packed_color += channel_sum & GRADIENT_CHANNEL_MASK;
             channel_sum = blue_end + blue_start;
-            packed_color += (channel_sum & 0x3E0) << 5;
+            packed_color += (channel_sum & GRADIENT_CHANNEL_MASK) << 5;
         } else {
             red_end = rgb_end[0] * weights[color_index - 1];
             start_weight = weight_scale - weights[color_index - 1];
@@ -51,13 +54,13 @@ void upload_three_color_gradient_palette(s32 palette_slot, u8 *rgb_start, u8 *rg
             channel_sum = red_end + red_start;
             packed_color += channel_sum >> 5;
             channel_sum = green_end + green_start;
-            packed_color += channel_sum & 0x3E0;
+            packed_color += channel_sum & GRADIENT_CHANNEL_MASK;
             channel_sum = blue_end + blue_start;
-            packed_color += (channel_sum & 0x3E0) << 5;
+            packed_color += (channel_sum & GRADIENT_CHANNEL_MASK) << 5;
         }
         colors[color_index] = packed_color;
         color_index++;
     }
-    upload_vram_row_and_cache(colors, (palette_slot & 0xF) | CLUT_ID(0, 500), 1, PALETTES_NOT_KEPT);
+    upload_vram_row_and_cache(colors, (palette_slot & GRADIENT_SLOT_MASK) | CLUT_ID(0, 500), 1, PALETTES_NOT_KEPT);
     DrawSync(0);
 }

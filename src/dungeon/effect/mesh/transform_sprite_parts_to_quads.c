@@ -10,21 +10,41 @@
 #include "sdk/libgpu_packets.h"
 #include "engine/graphics/sprite_scratch.h"
 
-/* This draw path supplies the body and three part arguments. */
+#define SET_PART_COLUMNS(work, origin, width) {                             \
+    s16 x = (origin) - (work)->extent_x;                                    \
+    (work)->vertices[0].vx = (work)->vertices[2].vx = x;                    \
+    x += (width);                                                           \
+    (work)->vertices[1].vx = (work)->vertices[3].vx = x;                    \
+}
+
+#define SET_PART_ROWS(work, origin, height) {                               \
+    s16 y = (origin) - (work)->extent_y;                                    \
+    (work)->vertices[0].vy = (work)->vertices[1].vy = y;                    \
+    y += (height);                                                          \
+    (work)->vertices[2].vy = (work)->vertices[3].vy = y;                    \
+}
+
+#define SHADED_PART_ON_SCREEN(quad) (                         \
+    SPRITE_ON_SCREEN((quad)->x0, (quad)->y0) |                \
+    SPRITE_ON_SCREEN((quad)->x1, (quad)->y1) |                \
+    SPRITE_ON_SCREEN((quad)->x2, (quad)->y2) |                \
+    SPRITE_ON_SCREEN((quad)->x3, (quad)->y3))
+
+#define SET_TEXTURE_EDGE(extent, start) { \
+    (extent) += (start); \
+    if ((extent) & 0x100) { \
+        (extent)--; \
+    } \
+}
 
 /* Transform sprite parts into textured quads, queue visible quads, and invoke part callbacks. */
 void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
+    enum { TILE_EFFECT_DEPTH_BIAS = 6 };
     MATRIX matrix;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     SpritePartCommand *part;
     ShadedSpriteQuadPacket *packet;
-    s16 vertex_x;
-    s16 vertex_y;
     s32 color;
-    u32 depth;
-    u16 sprite_flags;
-    u8 part_command;
-    u8 draw_command;
     GameWork *work = &g_game_work;
     SpritePartCallback callback;
 
@@ -61,48 +81,27 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
             scratch->uv_u_extent = part->data.texture.width;
             scratch->uv_v_extent = part->data.texture.height;
             if ((part->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_X) {
-                vertex_x = -part->offset_x - scratch->extent_x;
-                scratch->vertices[0].vx = scratch->vertices[2].vx = vertex_x;
-                vertex_x -= scratch->uv_u_extent;
-                scratch->vertices[1].vx = scratch->vertices[3].vx = vertex_x;
+                SET_PART_COLUMNS(scratch, -part->offset_x, -scratch->uv_u_extent);
             } else {
-                vertex_x = part->offset_x - scratch->extent_x;
-                scratch->vertices[0].vx = scratch->vertices[2].vx = vertex_x;
-                vertex_x = vertex_x + scratch->uv_u_extent;
-                scratch->vertices[1].vx = scratch->vertices[3].vx = vertex_x;
+                SET_PART_COLUMNS(scratch, part->offset_x, scratch->uv_u_extent);
             }
             if ((part->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_Y) {
-                vertex_y = -part->offset_y - scratch->extent_y;
-                scratch->vertices[0].vy = scratch->vertices[1].vy = vertex_y;
-                vertex_y -= scratch->uv_v_extent;
-                scratch->vertices[2].vy = scratch->vertices[3].vy = vertex_y;
+                SET_PART_ROWS(scratch, -part->offset_y, -scratch->uv_v_extent);
             } else {
-                vertex_y = part->offset_y - scratch->extent_y;
-                scratch->vertices[0].vy = scratch->vertices[1].vy = vertex_y;
-                vertex_y = vertex_y + scratch->uv_v_extent;
-                scratch->vertices[2].vy = scratch->vertices[3].vy = vertex_y;
+                SET_PART_ROWS(scratch, part->offset_y, scratch->uv_v_extent);
             }
 
-            depth = (RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
-                                   &scratch->vertices[2], &scratch->vertices[3],
-                                   (s32 *)&packet->x0, (s32 *)&packet->x1,
-                                   (s32 *)&packet->x2, (s32 *)&packet->x3,
-                                   &scratch->depth_cue, &scratch->gte_flag) - depth_bias) - 6;
-            scratch->sort_depth = depth;
-            if (depth < GPU_ORDER_DEPTH_LIMIT) {
-                if (SPRITE_ON_SCREEN(packet->x0, packet->y0)
-                    | SPRITE_ON_SCREEN(packet->x1, packet->y1)
-                    | SPRITE_ON_SCREEN(packet->x2, packet->y2)
-                    | SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
+            scratch->sort_depth = (RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
+                                                &scratch->vertices[2], &scratch->vertices[3],
+                                                (s32 *)&packet->x0, (s32 *)&packet->x1,
+                                                (s32 *)&packet->x2, (s32 *)&packet->x3,
+                                                &scratch->depth_cue, &scratch->gte_flag) - depth_bias) - TILE_EFFECT_DEPTH_BIAS;
+            if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
+                if (SHADED_PART_ON_SCREEN(packet)) {
                     sprite->flags &= ~SPRITE_OFFSCREEN;
-                    scratch->uv_u_extent += scratch->uv_u_start;
-                    if (scratch->uv_u_extent & 0x100) {
-                        scratch->uv_u_extent--;
-                    }
-                    scratch->uv_v_extent += scratch->uv_v_start;
-                    if (scratch->uv_v_extent & 0x100) {
-                        scratch->uv_v_extent--;
-                    }
+                    /* Use the full span, backing off one texel only on bit 8. */
+                    SET_TEXTURE_EDGE(scratch->uv_u_extent, scratch->uv_u_start);
+                    SET_TEXTURE_EDGE(scratch->uv_v_extent, scratch->uv_v_start);
                     scratch->uv_v_start <<= 8;
                     scratch->uv_v_extent <<= 8;
                     if (scratch->sprite_flags & SPRITE_OWN_CLUT) {
@@ -128,21 +127,21 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
                         packet->tex2.bytes.v--;
                         packet->tex3.bytes.v--;
                     }
+                    /* Corners 0 and 1 carry the tint, 2 and 3 are black. */
                     color = sprite->color.word;
                     packet->color3.word = 0;
                     packet->color2.word = 0;
                     setlen(packet, GPU_POLY_GT4_LENGTH);
                     packet->color1.word = color;
                     packet->color0.word = color;
-                    part_command = part->code;
-                    packet->color0.c.code = part_command;
-                    sprite_flags = scratch->sprite_flags;
-                    if (sprite_flags & SPRITE_SET_SEMI_TRANS) {
-                        draw_command = sprite_flags & SPRITE_SEMI_TRANS;
-                        if (draw_command == 0) {
-                            draw_command = part_command & ~GPU_CODE_SEMI_TRANS;
+                    packet->color0.c.code = part->code;
+                    if (scratch->sprite_flags & SPRITE_SET_SEMI_TRANS) {
+                        u8 draw_command;
+
+                        if (!(scratch->sprite_flags & SPRITE_SEMI_TRANS)) {
+                            draw_command = packet->color0.c.code & ~GPU_CODE_SEMI_TRANS;
                         } else {
-                            draw_command = part_command | GPU_CODE_SEMI_TRANS;
+                            draw_command = packet->color0.c.code | GPU_CODE_SEMI_TRANS;
                         }
                         packet->color0.c.code = draw_command;
                     }

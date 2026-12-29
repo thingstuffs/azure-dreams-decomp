@@ -9,19 +9,19 @@
 
 
 /* Move toward the target position and advance the motion state when the countdown ends. */
-void move_player_toward_target_with_timer(TownPlayerRecord *motion, ObjectPosition *position, SpriteFrameState *sprite) {
+void move_player_toward_target_with_timer(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 steps_left;
 
     position->z.w.i = query_ground_height(position);
-    steps_left = motion->timer - 1;
-    motion->timer = steps_left;
+    steps_left = player->timer - 1;
+    player->timer = steps_left;
     if (steps_left <= 0) {
-        position->x.w.i = motion->move_target_x;
-        position->y.w.i = motion->move_target_y;
-        motion->facing = motion->saved_facing;
-        stand_player_and_schedule_mode_dispatch(motion, (position), sprite);
+        position->x.w.i = player->move_target_x;
+        position->y.w.i = player->move_target_y;
+        player->facing = player->saved_facing;
+        stand_player_and_schedule_mode_dispatch(player, (position), sprite);
         return;
     }
-    position->x.w.i += (motion->move_target_x - position->x.w.i) / steps_left;
-    position->y.w.i += (motion->move_target_y - position->y.w.i) / motion->timer;
+    position->x.w.i += (player->move_target_x - position->x.w.i) / steps_left;
+    position->y.w.i += (player->move_target_y - position->y.w.i) / player->timer;
 }

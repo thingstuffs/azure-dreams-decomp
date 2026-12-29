@@ -22,14 +22,14 @@ void save_person_target_as_spawn_position(TownObjectRecord *object, ObjectPositi
     spawn_entry = object->spawn_entry;
     if (spawn_entry != NULL && SPAWN_WORD_IS_KEY(flags = spawn_entry->creation_argument.value)) {
         u32 table_select = (flags >> 23) & 1;
-        u32 frame_index = (flags >> 24) & 0x3F;
+        u32 record_index = (flags >> 24) & 0x3F;
 
         TownRectangle *rectangle;
 
         if (table_select == 0) {
-            rectangle = &town_building_records[frame_index].position_entry;
+            rectangle = &town_building_records[record_index].position_entry;
         } else {
-            rectangle = &town_map_variants[frame_index].position_entry;
+            rectangle = &town_map_variants[record_index].position_entry;
         }
         x_offset = rectangle->origin_x + (u16)rectangle->x_offset;
         y_offset = rectangle->origin_y + (u16)rectangle->y_offset;

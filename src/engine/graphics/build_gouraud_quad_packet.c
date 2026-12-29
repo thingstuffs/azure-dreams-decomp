@@ -10,7 +10,7 @@
 
 /* Build a textured Gouraud quad packet with tinted vertex colors and adjusted UV bounds. */
 CommandSlot *build_gouraud_quad_packet(SpriteColor *tint_a, SpriteColor *tint_b, POLY_GT4 *packet,
-                                CommandSlot *record, SpritePartTexture *command) {
+                                CommandSlot *command_cursor, SpritePartTexture *command) {
     s8 u_end;
     s8 v_end;
     void *color_1;
@@ -27,19 +27,19 @@ CommandSlot *build_gouraud_quad_packet(SpriteColor *tint_a, SpriteColor *tint_b,
     if ((command->v0 + command->height) >= 0x100) {
         command->height--;
     }
-    record++;
+    command_cursor++;
     color_1 = &packet->r1;
-    memcpy(&packet->r1, &record->colors.vertex1_color, sizeof(s32));
+    memcpy(&packet->r1, &command_cursor->colors.vertex1_color, sizeof(s32));
     packet->r0 = packet->p1;
     multiply_rgb_tint_saturated(color_1, tint_a);
     multiply_rgb_tint_saturated(color_1, tint_b);
     color_2 = &packet->r2;
-    memcpy(&packet->r2, &record->colors.vertex2_color, sizeof(s32));
+    memcpy(&packet->r2, &command_cursor->colors.vertex2_color, sizeof(s32));
     packet->g0 = packet->p2;
     multiply_rgb_tint_saturated(color_2, tint_a);
     multiply_rgb_tint_saturated(color_2, tint_b);
     color_3 = &packet->r3;
-    memcpy(&packet->r3, &record->colors.vertex3_color, sizeof(s32));
+    memcpy(&packet->r3, &command_cursor->colors.vertex3_color, sizeof(s32));
     packet->b0 = packet->p3;
     multiply_rgb_tint_saturated(color_3, tint_a);
     multiply_rgb_tint_saturated(color_3, tint_b);
@@ -66,5 +66,5 @@ CommandSlot *build_gouraud_quad_packet(SpriteColor *tint_a, SpriteColor *tint_b,
     }
     v_end = command->v0 + command->height;
     packet->v2 = packet->v3 = v_end;
-    return record;
+    return command_cursor;
 }

@@ -20,7 +20,7 @@ void *allocate_paged_shop_item_list(ObjectNodeHeader *parent, s32 selected_index
         sub = NODE_BODY(node);
         if (allocate_shop_window_widgets(sub, 0x1F) != 0) {
             node->sprite = (SpriteFrameState *)&sub->links;
-            sub->chain = link_shop_nodes_in_configured_order(sub->widgets);
+            sub->links.next = link_shop_nodes_in_configured_order(sub->widgets);
             setup_shop_window(sub, parent, selected_index, item_count, page_index, last_page, item_base, display_mode);
             register_node(node, draw_tinted_node_sprites_scratch);
             return node;

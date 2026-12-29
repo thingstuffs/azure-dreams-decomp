@@ -6,7 +6,7 @@
 #include "shared/sprite_frame_state.h"
 
 /* Monster-owned imports; preserve their registered declaration contracts. */
-extern u8 pulunpa_direction_frames[];
+extern u8 pulunpa_sleep_direction_frames[];
 
 
 
@@ -25,10 +25,10 @@ void finish_pulunpa_hop_and_grow(ActorRecord *body, ObjectPosition *motion, Spri
 void finish_pulunpa_floor_trap_check(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void show_pulunpa_collar_takeover_message(ActorRecord *actor);
-void show_collar_jack_attack_message(ActorRecord *source);
+void show_collar_jack_attack_message(ActorRecord *body);
 
 void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_pulunpa_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_pulunpa_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_pulunpa_parent_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_pulunpa_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -38,7 +38,7 @@ extern u8 pulunpa_move_direction_frames[];
 
 extern s8 dungeon_pulunpa_collar_jack_attack_message[9];
 extern u8 dungeon_pulunpa_collar_took_over_tail_message[9];
-void update_monster_facing_and_ground(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
+void update_monster_facing_and_ground(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 #include "dungeon/monster/turn_dispatch.h"
 
 

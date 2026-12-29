@@ -9,9 +9,9 @@
 
 /* Stores a value in the object's embedded state and processes that state. */
 void card_boot_set_paired_choice_selection(ObjectNodeHeader *object_addr, s32 selection) {
-    CardChoiceOwner *state = NODE_BODY(object_addr);
-    state->selection = selection;
-    card_boot_refresh_paired_choice_labels(state);
+    CardChoiceOwner *choice = NODE_BODY(object_addr);
+    choice->selection = selection;
+    card_boot_refresh_paired_choice_labels(choice);
 }
 
 /* Pass the node's body to card_boot_set_paired_choice_animations, which starts or stops the animation of each choice

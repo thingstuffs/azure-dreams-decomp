@@ -5,12 +5,12 @@
 
 /* Twelve-byte catalog entry: the two halfwords serve different display paths. */
 typedef struct CatalogGlyphEntry {
-    void *label_text;
-    void **habitat_text_ref;
+    u8 *label_text;
+    u8 **habitat_text_ref;
     s16 detail_x_steps; /* s16 because both readers (refresh_catalog_primary_detail,
                        * refresh_catalog_secondary_detail) read it signed; as u16 each would need an (s16)
                        * cast */
-    u16 label_width;
+    u16 habitat_text_length;
 } CatalogGlyphEntry;
 
 extern CatalogGlyphEntry catalog_glyphs[];
@@ -19,7 +19,7 @@ extern CatalogGlyphEntry catalog_glyphs[];
 typedef struct CatalogGlyphNode {
     struct CatalogGlyphNode *next;
     u16 pixel_offset;
-    s16 char_code;
+    u16 char_code;
 } CatalogGlyphNode;
 
 #define CATALOG_GLYPH_NODE_COUNT 32

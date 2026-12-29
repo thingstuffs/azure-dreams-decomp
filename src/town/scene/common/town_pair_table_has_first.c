@@ -6,13 +6,13 @@
 
 /* Return whether any of the 34 two-byte entries at +0X33A4 of the town state record holds the requested value
  * in byte 0 (this module's copy of has_pending_building, src/town/player/record_value_table_contains.c, which tests byte 1). */
-s32 is_building_in_slot_first_byte(s32 target_value) {
+s32 is_building_in_slot_first_byte(s32 building_id) {
     s32 entry_index;
     u8 (*entry)[2];
 
     entry = town_scene_root->town_state->building_slots;
     for (entry_index = 0; entry_index < 34; entry_index++) {
-        if ((*entry)[0] == target_value) {
+        if ((*entry)[0] == building_id) {
             return 1;
         }
         entry++;

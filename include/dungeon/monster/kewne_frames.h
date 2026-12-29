@@ -11,6 +11,6 @@ extern u8 kewne_wake_direction_frames[];
 extern u8 kewne_frame_set[9];
 extern u8 kewne_ellipse_attack_start_direction_frames[];
 
-extern ActorActionHandler kewne_callbacks[16];
+extern ActorActionHandler kewne_callbacks[]; /* by ActorRecord.action_id, which reaches KEWNE_STATE_IDLE_TURN */
 
 #endif

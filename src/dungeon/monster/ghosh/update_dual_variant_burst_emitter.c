@@ -7,21 +7,21 @@
 #include "dungeon/monster/ghosh.h"
 
 
-/* Advance record values, perform six updates, and flag an expired counter. */
-void update_dual_variant_burst_emitter(GhoshOverheadBurstBody *record_data, ObjectPosition *position, SpriteFrameState *sprite) {
-    ObjectNodeHeader *base_addr;
+/* Moves and turns the emitter, spawns six trail particles each update and removes it when its count runs out. */
+void update_dual_variant_burst_emitter(GhoshOverheadBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+    ObjectNodeHeader *emitter_node;
 
-    base_addr = NODE_HEADER(record_data);
+    emitter_node = NODE_HEADER(body);
     position->x.w.i += 0x10;
     sprite->angle_z += 0x1F4;
-    spawn_jittered_trail_particle((base_addr), 0x8080, 0x1C, 1);
-    spawn_jittered_trail_particle((base_addr), 0x8080, 0x1C, 1);
-    spawn_jittered_trail_particle((base_addr), 0x8080, 0x1C, 1);
-    spawn_jittered_trail_particle((base_addr), 0x8080, 0x1C, 2);
-    spawn_jittered_trail_particle((base_addr), 0x8080, 0x1C, 2);
-    spawn_jittered_trail_particle((base_addr), 0x8080, 0x1C, 2);
-    record_data->countdown.remaining_ticks--;
-    if (record_data->countdown.remaining_ticks <= 0) {
-        NODE_MARK_REMOVE(record_data);
+    spawn_jittered_trail_particle((emitter_node), 0x8080, 0x1C, 1);
+    spawn_jittered_trail_particle((emitter_node), 0x8080, 0x1C, 1);
+    spawn_jittered_trail_particle((emitter_node), 0x8080, 0x1C, 1);
+    spawn_jittered_trail_particle((emitter_node), 0x8080, 0x1C, 2);
+    spawn_jittered_trail_particle((emitter_node), 0x8080, 0x1C, 2);
+    spawn_jittered_trail_particle((emitter_node), 0x8080, 0x1C, 2);
+    body->countdown.remaining_ticks--;
+    if (body->countdown.remaining_ticks <= 0) {
+        NODE_MARK_REMOVE(body);
     }
 }

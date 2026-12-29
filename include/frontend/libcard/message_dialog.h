@@ -1,6 +1,7 @@
 #ifndef FRONTEND_LIBCARD_MESSAGE_DIALOG_H
 #define FRONTEND_LIBCARD_MESSAGE_DIALOG_H
 #include "shared/sprite_part_command.h"
+#include "shared/object_node.h"
 #include "common.h"
 #include "shared/menu_display.h"
 #include "frontend/libcard/display_node.h"
@@ -28,14 +29,20 @@ typedef struct CardMessageDialogBody {
     MenuDisplayBlock frame_block;
     StorageVector frame_vector;
     DisplayPositionWords vector;
-    u8 display_data[0xC];
-    struct ItemMenuPart *chain;
+    ItemMenuDisplayLinks display;
     CardChoiceDisplayNode *entries[7];
     CardChoiceDisplayNode nodes[7];
     MenuDisplayBlock blocks[7];
 } CardMessageDialogBody;
+
+/* The one message dialog; card_boot_message_dialog_body is its body under a name of its own. */
+typedef struct CardMessageDialogNode {
+    ObjectNodeHeader header;
+    CardMessageDialogBody body;
+} CardMessageDialogNode;
+extern CardMessageDialogNode card_boot_message_dialog_node;
 void *card_boot_build_message_window_packets(CommandSlot *buffer, CardMessageDialogBody *layout);
 s32 card_boot_close_message_dialog(s32 flagLinkedRecord);
 void card_boot_initialize_dialog_draw_nodes(CardMessageDialogBody *entity, s32 node_count);
-extern void card_boot_initialize_message_render_templates(MenuDisplayNode *entity, MenuDisplayBlock *primary_data, StorageVector *secondary_data);
+extern void card_boot_initialize_message_render_templates(ItemMenuDisplayLinks *entity, MenuDisplayBlock *block, StorageVector *vector);
 #endif

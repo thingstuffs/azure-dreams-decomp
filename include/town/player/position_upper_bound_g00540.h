@@ -24,7 +24,7 @@ extern s8 player_z_sync_flag;
 extern s32 position_upper_bound_z_offset;
 
 s32 query_position_upper_bound(ObjectPosition *position);
-void set_player_z_and_sync_collision(ObjectPosition *motion, s32 value);
+void set_player_z_and_sync_collision(ObjectPosition *motion, s32 z);
 void update_position_upper_bound(ObjectPosition *position);
 
 #endif

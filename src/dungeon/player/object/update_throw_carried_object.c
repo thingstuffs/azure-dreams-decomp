@@ -26,7 +26,7 @@
  * and gives back control, with or without the object. */
 void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *entity) {
     s32 direction;
-    s16 action_result;
+    s16 throw_distance;
     SpriteFrameState *init_anim;
     s32 init_entry;
     u8 *frames;
@@ -35,10 +35,10 @@ void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, S
     case PLAYER_THROW_JUMP:
         init_anim = animation;
         motion->velocity_z.v = WORLD_UNITS(-22);
-        init_anim->frameTable = player_throw_frame_set;
+        init_anim->frameTable = player_carry_jump_direction_frames;
 
         init_entry = VIEW_DIRECTION(entity->creature.facing);
-        set_sprite_animation_frame(init_anim, player_throw_frame_set[init_entry], 0, 1);
+        set_sprite_animation_frame(init_anim, player_carry_jump_direction_frames[init_entry], 0, 1);
         player->actor.action_phase++;
         return;
 
@@ -48,21 +48,21 @@ void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, S
             return;
         }
 
-        action_result = measure_distance_and_check_barong_catch(entity->creature.facing, motion, animation, 8);
-        if (action_result == 0) {
+        throw_distance = measure_distance_and_check_barong_catch(entity->creature.facing, motion, animation, 8);
+        if (throw_distance == 0) {
             player->actor.action_phase++;
             return;
         }
         player->carried_or_pushed_object->creature.state_flags |= ACTOR_THROW_ACTIVE;
-        player->carried_or_pushed_object->creature.action_param = action_result;
+        player->carried_or_pushed_object->creature.action_param = throw_distance;
         player->carried_or_pushed_object->creature.accuracy = 0x78;
         player->carried_or_pushed_object->creature.attack_bonus = 2;
         entity->creature.state_flags &= ~ACTOR_CARRYING;
-        saved_held_item_word = *(s32 *)&held_item_record;
+        *(s32 *)&saved_held_item = *(s32 *)&held_item_record;
         CLEAR_ITEM_ENTRY(&held_item_record);
         g_dungeon_status.activity_counts.parts.pending_action_count++;
-        animation->frameTable = player_jump_frame_set;
-        set_sprite_animation_frame(animation, player_jump_frame_set[VIEW_DIRECTION(entity->creature.facing)], 5, 1);
+        animation->frameTable = player_throw_release_direction_frames;
+        set_sprite_animation_frame(animation, player_throw_release_direction_frames[VIEW_DIRECTION(entity->creature.facing)], 5, 1);
         player->actor.action_phase++;
         return;
 

@@ -20,7 +20,7 @@
 /* Saber strikes the tile ahead: actors there are hit, walls and rocks break. Then it spends 4 MP. */
 void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     EffectDirectionOffsets offsets = saber_direction_tile_offsets;
-    s32 coord_value;
+    s32 target_y_or_x_offset;
 
     switch (body->action_phase) {
     case ACTOR_BREAK_OBSTACLES_BEGIN:
@@ -45,8 +45,8 @@ void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *motion, Spr
             x_sum = tile_x + offset->x;
             y_offset = offset->y;
             x_sum &= 0xFFFF;
-            coord_value = sprite->tile_y + y_offset;
-            prepare_attack_on_actors_on_tile(actor, x_sum, coord_value & 0xFFFF, height);
+            target_y_or_x_offset = sprite->tile_y + y_offset;
+            prepare_attack_on_actors_on_tile(actor, x_sum, target_y_or_x_offset & 0xFFFF, height);
         }
         if ((body->action_timer == 0x0A) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
@@ -66,11 +66,11 @@ void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *motion, Spr
             offset = offsets.entries + FACING_DIRECTION(angle);
             height = motion->z.w.i;
             tile_x = sprite->tile_x;
-            coord_value = offset->x;
-            x_sum = tile_x + coord_value;
+            target_y_or_x_offset = offset->x;
+            x_sum = tile_x + target_y_or_x_offset;
             y_offset = offset->y;
-            coord_value = sprite->tile_y + y_offset;
-            strike_actors_and_obstacles_on_tile(actor, x_sum & 0xFFFF, coord_value & 0xFFFF, height);
+            target_y_or_x_offset = sprite->tile_y + y_offset;
+            strike_actors_and_obstacles_on_tile(actor, x_sum & 0xFFFF, target_y_or_x_offset & 0xFFFF, height);
         }
         if ((body->action_timer <= 0) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {

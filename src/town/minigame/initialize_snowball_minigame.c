@@ -17,22 +17,22 @@
 #include "slus.h"
 #include "script_symbols.h"
 
-/* Initializes the town display objects, panel lines, and image tiles. */
+/* Sets up the snowball minigame: its controller, actor, score panel and text, with the round scores cleared. */
 /* The dispatcher passes four explicit zero arguments. */
 s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3)
 {
-    void **image_base;
-    TextGlyphBody tile;
-    MenuLineBody draw;
-    MenuLineBody *draw_ptr;
-    TownCollectionSequence *root_part;
+    void **column_labels;
+    TextGlyphBody text_template;
+    MenuLineBody menu_tile;
+    MenuLineBody *tile_template;
+    TownCollectionSequence *sequence;
     ObjectNodeHeader *object;
-    TownCollectionActor *object_part;
-    SpriteFrameState *object_data;
+    TownCollectionActor *actor;
+    SpriteFrameState *sprite;
     s32 index;
-    s32 initial_value;
+    s32 zero_char;
 
-    root_part = 0;
+    sequence = 0;
     SD_Call(0x704);
     set_resident_bit(F_minigame_tyu);
     set_packed_2bit_flag(0x3D, 0);
@@ -40,114 +40,114 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
 
     object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
     if (object != 0) {
-        root_part = NODE_BODY(object);
+        sequence = NODE_BODY(object);
         object->update_callback = update_snowball_minigame;
     }
 
     object = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
-    /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null root part
-     * here; the low 64 KB is mapped on the console, so the store does not fault. */
-    root_part->actor_node = object;
+    /* BUG: Nothing here asks whether the root part was allocated. With the node pool exhausted, retail stores
+     * through the null root part pointer here; the low 64 KB is mapped on the console, so the store does not fault. */
+    sequence->actor_node = object;
     if (object != 0) {
         object->update_callback = update_snowball_minigame_actor;
         register_node(object, project_sprite_chain);
 
-        object_part = NODE_BODY(object);
-        object_data = object->sprite;
+        actor = NODE_BODY(object);
+        sprite = object->sprite;
         object->position->x.v = WORLD_UNITS(0x3A0);
         object->position->y.v = WORLD_UNITS(0x1E0);
         object->position->z.v = WORLD_UNITS(32);
-        object_part->sequence = root_part;
-        object_data->scale_x = object_data->scale_y = ONE;
-        select_record_entry_and_value(object_data, snowball_actor_jump_animation, 0);
-        object_data->color.word = COLOR_NEUTRAL;
-        init_scene_node_mode_2(&object_part->scene, object->position, &snowball_actor_collision_bounds);
+        actor->sequence = sequence;
+        sprite->scale_x = sprite->scale_y = ONE;
+        select_record_entry_and_value(sprite, snowball_actor_jump_animation, 0);
+        sprite->color.word = COLOR_NEUTRAL;
+        init_scene_node_mode_2(&actor->scene, object->position, &snowball_actor_collision_bounds);
     }
 
     index = 7;
     /* The starting texts of the scores are stored as one number each: "0" and its end here, a blank and "0" below. For the
      * text of four bytes, strcpy, memcpy, the copy of a record and a store for each character give other code; for the
      * text of two bytes, strcpy does. */
-    initial_value = 0x30;
+    zero_char = 0x30;
     do {
         snowball_round_scores[index] = 0;
-        *(s16 *)snowball_round_score_text[index] = initial_value;
+        *(s16 *)snowball_round_score_text[index] = zero_char;
         index--;
     } while (index >= 0);
 
-    draw_ptr = &draw;
+    tile_template = &menu_tile;
     *(s32 *)snowball_total_score_text = 0x3020;
-    draw.panel.x = 0x30;
-    draw.panel.y = 0xA0;
-    draw.panel.width = 0xE0;
-    draw.panel.height = 0x22;
-    draw.panel.blend_mode = BLEND_RATE_SUBTRACT;
-    draw.panel.color = 0x404040;
-    draw.state = 0;
-    draw.timer = 0x10;
-    draw.owner = root_part;
-    draw.panel.flags |= MENU_LINE_SEMI_TRANS | MENU_LINE_HIDDEN;
-    create_menu_line_object(fade_delayed_scene_tile_on_completion, draw_ptr);
+    menu_tile.panel.x = 0x30;
+    menu_tile.panel.y = 0xA0;
+    menu_tile.panel.width = 0xE0;
+    menu_tile.panel.height = 0x22;
+    menu_tile.panel.blend_mode = BLEND_RATE_SUBTRACT;
+    menu_tile.panel.color = 0x404040;
+    menu_tile.state = 0;
+    menu_tile.timer = 0x10;
+    menu_tile.owner = sequence;
+    menu_tile.panel.flags |= MENU_LINE_SEMI_TRANS | MENU_LINE_HIDDEN;
+    create_menu_line_object(fade_delayed_scene_tile_on_completion, tile_template);
 
-    draw.panel.x = 0x7A;
-    draw.panel.y = 0x40;
-    draw.panel.width = 0x50;
-    draw.panel.height = 0x10;
-    draw.panel.blend_mode = BLEND_RATE_SUBTRACT;
-    draw.panel.color = 0;
-    draw.state = 0;
-    draw.timer = 0x10;
-    draw.owner = root_part;
-    draw.panel.flags |= 0xFFFD;
-    create_menu_line_object(fade_scene_tile_across_terminal_phase, draw_ptr);
+    menu_tile.panel.x = 0x7A;
+    menu_tile.panel.y = 0x40;
+    menu_tile.panel.width = 0x50;
+    menu_tile.panel.height = 0x10;
+    menu_tile.panel.blend_mode = BLEND_RATE_SUBTRACT;
+    menu_tile.panel.color = 0;
+    menu_tile.state = 0;
+    menu_tile.timer = 0x10;
+    menu_tile.owner = sequence;
+    menu_tile.panel.flags |= 0xFFFD;
+    create_menu_line_object(fade_scene_tile_across_terminal_phase, tile_template);
 
-    draw.panel.y = 0xA2;
-    draw.panel.width = 1;
-    draw.panel.height = 0x1E;
-    draw.panel.blend_mode = BLEND_RATE_HALF;
-    draw.panel.color = COLOR_NEUTRAL;
-    draw.state = 0;
-    draw.owner = root_part;
+    menu_tile.panel.y = 0xA2;
+    menu_tile.panel.width = 1;
+    menu_tile.panel.height = 0x1E;
+    menu_tile.panel.blend_mode = BLEND_RATE_HALF;
+    menu_tile.panel.color = COLOR_NEUTRAL;
+    menu_tile.state = 0;
+    menu_tile.owner = sequence;
     for (index = 8; index >= 0; index--) {
-        draw.panel.x = 0x60 + index * 0x10;
-        create_menu_line_object(show_delayed_scene_tile_until_complete, &draw);
+        menu_tile.panel.x = 0x60 + index * 0x10;
+        create_menu_line_object(show_delayed_scene_tile_until_complete, &menu_tile);
     }
 
-    draw.panel.x = 0x32;
-    draw.panel.y = 0xB0;
-    draw.panel.width = 0xDC;
-    draw.panel.height = 1;
-    create_menu_line_object(show_delayed_scene_tile_until_complete, &draw);
+    menu_tile.panel.x = 0x32;
+    menu_tile.panel.y = 0xB0;
+    menu_tile.panel.width = 0xDC;
+    menu_tile.panel.height = 1;
+    create_menu_line_object(show_delayed_scene_tile_until_complete, &menu_tile);
 
-    tile.color = COLOR_NEUTRAL;
-    tile.x = 0x34;
-    tile.y = 0xB6;
-    tile.blend_mode = BLEND_RATE_ADD_QUARTER;
-    tile.flags = 2;
-    tile.clut = CLUT_ID(0, 498);
-    tile.state = 0;
-    tile.timer = 0x10;
-    tile.owner = root_part;
-    tile.text = snowball_scoreboard_row_label_pointer[0];
-    create_text_sprite_object(retire_delayed_scene_text_on_completion, &tile);
+    text_template.color = COLOR_NEUTRAL;
+    text_template.x = 0x34;
+    text_template.y = 0xB6;
+    text_template.blend_mode = BLEND_RATE_ADD_QUARTER;
+    text_template.flags = TEXT_HIDDEN;
+    text_template.clut = CLUT_ID(0, 498);
+    text_template.state = 0;
+    text_template.timer = 0x10;
+    text_template.owner = sequence;
+    text_template.text = snowball_scoreboard_row_label_pointer[0];
+    create_text_sprite_object(retire_delayed_scene_text_on_completion, &text_template);
 
-    image_base = snowball_scoreboard_column_labels;
+    column_labels = snowball_scoreboard_column_labels;
 
-    tile.y = 0xA4;
+    text_template.y = 0xA4;
     for (index = 8; index >= 0; index--) {
-        tile.text = image_base[index];
-        tile.x = 0x64 + index * 0x10;
-        create_text_sprite_object(retire_delayed_scene_text_on_completion, &tile);
+        text_template.text = column_labels[index];
+        text_template.x = 0x64 + index * 0x10;
+        create_text_sprite_object(retire_delayed_scene_text_on_completion, &text_template);
     }
 
-    tile.x = 0xF4;
-    tile.y = 0xB6;
-    tile.text = snowball_total_score_text;
-    create_text_sprite_object(tick_summed_scene_value_text, &tile);
+    text_template.x = 0xF4;
+    text_template.y = 0xB6;
+    text_template.text = snowball_total_score_text;
+    create_text_sprite_object(tick_summed_scene_value_text, &text_template);
 
-    tile.x = 0x7E;
-    tile.y = 0x44;
-    tile.text = snowball_banner_text_pointer[0];
-    create_text_sprite_object(retire_scene_text_after_terminal_phase, &tile);
+    text_template.x = 0x7E;
+    text_template.y = 0x44;
+    text_template.text = snowball_banner_text_pointer[0];
+    create_text_sprite_object(retire_scene_text_after_terminal_phase, &text_template);
     return 0;
 }

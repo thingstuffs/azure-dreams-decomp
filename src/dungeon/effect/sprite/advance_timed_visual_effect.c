@@ -25,7 +25,7 @@ void expire_effect_at_unit_scale(ParticleCleanupEffectBody *body, ObjectPosition
     }
 }
 
-/* Marks the effect for removal and signals that particle state needs updating. */
+/* Removes the mirrored sprite on its first update and reports that a part is still alive. */
 
 void remove_mirrored_sprite(MirroredSpriteBody *body) {
     u16 *flags = &NODE_HEADER(body)->flags;
@@ -35,16 +35,16 @@ void remove_mirrored_sprite(MirroredSpriteBody *body) {
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }
 
-/* Bobs and pulses a substitute sprite while hiding the linked sprite, restoring the linked sprite when
-   time expires. */
+/* Bobs and pulses a stand-in sprite while the target is hidden, then shows the target again; for wall and rock
+ * monsters it is removed at once. */
 void bob_substitute_sprite_over_target(ParticleCleanupEffectBody *body, ObjectPosition *position, SpriteFrameState *visual) {
-    ActorRecord *object;
+    ActorRecord *target;
     SpriteFrameState *linked_visual;
     s16 ticks_left;
 
-    object = body->target;
+    target = body->target;
     particle_update_flag = 1;
-    if (object->creature.species >= MONSTER_WALL_OF_FIRE && object->creature.species <= MONSTER_ROCK) {
+    if (target->creature.species >= MONSTER_WALL_OF_FIRE && target->creature.species <= MONSTER_ROCK) {
         NODE_MARK_REMOVE(body);
         return;
     }
@@ -57,8 +57,8 @@ void bob_substitute_sprite_over_target(ParticleCleanupEffectBody *body, ObjectPo
         body->bob_phase = 0;
         position->z.v += WORLD_UNITS(2);
     }
-    object = body->target;
-    linked_visual = NODE_HEADER(object)->sprite;
+    target = body->target;
+    linked_visual = NODE_HEADER(target)->sprite;
     visual->flags &= ~SPRITE_HIDDEN;
     linked_visual->flags |= SPRITE_HIDDEN;
 

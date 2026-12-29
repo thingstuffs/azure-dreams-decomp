@@ -19,16 +19,16 @@
 
 
 /* Reset state, update control flags, and select the entity's directional sprite. */
-void begin_player_wait_turn(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
+void begin_player_wait_turn(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
     u8 *direction_table;
     void *entity_arg;
-    GameWork *flags;
+    GameWork *game_work;
 
-    state->action_id = PLAYER_STATE_WAIT_TURN;
-    flags = &g_game_work;
-    state->action_phase = 0;
-    state->action_callback.handler = 0;
-    if ((GAME_STATE->log.head.flags & LOG_RESTORE) || ((flags->buttons & PAD_CIRCLE) && check_fast_turn_allowed() != 0)) {
+    body->action_id = PLAYER_STATE_WAIT_TURN;
+    game_work = &g_game_work;
+    body->action_phase = 0;
+    body->action_callback.handler = 0;
+    if ((GAME_STATE->log.head.flags & LOG_RESTORE) || ((game_work->controller.held & PAD_CIRCLE) && check_fast_turn_allowed() != 0)) {
         g_dungeon_status.flags |= TURN_FAST;
     }
     entity_arg = entity;

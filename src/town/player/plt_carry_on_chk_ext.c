@@ -5,10 +5,10 @@
 
 
 /* Run plt_carry_on_chk_ext using the global record and its context values. */
-void *plt_carry_on_chk_ext(void) {
-    TownPlayerRecord *record = &town_player_record;
-    ObjectNodeHeader *node = NODE_HEADER(record);
+struct DungeonItemEntry *plt_carry_on_chk_ext(void) {
+    TownPlayerRecord *player = &town_player_record;
+    ObjectNodeHeader *node = NODE_HEADER(player);
 
 
-    return get_linked_carry_item_data(record, node->position, node->sprite);
+    return get_linked_carry_item_data(player, node->position, node->sprite);
 }

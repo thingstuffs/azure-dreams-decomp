@@ -12,41 +12,41 @@ void create_color_cycling_pulse(ObjectPosition *origin)
 {
     ObjectNodeHeader *object;
     ObjectPosition *position;
-    SpriteFrameState *control;
-    ColorCyclingPulseBody *node;
+    SpriteFrameState *sprite;
+    ColorCyclingPulseBody *body;
 
     object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
-        node = NODE_BODY(object);
-        node->ticks_remaining = 0x1E;
-        node->total_ticks = 0x1E;
+        body = NODE_BODY(object);
+        body->ticks_remaining = 0x1E;
+        body->total_ticks = 0x1E;
         object->update_callback = update_color_cycling_pulse;
         register_node(object, project_sprite_chain);
 
-        control = object->sprite;
+        sprite = object->sprite;
 
-        control->tpage_abr = BLEND_ADD;
-        control->flags = control->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->tpage_abr = BLEND_ADD;
+        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
 
         position = object->position;
         position->x.v = origin->x.v;
         position->y.v = origin->y.v;
         position->z.v = origin->z.v + 0x180000;
 
-        control = object->sprite;
+        sprite = object->sprite;
 
-        control->scale_x = ONE * 5 / 4;
-        control->scale_y = ONE * 5 / 4;
-        control->color.c.b = 0;
-        control->color.c.g = 0;
-        control->color.c.r = 0;
-        control->depth_bias = 0;
-        control->flags |= SPRITE_HIDDEN;
+        sprite->scale_x = ONE * 5 / 4;
+        sprite->scale_y = ONE * 5 / 4;
+        sprite->color.c.b = 0;
+        sprite->color.c.g = 0;
+        sprite->color.c.r = 0;
+        sprite->depth_bias = 0;
+        sprite->flags |= SPRITE_HIDDEN;
 
-        __builtin_memcpy(&node->parts[0], color_cycling_pulse_sprite_sources + 0, sizeof(node->parts[0]));
-        __builtin_memcpy(&node->parts[1], color_cycling_pulse_sprite_sources + 0xC, sizeof(node->parts[0]));
-        __builtin_memcpy(&node->parts[2], color_cycling_pulse_sprite_sources + 0x18, sizeof(node->parts[0]));
-        __builtin_memcpy(&node->parts[3], color_cycling_pulse_sprite_sources + 0x24, sizeof(node->parts[0]));
-        control->source = node->parts;
+        __builtin_memcpy(&body->parts[0], color_cycling_pulse_sprite_sources + 0, sizeof(body->parts[0]));
+        __builtin_memcpy(&body->parts[1], color_cycling_pulse_sprite_sources + 0xC, sizeof(body->parts[0]));
+        __builtin_memcpy(&body->parts[2], color_cycling_pulse_sprite_sources + 0x18, sizeof(body->parts[0]));
+        __builtin_memcpy(&body->parts[3], color_cycling_pulse_sprite_sources + 0x24, sizeof(body->parts[0]));
+        sprite->source = body->parts;
     }
 }

@@ -21,13 +21,15 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
+enum { IFRIT_HOP_SCALE_COUNT = 8 };
+
 /* Updates an actor's jump motion, landing animation, and completion state. */
 void hop_ifrit_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    UnsignedPair16 frame_path[8] = {
+    UnsignedPair16 frame_path[IFRIT_HOP_SCALE_COUNT] = {
         { 0x1000, 0x1000 }, { 0x1194, 3500 }, { 0x1000, 0x1000 }, { 3400, 0x12C0 },
         { 3800, 0x1130 }, { 0x1000, 0x1000 }, { 0x1388, 3400 }, { 0x1194, 3800 }
     };
-    u16 facing_result;
+    u16 facing_flags;
     s32 frames_left;
     s32 current_y;
     s32 actor_flags;
@@ -36,7 +38,7 @@ void hop_ifrit_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameS
 
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
-        if (body->action_timer < 8) {
+        if (body->action_timer < IFRIT_HOP_SCALE_COUNT) {
             body->action_state_flags |= ACTION_NO_GRAVITY;
             position->velocity_z.v = WORLD_UNITS(-18);
             actor->creature.state_flags &= ~ACTOR_GROUNDED;
@@ -103,7 +105,7 @@ void hop_ifrit_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameS
             if (actor_flags & ACTOR_PLAYER_AWARE) {
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y,
-                    &facing_result);
+                    &facing_flags);
             }
         }
 

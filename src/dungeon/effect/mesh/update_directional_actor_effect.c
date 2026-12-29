@@ -45,92 +45,92 @@ enum TargetTintSpellPhase {
 };
 
 /* Advances a timed effect sequence, updates the entry tint, and draws the animation. */
-void update_thunder_blade_spell(TargetTintWork *state_data)
+void update_thunder_blade_spell(TargetTintWork *body)
 {
-    GameWork *effect_flags;
+    GameWork *game_work;
     s32 phase;
-    s32 result;
-    ActorRecord *entry;
-    SpriteFrameState *child;
-    ActorRecord *manager;
+    s32 sound_status;
+    ActorRecord *target;
+    SpriteFrameState *target_sprite;
+    ActorRecord *player;
 
-    state_data->elapsed++;
-    phase = state_data->spell.phase;
-    effect_flags = &g_game_work;
+    body->elapsed++;
+    phase = body->spell.phase;
+    game_work = &g_game_work;
     switch (phase) {
     case TARGET_TINT_BEGIN:
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = player_trail_sprite_commands;
-        create_delayed_arc_trail(NODE_HEADER(state_data->spell.caster), state_data->spell.context);
-        state_data->spell.phase++;
+        create_delayed_arc_trail(NODE_HEADER(body->spell.caster), body->spell.context);
+        body->spell.phase++;
     /* fallthrough */
     case TARGET_TINT_WAIT_RELEASE:
-        if ((*state_data->spell.context & ACTION_SPELL_RELEASED) == 0) {
+        if ((*body->spell.context & ACTION_SPELL_RELEASED) == 0) {
             break;
         }
-        manager = primary_actor_record;
+        player = primary_actor_record;
 
-        state_data->timer = 0x12;
-        manager->action_data.halves.high--;
-        result = read_sound_mode_blocking_status(SOUND_KIND_STREAM);
-        if (result != SOUND_STATUS_PAUSED) {
+        body->timer = 0x12;
+        player->action_data.halves.high--;
+        sound_status = read_sound_mode_blocking_status(SOUND_KIND_STREAM);
+        if (sound_status != SOUND_STATUS_PAUSED) {
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         } else {
             play_sound_if_enabled(AUDIO_RESUME_CD);
         }
-        primary_actor_record->tail.player.attack_spell_id = state_data->spell.spell_id;
-        state_data->facing = primary_actor_record->creature.facing;
-        state_data->spell.phase++;
+        primary_actor_record->tail.player.attack_spell_id = body->spell.spell_id;
+        body->facing = primary_actor_record->creature.facing;
+        body->spell.phase++;
         break;
 
     case TARGET_TINT_DELAY:
-        state_data->timer--;
-        if (state_data->timer > 0) {
+        body->timer--;
+        if (body->timer > 0) {
             break;
         }
-        state_data->timer = 0x10;
-        state_data->spell.phase++;
+        body->timer = 0x10;
+        body->spell.phase++;
         break;
 
     case TARGET_TINT_TINT_TARGET:
-        entry = primary_actor_record->creature.target;
-        if (entry != 0) {
-            s32 entry_flags = entry->creature.state_flags | ACTOR_NO_STATUS_TINT;
+        target = primary_actor_record->creature.target;
+        if (target != 0) {
+            s32 entry_flags = target->creature.state_flags | ACTOR_NO_STATUS_TINT;
             u32 tint = 0;
 
-            entry->creature.state_flags = entry_flags;
-            child = NODE_HEADER(entry)->sprite;
-            if ((effect_flags->frame_counter & 1) != 0) {
+            target->creature.state_flags = entry_flags;
+            target_sprite = NODE_HEADER(target)->sprite;
+            if ((game_work->frame_counter & 1) != 0) {
                 tint = 0x0080FF80;
             }
-            child->color.word = tint;
+            target_sprite->color.word = tint;
         }
         if ((reference_tile_object.flags & SPRITE_OFFSCREEN) == 0) {
-            state_data->timer--;
-            if (state_data->timer >= 0) {
+            body->timer--;
+            if (body->timer >= 0) {
                 break;
             }
         }
-        entry = primary_actor_record->creature.target;
-        if (entry != 0) {
+        target = primary_actor_record->creature.target;
+        if (target != 0) {
             u32 clear_effect_mask = ~ACTOR_NO_STATUS_TINT;
             u32 tint = COLOR_NEUTRAL;
 
-            child = NODE_HEADER(entry)->sprite;
-            entry->creature.state_flags &=
+            target_sprite = NODE_HEADER(target)->sprite;
+            target->creature.state_flags &=
                 clear_effect_mask;
-            child->color.word = tint;
+            target_sprite->color.word = tint;
         }
-        state_data->spell.phase++;
+        body->spell.phase++;
         break;
 
     case TARGET_TINT_WAIT_PARTS:
         if (target_tint_part_updates == 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             g_dungeon_status.active_actor = 0;
-            NODE_MARK_REMOVE(state_data);
+            NODE_MARK_REMOVE(body);
         }
     }
-    if (state_data->spell.phase >= TARGET_TINT_DELAY) {
+    if (body->spell.phase >= TARGET_TINT_DELAY) {
         DungeonParameters *parameters = &target_tint_ellipse_parameters;
         GpuRectBuffer draw_params;
 
@@ -149,7 +149,8 @@ void update_thunder_blade_spell(TargetTintWork *state_data)
 
 
 
-/* Updates source-relative position, delays movement, and advances an arc toward the target. */
+/* Waits at the caster; nine ticks after release traces an eight-step arc to the player, leaving trail effects,
+ * flashes there and removes itself. */
 void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition *coords)
 {
     SVECTOR delta;
@@ -263,26 +264,26 @@ loop_top:
 
 
 /* Allocate a node and initialize its child with supplied values and shared source data. */
-void create_delayed_arc_trail(ObjectNodeHeader *node_value, u16 *child_value)
+void create_delayed_arc_trail(ObjectNodeHeader *owner, u16 *context)
 {
     ObjectNodeHeader *node;
     LinkedEffectControllerBody *child;
-    ActorRecord *source;
+    ActorRecord *player;
     SpritePartCommand *command;
-    u16 source_value;
+    u16 ground_height;
 
     node = allocate_list_node(NODE_POSITION, &scene_object_list_anchor.next);
     if (node != NULL) {
         child = NODE_BODY(node);
         node->update_callback = update_delayed_arc_effect;
         command = arc_trail_part_commands;
-        source = primary_actor_record;
+        player = primary_actor_record;
         child->command = command;
-        child->owner_node = node_value;
+        child->owner_node = owner;
         child->anchor = &scene_object_list_anchor;
-        source_value = source->creature.ground_height;
-        child->context = child_value;
+        ground_height = player->creature.ground_height;
+        child->context = context;
         child->last_node = node;
-        child->ground_height = source_value;
+        child->ground_height = ground_height;
     }
 }

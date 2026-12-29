@@ -13,7 +13,7 @@ void update_effect_trajectory_and_sprite(KidTrailParticleBody *effect, ObjectPos
 {
     VertexTransformRequest transform;
     SVECTOR transformed_position;
-    s32 quarter_angle;
+    s32 quarter_z;
     u16 angle;
 
     switch (effect->phase) {
@@ -28,12 +28,12 @@ void update_effect_trajectory_and_sprite(KidTrailParticleBody *effect, ObjectPos
             effect->phase++;
         }
 
-        angle = effect->vertex_z + 10;
-        quarter_angle = (angle << 16) >> 18;
-        effect->vertex_z = angle;
-        effect->vertex_x = -(quarter_angle * quarter_angle) >> 4;
+        angle = effect->vertex.vz + 10;
+        quarter_z = (angle << 16) >> 18;
+        effect->vertex.vz = angle;
+        effect->vertex.vx = -(quarter_z * quarter_z) >> 4;
 
-        transform.source = &effect->vertex_x;
+        transform.source = &effect->vertex;
         transform.destination = &transformed_position;
         transform.rotation = effect->rotation;
         transform.translation = effect->translation;

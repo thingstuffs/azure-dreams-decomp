@@ -4,13 +4,13 @@
 
 
 
-/* Return zero when result[0] is below 0xF45 and result[1] is at least 0x1127. */
+/* Return zero when position[0] is below 0xF45 and position[1] is at least 0x1127. */
 s32 check_position_thresholds(void) {
-    s16 result[4];
+    s16 position[4];
 
-    copy_scene_payload_position(result);
-    if (result[0] < 0xF45) {
-        if (result[1] < 0x1127) {
+    copy_scene_payload_position(position);
+    if (position[0] < 0xF45) {
+        if (position[1] < 0x1127) {
             return 1;
         }
     } else {

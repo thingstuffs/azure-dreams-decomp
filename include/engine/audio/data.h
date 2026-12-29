@@ -3,6 +3,8 @@
 
 #include "common.h"
 
+union SequenceData;
+
 typedef struct SoundEffectBankDescriptor {
     s16 bank_slot;
     s16 pad_02;
@@ -12,7 +14,8 @@ typedef struct SoundEffectBankDescriptor {
 
 extern SoundEffectBankDescriptor sound_effect_bank_descriptors[];
 extern u8 sound_effect_loaded_record_ids[];
-extern void *audio_selection_record_pointers[][16];
+/* The sequences of the two stream marker buffers; build_record_pointer_table fills a row. */
+extern union SequenceData *audio_selection_record_pointers[][16];
 
 /* The samples of each sound bank as read from the disc; they go to the sound memory when the bank is loaded. */
 extern void *audio_bank_owner_payloads[];

@@ -9,10 +9,10 @@
 
 /* Unless a mirror or shield of the target catches the spell, tries to give the target a Wind Mirror for 2 plus a
  * quarter of the low byte of the value. */
-void try_apply_wind_mirror_status(ActorRecord *target, s32 packedValue, ActorRecord *source) {
-    u8 savedPackedValue = packedValue;
+void try_apply_wind_mirror_status(ActorRecord *target, s32 variant, ActorRecord *source) {
+    u8 variant_byte = variant;
     if (try_reflect_spell_with_mirror(target, ACTOR_ELEMENT_WIND, source) == 0) {
-        u32 lowByteQuarter = savedPackedValue;
+        u32 lowByteQuarter = variant_byte;
         lowByteQuarter >>= 2;
         /*
          * BUG: set_or_clear_actor_status_slot returns a slot index (0..3), or -1 on

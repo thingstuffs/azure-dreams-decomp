@@ -5,9 +5,9 @@
 #include "frontend/libcard/resource.h"
 
 /* Decrement the record's countdown and set its pointer when the countdown becomes negative. */
-void card_boot_wait_before_loading_slot(CardSlotMenuState *record_data) {
-    record_data->countdown--;
-    if (record_data->countdown < 0) {
-        (NODE_HEADER(record_data))->update_callback = &card_boot_load_selected_slot;
+void card_boot_wait_before_loading_slot(CardSlotMenuState *menu) {
+    menu->countdown--;
+    if (menu->countdown < 0) {
+        (NODE_HEADER(menu))->update_callback = &card_boot_load_selected_slot;
     }
 }

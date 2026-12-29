@@ -10,6 +10,8 @@
 #include "engine/node.h"
 #include "dungeon/effect/shade_callbacks_api.h"
 
+enum { GLOW_NODE_COUNT = 0x30 };
+
 
 /* Creates three groups of sixteen objects at the supplied coordinates. */
 void *create_effect_object_groups(s16 x, s16 y, s16 z)
@@ -18,15 +20,15 @@ void *create_effect_object_groups(s16 x, s16 y, s16 z)
     s32 object_index;
     s32 object_flags;
     s32 init_value = 0;
-    u16 render_flags;
+    u16 group_scale;
     ObjectNodeHeader *object;
     ObjectPosition *coords;
     SpriteFrameState *render;
-    EffectObjectGroupsBody *state;
+    EffectObjectGroupsBody *body;
     void (*callback)(EffectObjectGroupsBody *, ObjectPosition *, SpriteFrameState *);
     void *texture;
 
-    if (has_enough_available_nodes(0x30) == 0) {
+    if (has_enough_available_nodes(GLOW_NODE_COUNT) == 0) {
         return 0;
     }
     group_index = 2;
@@ -58,20 +60,20 @@ void *create_effect_object_groups(s16 x, s16 y, s16 z)
                 } else {
                     render->scale_y = ONE / 2;
                 }
-                render_flags = render->scale_y;
+                group_scale = render->scale_y;
                 render->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 render->tpage_abr = BLEND_ADD;
-                state = NODE_BODY(object);
+                body = NODE_BODY(object);
                 init_value = 8;
                 render->source = texture;
-                render->scale_x = render_flags;
-                state->stage_ticks = init_value;
-                state->max_radius = init_value;
-                state->object_index = object_index;
-                state->group_index = group_index;
-                state->center_x = x;
-                state->center_y = y;
-                state->center_z = z;
+                render->scale_x = group_scale;
+                body->stage_ticks = init_value;
+                body->max_radius = init_value;
+                body->object_index = object_index;
+                body->group_index = group_index;
+                body->center_x = x;
+                body->center_y = y;
+                body->center_z = z;
             }
 
         }

@@ -1,4 +1,4 @@
-/* Secondary item menu input and its file-private helper. */
+/* Input for moving and sorting items between the carried and the stored list. */
 #include "shared/audio_commands.h"
 #include "common.h"
 #include "slus/sort_rank_81540.h"
@@ -19,7 +19,7 @@ static void sort_selected_record_entries(ItemMenuInputObject *menu) {
 /* Handles item moves, sorting, page changes, and repeated cursor input, then updates menu transitions. */
 void handle_item_move_menu_input(ItemMenuInputObject *menu) {
     GameWork *pad_state = &g_game_work;
-    s32 held_buttons = pad_state->buttons;
+    s32 held_buttons = pad_state->controller.held;
     s32 pressed_buttons;
     s32 cursor_step = 0;
     s32 select_result;
@@ -27,7 +27,7 @@ void handle_item_move_menu_input(ItemMenuInputObject *menu) {
     s32 held_directions;
 
     if (held_buttons != 0) {
-        pressed_buttons = pad_state->pressed_buttons;
+        pressed_buttons = pad_state->controller.pressed;
         if (pressed_buttons & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             start_closing_item_move_menu(NODE_HEADER(menu));
@@ -46,13 +46,13 @@ void handle_item_move_menu_input(ItemMenuInputObject *menu) {
             sort_selected_record_entries(menu);
             clamp_selection_and_refresh_menus(menu);
         } else if (pressed_buttons & PAD_L1) {
-            set_item_move_source_and_destination(menu, 0);
+            set_item_move_source_and_destination(menu, ITEM_MOVE_MENU_ITEMS);
         } else if (pressed_buttons & PAD_L2) {
-            set_item_move_source_and_destination(menu, 1);
+            set_item_move_source_and_destination(menu, ITEM_MOVE_MENU_STORAGE);
         } else if ((held_buttons & PAD_DIRECTIONS) != 0) {
             if (pressed_buttons & PAD_DIRECTIONS) {
                 menu->input_repeat_ticks = 0;
-                pressed_buttons = pad_state->pressed_buttons;
+                pressed_buttons = pad_state->controller.pressed;
                 if (pressed_buttons & PAD_LEFT) {
                     cursor_step = -5;
                 } else if (pressed_buttons & PAD_RIGHT) {
@@ -70,7 +70,7 @@ void handle_item_move_menu_input(ItemMenuInputObject *menu) {
                     } else if (held_buttons & PAD_RIGHT) {
                         cursor_step = 5;
                     } else {
-                        held_directions = pad_state->buttons;
+                        held_directions = pad_state->controller.held;
                         if (held_directions & PAD_UP) {
                             cursor_step = -1;
                         } else if (held_directions & PAD_DOWN) {

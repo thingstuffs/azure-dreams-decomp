@@ -14,10 +14,7 @@
  * node when the sprite has faded (phase 1). */
 typedef struct KidTrailParticleBody {
     u8 pad_00[0x4];
-    u16 vertex_x; /* first element of the vertex transformed each frame */
-    u8 pad_06[0x2];
-    u16 vertex_z;
-    u8 pad_0A[0x2];
+    SVECTOR vertex; /* transformed in each frame */
     SVECTOR translation;
     SVECTOR rotation;
     u8 pad_1C[0x2C];
@@ -30,15 +27,15 @@ typedef struct KidTrailParticleBody {
 
 void advance_stored_actor_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void wait_for_hovering_monster_mp_and_restart_bob(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
+void wait_for_hovering_monster_mp_and_restart_bob(ActorRecord *action, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 void update_sleeping_kid(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 
 /* The spawner stands once in each load slot. */
-struct ActorRecord *spawn_kid(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_kid(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
-void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *actor);
+void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *actor_sprite, ActorRecord *actor);
 
 /* Callback entry points. */
 typedef struct RandomlyRotatedOffsetEffectBody {
@@ -58,19 +55,19 @@ void create_randomly_rotated_offset_effect(ActorRecord *unused_actor, ObjectPosi
 void update_hovering_monster_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 void play_replacement_effect_and_restore_tint(MonsterTintTransition *task, ObjectPosition *unused_position, SpriteFrameState *sprite);
-void begin_monster_attack_without_gravity_in_current_frames(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *entity);
+void begin_monster_attack_without_gravity_in_current_frames(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 
 void update_kid_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_kid_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
+void update_kid_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 struct SpriteFrameState;
 
-void resume_kid_behavior_after_fade_in(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
+void finish_kid_fade_in(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 void resume_kid_behavior_after_interpolation(ActorRecord *body, ObjectPosition *motion, struct SpriteFrameState *sprite, ActorRecord *actor);
 void update_kid_random_warp(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
 extern u8 kid_backward_leap_direction_frames[];
-extern ActorActionHandler kid_callbacks[3];
+extern ActorActionHandler kid_callbacks[]; /* by ActorRecord.action_id */
 extern u8 kid_child_display_direction_frames[];
 extern u8 kid_defeat_direction_frames[];
 extern s32 kid_fade_effect_image_offsets[];
@@ -92,7 +89,7 @@ void func_8017487C(struct MonsterTintTransition *, struct ObjectPosition *, stru
 extern s16 kid_sprite_vertex_y_offset;
 
 struct ActorRecord;
-void update_kid_motion_and_facing(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_kid_motion_and_facing(struct ActorRecord *actor, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 /* ActorRecord.action_state_flags of this monster. */
 #define KID_CLIP_ENDED 0x8000 /* the hover clip ended; the other of the pair starts */

@@ -8,25 +8,26 @@
 
 /* Invoke the callback for nonzero row entries using the selected mode and bounds. */
 #include "town/scene/flags/call_reset_dispatch_state_flags_g01229.h"
+#include "shared/town_building_ids.h"
 
 void process_history_entries_by_mode(void) {
-    GameState *state;
+    GameState *game;
     s32 mode;
     s32 i;
     s32 j;
     u8 entry;
 
-    state = town_scene_root->town_state;
-    if (is_building_in_slot_first_byte(1) != 0) {
+    game = town_scene_root->town_state;
+    if (is_building_in_slot_first_byte(TOWN_BUILDING_PLAYER_HOME) != 0) {
         mode = 0;
-    } else if (is_building_in_slot_first_byte(2) != 0) {
+    } else if (is_building_in_slot_first_byte(TOWN_BUILDING_PLAYER_HOME_EXPANDED) != 0) {
         mode = 1;
     } else {
         mode = 2;
     }
     for (i = 0; i < 16; i++) {
         for (j = 0; j < group_history_slots[i][mode].entry_count; j++) {
-            entry = state->goods_history[i][j];
+            entry = game->goods_history[i][j];
             if (entry == 0) {
                 break;
             }

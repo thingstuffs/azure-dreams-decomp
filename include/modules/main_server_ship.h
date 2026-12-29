@@ -10,7 +10,7 @@ struct CardSaveImage;
 #include "frontend/libcard/interfaces.h"
 #include "frontend/card.h"
 extern const char card_event_error_format[];
-extern u8 card_server_filename[];
+extern const char card_server_filename[];
 extern CallbackSet card_software_handlers;
 extern CallbackSet card_hardware_handlers;
 extern const char *const boot_card_paths[];

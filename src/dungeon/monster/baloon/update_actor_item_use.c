@@ -36,43 +36,48 @@ enum BaloonSpellPhase {
     BALOON_SPELL_RELEASE = 4, /* wait 13 ticks or until the frames end, then let the spell go */
     BALOON_SPELL_BLOW = 5, /* hold the pose and blow particles; the end of the spell or of the frames cuts it short */
     BALOON_SPELL_RISE = 6, /* rise again */
-    BALOON_SPELL_FINISH = 7, /* wait until the spell has ended, then end the pose and give control back */
+    BALOON_SPELL_FINISH = 7, /* once the animation ends or is off screen, restore the hover pose, then give control
+                              * back when no actor is active */
 };
 
-/* Updates the actor's item-use state, animation, and effects. */
+static __inline__ void spawn_baloon_spell_burst(ActorRecord *body, ActorRecord *actor)
+{
+    s16 effect_count;
+
+    for (effect_count = 0; effect_count < 3; effect_count++) {
+        spawn_angled_random_velocity_effect(NODE_HEADER(body), actor->creature.facing, 0xE0E0E0);
+    }
+}
+
 /* Starts a targeted spell, settles to ground height, emits forward and surrounding particles, then
  * restores its hover. */
 void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     ActorAbility *ability;
-    u32 stage;
-    s32 flag;
+    s16 is_combined;
     s16 effect_count;
-    u32 state;
     ActorRecord *target;
     s16 floor_height;
-    s16 timer;
 
-    flag = 0;
-    state = body->action_phase;
-    switch (state) {
+    is_combined = 0;
+    switch (body->action_phase) {
     case BALOON_SPELL_CAST:
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
-                flag = 1;
+                is_combined = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
-                flag = 1;
+                is_combined = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_2:
                 ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
-                flag = 1;
+                is_combined = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_1:
                 ability = &actor->creature.abilities[0];
@@ -83,10 +88,10 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
                 break;
             }
         } else {
-            s32 action_kind;
+            s32 action_code;
 
-            action_kind = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
-            switch (action_kind) {
+            action_code = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
+            switch (action_code) {
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
@@ -103,21 +108,19 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
         }
 
         if (ability->id != 0) {
-            u8 is_special;
             SpriteFrameState *target_sprite;
 
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
 
-            is_special = flag;
-            if (is_special != 0) {
+            if (is_combined != 0) {
                 target = primary_actor_record;
                 actor->creature.target = target;
                 target_sprite = NODE_HEADER(target)->sprite;
                 actor->creature.target_tile_x = target_sprite->tile_x;
                 actor->creature.target_tile_y = target_sprite->tile_y;
             } else {
-                u8 item_id = ability->id;
-                if (spell_definitions[item_id].aim == SPELL_AIM_TARGET) {
+                u8 spell_id = ability->id;
+                if (spell_definitions[spell_id].aim == SPELL_AIM_TARGET) {
                     target = actor->creature.target;
                     if (target != 0) {
                         target_sprite = NODE_HEADER(target)->sprite;
@@ -125,20 +128,20 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
                         actor->creature.target_tile_y = target_sprite->tile_y;
                     }
                 } else {
-                    s32 dx;
-                    s32 dy;
+                    s32 target_x;
+                    s32 target_y;
 
                     actor->creature.target = scan_actor_along_heading(
                         actor, sprite->tile_x, sprite->tile_y,
                         actor->creature.facing, SPELL_CAST_SCAN_TILES);
-                    dx = abs(actor->creature.target_tile_x);
-                    dy = abs(actor->creature.target_tile_y);
-                    actor->creature.target_tile_x = dx;
-                    actor->creature.target_tile_y = dy;
+                    target_x = abs(actor->creature.target_tile_x);
+                    target_y = abs(actor->creature.target_tile_y);
+                    actor->creature.target_tile_x = target_x;
+                    actor->creature.target_tile_y = target_y;
                 }
             }
 
-            if (create_actor_spell_effect(actor, ability, flag,
+            if (create_actor_spell_effect(actor, ability, is_combined,
                               &body->action_state_flags) == 0) {
                 return;
             }
@@ -196,18 +199,14 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
         return;
 
     case BALOON_SPELL_RELEASE:
-        timer = body->action_timer++;
-        if (timer < 12 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if (body->action_timer++ < 12 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         body->action_state_flags |= ACTION_SPELL_RELEASED;
         sprite->flags |= SPRITE_ANIM_PAUSED;
         body->action_timer = 0x12;
         body->action_phase++;
-        for (effect_count = 0; effect_count < 3; effect_count++) {
-            spawn_angled_random_velocity_effect(NODE_HEADER(body),
-                          actor->creature.facing, 0xE0E0E0);
-        }
+        spawn_baloon_spell_burst(body, actor);
         return;
 
     case BALOON_SPELL_BLOW:
@@ -215,10 +214,7 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
             body->action_timer = 0;
         }
         if (body->action_timer >= 10) {
-            for (effect_count = 0; effect_count < 3; effect_count++) {
-                spawn_angled_random_velocity_effect(NODE_HEADER(body),
-                              actor->creature.facing, 0xE0E0E0);
-            }
+            spawn_baloon_spell_burst(body, actor);
         }
         if (body->action_timer >= 10 && body->action_timer <= 16) {
             s16 angle;
@@ -238,12 +234,8 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
         }
         body->action_timer = 0;
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        state = body->action_state_flags;
-        stage = body->action_phase;
-        stage++;
-        state |= ACTION_NO_GRAVITY;
-        body->action_phase = stage;
-        body->action_state_flags = state;
+        body->action_phase++;
+        body->action_state_flags |= ACTION_NO_GRAVITY;
         SELECT_VIEW_FRAMES(sprite, baloon_rise_direction_frames, actor->creature.facing);
         return;
 
@@ -261,8 +253,8 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if (sprite->frameTable != baloon_default_frames) {
-            SELECT_VIEW_FRAMES(sprite, baloon_default_frames, actor->creature.facing);
+        if (sprite->frameTable != baloon_direction_frames) {
+            SELECT_VIEW_FRAMES(sprite, baloon_direction_frames, actor->creature.facing);
             body->action_count = 0;
             body->action_state_flags |= ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_HOVERING;

@@ -10,27 +10,28 @@
 
 
 
-/* Update entity state and flags according to the state query result. */
-s16 resolve_monster_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *secondary_context, s32 force_move) {
-    s16 state_type;
+/* Chooses a monster's turn: does a wait or a move itself and returns 0; returns 1 when the caller should now carry
+ * out the action. */
+s16 resolve_monster_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move) {
+    s16 turn_choice;
     s32 result;
     ActorRecord *entity = actor;   /* the copy is load-bearing: it changes the callee-save order */
 
-    state_type = choose_creature_action_unless_blocked(position, secondary_context, entity, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &entity->route_room);
-    if (state_type < 0) return 0;
+    turn_choice = choose_creature_action_unless_blocked(position, sprite, entity, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &entity->route_room);
+    if (turn_choice < 0) return 0;
     if ((s16)force_move != 0) {
-        choose_hovering_monster_move(entity, position, secondary_context, entity);
+        choose_hovering_monster_move(entity, position, sprite, entity);
         result = 0;
         return result;
     }
-    switch (state_type) {
+    switch (turn_choice) {
     case TURN_CHOICE_WAIT:
         entity->action_id = ACTOR_STATE_NO_OP;
         update_actor_status_and_mp(entity);
         result = 0;
         return result;
     case TURN_CHOICE_MOVE:
-        choose_hovering_monster_move(entity, position, secondary_context, entity);
+        choose_hovering_monster_move(entity, position, sprite, entity);
         result = 0;
         return result;
     case TURN_CHOICE_ACT:

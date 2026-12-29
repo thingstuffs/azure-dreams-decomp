@@ -1,24 +1,13 @@
 #include "common.h"
 #include "engine/util.h"
-#include "slus/data.h"
+#include "shared/game_state.h"
 
 /* ORs 3 into the indexed two-bit field if the flag's low 16 bits are nonzero, otherwise 1. */
 void set_packed_2bit_flag(s32 field_index, s32 flag) {
-    u8 *packed_byte;
-    s32 byte_index;
-    u16 bit_shift;
-    u8 old_byte;
-    s32 field_bits;
+    GameState *game = GAME_STATE;
+    s32 byte_index = (s16)field_index >> 2;
+    u8 old_byte = game->catalog_flags[byte_index];
+    u16 shift = (field_index & 3) * 2;
 
-    /* BYTES: keep the literal page address; naming the catalog flags through GAME_STATE changes the compiled code (the unit differs). */
-    packed_byte = (u8 *)0x80010000U;
-    byte_index = (s16)field_index >> 2;
-    packed_byte = packed_byte + byte_index;
-    bit_shift = (field_index & 3) << 1;
-    old_byte = packed_byte[0x3614];
-    field_bits = 1;
-    if ((s16)flag != 0) {
-        field_bits = 3;
-    }
-    packed_byte[0x3614] = old_byte | (field_bits << bit_shift);
+    game->catalog_flags[byte_index] = old_byte | (((s16)flag != 0 ? 3 : 1) << shift);
 }

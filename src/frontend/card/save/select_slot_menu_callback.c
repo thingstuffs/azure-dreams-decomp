@@ -8,24 +8,25 @@
 #include "frontend/card/server_aliases.h"
 
 
-/* Selects the object's next callback based on whether its indexed entry is active. */
-void card_dev_select_copy_source(CardSaveOperationBody *object_state)
+/* Remember an occupied slot as the copy source and continue menu input. If empty, show the no-save notice and wait
+ * for it to close. */
+void card_dev_select_copy_source(CardSaveOperationBody *menu)
 {
     void (*next_callback)(CardSaveOperationBody *menu);
     ObjectNodeHeader *object_base;
     s32 entry_index;
     s32 entry_active;
 
-    entry_index = object_state->entry_index;
+    entry_index = menu->entry_index;
     entry_active = card_slot_header_cache[entry_index].marker;
-    object_base = NODE_HEADER(object_state);
+    object_base = NODE_HEADER(menu);
     if (entry_active != 0) {
         next_callback = card_dev_update_menu_input;
-        object_state->saved_entry_index = entry_index;
+        menu->saved_entry_index = entry_index;
     } else {
-        object_state->completion_callback = card_dev_handle_load_and_manage_input;
+        menu->completion_callback = card_dev_handle_load_and_manage_input;
         card_dev_show_no_saved_game_notice(object_base);
         next_callback = card_dev_poll_save_result_and_resume_menu_input;
     }
-    (NODE_HEADER(object_state))->update_callback = next_callback;
+    (NODE_HEADER(menu))->update_callback = next_callback;
 }

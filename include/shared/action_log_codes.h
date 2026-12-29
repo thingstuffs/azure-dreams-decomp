@@ -10,9 +10,10 @@ enum ActionLogFlags {
     LOG_SCRIPT_ENDED = 0x10, /* the script of the scene ran out */
 };
 
-/* ActionLogEntry.action: a code in the upper five bits, the player's direction in the lower three. For walking,
- * waiting, attacking, lifting, putting down and hatch turns the payload counts repeats; for items and familiars it
- * holds a value in bits 0-4 and a familiar's index in bits 5-6. */
+/* ActionLogEntry.action: a code in the upper five bits, in the lower three the direction of the actor given (the
+ * player, or the familiar a command is for). For walking, waiting, attacking, lifting, putting down and hatch turns
+ * the payload counts repeats; for items and familiars it holds a value in bits 0-4 and a familiar's index in bits
+ * 5-6, of which only bit 5 is recorded; the recorder also sets bit 7. */
 #define LOG_ACTION_CODE_MASK 0xF8
 #define LOG_VALUE_MASK 0x1F     /* the item slot, or the behavior or action chosen for the familiar */
 #define LOG_FAMILIAR_MASK 0x60  /* which familiar */
@@ -37,12 +38,17 @@ enum ActionLogCode {
     LOG_ACTION_FAMILIAR_ACTION = 0x80,
     LOG_ACTION_FAMILIAR_RETURN = 0x88,
     LOG_ACTION_FAMILIAR_FORMATION = 0x90,
-    LOG_ACTION_SUMMON = 0x98,
-    LOG_ACTION_TARGETED_ACTION = 0xA0,
+    LOG_ACTION_FREE_OR_RETURN = 0x98,
+    LOG_ACTION_FUSE_FAMILIARS = 0xA0,
     LOG_ACTION_HATCH_STOP = 0xA8, /* hatching stops; on playback any entry but HATCH_TURN stops it */
     LOG_ACTION_POSE = 0xC8, /* scripts: hold a pose for payload frames */
     LOG_ACTION_JUMP_BACK = 0xD0, /* scripts: add the signed payload to the cursor; the Beldo scripts hold -1, which repeats the entry before */
     LOG_ACTION_CALL_HANDLER = 0xD8, /* scripts: call actor_command_handlers[payload & 0x7F] */
+    /* Steps of scripted scenes. try_move_player changes the frames, the tiles moved or the time. */
+    LOG_ACTION_MOVE_IN_PLACE = 0xE0, /* put-down frames, then the tile advance is undone */
+    LOG_ACTION_MOVE_BACK = 0xE8,
+    LOG_ACTION_MOVE_FAST = 0xF0,
+    LOG_ACTION_MOVE_WAKE = 0xF8, /* a fast step with a wake request */
 };
 
 /* The three routines a script can call by number: remove_non_party_actors, link_pending_actor_nodes and mark_selfi_actors. */

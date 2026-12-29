@@ -3,7 +3,7 @@
 #include "common.h"
 
 /* Sixteen perimeter offsets used after the eight adjacent tiles. */
-extern u16 outer_ring_dx[];
-extern u16 outer_ring_dy[];
+extern s16 outer_ring_dx[];
+extern s16 outer_ring_dy[];
 
 #endif

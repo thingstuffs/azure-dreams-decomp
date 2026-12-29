@@ -5,12 +5,12 @@
 struct FlagPairObjectSet;
 struct SceneObjectSet;
 
-s32 update_and_test_pending_entry_flags(struct SceneObjectSet *kind, s32 entry_index);
+s32 update_and_test_pending_entry_flags(struct SceneObjectSet *set, s32 entry_index);
 
 s32 check_flag_test_record(struct FlagPairObjectSet *set);
 s32 check_record_flag_if_global_clear(struct FlagPairObjectSet *set);
 
 extern u8 library_pad16_first_response[];
-extern s8 cherrl_house_scene02_default_script;
-extern s8 hospital_first_nurse_event_default_script[];
+extern u8 cherrl_house_scene02_default_script[];
+extern u8 hospital_first_nurse_event_default_script[];
 #endif

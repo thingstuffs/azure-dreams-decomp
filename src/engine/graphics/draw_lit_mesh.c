@@ -39,10 +39,10 @@ void draw_lit_mesh(void *unused, ObjectPosition *position, LitMeshSprite *mesh, 
     LitMeshDrawScratch *scratch;
     u16 flags;
     s32 xy;
-    u32 second;
-    u32 third;
-    u32 fourth;
-    u32 last;
+    u32 vertex1_index;
+    u32 vertex2_index;
+    u32 vertex3_index;
+    u32 last_index;
     GameWork *work = &g_game_work;
     MapVertex *vertex_table = work->map.vertices;
     SVECTOR *normal_table = work->map.surface_planes;
@@ -73,20 +73,20 @@ void draw_lit_mesh(void *unused, ObjectPosition *position, LitMeshSprite *mesh, 
     mesh->flags |= SPRITE_OFFSCREEN;
     face = work->map.cell_faces[mesh->mesh_index];
     for (;;) {
-        second = face->vertex_indices[1];
+        vertex1_index = face->vertex_indices[1];
         scratch->vertices[0].packed.xy = vertex_table[face->vertex_indices[0]].xy.word;
-        third = face->vertex_indices[2];
-        scratch->vertices[1].packed.xy = vertex_table[second].xy.word;
-        fourth = face->vertex_indices[3];
-        scratch->vertices[2].packed.xy = vertex_table[third].xy.word;
+        vertex2_index = face->vertex_indices[2];
+        scratch->vertices[1].packed.xy = vertex_table[vertex1_index].xy.word;
+        vertex3_index = face->vertex_indices[3];
+        scratch->vertices[2].packed.xy = vertex_table[vertex2_index].xy.word;
         /* Read before the three depths, stored after them. */
-        xy = vertex_table[fourth].xy.word;
+        xy = vertex_table[vertex3_index].xy.word;
         scratch->vertices[0].packed.z = vertex_table[face->vertex_indices[0]].z;
         scratch->vertices[1].packed.z = vertex_table[face->vertex_indices[1]].z;
         scratch->vertices[2].packed.z = vertex_table[face->vertex_indices[2]].z;
-        last = face->vertex_indices[3];
+        last_index = face->vertex_indices[3];
         scratch->vertices[3].packed.xy = xy;
-        scratch->vertices[3].packed.z = vertex_table[last].z;
+        scratch->vertices[3].packed.z = vertex_table[last_index].z;
         scratch->depth = RotAverage4(
             &scratch->vertices[0].vector,
             &scratch->vertices[1].vector,

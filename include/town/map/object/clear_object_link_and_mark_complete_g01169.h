@@ -1,7 +1,7 @@
 #ifndef TOWN_MAP_OBJECT_CLEAR_OBJECT_LINK_AND_MARK_COMPLETE_G01169_H
 #define TOWN_MAP_OBJECT_CLEAR_OBJECT_LINK_AND_MARK_COMPLETE_G01169_H
 struct LitMeshSprite;
-/* Clear object link and mark complete. Shared declarations. */
+/* Lit mesh object initialization and collision bounds. */
 
 #include "common.h"
 #include "town/scene/list_setup.h"

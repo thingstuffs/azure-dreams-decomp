@@ -5,17 +5,17 @@
 #include "town/shop/item.h"
 
 /* Update the selection and install its delay callback when the row changes. */
-void change_item_menu_selection(ObjectNodeHeader *object, s32 value_arg, s32 reset_value) {
-    s32 new_value;
-    ItemMenuTransition *state;
+void change_item_menu_selection(ObjectNodeHeader *object, s32 row_step, s32 transition_duration) {
+    s32 new_row;
+    ItemMenuTransition *transition;
 
-    state = NODE_BODY(object);
-    new_value = advance_index_with_single_wrap(state->motion.selected_row, value_arg, state->motion.entry_count);
-    if (new_value != state->motion.selected_row) {
-        state->motion.selected_row = new_value;
-        state->motion.row_transition_duration = reset_value;
-        state->motion.row_transition_progress = 0;
-        state->motion.callback = tick_item_menu_selection_delay;
-        state->motion.previous_row = state->motion.selected_row;
+    transition = NODE_BODY(object);
+    new_row = advance_index_with_single_wrap(transition->motion.selected_row, row_step, transition->motion.entry_count);
+    if (new_row != transition->motion.selected_row) {
+        transition->motion.selected_row = new_row;
+        transition->motion.row_transition_duration = transition_duration;
+        transition->motion.row_transition_progress = 0;
+        transition->motion.callback = tick_item_menu_selection_delay;
+        transition->motion.previous_row = transition->motion.selected_row;
     }
 }

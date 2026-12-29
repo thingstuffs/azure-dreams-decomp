@@ -7,7 +7,7 @@ struct SpriteFrameState;
 #include "town/player/coordinates.h"
 
 struct ObjectPosition;
-/* Initialize effect and adjust value. Shared declarations. */
+/* Height offset for getting off the bicycle. */
 
 #include "common.h"
 #include "town/scene/collision.h"
@@ -35,7 +35,7 @@ struct IntVector3;
 
 
 
-extern s32 effect_init_height_offset[];
+extern s32 bicycle_dismount_z_offset[];
 
 
 

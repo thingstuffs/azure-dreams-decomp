@@ -12,15 +12,15 @@
 
 void release_storage_owner_menu(ObjectNodeHeader *object)
 {
-    StorageMenuObject *resourceFields;
+    StorageMenuObject *menu;
     u16 objectFlags;
     s32 globalFlags;
 
     if (object != NULL) {
-        resourceFields = NODE_BODY(object);
-        release_null_terminated_entries(resourceFields->allocations);
-        flag_object_for_removal(resourceFields->strips);
-        func_800B5020(resourceFields->parts);
+        menu = NODE_BODY(object);
+        release_null_terminated_entries(menu->allocations);
+        flag_object_for_removal(menu->strips);
+        func_800B5020(menu->parts);
         objectFlags = object->flags | NODE_REMOVE;
         globalFlags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         object->flags = objectFlags;

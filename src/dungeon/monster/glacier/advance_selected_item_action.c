@@ -33,41 +33,50 @@
 
 
 
-/* Advances the selected item's action, visual effect, and cleanup states. */
-/* Starts a targeted spell with an attached copied sprite, waits for its animation, then recenters and
- * updates status. */
+static __inline__ void start_glacier_spell_effect(SpriteFrameState *sprite)
+{
+    u8 first_frame = glacier_spell_effect_frames[0];
+
+    sprite->frameTable = glacier_spell_effect_frames;
+    select_sprite_entry(sprite, first_frame, 0);
+    sprite->tpage_abr = BLEND_ADD;
+    sprite->clut = -CLUT_ROWS(2);
+    sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+}
+
+/* Runs Glacier's spell: casts the chosen ability with an added effect, then puts Glacier back on its tile and ends
+ * the action. */
 void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     SVECTOR position_delta;
-    s16 is_special;
-    void *active;
+    s16 is_combined;
+    void *target;
     SpriteFrameState *target_sprite;
-    u32 linked;
+    u32 spell_aim;
     ActorAbility *ability;
     ObjectNodeHeader *owner_object;
-    ActorRecord *inner_active_actor;
     ObjectNodeHeader *effect_object;
 
-    is_special = 0;
+    is_combined = 0;
     owner_object = NODE_HEADER(body);
     switch (body->action_phase) {
     case ACTOR_HELD_SPELL_CAST:
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
-                is_special = 1;
+                is_combined = 1;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
-                is_special = 1;
+                is_combined = 1;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_2:
                 ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
-                is_special = 1;
+                is_combined = 1;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_1:
                 ability = &actor->creature.abilities[0];
@@ -94,23 +103,20 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
         }
 
         if (ability->id != 0) {
-            s32 use_special;
-
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
-            use_special = is_special;
 
-            if (use_special != 0) {
-                active = primary_actor_record;
-                (actor->creature.target) = active;
-                target_sprite = NODE_HEADER(active)->sprite;
+            if (is_combined != 0) {
+                target = primary_actor_record;
+                (actor->creature.target) = target;
+                target_sprite = NODE_HEADER(target)->sprite;
                 actor->creature.target_tile_x = target_sprite->tile_x;
                 actor->creature.target_tile_y = target_sprite->tile_y;
             } else {
-                linked = spell_definitions[ability->id].aim;
-                if (linked == 2) {
-                    active = actor->creature.target;
-                    if (active != 0) {
-                        target_sprite = NODE_HEADER(active)->sprite;
+                spell_aim = spell_definitions[ability->id].aim;
+                if (spell_aim == SPELL_AIM_TARGET) {
+                    target = actor->creature.target;
+                    if (target != 0) {
+                        target_sprite = NODE_HEADER(target)->sprite;
                         actor->creature.target_tile_x = target_sprite->tile_x;
                         actor->creature.target_tile_y = target_sprite->tile_y;
                     }
@@ -128,7 +134,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
                 }
             }
 
-            if (create_actor_spell_effect(actor, ability, is_special, &body->action_state_flags) == 0) {
+            if (create_actor_spell_effect(actor, ability, is_combined, &body->action_state_flags) == 0) {
                 return;
             }
             body->action_timer = 10;
@@ -139,9 +145,8 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
 
-        inner_active_actor = primary_actor_record;
         g_dungeon_status.active_actor = 0;
-        (inner_active_actor->action_data.halves.high)--;
+        primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         (actor->creature.pending_turn_updates)--;
         body->action_callback.handler = update_glacier_actor_behavior;
@@ -160,11 +165,10 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
 
         effect_object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
         if (effect_object != 0) {
-            SelectedItemActionEffectBody *effect_state;
+            SpellCastEffectBody *effect_state;
             SpriteFrameState *effect_sprite;
             ObjectPosition *effect_position;
             SpriteFrameState *owner_sprite;
-            u8 animation_id;
 
             effect_state = NODE_BODY(effect_object);
             effect_state->ticks_remaining = 0xF;
@@ -176,12 +180,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
             effect_sprite->scale_x = effect_sprite->scale_y = ONE;
             effect_sprite->color.c.r = effect_sprite->color.c.g = effect_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             register_node(effect_object, project_sprite_chain);
-            animation_id = glacier_spell_effect_frames[0];
-            effect_sprite->frameTable = glacier_spell_effect_frames;
-            select_sprite_entry(effect_sprite, animation_id, 0);
-            effect_sprite->tpage_abr = BLEND_ADD;
-            effect_sprite->clut = -CLUT_ROWS(2);
-            effect_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            start_glacier_spell_effect(effect_sprite);
 
             owner_sprite = owner_object->sprite;
             effect_position = effect_object->position;

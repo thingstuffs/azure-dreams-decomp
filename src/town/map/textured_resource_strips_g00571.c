@@ -9,22 +9,22 @@
 #include "town/menu/motion.h"
 
 /* Process linked states until a nonzero signed 16-bit result or the end of the chain. */
-s32 emit_linked_segment_chain(MenuAnimationPhaseObject *state, ObjectPosition *position, SpriteFrameState *sprite) {
+s32 emit_linked_segment_chain(MenuAnimationPhaseObject *anim, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectNodeHeader *next;
     u16 result;
 
     for (;;) {
-        result = emit_bidirectional_angular_segments(state, position, sprite);
+        result = emit_bidirectional_angular_segments(anim, position, sprite);
         if ((result << 0x10) != 0) {
             return (s16)result;
         }
 
-        next = NODE_HEADER(state)->chain_next;
+        next = NODE_HEADER(anim)->chain_next;
         if (next == 0) {
             return (s16)result;
         }
 
-        state = NODE_BODY(next);
+        anim = NODE_BODY(next);
         position = next->position;
         sprite = next->sprite;
     }
@@ -35,146 +35,147 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
 {
     SpriteQuadScratch *scratch;
     GameWork *global_base;
-    GpuContext *town;
+    GpuContext *draw_buffer;
     void *output;
     void *next_output;
-    GpuContext *end_town;
-    SpritePartCommand *context_data;
-    u16 origin_y;
-    u16 origin_x;
+    GpuContext *final_buffer;
+    SpritePartCommand *commands;
+    u16 offset_x;
+    u16 offset_y;
     s16 forward_angle;
     s16 reverse_angle;
-    s16 x;
     s16 y;
-    s32 wave_x;
-    s32 far_x;
-    s32 base_x;
+    s16 x;
+    s32 wave_y;
+    s32 far_y;
+    s32 base_y;
 
     scratch = SPRITE_SCRATCH;
     global_base = &g_game_work;
-    town = g_game_work.draw_buffer;
-    output = town->packetCursor;
-    scratch->ordering_table = &town->orderTag[GPU_ORDER_DEPTH_BASE + 512];
-    origin_y = town_display_offset_y;
-    origin_x = town_display_offset;
-    context_data = sprite->source;
+    draw_buffer = g_game_work.draw_buffer;
+    output = draw_buffer->packetCursor;
+    scratch->ordering_table = &draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + 512];
+    offset_x = town_strip_display_offset_x;
+    offset_y = town_strip_display_offset_y;
+    commands = sprite->source;
     scratch->texture_entries = sprite->source;
-    sprite->color.c.code = context_data->code;
+    sprite->color.c.code = commands->code;
 
     forward_angle = reverse_angle = (u8)object->phase + 0xC00 - ((g_game_work.view.camera_rotation.parts.viewAngle + 0x80) & 0xF00);
-    y = rcos(forward_angle) * 6 - origin_y;
-    x = rsin(forward_angle) * 6 - origin_x;
+    x = rcos(forward_angle) * 6 - offset_x;
+    y = rsin(forward_angle) * 6 - offset_y;
     for (;;) {
-        scratch->vertices[0].vx = scratch->vertices[2].vx = y;
-        base_x = x;
+        scratch->vertices[0].vx = scratch->vertices[2].vx = x;
+        base_y = y;
         if (object->resource_index != 0) {
-            wave_x = base_x - (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
+            wave_y = base_y - (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
         } else {
-            wave_x = base_x + (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
+            wave_y = base_y + (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
         }
         forward_angle += 0x80;
-        scratch->vertices[0].vy = scratch->vertices[2].vy = wave_x;
-        y = rcos(forward_angle) * 6 - origin_y;
-        x = rsin(forward_angle) * 6 - origin_x;
-        scratch->vertices[1].vx = scratch->vertices[3].vx = y;
-        base_x = x;
+        scratch->vertices[0].vy = scratch->vertices[2].vy = wave_y;
+        x = rcos(forward_angle) * 6 - offset_x;
+        y = rsin(forward_angle) * 6 - offset_y;
+        scratch->vertices[1].vx = scratch->vertices[3].vx = x;
+        base_y = y;
         if (object->resource_index != 0) {
-            far_x = base_x - (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
+            far_y = base_y - (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
         } else {
-            far_x = base_x + (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
+            far_y = base_y + (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
         }
-        scratch->vertices[1].vy = scratch->vertices[3].vy = far_x;
+        scratch->vertices[1].vy = scratch->vertices[3].vy = far_y;
         next_output = project_visible_textured_strips(object, sprite, scratch, output, 0);
         if (next_output == 0) {
             break;
         }
         output = next_output;
 
-        scratch->vertices[0].vx = scratch->vertices[2].vx = y;
-        base_x = x;
+        scratch->vertices[0].vx = scratch->vertices[2].vx = x;
+        base_y = y;
         if (object->resource_index != 0) {
-            wave_x = base_x - (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
+            wave_y = base_y - (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
         } else {
-            wave_x = base_x + (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
+            wave_y = base_y + (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
         }
         forward_angle += 0x80;
-        scratch->vertices[0].vy = scratch->vertices[2].vy = wave_x;
-        y = rcos(forward_angle) * 6 - origin_y;
-        x = rsin(forward_angle) * 6 - origin_x;
-        scratch->vertices[1].vx = scratch->vertices[3].vx = y;
-        base_x = x;
+        scratch->vertices[0].vy = scratch->vertices[2].vy = wave_y;
+        x = rcos(forward_angle) * 6 - offset_x;
+        y = rsin(forward_angle) * 6 - offset_y;
+        scratch->vertices[1].vx = scratch->vertices[3].vx = x;
+        base_y = y;
         if (object->resource_index != 0) {
-            far_x = base_x - (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
+            far_y = base_y - (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
         } else {
-            far_x = base_x + (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
+            far_y = base_y + (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
         }
-        scratch->vertices[1].vy = scratch->vertices[3].vy = far_x;
+        scratch->vertices[1].vy = scratch->vertices[3].vy = far_y;
         next_output = project_visible_textured_strips(object, sprite, scratch, output, 1);
         if (next_output == 0) {
             break;
         }
         output = next_output;
     }
-    y = rcos(reverse_angle) * 6 - origin_y;
-    x = rsin(reverse_angle) * 6 - origin_x;
+    x = rcos(reverse_angle) * 6 - offset_x;
+    y = rsin(reverse_angle) * 6 - offset_y;
     for (;;) {
-        scratch->vertices[1].vx = scratch->vertices[3].vx = y;
-        base_x = x;
+        scratch->vertices[1].vx = scratch->vertices[3].vx = x;
+        base_y = y;
         if (object->resource_index != 0) {
-            wave_x = base_x - (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
+            wave_y = base_y - (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
         } else {
-            wave_x = base_x + (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
+            wave_y = base_y + (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
         }
         reverse_angle -= 0x80;
-        scratch->vertices[1].vy = scratch->vertices[3].vy = wave_x;
-        y = rcos(reverse_angle) * 6 - origin_y;
-        x = rsin(reverse_angle) * 6 - origin_x;
-        scratch->vertices[0].vx = scratch->vertices[2].vx = y;
-        base_x = x;
+        scratch->vertices[1].vy = scratch->vertices[3].vy = wave_y;
+        x = rcos(reverse_angle) * 6 - offset_x;
+        y = rsin(reverse_angle) * 6 - offset_y;
+        scratch->vertices[0].vx = scratch->vertices[2].vx = x;
+        base_y = y;
         if (object->resource_index != 0) {
-            far_x = base_x - (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
+            far_y = base_y - (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
         } else {
-            far_x = base_x + (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
+            far_y = base_y + (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
         }
-        scratch->vertices[0].vy = scratch->vertices[2].vy = far_x;
+        scratch->vertices[0].vy = scratch->vertices[2].vy = far_y;
         next_output = project_visible_textured_strips(object, sprite, scratch, output, 1);
         if (next_output == 0) {
             break;
         }
         output = next_output;
 
-        scratch->vertices[1].vx = scratch->vertices[3].vx = y;
-        base_x = x;
+        scratch->vertices[1].vx = scratch->vertices[3].vx = x;
+        base_y = y;
         if (object->resource_index != 0) {
-            wave_x = base_x - (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
+            wave_y = base_y - (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
         } else {
-            wave_x = base_x + (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
+            wave_y = base_y + (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
         }
         reverse_angle -= 0x80;
-        scratch->vertices[1].vy = scratch->vertices[3].vy = wave_x;
-        y = rcos(reverse_angle) * 6 - origin_y;
-        x = rsin(reverse_angle) * 6 - origin_x;
-        scratch->vertices[0].vx = scratch->vertices[2].vx = y;
-        base_x = x;
+        scratch->vertices[1].vy = scratch->vertices[3].vy = wave_y;
+        x = rcos(reverse_angle) * 6 - offset_x;
+        y = rsin(reverse_angle) * 6 - offset_y;
+        scratch->vertices[0].vx = scratch->vertices[2].vx = x;
+        base_y = y;
         if (object->resource_index != 0) {
-            far_x = base_x - (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
+            far_y = base_y - (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
         } else {
-            far_x = base_x + (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
+            far_y = base_y + (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
         }
-        scratch->vertices[0].vy = scratch->vertices[2].vy = far_x;
+        scratch->vertices[0].vy = scratch->vertices[2].vy = far_y;
         next_output = project_visible_textured_strips(object, sprite, scratch, output, 0);
         if (next_output == 0) {
             break;
         }
         output = next_output;
     }
-    end_town = global_base->draw_buffer;
-    end_town->packetCursor = output;
+    final_buffer = global_base->draw_buffer;
+    final_buffer->packetCursor = output;
     return 0;
 }
 
-/* Projects and draws visible textured strips, returning the next free primitive. */
-void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFrameState *sprite, SpriteQuadScratch *draw_state, void *prim_buffer, u16 texture_index) {
+/* Projects and draws the visible textured strips; returns the next free packet address, or 0 if no strip was
+ * visible. */
+void *project_visible_textured_strips(MenuAnimationPhaseObject *anim, SpriteFrameState *sprite, SpriteQuadScratch *draw_state, void *prim_buffer, u16 texture_index) {
     u32 *buckets[2];
     u16 base_shade;
     u16 screen_y;
@@ -182,13 +183,13 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
     s32 strip_offset;
     s16 shade;
     s32 uv_top;
-    s32 uv_value;
+    s32 bottom_v;
     s32 uv_left;
     s32 third_visible;
     s32 first_three_visible;
     s32 first_pair_visible;
     s32 corner_visible;
-    u16 origin_x;
+    u16 offset_z;
     s32 right_u;
     u32 bucket_index;
     void *draw_mode;
@@ -201,10 +202,10 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
 
     visible_count = 0;
     strip_index = 0;
-    origin_x = origin->offset;
-    base_shade = origin->base_shade;
-    draw_state->vertices[0].vz = draw_state->vertices[1].vz = origin_x - 0x6200;
-    draw_state->vertices[2].vz = draw_state->vertices[3].vz = origin_x - 0x5400;
+    offset_z = anim->offset;
+    base_shade = anim->base_shade;
+    draw_state->vertices[0].vz = draw_state->vertices[1].vz = offset_z - 0x6200;
+    draw_state->vertices[2].vz = draw_state->vertices[3].vz = offset_z - 0x5400;
     do {
         draw_state->vertices[0].vz += 0xE00;
         draw_state->vertices[1].vz += 0xE00;
@@ -239,7 +240,7 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
             if ((first_three_visible | corner_visible) != 0) {
                 SpriteQuadPacket *left_quad;
                 SpriteQuadPacket *right_quad;
-                SpriteQuadPacket *right_colors;
+                SpriteQuadPacket *right_packet;
                 SpriteQuadPacket *quads;
 
                 right_quad = prim_buffer + 0x28;
@@ -260,7 +261,7 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
                 draw_state->depth_cue = strip_offset;
                 draw_state->depth_cue = strip_offset / 256;
                 strip_shade = (base_shade + (strip_index * 0xE)) - 0x40;
-                shade = 0x80;
+                shade = COLOR_NEUTRAL_LEVEL;
                 if (strip_shade < 0x81) {
                     shade = strip_shade;
                     if (strip_shade < 0) {
@@ -268,12 +269,12 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
                     }
                 }
                 half_index = 0;
-                right_colors = prim_buffer + 0x28;
+                right_packet = prim_buffer + 0x28;
                 quads = prim_buffer;
                 quads->color.c.b = shade;
-                right_colors->color.c.b = shade;
+                right_packet->color.c.b = shade;
                 quads->color.c.g = shade;
-                right_colors->color.c.g = shade;
+                right_packet->color.c.g = shade;
                 quads->color.c.r = shade;
                 quads[1].color.c.r = shade;
                 texture_entry = draw_state->texture_entries + (((strip_index & 1) * 2) + (s16)texture_index * 4);
@@ -288,13 +289,13 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
                     /* BYTES: the start row just stored is loaded again; a plain read reuses the stored register. */
                     uv_top = *(volatile u32 *)&draw_state->uv_v_start;
                     draw_state->uv_u_extent = texture_entry->data.texture.width;
-                    uv_value = uv_top;
+                    bottom_v = uv_top;
                     draw_state->uv_v_extent = texture_entry->data.texture.height;
                     uv_top <<= 8;
                     draw_state->uv_v_start = uv_top;
-                    uv_value += draw_state->uv_v_extent;
-                    uv_value <<= 8;
-                    draw_state->uv_v_extent = uv_value;
+                    bottom_v += draw_state->uv_v_extent;
+                    bottom_v <<= 8;
+                    draw_state->uv_v_extent = bottom_v;
                     draw_state->uv_u_extent += uv_left;
                     quad->tex0.word = ((uv_top + draw_state->uv_u_start)
                         | (texture_entry->clut << 0x10));
@@ -340,11 +341,11 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
     return prim_buffer;
 }
 
-/* Creates an object with the selected resource and initializes its display and state. */
+/* Create an animated strip display from the selected resource with an initial scroll step of 0x80. */
 void create_animated_strip_display(s16 resource_index) {
 
     ObjectNodeHeader *object;
-    MenuAnimationPhaseObject *object_state;
+    MenuAnimationPhaseObject *anim;
     ObjectPosition *position;
     SpriteFrameState *sprite;
 
@@ -358,17 +359,17 @@ void create_animated_strip_display(s16 resource_index) {
         sprite = object->sprite;
         sprite->scale_x = sprite->scale_y = ONE;
         position = object->position;
-        town_display_offset_y = 0;
+        town_strip_display_offset_x = 0;
         position->x.w.i = 0;
         position = object->position;
-        town_display_offset = 0;
+        town_strip_display_offset_y = 0;
         position->y.w.i = 0;
         position = object->position;
         position->z.w.i = 0x4000;
-        object_state = NODE_BODY(object);
-        object_state->resource_index = resource_index;
-        object_state->transition = 0;
-        object_state->step = 0;
-        object_state->strip_scroll_step = 0x80;
+        anim = NODE_BODY(object);
+        anim->resource_index = resource_index;
+        anim->transition = 0;
+        anim->step = 0;
+        anim->strip_scroll_step = 0x80;
     }
 }

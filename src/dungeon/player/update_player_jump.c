@@ -26,7 +26,7 @@
 
 /* Advance the entity action through its motion, animation, and linked-child effects. */
 void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
-    s16 effect_id;
+    s16 throw_distance;
     s32 entity_flags;
     s32 direction;
     ActorRecord *child;
@@ -38,7 +38,7 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
         if (sprite->flags & SPRITE_ANIM_DONE) {
             motion->velocity_z.v = WORLD_UNITS(-22);
             if (entity->creature.state_flags & ACTOR_CARRYING) {
-                sprite->frameTable = player_throw_frame_set;
+                sprite->frameTable = player_carry_jump_direction_frames;
             } else {
                 sprite->frameTable = player_jump_direction_frames;
             }
@@ -71,25 +71,25 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
 
         if ((entity->creature.state_flags & (ACTOR_THROW_ACTIVE | ACTOR_CARRYING)) == ACTOR_CARRYING) {
             if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
-                effect_id = measure_distance_and_check_barong_catch(entity->creature.facing, motion, sprite, 8);
-                if (effect_id != 0) {
-                    s32 saved_state;
+                throw_distance = measure_distance_and_check_barong_catch(entity->creature.facing, motion, sprite, 8);
+                if (throw_distance != 0) {
+                    s32 held_item_word;
 
                     child = action->carried_or_pushed_object;
                     child->creature.state_flags |= ACTOR_THROW_ACTIVE;
                     entity->creature.state_flags |= ACTOR_THROW_ACTIVE;
-                    action->carried_or_pushed_object->creature.action_param = effect_id;
+                    action->carried_or_pushed_object->creature.action_param = throw_distance;
                     action->carried_or_pushed_object->creature.accuracy = 0x78;
                     action->carried_or_pushed_object->creature.attack_bonus = 2;
                     append_packed_action_record(entity, LOG_ACTION_JUMP_OR_THROW, action->actor.action_timer, 0);
 
                     entity->creature.state_flags &= ~ACTOR_CARRYING;
-                    saved_state = *(s32 *)&held_item_record;
+                    held_item_word = *(s32 *)&held_item_record;
                     CLEAR_ITEM_ENTRY(&held_item_record);
                     g_dungeon_status.activity_counts.parts.pending_action_count++;
-                    sprite->frameTable = player_jump_frame_set;
-                    saved_held_item_word = saved_state;
-                    set_sprite_animation_frame(sprite, player_jump_frame_set[VIEW_DIRECTION(entity->creature.facing)], 5, 1);
+                    sprite->frameTable = player_throw_release_direction_frames;
+                    *(s32 *)&saved_held_item = held_item_word;
+                    set_sprite_animation_frame(sprite, player_throw_release_direction_frames[VIEW_DIRECTION(entity->creature.facing)], 5, 1);
                     play_sound_if_enabled(AUDIO_THROW);
                     return;
                 }

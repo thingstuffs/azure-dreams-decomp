@@ -8,8 +8,8 @@
 #include "sdk/abs.h"
 #include "dungeon/level/movement_limits.h"
 
-/* Waits before moving Ghosh's item, checks terrain, then places it using saved item bytes or shrinks its
- * falling sprite. */
+/* Moves Ghosh's dropped item: after any wait it flies out, then settles on a free floor tile and becomes an item, or
+ * shrinks away where there is none. */
 void update_object_motion_and_landing(ConditionalSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
     DungeonItemEntry item_data;
     s32 fall_height;
@@ -82,7 +82,7 @@ check_falling:
         sprite->scale_x = sprite->scale_y;
         fall_height = position->z.w.i;
         if ((sample_terrain_surface_height(tile_origin(motion->tile_x), tile_origin(motion->tile_y),
-            position->z.w.i - 0x20) - 7) >= fall_height) {
+            position->z.w.i - HEIGHT_STEP) - 7) >= fall_height) {
             continue;
         }
         position->z.w.i = sample_terrain_surface_height(tile_origin(motion->tile_x), tile_origin(motion->tile_y),
@@ -135,7 +135,7 @@ mark_removed:
             motion->velocity_x = 0;
             motion->phase++;
             if (find_valid_floor_item_position(motion->tile_x, motion->tile_y,
-                position->z.w.i - 0x20, &position->velocity_x.w.i, &position->velocity_y.w.i,
+                position->z.w.i - HEIGHT_STEP, &position->velocity_x.w.i, &position->velocity_y.w.i,
                 &position->velocity_z.w.i) == 0) {
                 motion->phase = GHOSH_ITEM_LOSE;
                 motion->velocity_z = -0x80000;

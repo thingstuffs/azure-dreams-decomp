@@ -9,7 +9,7 @@
 
 /* After the timer, start the flagged action if its frames are selected, else set up the target; set it up at once if
  * a script or map change is pending. */
-void dispatch_player_setup_on_script_or_timeout(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, s32 check_arg) {
+void dispatch_player_setup_on_script_or_timeout(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, s32 unused_arg) {
     if (is_runtime_script_or_map_change_pending() == 0) {
         player->timer--;
         if (player->timer > 0) {

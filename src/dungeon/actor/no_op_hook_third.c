@@ -1,5 +1,5 @@
 #include "common.h"
 #include "dungeon/actor.h"
 
-/* Reserved callback slot. */
+/* Returns without reading or changing state. */
 void no_op_hook_third(void) { }

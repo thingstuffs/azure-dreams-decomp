@@ -6,7 +6,7 @@
 #include "town/person/object/initialize_object_entries_api.h"
 
 
-/* Switch the actor state and callback when the countdown expires, then reset it to five ticks. */
+/* When the timer ends, shows actor_state_switch_heading_entries for five ticks, then the usual setup. */
 void start_short_animation_on_timeout(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     actor->timer--;
     if (actor->timer <= 0) {

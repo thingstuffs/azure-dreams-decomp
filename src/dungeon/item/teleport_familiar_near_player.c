@@ -19,7 +19,7 @@
 
 /* Puts an actor on a free tile near the player, or leaves it on its own when there is none, and creates the task that
  * sets its ground height when the teleport is over. */
-void *teleport_familiar_near_player(ActorRecord *actor, s16 action_arg) {
+void *teleport_familiar_near_player(ActorRecord *actor, s16 familiar_slot) {
     s16 tile_x;
     s16 tile_y;
     s32 tile_mask;
@@ -35,7 +35,7 @@ void *teleport_familiar_near_player(ActorRecord *actor, s16 action_arg) {
 
     task = allocate_flagged_object_node(NODE_SPRITE);
     if (task != NULL) {
-        create_orbiting_teleport_effect(actor, teleport_hue_by_class[get_entity_class(actor)], action_arg, 3);
+        create_orbiting_teleport_effect(actor, teleport_hue_by_class[get_entity_class(actor)], familiar_slot, 3);
         tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         actor_sprite = NODE_HEADER(actor)->sprite;

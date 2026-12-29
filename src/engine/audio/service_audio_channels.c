@@ -3,7 +3,7 @@
 
 #include "slus/data.h"
 
-/* Reactivates a pending locked channel and updates audio tasks. */
+/* Loads the first pending sound bank, if any, then updates the CD stream and the sequence tasks. */
 void service_audio_channels(void)
 {
     if (audio_pending_channel_flags_alias[0] & 0xFF000000) {

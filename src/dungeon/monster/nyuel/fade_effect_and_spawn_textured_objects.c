@@ -4,17 +4,24 @@
 #include "dungeon/monster/nyuel.h"
 #include "dungeon/monster/flame/strip_piece.h"
 #include "engine/node/registration.h"
-#include "dungeon/monster/flame.h"
 #include "dungeon/effect/shade.h"
 
+enum {
+    NYUEL_FADE_IN = 0,
+    NYUEL_HOLD_COLOR = 1,
+    NYUEL_FADE_OUT = 2
+};
+enum { NYUEL_CYLINDER_BANDS = 4 };
+enum { STRIP_VERTEX_COUNT = 4 };
+
 /* Fades the effect color, spawns four textured objects, and expires the effect when its lifetime ends. */
-void fade_effect_and_spawn_textured_objects(NyuelEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite)
+void fade_effect_and_spawn_textured_objects(RingSegmentBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ObjectNodeHeader *object;
     FlameStripPiece *effect_data;
     SpriteFrameState *render;
     ObjectPosition *object_position;
-    u8 *texture;
+    SpritePartTexture *texture;
     s16 object_index;
     s16 color_index;
     s16 row;
@@ -23,28 +30,28 @@ void fade_effect_and_spawn_textured_objects(NyuelEffectBody *body, ObjectPositio
     s16 current_offset;
 
     switch (body->phase) {
-    case 0:
-        sprite->color.c.r = body->red * (50 - body->lifetime) / 10;
-        sprite->color.c.g = body->green * (50 - body->lifetime) / 10;
-        sprite->color.c.b = body->blue * (50 - body->lifetime) / 10;
-        if (body->lifetime < 41) {
+    case NYUEL_FADE_IN:
+        sprite->color.c.r = body->red * (50 - body->remaining_ticks) / 10;
+        sprite->color.c.g = body->green * (50 - body->remaining_ticks) / 10;
+        sprite->color.c.b = body->blue * (50 - body->remaining_ticks) / 10;
+        if (body->remaining_ticks < 41) {
             body->phase++;
         }
         break;
-    case 1:
-        if (body->lifetime < 12) {
+    case NYUEL_HOLD_COLOR:
+        if (body->remaining_ticks < 12) {
             body->phase++;
         }
         break;
-    case 2:
-        sprite->color.c.r = body->red * body->lifetime / 10;
-        sprite->color.c.g = body->green * body->lifetime / 10;
-        sprite->color.c.b = body->blue * body->lifetime / 10;
+    case NYUEL_FADE_OUT:
+        sprite->color.c.r = body->red * body->remaining_ticks / 10;
+        sprite->color.c.g = body->green * body->remaining_ticks / 10;
+        sprite->color.c.b = body->blue * body->remaining_ticks / 10;
         break;
     }
 
-    body->age++;
-    for (object_index = 0; object_index < 4; object_index++) {
+    body->texture_tick++;
+    for (object_index = 0; object_index < NYUEL_CYLINDER_BANDS; object_index++) {
         object = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (object != 0) {
             effect_data = NODE_BODY(object);
@@ -70,7 +77,7 @@ void fade_effect_and_spawn_textured_objects(NyuelEffectBody *body, ObjectPositio
                 effect_data->colors[color_index].c.g = sprite->color.c.g;
                 effect_data->colors[color_index].c.b = sprite->color.c.b;
                 color_index++;
-            } while (color_index < 4);
+            } while (color_index < STRIP_VERTEX_COUNT);
 
             if (object_index == 3) {
                 effect_data->colors[0].c.r = effect_data->colors[0].c.g =
@@ -79,22 +86,21 @@ void fade_effect_and_spawn_textured_objects(NyuelEffectBody *body, ObjectPositio
             }
 
             render->depth_bias = 0;
-            __builtin_memcpy(effect_data->texture_entry, nyuel_fade_object_sprite_source_template,
-                             sizeof(effect_data->texture_entry));
+            effect_data->texture_entry = nyuel_fade_object_sprite_source_template;
             row = 0;
-            render->source = effect_data->texture_entry;
+            render->source = &effect_data->texture_entry;
             texture = render->source;
-            texture[8] += body->grid_offset * 4;
+            texture->u0 += body->texture_offset * 4;
             texture = render->source;
-            texture[9] += (body->age & 3) * 8;
+            texture->v0 += (body->texture_tick & 3) * 8;
 
             do {
                 for (column = 0; column < 3; column++) {
                     effect_data->vertices[row][column] =
-                        body->corners[row][column];
+                        body->vertices[row][column];
                 }
                 row++;
-            } while (row < 4);
+            } while (row < STRIP_VERTEX_COUNT);
 
             next_offset = -((object_index + 1) * 0x10);
             current_offset = -(object_index * 0x10);
@@ -105,8 +111,8 @@ void fade_effect_and_spawn_textured_objects(NyuelEffectBody *body, ObjectPositio
         }
     }
 
-    body->lifetime--;
-    if (body->lifetime <= 0) {
+    body->remaining_ticks--;
+    if (body->remaining_ticks <= 0) {
         NODE_MARK_REMOVE(body);
     }
 }

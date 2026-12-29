@@ -11,19 +11,19 @@ void reset_scene_frame_callback_list(void) {
 }
 
 /* Append a value to the global word list and restore its zero terminator. */
-void append_frame_callback(void (*value)(void))
+void append_frame_callback(void (*callback)(void))
 {
-    *runtime_callback_write_cursor = value;
+    *runtime_callback_write_cursor = callback;
     runtime_callback_write_cursor++;
     *runtime_callback_write_cursor = 0;
 }
 
 /* Removes the first matching value from the zero-terminated list and backs up its append cursor. */
-void remove_runtime_callback(void (*value)(void)) {
+void remove_runtime_callback(void (*callback)(void)) {
     void (**entry)(void) = runtime_callback_entries;
     if (*entry != 0) {
         do {
-            if (*entry == value) {
+            if (*entry == callback) {
                 runtime_callback_write_cursor--;
                 for (;;) {
                     *entry = entry[1];

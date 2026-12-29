@@ -6,7 +6,8 @@
 #include "dungeon/monster/ghosh.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Moves the camera to the centre of the reference tile. */
+/* Points the camera at the center of the player's tile, at the player's ground height, if the player is within 192
+ * units of it on both axes. */
 void target_camera_at_reference_tile_center(void) {
     start_camera_tracking_of_point_if_near(
         /* BUG: The anchor is a node itself, so one header too much is taken off. Harmless: the camera only tests the

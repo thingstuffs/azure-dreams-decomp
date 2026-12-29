@@ -20,7 +20,8 @@ struct ObjectPosition;
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/effect/camera_follow.h"
 
-/* Prepares an entity action, updates its directional animation, and advances the counter. */
+/* Starts U-Boat's spell once it has the action slot, or joins the player's attack when allowed; shows the facing
+ * frames, if given, and counts the action as pending. */
 void begin_u_boat_spell_or_join_attack(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *action_sprite, u8 *frame_table, ActorActionHandler fallback_handler)
 {
     ActorRecord *self;
@@ -29,25 +30,25 @@ void begin_u_boat_spell_or_join_attack(ActorRecord *entity, ObjectPosition *posi
     SpellDefinition *action_entry;
     u16 *action_flags;
     s32 action_word;
-    s32 special_action;
+    s32 combined;
     s32 selection_index;
     s32 entry_index;
     s32 state_flags;
 
-    special_action = 0;
+    combined = 0;
     self = entity;
     self->creature.movement_queue_state &= PATH_LENGTH_MASK;
 
     if ((self->creature.state_flags & ACTOR_PLAYER_SIDE) && (((s16)self->creature.action_flags & ACTOR_ACTION_CODE_MASK) >= 5)) {
-        special_action = 1;
+        combined = 1;
         if ((unsigned short)dungeon_player_actor->action_data.halves.high == 2) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
 
         player = dungeon_player_actor;
         if ((player->action_state_flags & PLAYER_ATTACK_JOINABLE) && !(player->action_state_flags & PLAYER_ATTACK_JOINED) &&
-            (u16)player->action_data.halves.high != special_action) {
-            player->action_data.halves.high = special_action;
+            (u16)player->action_data.halves.high != combined) {
+            player->action_data.halves.high = combined;
             player->action_state_flags |= PLAYER_ATTACK_JOINED;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
         } else {
@@ -69,7 +70,7 @@ void begin_u_boat_spell_or_join_attack(ActorRecord *entity, ObjectPosition *posi
             return;
         }
     }
-    if (special_action == 0) {
+    if (combined == 0) {
         if (self->creature.state_flags & ACTOR_CONFUSED) {
             state_flags = self->creature.property_flags;
             if (!(state_flags & ACTOR_CONFUSION_ROLLED)) {

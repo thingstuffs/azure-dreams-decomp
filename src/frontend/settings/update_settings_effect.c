@@ -12,6 +12,18 @@
 #include "sdk/libgte.h"
 #include "frontend/card.h"
 
+enum { FLARE_SPOT_COUNT = 10 };
+enum { FLARE_PART_BLUE_OUTER = 7 };
+enum { FLARE_PART_COUNTERTURN = 10 };
+enum { FLARE_PART_GREEN_INNER = 17 };
+enum { FLARE_PART_RED_INNER = 14 };
+enum { FLARE_PART_BLUE_INNER = 9 };
+enum { FLARE_PART_BLUE_MIDDLE = 8 };
+enum { FLARE_PART_GREEN_OUTER = 16 };
+enum { FLARE_PART_RED_MIDDLE = 13 };
+enum { FLARE_PART_TURN = 0 };
+enum { FLARE_PART_RED_OUTER = 12 };
+
 static inline s32 grayscale_step(s32 step) {
     return step + ((step << 8) + (step << 16));
 }
@@ -19,14 +31,14 @@ static inline s32 grayscale_step(s32 step) {
 /* Turns and brightens the lens flare of the title screen and makes its ten spots for this frame. */
 void update_title_lens_flare(TitleLensFlareBody *effect) {
     TitleMenuBody *owner = effect->owner;
-    SpritePartCommand *sources[10] = {
-        &title_screen_sprite_parts[0], &title_screen_sprite_parts[10], &title_screen_sprite_parts[7],
-        &title_screen_sprite_parts[8], &title_screen_sprite_parts[9], &title_screen_sprite_parts[14],
-        &title_screen_sprite_parts[13], &title_screen_sprite_parts[12], &title_screen_sprite_parts[17],
-        &title_screen_sprite_parts[16]
+    SpritePartCommand *sources[FLARE_SPOT_COUNT] = {
+        &title_screen_sprite_parts[FLARE_PART_TURN], &title_screen_sprite_parts[FLARE_PART_COUNTERTURN], &title_screen_sprite_parts[FLARE_PART_BLUE_OUTER],
+        &title_screen_sprite_parts[FLARE_PART_BLUE_MIDDLE], &title_screen_sprite_parts[FLARE_PART_BLUE_INNER], &title_screen_sprite_parts[FLARE_PART_RED_INNER],
+        &title_screen_sprite_parts[FLARE_PART_RED_MIDDLE], &title_screen_sprite_parts[FLARE_PART_RED_OUTER], &title_screen_sprite_parts[FLARE_PART_GREEN_INNER],
+        &title_screen_sprite_parts[FLARE_PART_GREEN_OUTER]
     };
-    s16 radii[10] = { 100, 100, 60, 50, 20, -15, -40, -50, -80, -100 };
-    s32 masks[10] = {
+    s16 radii[FLARE_SPOT_COUNT] = { 100, 100, 60, 50, 20, -15, -40, -50, -80, -100 };
+    s32 masks[FLARE_SPOT_COUNT] = {
         0xFFFFFF, 0xFF, 0xFF0000, 0xFF0000, 0xFF0000, 0xFF, 0xFF, 0xFF, 0xFF00, 0xFF00
     };
     s16 phase_frame;

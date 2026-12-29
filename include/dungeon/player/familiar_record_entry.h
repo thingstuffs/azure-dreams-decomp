@@ -28,18 +28,18 @@ typedef struct FamiliarRecord {
     /* 0x018 */ int experience; /* accumulated experience, compared with the next-level requirement */
     /* 0x01C */ unsigned int state_flags; /* current side, attachment, movement and active-status bits; see shared/actor_status_flags.h; unsigned by opposite-sign compile trial (every function identical, 7 value casts drop) */
     /* 0x020 */ short attack_power; /* the attacker's power for one attack, not a base stat: prepare_directional_attack stores (current_attack + the weapon bonus) * 2 plus a random 0..2, damage resolution scales it for element and height before deriving the target HP delta, apply_spell_element_bonus takes the weapon part out again */
-    /* 0x022 */ short defense_power; /* the target's defence for one hit, derived per hit: its current_defense plus the shield bonus, halved under the frog status and raised to 1 when zero; both damage functions read and halve it as a signed value (copy_entity_record also copies it) */
+    /* 0x022 */ short defense_power; /* the target's defence for one hit, derived per hit: its current_defense plus the shield bonus (the weapon 0x0F0D passes the shield by in close combat), halved under the frog status and raised to 1 when zero; both damage functions read it as a signed value and halve the difference between attack and defence (copy_entity_record also copies it) */
     /* 0x024 */ unsigned char mp_fraction; /* low byte of the 8.8 current MP; spending, draining and feeding read and write mp_fraction..mp as one halfword, and a clamp to max_mp sets it to 0xFF */
     /* 0x025 */ unsigned char mp; /* current MP in whole points: the byte displays, max_mp clamps and empty-MP tests read */
     /* 0x026 */ unsigned char current_attack; /* current attack stat; restored from base_attack after temporary changes */
     /* 0x027 */ unsigned char current_defense; /* current defense stat; restored from base_defense after temporary changes */
     /* 0x028 */ unsigned char hp; /* current HP; damage may first accumulate in the signed delta at +0x64 */
-    /* 0x029 */ unsigned char max_hp; /* effective maximum HP: level_max_hp, doubled under a status bit and capped at 255 */
+    /* 0x029 */ unsigned char max_hp; /* effective maximum HP: level_max_hp, doubled by TALENT_HP_INCREASED and capped at 255 */
     /* 0x02A */ short facing; /* actor angle; 0x1000 units per turn, direction = (facing >> 9) & 7 */
     /* 0x02C */ ActorStatusSlot status[4]; /* status id (ActorStatusId, 0 = empty) and signed duration/value per slot; zero value does not expire; advance_status_timers moves a nonzero value toward zero and clears the id on expiry */
     /* 0x034 */ char name[13]; /* the creature's name text, 13 bytes: copy_entity_record copies all 13 between actor records, build_entity_slot_snapshot takes them into the town monster record, party-member message text and the town status text print it from +0x34 */
-    /* 0x041 */ signed char pending_experience_high; /* high byte of a pending experience award */
-    /* 0x042 */ signed char pending_experience_low; /* low byte of a pending experience award */
+    /* 0x041 */ unsigned char pending_experience_high; /* high byte of a pending experience award */
+    /* 0x042 */ unsigned char pending_experience_low; /* low byte of a pending experience award */
     /* 0x043 */ unsigned char town_monster_slot; /* index into the stored town monster table (town_monsters[64], 0x54 bytes each) when below 0x40; above it enum TownMonsterSlotMark; random for a monster of the floor */
     /* 0x044 */ unsigned char taken_from_hut; /* 1 while the stored familiar is out of the town hut (merge_creature_abilities_and_state), 0 after its return */
     /* 0x045 */ unsigned char approach_direction; /* direction, relative to the player's facing, of the player-adjacent tile this actor keeps station on or approaches (target tile = player tile + dir_step[(approach_direction + player facing >> 9) & 7]); familiars load it from the saved familiar direction, init_monster_from_stats starts monsters at 6 */
@@ -55,10 +55,10 @@ typedef struct FamiliarRecord {
                                                     * dungeon_ground_items plus one, and an actor's address is negative. update_manoeva_transform
                                                     * stores the index and spawn_manoeva_transform_stand_in tests the sign and reads it. */
     /* 0x064 */ short hp_delta; /* signed pending HP delta; effective HP is hp + hp_delta before applying queued damage */
-    /* 0x066 */ unsigned char max_mp; /* effective maximum MP: level_max_mp, doubled under a status bit and capped at 255 */
+    /* 0x066 */ unsigned char max_mp; /* effective maximum MP: level_max_mp, doubled by TALENT_MP_INCREASED and capped at 255 */
     /* 0x067 */ unsigned char route_entry_kind;
-    /* 0x068 */ unsigned char base_attack; /* effective baseline attack: attack, doubled under a status bit and capped at 255 */
-    /* 0x069 */ unsigned char base_defense; /* effective baseline defense: defense, doubled under a status bit and capped at 255 */
+    /* 0x068 */ unsigned char base_attack; /* effective baseline attack: attack, doubled by TALENT_STRENGTH_INCREASED and capped at 255 */
+    /* 0x069 */ unsigned char base_defense; /* effective baseline defense: defense, doubled by TALENT_HARD and capped at 255 */
     /* 0x06A */ short movement_facing; /* queued movement angle copied to facing; 0x1000 units per turn */
     /* 0x06C */ unsigned char turn_fraction; /* fractional turn progress: turn_speed, scaled by g_dungeon_status.turn_scale (0x100 is one), is added into turn_fraction..pending_turn_updates as one 8.8 halfword each turn (the same shape as mp_fraction..mp), 0x100 is one action; the idle reset clears it */
     /* 0x06D */ signed char pending_turn_updates; /* queued turn updates; update_actor_status_and_mp counts them down and, outside scripted scenes, advances the status timers once for each and spends the MP of a step for most species */
@@ -69,10 +69,10 @@ typedef struct FamiliarRecord {
     /* 0x073 */ signed char target_tile_y; /* target map row, in tiles */
     /* 0x074 */ unsigned char path_x[8]; /* queued path map columns; indexed by the path cursor the movement handlers keep at +0x8A */
     /* 0x07C */ unsigned char path_y[8]; /* queued path map rows, parallel to path_x */
-    /* 0x084 */ unsigned char accuracy; /* the attacker's hit baseline: attack preparation adds (random % luck) * 4 and hits at 0x80 or more; try_attack_target_tile stores 0x80, the weapon tables 0x60..0x80, a thrown actor 0x78; many begin_* routines store it after prepare_directional_attack has made the roll, so that attack uses the older value; unsigned by opposite-sign compile trial (no function changes, and the 0x80 stores compile plain) */
-    /* 0x085 */ signed char attack_bonus; /* attack bonus, from the weapon table of the player or set by a monster for its move, added to current_attack in damage preparation (get_clamped_attack_bonus pairs it with the weapon value); declared signed, but get_clamped_attack_bonus reads it as unsigned */
+    /* 0x084 */ unsigned char accuracy; /* the attacker's hit baseline: attack preparation adds (random % luck) * 4 and hits at 0x80 or more (a leather shield lowers the roll; a target with no MP, blind, paralyzed or asleep is not tested against this and has its own dodge test); try_attack_target_tile stores 0x80, the weapon tables 0x60..0x80, a thrown actor 0x78; many begin_* routines store it after prepare_directional_attack has made the roll, so that attack uses the older value; unsigned by opposite-sign compile trial (no function changes, and the 0x80 stores compile plain) */
+    /* 0x085 */ unsigned char attack_bonus; /* attack bonus, from the weapon table of the player or set by a monster for its move, added to current_attack in damage preparation (get_clamped_attack_bonus pairs it with the weapon value) */
     /* 0x086 */ unsigned char defense_bonus; /* shield defense bonus read on the target (get_clamped_defense_bonus pairs it with the shield value); equip loads it from the shield table */
-    /* 0x087 */ unsigned char unk_87;
+    /* 0x087 */ unsigned char speed_scale; /* apply_entity_effects sets 16, doubles it with TALENT_QUICK and under haste and halves it when slowed, as turn_speed; 0xFF on the actor of the menu preview: its effects take the height of their owner in place of the terrain's */
     /* 0x088 */ short ground_height; /* terrain height sampled beneath the actor, in world units */
     /* 0x08A */ short action_param; /* a value the current action keeps for itself. movement code keeps an index into path_x and path_y in it; others keep the facing to return to, a familiar slot, an item index, the steps of a throw, a height or an input mode */
 } FamiliarRecord;

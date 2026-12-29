@@ -40,6 +40,6 @@ extern char devkit_shop_report_value_format[];
 extern char devkit_shop_report_kind_label[];
 extern char devkit_shop_report_mode_label[];
 extern char sno_label[];
-extern s32 devkit_shop_row_second_values[];
+extern s32 devkit_shop_entry_2_values[];
 
 #endif

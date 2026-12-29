@@ -9,8 +9,8 @@ const SmallScene22Data D_80016CC0 = {
     { 0 },
     { 0 },
     {
-        { 0, 0x40, 1, 1, 0, 0, 0, (unsigned long)&vivian_scene_exit_map_change_input, 0x50, 0xE0, 0x1A0 },
-        { 0, 0x40, 1, 1, 0, 0, 0, 0, 0x09, 0x180, 0x120 },
+        { 0, 0x40, 1, 1, 0, 0, 0, { .map_change = &vivian_scene_exit_map_change_input }, { 0x50 }, 0xE0, 0x1A0 },
+        { 0, 0x40, 1, 1, 0, 0, 0, { 0 }, { 0x09 }, 0x180, 0x120 },
         { 0, 0x80 },
     },
 };

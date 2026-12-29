@@ -1,6 +1,5 @@
 #include "shared/sprite_frame_state.h"
 #include "slus.h"
-/* Allocate and initialize display object. */
 #include "town/menu/object/allocate_and_initialize_display_object_g01137.h"
 #include "shared/object_flags.h"
 #include "town/menu/object.h"
@@ -11,13 +10,13 @@
 struct ObjectNodeHeader *allocate_and_initialize_display_object(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin, s32 part_index, DoorDisplayCallback update,
     DoorDisplayCallback initialize) {
     ObjectNodeHeader *obj = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &NODE_HEADER(owner)->next);
-    SpriteFrameState *display;
+    SpriteFrameState *mesh;
     DoorDisplayBody *payload;
 
     if (obj == 0) {
         return 0;
     }
-    display = obj->sprite;
+    mesh = obj->sprite;
     obj->update_callback = update;
     payload = NODE_BODY(obj);
     payload->callback = initialize;
@@ -25,16 +24,16 @@ struct ObjectNodeHeader *allocate_and_initialize_display_object(struct TownObjec
     payload->origin = origin;
     payload->part_index = part_index;
     payload->spawn_entry = spawn_entry;
-    display->offset_x = 0x1000;
-    display->scale_y = ONE;
-    display->scale_x = ONE;
-    display->clut = 0;
-    display->flags = 0;
-    display->tpage_abr = 0;
-    display->color.c.r = g_game_work.view.tint.parts.r;
-    display->color.c.g = g_game_work.view.tint.parts.g;
-    display->color.c.b = g_game_work.view.tint.parts.b;
-    display->flags = 0;
+    mesh->offset_x = 0x1000;
+    mesh->scale_y = ONE;
+    mesh->scale_x = ONE;
+    mesh->clut = 0;
+    mesh->flags = 0;
+    mesh->tpage_abr = 0;
+    mesh->color.c.r = g_game_work.view.tint.parts.r;
+    mesh->color.c.g = g_game_work.view.tint.parts.g;
+    mesh->color.c.b = g_game_work.view.tint.parts.b;
+    mesh->flags = 0;
     return obj;
 }
 
@@ -52,7 +51,7 @@ s32 create_display_object_series(struct TownObjectRecord *owner, TownSpawnEntry 
     return index;
 }
 
-/* Set object and global flags when the state is zero, otherwise invoke the callback. */
+/* Marks the door part for removal once its spawn entry is inactive, else runs its callback. */
 void run_door_part_while_spawn_active(DoorDisplayBody *door, ObjectPosition *position, struct LitMeshSprite *mesh)
 {
     TownSpawnEntry *spawn_entry;
@@ -77,9 +76,9 @@ void initialize_mirrored_door_mesh_part(DoorDisplayBody *door, ObjectPosition *p
     position->z.v = door->origin->z.v;
     door->callback = &turn_door_part_by_signed_owner_heading;
     if (door->part_index == 0) {
-        s32 heading;
-        heading = 1;
-        mesh_sprite->mesh_index = heading;
+        s32 mesh_index;
+        mesh_index = 1;
+        mesh_sprite->mesh_index = mesh_index;
         position->x.w.i += 0x90;
     } else {
         s32 flags = mesh_sprite->flags;

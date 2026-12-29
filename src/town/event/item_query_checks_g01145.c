@@ -1,4 +1,3 @@
-/* Item query checks g01145. */
 #include "shared/town_person_ids.h"
 #include "town/data.h"
 #include "slus/map_state.h"
@@ -14,11 +13,11 @@
 #include "engine/node.h"
 
 /* Returns the matching index in the sentinel-terminated table, or -1. */
-s32 find_sentinel_table_value_index(s32 target_value) {
+s32 find_sentinel_table_value_index(s32 person_id) {
     s32 i = 0;
 
     while (town_query_group_ids[i] != -1) {
-        if (town_query_group_ids[i] == target_value) {
+        if (town_query_group_ids[i] == person_id) {
             return i;
         }
         i++;
@@ -26,12 +25,14 @@ s32 find_sentinel_table_value_index(s32 target_value) {
     return -1;
 }
 
-/* Passes the selected table entry to test_resident_bitmap_bit. */
+/* Tests the resident flag for the selected item query group. A set flag selects response row 3 before any other
+ * checks. */
 s32 test_selected_resident_flag(s32 table_index) {
     return test_resident_bitmap_bit(item_query_group_resident_flags[table_index]);
 }
 
-/* Returns the selected query result, testing for zero for check type 3. */
+/* Tests Fp_niko_kenkatyu for type 0, Fp_far_kenkatyu for type 2 and the absence of F_sbs07_pad03 for type 3. Returns
+ * zero for all other types. */
 s32 test_person_item_response_flag(s32 check_type)
 {
     switch (check_type) {
@@ -46,7 +47,7 @@ s32 test_person_item_response_flag(s32 check_type)
     }
 }
 
-/* Checks whether a slot's indexed value is at least three or slot three passes the helper check. */
+/* Returns 1 if the slot's person has a query count of three or more, or for slot 3 if flag F_sbs07_pad04 is clear. */
 s32 check_person_query_count_or_flag(s32 slot) {
     s16 *entry_indices;
 
@@ -60,33 +61,34 @@ s32 check_person_query_count_or_flag(s32 slot) {
     return 0;
 }
 
-/* Returns 3 for the selected flag, 0 for the query check, otherwise 2 or 1 from the slot check. */
-s32 select_item_response_row_by_resident_state(s32 input) {
-    if (test_selected_resident_flag(input) != 0) {
+/* Choose item response row 3 for the selected resident flag, then row 0 if the person's response test passes.
+ * Otherwise use row 2 if the count or flag test passes and row 1 if it fails. */
+s32 select_item_response_row_by_resident_state(s32 table_index) {
+    if (test_selected_resident_flag(table_index) != 0) {
         return 3;
     }
-    if (test_person_item_response_flag(input) != 0) {
+    if (test_person_item_response_flag(table_index) != 0) {
         return 0;
     }
-    if (check_person_query_count_or_flag(input) != 0) {
+    if (check_person_query_count_or_flag(table_index) != 0) {
         return 2;
     }
     return 1;
 }
 
-/* Classifies listed entry types by two value thresholds, returning 3 for unlisted types. */
+/* Returns the sell price band (0, 1 or 2) of an item of a listed kind, or 3 if the kind is not listed. */
 s32 get_listed_item_price_band(DungeonItemEntry *item) {
     s32 type_index;
-    s32 entry_value;
+    s32 sell_price;
 
     if (town_query_item_types[0] != -1) {
         for (type_index = 0; town_query_item_types[type_index] != -1; type_index++) {
             if (town_query_item_types[type_index] == item->kind) {
-                entry_value = get_item_sell_money(item);
-                if (entry_value < town_query_sell_price_limits[0]) {
+                sell_price = get_item_sell_money(item);
+                if (sell_price < town_query_sell_price_limits[0]) {
                     return 0;
                 }
-                if (entry_value < town_query_sell_price_limits[1]) {
+                if (sell_price < town_query_sell_price_limits[1]) {
                     return 1;
                 }
                 return 2;
@@ -133,7 +135,7 @@ u8 *get_person_item_response_text(s32 person_id, DungeonItemEntry *item) {
                 if (test_resident_bitmap_bit(F_takoyaki_morau) != 0) {
                     u8 *special_result;
 
-                    special_result = &takoyaki_item_response;
+                    special_result = takoyaki_item_response;
                     return special_result;
                 }
                 return 0;
@@ -153,11 +155,11 @@ u8 *get_person_item_response_text(s32 person_id, DungeonItemEntry *item) {
 
 /* Adds one to the speaker's query count, which stops at three. */
 void increment_query_group_count_capped_at_three(s32 entry_index) {
-    GameState *state = GAME_STATE;
+    GameState *game = GAME_STATE;
 
-    state->speaker_resource_states[entry_index].query_count++;
-    if ((u32) (state->speaker_resource_states[entry_index].query_count & 0xFF) >= 4U) {
-        state->speaker_resource_states[entry_index].query_count = 3;
+    game->speaker_resource_states[entry_index].query_count++;
+    if ((u32) (game->speaker_resource_states[entry_index].query_count & 0xFF) >= 4U) {
+        game->speaker_resource_states[entry_index].query_count = 3;
     }
 }
 
@@ -198,15 +200,15 @@ void *find_active_node_by_update_callback(void (*update_callback)())
 
 /* Deletes the carried item; if it is the music box, first calls retry_sound_sequence_when_ready. */
 void delete_carry_item_and_retry_sound(void) {
-    TownPlayerRecord *state_base;
+    TownPlayerRecord *player;
     ObjectNodeHeader *node;
     TownObjectRecord *carried;
 
-    state_base = &town_player_record;
-    node = NODE_HEADER(state_base);
-    if ((get_linked_carry_item_data(state_base, node->position,
+    player = &town_player_record;
+    node = NODE_HEADER(player);
+    if ((get_linked_carry_item_data(player, node->position,
                        node->sprite) != 0) &&
-        ((carried = state_base->carried_object) != NULL) &&
+        ((carried = player->carried_object) != NULL) &&
         (carried->item.kind == ITEM_KIND_TOWN_ITEM) && (carried->item.subtype == ITEM_MUSIC_BOX)) {
         retry_sound_sequence_when_ready();
     }
@@ -221,7 +223,7 @@ void *select_response_text(struct SceneCollider *person_collider, TownObjectReco
 
     if ((person_collider != 0) && (object != 0)) {
         if (((object->collider.head.mode == 4) ||
-             (object->item.kind != 0)) &&
+             (object->item.kind != ITEM_KIND_NONE)) &&
             ((update = NODE_HEADER(person_collider)->update_callback,
               (update == update_object_position_or_cleanup)) ||
              (update == update_person_state_and_facing_sprite) ||

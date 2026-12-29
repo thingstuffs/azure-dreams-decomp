@@ -19,12 +19,12 @@ void update_casino_wheel(BettingWheel *wheel, ObjectPosition *position, LitMeshS
     s32 base_speed;
     ObjectPosition *world_pos = &view_reference_entity;
     ObjectPosition *close_pos;
-    s32 dx = (world_pos->x.v + (s32)0xFCA00000) >> 16;
-    s32 dy = (world_pos->y.v + (s32)0xFCA00000) >> 16;
+    s32 dx_angle_shift_or_index = (world_pos->x.v + (s32)0xFCA00000) >> 16;
+    s32 dy_or_sector_step = (world_pos->y.v + (s32)0xFCA00000) >> 16;
     BettingGame *game;
     s32 prev_angle;
-    RECT point;
-    s32 distance;
+    RECT upload_rect;
+    s32 distance_or_sector;
     s32 dx_squared;
     s32 dy_squared;
     s32 abs_dx;
@@ -32,20 +32,20 @@ void update_casino_wheel(BettingWheel *wheel, ObjectPosition *position, LitMeshS
     s32 speed_limit;
     s32 sector_start;
     s32 icon_frame;
-    s32 value_close;
-    s32 value_idle;
-    s32 value_sector;
-    s32 value_wrap;
+    s32 z_offset;
+    s32 shade;
+    s32 is_odd_sector;
+    s32 wrapped_angle;
 
     game = wheel->game;
     prev_angle = (u16)sprite->rotation[2];
-    point = *spin_phase_icon_upload_rect;
-    dx_squared = dx * dx;
-    dy_squared = dy * dy;
-    distance = SquareRoot0(dx_squared + dy_squared);
+    upload_rect = *spin_phase_icon_upload_rect;
+    dx_squared = dx_angle_shift_or_index * dx_angle_shift_or_index;
+    dy_squared = dy_or_sector_step * dy_or_sector_step;
+    distance_or_sector = SquareRoot0(dx_squared + dy_squared);
     wheel->target.z.v = position->z.v;
 
-    if (world_pos->y.v > 0x035FFFFF ? distance < 185 : distance < 193) {
+    if (world_pos->y.v > 0x035FFFFF ? distance_or_sector < 185 : distance_or_sector < 193) {
         close_pos = &view_reference_entity;
         if (close_pos->z.w.i >= position->z.w.i) {
             close_pos->x.v = wheel->previous_x;
@@ -53,11 +53,11 @@ void update_casino_wheel(BettingWheel *wheel, ObjectPosition *position, LitMeshS
         }
         wheel->target.x.v = close_pos->x.v;
         wheel->target.y.v = close_pos->y.v;
-        if (distance < 128) {
-            value_close = (128 - distance) >> 1;
-            wheel->target.z.w.i -= value_close;
+        if (distance_or_sector < 128) {
+            z_offset = (128 - distance_or_sector) >> 1;
+            wheel->target.z.w.i -= z_offset;
         }
-    } else if (distance < 209) {
+    } else if (distance_or_sector < 209) {
         ObjectPosition *mid_pos;
         mid_pos = &view_reference_entity;
         if (mid_pos->z.w.i >= position->z.w.i) {
@@ -65,20 +65,20 @@ void update_casino_wheel(BettingWheel *wheel, ObjectPosition *position, LitMeshS
             mid_pos->y.v = wheel->previous_y;
         }
 
-        abs_dx = dx;
+        abs_dx = dx_angle_shift_or_index;
         abs_dx = abs(abs_dx);
-        abs_dy = dy;
+        abs_dy = dy_or_sector_step;
         abs_dy = abs(abs_dy);
         if (abs_dx > abs_dy || mid_pos->y.v <= 0x033FFFFF) {
             wheel->target.y.v = mid_pos->y.v;
-            if (dx > 0) {
+            if (dx_angle_shift_or_index > 0) {
                 wheel->target.x.v = mid_pos->x.v - 0x00280000;
             } else {
                 wheel->target.x.v = mid_pos->x.v + 0x00280000;
             }
         } else {
             wheel->target.x.v = mid_pos->x.v;
-            if (dy > 0) {
+            if (dy_or_sector_step > 0) {
                 wheel->target.y.v = mid_pos->y.v - 0x00280000;
             } else {
                 wheel->target.y.v = mid_pos->y.v + 0x00280000;
@@ -99,9 +99,9 @@ void update_casino_wheel(BettingWheel *wheel, ObjectPosition *position, LitMeshS
     switch (wheel->phase) {
 
     case WHEEL_SPIN_STANDS:
-        value_idle = sprite->color.c.b;
-        value_idle += (COLOR_NEUTRAL_LEVEL - value_idle) >> 1;
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = value_idle;
+        shade = sprite->color.c.b;
+        shade += (COLOR_NEUTRAL_LEVEL - shade) >> 1;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = shade;
         wheel->target.velocity_z.v = WORLD_UNITS(8);
         break;
 
@@ -116,27 +116,27 @@ void update_casino_wheel(BettingWheel *wheel, ObjectPosition *position, LitMeshS
 
     case WHEEL_SPIN_EVEN:
         sprite->rotation[2] += speed_limit;
-        if (distance >= 161 && view_reference_entity.y.v > WORLD_UNITS(0x360) && game->state == WHEEL_RUN_UP) {
+        if (distance_or_sector >= 161 && view_reference_entity.y.v > WORLD_UNITS(0x360) && game->state == WHEEL_RUN_UP) {
             wheel->phase_value = speed_limit;
             wheel->phase = WHEEL_SPIN_PICK_SECTOR;
         }
         break;
 
     case WHEEL_SPIN_PICK_SECTOR:
-        dx = sprite->rotation[2] & 0x7FF;
-        if (dx >= 0x6AB) {
+        dx_angle_shift_or_index = sprite->rotation[2] & 0x7FF;
+        if (dx_angle_shift_or_index >= 0x6AB) {
             game->result = 0;
         } else {
-            dy = 0x155;
-            distance = 4;
+            dy_or_sector_step = 0x155;
+            distance_or_sector = 4;
             sector_start = 0x554;
-            for (; distance >= 0; distance--, sector_start -= dy) {
-                if (dx >= sector_start) {
+            for (; distance_or_sector >= 0; distance_or_sector--, sector_start -= dy_or_sector_step) {
+                if (dx_angle_shift_or_index >= sector_start) {
                     break;
                 }
             }
-            value_sector = distance & 1;
-            if (value_sector) {
+            is_odd_sector = distance_or_sector & 1;
+            if (is_odd_sector) {
                 game->result = 1;
             } else {
                 game->result = 2;
@@ -147,14 +147,14 @@ void update_casino_wheel(BettingWheel *wheel, ObjectPosition *position, LitMeshS
     /* fallthrough */
     case WHEEL_SPIN_SLOWS_DOWN:
         if (game->selection == 2) {
-            dx = 6;
+            dx_angle_shift_or_index = 6;
         } else {
-            dx = 5;
+            dx_angle_shift_or_index = 5;
         }
-        wheel->phase_value -= wheel->phase_value >> dx;
+        wheel->phase_value -= wheel->phase_value >> dx_angle_shift_or_index;
         sprite->rotation[2] += wheel->phase_value;
         game->timer += wheel->phase_value;
-        if (wheel->phase_value < (1 << dx)) {
+        if (wheel->phase_value < (1 << dx_angle_shift_or_index)) {
             wheel->stop_ticks = 0;
             wheel->phase = WHEEL_SPIN_RUNS_OUT;
         }
@@ -178,11 +178,11 @@ void update_casino_wheel(BettingWheel *wheel, ObjectPosition *position, LitMeshS
 
     /* fallthrough */
     case WHEEL_SPIN_WON_LIGHTS:
-        for (dx = 0; dx < 3; dx++) {
-            point.x = 122 + dx * 16;
-            point.w = 6;
-            icon_frame = (wheel->phase_value >> 1) + dx;
-            LoadImage(&point, spin_phase_icon_pixel_frames[icon_frame % 3]);
+        for (dx_angle_shift_or_index = 0; dx_angle_shift_or_index < 3; dx_angle_shift_or_index++) {
+            upload_rect.x = 122 + dx_angle_shift_or_index * 16;
+            upload_rect.w = 6;
+            icon_frame = (wheel->phase_value >> 1) + dx_angle_shift_or_index;
+            LoadImage(&upload_rect, spin_phase_icon_pixel_frames[icon_frame % 3]);
         }
         if (wheel->phase_value++ >= 198) {
             wheel->phase = WHEEL_SPIN_STANDS;
@@ -190,9 +190,9 @@ void update_casino_wheel(BettingWheel *wheel, ObjectPosition *position, LitMeshS
 
     }
 
-    value_wrap = sprite->rotation[2] & ANGLE_MASK;
-    sprite->rotation[2] = value_wrap;
-    if ((prev_angle >> 8) != (value_wrap >> 8)) {
+    wrapped_angle = sprite->rotation[2] & ANGLE_MASK;
+    sprite->rotation[2] = wrapped_angle;
+    if ((prev_angle >> 8) != (wrapped_angle >> 8)) {
         SD_Call(0x701);
     }
 }

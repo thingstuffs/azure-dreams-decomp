@@ -17,7 +17,7 @@
 #include "shared/direction.h"
 
 /* Spawn an effect offset from the source with randomized directional velocity. */
-void spawn_randomized_directional_effect(ObjectNodeHeader *parent, short angle, int effect_value, int unused_particle_value)
+void spawn_randomized_directional_effect(ObjectNodeHeader *parent, short angle, int base_color, int unused_particle_value)
 {
     ObjectPosition *pos_x;
     ObjectPosition *pos_y;
@@ -57,7 +57,7 @@ void spawn_randomized_directional_effect(ObjectNodeHeader *parent, short angle, 
         effect_state->remaining = 7;
         effect_state->total = 7;
         register_node(effect, queue_projected_points_with_additive_blend);
-        effect_state->base_color.word = effect_value;
-        effect_state->color = effect_value;
+        effect_state->base_color.word = base_color;
+        effect_state->color = base_color;
     }
 }

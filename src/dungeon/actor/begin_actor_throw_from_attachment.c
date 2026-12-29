@@ -18,7 +18,7 @@
 void begin_actor_throw_from_attachment(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     SVECTOR height_adjustment;
     SpriteFrameState *source_object;
-    ActorRecord *entity_data;
+    ActorRecord *thrower;
     SpriteBundle **resource;
     DropFrameSelection *selection;
     AnimationFrameEntry *resource_entry;
@@ -36,8 +36,8 @@ void begin_actor_throw_from_attachment(ActorRecord *body, ObjectPosition *motion
     entity->creature.movement_facing = initial_direction;
     body->action_timer = 2;
 
-    entity_data = entity->creature.target;
-    source_object = NODE_HEADER(entity_data)->sprite;
+    thrower = entity->creature.target;
+    source_object = NODE_HEADER(thrower)->sprite;
     resource = source_object->animation_resource;
     selection = source_object->frameTable;
     resource_entry = (*resource)->parts.list.groups[selection->group_index].entries;
@@ -45,8 +45,8 @@ void begin_actor_throw_from_attachment(ActorRecord *body, ObjectPosition *motion
         height_adjustment.vz = -0x60;
     }
 
-    entity_data = entity->creature.target;
-    motion->z.w.i = NODE_HEADER(entity_data)->position->z.w.i + height_adjustment.vz;
+    thrower = entity->creature.target;
+    motion->z.w.i = NODE_HEADER(thrower)->position->z.w.i + height_adjustment.vz;
     sprite->tile_x = source_object->tile_x;
     sprite->tile_y = source_object->tile_y;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);

@@ -82,14 +82,14 @@ void advance_familiar_prompt_opening(CachedFamiliarPrompt *prompt)
 {
     if (prompt->opening_step < 5) {
         s32 entry = select_opening_icon_frame(prompt->opening_step, 5);
-        s32 width;
+        s32 panel_height;
 
         prompt->parts[0]->handler = get_opening_icon_handler(entry);
-        width = get_opening_icon_height(entry);
-        set_item_panel_height(prompt->packets, width == 16 ? 0 : width - 8);
+        panel_height = get_opening_icon_height(entry);
+        set_item_panel_height(prompt->packets, panel_height == 16 ? 0 : panel_height - 8);
         prompt->opening_step++;
     } else {
-        prompt->draw_chain = link_open_familiar_prompt_parts(prompt->parts);
+        prompt->links.next = link_open_familiar_prompt_parts(prompt->parts);
         update_familiar_prompt_page(prompt->parts, prompt);
         update_familiar_prompt_description(prompt);
         NODE_HEADER(prompt)->update_callback = run_familiar_prompt_input;
@@ -146,12 +146,12 @@ void refresh_familiar_slot_markers(ItemMenuPart **parts, CachedFamiliarPrompt *p
 
     parts[23]->handler = 0;
     parts[24]->handler = 0;
-    if (primary_actor_record->tail.player.familiars[0] == 0 && (prompt->available_slots & 1)) {
+    if (primary_actor_record->tail.player.familiars[0] == 0 && (prompt->available_slot_mask & 1)) {
         parts[23]->position->x = 49;
         parts[23]->position->y = -1;
         parts[23]->handler = get_familiar_slot_marker(0);
     }
-    if (primary_actor_record->tail.player.familiars[1] == 0 && (prompt->available_slots & 2)) {
+    if (primary_actor_record->tail.player.familiars[1] == 0 && (prompt->available_slot_mask & 2)) {
         parts[24]->position->x = 25;
         parts[24]->position->y = -1;
         parts[24]->handler = get_familiar_slot_marker(1);
@@ -212,12 +212,12 @@ void populate_familiar_prompt_parts(CachedFamiliarPrompt *prompt, ItemMenuPart *
     }
     parts[21]->position->x = 40;
     parts[21]->position->y = -16;
-    if (prompt->available_slots & 1) {
+    if (prompt->available_slot_mask & 1) {
         parts[21]->handler = cached_familiar_slot_one_button;
     }
     parts[22]->position->x = 16;
     parts[22]->position->y = -16;
-    if (prompt->available_slots & 2) {
+    if (prompt->available_slot_mask & 2) {
         parts[22]->handler = cached_familiar_slot_two_button;
     }
     move_familiar_prompt_selection(prompt, prompt->selected_actor_index);
@@ -247,7 +247,7 @@ ObjectNodeHeader *create_familiar_prompt(ObjectNodeHeader *owner, ActorRecord *a
         if (prepare_familiar_prompt(prompt, 27) != 0) {
             clear_win_sw0_resident_bit();
             node->sprite = (SpriteFrameState *)&prompt->links;
-            prompt->draw_chain = link_familiar_prompt_parts(prompt->parts);
+            prompt->links.next = link_familiar_prompt_parts(prompt->parts);
             setup_familiar_prompt(prompt, owner, actor, x, y);
             register_node(node, draw_tinted_node_sprites_scratch);
             enable_familiar_prompt_input(node);

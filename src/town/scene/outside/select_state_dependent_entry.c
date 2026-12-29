@@ -11,7 +11,7 @@
 
 /* Returns the person's response. Issac's follows the scene 00 flags; the first visit sets
  * Ftt_fkoya_isaku_scene00_first. */
-void *select_town_map_response_for_issac(SceneObjectSet *table_index, s32 unused, s32 person_id) {
+void *select_town_map_response_for_issac(SceneObjectSet *set, s32 unused, s32 person_id) {
     void *result;
 
     if (person_id == TOWN_PERSON_ISSAC) {
@@ -26,7 +26,7 @@ void *select_town_map_response_for_issac(SceneObjectSet *table_index, s32 unused
             set_script_flag_bit(Ftt_fkoya_isaku_scene00_first);
         }
     } else {
-        result = update_entry_flags_and_get_response(town_map_state_dependent_response_entries, scene_dispatch_required_flags, table_index, person_id);
+        result = update_entry_flags_and_get_response(town_map_state_dependent_response_entries, scene_dispatch_required_flags, set, person_id);
     }
     return result;
 }

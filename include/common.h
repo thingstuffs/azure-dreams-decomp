@@ -32,28 +32,25 @@ typedef short          s16;
 typedef unsigned int   u32;
 typedef int            s32;
 
-/* gte_* macros for the GTE (COP2). C has no way to express these operations, so they come from PsyQ's own
- * inline_c.h and gtemac.h, whose gte_* macros are fixed asm templates. The macros below reproduce those
- * templates, including the nops and stores that are part of a PsyQ macro's own body. Both arms define the
- * same set of macros.
- * The game build writes every template __volatile__ on purpose, because an asm without outputs is not
- * otherwise treated as volatile. Stores also clobber "memory"; loads and commands do not, as in PsyQ.
- * Commands are written as cop2 with a 25-bit number. The "+r" constraint is not used because it is rejected
- * by the original compiler.
- * The port build (NON_MATCHING) is a real GTE, not a stub, because the C stores and branches on the computed
- * values. gte_port_* follows the psx-spx description (1/4096 fixed point, saturation, FIFOs, UNR division)
- * over one shared register file, g_gte. Exactly one port file defines its storage by defining
- * GTE_PORT_STATE_OWNER before including common.h. The ported libgte (SetRotMatrix, SetTransMatrix,
- * SetGeomOffset and so on) must write the control registers of g_gte; the operations here only read them.
- * Modelled: MAC0 to MAC3 and IR0 to IR3 saturation and flags, the SZ, SXY and RGB FIFOs, OTZ, and the FLAG
- * register (bit 31 is the error summary), which func_800CA184 reads through gte_stflg. Not modelled on
- * purpose: wrap on overflow of the 44-bit MAC accumulator (the wide value is kept and flagged), overflow
- * detection per term (the sum is checked), and the IR3 flag quirk of RTPS and RTPT with lm=1 (the game uses
- * lm=0 there). */
+/* gte_* macros for the GTE (COP2). C has no way to express these operations, so they come from PsyQ's own inline_c.h
+ * and gtemac.h, whose gte_* macros are fixed asm templates. The macros below reproduce those templates, including
+ * the nops and stores that are part of a PsyQ macro's own body. Both arms define the same set of macros. The game
+ * build writes every template __volatile__ on purpose, because an asm without outputs is not otherwise treated as
+ * volatile. Stores also clobber "memory"; loads and commands do not, as in PsyQ. Commands are written as cop2 with a
+ * 25-bit number. The "+r" constraint is not used because it is rejected by the original compiler. The port build
+ * (NON_MATCHING) is a real GTE, not a stub, because the C stores and branches on the computed values. gte_port_*
+ * follows the psx-spx description (1/4096 fixed point, saturation, FIFOs, UNR division) over one shared register
+ * file, g_gte. Exactly one port file defines its storage by defining GTE_PORT_STATE_OWNER before including common.h.
+ * The ported libgte (SetRotMatrix, SetTransMatrix, SetGeomOffset and so on) must write the control registers of
+ * g_gte; the operations here only read them, except FLAG. Modelled: MAC0 to MAC3 overflow flags, IR0 to IR3
+ * saturation and flags, the SZ, SXY and RGB FIFOs, OTZ, and the FLAG register (bit 31 is the error summary), which
+ * func_800CA184 reads through gte_stflg. Not modelled on purpose: wrap on overflow of the 44-bit MAC accumulator
+ * (the wide value is kept and flagged), overflow detection per term (the sum is checked), and the IR3 flag quirk of
+ * RTPS and RTPT with lm=1 (the game uses lm=0 there). */
 #ifdef NON_MATCHING
 
 typedef struct {
-    /* control registers -- written by the ported libgte, read-only here */
+    /* control registers -- written by the ported libgte; the operations here write only flag */
     s16 rt[9];                  /* cop2c0-4    rotation matrix, row major     */
     s32 tr[3];                  /* cop2c5-7    translation vector             */
     s16 llm[9];                 /* cop2c8-12   light matrix                   */

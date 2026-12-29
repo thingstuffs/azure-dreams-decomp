@@ -5,28 +5,29 @@
 
 
 
-/* Activates and clears pending state, rearms the counter and timer, and clears status flags. */
+/* Makes the pending stream range and XA channel current, ends any stream ramp at level 128 and clears the stream's
+ * playing, paused and starting flags. */
 void activate_pending_playback(void) {
-    SoundPlaybackState *state = &sound_playback_state;
-    u32 pending_word_a = state->pending_start_sector;
-    u32 pending_word_b = state->pending_end_sector;
-    u8 pending_byte_a = state->pending_xa_channel;
-    u8 pending_byte_b = state->pending_xa_file;
+    SoundPlaybackState *playback = &sound_playback_state;
+    u32 start_sector = playback->pending_start_sector;
+    u32 end_sector = playback->pending_end_sector;
+    u8 xa_channel = playback->pending_xa_channel;
+    u8 xa_file = playback->pending_xa_file;
 
-    state->pending_start_sector = 0;
-    state->pending_end_sector = 0;
-    state->pending_xa_channel = 0;
-    state->pending_xa_file = 0;
+    playback->pending_start_sector = 0;
+    playback->pending_end_sector = 0;
+    playback->pending_xa_channel = 0;
+    playback->pending_xa_file = 0;
 
     sound_stream_task.ramp_mode = SOUND_FADE_DONE;
     sound_stream_task.ramp_level = 0x80;
 
-    state->stream_start_sector = pending_word_a;
-    state->stream_end_sector = pending_word_b;
-    state->stream_xa_channel = pending_byte_a;
-    state->stream_xa_file = pending_byte_b;
+    playback->stream_start_sector = start_sector;
+    playback->stream_end_sector = end_sector;
+    playback->stream_xa_channel = xa_channel;
+    playback->stream_xa_file = xa_file;
 
-    state->flags00 &= ~SOUND_STREAM_PLAYING;
-    state->flags00 &= ~SOUND_STREAM_PAUSED;
-    state->flags04 &= ~SOUND_STREAM_STARTING;
+    playback->flags00 &= ~SOUND_STREAM_PLAYING;
+    playback->flags00 &= ~SOUND_STREAM_PAUSED;
+    playback->flags04 &= ~SOUND_STREAM_STARTING;
 }

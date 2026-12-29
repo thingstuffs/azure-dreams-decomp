@@ -22,18 +22,19 @@
 
 /* Flies Manoeva's split copy in an arc to its tile, then tries to spawn a Manoeva there with half the parent's HP and
  * max HP, rounded up. */
-void update_manoeva_split_and_spawn_child(KnockbackTravelObjectBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
+void update_manoeva_split_and_spawn_child(ManoevaSplitBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 state;
     s32 height_offset;
     ActorRecord *created;
     ActorRecord *source;
-    SpriteFrameState *owner;
+    SpriteFrameState *created_sprite;
     ActorNode *parent;
     ActorRecord *linked_object;
-    s32 spawn_kind;
+    s32 spawn_flags;
     u16 *node_flags;
-    s32 target_coord;
+    s32 landing_x;
+    s32 landing_y;
     s32 target_coord_x;
     s32 current_coord_x;
     s32 delta_x;
@@ -43,8 +44,8 @@ void update_manoeva_split_and_spawn_child(KnockbackTravelObjectBody *motion, Obj
     s32 parent_hp;
     u32 created_flags_14;
     u32 created_flags_1c;
-    u32 motion_flags;
-    u8 *state_page = 0;
+    u32 inherited_flags;
+    u8 *spawn_variant = 0;
     u16 flags;
     u16 removal_flags;
 
@@ -78,12 +79,12 @@ void update_manoeva_split_and_spawn_child(KnockbackTravelObjectBody *motion, Obj
             break;
         }
 
-        target_coord = motion->target_tile_x;
-        target_coord = (target_coord << TILE_SHIFT) + TILE_SIZE / 2;
-        position->x.w.i = target_coord;
-        target_coord = motion->target_tile_y;
-        target_coord = (target_coord << TILE_SHIFT) + TILE_SIZE / 2;
-        position->y.w.i = target_coord;
+        landing_x = motion->target_tile_x;
+        landing_x = (landing_x << TILE_SHIFT) + TILE_SIZE / 2;
+        position->x.w.i = landing_x;
+        landing_y = motion->target_tile_y;
+        landing_y = (landing_y << TILE_SHIFT) + TILE_SIZE / 2;
+        position->y.w.i = landing_y;
         position->z.w.i = motion->target_height;
         select_sprite_entry(sprite, 0x43, 0);
         motion->phase++;
@@ -100,7 +101,7 @@ void update_manoeva_split_and_spawn_child(KnockbackTravelObjectBody *motion, Obj
                 return;
             }
 
-            spawn_kind = 4;
+            spawn_flags = 4;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             /* Removal mark through a flags pointer: as a member store, the variant code store moves above it. */
             node_flags = &NODE_HEADER(motion)->flags;
@@ -108,25 +109,25 @@ void update_manoeva_split_and_spawn_child(KnockbackTravelObjectBody *motion, Obj
             flags = motion->inherited_flags;
             removal_flags |= NODE_REMOVE;
             *node_flags = removal_flags;
-            state_page = &entity_spawn_variant_code;
-            *state_page = state;
+            spawn_variant = &entity_spawn_variant_code;
+            *spawn_variant = state;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-            if (flags & 0x2000) {
-                spawn_kind = 7;
+            if (flags & ACTOR_BASE_PLAYER_SIDE) {
+                spawn_flags = 7;
             }
 
-            created = spawn_manoeva(spawn_kind,
+            created = spawn_manoeva(spawn_flags,
                 motion->target_tile_x,
                 motion->target_tile_y,
                 motion->target_height);
             if (created != 0) {
-                func_80042640(created, 0x1E);
+                init_monster_from_stats(created, MONSTER_MANOEVA);
                 created->creature.property_flags &= ~ACTOR_ELEMENT_MASK;
                 created_flags_14 = created->creature.property_flags;
-                motion_flags = motion->inherited_flags;
+                inherited_flags = motion->inherited_flags;
                 created->creature.state_flags &= ~ACTOR_ELEMENT_MASK;
                 created_flags_1c = created->creature.state_flags;
-                created_flags_14 |= motion_flags;
+                created_flags_14 |= inherited_flags;
                 created->creature.property_flags = created_flags_14;
                 created_flags_1c |= motion->inherited_flags;
                 created->creature.state_flags = created_flags_1c;
@@ -151,16 +152,16 @@ void update_manoeva_split_and_spawn_child(KnockbackTravelObjectBody *motion, Obj
 
                 parent = (ActorNode *)linked_object->action_data.nodes[0];
                 if (parent != 0) {
-                    parent->body.tail.scratch.manoeva.unk_AA++;
+                    parent->body.tail.scratch.manoeva.linked_child_count++;
                 }
 
-                owner = NODE_HEADER(created)->sprite;
-                owner->frameTable = manoeva_action_finish_direction_frames;
-                owner->flags |= SPRITE_ANIM_ENDED;
-                owner->clut = motion->source_clut;
+                created_sprite = NODE_HEADER(created)->sprite;
+                created_sprite->frameTable = manoeva_action_finish_direction_frames;
+                created_sprite->flags |= SPRITE_ANIM_ENDED;
+                created_sprite->clut = motion->source_clut;
                 {
-                    u8 *facing_frames = owner->frameTable;
-                    select_sprite_entry(owner,
+                    u8 *facing_frames = created_sprite->frameTable;
+                    select_sprite_entry(created_sprite,
                         facing_frames
                             [VIEW_DIRECTION(created->creature.facing)],
                         0);

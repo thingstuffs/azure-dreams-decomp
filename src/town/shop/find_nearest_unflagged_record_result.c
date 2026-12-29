@@ -8,7 +8,8 @@
 #include "town/data.h"
 #include "slus/data.h"
 
-/* Return the nearest unflagged record's result, or -1 if none is available. */
+/* Among monster spots with item kind zero, return the item slot nearest the given position by estimated XY distance.
+ * Return -1 if none qualifies. */
 s32 find_nearest_empty_monster_spot(s32 record_set, ObjectPosition *position)
 {
     s32 best_distance = 0x7FFFFFFF;

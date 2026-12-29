@@ -15,7 +15,7 @@
 /* Moves a lifted Pulunpa with its carrier in its movement frames; when it has been put down on a tile and no floor
  * trap goes off, restores its behavior. */
 void update_pulunpa_parent_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    void *state_table;
+    void *frame_table;
 
     if (update_carried_actor(body, position, sprite, actor) != 0) {
         if (check_actor_floor_trap(sprite, actor) > 0) {
@@ -28,13 +28,13 @@ void update_pulunpa_parent_motion(ActorRecord *body, ObjectPosition *position, S
         return;
     }
 
-    state_table = sprite->frameTable;
-    if (state_table == pulunpa_direction_frames) {
+    frame_table = sprite->frameTable;
+    if (frame_table == pulunpa_sleep_direction_frames) {
         if (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) {
             return;
         }
         SELECT_VIEW_FRAMES(sprite, pulunpa_move_direction_frames, actor->creature.facing);
-    } else if (state_table == pulunpa_alternate_sleep_direction_frames) {
+    } else if (frame_table == pulunpa_alternate_sleep_direction_frames) {
         if (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) {
             return;
         }

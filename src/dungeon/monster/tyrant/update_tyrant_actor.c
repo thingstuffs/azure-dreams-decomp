@@ -12,13 +12,14 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 {
     ActorActionHandler update_callback;
     ActorRecord *entity = body;
-    s16 state_direction;
+    s16 saved_turn_updates;
+    s16 view_direction;
     s32 direction_index;
     void *call_entity;
     void *call_motion;
-    void *call_part;
+    void *call_sprite;
     void *call_self;
-    s32 previous_state;
+    s32 previous_turn_updates;
     s8 turn_updates;
     ActorActionHandler callback;
     s32 view_angle;
@@ -26,15 +27,15 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     s16 base_height;
     s32 previous_direction;
     s32 entity_flags;
-    s32 current_state;
+    s32 current_turn_updates;
     s32 wobble;
     s32 wobble_base;
-    u16 part_flags;
-    u16 new_part_flags;
+    u16 sprite_flags;
+    u16 new_sprite_flags;
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         callback = body->action_callback.handler;
-        if (callback == &update_dungeon_actor_behavior) {
+        if (callback == &update_tyrant_behavior) {
             call_self = body;
             callback(call_self, motion, sprite, call_self);
             return;
@@ -45,11 +46,11 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
     call_entity = body;
     call_motion = motion;
-    call_part = sprite;
+    call_sprite = sprite;
     turn_updates = body->creature.pending_turn_updates;
     call_self = body;
-    state_direction = turn_updates;
-    if (refresh_actor_facing_and_lifecycle(call_entity, call_motion, call_part, call_self) != 0) {
+    saved_turn_updates = turn_updates;
+    if (refresh_actor_facing_and_lifecycle(call_entity, call_motion, call_sprite, call_self) != 0) {
         return;
     }
 
@@ -59,10 +60,10 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     }
     tyrant_callbacks[body->action_id](body, motion, sprite, body);
 
-    previous_state = state_direction << 16;
-    current_state = body->creature.pending_turn_updates;
-    previous_state >>= 16;
-    if (previous_state != current_state) {
+    previous_turn_updates = saved_turn_updates << 16;
+    current_turn_updates = body->creature.pending_turn_updates;
+    previous_turn_updates >>= 16;
+    if (previous_turn_updates != current_turn_updates) {
         try_move_actor_to_valid_position(body, motion, sprite, body);
     }
 
@@ -85,20 +86,20 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         body->tail.scratch.tyrant.element = body->creature.property_flags & ACTOR_ELEMENT_MASK;
     }
 
-    part_flags = sprite->flags;
-    if (!(part_flags & SPRITE_OFFSCREEN)) {
+    sprite_flags = sprite->flags;
+    if (!(sprite_flags & SPRITE_OFFSCREEN)) {
         view_angle = g_game_work.view.camera_rotation.parts.viewAngle + entity->creature.facing + ANGLE_STEP / 2;
-        state_direction = (view_angle >> DIRECTION_SHIFT) & DIRECTION_MASK;
+        view_direction = (view_angle >> DIRECTION_SHIFT) & DIRECTION_MASK;
         previous_direction = body->sprite_direction;
-        direction_index = (u16)state_direction;
-        if (previous_direction != state_direction) {
+        direction_index = (u16)view_direction;
+        if (previous_direction != view_direction) {
             if (sprite->frameTable != 0) {
                 u8 *facing_frames = sprite->frameTable;
                 set_sprite_group_frame(sprite,
-                              facing_frames[state_direction],
+                              facing_frames[view_direction],
                               sprite->frame_index);
             }
-            body->sprite_direction = state_direction;
+            body->sprite_direction = view_direction;
         }
 
         if (dir_sprite_flag[direction_index] != 0) {
@@ -115,12 +116,12 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
         apply_actor_status_tint(entity->creature.state_flags, &sprite->color);
     } else {
-        if (part_flags & SPRITE_ANIM_PAUSED) {
-            new_part_flags = part_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
+        if (sprite_flags & SPRITE_ANIM_PAUSED) {
+            new_sprite_flags = sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
         } else {
-            new_part_flags = part_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
+            new_sprite_flags = sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
         }
-        sprite->flags = new_part_flags;
+        sprite->flags = new_sprite_flags;
     }
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;

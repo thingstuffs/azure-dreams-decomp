@@ -4,17 +4,17 @@
 #include "main/data.h"
 
 void card_devkit_set_window_selection_marker(CardDevSlotWindow *panel, s32 flag) {
-    CardMenuDisplayNode *targetPtr;
+    CardMenuDisplayNode *marker;
 
     if (panel != 0) {
         panel->body.frame_block.words[0] = 0x808080;
-        targetPtr = &panel->body.entries[9]->display;
+        marker = &panel->body.entries[9]->display;
         if (flag != 0) {
-            targetPtr->draw_commands = &card_dev_selected_slot_marker_commands;
+            marker->draw_commands = &card_dev_selected_slot_marker_commands;
         } else {
-            targetPtr->draw_commands = 0;
+            marker->draw_commands = 0;
         }
-        targetPtr->block->fields.x = 0x60;
-        targetPtr->block->fields.y = 0x18;
+        marker->block->fields.x = 0x60;
+        marker->block->fields.y = 0x18;
     }
 }

@@ -9,11 +9,11 @@
 
 /* When the guard passes, set the choice's script flag, clear the set's entry flag unless it is 1, and return 1. */
 s32 set_choice_flag_if_flag_test_passes(FlagPairObjectSet *set, s32 choice_index) {
-    s16 entryValue;
+    s16 script_flag;
 
-    entryValue = set->choices.rows[choice_index].script_flag;
-    if (entryValue != 0 && check_flag_test_record(set) != 0) {
-        set_event_flag_bit(entryValue);
+    script_flag = set->choices.rows[choice_index].script_flag;
+    if (script_flag != 0 && check_flag_test_record(set) != 0) {
+        set_event_flag_bit(script_flag);
         clear_event_flag_unless_flag_one(set->entry_flag);
         return 1;
     }

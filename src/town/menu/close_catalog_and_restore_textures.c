@@ -6,7 +6,7 @@
 #include "town/menu.h"
 #include "town/menu/catalog.h"
 
-// Set the linked object's flag, process the embedded data, and signal an update.
+// Close the catalog: mark its owner's task done, free its memory and reload the textures.
 void close_catalog_and_restore_textures(CatalogDisplay *display)
 {
     display->owner->flags |= NODE_TASK_DONE;

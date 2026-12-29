@@ -53,7 +53,7 @@ void begin_scene_dispatch_resource_loading(void);
 struct SpeakerResourceEntry *find_speaker_resource_entries(s32 lookup_key);
 
 /* resource_directory.c */
-s32 has_speaker_resource_data(s32 unused, s32 entry_index);
+s32 has_speaker_resource_data(s32 speaker_id, s32 entry_index);
 
 void load_indexed_resource_record(struct CdReadCommand *key, s32 entry_index);
 
@@ -82,7 +82,7 @@ void commit_map_change_state(void);
 s32 estimate_vector_length(s32 x, s32 y);
 
 /* find_resource_key_index.c */
-u32 find_resource_key_index(s32 key);
+s32 find_resource_key_index(s32 key);
 
 /* get_mode_table_entry.c */
 char *get_default_creature_name(s32 index);

@@ -24,13 +24,13 @@ void drop_carried_item_and_fade_defeated_actor(ActorRecord *actor, ObjectPositio
 {
     s32 pos_z;
     s32 pos_x;
-    ActorRecord *work_data;
+    ActorRecord *drop;
     ObjectNodeHeader *spawned_obj;
     SpriteFrameState *spawned_render;
     ActorRecord *spawned_data;
     void *render_asset;
     ObjectPosition *spawned_transform;
-    s32 angle;
+    s32 scale;
 
     switch (actor->action_phase) {
     case ACTOR_FADE_DEFEAT_WAIT:
@@ -52,13 +52,13 @@ void drop_carried_item_and_fade_defeated_actor(ActorRecord *actor, ObjectPositio
                 spawned_transform->velocity_x.v = spawned_transform->velocity_y.v = 0;
                 spawned_transform->velocity_z.v = WORLD_UNITS(-18);
                 spawned_transform->z.v = pos_z;
-                angle = 0xC90;
+                scale = 0xC90;
                 register_node(spawned_obj, project_sprite_chain);
                 spawned_render->color.word = COLOR_NEUTRAL;
-                spawned_render->scale_y = angle;
+                spawned_render->scale_y = scale;
                 spawned_data = NODE_BODY(spawned_obj);
-                spawned_render->scale_x = angle;
-                work_data = spawned_data;
+                spawned_render->scale_x = scale;
+                drop = spawned_data;
                 if (actor_data->creature.carried_item.kind == ITEM_KIND_EGG) {
                     render_asset = item_effect_descriptor;
                     spawned_render->source = render_asset;
@@ -67,8 +67,8 @@ void drop_carried_item_and_fade_defeated_actor(ActorRecord *actor, ObjectPositio
                         actor_data->creature.carried_item.kind, actor_data->creature.carried_item.subtype);
                     spawned_render->source = render_asset;
                 }
-                work_data->tail.scratch.picket_drop.tile_x = sprite->tile_x;
-                work_data->tail.scratch.picket_drop.tile_y = sprite->tile_y;
+                drop->tail.scratch.picket_drop.tile_x = sprite->tile_x;
+                drop->tail.scratch.picket_drop.tile_y = sprite->tile_y;
                 spawned_data->creature.carried_item =
                     actor_data->creature.carried_item;
                 create_tracked_effect(spawned_obj, 0, 0, 0);

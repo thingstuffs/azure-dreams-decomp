@@ -9,16 +9,16 @@
 void pack_sprite_textures_for_scene(SpritePartCommand *entries, SpriteBundle **bundle_slot)
 {
     SpritePartCommand *entry = entries;
-    SpriteBundle **value_ptr = bundle_slot;
-    s32 *value_cursor = (s32 *)entries;
+    SpriteBundle **bundle_alias = bundle_slot;
+    s32 *data_offsets = (s32 *)entries;
 
     do {
         if (!(entry->flags & (SPRITE_PART_CALLBACK | SPRITE_PART_OTHER_PAGE))) {
-            value_cursor--;
+            data_offsets--;
             if (runtime_dispatch_state.mode == SCENE_CATEGORY_TOWN) {
-                pack_texture_into_vram_narrow(entry, *value_ptr, *value_cursor);
+                pack_texture_into_vram_narrow(entry, *bundle_alias, *data_offsets);
             } else {
-                pack_texture_into_vram_wide(entry, *value_ptr, *value_cursor);
+                pack_texture_into_vram_wide(entry, *bundle_alias, *data_offsets);
             }
         }
     } while (!((entry++)->flags & SPRITE_PART_LAST));

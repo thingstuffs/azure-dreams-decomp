@@ -9,7 +9,7 @@
 #include "town/data.h"
 
 
-/* Initialize the actor, clear its table flag, and install its handler. */
+/* Start the actor's animation, clear its motion ID and install play_follow_up_animation_when_done. */
 void start_two_part_person_animation(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     set_direction_animations(actor, sprite, person_clear_table_flag_entries);
     object_index_slots[actor->slot].motion_id = 0;

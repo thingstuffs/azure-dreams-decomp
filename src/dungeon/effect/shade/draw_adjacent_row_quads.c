@@ -22,28 +22,22 @@ s32 draw_adjacent_row_quads(struct RadialColorEffectBody *unused_effect, struct 
 {
     s32 quad_index = 0;
     PackedShadedQuadScratch *scratch = PACKED_SHADED_QUAD_SCRATCH;
-    GpuContext *state = g_game_work.draw_buffer;
-    u8 *packet_start = state->packetCursor;
-    RotatingQuadVertex *vertices;
-    RotatingQuadVertex *vertex_record;
+    GpuContext *draw_buffer = g_game_work.draw_buffer;
 
-    scratch->ordering_table = &state->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->packet_cursor = packet_start;
+    scratch->packet_cursor = draw_buffer->packetCursor;
+    scratch->ordering_table = &draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
 
             /* This address is needed only by the loop's terminal writeback. */
     {
         GpuContext **state_slot = &g_game_work.draw_buffer;
 
         if (particle_quad_count > 0) {
-            vertices = particle_quad_vertices;
-            vertex_record = vertices;
 
             do {
                 POLY_G4 *quad;
-                RotatingQuadVertex *next_row;
-                RotatingQuadVertex *next_right_ptr;
                 u32 next_right_xy;
                 s32 row_start;
+                s32 next_column;
                 s32 next_row_index;
                 u16 row_z;
                 u16 next_row_z;
@@ -51,20 +45,18 @@ s32 draw_adjacent_row_quads(struct RadialColorEffectBody *unused_effect, struct 
                 EmptyCallArg late_stores;
 
                 row_start = quad_index & ~0xF;
+                next_column = (quad_index + 1) & 0xF;
                 quad = scratch->packet_cursor;
                 scratch->packet_cursor = quad + 1;
-                scratch->vertices[0].packed.xy = vertex_record->xy.word;
-                scratch->vertices[1].packed.xy = vertices[row_start + ((quad_index + 1) & 0xF)].xy.word;
-                next_row = vertices + 16;
-                /* BYTES: indexing next_row adds the index to the base in the other order. */
-                next_right_ptr = (RotatingQuadVertex *)((row_start + ((quad_index + 1) & 0xF)) * 8 + (unsigned long)next_row);
-                scratch->vertices[2].packed.xy = next_row[quad_index].xy.word;
-                next_right_xy = next_right_ptr->xy.word;
-                row_z = vertex_record->z;
+                scratch->vertices[0].packed.xy = particle_quad_vertices[quad_index].xy.word;
+                scratch->vertices[1].packed.xy = particle_quad_vertices[row_start + next_column].xy.word;
+                scratch->vertices[2].packed.xy = (particle_quad_vertices + 16)[quad_index].xy.word;
+                next_right_xy = (particle_quad_vertices + 16)[row_start + next_column].xy.word;
+                row_z = particle_quad_vertices[quad_index].z;
                 scratch->vertices[0].packed.z = row_z;
                 scratch->vertices[1].packed.z = row_z;
                 next_row_index = quad_index + 16;
-                next_row_z = vertices[next_row_index].z;
+                next_row_z = particle_quad_vertices[next_row_index].z;
 
                 last_corner = &scratch->vertices[3].packed.xy;
                 /* BYTES: The trailing argument keeps the final corner stores after the output addresses. */
@@ -106,7 +98,6 @@ s32 draw_adjacent_row_quads(struct RadialColorEffectBody *unused_effect, struct 
                                   draw_mode);
                 }
 
-                vertex_record++;
                 quad_index++;
             } while (quad_index < particle_quad_count);
         }

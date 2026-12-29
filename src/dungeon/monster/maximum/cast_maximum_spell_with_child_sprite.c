@@ -1,214 +1,103 @@
-#include "dungeon/monster/sentinel_sprite.h"
-#include "dungeon/monster/dragon.h"
-#include "sdk/libc.h"
-#include "shared/audio_commands.h"
-#include "shared/actor_status_flags.h"
-#include "common.h"
+#include "dungeon/monster/spell_turn.h"
 #include "dungeon/monster/maximum_frames.h"
-#include "shared/actor_action_flags.h"
-#include "shared/sprite_frame_state.h"
-#include "shared/def_table.h"
-#include "shared/object_node.h"
-#include "shared/record_ptrs.h"
-#include "shared/slus_callbacks.h"
-#include "shared/game_work.h"
-#include "shared/dungeon_status.h"
-#include "shared/entity.h"
-#include "engine/cd.h"
-#include "dungeon/player/object.h"
-#include "dungeon/system.h"
+#include "dungeon/monster/sentinel_sprite.h"
+#include "dungeon/effect/sprite.h"
+#include "dungeon/monster/turn_dispatch.h"
 #include "engine/node/allocation.h"
-#include "dungeon/actor/status.h"
-#include "engine/graphics.h"
-#include "engine/node.h"
-#include "dungeon/item.h"
-#include "dungeon/actor.h"
-#include "dungeon/actor/state_ids.h"
+#include "engine/node/registration.h"
+#include "shared/slus_callbacks.h"
 
-/* Updates an actor action, its visual effect, and completion cleanup. */
-/* Starts a targeted spell with a child sprite on frame 45, releases the child after animation, and
- * restores movement. */
-void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 action_id;
-    struct SpriteBundle **action_value;
-    SpriteFrameState *target_sprite;
-    s32 effect_anim;
-    s16 use_player;
-    u16 saved_pos[4];
-    u16 sprite_flags;
-    u16 sprite_angle;
-    ActorAbility *ability;
-    s32 state;
-    SpriteFrameState *effect_sprite;
-    SentinelSpriteNode *new_effect;
-    ActorRecord *target;
-    SentinelSpriteNode *stored_effect;
+enum {
+    MAXIMUM_SPELL_RELEASE_FRAME = 4,
+    MAXIMUM_SPELL_HOLD_TICKS = 3,
+    MAXIMUM_SPELL_CHILD_TABLE = 45,
+    MAXIMUM_SPELL_CHILD_HEIGHT = 128
+};
 
-    state = body->action_phase;
-    use_player = 0;
-    switch (state) {
-    case ACTOR_SPELL_CAST:
-        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
-            action_id = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
-            switch (action_id) {
-            case TURN_ACTION_COMBINED_3:
-                use_player = 1;
-            /* fallthrough */
-            case TURN_ACTION_ABILITY_3:
-                ability = &actor->creature.abilities[2];
-                break;
-            case TURN_ACTION_COMBINED_2:
-                use_player = 1;
-            /* fallthrough */
-            case TURN_ACTION_ABILITY_2:
-                ability = &actor->creature.abilities[1];
-                break;
-            case TURN_ACTION_COMBINED_1:
-                use_player = 1;
-            /* fallthrough */
-            case TURN_ACTION_ABILITY_1:
-                ability = &actor->creature.abilities[0];
-                break;
-            default:
-                ability = NULL;
-                break;
-            }
-        } else {
-            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
-            case TURN_ACTION_ABILITY_3:
-                ability = &actor->creature.abilities[2];
-                break;
-            case TURN_ACTION_ABILITY_2:
-                ability = &actor->creature.abilities[1];
-                break;
-            case TURN_ACTION_ABILITY_1:
-                ability = &actor->creature.abilities[0];
-                break;
-            default:
-                ability = NULL;
-                break;
-            }
-        }
+/* Maximum adds a translucent child sprite above the caster. */
+void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *position,
+                                          SpriteFrameState *sprite, ActorRecord *actor) {
+    s16 combined_cast = 0;
+    SentinelSpriteNode *effect;
+    SpriteFrameState *child_sprite;
+
+    switch (body->action_phase) {
+    case ACTOR_SPELL_CAST: {
+        ActorAbility *ability;
+
+        SELECT_SPELL_ABILITY(actor, ability, combined_cast);
         if (ability->id != 0) {
-            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
-            if (use_player != 0) {
-                target = primary_actor_record;
-                actor->creature.target = target;
-                target_sprite = NODE_HEADER(target)->sprite;
-                actor->creature.target_tile_x = target_sprite->tile_x;
-                actor->creature.target_tile_y = target_sprite->tile_y;
-            } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
-                target = actor->creature.target;
-                if (target != NULL) {
-                    target_sprite = NODE_HEADER(target)->sprite;
-                    actor->creature.target_tile_x = target_sprite->tile_x;
-                    actor->creature.target_tile_y = target_sprite->tile_y;
-                }
-            } else {
-                actor->creature.target = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y,
-                    actor->creature.facing, SPELL_CAST_SCAN_TILES);
-                actor->creature.target_tile_x = abs(actor->creature.target_tile_x);
-                actor->creature.target_tile_y = abs(actor->creature.target_tile_y);
-            }
-            saved_pos[0] = motion->x.w.i;
-            saved_pos[1] = motion->y.w.i;
-            saved_pos[2] = motion->z.w.i;
-            if (create_actor_spell_effect(actor, ability, use_player, &body->action_state_flags) == 0) {
+            aim_spell(body, actor, sprite, ability, combined_cast);
+            copy_unused_spell_origin(position);
+
+            if (!try_start_spell_effect(body, actor, ability, combined_cast)) {
                 return;
             }
-            sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            play_sound_if_enabled(AUDIO_SPELL_CAST);
+            start_pose_with_sound(sprite);
             body->action_phase++;
-            new_effect = (SentinelSpriteNode *)allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-            body->action_work.effect_node = new_effect;
-            if (new_effect == NULL) {
+
+            /* Allocation failure skips only the child. The spell has already started. */
+            effect = (SentinelSpriteNode *)allocate_list_node(
+                NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+            body->action_work.effect_node = effect;
+            if (effect == NULL) {
                 return;
             }
-            register_node(&new_effect->header, project_sprite_chain);
-            new_effect->header.update_callback = effect_update_tag;
-            new_effect->header.position->x.v = motion->x.v;
-            new_effect->header.position->y.v = motion->y.v;
-            new_effect->header.position->z.v = motion->z.v - 0x800000;
-            new_effect->body.removal_sentinel = 0;
-            effect_sprite = new_effect->header.sprite;
-            new_effect->body.facing = actor->creature.facing;
-            action_value = sprite->animation_resource;
-            effect_sprite->scale_x = effect_sprite->scale_y = ONE;
-            effect_sprite->animation_resource = action_value;
-            sprite_flags = sprite->flags;
-            effect_anim = 0x2D;
-            effect_sprite->flags = sprite_flags;
-            sprite_angle = sprite->clut;
-            effect_sprite->tpage_abr = 0;
-            effect_sprite->flags = sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-            effect_sprite->clut = sprite_angle - CLUT_ROWS(2);
-            effect_sprite->color.word = sprite->color.word;
-            select_sprite_entry(effect_sprite, effect_anim, 0);
-            return;
-        } else {
-            motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            g_dungeon_status.active_actor = 0;
-            primary_actor_record->action_data.halves.high--;
-            advance_status_timers(actor);
-            actor->creature.pending_turn_updates--;
-            body->action_callback.handler = dispatch_monster_actions_without_special;
-            actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
-            actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+            register_node(&effect->header, project_sprite_chain);
+            effect->header.update_callback = advance_sprite_removing_on_sentinel;
+            effect->header.position->x.v = position->x.v;
+            effect->header.position->y.v = position->y.v;
+            effect->header.position->z.v =
+                position->z.v - WORLD_UNITS(MAXIMUM_SPELL_CHILD_HEIGHT);
+            effect->body.removal_sentinel = 0;
+            child_sprite = effect->header.sprite;
+            effect->body.facing = actor->creature.facing;
+
+            child_sprite->animation_resource = sprite->animation_resource;
+            child_sprite->scale_x = child_sprite->scale_y = ONE;
+            child_sprite->flags = sprite->flags;
+            child_sprite->clut = sprite->clut - CLUT_ROWS(2);
+            child_sprite->tpage_abr = 0;
+            child_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            child_sprite->color.word = sprite->color.word;
+            select_sprite_entry(child_sprite, MAXIMUM_SPELL_CHILD_TABLE, 0);
             return;
         }
+
+        spend_empty_spell_turn(position, sprite, actor);
+        return_from_empty_spell(body, actor, dispatch_monster_actions_without_special);
+        return;
+    }
+
     case ACTOR_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth() != 0) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        body->action_phase++;
-    /* fallthrough */
+        resume_pose_and_advance(body, sprite);
+        /* Fall through so the next phase starts this tick. */
+
     case ACTOR_SPELL_FINISH:
-        stored_effect = body->action_work.effect_node;
-        if (stored_effect != NULL) {
-            new_effect = stored_effect;
-            effect_sprite = new_effect->header.sprite;
-            if (effect_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-                new_effect->body.removal_sentinel = 0xFF;
+        if (body->action_work.effect_node != NULL) {
+            effect = body->action_work.effect_node;
+            child_sprite = effect->header.sprite;
+            if (spell_pose_ended(child_sprite)) {
+                /* The child's update handles removal. */
+                effect->body.removal_sentinel = 0xFF;
                 body->action_work.effect_node = NULL;
             }
         }
-        if ((sprite->frame_index == 4 && (sprite->flags & SPRITE_ANIM_STEPPED)) ||
-            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            sprite->flags |= SPRITE_ANIM_PAUSED;
-            body->action_timer = 3;
-            body->action_state_flags |= ACTION_SPELL_RELEASED;
-        }
-        body->action_timer--;
-        if (body->action_timer <= 0) {
-            body->action_timer = 0;
-            sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        }
-        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        advance_spell_pose(body, sprite, MAXIMUM_SPELL_RELEASE_FRAME, MAXIMUM_SPELL_HOLD_TICKS);
+        if (!spell_pose_ended(sprite)) {
             return;
         }
-        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if (sprite->frameTable != maximum_direction_frames) {
-            SELECT_VIEW_FRAMES(sprite, maximum_direction_frames, actor->creature.facing);
-        }
-        if (g_dungeon_status.active_actor != 0) {
+        stop_at_tile_center(position, sprite);
+        select_view_frames_if_changed(sprite, actor, maximum_direction_frames);
+
+        if (action_slot_occupied()) {
             return;
         }
-        g_dungeon_status.activity_counts.parts.pending_action_count--;
-        sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        body->action_callback.handler = dispatch_monster_actions_without_special;
-        advance_status_timers(actor);
-        if (actor->creature.pending_turn_updates > 0) {
-            actor->creature.pending_turn_updates--;
-        }
-        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
-        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        play_sound_if_enabled(AUDIO_FADE_CD_FAST);
-        return;
-    default:
+        finish_turn_spending_if_left(body, sprite, actor, dispatch_monster_actions_without_special);
         return;
     }
 }

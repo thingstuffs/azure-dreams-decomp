@@ -1,4 +1,3 @@
-#include "dungeon/actor/actor_page.h"
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "shared/game_state.h"
 #include "shared/entity.h"
@@ -39,41 +38,35 @@ enum ReturnSacrificeState {
     RETURN_SACRIFICE_WAIT_EFFECT = 17,
 };
 
+static __inline__ void release_sacrifice_tile(SpriteFrameState *coords, u32 state_flags)
+{
+    s32 x = coords->tile_x;
+    s32 y = coords->tile_y;
+    s32 mask = TILE_OTHER_SIDE_COUNT_MASK;
+
+    if (state_flags & ACTOR_PLAYER_SIDE) {
+        mask = TILE_PLAYER_SIDE_COUNT_MASK;
+    }
+    update_map_cell_flags_with_item_limit(x, y, mask);
+}
+
 /* Advance the object effect through fading, tile cleanup, and completion. */
 void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     ReturnMagicClipDraw effect_args;
     s32 object_slot;
-    s32 release_flags;
-    s32 tile_flags;
-    DungeonObjectFlagPage *flags_page;
     DungeonItemEntry *linked_object;
-    s32 effect_param;
-    s32 effect_flags;
-    ActorRecord *marked_object;
+    s32 ground_height;
     s32 faded_shade;
-    u16 vertex_x;
-    u16 vertex_y;
-    u16 vertex_z;
+    u16 actor_x;
+    u16 actor_y;
+    u16 actor_z;
     u8 shade;
     SpriteFrameState *object_coords;
     ObjectNodeHeader *object_base;
-    ActorRecord *source_object;
 
-    ObjectPosition *object_vertices;
-    ActorRecord *finished_object;
-    ActorRecord *release_object;
-    u32 release_y;
-    s32 release_status;
-    s32 release_x;
-    ActorRecord *expired_object;
-    u32 expired_y;
-    s32 expired_status;
-    s32 expired_x;
-    ObjectNodeHeader *final_object;
+    ObjectPosition *actor_position;
     u16 final_flags;
-    u16 *node_flags;
     ActorRecord *effect_object;
-    GameState *slots_page;
 
     switch (effect->phase) {
     case RETURN_SACRIFICE_INIT:
@@ -89,16 +82,16 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         object_base = NODE_HEADER(effect->actor);
         unlink_node(object_base);
         retire_first_tracked_effect_by_owner(object_base);
-        object_vertices = object_base->position;
-        vertex_x = object_vertices->x.w.i;
-        motion->x.w.i = vertex_x;
-        motion->velocity_x.w.i = vertex_x;
-        vertex_y = object_vertices->y.w.i;
-        motion->y.w.i = vertex_y;
-        motion->velocity_y.w.i = vertex_y;
-        vertex_z = object_vertices->z.w.i;
-        motion->z.w.i = vertex_z;
-        motion->velocity_z.w.i = vertex_z;
+        actor_position = object_base->position;
+        actor_x = actor_position->x.w.i;
+        motion->x.w.i = actor_x;
+        motion->velocity_x.w.i = actor_x;
+        actor_y = actor_position->y.w.i;
+        motion->y.w.i = actor_y;
+        motion->velocity_y.w.i = actor_y;
+        actor_z = actor_position->z.w.i;
+        motion->z.w.i = actor_z;
+        motion->velocity_z.w.i = actor_z;
         register_node(NODE_HEADER(effect), draw_linked_oriented_mesh_quads);
         sprite->tpage_abr = BLEND_ADD;
         sprite->source = return_magic_sprite_data;
@@ -110,7 +103,7 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         effect->phase++;
     /* fallthrough */
     case RETURN_SACRIFICE_FADE_OUT:
-        shade = (u8) sprite->color.word;
+        shade = sprite->color.c.r;
         faded_shade = shade - (shade / effect->ticks_left);
         sprite->color.c.r = faded_shade;
         sprite->color.c.b = faded_shade;
@@ -126,23 +119,14 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         if (linked_object != 0) {
             object_slot = release_familiar_and_clear_item(linked_object, 0);
             if (object_slot < TOWN_MONSTER_COUNT) {
-                slots_page = GAME_STATE;
-                slots_page->town_monsters[object_slot].species = 0;
+                GAME_STATE->town_monsters[object_slot].species = 0;
                 CLEAR_ITEM_ENTRY(&GAME_STATE->town_monster_entries[object_slot]);
             }
         }
         if (get_entity_effect_value(&effect->actor->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
-            release_object = effect->actor;
-            release_status = release_object->creature.state_flags;
-            object_coords = NODE_HEADER(release_object)->sprite;
-            release_status &= ACTOR_PLAYER_SIDE;
-            release_x = object_coords->tile_x;
-            release_y = object_coords->tile_y;
-            release_flags = TILE_OTHER_SIDE_COUNT_MASK;
-            if (release_status) {
-                release_flags = TILE_PLAYER_SIDE_COUNT_MASK;
-            }
-            update_map_cell_flags_with_item_limit(release_x, release_y, release_flags);
+            u32 state_flags = effect->actor->creature.state_flags;
+            object_coords = NODE_HEADER(effect->actor)->sprite;
+            release_sacrifice_tile(object_coords, state_flags);
         }
         unlink_entity_node(effect->actor);
         display_message_after_actor_name(effect->actor, return_magic_sacrifice_message);
@@ -156,24 +140,24 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
             effect_object->creature.ground_height, return_effect_sprite_source, 0x2800, 0x208020, &begin_return_magic_for_player_and_familiars) == 0) {
             return;
         }
-        /* BYTES: Naming the shared flags changes the removal code. */
-        flags_page = (DungeonObjectFlagPage *)0x80080000;
-        marked_object = effect->actor;
-        NODE_HEADER(marked_object)->flags |= NODE_REMOVE;
-        effect_flags = flags_page->objects.flags;
-        effect_flags |= OBJECT_REMOVE_PENDING;
-        flags_page->objects.flags = effect_flags;
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        flags_page->objects.flags = effect_flags;
+        {
+            s32 pending;
+
+            NODE_HEADER(effect->actor)->flags |= NODE_REMOVE;
+            /* BYTES: the word is read once and stored for each node; NODE_MARK_REMOVE reads it again. */
+            pending = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+            object_flag_block.flags = pending;
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
+            object_flag_block.flags = pending;
+        }
         return;
     case RETURN_SACRIFICE_ACTOR_EFFECT:
-        source_object = effect->actor;
-        object_coords = NODE_HEADER(source_object)->sprite;
-        effect_object = source_object;
-        effect_param = effect_object->creature.ground_height;
+        object_coords = NODE_HEADER(effect->actor)->sprite;
+        effect_object = effect->actor;
+        ground_height = effect_object->creature.ground_height;
         return_magic_effect_object = effect_object;
         if (create_five_point_effect(object_coords->tile_x, object_coords->tile_y,
-            effect_param, return_effect_sprite_source, 0x2800, 0x208020, &create_and_store_pending_actor_fade) == 0) {
+            ground_height, return_effect_sprite_source, 0x2800, 0x208020, &create_and_store_pending_actor_fade) == 0) {
             return;
         }
         effect->ticks_left = 0x3C;
@@ -185,42 +169,24 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
             return;
         }
         detach_record_and_update_slot_state(effect->actor);
-        if (get_entity_effect_value(&effect->actor->creature, STATUS_NO_TILE_OCCUPANCY) != 0) {
-            unlink_entity_node(effect->actor);
-            finished_object = effect->actor;
-            node_flags = &NODE_HEADER(finished_object)->flags;
-            *node_flags |= NODE_REMOVE;
-            final_object = return_magic_fade_object;
-            /* BYTES: Naming the shared flags changes the removal code. */
-            flags_page = (DungeonObjectFlagPage *)0x80080000;
-            effect_flags = flags_page->objects.flags;
-        } else {
-            expired_object = effect->actor;
-            expired_status = expired_object->creature.state_flags;
-            object_coords = NODE_HEADER(expired_object)->sprite;
-            expired_status &= ACTOR_PLAYER_SIDE;
-            expired_x = object_coords->tile_x;
-            expired_y = object_coords->tile_y;
-            tile_flags = TILE_OTHER_SIDE_COUNT_MASK;
-            if (expired_status) {
-                tile_flags = TILE_PLAYER_SIDE_COUNT_MASK;
-            }
-            update_map_cell_flags_with_item_limit(expired_x, expired_y, tile_flags);
-            unlink_entity_node(effect->actor);
-            finished_object = effect->actor;
-            node_flags = &NODE_HEADER(finished_object)->flags;
-            *node_flags |= NODE_REMOVE;
-            final_object = return_magic_fade_object;
-            /* BYTES: Naming the shared flags changes the removal code. */
-            flags_page = (DungeonObjectFlagPage *)0x80080000;
-            effect_flags = flags_page->objects.flags;
+        if (get_entity_effect_value(&effect->actor->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
+            u32 state_flags = effect->actor->creature.state_flags;
+            object_coords = NODE_HEADER(effect->actor)->sprite;
+            release_sacrifice_tile(object_coords, state_flags);
         }
-        final_flags = final_object->flags;
-        effect_flags |= OBJECT_REMOVE_PENDING;
-        flags_page->objects.flags = effect_flags;
-        final_object->flags = final_flags | NODE_REMOVE;
-        NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        flags_page->objects.flags = effect_flags;
+        unlink_entity_node(effect->actor);
+        {
+            s32 pending;
+
+            NODE_HEADER(effect->actor)->flags |= NODE_REMOVE;
+            /* BYTES: the word is read once, and stored before the mark of the picture; NODE_MARK_REMOVE differs. */
+            final_flags = return_magic_fade_object->flags | NODE_REMOVE;
+            pending = object_flag_block.flags | OBJECT_REMOVE_PENDING;
+            object_flag_block.flags = pending;
+            return_magic_fade_object->flags = final_flags;
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
+            object_flag_block.flags = pending;
+        }
         return;
     default:
         return;

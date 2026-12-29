@@ -7,7 +7,8 @@
 #include "frontend/card/server_aliases.h"
 #include "frontend/card/save_operation.h"
 
-/* Arm the task's next callback: ready slot -> attach the sub-object, otherwise detach it. */
+/* Show loading progress and start the countdown for an occupied slot, or show the no-saved-game notice for an empty
+ * one. */
 void card_dev_start_slot_load_or_report_empty(CardSaveOperationBody *task)
 {
     ObjectNodeHeader *owner;

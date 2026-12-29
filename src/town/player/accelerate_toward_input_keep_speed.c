@@ -5,6 +5,7 @@
 #include "sdk/libgte.h"
 #include "town.h"
 #include "town/player.h"
+#include "town/system.h"
 
 /*
  * Adds sine/cosine input acceleration scaled by 64 and limits the resulting vector to its previous
@@ -17,13 +18,13 @@ void accelerate_toward_input_with_speed_cap(ObjectPosition *motion) {
     s32 old_magnitude;
     s32 new_magnitude;
 
-    angle = input_angle_with_offset(g_game_work.buttons, g_game_work.view.camera_rotation.parts.viewAngle);
+    angle = input_angle_with_offset(g_game_work.controller.held, g_game_work.view.camera_rotation.parts.viewAngle);
     if (angle != -1) {
         delta_x = rsin(angle) << 6;
         delta_y = rcos(angle) << 6;
         old_magnitude = estimate_vector_length(motion->velocity_x.v, motion->velocity_y.v);
-        if (old_magnitude <= 0x7FFFF) {
-            old_magnitude = 0x80000;
+        if (old_magnitude < WORLD_UNITS(8)) {
+            old_magnitude = WORLD_UNITS(8);
         }
         motion->velocity_x.v += delta_x;
         motion->velocity_y.v += delta_y;

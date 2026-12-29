@@ -30,7 +30,7 @@ void set_flag_object_heading_zero(TownObjectRecord *object);
 #include "town/person/state_updates.h"
 
 /* dispatch_status_triggered_handler.c */
-void restore_handler_when_animation_done(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void restore_handler_when_animation_done(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* forward_flag_state_update.c */
 void forward_flag_state_update(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
@@ -81,7 +81,7 @@ void play_follow_up_animation_when_done(TownObjectRecord *object, ObjectPosition
 void install_flipped_actor_tables_on_anim_done(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* reset_menu_state.c */
-void restore_cherrl_tables_after_animation(TownObjectRecord *menu, ObjectPosition *position, SpriteFrameState *sprite);
+void restore_cherrl_tables_after_animation(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* reset_mother_event_global_state.c */
 void reset_mother_event_global_state(TownObjectRecord *object);
@@ -111,7 +111,7 @@ void start_person_color_flash(TownObjectRecord *object, struct SceneCollider *co
 void start_short_animation_on_timeout(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* tick_counter_and_enter_state_three.c */
-void tick_counter_and_enter_state_three(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite, s32 check_arg);
+void tick_counter_and_enter_state_three(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite, s32 unused_arg);
 
 /* update_object_state_and_lookup.c */
 void turn_person_toward_face_or_player(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
@@ -121,19 +121,22 @@ void restore_person_heading_and_position(TownObjectRecord *object, TownObjectRec
 
 void step_heading_turn_sequence_reversed(TownObjectRecord *sequence);
 
-extern void *flag_bits_reset_heading_entries[];
-extern void *update_after_flag_clear_heading_entries[];
-extern void *actor_state_switch_heading_entries[];
-extern void *mother_event_object_state_heading_entries[];
-extern void **town_slot_2_animation_tables[];
+extern TownAnimationSource flag_bits_reset_heading_entries[];
+extern TownAnimationSource update_after_flag_clear_heading_entries[];
+extern TownAnimationSource actor_state_switch_heading_entries[];
+extern TownAnimationSource mother_event_object_state_heading_entries[];
+extern TownAnimationSource *town_slot_2_animation_tables[];
 extern PersonDescriptor town_slot_2_descriptor[];
 extern TownStateHandler town_slot_2_state_handlers[];
 extern TownIndexedHandler town_slot_2_indexed_handlers[];
-extern void *reaction_object_heading_entries[];
-extern void *entity_action_state_heading_entries[];
+extern TownAnimationSource reaction_object_heading_entries[];
+extern TownAnimationSource entity_action_state_heading_entries[];
 extern u16 town_saved_motion_heading;
 
-extern s8 D_80082710;
+/* The motion_id of one person's slot in object_index_slots; as with reacting_person_motion_id, every copy of
+ * start_timed_actor_animation clears the slot of its own person (here person 22). */
+extern s8 animated_person_motion_id;
+
 void invoke_state_indexed_callback(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 extern TownIndexedHandler person_flag_state_callbacks[];
 extern TownIndexedHandler person_state_callbacks[];

@@ -37,8 +37,6 @@ typedef struct EffectAndInitializeSpriteBody {
     u16 elapsed_ticks; /* counted, not read */
 } EffectAndInitializeSpriteBody;
 
-/* Updates an effect that follows its source, arcs to a target, then grows and brightens. */
-
 
 /* Updates a rotating effect, fades and shrinks its sprite, and flags completion. */
 
@@ -104,12 +102,12 @@ typedef struct ThreeWayTargetSpellBody {
 extern SpritePartCommand three_way_target_effect_sprite_source[];
 
 void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
-void create_homing_arc_sprite(ObjectNodeHeader *effect_data, u16 *effect_param, SpritePartCommand *sprite_source);
+void create_homing_arc_sprite(ObjectNodeHeader *source_node, u16 *spell_context, SpritePartCommand *sprite_source);
 void update_circling_offset_effect(TexturedOffsetObjectBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void create_textured_offset_object(EffectWithEndpointsBody *source_object);
 void move_emitter_and_spawn_orbit_sprites(EffectWithEndpointsBody *body);
-void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, ObjectPosition *start_pos, ObjectPosition *end_pos,
-    s16 setting, MATRIX transform, SVECTOR direction);
+void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *owner, ObjectPosition *start_pos, ObjectPosition *end_pos,
+    s16 phase, MATRIX transform, SVECTOR direction);
 void update_heat_wave_spell(ThreeWayTargetSpellBody *effect_arg, ObjectPosition *position);
 #include "dungeon/player/actor_sprite_sources.h"
 #endif

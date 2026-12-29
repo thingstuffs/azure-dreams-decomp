@@ -54,7 +54,7 @@ s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused_position,
             if (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_FIRST_VISIT) {
                 target_kind = lifted->creature.species;
                 if ((target_kind == MONSTER_KEWNE_FIRST_VISIT) || (target_kind == MONSTER_KEWNE)) {
-                    if (g_game_work.pressed_buttons & PAD_CROSS) {
+                    if (g_game_work.controller.pressed & PAD_CROSS) {
                         play_sound_if_enabled(AUDIO_REFUSED);
                         display_message_after_actor_name(action->carried_or_pushed_object, dungeon_lift_floor_forbidden_tail_message);
                         tail_result = 0;

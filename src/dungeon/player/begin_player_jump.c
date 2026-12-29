@@ -11,10 +11,10 @@
 
 /* Start the player's jump with its sound and show a frame for the facing; while carrying something, mark the current
  * animation as ended instead of changing frames. */
-void begin_player_jump(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
-    state->action_id = PLAYER_STATE_JUMP;
-    state->action_phase = 0;
-    state->action_callback.handler = 0;
+void begin_player_jump(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+    body->action_id = PLAYER_STATE_JUMP;
+    body->action_phase = 0;
+    body->action_callback.handler = 0;
     if (actor->creature.state_flags & ACTOR_CARRYING) {
         sprite->flags |= SPRITE_ANIM_ENDED;
     } else {
@@ -22,6 +22,6 @@ void begin_player_jump(ActorRecord *state, ObjectPosition *unused_position, Spri
         set_sprite_animation_frame(sprite, actor_attack_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
     }
     play_sound_if_enabled(AUDIO_JUMP);
-    state->action_timer = 0;
-    state->action_work.player.input_flags &= ~PLAYER_ON_GROUND;
+    body->action_timer = 0;
+    body->action_work.player.input_flags &= ~PLAYER_ON_GROUND;
 }

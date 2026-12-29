@@ -6,7 +6,7 @@
 #include "dungeon/effect/shade_callbacks_api.h"
 
 /* Moves a particle while halving its velocity and fading its saved color over the remaining lifetime. */
-void advance_damped_effect_motion_and_color(SpriteDecayState *state, ObjectPosition *motion, SpriteFrameState *unused_sprite)
+void advance_damped_effect_motion_and_color(SpriteDecayState *particle, ObjectPosition *motion, SpriteFrameState *unused_sprite)
 {
     s16 remaining;
 
@@ -16,12 +16,12 @@ void advance_damped_effect_motion_and_color(SpriteDecayState *state, ObjectPosit
     motion->velocity_x.v /= 2;
     motion->velocity_y.v /= 2;
     motion->velocity_z.v /= 2;
-    state->faded.c.r = state->initial.c.r * state->life / state->initial_life;
-    state->faded.c.g = state->initial.c.g * state->life / state->initial_life;
-    state->faded.c.b = state->initial.c.b * state->life / state->initial_life;
-    remaining = --state->life;
-    state->display.word = state->faded.word;
+    particle->faded.c.r = particle->initial.c.r * particle->life / particle->initial_life;
+    particle->faded.c.g = particle->initial.c.g * particle->life / particle->initial_life;
+    particle->faded.c.b = particle->initial.c.b * particle->life / particle->initial_life;
+    remaining = --particle->life;
+    particle->display.word = particle->faded.word;
     if (remaining <= 0) {
-        NODE_MARK_REMOVE(state);
+        NODE_MARK_REMOVE(particle);
     }
 }

@@ -10,7 +10,7 @@
 
 
 
-/* Installs the object sets of scene 42, raises the best takoyaki score to at least 40 and resets the scene's event
+/* Installs the object sets of scene 42, raises the best tako game score to at least 40 and resets the scene's event
  * counter and flags. */
 void init_sbs42_scene_and_tako_score_floor(void)
 {

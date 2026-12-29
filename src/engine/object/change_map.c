@@ -15,10 +15,11 @@
 /* Updates the runtime state from an input record and invokes its callback. */
 void change_map(struct InputRecord *map_request)
 {
+    s16 *selector;
     s32 check_result;
     TownRectangle *entry;
     s16 *sound_selection;
-    MapRuntimeState *state;
+    MapRuntimeState *map_change;
     CdReadCommand *descriptor;
     MapChangeCallback callback;
     u16 entry_index;
@@ -28,15 +29,13 @@ void change_map(struct InputRecord *map_request)
     map_change_state.previous_scene_selector = map_runtime_state.scene_selector;
     map_runtime_state.previous_map_index = map_runtime_state.map_index;
     map_change_state.previous_map_index = map_runtime_state.map_index;
-    map_change_state.scene_selector = map_request->scene_selector;
+    selector = &map_request->scene_selector;
+    map_change_state.scene_selector = *selector;
     entry_index = map_request->map_index;
     map_change_state.map_index = entry_index;
     town_map_variant = entry_index;
-    /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
-    do {
-    } while (0);
 
-    if (map_request->scene_selector == SCENE_TOWN) {
+    if (*selector == SCENE_TOWN) {
         entry = &town_building_records[map_request->map_index].position_entry;
     } else {
         entry = &town_map_variants[map_request->map_index].position_entry;
@@ -49,25 +48,25 @@ void change_map(struct InputRecord *map_request)
         scene_music_hold = 1;
     }
 
-    state = &map_change_state;
+    map_change = &map_change_state;
     callback = map_request->callback;
-    state->position = entry;
-    state->callback = callback;
-    state->x_offset = map_request->x_offset;
-    state->y_offset = map_request->y_offset;
-    state->facing_angle = town_facing_angles[map_request->facing_index & 3];
-    state->no_player = map_request->no_player;
+    map_change->position = entry;
+    map_change->callback = callback;
+    map_change->x_offset = map_request->x_offset;
+    map_change->y_offset = map_request->y_offset;
+    map_change->facing_angle = town_facing_angles[map_request->facing_index & 3];
+    map_change->no_player = map_request->no_player;
     descriptor = map_request->descriptor;
     if (descriptor != 0) {
-        if (state->scene_selector != SCENE_PLACE) {
-            state->next_descriptor = &map_change_optional_resource_descriptor;
+        if (map_change->scene_selector != SCENE_PLACE) {
+            map_change->next_descriptor = &map_change_optional_resource_descriptor;
         } else {
-            state->next_descriptor = descriptor;
+            map_change->next_descriptor = descriptor;
         }
     }
 
     if (map_change_state.callback != 0) {
-        map_change_state.callback(state, descriptor);
+        map_change_state.callback(map_change, descriptor);
     }
 
     request_scene_state_with_parameters(map_request->scene_selector,

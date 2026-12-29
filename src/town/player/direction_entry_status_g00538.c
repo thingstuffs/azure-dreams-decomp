@@ -1,6 +1,7 @@
 /* direction entry status. */
 #include "town/player/direction_entry_status_g00538.h"
 #include "town/player.h"
+#include "town/system.h"
 
 /*
  * Converts held buttons to a camera-relative eight-way direction and searches four available slots
@@ -17,7 +18,7 @@ s32 select_entry_by_input_direction(MovingCollider *collider)
     s32 direction_index;
     SceneCollider *entry;
 
-    angle = input_angle_with_offset(g_game_work.buttons, g_game_work.view.camera_rotation.parts.viewAngle);
+    angle = input_angle_with_offset(g_game_work.controller.held, g_game_work.view.camera_rotation.parts.viewAngle);
     if (angle != -1) {
         direction_index = 0;
         direction = ((angle + ANGLE_STEP / 2) / ANGLE_STEP) & DIRECTION_MASK;
@@ -53,7 +54,7 @@ s32 get_status_active_entry_matching_direction(MovingCollider *entries)
     s32 entry_index;
     SceneCollider *entry;
 
-    angle = input_angle_with_offset(g_game_work.buttons, g_game_work.view.camera_rotation.parts.viewAngle);
+    angle = input_angle_with_offset(g_game_work.controller.held, g_game_work.view.camera_rotation.parts.viewAngle);
     if (angle != -1) {
         entry_index = 0;
         direction = ((angle + ANGLE_STEP / 2) / ANGLE_STEP) & DIRECTION_MASK;

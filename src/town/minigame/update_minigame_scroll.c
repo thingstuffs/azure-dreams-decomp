@@ -2,7 +2,7 @@
 #include "town/minigame.h"
 
 
-/* Updates scrolling through 12 positions, accelerating or settling according to state. */
+/* Accelerate the slot reel through a strip of 12 positions and ease its scroll offset back to zero when stopping. */
 void update_slot_reel(SlotReelBody *reel)
 {
     switch (reel->state) {

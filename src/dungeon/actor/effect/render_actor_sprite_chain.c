@@ -8,21 +8,21 @@
 #include "dungeon/actor/state.h"
 
 /* Draw each sprite of a linked effect chain that is not hidden, with that entry's vertex y offset. */
-s32 render_status_linked_sprite_chain(StatusLinkedRenderBody *initial_state, ObjectPosition *position, SpriteFrameState *sprite)
+s32 render_status_linked_sprite_chain(StatusLinkedRenderBody *first_body, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    StatusLinkedRenderBody *state = initial_state;
+    StatusLinkedRenderBody *body = first_body;
     ObjectNodeHeader *next;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
 
     for (;;) {
-        scratch->vertex_y_offset = state->vertex_y_offset;
+        scratch->vertex_y_offset = body->vertex_y_offset;
         if (!(sprite->flags & SPRITE_HIDDEN)) {
-            project_sprite_commands(state, position, sprite, sprite->depth_bias);
+            project_sprite_commands(body, position, sprite, sprite->depth_bias);
         }
 
-        next = NODE_HEADER(state)->chain_next;
+        next = NODE_HEADER(body)->chain_next;
         if (next != 0) {
-            state = NODE_BODY(next);
+            body = NODE_BODY(next);
             position = next->position;
             sprite = next->sprite;
             continue;

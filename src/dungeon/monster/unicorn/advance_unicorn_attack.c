@@ -12,7 +12,7 @@
 enum UnicornAttackPhase {
     UNICORN_ATTACK_LAUNCH = 0, /* leave the ground; off screen do the damage at once and go to RETURN */
     UNICORN_ATTACK_RISE = 1, /* rise for four ticks */
-    UNICORN_ATTACK_LUNGE = 2, /* fly on for eight ticks, slower and slower, the last four on the spot */
+    UNICORN_ATTACK_BRAKE = 2, /* fly on for eight ticks, slower and slower, the last four on the spot */
     UNICORN_ATTACK_DROP = 3, /* drop for four ticks, then do the damage */
     UNICORN_ATTACK_LAND = 4, /* wait for the frames, then stand on the ground */
     UNICORN_ATTACK_RETURN = 0xFF, /* glide back to the tile centre, spend MP, give control back */
@@ -30,9 +30,9 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
     s32 velocity_x;
     s32 velocity_y;
     s32 velocity_z;
-    s32 tile_x_2;
+    s32 tile_origin_x;
     s32 position_x;
-    s32 tile_y_2;
+    s32 tile_origin_y;
     s32 position_y;
 
     direction = FACING_DIRECTION(actor->creature.facing);
@@ -82,7 +82,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         body->action_timer = 8; body->action_phase++;
         return;
 
-    case UNICORN_ATTACK_LUNGE:
+    case UNICORN_ATTACK_BRAKE:
         velocity_x = motion->velocity_x.v;
         velocity_y = motion->velocity_y.v;
         velocity_z = motion->velocity_z.v;
@@ -135,12 +135,12 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         return;
 
     case UNICORN_ATTACK_RETURN:
-        tile_x_2 = tile_origin(sprite->tile_x);
+        tile_origin_x = tile_origin(sprite->tile_x);
         position_x = motion->x.w.i - TILE_SIZE / 2;
-        motion->velocity_x.v = ((tile_x_2 - position_x) << 15) >> 1;
-        tile_y_2 = tile_origin(sprite->tile_y);
+        motion->velocity_x.v = ((tile_origin_x - position_x) << 15) >> 1;
+        tile_origin_y = tile_origin(sprite->tile_y);
         position_y = motion->y.w.i - TILE_SIZE / 2;
-        motion->velocity_y.v = ((tile_y_2 - position_y) << 15) >> 1;
+        motion->velocity_y.v = ((tile_origin_y - position_y) << 15) >> 1;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }

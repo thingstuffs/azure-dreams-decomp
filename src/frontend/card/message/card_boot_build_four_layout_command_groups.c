@@ -6,7 +6,7 @@
 
 /* Builds four groups of drawing commands sized from the selected layout. */
 CommandSlot *card_boot_build_four_layout_command_groups(CommandSlot *buffer, CardDevDialogDisplay *layout) {
-    u8 ids[4];
+    u8 corner_flags[4];
     s32 i;
     u32 width;
     u32 height;
@@ -15,7 +15,7 @@ CommandSlot *card_boot_build_four_layout_command_groups(CommandSlot *buffer, Car
     CommandSlot *slot;
 
     slot = buffer;
-    memcpy(ids, card_dialog_frame_flags, sizeof(ids));
+    memcpy(corner_flags, card_dialog_frame_flags, sizeof(corner_flags));
     i = layout->layout_index * 4;
     width = card_dev_dialog_layouts[i] * 12;
     height = card_dev_dialog_layouts[i + 1] * 17;
@@ -27,7 +27,7 @@ CommandSlot *card_boot_build_four_layout_command_groups(CommandSlot *buffer, Car
         slot->color.height = (height + 8) / 2;
         slot->color.code = GPU_LINE_F3;
         slot->color.color = 0x101010;
-        slot->color.flags = ids[i];
+        slot->color.flags = corner_flags[i];
         slot++;
         slot->color.width = outer_width / 2;
         outer_height = height + 10;
@@ -35,7 +35,7 @@ CommandSlot *card_boot_build_four_layout_command_groups(CommandSlot *buffer, Car
         slot->color.height = outer_height >> 1;
         slot->color.code = GPU_LINE_F3;
         slot->color.color = 0x101010;
-        slot->color.flags = ids[i];
+        slot->color.flags = corner_flags[i];
         slot++;
         memcpy(slot, &card_dev_dialog_quad_template, sizeof(card_dev_dialog_quad_template));
         slot->color.color = 0x30BFC0;
@@ -44,7 +44,7 @@ CommandSlot *card_boot_build_four_layout_command_groups(CommandSlot *buffer, Car
         slot[1].colors.vertex3_color = 0x30BFC0;
         slot->color.width = (u16)(width + 8) / 2;
         slot->color.height = (height + 8) / 2;
-        slot->color.flags = ids[i];
+        slot->color.flags = corner_flags[i];
         slot += 2;
     }
     slot[-2].color.flags |= DISPLAY_LAST;

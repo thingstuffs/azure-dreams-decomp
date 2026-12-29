@@ -5,8 +5,9 @@
 #include "town/shop.h"
 #include "engine/resource.h"
 #include "shared/game_state.h"
+#include "town/shop/item_lookup.h"
 
-/* Collect pointers to enabled entries and terminate the list with 0. */
+/* Collects pointers to the occupied storage slots and ends the list with 0. */
 void collect_storage_item_pointers(DungeonItemEntry **entries, s32 entry_count) {
     DungeonItemEntry **output;
     DungeonItemEntry *storage;
@@ -40,16 +41,16 @@ s32 count_nonzero_entries(DungeonItemEntry **entries) {
 /* Allocates the storage item list, fills it up to the selected capacity and counts its entries; returns the list, or
  * null. */
 DungeonItemEntry **allocate_item_pointer_list(ItemMenuInputObject *menu) {
-    DungeonItemEntry **resourceHandle;
-    s32 resourceConfig;
+    DungeonItemEntry **storage_list;
+    s32 storage_capacity;
 
-    resourceHandle = allocate_node_body(0x100);
-    menu->lists[1] = resourceHandle;
-    if (resourceHandle != 0) {
-        resourceConfig = get_storage_capacity_by_home_rank();
-        menu->storage_capacity = resourceConfig;
-        collect_storage_item_pointers(menu->lists[1], resourceConfig);
-        menu->groups[1].entry_count = count_nonzero_entries(menu->lists[1]);
+    storage_list = allocate_node_body(0x100);
+    menu->lists[1] = storage_list;
+    if (storage_list != 0) {
+        storage_capacity = get_storage_capacity_by_home_rank();
+        menu->storage_capacity = storage_capacity;
+        collect_storage_item_pointers(menu->lists[ITEM_MOVE_MENU_STORAGE], storage_capacity);
+        menu->groups[1].count = count_nonzero_entries(menu->lists[1]);
         set_group_last_page_index(&menu->groups[1]);
     }
     return menu->lists[1];
@@ -58,23 +59,23 @@ DungeonItemEntry **allocate_item_pointer_list(ItemMenuInputObject *menu) {
 /* Copies the listed items back into the storage, up to the first empty entry, and clears the rest of the slots that
  * the player's home offers. */
 void write_back_item_table(ItemMenuInputObject *menu) {
-    DungeonItemEntry values[64];
+    DungeonItemEntry saved_items[64];
     DungeonItemEntry *item;
     s32 i;
 
     if (menu->lists[1] != 0) {
         for (i = 0; i < menu->storage_capacity; i++) {
-            item = menu->lists[1][i];
+            item = menu->lists[ITEM_MOVE_MENU_STORAGE][i];
             if (item == 0) {
                 break;
             }
-            values[i] = *item;
+            saved_items[i] = *item;
         }
         for (i = 0; i < menu->storage_capacity; i++) {
             if (menu->lists[1][i] == 0) {
                 break;
             }
-            GAME_STATE->storage_items[i] = values[i];
+            GAME_STATE->storage_items[i] = saved_items[i];
         }
         for (; i < menu->storage_capacity; i++) {
             CLEAR_ITEM_ENTRY(&GAME_STATE->storage_items[i]);
@@ -83,53 +84,53 @@ void write_back_item_table(ItemMenuInputObject *menu) {
     }
 }
 
-/* Initialize the record table pointer, stored value, and group index. */
+/* Points list 0 at the carried item list and sets its entry count and last page. */
 void init_item_list_group(ItemMenuInputObject *menu) {
-    menu->lists[0] = GAME_STATE->item_list;
-    menu->groups[0].entry_count = func_800B0718();
+    menu->lists[ITEM_MOVE_MENU_ITEMS] = GAME_STATE->item_list;
+    menu->groups[ITEM_MOVE_MENU_ITEMS].count = func_800B0718();
     set_group_last_page_index(&menu->groups[0]);
 }
 
 /* Opens the storage transfer screen with its destination, item and source menus; returns its task, or 0 if a part
  * fails. */
 void * open_twin_souko(s32 option) {
-    ObjectNodeHeader *resource_08;
-    ItemMenuObjectNode *resource_00;
-    ObjectNodeHeader *resource_04;
-    ItemMenuInputObject *state;
-    void *task;
+    ObjectNodeHeader *destination_menu;
+    ItemMenuObjectNode *items_menu;
+    ObjectNodeHeader *source_menu;
+    ItemMenuInputObject *menu;
+    ObjectNodeHeader *task;
 
     task = allocate_flagged_object_node(0);
-    state = task + 0x20;
+    menu = NODE_BODY(task);
     if (task == 0 ||
-        (init_item_list_group(state),
-         allocate_item_pointer_list(state) != 0 &&
-         (set_item_move_source_and_destination(state, 0),
-          resource_08 = create_storage_item_menu(task),
-          state->menus[ITEM_MOVE_MENU_COMMANDS] = resource_08,
-          resource_08 != 0) &&
-         (resource_00 = func_800B3924(task),
-          state->menus[ITEM_MOVE_MENU_ITEMS] = resource_00 != 0 ? &resource_00->header : 0,
-          resource_00 != 0) &&
-         (resource_04 = create_storage_owner_menu(task),
-          state->menus[ITEM_MOVE_MENU_STORAGE] = resource_04,
-          resource_04 != 0))) {
+        (init_item_list_group(menu),
+         allocate_item_pointer_list(menu) != 0 &&
+         (set_item_move_source_and_destination(menu, 0),
+          destination_menu = create_storage_item_menu(task),
+          menu->menus[ITEM_MOVE_MENU_COMMANDS] = destination_menu,
+          destination_menu != 0) &&
+         (items_menu = func_800B3924(task),
+          menu->menus[ITEM_MOVE_MENU_ITEMS] = items_menu != 0 ? &items_menu->header : 0,
+          items_menu != 0) &&
+         (source_menu = create_storage_owner_menu(task),
+          menu->menus[ITEM_MOVE_MENU_STORAGE] = source_menu,
+          source_menu != 0))) {
         if (task != 0) {
             came_bright_set(5);
             obj_disp23_cancel_sw_set(1);
-            state->option = option;
-            NODE_HEADER(state)->update_callback = &handle_item_move_menu_input;
+            menu->option = option;
+            NODE_HEADER(menu)->update_callback = &handle_item_move_menu_input;
         }
         return task;
     }
-    close_item_move_menu(state);
+    close_item_move_menu(menu);
     return 0;
 }
 
 /* Close the menus of the item move screen, mark its task for removal and write the items back to storage. */
 void close_item_move_menu(ItemMenuInputObject *menu)
 {
-    func_800B3A80((s32)menu->menus[ITEM_MOVE_MENU_ITEMS]);
+    func_800B3A80(menu->menus[ITEM_MOVE_MENU_ITEMS]);
     release_storage_owner_menu(menu->menus[ITEM_MOVE_MENU_STORAGE]);
     release_storage_item_menu(menu->menus[ITEM_MOVE_MENU_COMMANDS]);
     NODE_MARK_REMOVE(menu);

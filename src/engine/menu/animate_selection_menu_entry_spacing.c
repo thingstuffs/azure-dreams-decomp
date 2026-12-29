@@ -14,7 +14,7 @@ void animate_selection_menu_entry_spacing(AnimatedSelectionMenuBody *obj)
         obj->animate = noop_selection_menu_animation_idle;
     }
     for (index = 0; index < obj->count; index++) {
-        obj->entries[index]->display->block->fields.x = index * spacing + 0x18;
+        menu_entry_display_head(obj->entries[index])->block->fields.x = index * spacing + 0x18;
     }
     obj->spacing = spacing + ((0x28 - spacing) >> 3);
 }

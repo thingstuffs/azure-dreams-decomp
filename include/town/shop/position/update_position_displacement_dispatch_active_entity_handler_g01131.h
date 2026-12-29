@@ -20,13 +20,9 @@ struct SpriteFrameState;
 struct SceneCollider;
 
 
-struct ObjectNodeHeader *create_fading_ring(ObjectPosition *origin);
 struct TownPlayerRecord;
 #include "engine/node.h"
 
-
-
-void func_80042640(void *obj, s16 monsterId);
 
 #include "town/data.h"
 

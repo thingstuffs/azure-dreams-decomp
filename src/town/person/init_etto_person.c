@@ -7,7 +7,7 @@
 #include "shared/object_node.h"
 
 
-/* Calls func_800C3050 with actor, 0x20, etto_state_handlers, etto_script_action_handlers, etto_animation_lists, etto_descriptor. */
+/* Sets up TOWN_PERSON_ETTO with Etto's handlers, animations and descriptor. */
 #include "town/person/object_slots.h"
 
 void init_etto_person(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {

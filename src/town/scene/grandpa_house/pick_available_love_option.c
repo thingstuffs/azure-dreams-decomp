@@ -11,32 +11,33 @@
 s32 pick_available_love_option(void)
 {
     s32 available[4];
+    s32 count;
     s32 choice;
 
-    choice = 0;
+    count = 0;
     available[0] = 0;
     available[1] = 0;
     available[2] = 0;
     available[3] = 0;
 
     if (get_script_flag_mask(Ft_selfy_love) != 0) {
-        choice = 1;
+        count = 1;
         available[0] = 1;
     }
     if (get_script_flag_mask(Ft_far_love) != 0) {
-        choice += 1;
+        count += 1;
         available[1] = 1;
     }
     if (get_script_flag_mask(Ft_mia_love) != 0) {
-        choice += 1;
+        count += 1;
         available[2] = 1;
     }
     if (get_script_flag_mask(Ft_niko_love) != 0) {
-        choice += 1;
+        count += 1;
         available[3] = 1;
     }
 
-    if (choice != 0) {
+    if (count != 0) {
         do {
             choice = town_scene_root->services->rand_sn(4);
         } while (available[choice] == 0);

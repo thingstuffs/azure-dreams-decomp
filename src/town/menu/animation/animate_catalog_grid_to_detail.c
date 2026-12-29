@@ -6,14 +6,14 @@
 
 /* Run one frame of the change from the catalog grid to the detail view: draw the detail, turn the grid parts about Y
  * and then clear their handlers. */
-void animate_catalog_grid_to_detail(CatalogDisplay *request)
+void animate_catalog_grid_to_detail(CatalogDisplay *display)
 {
     s32 i;
 
-    switch (request->transition_frame) {
+    switch (display->transition_frame) {
     case 1:
         store_cached_value_at_pointer();
-        refresh_catalog_primary_detail(request);
+        refresh_catalog_primary_detail(display);
         return;
     case 8:
     case 9:

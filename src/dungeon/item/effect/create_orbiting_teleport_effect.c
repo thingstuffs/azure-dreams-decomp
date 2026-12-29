@@ -11,19 +11,18 @@
 #include "shared/actor_property_flags.h"
 
 
-/*
- * Links the teleport effect to its owner and initializes its orbit and phase from the requested
- * direction and mode.
+/* Creates the teleport effect on the owner and holds the owner still; familiar_slot sets the start angle, effect_mode the
+ * delay and how it ends. Returns the node.
  */
-void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 direction, s16 effect_mode)
+void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 familiar_slot, s16 effect_mode)
 {
     ObjectNodeHeader *object;
     SpriteFrameState *display;
     ObjectPosition *source;
     ObjectPosition *target;
-    OrbitingTeleportEffectBody *record;
-    s16 initial_state;
-    s32 direction_fixed;
+    OrbitingTeleportEffectBody *body;
+    s16 start_ticks;
+    s32 slot_fixed;
     SpriteFrameState *parent;
 
     object = allocate_flagged_object_node(NODE_WITH_SPRITE);
@@ -40,34 +39,34 @@ void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 direction
         target = object->position;
         target->x.w.i = source->x.w.i;
         target->y.w.i = source->y.w.i;
-        record = NODE_BODY(object);
+        body = NODE_BODY(object);
         target->z.w.i = source->z.w.i;
 
-        record->hue = hue;
-        direction_fixed = direction << 0x10;
-        record->owner_position = source;
+        body->hue = hue;
+        slot_fixed = familiar_slot << 0x10;
+        body->owner_position = source;
         parent = NODE_HEADER(owner)->sprite;
-        record->orbit_angle = direction_fixed >> 5;
-        record->owner = owner;
-        record->owner_sprite = parent;
+        body->orbit_angle = slot_fixed >> 5;
+        body->owner = owner;
+        body->owner_sprite = parent;
         display->offset_x = 0x2000;
-        record->shade_offset = 0x400;
-        record->orbit_offset_phase = rand();
+        body->shade_offset = 0x400;
+        body->orbit_offset_phase = rand();
 
         if (effect_mode == 1) {
-            record->phase_ticks = 0;
+            body->phase_ticks = 0;
         } else {
             if (effect_mode == 0) {
                 play_sound_if_enabled(0x802);
-                initial_state = 0x10;
+                start_ticks = 0x10;
             } else {
                 play_sound_if_enabled(0x802);
-                initial_state = 0x20;
+                start_ticks = 0x20;
             }
-            record->phase_ticks = initial_state;
+            body->phase_ticks = start_ticks;
         }
 
-        record->exit_mode = effect_mode;
+        body->exit_mode = effect_mode;
         owner->creature.property_flags |= ACTOR_MOTION_HELD;
     }
     return object;

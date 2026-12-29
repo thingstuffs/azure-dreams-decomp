@@ -7,7 +7,8 @@
 
 
 
-/* Configures the first playback slot and playback parameters for the current mode. */
+/* Reads the sequence header for the current format and sets track count, timing and limits. Returns 0 if the MIDI
+ * header tag is not found, else 1. */
 s32 init_sequence_playback(void)
 {
     SequenceTrack *slot = &audio_sequence_tracks[0];

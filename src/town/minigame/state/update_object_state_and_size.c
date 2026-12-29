@@ -22,17 +22,17 @@ void update_race_track_marker(MenuLineBody *tile) {
     case 1:
     {
         ObjectPosition **coords_ref;
-        s32 coord;
+        s32 height;
         s32 offset;
 
         coords_ref = tile->owner;
         tile->panel.x = ((*coords_ref)->x.w.i / 32) + 0x94;
         tile->panel.y = ((*coords_ref)->y.w.i / 32) + 0x75;
-        coord = (*coords_ref)->z.w.i;
-        coord = 0 - coord;
-        offset = coord >> 6;
-        if (coord < 0) {
-            offset = (coord + 0x3F) >> 6;
+        height = (*coords_ref)->z.w.i;
+        height = 0 - height;
+        offset = height >> 6;
+        if (height < 0) {
+            offset = (height + 0x3F) >> 6;
         }
         if (offset < 0) {
             offset = 0;

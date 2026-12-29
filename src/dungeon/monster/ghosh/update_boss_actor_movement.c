@@ -31,19 +31,21 @@ void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
 {
     ActorActionHandler update_callback;
     ActorRecord *actor = entity;
-    s16 old_direction;
+    s16 previous_turn_updates;
+    s16 view_direction;
     s16 direction_copy;
-    ActorActionHandler paused_callback;
+    ActorActionHandler early_callback;
     s16 floor_height;
-    s16 actor_height;
+    s16 ground_height;
     s16 direction_value;
-    u8 *tile_slot;
+    u8 *frame_entry;
+    u8 *flip_entry;
     u16 sprite_flags;
     u16 updated_flags;
     s32 previous_direction;
-    u8 *direction_tiles;
+    u8 *direction_frames;
     s32 slot_index;
-    void *linked_body;
+    void *familiar;
 
     if (entity->creature.property_flags & ACTOR_EVENT_PENDING) {
         entity->creature.property_flags &= ~ACTOR_EVENT_PENDING;
@@ -55,24 +57,24 @@ void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
 
     if (system_update_flags & LOG_SCRIPTED_SCENE) {
         for (slot_index = 1; slot_index >= 0; slot_index--) {
-            linked_body = dungeon_player_actor->tail.player.familiars[slot_index];
-            if (linked_body != 0) {
-                (NODE_HEADER(linked_body)->sprite)->flags &= ~SPRITE_UPDATED_THIS_FRAME;
+            familiar = dungeon_player_actor->tail.player.familiars[slot_index];
+            if (familiar != 0) {
+                (NODE_HEADER(familiar)->sprite)->flags &= ~SPRITE_UPDATED_THIS_FRAME;
             }
         }
     }
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        paused_callback = entity->action_callback.handler;
-        if (paused_callback == dispatch_selfi_actions) {
-            paused_callback(entity, motion, sprite, actor);
+        early_callback = entity->action_callback.handler;
+        if (early_callback == dispatch_selfi_actions) {
+            early_callback(entity, motion, sprite, actor);
             return;
         }
         actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
-    old_direction = actor->creature.pending_turn_updates;
+    previous_turn_updates = actor->creature.pending_turn_updates;
     if (refresh_actor_facing_and_lifecycle(entity, motion, sprite, actor) != 0) {
         return;
     }
@@ -83,30 +85,30 @@ void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
     }
     ghosh_selfi_action_handlers[entity->action_id](entity, motion, sprite, actor);
 
-    if (old_direction != actor->creature.pending_turn_updates) {
+    if (previous_turn_updates != actor->creature.pending_turn_updates) {
         try_move_actor_to_valid_position(entity, motion, sprite, actor);
     }
 
     sprite_flags = sprite->flags;
     updated_flags = sprite_flags & SPRITE_OFFSCREEN;
     if (updated_flags == 0) {
-        old_direction = VIEW_DIRECTION(actor->creature.facing);
+        view_direction = VIEW_DIRECTION(actor->creature.facing);
         previous_direction = entity->sprite_direction;
-        direction_value = old_direction;
-        direction_copy = old_direction;
+        direction_value = view_direction;
+        direction_copy = view_direction;
         if (previous_direction != direction_value) {
-            direction_tiles = sprite->frameTable;
-            if (direction_tiles != 0) {
-                tile_slot = direction_tiles + direction_value;
+            direction_frames = sprite->frameTable;
+            if (direction_frames != 0) {
+                frame_entry = direction_frames + direction_value;
                 set_sprite_group_frame(sprite,
-                    *tile_slot,
+                    *frame_entry,
                     sprite->frame_index);
             }
-            entity->sprite_direction = old_direction;
+            entity->sprite_direction = view_direction;
         }
 
-        tile_slot = dir_sprite_flag + direction_copy;
-        if (*tile_slot != 0) {
+        flip_entry = dir_sprite_flag + direction_copy;
+        if (*flip_entry != 0) {
             sprite->flags |= SPRITE_FLIP_X;
         } else {
             sprite->flags &= ~SPRITE_FLIP_X;
@@ -145,14 +147,14 @@ void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
         floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                               actor->creature.ground_height - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
-            actor_height = actor->creature.ground_height;
-            if (entity->height_offset.parts.high + actor_height < floor_height) {
+            ground_height = actor->creature.ground_height;
+            if (entity->height_offset.parts.high + ground_height < floor_height) {
                 actor->creature.state_flags &= ~ACTOR_GROUNDED;
             } else {
-                if (floor_height >= actor_height) {
+                if (floor_height >= ground_height) {
                     entity->height_offset.value = 0;
                 } else {
-                    entity->height_offset.parts.high = floor_height - actor_height;
+                    entity->height_offset.parts.high = floor_height - ground_height;
                 }
                 motion->velocity_z.v = 0;
                 actor->creature.state_flags |= ACTOR_GROUNDED;

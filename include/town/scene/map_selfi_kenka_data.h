@@ -3,6 +3,6 @@
 
 #include "town/scene/position_entry.h"
 
-extern ScenePositionEntry town_map_selfi_kenka_response_entries;
+extern ScenePositionEntry town_map_selfi_kenka_response_entries[];
 
 #endif

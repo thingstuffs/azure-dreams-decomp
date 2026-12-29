@@ -14,12 +14,14 @@
 #include "shared/pad_state.h"
 #include "dungeon/menu_cache_party_menu.h"
 
+enum { PARTY_COMMAND_ROW_COUNT = 2 };
+
 /* Restore the base positions and colors for the two command rows. */
 void style_selection_rows(CachedSelectionPanel *panel)
 {
     s32 index;
 
-    for (index = 0; index < 2; index++) {
+    for (index = 0; index < PARTY_COMMAND_ROW_COUNT; index++) {
         panel->parts[index + 2]->position->x = 65;
         panel->parts[index + 2]->position->color.c.r = 0x68;
         panel->parts[index + 2]->position->color.c.g = 0x68;
@@ -40,7 +42,7 @@ void animate_selection_rows(CachedSelectionPanel *panel)
     previous_row = panel->previous_row;
     cursor_offset = (panel->selected_row - previous_row) * (panel->progress << 4) / panel->duration + 10;
     panel->parts[1]->position->y = previous_row * 16 + cursor_offset;
-    for (index = 0; index < 2; index++) {
+    for (index = 0; index < PARTY_COMMAND_ROW_COUNT; index++) {
         s32 level = panel->row_highlight[index];
 
         panel->row_highlight[index] = index == panel->selected_row
@@ -66,8 +68,8 @@ void process_selection_input(CachedSelectionPanel *panel)
     s32 pressed;
     s32 direction;
 
-    if (g_game_work.buttons != 0 && panel->enabled != 0) {
-        pressed = g_game_work.pressed_buttons;
+    if (g_game_work.controller.held != 0 && panel->enabled != 0) {
+        pressed = g_game_work.controller.pressed;
         if (pressed & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             schedule_party_menu_close(panel->owner);
@@ -81,7 +83,7 @@ void process_selection_input(CachedSelectionPanel *panel)
                 NODE_HEADER(panel)->update_callback = slide_selection_panel_out;
                 panel->enabled = 0;
             }
-        } else if (g_game_work.buttons & (PAD_UP | PAD_DOWN)) {
+        } else if (g_game_work.controller.held & (PAD_UP | PAD_DOWN)) {
             direction = 0;
             if (pressed & PAD_DOWN) {
                 direction = 1;
@@ -95,7 +97,7 @@ void process_selection_input(CachedSelectionPanel *panel)
                 s32 held;
 
                 panel->repeat_delay--;
-                held = g_game_work.buttons;
+                held = g_game_work.controller.held;
                 if (held & PAD_DOWN) {
                     direction = 1;
                     panel->duration = 2;
@@ -110,7 +112,7 @@ void process_selection_input(CachedSelectionPanel *panel)
                 SD_Call(AUDIO_CURSOR_MOVE);
                 panel->progress = 0;
                 panel->previous_row = panel->selected_row;
-                panel->selected_row = advance_index_with_single_wrap(panel->selected_row, direction, 2);
+                panel->selected_row = advance_index_with_single_wrap(panel->selected_row, direction, PARTY_COMMAND_ROW_COUNT);
             }
         }
     }
@@ -149,10 +151,10 @@ void populate_selection_parts(CachedSelectionPanel *panel)
 {
     s32 index;
 
-    panel->parts[0]->handler = get_menu_count_template(2);
+    panel->parts[0]->handler = get_menu_count_template(PARTY_COMMAND_ROW_COUNT);
     panel->parts[1]->handler = menu_cursor_template;
 
-    for (index = 0; index < 2; index++) {
+    for (index = 0; index < PARTY_COMMAND_ROW_COUNT; index++) {
         panel->parts[index + 4]->handler = cached_selection_row_left_template;
         panel->parts[index + 6]->handler = cached_selection_row_middle_template;
         panel->parts[index + 2]->handler = panel->row_packets;
@@ -162,7 +164,7 @@ void populate_selection_parts(CachedSelectionPanel *panel)
 
 /* Copy the shared display defaults and position the closed panel. */
 void initialize_selection_display(CachedSelectionPanel *panel, ItemMenuDisplayLinks *links,
-                                         StorageDisplayBlock *display, ItemMenuDisplayPosition *position)
+                                         MenuDisplayBlock *display, ItemMenuDisplayPosition *position)
 {
     MenuDisplayBlock *display_defaults = &display_block_defaults;
     DisplayPositionWords *position_defaults = &display_vector_defaults;
@@ -176,7 +178,7 @@ void initialize_selection_display(CachedSelectionPanel *panel, ItemMenuDisplayLi
     position->words.rotation_z_offset_x = position_defaults->rotation_z_offset_x;
     position->words.offset_yz = position_defaults->offset_yz;
 
-    links->display = &display->display;
+    links->display = &display->fields;
     links->position = position;
     links->draw_commands = 0;
     links->display->x = 176;
@@ -191,7 +193,7 @@ void initialize_selection_positions(CachedSelectionPanel *panel)
     s32 index;
 
     panel->parts[0]->position->y = 18;
-    for (index = 0; index < 2; index++) {
+    for (index = 0; index < PARTY_COMMAND_ROW_COUNT; index++) {
         panel->parts[index + 8]->position->x = 142;
         panel->parts[index + 8]->position->y = index * 16 + 130;
         panel->parts[index + 4]->position->x = 9;
@@ -228,7 +230,7 @@ void release_selection_indicators(CachedSelectionPanel *panel)
 {
     s32 index;
 
-    for (index = 0; index < 2; index++) {
+    for (index = 0; index < PARTY_COMMAND_ROW_COUNT; index++) {
         flag_optional_object_for_removal(panel->parts[index + 8]->handler);
         panel->parts[index + 8]->handler = 0;
     }
@@ -308,7 +310,7 @@ ObjectNodeHeader *create_party_command_panel(ObjectNodeHeader *owner)
 
         if (prepare_selection_parts(panel, 10) != 0) {
             node->sprite = (SpriteFrameState *)&panel->links;
-            panel->chain = link_selection_panel_entries(panel->parts);
+            panel->links.next = link_selection_panel_entries(panel->parts);
             configure_selection_panel(panel, owner);
             NODE_HEADER(panel)->update_callback = open_selection_panel;
             register_node(node, draw_tinted_node_sprites_scratch);

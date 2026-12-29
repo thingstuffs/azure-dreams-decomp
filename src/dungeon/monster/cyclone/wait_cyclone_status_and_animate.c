@@ -31,9 +31,9 @@
 void update_sleeping_cyclone(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
 
     s32 actor_flags;
-    u16 current_value;
-    u16 value_adjustment;
-    DungeonGlobalStatus *global_base;
+    u16 height_offset;
+    u16 bob_offset;
+    DungeonGlobalStatus *dungeon_status;
 
     switch (body->action_phase) {
     case ACTOR_REST_BEGIN:
@@ -60,8 +60,8 @@ void update_sleeping_cyclone(ActorRecord *body, ObjectPosition *position, Sprite
             g_dungeon_status.activity_counts.parts.pending_action_count++;
             break;
         } else {
-            global_base = &g_dungeon_status;
-            if (global_base->flags & TURN_ACTORS_MOVE) {
+            dungeon_status = &g_dungeon_status;
+            if (dungeon_status->flags & TURN_ACTORS_MOVE) {
                 break;
             }
             if (actor->creature.hp_delta != 0) {
@@ -70,7 +70,7 @@ void update_sleeping_cyclone(ActorRecord *body, ObjectPosition *position, Sprite
                 }
             }
             if (actor->creature.mp == 0) {
-                if (global_base->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
+                if (dungeon_status->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                     break;
                 }
                 begin_actor_out_of_mp(body, position, sprite, actor);
@@ -86,11 +86,11 @@ void update_sleeping_cyclone(ActorRecord *body, ObjectPosition *position, Sprite
             }
             if (actor_flags & ACTOR_LIFTED) {
                 begin_carried_actor_state(body, position, sprite, actor);
-                current_value = body->height_offset.parts.high;
-                value_adjustment = body->action_data.halves.high;
+                height_offset = body->height_offset.parts.high;
+                bob_offset = body->action_data.halves.high;
                 body->action_data.halves.high = 0;
                 body->tail.scratch.cyclone.correction_count = 0;
-                body->height_offset.parts.high = current_value - value_adjustment;
+                body->height_offset.parts.high = height_offset - bob_offset;
                 func_80174520(body, position, sprite, actor);
                 break;
             }
@@ -109,9 +109,9 @@ void update_sleeping_cyclone(ActorRecord *body, ObjectPosition *position, Sprite
             on_actor_status_updated(actor);
             if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
                 SpriteFrameState *origin = &reference_tile_object;
-                s8 tile = sprite->room_index;
+                s8 room_index = sprite->room_index;
 
-                if (((tile == origin->room_index) && (tile >= 0)) ||
+                if (((room_index == origin->room_index) && (room_index >= 0)) ||
                     (get_tile_chebyshev_distance(origin, sprite) < 2)) {
                     if (!(generate_random_value() & 7)) {
                         end_actor_status_effects(actor, STATUS_SLEEP);
@@ -133,10 +133,10 @@ void update_sleeping_cyclone(ActorRecord *body, ObjectPosition *position, Sprite
         break;
     case ACTOR_REST_END:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            DungeonGlobalStatus *counter_base;
+            DungeonGlobalStatus *activity_status;
 
-            counter_base = &g_dungeon_status;
-            counter_base->activity_counts.parts.pending_action_count--;
+            activity_status = &g_dungeon_status;
+            activity_status->activity_counts.parts.pending_action_count--;
             body->action_callback.handler = dispatch_cyclone_actions;
         } else {
             create_randomized_motion_object(body, position);

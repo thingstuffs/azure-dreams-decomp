@@ -34,12 +34,24 @@
 #include "shared/dir_step.h"
 #include "sdk/libgte_matrix.h"
 #include "sdk/memory.h"
+#include "sdk/abs.h"
 #include "dungeon/effect/screen/transform_shade_and_queue_model_quads.h"
 #include "dungeon/effect/travel/waving_segment_body.h"
 #include "shared/actor_property_flags.h"
 #include "engine/resource.h"
 #include "sdk/libgte.h"
-/* Warp sequencing, camera effects, linked sprite pieces, particle trails, and color fades. */
+
+enum {
+    WARP_TRAIL_AIM = 0,
+    WARP_TRAIL_APPROACH = 1,
+    WARP_TRAIL_FADE_GREEN = 2,
+    WARP_TRAIL_LAUNCH = 3
+};
+enum { WARP_PIECE_COUNT = 12 };
+enum { WARP_TRAIL_COUNT = 9 };
+
+/* Effects of one multi-part spell: view tint, trail sprites, linked attack pieces that cross tiles, particle trails
+ * and color fades. */
 
 void (*const dungeon_19cc800_entry)(struct EventState *event) = update_gaia_shoot_spell;
 
@@ -61,27 +73,27 @@ enum WarpSpellPhase {
 /* Advances a dungeon event through setup, activation, timed color fades, and cleanup. */
 void update_gaia_shoot_spell(EventState *event) {
     GpuRectBuffer setup;
-    GameWork *colors;
+    GameWork *game_work;
 
-    colors = &g_game_work;
+    game_work = &g_game_work;
     switch (event->spell.phase) {
     case WARP_SPELL_BEGIN:
     {
-        ActorRecord *object;
+        ActorRecord *player;
         u8 event_option;
 
         setup.words[0] = RECT_WORD(0x3A0, 0x100);
         setup.words[1] = RECT_WORD(0x20, 0x40);
         decode_and_upload_image(warp_effect_texture_image, &setup.rect);
         upload_vram_row_and_cache(warp_effect_palette_row, CLUT_ID(0, 491), 1, PALETTES_NOT_KEPT);
-        object = primary_actor_record;
+        player = primary_actor_record;
         warp_effect_active_flag = 1;
         event_option = event->spell.variant;
         warp_position_phase = 0;
         warp_attack_option = event_option;
         warp_spell_caster = event->spell.caster;
-        ((PlayerRecord *)object)->trail_sprite_source = 0;
-        object->tail.player.attack_spell_id = event->spell.spell_id;
+        ((PlayerRecord *)player)->trail_sprite_source = 0;
+        player->tail.player.attack_spell_id = event->spell.spell_id;
         ((PlayerRecord *)primary_actor_record)->special_attack = 1;
         event->spell.phase++;
     }
@@ -118,13 +130,13 @@ void update_gaia_shoot_spell(EventState *event) {
         break;
 
     case WARP_SPELL_LIGHTEN_VIEW:
-        colors->view.tint.parts.r += (COLOR_NEUTRAL_LEVEL - colors->view.tint.parts.r) / event->timer1A;
-        colors->view.tint.parts.b += (COLOR_NEUTRAL_LEVEL - colors->view.tint.parts.b) / event->timer1A;
+        game_work->view.tint.parts.r += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.r) / event->timer1A;
+        game_work->view.tint.parts.b += (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.b) / event->timer1A;
         event->timer1A--;
         if (event->timer1A > 0) {
             break;
         }
-        colors->view.tint.parts.r = colors->view.tint.parts.b = COLOR_NEUTRAL_LEVEL;
+        game_work->view.tint.parts.r = game_work->view.tint.parts.b = COLOR_NEUTRAL_LEVEL;
         event->spell.phase++;
         break;
 
@@ -136,8 +148,8 @@ void update_gaia_shoot_spell(EventState *event) {
         }
     }
     if (event->mode20 < 0) {
-        colors->view.tint.parts.r += (0x20 - colors->view.tint.parts.r) / event->timer22;
-        colors->view.tint.parts.b += (0x20 - colors->view.tint.parts.b) / event->timer22;
+        game_work->view.tint.parts.r += (0x20 - game_work->view.tint.parts.r) / event->timer22;
+        game_work->view.tint.parts.b += (0x20 - game_work->view.tint.parts.b) / event->timer22;
         event->timer22--;
         if (event->timer22 <= 0) {
             event->mode20 = 0;
@@ -154,32 +166,32 @@ void spawn_warp_trails_then_flash_sprite(WarpPhaseEffectBody *body, ObjectPositi
 {
     s16 mode;
     u16 mode_value;
-    ObjectPosition *offsets;
-    SpriteFrameState *data_ptr;
+    ObjectPosition *source_position;
+    SpriteFrameState *source_sprite;
 
     warp_effect_counters[0] = warp_effect_counters[0] + 1;
     mode = body->phase;
     mode_value = body->phase;
 
     if (mode == 0) {
-        data_ptr = body->source_node->sprite;
+        source_sprite = body->source_node->sprite;
         if (body->initialized == 0) {
-            if (get_sprite_attachment_offset(data_ptr->source, data_ptr,
+            if (get_sprite_attachment_offset(source_sprite->source, source_sprite,
                               &body->offset, 0) == 0) {
-                if (data_ptr->flags & SPRITE_OFFSCREEN) {
+                if (source_sprite->flags & SPRITE_OFFSCREEN) {
                     body->offset.vz = -0x40;
                 }
             }
             body->initialized = 1;
         }
 
-        offsets = body->source_node->position;
+        source_position = body->source_node->position;
         position->x.w.i =
-            offsets->x.w.i + body->offset.vx;
+            source_position->x.w.i + body->offset.vx;
         position->y.w.i =
-            offsets->y.w.i + body->offset.vy;
+            source_position->y.w.i + body->offset.vy;
         position->z.w.i =
-            offsets->z.w.i + body->offset.vz;
+            source_position->z.w.i + body->offset.vz;
         if (spawn_nine_warp_trail_sprites(position) != 0) {
             register_node(NODE_HEADER(body), project_sprite_chain);
             body->phase++;
@@ -202,24 +214,21 @@ void spawn_warp_trails_then_flash_sprite(WarpPhaseEffectBody *body, ObjectPositi
 
 
 
-/* Position block (three 4-byte slots, only the second halfword of each is used). */
-
-
 /* Draws the warp ellipse and creates its sprite at the given position, linked to the caster. Returns the effect's
  * body, or NULL. */
 void *create_warp_phase_effect(ObjectPosition *source_pos, ActorRecord *caster) {
-    GpuRectBuffer init_data;
+    GpuRectBuffer rect;
     ObjectNodeHeader *object;
-    WarpPhaseEffectBody *record;
+    WarpPhaseEffectBody *body;
     ObjectPosition *pos;
     SpriteFrameState *sprite;
     void *result;
 
     object = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (object != NULL) {
-        init_data.words[0] = RECT_WORD(0x340, 0x100);
-        init_data.words[1] = RECT_WORD(0x20, 0x20);
-        draw_textured_ellipse(warp_phase_ellipse_parameters, &init_data, 1, 0);
+        rect.words[0] = RECT_WORD(0x340, 0x100);
+        rect.words[1] = RECT_WORD(0x20, 0x20);
+        draw_textured_ellipse(warp_phase_ellipse_parameters, &rect, 1, 0);
 
         pos = object->position;
         object->update_callback = spawn_warp_trails_then_flash_sprite;
@@ -230,8 +239,8 @@ void *create_warp_phase_effect(ObjectPosition *source_pos, ActorRecord *caster) 
         sprite = object->sprite;
         sprite->source = warp_sprite_entries;
         sprite->scale_x = sprite->scale_y = ONE * 3 / 4;
-        record = NODE_BODY(object);
-        record->source_node = NODE_HEADER(caster);
+        body = NODE_BODY(object);
+        body->source_node = NODE_HEADER(caster);
     }
 
     result = NULL;
@@ -247,33 +256,33 @@ void *create_warp_phase_effect(ObjectPosition *source_pos, ActorRecord *caster) 
 void update_warp_trail_sprite(WarpTrailMotion *motion, ObjectPosition *position, SpriteFrameState *sprite)
 {
     SVECTOR delta;
-    SVECTOR base;
+    SVECTOR target_or_offset;
     ActorRecord *entity;
     SpriteFrameState *source;
 
     *warp_effect_counters = *warp_effect_counters + 1;
 
     switch (motion->state) {
-    case 0:
-        base.vx = view_reference_entity.x.w.i;
-        base.vy = view_reference_entity.y.w.i;
+    case WARP_TRAIL_AIM:
+        target_or_offset.vx = view_reference_entity.x.w.i;
+        target_or_offset.vy = view_reference_entity.y.w.i;
         entity = dungeon_player_actor;
-        base.vz = entity->creature.ground_height - 0x50;
+        target_or_offset.vz = entity->creature.ground_height - 0x50;
 
         get_sprite_attachment_offset(
             actor_direction_sprites[VIEW_DIRECTION(entity->creature.facing)],
             &reference_tile_object, &delta, 0);
 
-        base.vx += delta.vx;
-        motion->target_x = base.vx;
-        base.vy += delta.vy;
-        motion->target_y = base.vy;
-        base.vz += delta.vz;
-        motion->target_z = base.vz;
+        target_or_offset.vx += delta.vx;
+        motion->target_x = target_or_offset.vx;
+        target_or_offset.vy += delta.vy;
+        motion->target_y = target_or_offset.vy;
+        target_or_offset.vz += delta.vz;
+        motion->target_z = target_or_offset.vz;
         motion->state++;
 
     /* fallthrough */
-    case 1:
+    case WARP_TRAIL_APPROACH:
         position->velocity_x.w.i +=
             (motion->current_x +
              ((motion->target_x - motion->current_x) / 8) *
@@ -309,7 +318,7 @@ void update_warp_trail_sprite(WarpTrailMotion *motion, ObjectPosition *position,
         spawn_blinking_sprite_flash(motion->target_x, motion->target_y, motion->target_z);
         motion->timer = 5; motion->state++;
         return;
-    case 2:
+    case WARP_TRAIL_FADE_GREEN:
         sprite->color.c.g -= sprite->color.c.g / motion->timer;
         motion->timer--;
         if (motion->timer > 0) {
@@ -324,13 +333,13 @@ void update_warp_trail_sprite(WarpTrailMotion *motion, ObjectPosition *position,
         }
         break;
 
-    case 3:
+    case WARP_TRAIL_LAUNCH:
         source = &reference_tile_object;
-        if (get_sprite_attachment_offset(source->source, source, &base, 0) != 0) {
+        if (get_sprite_attachment_offset(source->source, source, &target_or_offset, 0) != 0) {
             spawn_warp_trail_sprites(
-                view_reference_entity.x.w.i + base.vx,
-                view_reference_entity.y.w.i + base.vy,
-                view_reference_entity.z.w.i + base.vz,
+                view_reference_entity.x.w.i + target_or_offset.vx,
+                view_reference_entity.y.w.i + target_or_offset.vy,
+                view_reference_entity.z.w.i + target_or_offset.vz,
                 dungeon_player_actor->creature.facing, 0);
         }
 
@@ -355,12 +364,13 @@ void update_warp_trail_sprite(WarpTrailMotion *motion, ObjectPosition *position,
 
 
 
-/* Spawn the nine trail sprites at the source position, the last one larger and all fading with distance. */
+/* Spawn the nine trail sprites at the source position, the last one larger, each a slightly different
+ * green. */
 void *spawn_nine_warp_trail_sprites(ObjectPosition *origin)
 {
     s32 i;
     void (*handler)(WarpTrailMotion *, ObjectPosition *, SpriteFrameState *);
-    u8 *sub_handler;
+    u8 *sprite_source;
     s32 last_index;
     ObjectNodeHeader *obj;
     s32 shade;
@@ -374,9 +384,9 @@ void *spawn_nine_warp_trail_sprites(ObjectPosition *origin)
 
     i = 0;
     handler = update_warp_trail_sprite;
-    sub_handler = warp_sprite_entries;
+    sprite_source = warp_sprite_entries;
     last_index = 8;
-    while (i < 9) {
+    while (i < WARP_TRAIL_COUNT) {
         obj = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (obj != NULL) {
             obj->update_callback = handler;
@@ -396,7 +406,7 @@ void *spawn_nine_warp_trail_sprites(ObjectPosition *origin)
             coords->velocity_z.w.i = z;
             part->current_z = z;
             render = obj->sprite;
-            render->source = sub_handler;
+            render->source = sprite_source;
             if (i != last_index) {
                 render->scale_y = ONE / 8;
             } else {
@@ -418,13 +428,8 @@ void *spawn_nine_warp_trail_sprites(ObjectPosition *origin)
 }
 
 
-/*
- * Update position, reduce movement speed, and flag completion when speed runs out.
- *
- * 16.16 fixed-point coordinate: the whole part is the high halfword.
- *
- * The effect record the callback runs on (the object header precedes it).
- */
+/* Moves the effect while it is above the floor, slows it by 8 each update and removes it when the speed runs
+ * out. */
 void advance_effect_motion_and_speed(MotionRecord *motion, ObjectPosition *position)
 {
     u16 update_count = warp_effect_counters[0];
@@ -447,35 +452,29 @@ void advance_effect_motion_and_speed(MotionRecord *motion, ObjectPosition *posit
 
 
 
-/* Position block (three 4-byte slots, only the second halfword of each is used). */
-
-/* The effect record (the object header precedes it). */
-
-/* Render data the header's sprite member points at. */
-
 /* Spawn two pairs of effects at random offsets around the source. */
-void spawn_warp_scatter_and_screen_copies(ObjectNodeHeader *parent, s16 effect_param, s32 render_param)
+void spawn_warp_scatter_and_screen_copies(ObjectNodeHeader *parent, s16 direction, s32 color)
 {
     s32 remaining;
     ObjectNodeHeader *effect;
-    MotionRecord *record;
+    MotionRecord *body;
     SpriteFrameState *sprite;
     for (remaining = 2; remaining > 0; remaining--) {
         effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &parent->next);
         if (effect != 0) {
             effect->update_callback = advance_effect_motion_and_speed;
             register_node(effect, project_sprite_chain);
-            record = NODE_BODY(effect);
+            body = NODE_BODY(effect);
             effect->position->x.w.i = (parent->position->x.w.i + (rand() & 0x3F)) - 0x20;
             effect->position->y.w.i = (parent->position->y.w.i + (rand() & 0x3F)) - 0x20;
             effect->position->z.w.i = (parent->position->z.w.i + (rand() & 0x3F)) - 0x20;
             sprite = effect->sprite;
             sprite->source = warp_scatter_sprite_source;
             sprite->scale_x = sprite->scale_y = ONE;
-            sprite->color.word = render_param;
+            sprite->color.word = color;
             sprite->depth_bias = 8;
-            record->direction = effect_param;
-            record->speed = (rand() & 0xFF) | 0x80;
+            body->direction = direction;
+            body->speed = (rand() & 0xFF) | 0x80;
         }
     }
     for (remaining = 2; remaining > 0; remaining--) {
@@ -483,44 +482,38 @@ void spawn_warp_scatter_and_screen_copies(ObjectNodeHeader *parent, s16 effect_p
         if (effect != 0) {
             effect->update_callback = advance_effect_motion_and_speed;
             register_node(effect, queue_linked_visible_rectangle_copies);
-            record = NODE_BODY(effect);
+            body = NODE_BODY(effect);
             effect->position->x.w.i = (parent->position->x.w.i + (rand() & 0x3F)) - 0x20;
             effect->position->y.w.i = (parent->position->y.w.i + (rand() & 0x3F)) - 0x20;
             effect->position->z.w.i = (parent->position->z.w.i + (rand() & 0x3F)) - 0x20;
-            record->copy.width = 0x20;
-            record->copy.height = 0x20;
-            record->copy.delta_x = 1;
-            record->copy.delta_y = 0;
-            record->direction = effect_param;
-            record->speed = (rand() & 0xFF) | 0x80;
+            body->copy.width = 0x20;
+            body->copy.height = 0x20;
+            body->copy.delta_x = 1;
+            body->copy.delta_y = 0;
+            body->direction = direction;
+            body->speed = (rand() & 0xFF) | 0x80;
         }
     }
 }
 
 
-/* Position block (three 4-byte slots, only the second halfword of each is used). */
-
-/* The follower copies only the colour word from the owner's sprite. */
-/*
- * Copy the owner's position and colour; flag the follower for removal once the owner is marked for removal.
- *
- * The follower's record (the object header precedes it): it tracks the object stored at +8.
- */
-void copy_follower_owner_position_and_color(FollowerRecord *record, ObjectPosition *position, SpriteFrameState *sprite)
+/* Copies the owner's position and packed colour each update; removes itself once the owner is marked for
+ * removal. */
+void copy_follower_owner_position_and_color(OwnerPositionedSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ObjectNodeHeader *owner;
     ObjectPosition *owner_pos;
     s32 owner_done;
 
-    owner = record->owner;
+    owner = body->owner;
     owner_done = owner->flags & NODE_REMOVE;
     warp_effect_counters[0]++;
     if (owner_done != 0) {
-        NODE_MARK_REMOVE(record);
+        NODE_MARK_REMOVE(body);
         return;
     }
     sprite->color.word = owner->sprite->color.word;
-    owner_pos = record->owner->position;
+    owner_pos = body->owner->position;
     position->x.w.i = owner_pos->x.w.i;
     position->y.w.i = owner_pos->y.w.i;
     position->z.w.i = owner_pos->z.w.i;
@@ -532,7 +525,7 @@ void create_warp_follower_sprite(ObjectNodeHeader *owner, s16 angle) {
     GpuRectBuffer rect;
     ObjectNodeHeader *spawned;
     SpriteFrameState *sprite;
-    FollowerRecord *record;
+    OwnerPositionedSpriteBody *body;
 
     spawned = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &owner->next);
     if (spawned != 0) {
@@ -546,10 +539,10 @@ void create_warp_follower_sprite(ObjectNodeHeader *owner, s16 angle) {
         sprite->scale_x = sprite->scale_y = ONE * 5 / 2;
         sprite->depth_bias = 8;
         sprite->angle_z = angle + ANGLE_QUARTER_TURN;
-        record = NODE_BODY(spawned);
+        body = NODE_BODY(spawned);
         sprite->color.word = COLOR_NEUTRAL;
-        record->owner = owner;
-        record->angle = angle;
+        body->owner = owner;
+        body->angle = angle;
         rect.words[0] = RECT_WORD(0x340, 0x140);
         rect.words[1] = RECT_WORD(0x20, 0x20);
         draw_textured_ellipse(warp_follower_ellipse_first_pass_parameters, &rect, 0, 0);
@@ -564,14 +557,12 @@ void create_warp_follower_sprite(ObjectNodeHeader *owner, s16 angle) {
 void update_warp_projectile_and_water_hits(LinkedWarpProjectileBody *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
     ObjectPosition warp_params;
     SVECTOR zero_vec;
-    s32 rotated;
+    s32 transform_flags;
     s16 phase;
-    s16 hits_left;
+    s16 tiles_left;
     s32 tile_y;
-    s32 component;
-    s32 dz;
-    s8 level;
-    s8 want_kind;
+    s8 frame_index;
+    s8 trigger_frame;
     u8 tint;
     u8 next_tint;
     u8 tint_out;
@@ -582,12 +573,12 @@ void update_warp_projectile_and_water_hits(LinkedWarpProjectileBody *entity, Obj
     LinkedWarpProjectileBody *linked_body;
     ObjectNodeHeader *attached;
     ObjectPosition *attached_position;
-    SpriteFrameState *info;
+    SpriteFrameState *other_sprite;
     void *head;
-    void *link;
+    void *linked_node;
 
-    link = entity->linked_node;
-    if (link == 0) {
+    linked_node = entity->linked_node;
+    if (linked_node == 0) {
         phase = entity->phase;
         if (phase == 0) {
             tint = sprite->color.c.r;
@@ -618,11 +609,12 @@ void update_warp_projectile_and_water_hits(LinkedWarpProjectileBody *entity, Obj
         }
         motion->velocity_x.v = rcos(entity->heading) << 8;
         motion->velocity_y.v = rsin(entity->heading) << 8;
-        level = sprite->frame_index;
-        if (level < 3) {
-            component = motion->velocity_x.v;
-            component -= component >> (level + 1);
-            motion->velocity_x.v = component;
+        frame_index = sprite->frame_index;
+        if (frame_index < 3) {
+            s32 speed_x = motion->velocity_x.v;
+
+            speed_x -= speed_x >> (frame_index + 1);
+            motion->velocity_x.v = speed_x;
             motion->velocity_y.v -= motion->velocity_y.v >> (sprite->frame_index + 1);
         }
         motion->z.v = motion->z.v - motion->velocity_z.v;
@@ -650,20 +642,16 @@ void update_warp_projectile_and_water_hits(LinkedWarpProjectileBody *entity, Obj
                 }
                 node = primary_actor_record;
                 head = node;
-                link = node->creature.next_actor_header;
-                node = NODE_BODY(link);
+                linked_node = node->creature.next_actor_header;
+                node = NODE_BODY(linked_node);
                 if (node != head) {
                     do {
-                        info = NODE_HEADER(node)->sprite;
-                        if (info->tile_x == entity->current_tile.tile.x) {
-                            if (info->tile_y == entity->current_tile.tile.y) {
-                                dz = node->creature.ground_height;
-                                component = motion->z.w.i;
-                                dz -= component;
-                                if (dz < 0) {
-                                    dz = 0 - dz;
-                                }
-                                if (dz < 0x40) {
+                        other_sprite = NODE_HEADER(node)->sprite;
+                        if (other_sprite->tile_x == entity->current_tile.tile.x) {
+                            if (other_sprite->tile_y == entity->current_tile.tile.y) {
+                                s32 dz = abs(node->creature.ground_height - motion->z.w.i);
+
+                                if (dz < ATTACK_HEIGHT_REACH) {
                                     /*
                                      * BUG: Gaia Shoot passes water flags 0xA instead of wind flags 0xC, so
                                      * damage affinity and the impact effect use water.
@@ -671,7 +659,7 @@ void update_warp_projectile_and_water_hits(LinkedWarpProjectileBody *entity, Obj
                                      * (adrando.com/guide/bugs.html).
                                      */
                                     apply_attack_power_and_element_effects(node, 0xC, warp_attack_option, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
-                                        entity->hit_direction << 9, warp_spell_caster, 2);
+                                        entity->hit_direction << DIRECTION_SHIFT, warp_spell_caster, 2);
                                 }
                             }
                         }
@@ -680,10 +668,10 @@ void update_warp_projectile_and_water_hits(LinkedWarpProjectileBody *entity, Obj
                 }
                 saved_x = entity->current_tile.tile.x;
                 saved_y = entity->current_tile.tile.y;
-                hits_left = --entity->tiles_left;
+                tiles_left = --entity->tiles_left;
                 entity->previous_tile.tile.x = saved_x;
                 entity->previous_tile.tile.y = saved_y;
-                if (hits_left <= 0) {
+                if (tiles_left <= 0) {
                     entity->fade_ticks = 4;
                     entity->phase++;
                 }
@@ -694,33 +682,32 @@ void update_warp_projectile_and_water_hits(LinkedWarpProjectileBody *entity, Obj
         create_fading_copy_effect(&entity->animation_state, motion, sprite);
         return;
     } else {
-        attached = (void *) ((s32) link | 0x80000000);
+        attached = WARP_PARENT(linked_node);
         if (attached->flags & NODE_REMOVE) {
             NODE_MARK_REMOVE(entity);
             return;
         }
-        link = attached->position;
-        info = attached->sprite;
-        attached_position = link;
+        attached_position = attached->position;
+        other_sprite = attached->sprite;
         motion->x.w.i = attached_position->x.w.i;
         motion->y.w.i = attached_position->y.w.i;
         motion->z.w.i = attached_position->z.w.i;
-        sprite->angle_x = info->angle_x;
-        sprite->angle_y = info->angle_y;
-        sprite->angle_z = info->angle_z;
-        sprite->scale_x = info->scale_x;
-        sprite->scale_y = info->scale_y;
-        sprite->offset_x = info->offset_x;
-        sprite->color.word = info->color.word;
-        want_kind = warp_piece_effect_frames[entity->piece_index];
+        sprite->angle_x = other_sprite->angle_x;
+        sprite->angle_y = other_sprite->angle_y;
+        sprite->angle_z = other_sprite->angle_z;
+        sprite->scale_x = other_sprite->scale_x;
+        sprite->scale_y = other_sprite->scale_y;
+        sprite->offset_x = other_sprite->offset_x;
+        sprite->color.word = other_sprite->color.word;
+        trigger_frame = warp_piece_effect_frames[entity->piece_index];
         linked_body = NODE_BODY(attached);
-        if ((want_kind >= 0) && (info->frame_index == want_kind)) {
+        if ((trigger_frame >= 0) && (other_sprite->frame_index == trigger_frame)) {
             PushMatrix();
             set_effect_gte_matrix(&entity->animation_state, motion, sprite);
             zero_vec.vx = 0;
             zero_vec.vy = 0;
             zero_vec.vz = 0;
-            RotTrans(&zero_vec, (VECTOR *)&motion->velocity_x, &rotated);
+            RotTrans(&zero_vec, (VECTOR *)&motion->velocity_x, &transform_flags);
             PopMatrix();
             warp_params.x.w.i = motion->velocity_x.v;
             warp_params.y.w.i = motion->velocity_y.v;
@@ -730,7 +717,7 @@ void update_warp_projectile_and_water_hits(LinkedWarpProjectileBody *entity, Obj
             warp_params.velocity_z.v = 0;
             spawn_opposite_offset_effect(&warp_params, linked_body->heading);
         }
-        set_animation_entry_address(sprite, info->frame_index);
+        set_animation_entry_address(sprite, other_sprite->frame_index);
         copy_anim_entry_and_widen_fields(&entity->animation_state, sprite->frame_entry);
     }
 }
@@ -747,27 +734,27 @@ static __inline__ s16 dir_step(s16 *table, u16 offset) {
 
 /* Creates twelve linked sprite pieces at an offset from the given position and angle. */
 void *create_linked_sprite_pieces(s16 x, s16 y, s16 z, s16 heading) {
-    ObjectNodeHeader *objects[12];
+    ObjectNodeHeader *objects[WARP_PIECE_COUNT];
     s32 piece_index;
     s16 *x_offsets;
-    SpriteFrameState *color_table;
+    SpriteFrameState *reference_sprite;
     SpriteFrameState *sprite;
     LinkedWarpProjectileBody *effect_state;
     ObjectPosition *position;
-    u8 color_first;
-    u32 color_second;
-    u32 offset_addr;
+    u8 tile_x;
+    u32 tile_y;
+    u32 step_offset;
     s32 y_offset;
     u16 sprite_flags;
 
-    if (has_enough_available_nodes(12) == 0) {
+    if (has_enough_available_nodes(WARP_PIECE_COUNT) == 0) {
         return 0;
     }
 
     piece_index = 0;
     x_offsets = dir_step_x;
-    color_table = &reference_tile_object;
-    while (piece_index < 12) {
+    reference_sprite = &reference_tile_object;
+    while (piece_index < WARP_PIECE_COUNT) {
         ObjectNodeHeader **list_head;
 
         if (piece_index != 0) {
@@ -779,15 +766,15 @@ void *create_linked_sprite_pieces(s16 x, s16 y, s16 z, s16 heading) {
         objects[piece_index]->update_callback = update_warp_projectile_and_water_hits;
         register_node(objects[piece_index], draw_linked_model_chain);
 
-        offset_addr = (heading >> 8) & 0xE;
+        step_offset = (heading >> 8) & 0xE;
         position = objects[piece_index]->position;
-        position->x.w.i = x + (dir_step(x_offsets, offset_addr) << 5);
-        y_offset = dir_step(dir_step_y, offset_addr) << 5;
+        position->x.w.i = x + (dir_step(x_offsets, step_offset) << 5);
+        y_offset = dir_step(dir_step_y, step_offset) << 5;
         position->z.w.i = z;
         position->y.w.i = y + y_offset;
 
         sprite = objects[piece_index]->sprite;
-        sprite->offset_x = 0x1000;
+        sprite->offset_x = ONE;
         sprite->scale_y = ONE;
         sprite->scale_x = ONE;
         sprite->source = &warp_piece_slots[piece_index];
@@ -800,7 +787,7 @@ void *create_linked_sprite_pieces(s16 x, s16 y, s16 z, s16 heading) {
         effect_state = NODE_BODY(objects[piece_index]);
         if (piece_index != 0) {
             if (warp_piece_link_parents[piece_index] != 0) {
-                effect_state->linked_node = (void *)((u32)objects[warp_piece_link_parents[piece_index] - 1] & 0x7FFFFFFF);
+                effect_state->linked_node = WARP_MARKED_PARENT(objects[warp_piece_link_parents[piece_index] - 1]);
             } else {
                 effect_state->linked_node = objects[piece_index - 1];
             }
@@ -812,12 +799,12 @@ void *create_linked_sprite_pieces(s16 x, s16 y, s16 z, s16 heading) {
         effect_state->heading = heading;
         effect_state->piece_index = piece_index;
         effect_state->tiles_left = 8;
-        color_first = color_table->tile_x;
-        effect_state->current_tile.tile.x = color_first;
-        effect_state->previous_tile.tile.x = color_first;
-        color_second = color_table->tile_y;
-        effect_state->current_tile.tile.y = color_second;
-        effect_state->previous_tile.tile.y = color_second;
+        tile_x = reference_sprite->tile_x;
+        effect_state->current_tile.tile.x = tile_x;
+        effect_state->previous_tile.tile.x = tile_x;
+        tile_y = reference_sprite->tile_y;
+        effect_state->current_tile.tile.y = tile_y;
+        effect_state->previous_tile.tile.y = tile_y;
         piece_index++;
     }
 
@@ -867,14 +854,7 @@ void advance_animation_index_within_bounds(SpriteFrameState *sprite, s16 *index_
 }
 
 
-/*
- * Sets the player's current entry address using a 22-byte stride.
- *
- * Animation player state (see advance_animation_index_within_bounds): the first word is the
- * current entry in the owner's table.
- *
- * Owner of the animation table.
- */
+/* Points the sprite's frame_entry at entry entry_index of its animation table. */
 void set_animation_entry_address(SpriteFrameState *sprite, s16 entry_index) {
     LauncherAnimationSlot *slot = sprite->source;
 
@@ -896,7 +876,7 @@ void set_effect_gte_matrix(MATRIX *base_matrix, ObjectPosition *position, Sprite
     ReadRotMatrix(&matrix);
 
     scratch->matrix_50.m[0][0] = scratch->matrix_50.m[1][1] =
-        scratch->matrix_50.m[2][2] = 0x1000;
+        scratch->matrix_50.m[2][2] = ONE;
     scratch->matrix_50.m[0][1] = scratch->matrix_50.m[0][2] =
         scratch->matrix_50.m[1][0] = scratch->matrix_50.m[1][2] =
         scratch->matrix_50.m[2][0] = scratch->matrix_50.m[2][1] = 0;
@@ -912,7 +892,7 @@ void set_effect_gte_matrix(MATRIX *base_matrix, ObjectPosition *position, Sprite
 
 
 /* Fade RGB toward black and set flags when red falls below eight. */
-void fade_warp_color_by_half(MATRIX *owner, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void fade_warp_color_by_half(MATRIX *frame, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u8 red;
     u8 green;
     u8 blue;
@@ -925,7 +905,7 @@ void fade_warp_color_by_half(MATRIX *owner, ObjectPosition *unused_position, Spr
     sprite->color.c.g = green - (green >> 1);
     sprite->color.c.b = blue - (blue >> 1);
     if (sprite->color.c.r < 8) {
-        NODE_MARK_REMOVE(owner);
+        NODE_MARK_REMOVE(frame);
     }
 }
 
@@ -936,7 +916,7 @@ s32 draw_warp_pieces(MATRIX *frame, ObjectPosition *position, SpriteFrameState *
     ObjectNodeHeader *next;
     /* The setter receives the sprite for each piece. At the end of the group
      * the same cursor receives the next draw node. */
-    void *entry_or_link;
+    void *sprite_or_link;
     LauncherAnimationSlot *slot_base = warp_piece_slots;
     LauncherAnimationSlot *slot;
     s32 slot_index;
@@ -944,21 +924,21 @@ s32 draw_warp_pieces(MATRIX *frame, ObjectPosition *position, SpriteFrameState *
     for (;;) {
         slot_index = 0;
         slot = slot_base;
-        entry_or_link = sprite;
-        while (slot_index < 12) {
+        sprite_or_link = sprite;
+        while (slot_index < WARP_PIECE_COUNT) {
             sprite->source = slot++;
-            set_animation_entry_address(entry_or_link, sprite->frame_index);
+            set_animation_entry_address(sprite_or_link, sprite->frame_index);
             slot_index++;
             copy_anim_entry_and_widen_fields(frame, sprite->frame_entry);
             transform_shade_and_queue_model_quads(frame, position, sprite, sprite->depth_bias);
-            entry_or_link = sprite;
+            sprite_or_link = sprite;
         }
 
-        entry_or_link = NODE_HEADER(frame)->chain_next;
-        if (entry_or_link == 0) {
+        sprite_or_link = NODE_HEADER(frame)->chain_next;
+        if (sprite_or_link == 0) {
             break;
         }
-        next = entry_or_link;
+        next = sprite_or_link;
         frame = NODE_BODY(next);
         position = next->position;
         sprite = next->sprite;
@@ -972,31 +952,31 @@ s32 draw_warp_pieces(MATRIX *frame, ObjectPosition *position, SpriteFrameState *
 void *create_fading_copy_effect(MATRIX *source_frame, ObjectPosition *source_position, SpriteFrameState *source_sprite)
 {
     ObjectNodeHeader *object;
-    ObjectPosition *triplet;
-    SpriteFrameState *state;
+    ObjectPosition *position;
+    SpriteFrameState *sprite;
     void *frame; /* no type: the copy reads and writes unaligned words */
 
     object = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         object->update_callback = fade_warp_color_by_half;
         register_node(object, draw_warp_pieces);
-        triplet = object->position;
-        triplet->x.w.i = source_position->x.w.i;
-        triplet->y.w.i = source_position->y.w.i;
-        triplet->z.w.i = source_position->z.w.i;
-        state = object->sprite;
-        state->scale_x = source_sprite->scale_x;
-        state->scale_y = source_sprite->scale_y;
-        state->offset_x = source_sprite->offset_x;
-        state->angle_x = source_sprite->angle_x;
-        state->angle_y = source_sprite->angle_y;
-        state->angle_z = source_sprite->angle_z;
-        state->color.word = source_sprite->color.word;
-        state->flags = source_sprite->flags;
-        state->frame_entry = source_sprite->frame_entry;
-        state->source = source_sprite->source;
-        state->tpage_abr = source_sprite->tpage_abr;
-        state->frame_index = source_sprite->frame_index;
+        position = object->position;
+        position->x.w.i = source_position->x.w.i;
+        position->y.w.i = source_position->y.w.i;
+        position->z.w.i = source_position->z.w.i;
+        sprite = object->sprite;
+        sprite->scale_x = source_sprite->scale_x;
+        sprite->scale_y = source_sprite->scale_y;
+        sprite->offset_x = source_sprite->offset_x;
+        sprite->angle_x = source_sprite->angle_x;
+        sprite->angle_y = source_sprite->angle_y;
+        sprite->angle_z = source_sprite->angle_z;
+        sprite->color.word = source_sprite->color.word;
+        sprite->flags = source_sprite->flags;
+        sprite->frame_entry = source_sprite->frame_entry;
+        sprite->source = source_sprite->source;
+        sprite->tpage_abr = source_sprite->tpage_abr;
+        sprite->frame_index = source_sprite->frame_index;
         frame = NODE_BODY(object);
         memcpy(frame, source_frame, sizeof(MATRIX));
     }
@@ -1068,7 +1048,7 @@ void animate_waving_point_pair_and_fade(WavingSegmentEffectBody *body, ObjectPos
 
 
 /* Creates a waving line segment at a position, with a random wave phase and a life of 32 updates. */
-void *create_waving_warp_trail_segment(s16 x, s16 y, s16 z, s16 effect_param) {
+void *create_waving_warp_trail_segment(s16 x, s16 y, s16 z, s16 angle) {
     WavingSegmentEffectBody *effect_state;
     ObjectNodeHeader *effect;
     ObjectPosition *position;
@@ -1094,7 +1074,7 @@ void *create_waving_warp_trail_segment(s16 x, s16 y, s16 z, s16 effect_param) {
         render_state->tpage_abr = BLEND_ADD;
         effect_state->ticks_left = 0x20;
         effect_state->wave_radius = 0x10;
-        effect_state->angle = effect_param;
+        effect_state->angle = angle;
         effect_state->segment_length = 0x18;
         effect_state->wave_phase = rand();
         effect_state->origin_x = x;
@@ -1105,7 +1085,6 @@ void *create_waving_warp_trail_segment(s16 x, s16 y, s16 z, s16 effect_param) {
 }
 
 
-/* Colour bytes of the effect's render data. */
 /* Fade the effect color and set flags when red falls below four. */
 void fade_warp_color_by_quarter(WarpTrailSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u8 red;
@@ -1128,12 +1107,13 @@ void fade_warp_color_by_quarter(WarpTrailSpriteBody *body, ObjectPosition *unuse
 
 
 
-/* Spawns an effect actor or builds a curved trail toward the saved position. */
-void *spawn_warp_trail_sprites(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor) {
-    ObjectNodeHeader *actor;
+/* Spawns one fading trail sprite; or, without single_sprite, saves the first call's position and on the fourth builds
+ * a curved trail of 16 sprites toward it. */
+void *spawn_warp_trail_sprites(s16 x, s16 y, s16 z, s16 angle, s16 single_sprite) {
+    ObjectNodeHeader *node;
     WarpTrailSpriteBody *trail_body;
     ObjectPosition *coord;
-    SpriteFrameState *prim;
+    SpriteFrameState *sprite;
     s16 step_x;
     s16 step_y;
     s16 step_z;
@@ -1142,23 +1122,23 @@ void *spawn_warp_trail_sprites(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor) 
     s16 trail_z;
     s32 trail_index;
 
-    actor = NULL;
-    if (spawn_actor != 0) {
-        actor = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-        if (actor != NULL) {
-            actor->update_callback = fade_warp_color_by_quarter;
-            register_node(actor, project_sprite_chain);
-            coord = actor->position;
+    node = NULL;
+    if (single_sprite != 0) {
+        node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
+        if (node != NULL) {
+            node->update_callback = fade_warp_color_by_quarter;
+            register_node(node, project_sprite_chain);
+            coord = node->position;
             coord->x.w.i = x;
             coord->y.w.i = y;
             coord->z.w.i = z;
-            prim = actor->sprite;
-            prim->scale_x = prim->scale_y = ONE / 4;
-            prim->source = warp_sprite_entries;
-            prim->color.word = COLOR_NEUTRAL;
-            prim->tpage_abr = BLEND_ADD;
-            prim->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            trail_body = NODE_BODY(actor);
+            sprite = node->sprite;
+            sprite->scale_x = sprite->scale_y = ONE / 4;
+            sprite->source = warp_sprite_entries;
+            sprite->color.word = COLOR_NEUTRAL;
+            sprite->tpage_abr = BLEND_ADD;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            trail_body = NODE_BODY(node);
             trail_body->fade_parameter = 16;
         }
     } else {
@@ -1185,5 +1165,5 @@ void *spawn_warp_trail_sprites(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor) 
         }
         warp_trail_spawn_counter++;
     }
-    return actor;
+    return node;
 }

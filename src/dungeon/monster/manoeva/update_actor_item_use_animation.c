@@ -29,40 +29,41 @@ typedef __SIZE_TYPE__ uptr;
 
 
 
-/* Advances an actor's item action through source selection, animation, and cleanup. */
+/* Select Manoeva's spell and target and play the charge and release animations. Recenter Manoeva and resume normal
+ * actions afterward. */
 void update_manoeva_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     u8 state;
-    s32 use_global_source;
-    s32 item_kind;
+    s32 combined_cast;
+    s32 action_code;
     SpriteFrameState *target_sprite;
-    DungeonGlobalStatus *source_sprite;
+    DungeonGlobalStatus *dungeon_status;
 
     state = body->action_phase;
-    use_global_source = 0;
+    combined_cast = 0;
     switch (state) {
     case ACTOR_CHARGED_SPELL_CAST: {
-        s16 global_source_test;
-        ActorRecord *source_entity;
+        s16 target_primary;
+        ActorRecord *target;
         ActorAbility *ability;
 
         ability = 0;
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
-                use_global_source = 1;
+                combined_cast = 1;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
-                use_global_source = 1;
+                combined_cast = 1;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_2:
                 ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
-                use_global_source = 1;
+                combined_cast = 1;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_1:
                 ability = &actor->creature.abilities[0];
@@ -71,8 +72,8 @@ void update_manoeva_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
                 break;
             }
         } else {
-            item_kind = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
-            switch (item_kind) {
+            action_code = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
+            switch (action_code) {
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
@@ -91,17 +92,17 @@ void update_manoeva_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
         }
 
         body->action_state_flags &= ~ACTION_SPELL_RELEASED;
-        global_source_test = use_global_source;
-        if (global_source_test) {
-            source_entity = primary_actor_record;
-            actor->creature.target = source_entity;
-            target_sprite = NODE_HEADER(source_entity)->sprite;
+        target_primary = combined_cast;
+        if (target_primary) {
+            target = primary_actor_record;
+            actor->creature.target = target;
+            target_sprite = NODE_HEADER(target)->sprite;
             actor->creature.target_tile_x = target_sprite->tile_x;
             actor->creature.target_tile_y = target_sprite->tile_y;
         } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
-            source_entity = actor->creature.target;
-            if (source_entity != 0) {
-                target_sprite = NODE_HEADER(source_entity)->sprite;
+            target = actor->creature.target;
+            if (target != 0) {
+                target_sprite = NODE_HEADER(target)->sprite;
                 actor->creature.target_tile_x = target_sprite->tile_x;
                 actor->creature.target_tile_y = target_sprite->tile_y;
             }
@@ -116,7 +117,7 @@ void update_manoeva_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
             actor->creature.target_tile_y = abs(actor->creature.target_tile_y);
         }
 
-        if (!create_actor_spell_effect(actor, ability, use_global_source, &body->action_state_flags)) {
+        if (!create_actor_spell_effect(actor, ability, combined_cast, &body->action_state_flags)) {
             return;
         }
         create_actor_linked_effect(actor);
@@ -164,11 +165,11 @@ void update_manoeva_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
         }
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        source_sprite = &g_dungeon_status;
-        if (source_sprite->active_actor != 0) {
+        dungeon_status = &g_dungeon_status;
+        if (dungeon_status->active_actor != 0) {
             return;
         }
-        source_sprite->activity_counts.parts.pending_action_count--;
+        dungeon_status->activity_counts.parts.pending_action_count--;
         body->action_callback.handler = update_manoeva_behavior;
         advance_status_timers(actor);
         actor->creature.target_tile_x = actor->creature.target_tile_y = 0;

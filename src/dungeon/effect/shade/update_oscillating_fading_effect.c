@@ -9,8 +9,8 @@
 #include "dungeon/effect/shade.h"
 
 
-/* Bobs a linked object above terrain, grows and fades its sprite, and restores the camera target on
-   completion. */
+/* Bob the target without letting it sink past the terrain, and grow and fade the bolt sprite. Restore player
+ * tracking at the end if the burst diverted the camera. */
 void update_bobbing_target_bolt_burst(BoltBurst *effect, ObjectPosition *position, SpriteFrameState *visual) {
     s16 initialized;
     s16 fade_ticks;
@@ -24,18 +24,18 @@ void update_bobbing_target_bolt_burst(BoltBurst *effect, ObjectPosition *positio
     s32 height_offset;
     u16 angle_step;
     u16 scale;
-    u16 initial_value;
-    GameView *global_state;
+    u16 init_flag;
+    GameView *view;
     ObjectPosition *transform;
     ViewSlotWork *view_state;
 
     pulsing_bolt_effect_updated = 1;
-    global_state = &g_game_work.view;
-    view_state = &global_state->slot[0].work.tracking;
+    view = &g_game_work.view;
+    view_state = &view->slot[VIEW_SLOT_POSITION].work.tracking;
     initialized = effect->initialized;
-    initial_value = effect->initialized;
+    init_flag = effect->initialized;
     if (initialized == 0) {
-        effect->initialized = initial_value + 1;
+        effect->initialized = init_flag + 1;
         transform = NODE_HEADER(effect->target)->position;
         effect->position_snapshot = *transform;
         if ((view_state->position_source == &view_reference_entity) && (effect->target == primary_actor_record)) {
@@ -92,4 +92,3 @@ void update_bobbing_target_bolt_burst(BoltBurst *effect, ObjectPosition *positio
         NODE_MARK_REMOVE(effect);
     }
 }
-/* Warning: struct S_80083178 is not defined (only forward-declared) */

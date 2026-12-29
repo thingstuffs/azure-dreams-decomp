@@ -9,16 +9,16 @@
 
 /* Updates an attached effect's position, color, growth, and removal flags. */
 void update_attached_effect(AttachedEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
-    ActorRecord *source;
-    ObjectNodeHeader *source_header;
-    ObjectPosition *source_position;
+    ActorRecord *target;
+    ObjectNodeHeader *target_header;
+    ObjectPosition *target_position;
 
-    source = effect->target;
-    source_position = NODE_HEADER(source)->position;
-    source_header = NODE_HEADER(source);
-    position->x.w.i = source_position->x.w.i;
-    position->y.w.i = source_position->y.w.i;
-    position->z.w.i = source_position->z.w.i - 0x32;
+    target = effect->target;
+    target_position = NODE_HEADER(target)->position;
+    target_header = NODE_HEADER(target);
+    position->x.w.i = target_position->x.w.i;
+    position->y.w.i = target_position->y.w.i;
+    position->z.w.i = target_position->z.w.i - 0x32;
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x28;
     sprite->angle_z += 0x190;
     if (effect->color_mask & 1) {
@@ -33,10 +33,10 @@ void update_attached_effect(AttachedEffectBody *effect, ObjectPosition *position
     if (sprite->scale_x < 0x1800U) {
         sprite->scale_x = sprite->scale_y = (sprite->scale_y + 0x190);
     }
-    if (get_entity_effect_value(&source->creature, STATUS_DAMAGE_GUARD) == 0) {
+    if (get_entity_effect_value(&target->creature, STATUS_DAMAGE_GUARD) == 0) {
         NODE_MARK_REMOVE(effect);
     }
-    if (source_header->flags & NODE_REMOVE) {
+    if (target_header->flags & NODE_REMOVE) {
         NODE_MARK_REMOVE(effect);
     }
 }

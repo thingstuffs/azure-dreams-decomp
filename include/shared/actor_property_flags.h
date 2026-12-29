@@ -42,7 +42,7 @@ enum ActorPropertyFlags {
 
 /* The first argument of a spawn routine (MonsterFactory). */
 enum MonsterSpawnFlags {
-    MONSTER_SPAWN_WILD = 0,     /* one time in two it starts asleep */
+    MONSTER_SPAWN_WILD = 0,     /* one time in two it starts asleep, unless it resists sleep */
     MONSTER_SPAWN_FAMILIAR = 1, /* gets ACTOR_PLAYER_SIDE and ACTOR_PARTY_MEMBER */
     MONSTER_SPAWN_HELPER = 2,   /* gets ACTOR_PLAYER_SIDE only: summoned, hatched or out of an egg bomb */
     MONSTER_SPAWN_STAND_IN = 3, /* as a helper, in the place of another creature (spawn_manoeva_transform_stand_in) */
@@ -54,13 +54,13 @@ enum MonsterSpawnFlags {
  * party member is asked about, the ability of either familiar protects the whole party. */
 enum ActorTalentFlags {
     TALENT_QUICK = 0x1, /* turn speed doubled */
-    TALENT_HP_INCREASED = 0x2, /* maximum HP doubled */
-    TALENT_MP_INCREASED = 0x4, /* maximum MP doubled */
-    TALENT_STRENGTH_INCREASED = 0x8, /* attack doubled */
-    TALENT_HARD = 0x10, /* defense doubled */
+    TALENT_HP_INCREASED = 0x2, /* maximum HP is twice level_max_hp, capped at 255 */
+    TALENT_MP_INCREASED = 0x4, /* maximum MP is twice level_max_mp, capped at 255 */
+    TALENT_STRENGTH_INCREASED = 0x8, /* base_attack is twice attack, capped at 255 */
+    TALENT_HARD = 0x10, /* base_defense is twice defense, capped at 255 */
     TALENT_GROWTH_PROMOTED = 0x20, /* the experience for an enemy it defeats is doubled, for the whole party */
     TALENT_REWARD_DOUBLED = 0x40, /* the experience for defeating it is doubled; no named species has it; not listed */
-    TALENT_MAGIC_ATTACK_INCREASED = 0x80, /* spell levels doubled */
+    TALENT_MAGIC_ATTACK_INCREASED = 0x80, /* each spell acts at twice its level, at most 99; the stored level stays */
     TALENT_MP_USE_DECREASED = 0x100,
     TALENT_ATTACK_DOWN_RESIST = 0x4000, /* its attack is not lowered */
     TALENT_ELECTRIC_SHOCK = 0x8000, /* a quarter of the damage from a blow of a neighbour goes back to the attacker, never killing; the weapon or shield of the attacker can stop or lessen it */

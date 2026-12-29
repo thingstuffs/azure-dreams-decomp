@@ -19,7 +19,7 @@
 
 /* Advance arcing movement toward the destination tile and finalize the landing. */
 void complete_actor_arc_movement(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
-    u16 query_output;
+    u16 facing_flags;
     s32 frames_left;
     s32 entity_flags;
 
@@ -90,7 +90,7 @@ void complete_actor_arc_movement(ActorRecord *body, ObjectPosition *motion, Spri
 
                 entity->creature.facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_x, reference_tile_object.tile_y, &query_output);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
             }
         }
 

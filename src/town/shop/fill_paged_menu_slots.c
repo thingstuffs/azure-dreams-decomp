@@ -4,7 +4,7 @@
 #include "town/menu/alternate_page_records_g00619.h"
 
 void fill_paged_menu_slots(AlternateStorageOwner *menu) {
-    AlternateStorageSource *source = menu->source;
+    ItemMenuInputObject *source = menu->source;
 
-    fill_ten_paged_output_slots(&menu->parts[6], &source->page, source->entries);
+    fill_ten_paged_output_slots(&menu->parts[6], &source->groups[ITEM_MOVE_MENU_ITEMS], source->lists[ITEM_MOVE_MENU_ITEMS]);
 }

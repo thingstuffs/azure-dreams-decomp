@@ -18,9 +18,9 @@ struct ObjectNodeHeader;
  * and put familiars back in the actor ring. */
 void end_selfi_scene_and_relink_familiars(void) {
     s32 i;
-    ActorRecord *object;
+    ActorRecord *familiar;
     ActorRecord *actor;
-    GameState *state = GAME_STATE;
+    GameState *game = GAME_STATE;
 
     actor = NODE_BODY(ghosh_boss_node);
     /* BUG: nothing checks that ghosh_boss_node is set. With a null node the AND below reaches the halfword at
@@ -29,14 +29,14 @@ void end_selfi_scene_and_relink_familiars(void) {
      * ghosh_scripted_actor, not this node. */
     actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     dungeon_floor_flags &= ~FLOOR_PLAYER_SURVIVES;
-    state->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
+    game->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
     restore_action_log_data_pointer();
     func_80173ED0();
 
     for (i = 0; i < 2; i++) {
-        object = dungeon_player_actor->tail.player.familiars[i];
-        if (object != 0) {
-            insert_node_before_primary_actor(NODE_HEADER(object));
+        familiar = dungeon_player_actor->tail.player.familiars[i];
+        if (familiar != 0) {
+            insert_node_before_primary_actor(NODE_HEADER(familiar));
         }
     }
 }

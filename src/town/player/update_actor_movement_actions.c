@@ -26,49 +26,49 @@ struct TownObjectRecord; struct ObjectPosition;
 
 /* Short movement action: fall, let Triangle and Cross interrupt it, and end it on timeout or when
  * select_entry_by_input_direction gives no positive result. */
-void update_actor_movement_actions(TownPlayerRecord *action, ObjectPosition *position, struct SpriteFrameState *sprite) {
-    GameWork *state = &g_game_work;
-    s16 reference_value;
+void update_actor_movement_actions(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
+    GameWork *game_work = &g_game_work;
+    s16 ground_height;
     s32 action_result;
     s16 ticks_left;
 
     resolve_collision_axis_order(position);
-    store_input_angle(action);
+    store_input_angle(player);
     apply_velocity_friction(position);
-    reference_value = query_capped_surface_height(position, &position_query_scratch);
-    if ((reference_value - position->z.w.i) >= 4) {
+    ground_height = query_capped_surface_height(position, &position_query_scratch);
+    if ((ground_height - position->z.w.i) >= 4) {
         if (town_actor_control.collider.contact_counts[1] == 0) {
-            initialize_action_object(action, position, sprite);
+            initialize_action_object(player, position, sprite);
             return;
         }
     } else if (town_actor_control.collider.contact_counts[1] == 0) {
-        set_height_and_slope_velocity((position), reference_value, &position_query_scratch);
+        set_height_and_slope_velocity((position), ground_height, &position_query_scratch);
     }
-    if (state->pressed_buttons & PAD_TRIANGLE) {
-        begin_town_player_jump(action, (position), sprite);
+    if (game_work->controller.pressed & PAD_TRIANGLE) {
+        begin_town_player_jump(player, (position), sprite);
         return;
     }
-    ticks_left = action->timer - 1;
-    action->timer = ticks_left;
+    ticks_left = player->timer - 1;
+    player->timer = ticks_left;
     if (ticks_left < 0) {
-        begin_town_player_input_action(action, (position), sprite);
+        begin_town_player_input_action(player, (position), sprite);
         return;
     }
-    if (state->pressed_buttons & PAD_CROSS) {
-        action_result = select_adjacent_source_entry(action, &town_actor_control.collider);
+    if (game_work->controller.pressed & PAD_CROSS) {
+        action_result = select_adjacent_source_entry(player, &town_actor_control.collider);
         if (action_result != 0) {
             if (action_result == 2) {
-                begin_town_player_carry(action, position, sprite);
+                begin_town_player_carry(player, position, sprite);
                 return;
             }
-            begin_town_player_pickup(action, position, sprite);
+            begin_town_player_pickup(player, position, sprite);
             return;
         }
         if (test_resident_bitmap_bit(F_t_attack_enable) != 0) {
-            begin_town_attack_wind_up(action, position, sprite);
+            begin_town_attack_wind_up(player, position, sprite);
             return;
         }
     } else if (select_entry_by_input_direction(&town_actor_control.collider) <= 0) {
-        initialize_interaction_fallback_action(action, position, sprite);
+        initialize_interaction_fallback_action(player, position, sprite);
     }
 }

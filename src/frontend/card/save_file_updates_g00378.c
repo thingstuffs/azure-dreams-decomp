@@ -3,6 +3,8 @@
 #include "frontend/card/save_file_updates_g00378.h"
 #include "frontend/card.h"
 
+enum { CARD_SLOT_PATH_BYTES = 32 };
+
 /* Checks the stored checksum against the XOR of 6014 data words. */
 s32 card_boot_verify_save_xor_checksum(CardSaveImage *save) {
     s32 *data_word;
@@ -23,8 +25,8 @@ s32 card_boot_verify_save_xor_checksum(CardSaveImage *save) {
 
 /* Updates slot data using a temporary filename before restoring the slot filename. */
 s32 card_boot_write_save_via_temporary_path(s32 slot, CardSaveImage *save) {
-    char slot_name[32];
-    char temporary_name[32];
+    char slot_name[CARD_SLOT_PATH_BYTES];
+    char temporary_name[CARD_SLOT_PATH_BYTES];
     CardSaveSlot *slot_table;
     CardSaveSlot *slot_entry;
     s32 result;
@@ -47,22 +49,22 @@ s32 card_boot_write_save_via_temporary_path(s32 slot, CardSaveImage *save) {
     return result;
 }
 
-/* Marks quest data as loaded, optionally refreshing its indexed entry while preserving its state. Returns zero when
- * the save cannot be read or fails its checksum, else the final write's result (refreshing) or the checksum result. */
+/* Loads a save and clears its load marker; with update_entry, writes that to the card and keeps the marker in RAM.
+ * Returns 0 if reading or checksum fails. */
 s32 card_boot_load_save_and_clear_marker(s32 entry_index, CardSaveImage *save, s32 update_entry) {
-    char context[32];
+    char slot_path[CARD_SLOT_PATH_BYTES];
     CardSaveSlot *entry_table;
     CardSaveSlot *entry;
-    s32 saved_state;
+    s32 saved_load_marker;
     s32 result;
 
-    card_boot_build_slot_path(context, entry_index);
-    result = card_boot_read_file_units_128(context, save, 0xC0, 0);
+    card_boot_build_slot_path(slot_path, entry_index);
+    result = card_boot_read_file_units_128(slot_path, save, 0xC0, 0);
     if (result != 0) {
         result = card_boot_verify_save_xor_checksum(save);
         if (result != 0) {
             if (update_entry != 0) {
-                saved_state = save->data.fields.load_marker;
+                saved_load_marker = save->data.fields.load_marker;
                 save->data.fields.load_marker = 0;
                 save->checksum = 0;
                 card_boot_store_save_xor_checksum(save);
@@ -70,9 +72,9 @@ s32 card_boot_load_save_and_clear_marker(s32 entry_index, CardSaveImage *save, s
                 entry = &entry_table[entry_index];
                 entry->saved_mode.parts.dungeon_save_marker = 0;
                 entry->checksum = save->checksum;
-                card_boot_write_file_units_128(context, entry, 1, 4, entry->marker);
-                result = card_boot_write_file_units_128(context, save, 1, 0, entry->marker);
-                save->data.fields.load_marker = saved_state;
+                card_boot_write_file_units_128(slot_path, entry, 1, 4, entry->marker);
+                result = card_boot_write_file_units_128(slot_path, save, 1, 0, entry->marker);
+                save->data.fields.load_marker = saved_load_marker;
             } else {
                 save->data.fields.load_marker = 0;
             }

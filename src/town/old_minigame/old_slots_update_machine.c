@@ -8,375 +8,294 @@
 #include "town/scene/score_sprite_data.h"
 #include "town/devkit/old_minigame_imports.h"
 #include "town/scene/animation/score_motion_data.h"
-
-#define COUNT_VALUE (scene_value_total)
-#define COUNT_STORE(x) (scene_value_total = (x))
-#define COUNT_RELOAD (scene_value_total)
-#define DIGIT0 (slot_machine_payout_digits[0])
-#define DIGIT1 (slot_machine_payout_digits[1])
-#define DIGIT2 (slot_machine_payout_digits[2])
-
 #include "town/scene/value_total_data.h"
 #include "shared/pad_state.h"
 
-/* Updates slot machine bets, reels, winning lines, and payout effects. */
-void old_slots_update_machine(SlotMachineBody *self, ObjectPosition *position)
-{
-    DevkitGameWork *input;
-    const u8 *interaction_script;
-    SlotPayoutBody *payout_body;
-    s32 state_or_buttons;
-    s32 symbol_index;
-    s32 scan_index;
-    s32 row_or_digit_sum;
-    s16 *payout_digits;
-    s32 bet_state;
-    ObjectNodeHeader *effect_obj;
-    /* Field pointers: as member stores, the bet, timer and state writes move across the scalar coin total. */
-    u16 *bet;
-    s16 *ticks;
-    s16 *state;
+#define SLOTS_CREDIT 1000
+#include "town/minigame/slot_machine_play.h"
 
-    input = &devkit_game_work;
-    state_or_buttons = self->state;
-    interaction_script = devkit_slot_machine_empty_interaction_script;
-    if ((u32)state_or_buttons >= 8U) {
-        return;
+/* Turn the newly allocated node into a collectible coin. */
+static __inline__ void init_slot_coin(ObjectNodeHeader *coin, SlotMachineBody *machine,
+                                     ObjectPosition *position, s16 *digits,
+                                     const u8 *interaction_script)
+{
+    SlotPayoutBody *payout_body;
+    SpriteFrameState *coin_sprite;
+
+    coin->update_callback = old_slots_update_payout_object;
+    launch_slot_coin(coin, position);
+    payout_body = NODE_BODY(coin);
+    register_node_8003BC18(coin, project_sprite_chain_8003C558);
+
+    coin_sprite = coin->sprite;
+    coin_sprite->scale_x = coin_sprite->scale_y = ONE;
+
+    /* Drop the largest remaining denomination first. */
+    if (digits[SLOTS_HUNDREDS] != 0) {
+        digits[SLOTS_HUNDREDS]--;
+        payout_body->place = SLOTS_HUNDREDS;
+    } else if (digits[SLOTS_TENS] != 0) {
+        digits[SLOTS_TENS]--;
+        payout_body->place = SLOTS_TENS;
+        coin_sprite->clut -= SLOTS_COIN_CLUT_STEP;
+    } else if (digits[SLOTS_ONES] != 0) {
+        digits[SLOTS_ONES]--;
+        payout_body->place = SLOTS_ONES;
+        coin_sprite->clut += SLOTS_COIN_CLUT_STEP;
     }
-    switch (state_or_buttons) {
+
+    coin_sprite->frame_entry = old_coin_animation_frames;
+    coin_sprite->source = score_sprite_initial_value[0];
+    coin_sprite->frame_index = 0;
+    coin_sprite->frame_ticks = 0;
+    coin_sprite->color.word = COLOR_NEUTRAL;
+
+    payout_body->machine = machine;
+    payout_body->interaction_script = interaction_script;
+    func_8023FA58(&payout_body->scene, coin->position, &falling_object_bounds);
+}
+
+/* Take a bet, score the stopped reels and release the winnings as pickups.
+ * Circle starts the spin and stops one reel per press. Cross cancels the bet. */
+void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position)
+{
+    DevkitGameWork *input = &devkit_game_work;
+    const u8 *interaction_script = devkit_slot_machine_empty_interaction_script;
+
+    /* BYTES: Splitting these locals by phase puts the same values in different registers. */
+    s32 index_or_payout;
+    s32 row_or_digit_sum;
+    ObjectNodeHeader *jackpot_or_coin;
+
+    switch (machine->state) {
     case SLOTS_RESET:
-        self->win_flags = 0;
-        self->bet = 0;
+        machine->win_flags = 0;
+        machine->bet = 0;
         initialize_town_context_action_802441A4();
-        bet_state = SLOTS_WAIT_FOR_PLAYER;
-        self->state = bet_state;
+        machine->state = SLOTS_WAIT_FOR_PLAYER;
     /* fallthrough */
     case SLOTS_WAIT_FOR_PLAYER:
-        if (COUNT_VALUE < 1000U) {
+        /* Reserve the first credit on contact with the machine trigger. */
+        if (scene_value_total < SLOTS_CREDIT) {
             return;
         }
-        if (test_three_axis_box_overlap_80252550(devkit_slot_machine_trigger_bounds, position) == 0) {
+        if (test_three_axis_box_overlap_80252550(&devkit_slot_machine_trigger_bounds, position) == 0) {
             return;
         }
         slot_machine_bet_effect[0] = create_floating_number_widget_80232868(0, -80, 64);
         devkit_player_record.facing = 0;
         stop_scene_player_and_defer_action_setup_80244588();
-        COUNT_STORE(COUNT_VALUE - 1000);
-        bet = &self->bet;
-        *bet = 1;
-        ticks = &self->ticks;
-        *ticks = 5;
-        state = &self->state;
-        *state = SLOTS_BET;
+        scene_value_total -= SLOTS_CREDIT;
+        {
+            /* BYTES: Direct stores set the same fields but move the initial debit. */
+            u16 *bet = &machine->bet;
+            s16 *ticks = &machine->ticks;
+            s16 *state = &machine->state;
+
+            *bet = SLOTS_MIN_BET;
+            *ticks = SLOTS_REPEAT_DELAY;
+            *state = SLOTS_BET;
+        }
         return;
 
     case SLOTS_BET:
-        if (input->buttons & (PAD_UP | PAD_DOWN)) {
-            u16 ticks_left = self->ticks--;
-            if ((s16)ticks_left < 0) {
-                self->ticks = 0;
-            }
-        } else {
-            self->ticks = 5;
-        }
+        /* Up and Down share one repeat delay. Releasing both restarts it. */
+        update_slot_bet_repeat(machine, input->buttons);
+        if (((input->pressed_buttons & PAD_UP) ||
+             ((input->buttons & PAD_UP) && machine->ticks <= 0)) &&
+            machine->bet < SLOTS_MAX_BET) {
+            u16 *bet;
 
-        if ((input->pressed_buttons & PAD_UP) ||
-            ((input->buttons & PAD_UP) &&
-             (self->ticks <= 0))) {
-            if (self->bet < 3U) {
-                if (COUNT_VALUE < 1000U) {
-                    return;
-                }
-                bet = &self->bet;
-                ++*bet;
-                {
-                    u32 *balance = &scene_value_total;
-                    COUNT_STORE(*balance - 1000);
-                }
+            if (scene_value_total < SLOTS_CREDIT) {
                 return;
             }
-        }
-
-        if ((input->pressed_buttons & PAD_DOWN) ||
-            ((input->buttons & PAD_DOWN) &&
-             (self->ticks <= 0))) {
-            if (self->bet >= 2U) {
-                COUNT_STORE(COUNT_VALUE + 1000);
-                bet = &self->bet;
-                (*bet)--;
-                return;
+            bet = &machine->bet;
+            ++*bet;
+            {
+                u32 *balance = &scene_value_total;
+                scene_value_total = *balance - SLOTS_CREDIT;
             }
-        }
-
-        {
-            state_or_buttons = input->pressed_buttons;
-            if (state_or_buttons & PAD_CROSS) {
-                self->ticks = 10;
-                self->state = SLOTS_CLOSE;
-                return;
-            }
-            if (!(state_or_buttons & PAD_CIRCLE) || self->bet == 0) {
-                return;
-            }
-            self->ticks = 20;
-            self->state = SLOTS_PULL_LEVER;
             return;
         }
+
+        if (((input->pressed_buttons & PAD_DOWN) ||
+             ((input->buttons & PAD_DOWN) && machine->ticks <= 0)) &&
+            machine->bet > SLOTS_MIN_BET) {
+            u16 *bet;
+
+            scene_value_total += SLOTS_CREDIT;
+            bet = &machine->bet;
+            (*bet)--;
+            return;
+        }
+
+        if ((input->pressed_buttons & PAD_CROSS) != 0) {
+            begin_slot_close(machine);
+            return;
+        }
+
+        if ((input->pressed_buttons & PAD_CIRCLE) == 0 || machine->bet == 0) {
+            return;
+        }
+        machine->ticks = SLOTS_LEVER_DELAY;
+        machine->state = SLOTS_PULL_LEVER;
+        return;
 
     case SLOTS_CLOSE:
-    {
-        s32 ticks_left = --self->ticks;
-        if (ticks_left > 0) {
+        /* Only a canceled bet still has a stake to refund. */
+        if (--machine->ticks > 0) {
             return;
         }
-        COUNT_STORE(COUNT_VALUE + self->bet * 1000);
+        scene_value_total += machine->bet * SLOTS_CREDIT;
         set_advance_inner_value_callback_80232A08(slot_machine_bet_effect[0]);
-        self->state = SLOTS_RESET;
+        machine->state = SLOTS_RESET;
         return;
-    }
 
     case SLOTS_PULL_LEVER:
-    {
-        s32 ticks_left = --self->ticks;
-        if (ticks_left > 0) {
+        if (--machine->ticks > 0) {
             return;
         }
-        {
-            scan_index = 2;
-            symbol_index = 2;
-            while (scan_index >= 0) {
-                SlotReelBody *reel = &self->reels[scan_index]->body;
-                reel->state = symbol_index;
-                scan_index--;
-            }
+        for (index_or_payout = SLOTS_REELS - 1; index_or_payout >= 0; index_or_payout--) {
+            machine->reels[index_or_payout]->body.state = SLOT_REEL_SPEEDS_UP;
         }
-        self->state = SLOTS_SPIN_UP;
+        machine->state = SLOTS_SPIN_UP;
         return;
-    }
 
     case SLOTS_SPIN_UP:
-    {
-        s16 reel_index = self->ticks;
-        SlotReelBody *reel = &self->reels[reel_index]->body;
-        if (reel->state != SLOT_REEL_SPINS) {
+        /* The lever countdown left ticks at zero, the index of the first reel. */
+        if (machine->reels[machine->ticks]->body.state != SLOT_REEL_SPINS) {
             return;
         }
-        self->state = SLOTS_SPIN;
-        self->stop_delay = 0;
+        machine->state = SLOTS_SPIN;
+        machine->stop_delay = 0;
         return;
-    }
 
     case SLOTS_SPIN:
-    {
-        u16 ticks_left = self->stop_delay--;
-        if ((s16)ticks_left <= 0) {
-            self->stop_delay = 0;
+        /* Accept at most one stop per press, with a pause between reels. */
+        if (machine->stop_delay-- <= 0) {
+            machine->stop_delay = 0;
         }
-    }
-
-        if ((input->pressed_buttons & PAD_CIRCLE) &&
-            self->stop_delay == 0) {
-            s16 reel_index = self->ticks;
-            SlotReelBody *reel = &self->reels[reel_index]->body;
-            reel->state = SLOT_REEL_STOPS;
-            self->stop_delay = 10;
-            self->ticks++;
+        if ((input->pressed_buttons & PAD_CIRCLE) != 0 &&
+            machine->stop_delay == 0) {
+            stop_next_slot_reel(machine);
         }
 
-        if (self->ticks != 3) {
+        /* The last stop fixes the symbols even while reel angles settle. */
+        if (machine->ticks != SLOTS_REELS) {
             return;
         }
-        self->payout = 0;
+        machine->payout = 0;
+
         {
-                                    /* The padding members are never used; without them the code does not match. */
+            /* BYTES: A bare grid cuts the stack offsets of the same cells by 88 bytes. */
             struct MatrixFrame {
                 s32 pad[22];
-                s32 values[3][3];
+                s32 values[SLOTS_REELS][SLOTS_ROWS];
             } matrix_frame;
-            u16 win_flags;
-            s32 line_payout;
 
-            for (scan_index = 2; scan_index >= 0; scan_index--) {
-                for (row_or_digit_sum = 2; row_or_digit_sum >= 0; row_or_digit_sum--) {
-                    matrix_frame.values[scan_index][row_or_digit_sum] = slot_machine_symbol_strips[scan_index]
-                        [(row_or_digit_sum + self->reels[scan_index]->body.strip_position) % 12];
+            /* Read the three rows that count from each circular strip. */
+            for (index_or_payout = SLOTS_REELS - 1; index_or_payout >= 0; index_or_payout--) {
+                for (row_or_digit_sum = SLOTS_ROWS - 1; row_or_digit_sum >= 0; row_or_digit_sum--) {
+                    matrix_frame.values[index_or_payout][row_or_digit_sum] =
+                        slot_machine_symbol_strips[index_or_payout]
+                            [(row_or_digit_sum + machine->reels[index_or_payout]->body.strip_position) %
+                             SLOTS_STRIP_LENGTH];
                 }
             }
 
-            for (scan_index = 0; scan_index < self->bet; scan_index++) {
-                switch (scan_index) {
-                case 0:
-                    if (matrix_frame.values[0][1] == matrix_frame.values[1][1] && matrix_frame.values[0][1] == matrix_frame.values[2][1]) {
-                        line_payout = slot_machine_payout_multipliers[matrix_frame.values[0][1]] * 1000;
-                        win_flags = self->win_flags;
-                        self->win_flags = win_flags | SLOTS_LINE_MIDDLE;
-                        self->payout += self->bet * line_payout;
-                        if (matrix_frame.values[1][1] == 0) {
-                            self->win_flags = win_flags | (SLOTS_LINE_MIDDLE | SLOTS_JACKPOT);
-                        }
-                    }
+            /* Each credit adds a group of lines. All wins pay at the full bet. */
+            for (index_or_payout = 0; index_or_payout < machine->bet; index_or_payout++) {
+                const s16 *payouts = slot_machine_payout_multipliers;
+
+                switch (index_or_payout) {
+                case SLOTS_CENTER_ROW:
+                    score_slot_row(machine, payouts, matrix_frame.values, SLOTS_LINE_MIDDLE, 1);
                     break;
-                case 1:
-                    if (matrix_frame.values[0][0] == matrix_frame.values[1][0] && matrix_frame.values[0][0] == matrix_frame.values[2][0]) {
-                        self->win_flags |= SLOTS_LINE_ROW_0;
-                        line_payout = slot_machine_payout_multipliers[matrix_frame.values[0][0]] * 1000;
-                        self->payout += self->bet * line_payout;
-                        if (matrix_frame.values[0][0] == 0) {
-                            self->win_flags |= SLOTS_JACKPOT;
-                        }
-                    }
-                    if (matrix_frame.values[0][2] == matrix_frame.values[1][2] && matrix_frame.values[0][2] == matrix_frame.values[2][2]) {
-                        self->win_flags |= SLOTS_LINE_ROW_2;
-                        line_payout = slot_machine_payout_multipliers[matrix_frame.values[2][2]] * 1000;
-                        self->payout += self->bet * line_payout;
-                        if (matrix_frame.values[2][2] == 0) {
-                            self->win_flags |= SLOTS_JACKPOT;
-                        }
-                    }
+
+                case SLOTS_OUTER_ROWS:
+                    score_slot_row(machine, payouts, matrix_frame.values, SLOTS_LINE_ROW_0, 0);
+                    score_slot_row(machine, payouts, matrix_frame.values, SLOTS_LINE_ROW_2, 2);
                     break;
-                case 2:
-                    if (matrix_frame.values[0][0] == matrix_frame.values[1][1] && matrix_frame.values[2][2] == matrix_frame.values[0][0]) {
-                        self->win_flags |= SLOTS_LINE_DIAGONAL_0;
-                        line_payout = slot_machine_payout_multipliers[matrix_frame.values[1][1]] * 1000;
-                        self->payout += self->bet * line_payout;
-                        if (matrix_frame.values[1][1] == 0) {
-                            self->win_flags |= SLOTS_JACKPOT;
-                        }
-                    }
-                    if (matrix_frame.values[0][2] == matrix_frame.values[1][1] && matrix_frame.values[2][0] == matrix_frame.values[0][2]) {
-                        self->win_flags |= SLOTS_LINE_DIAGONAL_2;
-                        line_payout = slot_machine_payout_multipliers[matrix_frame.values[1][1]] * 1000;
-                        self->payout += self->bet * line_payout;
-                        if (matrix_frame.values[1][1] == 0) {
-                            self->win_flags |= SLOTS_JACKPOT;
-                        }
-                    }
+
+                case SLOTS_DIAGONALS:
+                    score_slot_diagonal(machine, payouts, matrix_frame.values,
+                                        SLOTS_LINE_DIAGONAL_0, 0, 1, 2);
+                    score_slot_diagonal(machine, payouts, matrix_frame.values,
+                                        SLOTS_LINE_DIAGONAL_2, 2, 1, 0);
                     break;
                 }
             }
         }
 
-        if (self->payout == 0) {
-            self->ticks = 10;
-            self->bet = 0;
-            self->state = SLOTS_CLOSE;
+        if (machine->payout == 0) {
+            machine->bet = 0;
+            begin_slot_close(machine);
             return;
         }
 
-        if (self->win_flags & SLOTS_JACKPOT) {
-            effect_obj = allocate_flagged_object_node_800373DC(NODE_ANIMATION);
-            if (effect_obj != 0) {
-                effect_obj->update_callback = old_slots_cycle_jackpot_palettes;
+        /* Failure to allocate the jackpot animation leaves the prize intact. */
+        if ((machine->win_flags & SLOTS_JACKPOT) != 0) {
+            jackpot_or_coin =
+                allocate_flagged_object_node_800373DC(NODE_ANIMATION);
+            if (jackpot_or_coin != NULL) {
+                jackpot_or_coin->update_callback = old_slots_cycle_jackpot_palettes;
             }
         }
 
+        /* The three low digits count coins worth 1, 10 and 100 credits. */
         {
-            s16 ones;
-            s16 tens;
-            s16 hundreds;
+            s16 *digits = slot_machine_payout_digits;
 
-            scan_index = self->payout / 1000;
-            ones = scan_index % 10;
-            row_or_digit_sum = ones;
-            tens = scan_index / 10 % 10;
-            row_or_digit_sum += tens;
-            hundreds = scan_index / 100 % 10;
-            row_or_digit_sum += hundreds;
+            index_or_payout = machine->payout / SLOTS_CREDIT;
 
-            slot_machine_payout_digits[0] = ones;
-            slot_machine_payout_digits[1] = tens;
-            slot_machine_payout_digits[2] = hundreds;
-            if (row_or_digit_sum < 10) {
-                if (hundreds > 0) {
-                    row_or_digit_sum += 9;
-                    slot_machine_payout_digits[2] = hundreds - 1;
-                    slot_machine_payout_digits[1] = tens + 10;
-                } else if (tens > 0) {
-                    row_or_digit_sum += 9;
-                    slot_machine_payout_digits[1] = tens - 1;
-                    slot_machine_payout_digits[0] = ones + 10;
-                }
-            }
-            self->ticks = 0;
-            self->state = SLOTS_PAY_OUT;
-            return;
+            digits[SLOTS_ONES] = index_or_payout % 10;
+            row_or_digit_sum = digits[SLOTS_ONES];
+            digits[SLOTS_TENS] = index_or_payout / 10 % 10;
+            row_or_digit_sum += digits[SLOTS_TENS];
+            digits[SLOTS_HUNDREDS] = index_or_payout / 100 % 10;
+            row_or_digit_sum += digits[SLOTS_HUNDREDS];
+
+            make_slot_change(digits, row_or_digit_sum);
         }
+        machine->ticks = 0;
+        machine->state = SLOTS_PAY_OUT;
+        return;
 
-    case 7:
+    case SLOTS_PAY_OUT:
     {
-        self->ticks++;
-        if (self->ticks == 9) {
+        s16 *digits;
+
+        /* Restore the player action on tick nine, independently of the coin interval. */
+        machine->ticks++;
+        if (machine->ticks == SLOTS_RESUME_TICK) {
             initialize_town_context_action_802441A4();
         }
-        if (self->ticks & 3) {
+        if ((machine->ticks & (SLOTS_COIN_INTERVAL - 1)) != 0) {
             return;
         }
-    }
 
-        payout_digits = slot_machine_payout_digits;
-        {
-            s32 hundreds_left = DIGIT2;
-            if (payout_digits[0] + DIGIT1 + hundreds_left == 0) {
-                if (!(self->win_flags & SLOTS_COIN_ALIVE)) {
-                    ObjectNodeHeader *bet_effect = slot_machine_bet_effect[0];
-                    self->bet = 0;
-                    set_advance_inner_value_callback_80232A08(bet_effect);
-                    self->ticks = 10;
-                    self->state = SLOTS_CLOSE;
-                }
-                self->win_flags &= ~SLOTS_COIN_ALIVE;
-                return;
+        /* Close only after an interval in which no pickup set the live bit. */
+        digits = slot_machine_payout_digits;
+        if (digits[SLOTS_ONES] + digits[SLOTS_TENS] + digits[SLOTS_HUNDREDS] == 0) {
+            if ((machine->win_flags & SLOTS_COIN_ALIVE) == 0) {
+                ObjectNodeHeader *bet_effect = slot_machine_bet_effect[0];
+
+                machine->bet = 0;
+                set_advance_inner_value_callback_80232A08(bet_effect);
+                begin_slot_close(machine);
             }
+            /* Every live pickup sets this bit again on its next update. */
+            machine->win_flags &= ~SLOTS_COIN_ALIVE;
+            return;
         }
 
-        {
-            ObjectPosition *motion;
-            SpriteFrameState *sprite;
-            s32 tint;
-
-            effect_obj = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
-
-            if (effect_obj == 0) {
-                return;
-            }
-            effect_obj->update_callback = old_slots_update_payout_object;
-            effect_obj->position->x.v =
-                position->x.v + 0xFEC00000;
-            effect_obj->position->y.v =
-                position->y.v + 0xFFC00000;
-            effect_obj->position->z.v =
-                position->z.v + 0xFFC00000;
-            motion = effect_obj->position;
-            motion->velocity_x.v = motion->velocity_y.v = 0;
-            effect_obj->position->velocity_z.v = WORLD_UNITS(4);
-            payout_body = NODE_BODY(effect_obj);
-            register_node_8003BC18(effect_obj, project_sprite_chain_8003C558);
-            sprite = effect_obj->sprite;
-            sprite->scale_x = sprite->scale_y = ONE;
-
-            if (DIGIT2 != 0) {
-                DIGIT2--;
-                payout_body->place = 2;
-            } else if (DIGIT1 != 0) {
-                DIGIT1--;
-                payout_body->place = 1;
-                sprite->clut -= 5;
-            } else if (DIGIT0 != 0) {
-                DIGIT0--;
-                payout_body->place = 0;
-                sprite->clut += 5;
-            }
-
-            tint = COLOR_NEUTRAL;
-            sprite->frame_entry = old_coin_animation_frames;
-            sprite->source = score_sprite_initial_value[0];
-            sprite->frame_index = 0;
-            sprite->frame_ticks = 0;
-            sprite->color.word = tint;
-            payout_body->machine = self;
-            payout_body->interaction_script = interaction_script;
-            func_8023FA58(payout_body->scene, effect_obj->position, falling_object_bounds);
+        jackpot_or_coin =
+            allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
+        if (jackpot_or_coin == NULL) {
+            return;
         }
+        init_slot_coin(jackpot_or_coin, machine, position, digits, interaction_script);
+        return;
     }
-
+    }
 }

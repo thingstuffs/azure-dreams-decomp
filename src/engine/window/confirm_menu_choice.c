@@ -5,7 +5,7 @@
 #include "engine/window.h"
 #include "slus.h"
 
-/* Saves the selected choice and enters state 0x11 with a new handler and the confirmed bit set. */
+/* Save the choice in the message window, mark the cursor confirmed, play the confirm sound and start a 17-tick wait. */
 void confirm_menu_choice(WindowOverlayBody *overlay, ObjectPosition *position, SpriteFrameState *sprite) {
     overlay->message->choice_selection = overlay->head.child_state[WINDOW_CHOICE_CURSOR];
     overlay->countdown = 0x11;

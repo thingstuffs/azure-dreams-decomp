@@ -12,14 +12,14 @@
 void step_x_toward_fixed_target(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 raised_value;
     s16 lowered_value;
-    u16 current_value;
+    u16 current_x;
 
-    current_value = position->x.w.i;
+    current_x = position->x.w.i;
     if (position->x.w.i < 0x4C2
-            ? (raised_value = current_value + 4,
+            ? (raised_value = current_x + 4,
                position->x.w.i = raised_value,
                raised_value >= 0x4C2)
-            : (lowered_value = current_value - 4,
+            : (lowered_value = current_x - 4,
                position->x.w.i = lowered_value,
                lowered_value < 0x4C3)) {
         position->x.w.i = 0x4C2;

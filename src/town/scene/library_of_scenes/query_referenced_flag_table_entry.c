@@ -4,8 +4,7 @@
 #include "town/player/state.h"
 #include "town/scene.h"
 
-/* Copy, in this TOWN script module, of the module-0 helper resolve_entry_flag (src/town/scene/flags/resolve_entry_flag.c);
- * this build reads the flag number from offset 0x4 of the flag record. */
+/* A copy of resolve_entry_flag that tests the target_flag of the dependency instead of its repeat_flag. */
 
 /* Resolve a table entry to its referenced flag and return that flag's query result. */
 s32 query_referenced_flag_for_table_entry(ScenePositionEntry *entry_table, SceneObjectSet *set, s32 entry_key) {

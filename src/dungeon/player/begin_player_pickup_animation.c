@@ -17,7 +17,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "shared/audio_commands.h"
 
-/* Create an effect at the target and initialize its state and sound. */
+/* Start the player's pickup: a sprite of the held item appears on the player's tile at ground height and moves to
+ * the player, and a sound plays. */
 void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_position, SpriteFrameState *sprite, ActorRecord *actor) {
     ObjectNodeHeader *effect;
     ObjectPosition *transform;
@@ -34,7 +35,7 @@ void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_
 
     set_sprite_animation_frame(sprite, player_carry_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
 
-    effect = create_item_render_object(&NODE_HEADER(&player->actor)->next, player->held_item, 0, 0, 0);
+    effect = create_item_render_object(&NODE_HEADER(&player->actor)->next, player->action_item, 0, 0, 0);
     player->carried_or_pushed_object = (ActorRecord *)effect; /* the held item's node, not an actor */
     if (effect != NULL) {
         effect->update_callback = update_held_item_attachment;
@@ -50,7 +51,7 @@ void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_
         effect_state->item = &effect_state->item_copy;
 
         sound_id = 0x505;
-        if (player->held_item->kind == ITEM_KIND_COIN) {
+        if (player->action_item->kind == ITEM_KIND_COIN) {
             sound_id = AUDIO_COINS;
         }
         play_sound_if_enabled(sound_id);

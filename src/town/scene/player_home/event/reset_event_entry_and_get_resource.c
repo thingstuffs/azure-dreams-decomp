@@ -5,7 +5,7 @@
 #include "town/scene/event.h"
 
 
-/* Reset byte 5 and set byte 1 of the first entry, then return scene_event_reset_resource. */
+/* Resets the event selection mode, marks the event as dispatched and returns the reset response. */
 void *reset_selection_mode_and_get_response(void) {
     town_event_state->selection_mode = 0;
     town_event_state->dispatchState = 2;

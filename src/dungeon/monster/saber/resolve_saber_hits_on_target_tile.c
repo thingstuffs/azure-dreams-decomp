@@ -17,12 +17,13 @@
 /* Process nodes at the target tile and height, triggering type-specific effects. */
 void strike_actors_and_obstacles_on_tile(ActorRecord *actor, s32 target_x, s32 target_y, s32 target_height)
 {
+    s32 sound;
     EffectDirectionOffsets offsets = saber_direction_tile_offsets;
     ActorRecord *head = actor;
     ActorRecord *owner = head;
     s32 match_x = target_x;
     s32 match_y;
-    SpriteFrameState *owner_data = NODE_HEADER(head)->sprite;
+    SpriteFrameState *owner_sprite = NODE_HEADER(head)->sprite;
     ObjectNodeHeader *next_link = head->creature.next_actor_header;
     ObjectPosition *position = NODE_HEADER(head)->position;
     s16 height_arg = target_height;
@@ -34,16 +35,16 @@ void strike_actors_and_obstacles_on_tile(ActorRecord *actor, s32 target_x, s32 t
 
     if (actor != head) {
         center_height = height_arg;
-        low_height = center_height - 0x40;
+        low_height = center_height - ATTACK_HEIGHT_REACH;
         do {
-            SpriteFrameState *node_data = NODE_HEADER(actor)->sprite;
+            SpriteFrameState *node_sprite = NODE_HEADER(actor)->sprite;
             ObjectPosition *node_position = NODE_HEADER(actor)->position;
             s32 height;
 
-            if ((node_data->tile_x == (match_x & 0xFFFF)) &&
-                (node_data->tile_y == (match_y & 0xFFFF))) {
+            if ((node_sprite->tile_x == (match_x & 0xFFFF)) &&
+                (node_sprite->tile_y == (match_y & 0xFFFF))) {
                 height = node_position->z.w.i;
-                if (((center_height + 0x40) >= height) && (low_height < height)) {
+                if (((center_height + ATTACK_HEIGHT_REACH) >= height) && (low_height < height)) {
                     ActorRecord *current = actor;
                     if (current->creature.species >= MONSTER_WALL_OF_FIRE && current->creature.species <= MONSTER_ROCK) {
                         s16 angle;
@@ -52,11 +53,11 @@ void strike_actors_and_obstacles_on_tile(ActorRecord *actor, s32 target_x, s32 t
                         current->creature.hp = 0;
                         current->creature.hp_delta = -1;
                         start_camera_shake(6, 0xC);
-                        target_y = 0x601;
+                        sound = AUDIO_IMPACT_1;
                         if (current->creature.species == MONSTER_WALL_OF_ICE) {
-                            target_y = 0x80B;
+                            sound = 0x80B;
                         }
-                        play_sound_if_enabled(target_y);
+                        play_sound_if_enabled(sound);
 
                         angle = owner->creature.facing;
                         offset = &offsets.entries[FACING_DIRECTION(angle)];
@@ -68,7 +69,7 @@ void strike_actors_and_obstacles_on_tile(ActorRecord *actor, s32 target_x, s32 t
                             owner->creature.property_flags,
                             angle);
                     } else {
-                        resolve_attack_damage_and_effects(owner, owner_data,
+                        resolve_attack_damage_and_effects(owner, owner_sprite,
                             owner->creature.facing, 1);
                     }
                 }

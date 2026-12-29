@@ -28,48 +28,48 @@
 #include "shared/action_log_codes.h"
 
 
-/* Updates object animation, dispatches its action, and adjusts its facing. */
 /* Dispatches Beldo's movement and spells, replays stored commands in scripted mode, and maintains idle
  * animation and facing. */
-void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *part, ActorRecord *actor) {
-    u32 entry_status = g_dungeon_status.flags;
+void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    u32 turn_flags = g_dungeon_status.flags;
     s32 state_flags;
-    s32 query_result;
-    s32 entry_index;
-    s16 distance;
-    void *callback_state;
+    s32 found_room;
+    s32 facing;
+    s32 room_index;
+    s16 facing_flags;
+    void *actor_alias;
 
-    if (entry_status & TURN_ACTORS_MOVE) {
+    if (turn_flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
-        advance_queued_movement_step(body, motion, part, actor);
+        advance_queued_movement_step(body, motion, sprite, actor);
         return;
     }
 
     if (actor->creature.state_flags & ACTOR_ASLEEP) {
-        if (part->frameTable == beldo_sleep_direction_frames) {
+        if (sprite->frameTable == beldo_sleep_direction_frames) {
             body->action_id = ACTOR_STATE_ASLEEP;
             body->action_phase = HOVERING_SLEEP_SINK;
             body->action_callback.handler = 0;
             actor->creature.state_flags &= ~ACTOR_HOVERING;
             return;
         }
-        if (try_begin_actor_sleep(body, motion, part, beldo_reset_direction_frames) != 0) {
+        if (try_begin_actor_sleep(body, motion, sprite, beldo_reset_direction_frames) != 0) {
             return;
         }
     }
 
     if ((g_dungeon_status.flags & TURN_ACTORS_CHOOSE) == 0) {
         if (actor->creature.state_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(body, motion, part, actor);
+            begin_pushed_actor_move(body, motion, sprite, actor);
             return;
         }
 
         if (body->action_id != ACTOR_STATE_NO_OP) {
             body->action_id = ACTOR_STATE_NO_OP;
         }
-        if (part->frameTable != beldo_direction_frames) {
-            SELECT_VIEW_FRAMES(part, beldo_direction_frames, actor->creature.facing);
-            part->frame_ticks = 1;
+        if (sprite->frameTable != beldo_direction_frames) {
+            SELECT_VIEW_FRAMES(sprite, beldo_direction_frames, actor->creature.facing);
+            sprite->frame_ticks = 1;
             body->action_work.parts.high = 0;
             body->action_count = 0;
         }
@@ -78,32 +78,32 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
 
         if (actor->creature.hp_delta != 0) {
-            if (apply_healing_or_begin_recoil(body, motion, part, beldo_hurt_direction_frames) != 0) {
+            if (apply_healing_or_begin_recoil(body, motion, sprite, beldo_hurt_direction_frames) != 0) {
                 return;
             }
         }
 
         if (actor->creature.state_flags & ACTOR_LIFTED) {
-            u16 previous_amount;
-            u16 pending_amount;
+            u16 height_offset;
+            u16 bob_offset;
 
-            begin_carried_actor_state(body, motion, part, actor);
-            previous_amount = body->height_offset.parts.high;
-            pending_amount = body->action_work.parts.high;
+            begin_carried_actor_state(body, motion, sprite, actor);
+            height_offset = body->height_offset.parts.high;
+            bob_offset = body->action_work.parts.high;
             body->action_work.parts.high = 0;
             body->action_count = 0;
-            body->height_offset.parts.high = previous_amount - pending_amount;
-            func_801736B8(body, motion, part, actor);
+            body->height_offset.parts.high = height_offset - bob_offset;
+            func_801736B8(body, motion, sprite, actor);
             return;
         }
 
         if (can_entity_gain_level(actor) != 0) {
-            apply_pending_actor_level_up(body, motion, part, actor);
+            apply_pending_actor_level_up(body, motion, sprite, actor);
         }
     }
 
-    query_result = find_active_rect_containing_point(part->tile_x, part->tile_y);
-    part->room_index = query_result;
+    found_room = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
+    sprite->room_index = found_room;
 
     if (actor->creature.pending_turn_updates > 0) {
         if (actor->creature.state_flags & ACTOR_PARALYZED) {
@@ -111,8 +111,8 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
             return;
         }
 
-        if ((part->tile_x == reference_tile_object.tile_x && part->tile_y == reference_tile_object.tile_y)) {
-            func_80171BE0(body, motion, part, actor);
+        if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
+            func_80171BE0(body, motion, sprite, actor);
             return;
         }
 
@@ -125,24 +125,24 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
             }
 
             if (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) {
-                u8 callback_flags;
+                u8 path_length;
 
-                replay_actor_direction_commands(body, motion, part);
-                callback_flags = actor->creature.movement_queue_state;
-                callback_state = actor;
-                callback_flags &= PATH_LENGTH_MASK;
-                actor->creature.movement_queue_state = callback_flags;
-                update_actor_status_and_mp(callback_state);
+                replay_actor_direction_commands(body, motion, sprite);
+                path_length = actor->creature.movement_queue_state;
+                actor_alias = actor;
+                path_length &= PATH_LENGTH_MASK;
+                actor->creature.movement_queue_state = path_length;
+                update_actor_status_and_mp(actor_alias);
                 actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                 return;
             }
 
-            if (resolve_monster_turn_choice(body, motion, part, 0) == 0) {
+            if (resolve_monster_turn_choice(body, motion, sprite, 0) == 0) {
                 return;
             }
             actor->creature.action_flags |= ACTOR_ACTION_AUTOMATIC;
             if ((actor->creature.action_flags & ACTOR_ACTION_PENDING) == 0) {
-                func_80171BE0(body, motion, part, actor);
+                func_80171BE0(body, motion, sprite, actor);
                 return;
             }
         }
@@ -157,41 +157,41 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
         case TURN_ACTION_COMBINED_3:
         case TURN_ACTION_ATTACK:
         case TURN_ACTION_SPECIAL:
-            callback_state = actor;
+            actor_alias = actor;
             body->action_callback.handler = update_beldo_turn_action;
-            update_actor_status_and_mp(callback_state);
+            update_actor_status_and_mp(actor_alias);
             actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
 
         case TURN_ACTION_ABILITY_1:
         case TURN_ACTION_ABILITY_2:
         case TURN_ACTION_ABILITY_3:
-            begin_actor_spell_action(body, motion, part, 0, update_beldo_turn_action);
+            begin_actor_spell_action(body, motion, sprite, 0, update_beldo_turn_action);
             return;
 
         case TURN_ACTION_UNUSED:
         case TURN_ACTION_SPECIAL_2:
         case TURN_ACTION_MOVE:
         default:
-            func_80171BE0(body, motion, part, actor);
+            func_80171BE0(body, motion, sprite, actor);
             return;
         }
     }
 
     state_flags = actor->creature.state_flags;
     if ((state_flags & ACTOR_PLAYER_SIDE) == 0) {
-        entry_index = (s8)query_result;
-        if (entry_index >= 0 && (dungeon_rooms[entry_index].flags & ROOM_HOLY_BEAM)) {
+        room_index = (s8)found_room;
+        if (room_index >= 0 && (dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
             return;
         }
         if ((state_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED)) == 0) {
             if (are_tiles_adjacent_no_cross_room_diagonal(
-                    part->tile_x, part->tile_y,
+                    sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
-                query_result = get_rounded_facing_and_rounding_flag(
-                    part->tile_x, part->tile_y,
-                    reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
-                actor->creature.facing = query_result;
+                facing = get_rounded_facing_and_rounding_flag(
+                    sprite->tile_x, sprite->tile_y,
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
+                actor->creature.facing = facing;
             }
         }
     }

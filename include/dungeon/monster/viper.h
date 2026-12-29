@@ -11,7 +11,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 struct ActorRecord *spawn_viper_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-void begin_viper_egg_grab(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *part_b, ActorRecord *actor);
+void begin_viper_egg_grab(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_path_with_alternate_directions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_thrown_viper(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 

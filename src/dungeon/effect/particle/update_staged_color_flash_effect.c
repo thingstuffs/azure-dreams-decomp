@@ -16,6 +16,13 @@
 #include "shared/actor_property_flags.h"
 #include "dungeon/actor/ability_eligibility.h"
 #include "shared/spell_ids.h"
+
+enum {
+    STAGED_FLASH_LIGHT_AND_DIM = 0,
+    STAGED_FLASH_HOLD = 1,
+    STAGED_FLASH_REMOVE = 2
+};
+
 /* The module's entry pointer. The state table of its switch comes after it. */
 void (*const dungeon_1864800_entry)(FadingProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = update_noabrid_spell;
 
@@ -44,29 +51,28 @@ enum ColorFlashSpellPhase {
 void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *motion, SpriteFrameState *source_render) {
     ActorRecord *owner;
     SVECTOR delta;
-    s32 target_timer;
     ObjectNodeHeader *owner_start;
     SpriteFrameState *owner_sprite;
     ObjectNodeHeader *spawned;
     FadingProjectileEffectBody *particle_data;
     SpriteFrameState *sprite;
     s32 particles_left;
-    SpriteSourceEntry *sprite_page;
-    s16 state;
-    u16 timer_reset;
+    SpriteSourceEntry *frame_entry;
+    s16 phase;
+    s16 height_offset;
 
     owner = effect->spell.caster;
     owner_start = NODE_HEADER(owner);
-    state = effect->spell.phase;
+    phase = effect->spell.phase;
     owner_sprite = NODE_HEADER(owner)->sprite;
-    if (state != COLOR_FLASH_SPELL_WAIT_RELEASE) {
-        if (state < COLOR_FLASH_SPELL_WAIT_PARTS) {
+    if (phase != COLOR_FLASH_SPELL_WAIT_RELEASE) {
+        if (phase < COLOR_FLASH_SPELL_WAIT_PARTS) {
             particles_left = 12;
-            sprite_page = &secondary_sprite;
+            frame_entry = &secondary_sprite;
             while (particles_left >= 0) {
                 spawned = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (spawned != 0) {
-                    void *texture_page;
+                    void *sprite_source;
                     u16 flags;
 
                     particle_data = NODE_BODY(spawned);
@@ -82,13 +88,13 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
                     flags = sprite->flags;
                     sprite->scale_x = sprite->scale_y = ONE;
                     sprite->tpage_abr = BLEND_SUBTRACT;
-                    sprite->frame_entry = sprite_page;
+                    sprite->frame_entry = frame_entry;
                     sprite->flags = flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-                    texture_page = sprite_page->source;
+                    sprite_source = frame_entry->source;
                     sprite->frame_index = 0;
                     sprite->frame_ticks = 0;
                     sprite->color.word = 0x00404040;
-                    sprite->source = texture_page;
+                    sprite->source = sprite_source;
                     particle_data->owner = effect;
                     particle_data->timer = rand() & 3;
                     particle_data->brightness_step = 8;
@@ -101,7 +107,6 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
     switch (effect->spell.phase) {
     case COLOR_FLASH_SPELL_WAIT_RELEASE:
     {
-        s32 target_x;
         ActorRecord *target;
         if ((*effect->spell.context & ACTION_SPELL_RELEASED) == 0) {
             return;
@@ -118,19 +123,17 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
             owner->creature.target_tile_y = owner_sprite->tile_y;
         } else {
             sprite = NODE_HEADER(target)->sprite;
-            if ((sprite->flags & SPRITE_OFFSCREEN) != 0) {
-                if ((source_render->flags & SPRITE_OFFSCREEN) != 0) {
-                    apply_attack_power_and_element_effects(
-                        owner->creature.target,
-                        10,
-                        effect->spell.variant,
-                        ACTOR_ELEMENT_WIND,
-                        owner->creature.facing,
-                        owner,
-                        2);
-                    effect->spell.phase = COLOR_FLASH_SPELL_WAIT_PARTS;
-                    return;
-                }
+            if ((sprite->flags & SPRITE_OFFSCREEN) && (source_render->flags & SPRITE_OFFSCREEN)) {
+                apply_attack_power_and_element_effects(
+                    owner->creature.target,
+                    10,
+                    effect->spell.variant,
+                    ACTOR_ELEMENT_WIND,
+                    owner->creature.facing,
+                    owner,
+                    2);
+                effect->spell.phase = COLOR_FLASH_SPELL_WAIT_PARTS;
+                return;
             }
             owner->creature.target_tile_x = sprite->tile_x;
             owner->creature.target_tile_y = sprite->tile_y;
@@ -147,13 +150,11 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
         motion->z.w.i =
             owner_start->position->z.w.i + delta.vz;
         effect->wait_ticks = 8;
-        target_x = owner->creature.target_tile_x;
         motion->velocity_x.w.i =
-            get_axis_delta_to_tile_center(target_x, motion->x.w.i);
+            get_axis_delta_to_tile_center(owner->creature.target_tile_x, motion->x.w.i);
         motion->velocity_x.v /= effect->wait_ticks;
-        target_x = owner->creature.target_tile_y;
         motion->velocity_y.w.i =
-            get_axis_delta_to_tile_center(target_x, motion->y.w.i);
+            get_axis_delta_to_tile_center(owner->creature.target_tile_y, motion->y.w.i);
         motion->velocity_y.v /= effect->wait_ticks;
         motion->velocity_z.w.i = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
             owner_start->position->z.w.i - 48) -
@@ -172,8 +173,8 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
         if (effect->wait_ticks > 0) {
             return;
         }
-        target_timer = 12;
-        effect->wait_ticks = target_timer; effect->spell.phase++;
+        effect->wait_ticks = 12;
+        effect->spell.phase++;
         return;
 
     case COLOR_FLASH_SPELL_ARRIVE:
@@ -187,8 +188,8 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
             effect->spell.phase = COLOR_FLASH_SPELL_WAIT_PARTS;
             return;
         }
-        target_timer = 10;
-        effect->wait_ticks = target_timer; effect->spell.phase++;
+        effect->wait_ticks = 10;
+        effect->spell.phase++;
         return;
     }
 
@@ -205,7 +206,7 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
                 burst_data->position.vy = motion->y.w.i;
                 burst_data->position.vz = motion->z.w.i;
                 effect->flags++;
-                burst_data->phase = 0;
+                burst_data->phase = STAGED_FLASH_LIGHT_AND_DIM;
             }
         }
         if (effect->wait_ticks == 7 &&
@@ -222,7 +223,7 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
         for (particles_left = 20; particles_left >= 0; particles_left--) {
             spawned = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (spawned != 0) {
-                void *texture_page;
+                void *sprite_source;
                 u16 flags;
 
                 particle_data = NODE_BODY(spawned);
@@ -232,9 +233,9 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
                     motion->x.v;
                 spawned->position->y.v =
                     motion->y.v;
-                state = (rand() & 0x3F) - 176;
+                height_offset = (rand() & 0x3F) - 176;
                 spawned->position->z.w.i =
-                    motion->z.w.i - state;
+                    motion->z.w.i - height_offset;
                 spawned->position->velocity_x.w.i = (rand() & 0xF) - 8;
                 spawned->position->velocity_y.w.i = (rand() & 0xF) - 8;
                 spawned->position->velocity_z.w.i = -(rand() & 7);
@@ -243,11 +244,11 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
                 sprite->tpage_abr = BLEND_ADD_QUARTER;
                 sprite->frame_entry = fading_sprite_entries;
                 sprite->flags = flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-                texture_page = fading_sprite_entries->source;
+                sprite_source = fading_sprite_entries->source;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 sprite->color.word = 0x00404040;
-                sprite->source = texture_page;
+                sprite->source = sprite_source;
                 particle_data->owner = effect;
                 particle_data->timer = rand() & 3;
                 particle_data->brightness_step = 16;
@@ -258,8 +259,8 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
         if (effect->wait_ticks > 0) {
             return;
         }
-        timer_reset = 8;
-        effect->wait_ticks = timer_reset; effect->spell.phase++;
+        effect->wait_ticks = 8;
+        effect->spell.phase++;
         return;
 
     case COLOR_FLASH_SPELL_HOLD:
@@ -296,7 +297,7 @@ void update_staged_color_flash_effect(StagedColorFlashBody *effect) {
     effect->position.vy += effect->step_y;
     effect->ticks--;
     switch (effect->phase) {
-    case 0:
+    case STAGED_FLASH_LIGHT_AND_DIM:
         elapsed = 7 - effect->ticks;
         if (elapsed < 5) {
             effect->colors[elapsed] = COLOR_NEUTRAL;
@@ -311,19 +312,19 @@ void update_staged_color_flash_effect(StagedColorFlashBody *effect) {
         effect->ticks = 3;
         effect->phase++;
         return;
-    case 1:
+    case STAGED_FLASH_HOLD:
         if (effect->ticks > 0) {
             return;
         }
         effect->phase++;
         return;
-    case 2:
+    case STAGED_FLASH_REMOVE:
         NODE_MARK_REMOVE(effect);
     }
 }
 
 
-/* Draw textured quads with randomized texture and horizontal jitter for each linked effect node. */
+/* For each node of the chain, draw an upright animated quad and a jittering glow with a random texture and palette. */
 s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node, ObjectPosition *unused_position, SpriteFrameState *unused_sprite)
 {
     GameWork *work = &g_game_work;
@@ -362,7 +363,7 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node, ObjectPositio
             prim = work->draw_buffer->packetCursor;
             reservation = work->draw_buffer->packetCursor;
             work->draw_buffer->packetCursor = reservation + 1;
-            *(u32 *)&prim->r0 = COLOR_NEUTRAL;
+            prim->color.word = COLOR_NEUTRAL;
             SetPolyFT4(prim);
             SetSemiTrans(prim, 1);
             prim->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0x2C0, 0x100);
@@ -388,7 +389,7 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node, ObjectPositio
         prim = work->draw_buffer->packetCursor;
         reservation = work->draw_buffer->packetCursor;
         work->draw_buffer->packetCursor = reservation + 1;
-        *(u32 *)&prim->r0 = 0x00161616;
+        prim->color.word = 0x00161616;
         SetPolyFT4(prim);
         SetSemiTrans(prim, 1);
         prim->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD_QUARTER, 0x2C0, 0x100);

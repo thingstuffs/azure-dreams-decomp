@@ -39,12 +39,12 @@ void set_player_sprite_group_callback(s32 index, SpritePartCallback callback) {
     *pending_state = 0;
 }
 
-/* Apply the table entry selected by the signed low-halfword index and clear pending state. */
+/* Sets the callback on every flagged part of one loaded town sprite group and clears pending_sprite_part_commands. */
 void set_town_sprite_group_callback(s32 index, SpritePartCallback callback) {
-    s32 shifted_index = (s16)index;
+    s32 group_index = (s16)index;
     SpriteFrameGroup *entries;
     entries = (*loaded_town_sprite_bundle_slots[0])->parts.list.groups;
 
-    set_flagged_sprite_part_callbacks(entries[shifted_index].entries, callback);
+    set_flagged_sprite_part_callbacks(entries[group_index].entries, callback);
     pending_sprite_part_commands[0] = 0;
 }

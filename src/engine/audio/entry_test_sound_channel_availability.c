@@ -7,22 +7,22 @@
 void stop_effect_voices_of_loaded_banks(void) {
     s16 lookup[4] = { 1, 2, 3 };
     s32 slot, entry_index;
-    s32 slot_group, region_offset;
-    s16 entry;
-    s32 code;
+    s32 slot_group, note_pitch;
+    s16 bank_slot;
+    s32 bank_program;
 
     for (slot = 0; slot < 0x30; slot++) {
         entry_index = 0;
         slot_group = (u32)(slot & 0xFF) >> 4;
-        region_offset = ((slot & 0xF) << 10) + 0x1C00;
+        note_pitch = ((slot & 0xF) << 10) + 0x1C00;
 inner:
-        entry = lookup[entry_index];
-        code = ((entry << 8) & 0xFF00) | slot_group;
-        if (entry == 0) {
-            code += 0x10;
+        bank_slot = lookup[entry_index];
+        bank_program = ((bank_slot << 8) & 0xFF00) | slot_group;
+        if (bank_slot == 0) {
+            bank_program += 0x10;
         }
-        if (is_sound_bank_loaded(entry) != 0) {
-            stop_matching_effect_voices(code, region_offset);
+        if (is_sound_bank_loaded(bank_slot) != 0) {
+            stop_matching_effect_voices(bank_program, note_pitch);
         }
         entry_index++;
         if (entry_index < 3) {

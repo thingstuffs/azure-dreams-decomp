@@ -21,7 +21,7 @@ typedef void (*CallPair)(s32, s32);
 #include "town/scene/event.h"
 #include "town/data.h"
 s32 reset_event_selection_and_advance(void);
-extern s8 home_default_script[];
+extern u8 home_default_script[];
 
 s32 choose_valid_entry_or_fallback(s32 candidate);
 void initialize_event_selection_state(s32 unused, s32 unused_second);

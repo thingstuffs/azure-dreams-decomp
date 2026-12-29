@@ -12,14 +12,14 @@ void fade_scene_tile_across_terminal_phase(MenuLineBody *effect) {
     s16 state;
     s32 color;
     s32 faded_color;
-    TownCollectionSequence *object;
+    TownCollectionSequence *sequence;
 
     state = effect->state;
-    object = effect->owner;
+    sequence = effect->owner;
 
     switch (state) {
     case 0:
-        if (object->state != SNOWBALL_END) {
+        if (sequence->state != SNOWBALL_END) {
             break;
         }
         effect->panel.flags &= ~MENU_LINE_HIDDEN;
@@ -30,7 +30,7 @@ void fade_scene_tile_across_terminal_phase(MenuLineBody *effect) {
         if (color <= 0x40403F) {
             effect->panel.color = color + 0x80808;
         }
-        if ((object->flags & TOWN_COLLECTION_FINISHED) == 0) {
+        if ((sequence->flags & TOWN_COLLECTION_FINISHED) == 0) {
             break;
         }
         effect->state++;

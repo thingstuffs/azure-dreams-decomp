@@ -20,24 +20,24 @@ void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position
     ActorRecord *entity_saved;
     ObjectPosition *source_position;
     ObjectNodeHeader *owner_header;
-    SpriteFrameState *record;
+    SpriteFrameState *owner_sprite;
     u16 old_angle;
     u16 new_angle;
-    u16 record_angle;
+    u16 depth_bias;
     s16 state;
     u16 state_bits;
-    void *kind;
+    void *frame_table;
 
     entity = effect->owner;
     source_position = effect->source;
     old_angle = visual->angle_z;
     owner_header = NODE_HEADER(entity);
-    record = owner_header->sprite;
-    record_angle = record->depth_bias;
+    owner_sprite = owner_header->sprite;
+    depth_bias = owner_sprite->depth_bias;
     new_angle = old_angle + 0x190;
     entity_saved = entity;
     visual->angle_z = new_angle;
-    visual->depth_bias = record_angle;
+    visual->depth_bias = depth_bias;
     if (new_angle > ANGLE_FULL_TURN) {
         visual->angle_z = old_angle + 0x190 - ANGLE_FULL_TURN;
     }
@@ -84,8 +84,8 @@ void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position
             effect->duration = 0x14;
             effect->ticks = 0x14;
         }
-        kind = record->frameTable;
-        if ((kind == uboat_hurt_direction_frames) || (kind == uboat_effect_end_frames)) {
+        frame_table = owner_sprite->frameTable;
+        if ((frame_table == uboat_hurt_direction_frames) || (frame_table == uboat_effect_end_frames)) {
             effect->phase = U_BOAT_SPOT_FADE_TO_SIZE;
             effect->duration = 0x14;
             effect->ticks = 0x14;
@@ -98,8 +98,8 @@ void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position
         position->x.v = source_position->x.v;
         position->y.v = source_position->y.v;
         position->z.v = source_position->z.v;
-        visual->scale_x = record->scale_x;
-        visual->scale_y = record->scale_y;
+        visual->scale_x = owner_sprite->scale_x;
+        visual->scale_y = owner_sprite->scale_y;
     /* fallthrough */
     case U_BOAT_SPOT_FADE:
     {

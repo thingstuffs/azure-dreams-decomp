@@ -10,6 +10,8 @@
 #include "slus/data.h"
 #include "slus/message_mode_81550.h"
 
+enum { MESSAGE_SCRIPT_START_MASK = 0xF };
+
 static s32 message_output_control_word = 0;
 static s32 message_handler_mode = 0;
 static s32 message_command_write_index = 0;
@@ -29,7 +31,7 @@ void append_message_text_pointer(const char *text)
     if (registered_ptr == 0) {
         registered_ptr = script_message_default_record;
     }
-    script_message_command_words[message_command_write_index++] = (s32)registered_ptr;
+    script_message_command_words[message_command_write_index++].text = registered_ptr;
 }
 
 /* Store the global value. */
@@ -48,30 +50,33 @@ void call_message_mode_handler(void)
 void submit_script_with_registered_context(const char *text)
 {
     s32 submit_index;
-    s32 entry_value;
+    s32 start_index;
+    s32 command_word;
+    s32 park_index;
     s32 header_index;
-    s32 buffer_value;
+    s32 packed_opcodes;
+    s32 next_index;
     s32 write_index;
 
-    write_index = message_command_write_index & 0xF;
-    entry_value = write_index;
-    buffer_value = SCRIPT_BYTES(SCRIPT_OP_NOP_07, SCRIPT_OP_NOP_07, SCRIPT_OP_CLEAR_TEXT_WINDOW, SCRIPT_OP_CALL);
+    write_index = message_command_write_index & MESSAGE_SCRIPT_START_MASK;
+    start_index = write_index;
+    packed_opcodes = SCRIPT_BYTES(SCRIPT_OP_NOP_07, SCRIPT_OP_NOP_07, SCRIPT_OP_CLEAR_TEXT_WINDOW, SCRIPT_OP_CALL);
     message_command_write_index = write_index;
-    message_command_start_index = entry_value;
+    message_command_start_index = start_index;
     header_index = write_index;
-    entry_value = buffer_value;
-    script_message_command_words[write_index] = entry_value;
+    command_word = packed_opcodes;
+    script_message_command_words[write_index].word = command_word;
     message_command_write_index = header_index + 1;
     append_message_text_pointer(text);
 
-    buffer_value = message_command_write_index;
-    write_index = buffer_value;
-    entry_value = write_index;
-    script_message_command_words[entry_value] = SCRIPT_OP_PARK;
-    buffer_value = write_index + 1;
-    message_command_write_index = buffer_value;
+    next_index = message_command_write_index;
+    write_index = next_index;
+    park_index = write_index;
+    script_message_command_words[park_index].word = SCRIPT_OP_PARK;
+    next_index = write_index + 1;
+    message_command_write_index = next_index;
     submit_index = message_command_start_index;
-    set_script_record_buffer(&script_message_command_words[submit_index]);
+    set_script_record_buffer(script_message_command_words[submit_index].bytes);
 }
 
 /* Clear both global values. */
@@ -81,22 +86,21 @@ void reset_message_command_queue(void)
     message_command_start_index = 0;
 }
 
-/* Invoke clear_resident_bitmap_bit with mode two. */
 void clear_win_sw0_resident_bit(void) {
     clear_resident_bitmap_bit(sn_win_sw0);
 }
 
-/* Build and submit a command buffer using the supplied data. */
+/* Submit a script that clears the text window, displays the message and waits for a button press. */
 void show_message_and_wait_button(const char *text)
 {
-    message_command_write_index &= 0xF;
+    message_command_write_index &= MESSAGE_SCRIPT_START_MASK;
     message_command_start_index = message_command_write_index;
-    script_message_command_words[message_command_write_index++] = SCRIPT_BYTES(SCRIPT_OP_NOP_07, SCRIPT_OP_NOP_07, SCRIPT_OP_CLEAR_TEXT_WINDOW, SCRIPT_OP_CALL);
+    script_message_command_words[message_command_write_index++].word = SCRIPT_BYTES(SCRIPT_OP_NOP_07, SCRIPT_OP_NOP_07, SCRIPT_OP_CLEAR_TEXT_WINDOW, SCRIPT_OP_CALL);
     append_message_text_pointer(text);
-    script_message_command_words[message_command_write_index++] =
+    script_message_command_words[message_command_write_index++].word =
         SCRIPT_BYTES(SCRIPT_OP_WAIT_BUTTON, SCRIPT_OP_SET_FLAG, sn_win_sw0, 0);
-    script_message_command_words[message_command_write_index++] = SCRIPT_OP_END_MESSAGE;
-    set_script_record_buffer(&script_message_command_words[message_command_start_index]);
+    script_message_command_words[message_command_write_index++].word = SCRIPT_OP_END_MESSAGE;
+    set_script_record_buffer(script_message_command_words[message_command_start_index].bytes);
 }
 
 /* Shows a message with a choice of two answers; an answer sets sn_win_sw1 or sn_win_sw2. */
@@ -134,7 +138,7 @@ void dispatch_two_choice_message(char *message)
     message_embedded_control_words[1] = SCRIPT_BYTES(SCRIPT_OP_SET_FLAG, sn_win_sw2, 0, SCRIPT_OP_PARK);
 }
 
-/* Builds and dispatches a control-coded string, then resets its referenced words. */
+/* Shows the text with the standard suffix as a two-choice message; the answers set sn_win_sw1 and sn_win_sw2. */
 void dispatch_two_choice_message_with_suffix(const char *text)
 {
     u8 *buffer;
@@ -198,14 +202,14 @@ int poll_window_switch_flags(void) {
 void enqueue_script_message_command(void)
 {
     s32 slot_index;
-    s32 *slot;
+    MessageCommandWord *slot;
 
-    slot_index = message_command_write_index & 0xF;
+    slot_index = message_command_write_index & MESSAGE_SCRIPT_START_MASK;
     slot = &script_message_command_words[slot_index];
     message_command_write_index = slot_index;
     message_command_start_index = slot_index;
-    *slot = 1;
+    slot->word = 1;
     message_command_write_index = slot_index + 1;
-    set_script_record_buffer(slot);
+    set_script_record_buffer(slot->bytes);
     request_script_reset_if_objects_present();
 }

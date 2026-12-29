@@ -21,11 +21,11 @@ void card_boot_handle_slot_selection_input(CardSlotMenuState *menu)
     s32 needs_refresh;
     s32 update_status;
 
-    held_buttons = g_game_work.buttons;
+    held_buttons = g_game_work.controller.held;
     selection_step = 0;
     needs_refresh = selection_step;
     if (held_buttons != 0) {
-        pressed_buttons = g_game_work.pressed_buttons;
+        pressed_buttons = g_game_work.controller.pressed;
         if (pressed_buttons & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             card_boot_destroy_slot_selection_menu(NODE_HEADER(menu));
@@ -43,17 +43,16 @@ void card_boot_handle_slot_selection_input(CardSlotMenuState *menu)
         } else if (held_buttons & (PAD_UP | PAD_DOWN)) {
             if (pressed_buttons & (PAD_UP | PAD_DOWN)) {
                 menu->repeat_ticks = 0;
-                pressed_buttons = g_game_work.pressed_buttons;
-                if (pressed_buttons & PAD_UP) {
+                if (g_game_work.controller.pressed & PAD_UP) {
                     selection_step = -1;
-                } else if (pressed_buttons & PAD_DOWN) {
+                } else if (g_game_work.controller.pressed & PAD_DOWN) {
                     selection_step = 1;
                 }
             } else {
                 repeat_ticks = menu->repeat_ticks;
                 if (repeat_ticks >= 13) {
                     menu->repeat_ticks = repeat_ticks - 4;
-                    repeat_buttons = g_game_work.buttons;
+                    repeat_buttons = g_game_work.controller.held;
                     if (repeat_buttons & PAD_UP) {
                         selection_step = -1;
                     } else if (repeat_buttons & PAD_DOWN) {

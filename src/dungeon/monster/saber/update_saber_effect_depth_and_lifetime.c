@@ -13,27 +13,27 @@
 
 /* Adjusts a spell effect's draw depth relative to its stored origin and facing, advances animation, and
  * expires its timer. */
-void update_timed_effect_depth_against_owner(SelectedItemActionEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite)
+void update_timed_effect_depth_against_owner(SpellCastEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    DepthProjectionWork work;
-    s32 position_value;
-    s32 reference_value;
+    DepthProjectionWork projection;
+    s32 effect_depth;
+    s32 reference_depth;
     s8 *angle_bias;
     ObjectPosition *reference_pos;
 
-    work.position.vx = position->x.w.i;
-    work.position.vy = position->y.w.i;
-    work.position.vz = position->z.w.i;
-    position_value = RotTransPers(&work.position, &work.screen_xy, &work.depth_cue, &work.gte_flag);
+    projection.position.vx = position->x.w.i;
+    projection.position.vy = position->y.w.i;
+    projection.position.vz = position->z.w.i;
+    effect_depth = RotTransPers(&projection.position, &projection.screen_xy, &projection.depth_cue, &projection.gte_flag);
 
     reference_pos = body->reference_position;
-    work.position.vx = reference_pos->x.w.i;
-    work.position.vy = reference_pos->y.w.i;
-    work.position.vz = reference_pos->z.w.i;
-    reference_value = RotTransPers(&work.position, &work.screen_xy, &work.depth_cue, &work.gte_flag);
+    projection.position.vx = reference_pos->x.w.i;
+    projection.position.vy = reference_pos->y.w.i;
+    projection.position.vz = reference_pos->z.w.i;
+    reference_depth = RotTransPers(&projection.position, &projection.screen_xy, &projection.depth_cue, &projection.gte_flag);
     angle_bias = &view_direction_depth_biases[
         VIEW_DIRECTION(body->facing)];
-    sprite->depth_bias = position_value - reference_value - *angle_bias * 2;
+    sprite->depth_bias = effect_depth - reference_depth - *angle_bias * 2;
 
     advance_sprite_animation_and_textures(sprite);
     body->ticks_remaining--;

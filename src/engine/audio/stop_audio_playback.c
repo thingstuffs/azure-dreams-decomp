@@ -29,7 +29,7 @@ int func_800542A4(void)
     return 0;
 }
 
-/* Run the three initialization routines in order. */
+/* Reset all voices and sound slots, then shut down the SPU. */
 void shut_down_spu_audio(void)
 {
     audio_reset_all_voices();

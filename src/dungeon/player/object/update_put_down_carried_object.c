@@ -25,12 +25,12 @@ enum PlayerPutDownPhase {
 /* Runs the player's put-down: releases the carried object at the animation's cue, then gives control back when the
  * animation ends. */
 void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
-    u16 query_flags;
+    u16 tile_flags;
     s32 event_id;
     s32 state;
-    s32 saved_value;
+    s32 held_item_word;
     ActorRecord *target;
-    ActorRecord *target_flags;
+    ActorRecord *carried_actor;
 
     state = action->actor.action_phase;
     if (state != PLAYER_PUT_DOWN_FINISH) {
@@ -45,19 +45,19 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
                 if ((s8)target->creature.species <= 0) {
                     player_put_down_target = 0;
                 }
-                target_flags = action->carried_or_pushed_object;
-                target_flags->creature.state_flags &= ~ACTOR_LIFTED;
+                carried_actor = action->carried_or_pushed_object;
+                carried_actor->creature.state_flags &= ~ACTOR_LIFTED;
                 actor->creature.state_flags &= ~ACTOR_CARRYING;
                 get_offset_map_cell_value_and_flags(sprite->tile_x,
-                    sprite->tile_y, FACING_DIRECTION(actor->creature.facing), &query_flags);
+                    sprite->tile_y, FACING_DIRECTION(actor->creature.facing), &tile_flags);
                 event_id = AUDIO_PUT_DOWN;
-                if (query_flags & TILE_HOVER_ONLY) {
+                if (tile_flags & TILE_HOVER_ONLY) {
                     event_id = AUDIO_SPLASH;
                 }
                 play_sound_if_enabled(event_id);
-                saved_value = (*(s32 *)&held_item_record);
+                held_item_word = (*(s32 *)&held_item_record);
                 CLEAR_ITEM_ENTRY(&held_item_record);
-                saved_held_item_word = saved_value;
+                *(s32 *)&saved_held_item = held_item_word;
                 action->actor.action_phase++;
             }
         }

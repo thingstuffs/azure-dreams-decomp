@@ -10,42 +10,42 @@
 #include "shared/spell_ids.h"
 
 /* Apply effect flags and value bonuses based on the effect and attached record data. */
-void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_target, ActorRecord *actor) {
+void apply_spell_element_bonus(s16 spell_id, ActorRecord *unused_target, ActorRecord *actor) {
     s32 bonus_base;
     s32 updated_flags;
     DungeonItemEntry *fire_weapon;
     DungeonItemEntry *water_weapon;
     DungeonItemEntry *wind_weapon;
 
-    switch ((s16)get_weapon_spell_id(effect_id)) {
+    switch ((s16)get_weapon_spell_id(spell_id)) {
     case SPELL_BREATH:
     {
-        s32 value_bonus =
+        s32 attack_bonus =
             actor->creature.attack_power * current_spell_effect_variant / (current_spell_effect_variant
             + 1);
         actor->creature.property_flags |=
             ACTOR_ELEMENT_FIRE;
-        actor->creature.attack_power += value_bonus;
+        actor->creature.attack_power += attack_bonus;
         return;
     }
     case SPELL_NEABREATH:
     {
-        s32 value_bonus =
+        s32 attack_bonus =
             actor->creature.attack_power * current_spell_effect_variant / (current_spell_effect_variant
             + 1);
         actor->creature.property_flags |=
             ACTOR_ELEMENT_WATER;
-        actor->creature.attack_power += value_bonus;
+        actor->creature.attack_power += attack_bonus;
         return;
     }
     case SPELL_NOABREATH:
     {
-        s32 value_bonus =
+        s32 attack_bonus =
             actor->creature.attack_power * current_spell_effect_variant / (current_spell_effect_variant
             + 1);
         actor->creature.property_flags |=
             ACTOR_ELEMENT_WIND;
-        actor->creature.attack_power += value_bonus;
+        actor->creature.attack_power += attack_bonus;
         return;
     }
     case SPELL_BRID:

@@ -17,7 +17,7 @@ void create_owner_color_sprite(ObjectNodeHeader *source, u32 color)
     effect = func_8003CF18(18);
     if (effect != 0) {
         render = effect->header.sprite;
-        effect->header.update_callback = func_8010C0F8;
+        effect->header.update_callback = spawn_odd_tick_emitter_effects;
         effect->body.anchor = source;
         effect->body.lifetime = 55;
         render->tpage_abr = BLEND_ADD;

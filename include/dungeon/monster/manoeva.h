@@ -12,12 +12,19 @@ struct ActorRecord;
 #include "shared/dungeon_moving_views.h"
 #include "shared/object_node.h"
 
+/* tail.scratch.manoeva.transform_mode, set at the spawn: what it can turn into. */
+enum ManoevaTransformMode {
+    MANOEVA_COPY_ACTOR_OR_ITEM = 0, /* the monster ahead or a floor item */
+    MANOEVA_COPY_ITEM_ONLY = 1,
+    MANOEVA_COPY_NOTHING = 2
+};
+
 /* Body allocated by create_terrain_scaled_actor_effect with flags 0x100.
  * Its update sets the corner scales from the wobble phase; its depth-sliced draw callback reads the scales. */
 typedef struct ManoevaTerrainEffectBody {
     s16 *owner_facing;
     u8 *owner_action;
-    u16 *owner_action_flags;
+    u16 *owner_action_state_flags;
     ObjectNodeHeader *owner_node;
     u8 pad_10[4];
     SpriteFrameState *owner_sprite;
@@ -86,7 +93,7 @@ void update_terrain_scaled_actor_effect(struct ManoevaTerrainEffectBody *effect,
 
 
 extern u8 dungeon_manoeva_transform_refused_period_message[];
-s32 draw_linked_record_chain(OffsetMotionObjectBody *object, ObjectPosition *motion, SpriteFrameState *sprite);
+s32 draw_linked_record_chain(OffsetMotionObjectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern ActorActionHandler manoeva_callbacks[];
 

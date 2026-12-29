@@ -12,8 +12,8 @@
 
 
 
-/* Queues projected points and texture-page packets in the ordering table. */
-s32 queue_projected_points_with_additive_blend(PointRecord *item_data, ObjectPosition *coords, struct SpriteFrameState *unused_sprite)
+/* Draws each point of the chain as one pixel with additive blending. */
+s32 queue_projected_points_with_additive_blend(PointRecord *point, ObjectPosition *coords, struct SpriteFrameState *unused_sprite)
 {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GameWork *globals = &g_game_work;
@@ -43,7 +43,7 @@ s32 queue_projected_points_with_additive_blend(PointRecord *item_data, ObjectPos
             u8 g;
             u8 b;
 
-            packet->color.word = item_data->color;
+            packet->color.word = point->color;
             setlen(packet, GPU_TILE_1_LENGTH);
             r = packet->color.c.r;
             g = packet->color.c.g;
@@ -62,11 +62,11 @@ s32 queue_projected_points_with_additive_blend(PointRecord *item_data, ObjectPos
             addPrim(&scratch->ordering_table[scratch->ot_index], mode_packet);
         }
 
-        next_node = NODE_HEADER(item_data)->chain_next;
+        next_node = NODE_HEADER(point)->chain_next;
 
         if (next_node == 0)
             break;
-        item_data = NODE_BODY(next_node);
+        point = NODE_BODY(next_node);
         coords = next_node->position;
     }
 

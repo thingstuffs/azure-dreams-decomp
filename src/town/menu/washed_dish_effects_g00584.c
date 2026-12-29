@@ -1,6 +1,7 @@
 #include "shared/town_object.h"
 #include "shared/object_node.h"
-/* Initializes timed resource objects, finalizes them, and updates the washed dish counter. */
+/* The washed dish object: sets up its sprite and counter, retires it when ruled out and keeps dish_counter within 0
+ * to 20. */
 #include "town/menu/washed_dish_effects_g00584.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"

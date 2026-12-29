@@ -18,13 +18,13 @@
 s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *display, s32 target_index, s32 action_mode) {
     s32 target_flags;
     ActorRecord *target;
-    ActorRecord *actor_heading;
+    ActorRecord *player_actor;
     u8 *direction_frames;
     s16 saved_mode;
 
     target = player->actor.tail.player.familiars[(s16)target_index];
     saved_mode = action_mode;
-    actor_heading = &player->actor;
+    player_actor = &player->actor;
     if (target != 0) {
         target_flags = target->creature.state_flags;
         if (target_flags & ACTOR_PLAYER_AWARE) {
@@ -47,7 +47,7 @@ s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *unuse
                     direction_frames = player_wait_frames;
                 }
                 display->frameTable = direction_frames;
-                set_sprite_animation_frame(display, direction_frames[VIEW_DIRECTION(actor_heading->creature.facing)], 0, 1);
+                set_sprite_animation_frame(display, direction_frames[VIEW_DIRECTION(player_actor->creature.facing)], 0, 1);
                 player->familiar_command_from_menu = saved_mode;
                 return 1;
             }

@@ -26,7 +26,7 @@ void grow_and_fade_tracking_sprite(HikewneExpandingFadeBody *effect, ObjectPosit
 {
     s16 ticks_left;
     s32 brightness;
-    u16 render_offset;
+    u16 scale;
     ObjectPosition *source_transform;
 
     source_transform = effect->source_position;
@@ -34,8 +34,8 @@ void grow_and_fade_tracking_sprite(HikewneExpandingFadeBody *effect, ObjectPosit
     transform->y.w.i = source_transform->y.w.i;
     transform->z.w.i = source_transform->z.w.i;
 
-    render_offset = render_state->scale_y + 0x320;
-    render_state->scale_x = render_state->scale_y = render_offset;
+    scale = render_state->scale_y + 0x320;
+    render_state->scale_x = render_state->scale_y = scale;
 
     ticks_left = effect->ticks_left - 1;
     brightness = ticks_left * 0x50 / effect->duration;
@@ -43,7 +43,7 @@ void grow_and_fade_tracking_sprite(HikewneExpandingFadeBody *effect, ObjectPosit
     render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = brightness;
     advance_sprite_animation_and_textures(render_state);
 
-    if ((s16)effect->ticks_left <= 0) {
+    if (effect->ticks_left <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

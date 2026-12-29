@@ -3,6 +3,6 @@
 #include "shared/town_root.h"
 #include "town.h"
 
-void call_scene_service_zero(void) {
+void set_camera_chase(void) {
     town_scene_root->services->tcame_chase_set(0);
 }

@@ -22,7 +22,7 @@ void render_object_scene_frame(void)
 
     PutDispEnv(&g_game_work.draw_buffer->disp);
     PutDrawEnv(&g_game_work.draw_buffer->draw);
-    DrawOTag(&g_game_work.draw_buffer->orderTag[0x218 - 1]);
+    DrawOTag(&g_game_work.draw_buffer->orderTag[GPU_ORDER_COUNT - 1]);
     service_cd_command_queue();
     drain_audio_commands_and_service_channels();
     gpu_scratch_write_pointer = gpu_scratch_buffer_base;

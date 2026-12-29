@@ -1,13 +1,13 @@
 #include "engine/item.h"
 #include "shared/dungeon_item_entries.h"
 
-/* Returns the signed byte scaled by ten times the mask, or unchanged if the mask is zero. */
+/* Returns the signed byte scaled by ten times the scale, or unchanged if the scale is zero. */
 int get_coin_value(DungeonItemEntry *item) {
-    int mask = item->flags & 0x1F;
-    int value = item->amount;
+    int scale = item->flags & 0x1F;
+    int amount = item->amount;
 
-    if (mask != 0) {
-        value = value * (10 * mask);
+    if (scale != 0) {
+        amount = amount * (10 * scale);
     }
-    return value;
+    return amount;
 }

@@ -21,8 +21,8 @@ void step_falling_object(TownObjectRecord *object, ObjectPosition *motion, Sprit
     motion->z.v += motion->velocity_z.v;
     if (query_ground_height(motion) < motion->z.w.i) {
         motion->z.w.i = query_ground_height(motion);
-        object->unk_90--;
-        if (object->unk_90 < 0) {
+        object->work_90--;
+        if (object->work_90 < 0) {
             unlink_node_if_registered(object);
             init_eye_glasses_town_item(object, motion, sprite);
             return;

@@ -5,10 +5,11 @@
 #include "town/player.h"
 #include "town/scene/history.h"
 #include "town/scene/record_queries.h"
+#include "shared/town_building_ids.h"
 
 /* Processes active entries for the selected variant and updates 2x2 cells for the first group. */
 void update_goods_history_cells(void) {
-    GameState *state;
+    GameState *game;
     HistoryVertex *position;
     s32 variant;
     s32 group;
@@ -16,10 +17,10 @@ void update_goods_history_cells(void) {
     s32 x;
     s32 y;
 
-    state = town_scene_root->town_state;
-    if (has_pending_building(1) != 0) {
+    game = town_scene_root->town_state;
+    if (has_pending_building(TOWN_BUILDING_PLAYER_HOME) != 0) {
         variant = 0;
-    } else if (has_pending_building(2) != 0) {
+    } else if (has_pending_building(TOWN_BUILDING_PLAYER_HOME_EXPANDED) != 0) {
         variant = 1;
     } else {
         variant = 2;
@@ -27,7 +28,7 @@ void update_goods_history_cells(void) {
     town_scene_root->services->town_map_mod_yorozu_item(4, 4, 0);
     for (group = 0; group < 16; group++) {
         for (index = 0; index < grandpa_house_event_cell_group_slots[group][variant].entry_count; index++) {
-            if (state->goods_history[group][index] == 0) {
+            if (game->goods_history[group][index] == 0) {
                 break;
             }
             position = get_indexed_vertex_and_trace(group, index, variant);

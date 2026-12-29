@@ -3,7 +3,7 @@
 #include "shared/resident_resources.h"
 #include "town/scene/flags.h"
 
-/* Clear the indexed flag unless its identifier is 1. */
+/* Clears an event flag, except flag 1, which is never cleared. */
 void clear_event_flag_unless_flag_one(s32 flag_id) {
     s32 word_index;
     TownResourceContext *context;

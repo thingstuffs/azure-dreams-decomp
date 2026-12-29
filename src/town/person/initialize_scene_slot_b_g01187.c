@@ -1,4 +1,4 @@
-/* Initialize scene slot b. */
+/* Initializers for eight people who share one set of tables. */
 #include "shared/town_person_ids.h"
 #include "town/person/slot_callbacks.h"
 #include "town/person/initialize_scene_slot_b_g01187.h"

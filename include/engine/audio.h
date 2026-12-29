@@ -12,21 +12,17 @@ struct Controller;
 struct ObjectNodeHeader;
 struct SoundTask;
 
-/* The two stream marker buffers each supply up to 16 selections.
- * Records follow the count and have variable-size payloads. */
+/* A file of the disc that holds the sequences of one sound stream entry; sound_stream_primary_marker_address and
+ * sound_stream_secondary_marker_address each take one. The game reads the count alone. The other members are as in all 44
+ * files that sound_stream_resource_entries lists. */
 typedef struct AudioSelectionBlock {
-    /* PAD: Bytes 0x00-0x0F keep the layout of the loaded block. Nothing reads them. */
-    u8 pad_00[0x10];
-    s32 count;
-    u8 records[0];
+    u32 file_tag; /* "KCET" */
+    u32 file_size; /* bytes that follow this word */
+    u32 records_tag; /* "TSDB" */
+    u32 records_size; /* bytes of all records, their heads included */
+    s32 count; /* 1 or 2 in the files; the table of their addresses has room for 16 */
+    u8 records[0]; /* AudioSelectionRecord, each with a payload of its own size */
 } AudioSelectionBlock;
-
-typedef struct AudioSelectionRecord {
-    u32 unk_00;
-    u32 payload_size;
-    u8 pad_08[8];
-    u8 payload[0];
-} AudioSelectionRecord;
 
 /* activate_pending_playback.c */
 void activate_pending_playback(void);
@@ -77,7 +73,7 @@ typedef struct SequenceRampMode {
 extern SequenceRampMode audio_sequence_task_mode;
 
 /* resource_directory.c */
-SpeakerSoundEntry *find_speaker_resource_state(s32 sound_id);
+SpeakerSoundEntry *find_speaker_resource_state(s32 speaker_id);
 
 /* get_volume_scale_by_selector.c */
 s32 get_volume_scale_by_selector(s32 selector);
@@ -92,7 +88,7 @@ void init_audio_staging_buffers(void);
 void init_audio_subsystem(void);
 
 /* play_sound_unless_mode_two.c */
-short dispatch_sound_word_unless_disabled(int inputValue);
+short dispatch_sound_word_unless_disabled(int sound_command);
 
 /* process_first_pending_sound_channel.c */
 void process_first_pending_sound_channel(void);
@@ -128,10 +124,10 @@ void enable_audio_timer_updates(void);
 void set_cd_audio_mix_mode(s32 mix_mode);
 
 /* set_sound_task_priority.c */
-void begin_sound_task_fade_out(s32 pad_event, SoundTask *task);
+void begin_sound_task_fade_out(s32 fade_command, SoundTask *task);
 
 /* set_volume_scale_by_selector.c */
-void set_volume_scale_by_selector(s16 scale, s32 stat_index);
+void set_volume_scale_by_selector(s16 scale, s32 sound_kind);
 
 /* sound_assign_sequence_payload_slot.c */
 void sound_assign_bank_payload(s32 selector);
@@ -146,18 +142,18 @@ s16 sound_check_or_wait_for_spu_transfer(s16 wait_for_completion);
 int sound_get_cd_sector_position(void);
 
 /* sound_set_sequence_volume_scale.c */
-void sound_set_sequence_volume_scale(s16 new_value);
+void sound_set_sequence_volume_scale(s16 scale);
 
 /* sound_set_spu_master_volume.c */
 void sound_set_spu_master_volume(s32 left_volume, s32 right_volume);
 
 /* start_scaled_effect_voices.c */
-void start_scaled_effect_voices(s32 target_id, s32 note_pitch);
+void start_scaled_effect_voices(s32 bank_program, s32 note_pitch);
 
 /* sound_stream_load.c */
-s32 load_sound_stream_and_sound_set(s16 entry_index, s16 mode);
+s32 load_sound_stream_and_sound_set(s16 entry_index, s16 sound_set_index);
 s32 func_8004450C(s16 state_index);
-s32 load_sound_set(s16 state_index);
+s32 load_sound_set(s16 sound_set_index);
 
 /* start_pending_selection.c */
 void start_pending_selection(void);
@@ -166,16 +162,16 @@ void start_pending_selection(void);
 void shut_down_audio(void);
 
 /* set_spu_cd_or_ext_volume.c */
-void set_spu_cd_or_ext_volume(s32 mode, s16 value_1, s16 value_2);
+void set_spu_cd_or_ext_volume(s32 external_input, s16 left_volume, s16 right_volume);
 
 /* set_cd_ext_reverb_or_mix.c */
-void set_cd_ext_reverb_or_mix(u8 type_group, u8 type_variant, u8 value);
+void set_cd_ext_reverb_or_mix(u8 external_input, u8 use_reverb, u8 enabled);
 
 /* test_sound_channel_availability.c */
 s16 is_sound_bank_loaded(s16 bit_index);
 
 /* update_audio_fade.c */
-s32 update_audio_fade(struct SoundTask *gauge);
+s32 update_audio_fade(struct SoundTask *task);
 
 /* update_audio_ramp.c */
 void update_audio_ramp(struct SoundTask *ramp);

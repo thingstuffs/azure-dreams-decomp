@@ -4,7 +4,8 @@
 #include "town/map.h"
 #include "town/map/variant_data.h"
 
-/* Initialize the object's selection and assign a handler based on the selected entry's kind. */
+/* Start the map variant's building animation at tick zero. Use texture frames for tile entry 0x21, texture and
+ * palette updates for 0x26 through 0x28 and ordinary animation otherwise. */
 void init_building_animation_for_map_variant(void) {
     ObjectNodeHeader *obj;
     BuildingSelectionHandlerBody *body;

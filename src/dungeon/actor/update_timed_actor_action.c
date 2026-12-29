@@ -16,11 +16,11 @@
  * back. */
 void update_player_frog_sleep(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
     s32 state;
-        /* guard holds each test result in a local to match the original. */
-    s32 guard;
+        /* fast_allowed holds each test result in a local to match the original. */
+    s32 fast_allowed;
     GameWork *work;
-        /* actor is passed on through the local callResource to match the original. */
-    ActorRecord *callResource;
+        /* actor is passed on through the local sleeping_actor to match the original. */
+    ActorRecord *sleeping_actor;
 
     state = body->action_phase;
     work = &g_game_work;
@@ -30,18 +30,18 @@ void update_player_frog_sleep(ActorRecord *body, ObjectPosition *unused_position
         body->action_phase += 1;
         break;
     case PLAYER_SLEEP_WAIT:
-                /* callResource is set from actor in two places on purpose; this is needed to match the original. */
+                /* sleeping_actor is set from actor in two places on purpose; this is needed to match the original. */
         if ((g_dungeon_status.flags & TURN_INPUT_HELD) == 0 && (body->action_work.player.input_flags & PLAYER_ON_GROUND) != 0) {
-            guard = work->buttons & PAD_CIRCLE;
-            callResource = actor;
-            if (guard != 0) {
-                guard = check_fast_turn_allowed();
-                callResource = actor;
-                if (guard != 0) {
+            fast_allowed = work->controller.held & PAD_CIRCLE;
+            sleeping_actor = actor;
+            if (fast_allowed != 0) {
+                fast_allowed = check_fast_turn_allowed();
+                sleeping_actor = actor;
+                if (fast_allowed != 0) {
                     (&g_dungeon_status)->flags |= TURN_FAST;
                 }
             }
-            if (get_entity_effect_value(&callResource->creature, STATUS_SLEEP) == 0) {
+            if (get_entity_effect_value(&sleeping_actor->creature, STATUS_SLEEP) == 0) {
                 body->action_callback.handler = 0;
                 g_dungeon_status.activity_counts.parts.pending_action_count += 1;
                 body->action_phase += 1;

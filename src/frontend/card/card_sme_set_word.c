@@ -2,7 +2,7 @@
 #include "common.h"
 #include "frontend/card.h"
 
-/* Store the load screen that created this panel. */
-void card_sme_set_word(CardDevMenu4 *panel, struct CardDevLoadNode *owner) {
+/* Store the save destination screen that created this panel. */
+void card_sme_set_word(CardDevMenu4 *panel, struct CardDevSaveDestinationNode *owner) {
     panel->owner = owner;
 }

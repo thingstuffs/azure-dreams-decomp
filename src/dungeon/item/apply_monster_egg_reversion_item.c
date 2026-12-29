@@ -34,8 +34,9 @@
 #include "dungeon/level/map_cell_flags.h"
 #include "shared/monster_ids.h"
 
-/* Handles entity removal, displays its message, and updates dungeon state. */
-s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item, s16 reason)
+/* Turns a monster into an egg item and removes it; one that has no egg only gets the item dropped where it stands.
+ * For the player it only starts the deferred use. */
+s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item, s16 action_type)
 {
     DungeonItemEntry spawn_data;
     void *text_buffer;
@@ -44,7 +45,7 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item
     DungeonItemEntry *linked_entity;
     s32 tile_mask;
     u8 entity_type;
-    s32 spawn_type;
+    s32 species;
     ObjectNodeHeader *owner_node;
     u8 tile_x;
     u8 tile_y;
@@ -58,8 +59,8 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item
         return 0;
     }
 
-    if ((u32)entity < KSEG1_BASE) {
-        show_item_feeding_or_hit_message(entity, item, reason);
+    if (!ITEM_TARGET_IS_RESUMED(entity)) {
+        show_item_feeding_or_hit_message(entity, item, action_type);
     }
 
     if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
@@ -80,10 +81,10 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item
     entity_type = entity->creature.species;
     if (entity_type >= MONSTER_DRAGON && entity_type <= MONSTER_MAXIMUM) {
         spawn_data.subtype = entity_type;
-        spawn_type = entity->creature.species;
-        if ((spawn_type == MONSTER_DRAGON) || (spawn_type == MONSTER_IFRIT) || (spawn_type == MONSTER_GRINEUT) ||
-            (spawn_type == MONSTER_SABER) || (spawn_type == MONSTER_ASHRA) || (spawn_type == MONSTER_BATTNEL) ||
-            (spawn_type == MONSTER_DEATH) || (spawn_type == MONSTER_UNIVERN) || (spawn_type == MONSTER_METAL)) {
+        species = entity->creature.species;
+        if ((species == MONSTER_DRAGON) || (species == MONSTER_IFRIT) || (species == MONSTER_GRINEUT) ||
+            (species == MONSTER_SABER) || (species == MONSTER_ASHRA) || (species == MONSTER_BATTNEL) ||
+            (species == MONSTER_DEATH) || (species == MONSTER_UNIVERN) || (species == MONSTER_METAL)) {
             spawn_data.subtype++;
         }
         spawn_data.kind = ITEM_KIND_EGG;

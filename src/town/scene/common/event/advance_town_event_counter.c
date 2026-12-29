@@ -7,11 +7,11 @@
  * otherwise. */
 void advance_town_event_counter(void)
 {
-    s16 temp;
+    s16 next_count;
 
-    temp = town_event_counter + 1;
-    town_event_counter = temp;
-    if (temp >= 0x15) {
+    next_count = town_event_counter + 1;
+    town_event_counter = next_count;
+    if (next_count >= 0x15) {
         town_event_counter = 9;
     }
     if ((town_event_counter == 8) || (town_event_counter == 0x14)) {

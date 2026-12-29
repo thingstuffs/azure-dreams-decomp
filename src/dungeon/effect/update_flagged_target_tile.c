@@ -13,7 +13,8 @@
 #include "dungeon/level/map_cell_flags.h"
 
 /* actor_render_callbacks[8] receives the same actor in both body slots. */
-/* Award experience for a flagged target, detach it, update its tile flags, then unlink it and flag it for removal. */
+/* Once the actor's animation ends or it goes off screen, distribute experience and detach the actor. Update its
+ * side's tile count, unlink it and mark it for removal. */
 void award_experience_and_remove_actor(ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     void *target_body;
     s32 update_mask;

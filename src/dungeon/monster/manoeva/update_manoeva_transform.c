@@ -37,21 +37,22 @@
 /* ActorRecord.action_phase of the change into an actor or an item. */
 enum ManoevaTransformPhase {
     MANOEVA_TRANSFORM_BEGIN = 0, /* wait for the end of the frames, play the sound */
-    MANOEVA_TRANSFORM_FIND_TARGET = 1, /* after sixteen ticks look for an actor or an item on the tile ahead; end without one */
+    MANOEVA_TRANSFORM_FIND_TARGET = 1, /* after sixteen ticks (off screen at once) look on the tile ahead for an
+                                        * actor or item the mode lets it copy; end without one */
     MANOEVA_TRANSFORM_SPAWN = 2, /* create the new form */
     MANOEVA_TRANSFORM_FADE_OUT = 3, /* fade the old one out */
     MANOEVA_TRANSFORM_FINISH = 4, /* change to MANOEVA_STATE_TRANSFORMED, give control back */
 };
 
-/* Manoeva takes the actor or item on the tile ahead, creates its double, fades out and leaves the double in its
- * place. */
+/* Manoeva makes a double that looks like the actor or item on the tile ahead, then fades out and leaves the double
+ * in its own place. */
 void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     ActorRecord *target;
-    ObjectNodeHeader *effect;
+    ObjectNodeHeader *spawned_node;
     ObjectNodeHeader *object;
-    ObjectNodeHeader *callback_flags;
-    void *node_storage;
+    ObjectNodeHeader *node;
+    void *own_node;
     s32 target_x;
     s32 target_y;
     s32 direction;
@@ -59,18 +60,20 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
     u8 *text_end;
     u8 *text_buffer;
     s32 tile_mask;
-    s32 map_flags;
-    u32 sound_x;
-    u32 sound_y;
-    s16 tile_index;
+    s32 property_flags;
+    u32 tile_x;
+    u32 tile_y;
+    s16 item_index;
     u16 sprite_flags;
-    u8 state;
+    u8 phase;
+    u8 fade_step;
+    u8 species;
 
-    state = body->action_phase;
-    if (state > MANOEVA_TRANSFORM_FINISH) {
+    phase = body->action_phase;
+    if (phase > MANOEVA_TRANSFORM_FINISH) {
         return;
     }
-    switch (state) {
+    switch (phase) {
     case MANOEVA_TRANSFORM_BEGIN:
         sprite_flags = sprite->flags;
         if (!(sprite_flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -104,13 +107,13 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
         target_y = sprite->tile_y + (u16)dir_step_y[direction];
         actor->creature.target = 0;
 
-        if (body->tail.scratch.manoeva.action.parts.mode == 0) {
+        if (body->tail.scratch.manoeva.transform_mode == MANOEVA_COPY_ACTOR_OR_ITEM) {
             target = find_eligible_actor_at_tile_and_height(actor, target_x & 0xFFFF, target_y & 0xFFFF,
                                    actor->creature.ground_height);
             actor->creature.target = target;
             if (target != 0) {
-                state = target->creature.species;
-                if (state < 1 || state > MONSTER_MAXIMUM || (state == MONSTER_MANOEVA)) {
+                species = target->creature.species;
+                if (species < MONSTER_HIKEWNE || species > MONSTER_MAXIMUM || (species == MONSTER_MANOEVA)) {
                     text_end = get_unused_text_buffer();
                     text_buffer = text_end;
                     text_end = append_entity_display_text(actor, text_start = text_buffer);
@@ -126,13 +129,13 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
             }
         }
 
-        if (body->tail.scratch.manoeva.action.parts.mode < 2U) {
+        if (body->tail.scratch.manoeva.transform_mode <= MANOEVA_COPY_ITEM_ONLY) {
             if (actor->creature.target == 0) {
-                tile_index = find_floor_item_at_tile_and_height(target_x, target_y,
+                item_index = find_floor_item_at_tile_and_height(target_x, target_y,
                                      actor->creature.ground_height);
-                if (tile_index >= 0) {
-                    /* With no actor ahead, the target word holds the floor item's index plus one. */
-                    *(s32 *)&actor->creature.target = tile_index + 1;
+                if (item_index >= 0) {
+                    /* No actor was taken: the target word holds the floor item's index plus one. */
+                    *(s32 *)&actor->creature.target = item_index + 1;
                 }
             }
         }
@@ -149,56 +152,56 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
         body->action_phase++;
     /* fallthrough */
     case MANOEVA_TRANSFORM_SPAWN:
-        map_flags = actor->creature.property_flags;
-        sound_x = sprite->tile_x;
-        sound_y = sprite->tile_y;
+        property_flags = actor->creature.property_flags;
+        tile_x = sprite->tile_x;
+        tile_y = sprite->tile_y;
         tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-        if (map_flags & ACTOR_BASE_PLAYER_SIDE) {
+        if (property_flags & ACTOR_BASE_PLAYER_SIDE) {
             tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
-        update_map_cell_flags_with_item_limit(sound_x, sound_y, tile_mask);
+        update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
 
         actor->creature.state_flags |= ACTOR_UNAVAILABLE;
-        effect = spawn_manoeva_transform_stand_in(body, position, sprite, actor);
-        body->action_data.nodes[0] = effect;
-        if (effect != 0) {
-            node_storage = NODE_HEADER(body);
-            object = node_storage;
+        spawned_node = spawn_manoeva_transform_stand_in(body, position, sprite, actor);
+        body->action_data.nodes[0] = spawned_node;
+        if (spawned_node != 0) {
+            own_node = NODE_HEADER(body);
+            object = own_node;
             unlink_node(object);
             register_node(object, draw_linked_sprites_with_zero_depth_adjustment);
             sprite->color.c.code = 0;
             sprite->clut -= CLUT_ROWS(2);
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             unlink_entity_node(actor);
-            callback_flags = node_storage;
-            *(u32 *)&callback_flags->update_callback |= NODE_CALLBACK_RUNS;
+            node = own_node;
+            *(u32 *)&node->update_callback |= NODE_CALLBACK_RUNS;
             body->action_phase++;
             return;
         }
 
-        map_flags = actor->creature.property_flags;
-        sound_x = sprite->tile_x;
-        sound_y = sprite->tile_y;
+        property_flags = actor->creature.property_flags;
+        tile_x = sprite->tile_x;
+        tile_y = sprite->tile_y;
         tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-        if (map_flags & ACTOR_BASE_PLAYER_SIDE) {
+        if (property_flags & ACTOR_BASE_PLAYER_SIDE) {
             tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
-        set_tile_flags_or_count_occupant(sound_x, sound_y, tile_mask);
+        set_tile_flags_or_count_occupant(tile_x, tile_y, tile_mask);
         actor->creature.state_flags &= ~ACTOR_UNAVAILABLE;
         return;
 
     case MANOEVA_TRANSFORM_FADE_OUT:
-        state = sprite->color.c.code;
-        if (state < 7U) {
-            sprite->color.c.code = state + 1;
+        fade_step = sprite->color.c.code;
+        if (fade_step < 7U) {
+            sprite->color.c.code = fade_step + 1;
             sprite->color.c.r += -sprite->color.c.r / (8 - sprite->color.c.code);
             sprite->color.c.g += -sprite->color.c.g / (8 - sprite->color.c.code);
             sprite->color.c.b += -sprite->color.c.b / (8 - sprite->color.c.code);
             return;
         }
 
-        node_storage = NODE_HEADER(body);
-        object = node_storage;
+        own_node = NODE_HEADER(body);
+        object = own_node;
         unlink_node(object);
         retire_first_tracked_effect_by_owner(object);
         sprite->color.c.code = 0;

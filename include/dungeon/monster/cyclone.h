@@ -63,7 +63,7 @@ void begin_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position, 
 struct Actor;
 
 s32 clear_anorexia_if_present(ActorRecord *actor);
-void show_anorexia_result_message(s32 dispatch_mode, ActorRecord *actor);
+void show_anorexia_result_message(s32 inflicted, ActorRecord *actor);
 
 /* Body of the directional effect nodes the cyclone creators make: an update step, the facing direction
  * (0-7) and the clut base the handlers offset by direction and step. */
@@ -85,9 +85,9 @@ extern u8 cyclone_anorexia_inflicted_suffix_text[];
 extern u8 cyclone_anorexia_resisted_lead_text[];
 extern u8 cyclone_alternate_entity_message[9];
 void update_cyclone_actor(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
-void advance_eight_tick_animation(DirectionalClutEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void advance_cyclone_frame_effect(DirectionalClutEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void grow_object_after_delay(DirectionalRenderObjectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void advance_eight_tick_animation(DirectionalClutEffectBody *anim, ObjectPosition *motion, SpriteFrameState *sprite);
+void advance_cyclone_frame_effect(DirectionalClutEffectBody *anim_state, ObjectPosition *motion, SpriteFrameState *sprite);
+void grow_object_after_delay(DirectionalRenderObjectBody *animation, ObjectPosition *unused_position, SpriteFrameState *sprite);
 extern u8 cyclone_wait_direction_frames[];
 
 void show_entity_message(s32 alternate_message, ActorRecord *entity);

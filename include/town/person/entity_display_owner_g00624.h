@@ -1,6 +1,7 @@
 #ifndef TOWN_PERSON_ENTITY_DISPLAY_OWNER_G00624_H
 #define TOWN_PERSON_ENTITY_DISPLAY_OWNER_G00624_H
-/* Entity display owner. */
+/* Set-up of the storage item menu: its owner and first update, its display parts and the layouts of its five
+ * commands. */
 
 #include "common.h"
 #include "town/shop/display_template_data.h"
@@ -33,7 +34,7 @@ void func_800B426C(void *);
 extern EntityDisplayLayout storage_menu_command_layouts[5];
 extern u8 entity_display_gradient_color[3];
 /* initialize_storage_item_menu_display passes the links, display and position of its StorageMenuObject */
-void initialize_entity_display_parts(ItemMenuDisplayLinks *links, StorageDisplayBlock *part, ItemMenuDisplayPosition *vector);
+void initialize_entity_display_parts(ItemMenuDisplayLinks *links, MenuDisplayBlock *part, ItemMenuDisplayPosition *vector);
 
 void initialize_storage_menu_parts(StorageMenuObject *owner);
 void load_entity_display_data(StorageMenuObject *object);

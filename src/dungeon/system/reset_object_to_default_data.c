@@ -4,7 +4,8 @@
 #include "dungeon/system.h"
 #include "dungeon/menu/entries.h"
 
-/* Clear the object's state and install its default update callback. */
+/* Schedule the item view's window callback for the next update. The handler clears the parent callback after
+ * notifying the window. */
 void schedule_item_view_window_callback(ObjectNodeHeader *object) {
     ItemViewBody *view = NODE_BODY(object);
 

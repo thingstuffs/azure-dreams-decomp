@@ -17,17 +17,17 @@ void initialize_item_menu_list_entries(ItemMenuTransition *list) {
     list->parts[ITEM_ROW_COUNT_DISPLAY]->handler = get_menu_count_template(list->motion.entry_count);
     list->parts[ITEM_ROW_COUNT_DISPLAY]->position->y = (list->motion.entry_count * 8) + 2;
     if (list->motion.entry_count > 0) {
-        u8 *row_data_a = cached_selection_row_left_template;
-        u8 *row_data_b = cached_selection_row_middle_template;
+        u8 *left_template = cached_selection_row_left_template;
+        u8 *middle_template = cached_selection_row_middle_template;
         do {
             void *entry_handle;
 
             list->parts[ITEM_ROW_PANEL + row_index]->position->y = 0xA + row_index * 0x10;
             list->parts[ITEM_ROW_PANEL + row_index]->handler = &list->row_panel;
             list->parts[ITEM_ROW_LEFT + row_index]->position->y = 0xA + row_index * 0x10;
-            list->parts[ITEM_ROW_LEFT + row_index]->handler = row_data_a;
+            list->parts[ITEM_ROW_LEFT + row_index]->handler = left_template;
             list->parts[ITEM_ROW_MIDDLE + row_index]->position->y = 0xA + row_index * 0x10;
-            list->parts[ITEM_ROW_MIDDLE + row_index]->handler = row_data_b;
+            list->parts[ITEM_ROW_MIDDLE + row_index]->handler = middle_template;
             entry_handle = create_label_glyph_entries(get_item_menu_table_entry(list->entry_ids[row_index]), 1);
             list->parts[ITEM_ROW_TEXT + row_index]->handler = entry_handle;
             list->parts[ITEM_ROW_TEXT + row_index]->position->y = 0x82 + row_index * 0x10;

@@ -26,14 +26,14 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Garuda lifts the actor ahead and flies off with it. Both come down on a random tile and the one beside it, in
- * another room if the floor has one. After 63 failed tries the actor is put back on its old tile. */
+/* Garuda flies off with the actor ahead and lands beside it on a random tile, outside the player's room if there are
+ * two or more. After 63 failed tries the actor goes back. */
 void update_garuda_abduct(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     ObjectPosition *target_motion;
     s16 saved_x;
     s16 saved_y;
     s16 launch_ticks;
-    s32 tile_type;
+    s32 room_index;
     s16 landing_height;
     s32 direction;
     s16 tile_blocked;
@@ -70,15 +70,12 @@ void update_garuda_abduct(ActorRecord *actor, ObjectPosition *motion, SpriteFram
         }
         if (target_actor->action_state_flags & ACTION_NO_LANDING) {
             actor->action_state_flags |= GARUDA_TARGET_NO_LANDING;
-            target_actor->action_callback.handler = 0;
-            target_flags = target->creature.state_flags;
-            target_sprite = NODE_HEADER(target)->sprite;
         } else {
             actor->action_state_flags &= ~GARUDA_TARGET_NO_LANDING;
-            target_actor->action_callback.handler = 0;
-            target_flags = target->creature.state_flags;
-            target_sprite = NODE_HEADER(target)->sprite;
         }
+        target_actor->action_callback.handler = 0;
+        target_flags = target->creature.state_flags;
+        target_sprite = NODE_HEADER(target)->sprite;
         update_map_cell_flags_with_item_limit(target_sprite->tile_x, target_sprite->tile_y,
             (target_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
@@ -86,15 +83,14 @@ void update_garuda_abduct(ActorRecord *actor, ObjectPosition *motion, SpriteFram
         entity->creature.state_flags &= ~ACTOR_HOVERING;
         direction = FACING_DIRECTION(entity->creature.facing);
         actor->action_state_flags |= ACTION_NO_GRAVITY | ACTION_NO_LANDING;
-        if (!(sprite->flags & SPRITE_OFFSCREEN)) {
-            actor->action_timer = 0xC;
-        } else if (!(target_sprite->flags & SPRITE_OFFSCREEN)) {
-            actor->action_timer = 0xC;
-        } else {
-            actor->action_timer = 0;
-            actor->action_phase = GARUDA_ABDUCT_CARRY_OFF;
-            return;
+        if (sprite->flags & SPRITE_OFFSCREEN) {
+            if (target_sprite->flags & SPRITE_OFFSCREEN) {
+                actor->action_timer = 0;
+                actor->action_phase = GARUDA_ABDUCT_CARRY_OFF;
+                return;
+            }
         }
+        actor->action_timer = 0xC;
         launch_duration = 0xC;
         motion->velocity_x.v = (dir_step_x[direction] << 0x16) / launch_duration;
         motion->velocity_y.v = (dir_step_y[direction] << 0x16) / actor->action_timer;
@@ -145,19 +141,19 @@ void update_garuda_abduct(ActorRecord *actor, ObjectPosition *motion, SpriteFram
                 target_sprite->tile_y = saved_y;
                 goto place_actors;
             }
-            tile_type = select_dungeon_spawn_tile(&target_sprite->tile_x, &target_sprite->tile_y);
-            if (tile_type < 0) {
+            room_index = select_dungeon_spawn_tile(&target_sprite->tile_x, &target_sprite->tile_y);
+            if (room_index < 0) {
                 continue;
             }
-            if (tile_type == reference_tile_object.room_index && dungeon_room_count >= 2) {
+            if (room_index == reference_tile_object.room_index && dungeon_room_count >= 2) {
                 continue;
             }
             tile_blocked = is_neighbor_tile_blocked(target_sprite->tile_x, target_sprite->tile_y, direction);
             if (tile_blocked != 0) {
                 continue;
             }
-            target_sprite->room_index = tile_type;
-            sprite->room_index = tile_type;
+            target_sprite->room_index = room_index;
+            sprite->room_index = room_index;
             sprite->tile_x = target_sprite->tile_x + dir_step_x[direction];
             sprite->tile_y = target_sprite->tile_y + dir_step_y[direction];
             landing_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),

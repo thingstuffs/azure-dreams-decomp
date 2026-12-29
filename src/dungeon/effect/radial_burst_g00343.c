@@ -7,6 +7,7 @@
 #include "shared/object_node.h"
 #include "dungeon/effect/state.h"
 #include "dungeon/level.h"
+#include "shared/direction.h"
 
 /* Emits scattered effects at evenly spaced angles, or a randomized burst when the source tile is flagged. */
 void spawn_ground_burst_for_tile(ObjectPosition *origin)
@@ -19,22 +20,22 @@ void spawn_ground_burst_for_tile(ObjectPosition *origin)
     s32 effect_count;
     s32 angle_step;
     s32 emitted;
-    u16 source_field_a;
+    u16 origin_z;
 
     tile_x = origin->x.w.i / TILE_SIZE - 1;
     tile_y = origin->y.w.i / TILE_SIZE;
     get_offset_map_cell_value_and_flags(tile_x, tile_y, 0, &flags);
-    if (flags & 0x400) {
+    if (flags & TILE_HOVER_ONLY) {
         spawn_randomized_radial_burst(origin);
         return;
     }
 
     effect_count = (rand() & 7) | 4;
-    angle_step = 0x1000 / effect_count;
+    angle_step = ANGLE_FULL_TURN / effect_count;
     angle = rand();
-    source_field_a = origin->z.w.i;
+    origin_z = origin->z.w.i;
     effect.velocity_z.w.i = -4;
-    effect.z.w.i = source_field_a;
+    effect.z.w.i = origin_z;
     for (emitted = 0; emitted < effect_count; emitted++) {
         s16 effect_angle;
 
@@ -64,7 +65,7 @@ void spawn_randomized_radial_burst(ObjectPosition *origin)
     OppositeOffsetEffectBody *effect_state;
 
     particle_count = (rand() & 0xF) | 8;
-    angle_step = 0x1000 / particle_count;
+    angle_step = ANGLE_FULL_TURN / particle_count;
     particle_index = 0;
     angle = rand();
     if ((u16)particle_count != 0) {

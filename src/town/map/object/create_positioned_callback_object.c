@@ -11,7 +11,7 @@
 void create_positioned_callback_object(SignedPair16 *position, void (*callback)(), SpritePartTexture *source)
 {
     ObjectNodeHeader *object;
-    SpriteFrameState *field_base;
+    SpriteFrameState *sprite;
     TimedColorFadeObject *body;
     s32 neutral_color;
 
@@ -24,10 +24,10 @@ void create_positioned_callback_object(SignedPair16 *position, void (*callback)(
         register_node(object, draw_linked_sprites);
         neutral_color = COLOR_NEUTRAL;
         body->timer = 0x1E;
-        field_base = object->sprite;
-        field_base->scale_x = field_base->scale_y = ONE;
-        field_base->source = source;
-        field_base->color.word = neutral_color;
-        field_base->tpage_abr = BLEND_ADD_QUARTER;
+        sprite = object->sprite;
+        sprite->scale_x = sprite->scale_y = ONE;
+        sprite->source = source;
+        sprite->color.word = neutral_color;
+        sprite->tpage_abr = BLEND_ADD_QUARTER;
     }
 }

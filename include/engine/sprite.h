@@ -34,10 +34,10 @@ union StorageVector **allocate_entry_slots(void **entries, u32 size, s32 skip_li
 void submit_item_description_by_building_slots(struct DungeonItemEntry *item);
 
 /* count_nonzero_word_prefix.c */
-void *append_allocated_node_body(void **buffers, s32 lookup_key);
+void *append_allocated_node_body(void **buffers, s32 scan_limit);
 
 /* allocate_selection_menu_entry_buffers.c */
-s32 allocate_selection_menu_entry_buffers(struct MenuSelectionBody *menu, s32 allocation_arg);
+s32 allocate_selection_menu_entry_buffers(struct MenuSelectionBody *menu, s32 entry_count);
 
 /* assign_sprite_pack_position.c */
 void assign_sprite_pack_position(SpritePackTile *tile, struct SpriteBundle *unused_image);

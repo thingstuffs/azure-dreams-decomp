@@ -18,7 +18,7 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "shared/direction.h"
 
-/* Fade the primitive color by one step and flag completion when the counter reaches zero. */
+/* Fade the primitive color by one step and mark the node for removal when the counter reaches zero. */
 void update_stepped_rgb_flash(FlashLineBody *fade_state, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     u8 red;
@@ -69,12 +69,12 @@ void update_saved_rgb_fade(FlashLineBody *fade, ObjectPosition *unused_position,
 
 /* Update the effect transform, fade its color, and mark expiration when its timer runs out. */
 void update_growing_rotating_flash(GrowingRotatingFlashBody *effect, ObjectPosition *unused_position, SpriteFrameState *visual) {
-    u16 transform_value;
+    u16 scale;
     s16 ticks_left;
     s8 intensity;
 
-    transform_value = visual->scale_y + 0x78;
-    visual->scale_x = visual->scale_y = transform_value;
+    scale = visual->scale_y + 0x78;
+    visual->scale_x = visual->scale_y = scale;
     visual->angle_z += 0x2BC;
 
     ticks_left = --effect->lifetime;
@@ -89,7 +89,7 @@ void update_growing_rotating_flash(GrowingRotatingFlashBody *effect, ObjectPosit
 }
 
 /* Updates effect motion, handles collisions, grows the sprite, and flags expiration. */
-void grow_effect_until_landing_or_expiry(GrowingBouncingEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
+void grow_effect_until_landing_or_expiry(GrowingLandingEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 height;
 
@@ -151,19 +151,18 @@ void grow_effect_until_landing_or_expiry(GrowingBouncingEffectBody *effect, Obje
     }
 }
 
-/* Creates an effect and sets its movement toward a tracked target or grid position. */
-/* Creates a flashing Troll effect with position offsets toward a tracked actor or the stored target tile
- * coordinates. */
+/* Creates Troll's flashing attack lines, aimed at the target on a hit, or at the stored target tile on a miss or
+ * with no target. */
 void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *actor)
 {
     SVECTOR offset;
     ObjectNodeHeader *effect;
     void *init_effect;
-    void *init_data;
+    void *draw_callback;
     ObjectPosition *coords;
     FlashLineBody *effect_state;
     SpriteFrameState *source;
-    SpriteFrameState *part;
+    SpriteFrameState *sprite;
     ObjectPosition *target_coords;
     SignedPair16 *direction_table;
     ActorRecord *tracked_target;
@@ -171,8 +170,8 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
     s32 delta_z;
     s32 fallback_x;
     s32 fallback_y;
-    u32 untracked_mask;
-    u32 target_flags;
+    u32 miss_mask;
+    u32 property_flags;
     s32 effect_x;
     s16 *x_entry;
     s32 x_offset;
@@ -180,14 +179,13 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
     u32 y_table_addr;
     s16 *y_entry;
     s32 y_offset;
-    s32 z_delta;
-    s32 effect_z;
+    s32 effect_y_or_z;
     s32 grid_x_bits;
-    s32 grid_axis;
+    s32 tile_or_address;
     s32 grid_y;
     s32 scaled_x;
     s32 scaled_y;
-    s32 centered_coord;
+    s32 delta_or_origin;
 
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect == NULL) {
@@ -195,15 +193,15 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
     }
 
     init_effect = effect;
-    init_data = draw_linked_segmented_motion_lines;
+    draw_callback = draw_linked_segmented_motion_lines;
     effect_state = NODE_BODY(effect);
     effect_state->remaining = 2;
     effect_state->total_ticks = 2;
     effect->update_callback = update_stepped_rgb_flash;
-    register_node(init_effect, init_data);
+    register_node(init_effect, draw_callback);
 
-    part = effect->sprite;
-    part->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
+    sprite = effect->sprite;
+    sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
 
     coords = effect->position;
     coords->x.w.i = position->x.w.i;
@@ -215,40 +213,40 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
         coords->x.w.i += offset.vx;
         coords->y.w.i += offset.vy;
         coords->z.w.i += offset.vz;
-        part = effect->sprite;
-        part->scale_x = part->scale_y = ONE;
+        sprite = effect->sprite;
+        sprite->scale_x = sprite->scale_y = ONE;
     } else {
         coords->z.w.i -= 0x14;
-        part = effect->sprite;
-        part->scale_x = part->scale_y = ONE;
+        sprite = effect->sprite;
+        sprite->scale_x = sprite->scale_y = ONE;
     }
-    part->color.c.b = 0xA0;
-    part->color.c.g = 0xA0;
-    part->color.c.r = 0xA0;
+    sprite->color.c.b = 0xA0;
+    sprite->color.c.g = 0xA0;
+    sprite->color.c.r = 0xA0;
     effect_state->red = 0xA0;
-    effect_state->green = part->color.c.g;
+    effect_state->green = sprite->color.c.g;
 
-    effect_state->blue = part->color.c.b;
+    effect_state->blue = sprite->color.c.b;
 
     if (actor->creature.target == NULL) {
         effect_state->vector_x.w.frac = effect_state->vector_y.w.frac =
             effect_state->vector_z.w.frac = 0;
-        grid_axis = (u8)actor->creature.target_tile_y;
+        tile_or_address = (u8)actor->creature.target_tile_y;
     } else {
-        target_flags = actor->creature.property_flags;
-        untracked_mask = ACTOR_ATTACK_MISSED;
-        if ((target_flags & untracked_mask) == 0) {
+        property_flags = actor->creature.property_flags;
+        miss_mask = ACTOR_ATTACK_MISSED;
+        if ((property_flags & miss_mask) == 0) {
             direction_table = troll_facing_effect_xy_offsets;
             effect_state->vector_x.w.frac = effect_state->vector_y.w.frac =
                 effect_state->vector_z.w.frac = 0;
 
-            grid_axis = (u16)actor->creature.facing;
+            tile_or_address = (u16)actor->creature.facing;
             tracked_target = actor->creature.target;
             effect_x = coords->x.w.i;
-            grid_axis = (u32)grid_axis >> 7;
-            grid_axis &= 0x1C;
-            grid_axis += (u32)direction_table; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
-            x_entry = (s16 *)grid_axis; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
+            tile_or_address = (u32)tile_or_address >> 7;
+            tile_or_address &= 0x1C;
+            tile_or_address += (u32)direction_table; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
+            x_entry = (s16 *)tile_or_address; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
             target_coords = NODE_HEADER(tracked_target)->position;
             x_offset = *x_entry;
             target_x = target_coords->x.w.i;
@@ -258,22 +256,22 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
             effect_state->vector_x.w.i = delta_x / 2;
 
             y_table_addr = (u16)actor->creature.facing;
-            centered_coord = target_coords->y.w.i;
-            effect_z = coords->y.w.i;
+            delta_or_origin = target_coords->y.w.i;
+            effect_y_or_z = coords->y.w.i;
             y_table_addr = (y_table_addr >> 7) & 0x1C;
             y_table_addr += (u32)direction_table; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
             y_entry = (s16 *)y_table_addr; /* BYTES: the offset is added to the table address by hand; indexing the table adds them in the other order. */
             y_offset = y_entry[1];
-            centered_coord = centered_coord - effect_z;
+            delta_or_origin = delta_or_origin - effect_y_or_z;
             y_offset <<= 4;
-            centered_coord -= y_offset;
-            centered_coord += (u32)centered_coord >> 31;
-            centered_coord >>= 1;
-            effect_state->vector_y.w.i = centered_coord;
+            delta_or_origin -= y_offset;
+            /* The drawer doubles the shot vector, so halve the distance toward zero. */
+            delta_or_origin += (delta_or_origin < 0);
+            delta_or_origin >>= 1;
+            effect_state->vector_y.w.i = delta_or_origin;
 
-            effect_z = coords->z.w.i;
-            z_delta = target_coords->z.w.i - effect_z;
-            delta_z = z_delta;
+            effect_y_or_z = coords->z.w.i;
+            delta_z = target_coords->z.w.i - effect_y_or_z;
             delta_z -= entity_height_offsets[actor->creature.target->creature.species] >> 1;
             effect_state->vector_z.w.i = delta_z / 2;
             return;
@@ -282,38 +280,37 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
         effect_state->vector_x.w.frac = effect_state->vector_y.w.frac =
             effect_state->vector_z.w.frac = 0;
 
-        grid_axis = (u8)actor->creature.target_tile_y;
+        tile_or_address = (u8)actor->creature.target_tile_y;
     }
     ;
     grid_x_bits = (u8)actor->creature.target_tile_x;
-    grid_axis <<= 24;
-    grid_y = grid_axis >> 24;
+    tile_or_address <<= 24;
+    grid_y = tile_or_address >> 24;
     grid_x_bits <<= 24;
-    grid_axis = grid_x_bits >> 24;
+    tile_or_address = grid_x_bits >> 24;
     if (grid_x_bits < 0) {
-        grid_axis = -grid_axis;
+        tile_or_address = -tile_or_address;
     }
     if ((s16)grid_y < 0) {
         grid_y = -grid_y;
     }
-    scaled_x = grid_axis << 16;
-    centered_coord = coords->x.w.i;
+    scaled_x = tile_or_address << 16;
+    delta_or_origin = coords->x.w.i;
     scaled_x >>= 10;
-    centered_coord -= TILE_SIZE / 2;
+    delta_or_origin -= TILE_SIZE / 2;
 
-    fallback_x = scaled_x - centered_coord;
+    fallback_x = scaled_x - delta_or_origin;
     effect_state->vector_x.w.i = fallback_x / 2;
-    centered_coord = coords->y.w.i;
+    delta_or_origin = coords->y.w.i;
     scaled_y = (grid_y << 16) >> 10;
     effect_state->vector_z.w.i = 0;
-    centered_coord -= TILE_SIZE / 2;
-    fallback_y = scaled_y - centered_coord;
+    delta_or_origin -= TILE_SIZE / 2;
+    fallback_y = scaled_y - delta_or_origin;
     effect_state->vector_y.w.i = fallback_y / 2;
 }
 
-/* Aims the effect using the linked target or its stored tile coordinates. */
-
-/* Create and position an effect using a linked object or stored tile coordinates. */
+/* Create Troll's fading ranged-attack effect at the target on a hit, or at the stored target tile when its x is
+ * negative. */
 void create_troll_ranged_target_effect(ActorRecord *body, ObjectPosition *source_pos, SpriteFrameState *sprite_template, ActorRecord *actor) {
     ObjectNodeHeader *effect;
     ActorActionEffectBody *effect_state;
@@ -377,12 +374,12 @@ void create_troll_ranged_target_effect(ActorRecord *body, ObjectPosition *source
     }
 }
 
-/* Creates an effect at an offset position with randomized attributes and motion. */
+/* Creates a flash line 80 units above the position, with a random color and direction, that fades out. */
 void spawn_random_color_burst_particle(ActorRecord *body, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *unused_actor) {
     ObjectNodeHeader *node;
-    s32 obj_or_angle;
+    s32 angle;
     SpriteFrameState *effect_sprite;
-    s32 data_or_speed;
+    s32 planar_radius;
     FlashLineBody *effect_state;
     void *init_obj;
     ObjectPosition *effect_pos;
@@ -417,16 +414,16 @@ void spawn_random_color_burst_particle(ActorRecord *body, ObjectPosition *positi
         effect_state->vector_x.w.frac = effect_state->vector_y.w.frac =
             effect_state->vector_z.w.frac = 0;
         effect_state->blue = blue;
-        obj_or_angle = rand() & 0xFFF;
-        data_or_speed =
-            (body->tail.scratch.troll.flash_radius * rcos(obj_or_angle)) >> 0xC;
+        angle = rand() & ANGLE_MASK;
+        planar_radius =
+            (body->tail.scratch.troll.flash_radius * rcos(angle)) >> 0xC;
         effect_state->vector_z.w.i =
-            (body->tail.scratch.troll.flash_radius * rsin(obj_or_angle)) >> 0xC;
-        obj_or_angle = rand() & 0xFFF;
+            (body->tail.scratch.troll.flash_radius * rsin(angle)) >> 0xC;
+        angle = rand() & ANGLE_MASK;
         effect_state->vector_x.w.i =
-            (data_or_speed * rcos(obj_or_angle)) >> 0xC;
+            (planar_radius * rcos(angle)) >> 0xC;
         effect_state->vector_y.w.i =
-            (data_or_speed * rsin(obj_or_angle)) >> 0xC;
+            (planar_radius * rsin(angle)) >> 0xC;
     }
 }
 
@@ -434,7 +431,7 @@ void spawn_random_color_burst_particle(ActorRecord *body, ObjectPosition *positi
 void spawn_growing_rotating_flash(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     ObjectNodeHeader *object;
     GrowingRotatingFlashBody *body;
-    SpriteFrameState *child;
+    SpriteFrameState *sprite;
     ObjectPosition *object_pos;
 
     object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
@@ -444,51 +441,52 @@ void spawn_growing_rotating_flash(ActorRecord *unused_actor, ObjectPosition *pos
         body->duration = 0x1C;
         object->update_callback = &update_growing_rotating_flash;
         register_node(object, project_sprite_chain);
-        child = object->sprite;
-        child->tpage_abr = BLEND_ADD_QUARTER;
-        child->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        sprite = object->sprite;
+        sprite->tpage_abr = BLEND_ADD_QUARTER;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         object_pos = object->position;
         object_pos->x.v = position->x.v;
         object_pos->y.v = position->y.v;
-        object_pos->z.v = position->z.v + 0xFFB00000;
-        child = object->sprite;
-        child->scale_x = child->scale_y = 0x190;
-        child->color.c.r = child->color.c.g = child->color.c.b = COLOR_NEUTRAL_LEVEL;
+        object_pos->z.v = position->z.v - WORLD_UNITS(80U);
+        sprite = object->sprite;
+        sprite->scale_x = sprite->scale_y = 0x190;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         body->source_copy = troll_rotating_flash_sprite_source;
-        child->source = &body->source_copy;
+        sprite->source = &body->source_copy;
     }
 }
 
-/* Update position and part state, then mark the object used unless its part is exempt. */
-void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *body, ObjectPosition *position, SpriteFrameState *part_state)
+/* Keeps the attachment on its owner, sized by the owner's frame. Removes it once the owner is being removed or
+ * no longer shows the frames of its rest, asleep or out of MP. */
+void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    ObjectNodeHeader *record;
-    SpriteFrameState *part;
+    ObjectNodeHeader *owner_node;
+    SpriteFrameState *owner_sprite;
     ObjectPosition *base_position;
-    u16 part_value;
+    u16 depth_bias;
     SVECTOR position_delta;
 
-    record = NODE_HEADER(body->owner_body);
-    if ((record->flags & NODE_REMOVE) == 0) {
-        part = record->sprite;
-        part_value = part->depth_bias;
-        base_position = record->position;
-        part_state->depth_bias = part_value + 1;
+    owner_node = NODE_HEADER(body->owner_body);
+    if ((owner_node->flags & NODE_REMOVE) == 0) {
+        owner_sprite = owner_node->sprite;
+        depth_bias = owner_sprite->depth_bias;
+        base_position = owner_node->position;
+        sprite->depth_bias = depth_bias + 1;
 
-        if (part->frame_index == 0) {
-            part_state->scale_x = part_state->scale_y = ONE / 4;
+        if (owner_sprite->frame_index == 0) {
+            sprite->scale_x = sprite->scale_y = ONE / 4;
         }
-        if (part->frame_index == 1) {
-            part_state->scale_x = part_state->scale_y = 0x700;
+        if (owner_sprite->frame_index == 1) {
+            sprite->scale_x = sprite->scale_y = 0x700;
         }
-        if (part->frame_index == 2) {
-            part_state->scale_x = part_state->scale_y = ONE * 5 / 8;
+        if (owner_sprite->frame_index == 2) {
+            sprite->scale_x = sprite->scale_y = ONE * 5 / 8;
         }
-        if (part->frame_index == 3) {
-            part_state->scale_x = part_state->scale_y = 0x700;
+        if (owner_sprite->frame_index == 3) {
+            sprite->scale_x = sprite->scale_y = 0x700;
         }
-        if (part->frame_index == 4) {
-            part_state->scale_x = part_state->scale_y = ONE / 4;
+        if (owner_sprite->frame_index == 4) {
+            sprite->scale_x = sprite->scale_y = ONE / 4;
         }
 
         position->x.w.i = base_position->x.w.i;
@@ -496,15 +494,15 @@ void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *body, ObjectP
         position->z.w.i = base_position->z.w.i;
 
         if (get_sprite_attachment_offset(
-                record->sprite->source, record->sprite, &position_delta, 0) != 0) {
+                owner_node->sprite->source, owner_node->sprite, &position_delta, 0) != 0) {
             position->x.w.i += position_delta.vx;
             position->y.w.i += position_delta.vy;
             position->z.w.i += position_delta.vz;
         }
 
-        if (part->frameTable == troll_kind13_direction_frames ||
-            part->frameTable == troll_kind14_direction_frames ||
-            part->frameTable == troll_kind15_direction_frames) {
+        if (owner_sprite->frameTable == troll_sword_sleep_direction_frames ||
+            owner_sprite->frameTable == troll_hammer_sleep_direction_frames ||
+            owner_sprite->frameTable == troll_bow_gun_sleep_direction_frames) {
             return;
         }
     }
@@ -519,7 +517,7 @@ void create_tracked_attachment_sprite(ActorRecord *body, ObjectPosition *base_po
     ObjectNodeHeader *object;
     TrackedAttachmentSpriteBody *attachment;
     SpriteFrameState *render;
-    SpriteFrameState *owner;
+    SpriteFrameState *owner_sprite;
     ObjectPosition *position;
 
     object = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
@@ -539,8 +537,8 @@ void create_tracked_attachment_sprite(ActorRecord *body, ObjectPosition *base_po
         position->y.v = base_position->y.v;
         position->z.v = base_position->z.v;
 
-        owner = NODE_HEADER(body)->sprite;
-        if (get_sprite_attachment_offset(owner->source, owner, &offset, 0) != 0) {
+        owner_sprite = NODE_HEADER(body)->sprite;
+        if (get_sprite_attachment_offset(owner_sprite->source, owner_sprite, &offset, 0) != 0) {
             position->x.w.i += offset.vx;
             position->y.w.i += offset.vy;
             position->z.w.i += offset.vz;
@@ -554,7 +552,8 @@ void create_tracked_attachment_sprite(ActorRecord *body, ObjectPosition *base_po
     }
 }
 
-/* Creates Troll, selecting item values and directional sprite tables from the global spawn variant. */
+/* Creates Troll. The spawn code (the level of a wild one, the saved weapon of a familiar) picks the weapon; a helper
+ * keeps the hammer. A wild one may start asleep. */
 ActorRecord *spawn_troll(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     u8 saved_tile_x = tile_x;
@@ -577,7 +576,7 @@ ActorRecord *spawn_troll(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
         sprite = object->sprite;
         sprite->tile_x = saved_tile_x;
         sprite->tile_y = saved_tile_y;
-        sprite->frameTable = troll_form_13_idle_direction_frames;
+        sprite->frameTable = troll_sword_idle_direction_frames;
         actor = result;
         result->creature.carried_item.subtype = ITEM_HAMMER;
         result->creature.carried_item.kind = ITEM_KIND_SWORD;
@@ -609,19 +608,19 @@ ActorRecord *spawn_troll(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
                 set_or_clear_actor_status_slot(result, STATUS_SLEEP,
                     NEW_MONSTER_SLEEP_TIME());
                 switch (result->creature.carried_item.subtype) {
-                case 13:
-                    if (sprite->frameTable != troll_kind13_direction_frames) {
-                        sprite->frameTable = troll_kind13_direction_frames;
+                case ITEM_TROLL_SWORD:
+                    if (sprite->frameTable != troll_sword_sleep_direction_frames) {
+                        sprite->frameTable = troll_sword_sleep_direction_frames;
                     }
                     break;
-                case 14:
-                    if (sprite->frameTable != troll_kind14_direction_frames) {
-                        sprite->frameTable = troll_kind14_direction_frames;
+                case ITEM_HAMMER:
+                    if (sprite->frameTable != troll_hammer_sleep_direction_frames) {
+                        sprite->frameTable = troll_hammer_sleep_direction_frames;
                     }
                     break;
-                case 15:
-                    if (sprite->frameTable != troll_kind15_direction_frames) {
-                        sprite->frameTable = troll_kind15_direction_frames;
+                case ITEM_BOW_GUN:
+                    if (sprite->frameTable != troll_bow_gun_sleep_direction_frames) {
+                        sprite->frameTable = troll_bow_gun_sleep_direction_frames;
                     }
                     break;
                 }
@@ -633,19 +632,19 @@ ActorRecord *spawn_troll(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
         actor->action_callback.handler = update_troll_behavior;
         try_move_actor_to_valid_position(actor, position, sprite, result);
         switch (result->creature.carried_item.subtype) {
-        case 13:
-            if (sprite->frameTable != troll_form_13_idle_direction_frames) {
-                SELECT_VIEW_FRAMES(sprite, troll_form_13_idle_direction_frames, result->creature.facing);
+        case ITEM_TROLL_SWORD:
+            if (sprite->frameTable != troll_sword_idle_direction_frames) {
+                SELECT_VIEW_FRAMES(sprite, troll_sword_idle_direction_frames, result->creature.facing);
             }
             break;
-        case 14:
-            if (sprite->frameTable != troll_form_14_idle_direction_frames) {
-                SELECT_VIEW_FRAMES(sprite, troll_form_14_idle_direction_frames, result->creature.facing);
+        case ITEM_HAMMER:
+            if (sprite->frameTable != troll_hammer_idle_direction_frames) {
+                SELECT_VIEW_FRAMES(sprite, troll_hammer_idle_direction_frames, result->creature.facing);
             }
             break;
-        case 15:
-            if (sprite->frameTable != troll_ranged_form_idle_direction_frames) {
-                SELECT_VIEW_FRAMES(sprite, troll_ranged_form_idle_direction_frames, result->creature.facing);
+        case ITEM_BOW_GUN:
+            if (sprite->frameTable != troll_bow_gun_idle_direction_frames) {
+                SELECT_VIEW_FRAMES(sprite, troll_bow_gun_idle_direction_frames, result->creature.facing);
             }
             break;
         }

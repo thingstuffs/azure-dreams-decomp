@@ -36,9 +36,8 @@ enum IfritDefeatPhase {
     IFRIT_DEFEAT_REMOVE = 3, /* wait ten ticks, give experience, remove */
 };
 
-/* Updates an entity's particles, projectile, and fade-out sequence before removing it. */
-/* Animates Ifrit's defeat with particles and a projectile, fades the sprite, awards experience, and
- * removes the actor. */
+/* Plays Ifrit's defeat with sparks and a strip effect, fades the sprite, then awards experience and removes the
+ * actor. */
 void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
 {
     RECT rect = ifrit_texture_rects[0];
@@ -50,7 +49,7 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
     s32 i;
 
     if (!(sprite->flags & SPRITE_OFFSCREEN) && body->action_phase == IFRIT_DEFEAT_PLAY_OUT) {
-        body->tail.scratch.ifrit.scatter_radius += 0x12;
+        body->tail.scratch.ifrit.scatter_height += 0x12;
         for (i = 3; i >= 0; i--) {
             node = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
             if (node != NULL) {
@@ -58,7 +57,7 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
                 node->update_callback = tick_object_motion_and_expire;
                 node->position->x.w.i = position->x.w.i + (rand() & 0x3F) - 0x20;
                 node->position->y.w.i = position->y.w.i + (rand() & 0x3F) - 0x20;
-                node->position->z.w.i = position->z.w.i - rand() % (body->tail.scratch.ifrit.scatter_radius +
+                node->position->z.w.i = position->z.w.i - rand() % (body->tail.scratch.ifrit.scatter_height +
                                                                     0x60) - 0x10;
                 particle = NODE_BODY(node);
                 particle->color_step = 0x40404;
@@ -91,7 +90,7 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             break;
         }
-        body->tail.scratch.ifrit.scatter_radius = 0;
+        body->tail.scratch.ifrit.scatter_height = 0;
         center.x = rect.x + (rect.w >> 1);
         center.y = rect.y + (rect.h >> 1);
         draw_transformed_sprite_with_clip_rect(body, &rect, &center, 1, 0);

@@ -12,8 +12,8 @@
 
 
 /* Snapshot records and state fields, converting stored pointers to table indices. */
-void snapshot_inventory_and_familiars(void *input_state) {
-    PlayerRecord *player = input_state;
+void snapshot_inventory_and_familiars(void *player_arg) {
+    PlayerRecord *player = player_arg;
     DungeonItemEntry *item;
     ActorRecord *familiar;
     FamiliarRecord *stored;
@@ -30,7 +30,7 @@ void snapshot_inventory_and_familiars(void *input_state) {
             stored = familiar_record_slots[index];
             familiar = familiar_record_slots[index];
             if (get_entity_effect_value(&familiar->creature, STATUS_FROG) != 0) {
-                familiar->creature.species = familiar->tail.scratch.common.unk_A8;
+                familiar->creature.species = familiar->tail.scratch.frog.saved_species;
             }
             familiar_record_storage[index] = *stored;
             familiar_record_slots[index] = &familiar_record_storage[index];

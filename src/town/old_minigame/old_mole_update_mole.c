@@ -10,252 +10,266 @@
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
 
-/* A mole of the older mole game: moves it, then runs its ten states. */
-void old_mole_update_mole(TownObjectRecord *obj, ObjectPosition *motion, SpriteFrameState *sprite) {
-    FallingSceneController *aux;
-    u16 scale_x[6];
-    u16 scale_y[6];
-    s32 a0;
-    s32 a1;
-    s16 flag;
-    s16 phase_u16;
-    s16 mode;
+#include "shared/audio_commands.h"
 
-    aux = obj->tail.falling.owner;
-    __builtin_memcpy(scale_x, falling_timed_object_hit_scale_x_table, sizeof(scale_x));
-    __builtin_memcpy(scale_y, falling_timed_object_hit_scale_y_table, sizeof(scale_y));
+enum {
+    MOLE_HITTABLE_Z = WORLD_UNITS(-88),
+    MOLE_UP_Z = WORLD_UNITS(-112),
+    MOLE_PEEP_BACK_Z = WORLD_UNITS(-40)
+};
 
+enum {
+    MOLE_BASE_TICKS = 14,
+    MOLE_PEEP_TICKS = 12,
+    MOLE_PEEP_BACK_TICKS = 6,
+    MOLE_RISE_AFTER_PEEP_TICKS = 8,
+    MOLE_RESET_TICKS_LEFT = 3,
+    MOLE_UP_EXTRA_TICKS = 20,
+    MOLE_ESCAPE_TICKS = 8,
+    MOLE_HIT_TICKS = 14,
+    MOLE_HIT_SCALE_COUNT = 6
+};
+
+/* Reroll the lowest band for a short trip and the next band for a long one. */
+static __inline__ s32 reroll_mole_duration(s32 roll, s32 short_limit, s32 long_limit)
+{
+    if (roll < short_limit) {
+        return -rand_80071494() & 3;
+    }
+    if (roll < long_limit) {
+        return (rand_80071494() % 23) + 44;
+    }
+    return roll;
+}
+
+/* The last tunnel leg and the escape share a direction. Only hole 3 takes a positive step. */
+static __inline__ void set_mole_hole_velocity(ObjectPosition *motion, s16 hole, s32 step)
+{
+    if (hole & 1) {
+        s32 x_speed = step;
+
+        if (hole != 1) {
+            x_speed = -step;
+        }
+        motion->velocity_x.v = x_speed;
+        motion->velocity_y.v = 0;
+    } else {
+        motion->velocity_x.v = 0;
+        motion->velocity_y.v = step;
+    }
+}
+
+static __inline__ void reset_mole_sprite(SpriteFrameState *sprite)
+{
+    sprite->frame_entry = old_mole_frames;
+    sprite->source = old_mole_sprite_source[0];
+    sprite->frame_index = 0;
+    sprite->frame_ticks = 0;
+}
+
+static __inline__ void start_mole_rise(MoleActorBody *mole, ObjectPosition *motion)
+{
+    motion->velocity_z.v = (MOLE_UP_Z - motion->z.v) / mole->ticks;
+    mole->phase = MOLE_RISE;
+}
+
+/* Advance one mole by one tick as it tunnels to its hole, surfaces and takes a hit or escapes. */
+void old_mole_update_mole(MoleActorBody *mole, ObjectPosition *motion, SpriteFrameState *sprite)
+{
+    MoleGameController *controller = mole->controller;
+    u16 scale_x[MOLE_HIT_SCALE_COUNT];
+    u16 scale_y[MOLE_HIT_SCALE_COUNT];
+    s32 roll_or_velocity; /* BYTES: Separate roll and velocity locals compile to other code. */
+
+    __builtin_memcpy(scale_x, old_mole_hit_scale_x_table, sizeof(scale_x));
+    __builtin_memcpy(scale_y, old_mole_hit_scale_y_table, sizeof(scale_y));
+
+    /* Move first so each leg gets its last step. Report a live mole to the round controller. */
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
-    obj->tail.falling.timer--;
-    aux->flags |= MOLE_GAME_MOLE_ALIVE;
+    mole->ticks--;
+    controller->flags |= MOLE_GAME_MOLE_ALIVE;
 
-    switch (obj->phase) {
+    switch (mole->phase) {
     case MOLE_BEGIN:
-    {
-        s32 duration;
-
-        a1 = rand_80071494() & 0xF;
-        if (aux->spawns_left >= 25) {
-            a1 = rand_80071494() & 7;
-        } else if (aux->spawns_left >= 19) {
-            if (a1 < 3) {
-                a1 = -rand_80071494() & 3;
-            } else if (a1 < 5) {
-                a1 = (rand_80071494() % 23) + 44;
-            }
-        } else if (aux->spawns_left >= 7) {
-            if (a1 < 4) {
-                a1 = -rand_80071494() & 3;
-            } else if (a1 < 8) {
-                a1 = (rand_80071494() % 23) + 44;
-            }
-        } else if (a1 < 6) {
-            a1 = -rand_80071494() & 3;
-        } else if (a1 < 7) {
-            a1 = (rand_80071494() % 23) + 44;
+        /* Spawns left set the odds of a short or long trip. The first roll is always consumed. */
+        roll_or_velocity = rand_80071494() & 0xF;
+        if (controller->spawns_left >= 25) {
+            roll_or_velocity = rand_80071494() & 7;
+        } else if (controller->spawns_left >= 19) {
+            roll_or_velocity = reroll_mole_duration(roll_or_velocity, 3, 5);
+        } else if (controller->spawns_left >= 7) {
+            roll_or_velocity = reroll_mole_duration(roll_or_velocity, 4, 8);
+        } else {
+            roll_or_velocity = reroll_mole_duration(roll_or_velocity, 6, 7);
         }
-        duration = a1 + 14;
-        obj->tail.falling.timer = duration;
-        obj->tail.falling.step_duration = duration;
-        motion->velocity_y.v = -0x400000 / (s16)obj->tail.falling.timer;
-        if (obj->tail.falling.path < 2)
+        mole->ticks = roll_or_velocity + MOLE_BASE_TICKS;
+        mole->duration = mole->ticks;
+
+        /* Start along Y. The two holes on the negative X side use the mirrored sprite. */
+        motion->velocity_y.v = WORLD_UNITS(-64) / mole->ticks;
+        if (mole->hole < 2) {
             sprite->flags |= SPRITE_FLIP_X;
-        if (obj->tail.falling.path & 1) {
+        }
+        if (mole->hole & 1) {
             sprite->depth_bias = -256;
             motion->velocity_y.v = -motion->velocity_y.v;
         } else {
             sprite->depth_bias = -64;
-            select_record_entry_and_value_80034A1C(sprite, falling_timed_object_vertical_frames, 0);
+            select_record_entry_and_value_80034A1C(sprite, old_mole_vertical_frames, 0);
         }
-        obj->phase = MOLE_TUNNEL_1;
+        mole->phase = MOLE_TUNNEL_1;
         break;
-    }
 
+    /* Allow twice the time for the longer leg along X. */
     case MOLE_TUNNEL_1:
-    {
-        s32 case1_value;
-        if ((s16)obj->tail.falling.timer <= 0) {
+        if (mole->ticks <= 0) {
             motion->velocity_y.v = 0;
-            phase_u16 = obj->tail.falling.step_duration;
-            case1_value = 0x800000 / (s16)(phase_u16 * 2);
-            obj->tail.falling.timer = phase_u16 * 2;
-            motion->velocity_x.v = case1_value;
-            if (obj->tail.falling.path < 2)
-                motion->velocity_x.v = -case1_value;
-            select_record_entry_and_value_80034A1C(sprite, falling_timed_object_horizontal_frames, 0);
-            obj->phase = MOLE_TUNNEL_2;
-            break;
-        }
-        break;
-    }
-
-    case MOLE_TUNNEL_2:
-    {
-        if ((s16)obj->tail.falling.timer <= 0) {
-            obj->tail.falling.timer = obj->tail.falling.step_duration;
-            mode = obj->tail.falling.path;
-            a1 = -0x400000 / (s16)obj->tail.falling.timer;
-            if (mode & 1) {
-                a0 = a1;
-                if (mode != 1)
-                    a0 = -a1;
-                motion->velocity_x.v = a0;
-                motion->velocity_y.v = 0;
-            } else {
-                motion->velocity_x.v = 0;
-                motion->velocity_y.v = a1;
+            mole->ticks = mole->duration * 2;
+            motion->velocity_x.v = WORLD_UNITS(128) / mole->ticks;
+            if (mole->hole < 2) {
+                motion->velocity_x.v = -motion->velocity_x.v;
             }
-            obj->phase = MOLE_TUNNEL_3;
-            break;
+            select_record_entry_and_value_80034A1C(sprite, old_mole_horizontal_frames, 0);
+            mole->phase = MOLE_TUNNEL_2;
         }
         break;
-    }
+
+    /* Turn toward the hole for the last leg. */
+    case MOLE_TUNNEL_2:
+        if (mole->ticks <= 0) {
+            mole->ticks = mole->duration;
+            roll_or_velocity = WORLD_UNITS(-64) / mole->ticks;
+            set_mole_hole_velocity(motion, mole->hole, roll_or_velocity);
+            mole->phase = MOLE_TUNNEL_3;
+        }
+        break;
 
     case MOLE_TUNNEL_3:
-        if ((s16)obj->tail.falling.timer <= 0) {
-            motion->velocity_x.v = motion->velocity_y.v = 0;
-            motion->y.v -= WORLD_UNITS(4);
-            sprite->frame_entry = falling_timed_object_frames;
-            sprite->source = falling_timed_object_sprite_source[0];
-            sprite->frame_index = 0;
-            sprite->frame_ticks = 0;
-            if (rand_80071494() & 7) {
-                /* BYTES: obj->tail.falling.timer is stored twice as in the original; the read between the stores keeps the first one. */
-                obj->tail.falling.timer = 16;
-                obj->tail.falling.timer = obj->tail.falling.step_duration;
-                motion->velocity_z.v = (-0x700000 - motion->z.v) / (s16)obj->tail.falling.timer;
-                obj->phase = MOLE_RISE;
-            } else {
-                s32 pos;
-                s32 acceleration;
-                obj->tail.falling.timer = 12;
-                acceleration = (rand_80071494() & 0xFF) << 12;
-                pos = motion->z.v;
-                pos += 0x580000;
-                acceleration -= pos;
-                acceleration /= (s16)obj->tail.falling.timer;
-                motion->velocity_z.v = acceleration;
-                obj->phase = MOLE_PEEP;
-            }
+        if (mole->ticks > 0) {
             break;
         }
+
+        motion->velocity_x.v = motion->velocity_y.v = 0;
+        motion->y.v -= WORLD_UNITS(4);
+        reset_mole_sprite(sprite);
+
+        /* One roll in eight gives a peep before the full rise. */
+        if (rand_80071494() & 7) {
+            mole->ticks = 16; /* BYTES: The next store overwrites this one. Both are in the original. */
+            mole->ticks = mole->duration;
+            start_mole_rise(mole, motion);
+        } else {
+            s32 peep_offset;
+            s32 distance_to_surface;
+
+            mole->ticks = MOLE_PEEP_TICKS;
+            peep_offset = (rand_80071494() & 0xFF) << 12;
+            distance_to_surface = motion->z.v - MOLE_HITTABLE_Z;
+            motion->velocity_z.v = (peep_offset - distance_to_surface) / mole->ticks;
+            mole->phase = MOLE_PEEP;
+        }
         break;
 
+    /* Open the hit window on the way up. Count this mole only once. */
     case MOLE_RISE:
-        if (motion->z.v <= WORLD_UNITS(-88) &&
-            !(obj->tail.falling.flags & MOLE_CAN_BE_HIT)) {
+        if (motion->z.v <= MOLE_HITTABLE_Z &&
+            !(mole->flags & MOLE_CAN_BE_HIT)) {
             sprite->depth_bias = 0;
-            obj->creation_argument.script = devkit_mole_empty_interaction_script;
-            obj->tail.falling.flags |= MOLE_CAN_BE_HIT;
-            func_8023FA58(obj, motion, falling_timed_object_collision_bounds);
-            aux->moles_surfaced++;
+            mole->interaction_script = devkit_mole_empty_interaction_script;
+            mole->flags |= MOLE_CAN_BE_HIT;
+            func_8023FA58(&mole->scene, motion, old_mole_bounds);
+            controller->moles_surfaced++;
         }
-        if ((s16)obj->tail.falling.timer == 3) {
-            sprite->frame_entry = falling_timed_object_frames;
-            sprite->source = falling_timed_object_sprite_source[0];
-            sprite->frame_index = 0;
-            sprite->frame_ticks = 0;
+        if (mole->ticks == MOLE_RESET_TICKS_LEFT) {
+            reset_mole_sprite(sprite);
         }
-        if ((s16)obj->tail.falling.timer <= 0) {
+        if (mole->ticks <= 0) {
             motion->velocity_z.v = 0;
-            obj->phase = MOLE_UP;
-            obj->tail.falling.timer = (s16)obj->tail.falling.step_duration * 2 + 20;
+            mole->phase = MOLE_UP;
+            mole->ticks = mole->duration * 2 + MOLE_UP_EXTRA_TICKS;
         }
         break;
 
+    /* After a peep the mole ducks back down, still out of reach. */
     case MOLE_PEEP:
-        if ((s16)obj->tail.falling.timer <= 0) {
-            obj->tail.falling.timer = 6;
-            motion->velocity_z.v = (-0x280000 - motion->z.v) /
-                obj->tail.falling.timer;
-            obj->phase = MOLE_PEEP_BACK;
+        if (mole->ticks <= 0) {
+            mole->ticks = MOLE_PEEP_BACK_TICKS;
+            motion->velocity_z.v = (MOLE_PEEP_BACK_Z - motion->z.v) / mole->ticks;
+            mole->phase = MOLE_PEEP_BACK;
         }
         break;
 
     case MOLE_PEEP_BACK:
-        if ((s16)obj->tail.falling.timer <= 0) {
-            obj->tail.falling.timer = 8;
-            motion->velocity_z.v = (-0x700000 - motion->z.v) / obj->tail.falling.timer;
-            obj->phase = MOLE_RISE;
+        if (mole->ticks <= 0) {
+            mole->ticks = MOLE_RISE_AFTER_PEEP_TICKS;
+            start_mole_rise(mole, motion);
+        }
+        break;
+
+    /* An escape ends the streak that allows survival play. */
+    case MOLE_UP:
+        if (mole->ticks > 0) {
             break;
         }
-        break;
 
-    case MOLE_UP:
-    {
-        if ((s16)obj->tail.falling.timer <= 0) {
-            if (obj->tail.falling.path & 1) {
-                select_record_entry_and_value_80034A1C(sprite, falling_timed_object_horizontal_frames, 0);
-            } else {
-                sprite->depth_bias = 64;
-                select_record_entry_and_value_80034A1C(sprite, falling_timed_object_vertical_frames, 0);
-            }
-            obj->tail.falling.flags &= 0xFFFF & ~MOLE_CAN_BE_HIT;
-            aux->flags &= 0xFFFF & ~MOLE_GAME_NONE_MISSED;
-            flag = (u16)obj->tail.falling.path;
-            obj->tail.falling.timer = 8;
-            a1 = -0x80000;
-            if (flag & 1) {
-                a0 = a1;
-                if (flag != 1)
-                    a0 = 0x80000;
-                motion->velocity_x.v = a0;
-                motion->velocity_y.v = 0;
-            } else {
-                motion->velocity_x.v = 0;
-                motion->velocity_y.v = a1;
-            }
-            obj->phase = MOLE_LEAVE;
+        if (mole->hole & 1) {
+            select_record_entry_and_value_80034A1C(sprite, old_mole_horizontal_frames, 0);
+        } else {
+            sprite->depth_bias = 64;
+            select_record_entry_and_value_80034A1C(sprite, old_mole_vertical_frames, 0);
         }
-        break;
-    }
 
+        mole->flags &= ~MOLE_CAN_BE_HIT;
+        controller->flags &= ~MOLE_GAME_NONE_MISSED;
+        mole->ticks = MOLE_ESCAPE_TICKS;
+        roll_or_velocity = WORLD_UNITS(-8);
+        set_mole_hole_velocity(motion, mole->hole, roll_or_velocity);
+        mole->phase = MOLE_LEAVE;
+        break;
+
+    /* Hits and escapes share the same cleanup. */
     case MOLE_LEAVE:
-        if ((s16)obj->tail.falling.timer <= 0) {
-            unlink_scene_list_node_8023FB18(obj);
-            if (obj->spawn_entry != 0)
-                obj->spawn_entry->active = 0;
-            func_80050D68(obj);
+        if (mole->ticks <= 0) {
+            unlink_scene_list_node_8023FB18(&mole->scene);
+            if (mole->spawn_entry != 0) {
+                mole->spawn_entry->active = 0;
+            }
+            func_80050D68(mole);
             {
-                u16 *flags = &NODE_HEADER(obj)->flags;
-                *flags |= NODE_REMOVE;
+                /* BYTES: A direct member write has the same result but compiles to other code. */
+                u16 *node_flags = &NODE_HEADER(mole)->flags;
+                *node_flags |= NODE_REMOVE;
             }
             scene_object_flags |= OBJECT_REMOVE_PENDING;
         }
         break;
 
+    /* Play the hit scales from entry five down to zero before leaving. */
     case MOLE_HIT:
-    {
-        s32 duration_or_timer;
-        duration_or_timer = (s16)obj->tail.falling.timer;
-        if (duration_or_timer == 1) {
-            SD_Call_80058F88(0x512);
-            duration_or_timer = (s16)obj->tail.falling.timer;
+        if (mole->ticks == 1) {
+            SD_Call_80058F88(AUDIO_THROW);
         }
-        if (duration_or_timer < 6) {
-            sprite->scale_x = scale_x[duration_or_timer];
-            sprite->scale_y = scale_y[(s16)obj->tail.falling.timer];
+        if (mole->ticks < MOLE_HIT_SCALE_COUNT) {
+            sprite->scale_x = scale_x[mole->ticks];
+            sprite->scale_y = scale_y[mole->ticks];
         }
-        if ((s16)obj->tail.falling.timer <= 0)
-            obj->phase = MOLE_LEAVE;
-        break;
-    }
-    default:
+        if (mole->ticks <= 0) {
+            mole->phase = MOLE_LEAVE;
+        }
         break;
     }
 
+    /* Check after the phase change so a newly surfaced mole can be hit immediately. */
     advance_sprite_animation_and_textures_8003EA54(sprite);
-    if ((obj->tail.falling.flags & MOLE_CAN_BE_HIT) && test_three_axis_box_overlap_80252550(falling_timed_object_collision_bounds, motion) != 0) {
+    if ((mole->flags & MOLE_CAN_BE_HIT) &&
+        test_three_axis_box_overlap_80252550(old_mole_bounds, motion) != 0) {
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        obj->tail.falling.owner->score++;
-        obj->tail.falling.flags &= 0xFFFF & ~MOLE_CAN_BE_HIT;
-        sprite->frame_entry = falling_timed_object_frames;
-        sprite->source = falling_timed_object_sprite_source[0];
-        sprite->frame_index = 0;
-        sprite->frame_ticks = 0;
-        obj->tail.falling.timer = 14;
-        obj->phase = MOLE_HIT;
+        mole->controller->score++; /* BYTES: controller->score compiles to other code. */
+        mole->flags &= ~MOLE_CAN_BE_HIT;
+        reset_mole_sprite(sprite);
+        mole->ticks = MOLE_HIT_TICKS;
+        mole->phase = MOLE_HIT;
     }
 }

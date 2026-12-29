@@ -10,13 +10,13 @@
 void release_selection_menu_object(ObjectNodeHeader *object)
 {
     void (*pending_callback)() = object->update_callback;
-    MenuSelectionBody *state = NODE_BODY(object);
+    MenuSelectionBody *menu = NODE_BODY(object);
 
     if (pending_callback != 0) {
-        state->pending_callback = pending_callback;
+        menu->pending_callback = pending_callback;
         object->update_callback = 0;
     }
     unlink_node(object);
-    destroy_animated_selection_menu(state->attachment);
-    state->attachment = 0;
+    destroy_animated_selection_menu(menu->attachment);
+    menu->attachment = 0;
 }

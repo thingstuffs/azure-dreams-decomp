@@ -97,12 +97,12 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
 
             if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
                 SpriteFrameState *origin;
-                s8 coordinate;
+                s8 room_index;
 
                 origin = &reference_tile_object;
-                coordinate = sprite->room_index;
-                if ((((coordinate == origin->room_index) &&
-                    (coordinate >= 0)) ||
+                room_index = sprite->room_index;
+                if ((((room_index == origin->room_index) &&
+                    (room_index >= 0)) ||
                     (get_tile_chebyshev_distance(origin, sprite) < 2)) &&
                     ((generate_random_value() & 7) == 0)) {
                     end_actor_status_effects(actor, STATUS_SLEEP);

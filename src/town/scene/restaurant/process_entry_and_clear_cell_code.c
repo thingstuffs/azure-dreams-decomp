@@ -5,7 +5,8 @@
 #include "shared/town_root.h"
 #include "town/scene/state_data.h"
 
-/* Publishes the selected entry byte and clears it if apply_choice_flag_if_entry_flagged returns nonzero. */
+/* Copy the current progress state to scene_cell_dispatch_code. If the flagged choice succeeds, clear the stored
+ * progress state and keep the copy. */
 s32 apply_flagged_choice_and_reset_progress(SceneObjectSet *set, s32 entry_index) {
     s32 handlerResult;
 

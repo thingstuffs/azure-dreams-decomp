@@ -12,7 +12,7 @@ void advance_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPo
     u16 duration;
     s16 scale;
     SpriteFrameState *linked_output;
-    GameWork *dungeon = &g_game_work;
+    GameWork *game_work = &g_game_work;
 
     if (effect->phase == 0) {
         effect->ticks_left--;
@@ -22,7 +22,7 @@ void advance_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPo
             effect->phase++;
         }
     } else if (effect->phase == 1) {
-        if (dungeon->frame_counter & 1) {
+        if (game_work->frame_counter & 1) {
             brightness = effect->brightness >> 1;
         } else {
             if (effect->brightness < 0xc0) {
@@ -38,7 +38,7 @@ void advance_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPo
             effect->phase++;
         }
     } else {
-        if (dungeon->frame_counter & 1) {
+        if (game_work->frame_counter & 1) {
             sprite->color.word = 0;
         } else {
             if (effect->brightness > 0) {
@@ -55,7 +55,7 @@ void advance_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPo
 
     tick = ++effect->frame;
     if (effect->phase != 0) {
-        scale = (rsin((tick << 0x10) >> 7) >> 4) + 0x1000;
+        scale = (rsin((tick << 0x10) >> 7) >> 4) + ONE;
         sprite->scale_x = scale;
         sprite->scale_y = scale;
         sprite->angle_z += 0x555;

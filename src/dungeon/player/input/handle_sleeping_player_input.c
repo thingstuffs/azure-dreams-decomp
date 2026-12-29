@@ -20,23 +20,23 @@
 /* Reset movement and dispatch actor actions based on state and input flags. */
 void handle_sleeping_player_input(PlayerRecord *controller, ObjectPosition *motion, SpriteFrameState *sprite,
     ActorRecord *actor) {
-    s16 action_state;
+    s16 hp_delta;
     GameWork *input_state = &g_game_work;
 
     motion->velocity_x.v = motion->velocity_y.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-    action_state = actor->creature.hp_delta;
-    if ((action_state < 0) || (controller->damage_reaction_flags & PLAYER_DAMAGE_REACTION_DUE)) {
+    hp_delta = actor->creature.hp_delta;
+    if ((hp_delta < 0) || (controller->damage_reaction_flags & PLAYER_DAMAGE_REACTION_DUE)) {
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         begin_player_damage_reaction(controller, motion, sprite, actor);
         return;
     }
-    if (action_state > 0) {
+    if (hp_delta > 0) {
         apply_pending_byte_increase(controller, motion, sprite, actor);
     }
-    if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK) && !(g_dungeon_status.flags & TURN_INPUT_HELD) && (input_state->buttons & PAD_SQUARE)) {
-        actor->creature.action_param = 2;
-        dungeon_menu_action_state.argument = 2;
+    if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK) && !(g_dungeon_status.flags & TURN_INPUT_HELD) && (input_state->controller.held & PAD_SQUARE)) {
+        actor->creature.action_param = MENU_ACTOR_PLAYER;
+        dungeon_menu_action_state.argument = MENU_ACTOR_PLAYER;
         begin_player_menu_action(&controller->actor, motion, sprite, &create_animated_selection_menu_owner);
         selected_item_record_alias.subject.item = NULL;
         controller->wait_object = 0;

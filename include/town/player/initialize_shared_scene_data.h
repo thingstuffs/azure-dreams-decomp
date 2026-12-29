@@ -4,6 +4,4 @@
 
 struct SpriteFrameState;
 
-/* The shared callback is passed position and sprite; this initializer uses only the output argument. */
-
 #endif

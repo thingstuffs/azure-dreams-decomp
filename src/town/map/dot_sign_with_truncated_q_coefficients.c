@@ -1,7 +1,7 @@
 #include "common.h"
 #include "town/map.h"
 
-/* Returns the sign of a two-component dot product using sample coordinates truncated from 12-bit fractional values. */
+/* Returns -1, 0 or 1: the sign of the dot product of the weights with a sample's X and Y divided by 4096. */
 s32 sign_of_q12_dot_product(TownProbeSample *samples, s32 index, SVECTOR *weights) {
     s32 product;
 

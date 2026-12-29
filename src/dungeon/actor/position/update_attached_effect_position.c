@@ -9,6 +9,8 @@
 #include "slus.h"
 #include "slus/display_commands.h"
 
+enum { STATUS_PANEL_TEXT_BUFFERS = 4 };
+
 
 /* Updates a familiar's status panel: flashes low HP and MP, keeps it above the familiar and removes it once the
  * familiar is no longer the selected one. */
@@ -20,12 +22,12 @@ void update_familiar_status_panel(ActorStatusPanel *panel, ObjectPosition *posit
     s16 phase;
     s32 reflected_phase;
     SpriteColor *color;
-    ActorRecord *info;
+    ActorRecord *actor;
     s32 mode;
 
     frame_count = panel->frame_count;
     color = panel->tint_list;
-    info = panel->actor;
+    actor = panel->actor;
     base_phase = frame_count & 0x1F;
     phase = base_phase;
     if (frame_count & 0x10) {
@@ -37,15 +39,15 @@ void update_familiar_status_panel(ActorStatusPanel *panel, ObjectPosition *posit
     }
 
     color++;
-    if (info->creature.max_hp /
-        ((info->creature.level >> 1) + 2) >=
-        info->creature.hp) {
+    if (actor->creature.max_hp /
+        ((actor->creature.level >> 1) + 2) >=
+        actor->creature.hp) {
         color->c.r = -0x80 - phase * 8;
         color->c.g = color->c.b = 0x10;
     }
 
     color++;
-    if (info->creature.mp < 10) {
+    if (actor->creature.mp < 10) {
         color->c.r = -0x80 - phase * 8;
         color->c.g = color->c.b = 0x10;
     }
@@ -77,7 +79,7 @@ void update_familiar_status_panel(ActorStatusPanel *panel, ObjectPosition *posit
             s32 entry_index;
 
             noop_release_notification(&panel->commands[3]->part);
-            for (entry_index = 0; entry_index < 4; entry_index++) {
+            for (entry_index = 0; entry_index < STATUS_PANEL_TEXT_BUFFERS; entry_index++) {
                 CommandSlot *entry = panel->text_buffers[entry_index];
                 if (entry != 0) {
                     NODE_MARK_REMOVE(entry);
@@ -91,9 +93,9 @@ void update_familiar_status_panel(ActorStatusPanel *panel, ObjectPosition *posit
     default:
         anim_state->frame_index = 0;
     }
-    source = NODE_HEADER(info)->position;
+    source = NODE_HEADER(actor)->position;
     position->x.w.i = source->x.w.i;
     position->y.w.i = source->y.w.i;
-    z_adjustment = entity_height_offsets[info->creature.species] + 0x50;
+    z_adjustment = entity_height_offsets[actor->creature.species] + 0x50;
     position->z.w.i = source->z.w.i - z_adjustment;
 }

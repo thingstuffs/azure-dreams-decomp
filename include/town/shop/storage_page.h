@@ -2,33 +2,48 @@
 #define TOWN_SHOP_STORAGE_PAGE_H
 
 #include "shared/timed_stream.h"
+#include "shared/object_node.h"
 
 struct ItemMenuPart;
 struct DungeonItemEntry;
 
-/* The icon, text and label builders all traverse ten entries starting at
- * current * 10, bounded by count. The two menu owners store this at
- * different offsets but pass the same fields to those builders. */
+/* A list shown in pages of ten: the icon, text and label builders take the ten entries from current * 10, bounded by count. */
 typedef struct StoragePage {
     int current;
     int last;
     int position; /* selected entry index; its last decimal digit is the place on the page */
     int count;
 } StoragePage;
-typedef struct StorageSource {
-    unsigned char pad_00[0x2C];
-    StoragePage page;
-    unsigned char pad_3C[4];
-    struct DungeonItemEntry **entries;
-} StorageSource;
-typedef struct AlternateStorageSource {
-    unsigned char pad_00[0x1C];
-    StoragePage page;
-    unsigned char pad_2C[0x10];
-    struct DungeonItemEntry **entries;
-} AlternateStorageSource;
+
+/* get_zero_based_group_index.c: sets the last page from the count. */
+void set_group_last_page_index(StoragePage *group);
+
+/* ShopWindow.page_edge_flags and StorageOwner.edge_flags: no further page on that side, so its arrow fades to grey */
+#define SHOP_PAGE_IS_LAST 1
+#define SHOP_PAGE_IS_FIRST 2
+
+enum {
+    ITEM_MOVE_MENU_ITEMS,
+    ITEM_MOVE_MENU_STORAGE,
+    ITEM_MOVE_MENU_COMMANDS,
+    ITEM_MOVE_MENU_COUNT
+};
+
+/* Body of the task of the item move menu: the bag on one side, the storage on the other. */
+typedef struct ItemMenuInputObject {
+    ObjectNodeHeader *menus[ITEM_MOVE_MENU_COUNT]; /* preset selects one of the first two */
+    int preset;
+    int input_repeat_ticks;
+    int source_index;
+    int destination_index;
+    StoragePage groups[2]; /* ITEM_MOVE_MENU_ITEMS and ITEM_MOVE_MENU_STORAGE, as lists */
+    struct DungeonItemEntry **lists[2]; /* carried slots followed by the storage pointer list */
+    int storage_capacity;
+    int option;
+} ItemMenuInputObject;
+
 typedef struct AlternateStorageOwner {
-    AlternateStorageSource *source;
+    ItemMenuInputObject *source;
     unsigned char pad_04[0x10];
     unsigned int flags;
     unsigned char pad_18[4];
@@ -39,5 +54,6 @@ typedef struct AlternateStorageOwner {
 } AlternateStorageOwner;
 void fill_ten_paged_entry_slots(struct ItemMenuPart **outputs, StoragePage *page_info,
                                 struct DungeonItemEntry **entries_base);
+void position_alternate_storage_cursors(AlternateStorageOwner *object);
 
 #endif

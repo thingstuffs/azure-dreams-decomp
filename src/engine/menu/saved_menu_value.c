@@ -15,11 +15,11 @@ static s32 selection_menu_saved_value = 0;
 
 /* Pass the saved value when enabled, or zero otherwise. */
 struct ObjectNodeHeader *create_selection_menu_with_saved_value(struct ObjectNodeHeader *unused_owner, s32 unused_argument) {
-    int value = 0;
+    int selection = 0;
     if (saved_value_output_enabled != 0) {
-        value = selection_menu_saved_value;
+        selection = selection_menu_saved_value;
     }
-    return create_selection_menu_object(value);
+    return create_selection_menu_object(selection);
 }
 
 
@@ -34,7 +34,7 @@ void fade_effect_parts(MenuSelectionBody *effect, struct ObjectPosition *positio
     part = gauge->block;
     part->fields.x -= 0x40;
     part = gauge->block;
-    part->color.c.r = part->color.c.g = part->color.c.b = (part->color.c.b - 0x20);
+    part->fields.color.c.r = part->fields.color.c.g = part->fields.color.c.b = (part->fields.color.c.b - 0x20);
 
     effect->fade_ticks--;
     if (effect->fade_ticks == -1) {
@@ -46,25 +46,24 @@ void fade_effect_parts(MenuSelectionBody *effect, struct ObjectPosition *positio
     }
 }
 
-extern s32 D_800814A0_abs __attribute__((section(".data")));
 /* Saves the selected entry, starts the menu's fade out, destroys the attached menu and marks the owner for removal. */
 void begin_selection_menu_teardown_and_fade(ObjectNodeHeader *object)
 {
-    MenuSelectionBody *state = NODE_BODY(object);
-    s32 saved_value;
+    MenuSelectionBody *menu = NODE_BODY(object);
+    s32 saved_selection;
     ObjectNodeHeader *attachment;
-    ObjectNodeHeader *child;
+    ObjectNodeHeader *owner;
     if (object != 0) {
-        state->fade_ticks = 2;
-        saved_value = state->selected_entry;
-        attachment = state->attachment;
-        NODE_HEADER(state)->update_callback = fade_effect_parts;
-        selection_menu_saved_value = saved_value;
+        menu->fade_ticks = 2;
+        saved_selection = menu->selected_entry;
+        attachment = menu->attachment;
+        NODE_HEADER(menu)->update_callback = fade_effect_parts;
+        selection_menu_saved_value = saved_selection;
         destroy_animated_selection_menu(attachment);
-        child = state->owner;
-        D_800814A0_abs |= OBJECT_REMOVE_PENDING;
-        child->flags |= NODE_REMOVE;
-        state->attachment = 0;
+        owner = menu->owner;
+        object_removal_flags |= OBJECT_REMOVE_PENDING;
+        owner->flags |= NODE_REMOVE;
+        menu->attachment = 0;
     }
 }
 
@@ -72,15 +71,15 @@ void begin_selection_menu_teardown_and_fade(ObjectNodeHeader *object)
  * owner for removal. */
 void destroy_selection_menu_and_release_owner(ObjectNodeHeader *object)
 {
-    MenuSelectionBody *state = NODE_BODY(object);
+    MenuSelectionBody *menu = NODE_BODY(object);
     s32 global_flags;
     u16 object_flags;
 
-    destroy_animated_selection_menu(state->attachment);
-    state->attachment = 0;
-    selection_menu_saved_value = state->selected_entry;
-    release_null_terminated_entries(state->buffers);
-    state->owner->flags |= NODE_REMOVE;
+    destroy_animated_selection_menu(menu->attachment);
+    menu->attachment = 0;
+    selection_menu_saved_value = menu->selected_entry;
+    release_null_terminated_entries(menu->buffers);
+    menu->owner->flags |= NODE_REMOVE;
     global_flags = object_flag_block.flags;
     object_flags = object->flags;
     /* BYTES: Storing through object_flag_block.flags changes the size of the menu teardown code. */

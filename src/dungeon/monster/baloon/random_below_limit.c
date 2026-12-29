@@ -2,7 +2,8 @@
 #include "dungeon/monster/baloon.h"
 #include "sdk/libc.h"
 
-/* Returns a random sample below limit, or zero when limit is zero. */
+/* Returns a random value from 0 to limit - 1, or 0 when limit is 0. rand() is masked to the smallest of six ranges
+ * that covers limit and drawn again until it is below it. */
 s32 random_below_limit(s32 limit) {
     s32 sample;
 

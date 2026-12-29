@@ -32,11 +32,34 @@
 #include "shared/audio_commands.h"
 #include "shared/actor_property_flags.h"
 
+static __inline__ void advance_orb_pulse(PulsingOrbSpell *spell) {
+    if (++spell->pulse_ticks >= spell->pulse_period) {
+        spell->pulse_ticks = 0;
+        spell->shrinking ^= 1;
+    }
+}
+
+static __inline__ void spin_and_scale_orb(PulsingOrbSpell *spell, SpriteFrameState *sprite) {
+    sprite->angle_z += 400;
+    if (sprite->angle_z > ANGLE_FULL_TURN) {
+        sprite->angle_z -= ANGLE_FULL_TURN;
+    }
+    if (!spell->shrinking) {
+        sprite->scale_x += spell->pulse_step;
+        sprite->scale_y += spell->pulse_step;
+        advance_orb_pulse(spell);
+    } else {
+        sprite->scale_x -= spell->pulse_step;
+        sprite->scale_y -= spell->pulse_step;
+        advance_orb_pulse(spell);
+    }
+}
+
 void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     SVECTOR offset;
     GpuRectBuffer rect;
-    s16 steps[8][2] = {
+    s16 steps[DIRECTION_COUNT][2] = {
         { 32, 0 }, { 32, 32 }, { 0, 32 }, { -32, 32 }, { -32, 0 }, { -32, -32 }, { 0, -32 }, { 32, -32 }
     };
     ObjectNodeHeader *caster_node;
@@ -132,24 +155,7 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
             break;
         }
-        sprite->angle_z += 400;
-        if (sprite->angle_z > ANGLE_FULL_TURN) {
-            sprite->angle_z -= ANGLE_FULL_TURN;
-        }
-        if (!spell->shrinking) {
-            sprite->scale_x += spell->pulse_step;
-            sprite->scale_y += spell->pulse_step;
-        } else {
-            sprite->scale_x -= spell->pulse_step;
-            sprite->scale_y -= spell->pulse_step;
-        }
-        /* BYTES: without the loop that runs once, the saved values end up in other registers and do not match. */
-        do {
-            if (++spell->pulse_ticks >= spell->pulse_period) {
-                spell->pulse_ticks = 0;
-                spell->shrinking ^= 1;
-            }
-        } while (0);
+        spin_and_scale_orb(spell, sprite);
         if (--spell->flight_ticks <= 0) {
             if (caster->creature.target) {
                 spell->effect.phase = PULSING_SPELL_IMPACT_DELAY;
@@ -171,24 +177,7 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
         position->z.v += position->velocity_z.v;
         break;
     case PULSING_SPELL_IMPACT_DELAY:
-        sprite->angle_z += 400;
-        if (sprite->angle_z > ANGLE_FULL_TURN) {
-            sprite->angle_z -= ANGLE_FULL_TURN;
-        }
-        if (!spell->shrinking) {
-            sprite->scale_x += spell->pulse_step;
-            sprite->scale_y += spell->pulse_step;
-        } else {
-            sprite->scale_x -= spell->pulse_step;
-            sprite->scale_y -= spell->pulse_step;
-        }
-        /* BYTES: runs once; see PULSING_SPELL_TRAVEL. */
-        do {
-            if (++spell->pulse_ticks >= spell->pulse_period) {
-                spell->pulse_ticks = 0;
-                spell->shrinking ^= 1;
-            }
-        } while (0);
+        spin_and_scale_orb(spell, sprite);
         if (++spell->timer == 4) {
             ramp_node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             child = NODE_BODY(ramp_node);
@@ -258,24 +247,7 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
         spell->timer++;
         for (i = 0; i < 5; i++) {
         }
-        sprite->angle_z += 400;
-        if (sprite->angle_z > ANGLE_FULL_TURN) {
-            sprite->angle_z -= ANGLE_FULL_TURN;
-        }
-        if (!spell->shrinking) {
-            sprite->scale_x += spell->pulse_step;
-            sprite->scale_y += spell->pulse_step;
-        } else {
-            sprite->scale_x -= spell->pulse_step;
-            sprite->scale_y -= spell->pulse_step;
-        }
-        /* BYTES: runs once; see PULSING_SPELL_TRAVEL. */
-        do {
-            if (++spell->pulse_ticks >= spell->pulse_period) {
-                spell->pulse_ticks = 0;
-                spell->shrinking ^= 1;
-            }
-        } while (0);
+        spin_and_scale_orb(spell, sprite);
         if (spell->timer > 10 && spell->timer < 28) {
             sprite->color.c.r = ((30 - spell->timer) << 7) / 20;
             sprite->color.c.g = ((30 - spell->timer) << 7) / 20;

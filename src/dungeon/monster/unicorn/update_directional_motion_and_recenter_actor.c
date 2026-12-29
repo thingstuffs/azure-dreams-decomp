@@ -14,7 +14,8 @@
 #include "dungeon/system.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Updates directional movement, decelerates it, and recenters the actor on its tile. */
+/* Unicorn takes a hit: applies the HP change, makes it slide and returns it to its tile, or starts its defeat at
+ * zero HP. */
 void update_unicorn_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s16 timer;
@@ -109,7 +110,8 @@ void update_unicorn_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
     }
 }
 
-/* Fade the entity sprite, then remove the entity and update its tile flags. */
+/* Fade the defeated Unicorn on screen, distribute experience and update its tile occupancy before unlinking it and
+ * marking it for removal. */
 void update_unicorn_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
 {
     s32 entity_flags;

@@ -11,12 +11,12 @@ s32 get_player_homerank(void) {
         TOWN_BUILDING_PLAYER_HOME, TOWN_BUILDING_PLAYER_HOME_EXPANDED, TOWN_BUILDING_PLAYER_HOME_EXPANDED_2, 0
     };
     s32 home_rank;
-    s32 home_value;
+    s32 building_id;
 
-    home_value = GAME_STATE->building_slots[TOWN_LOT_PLAYER_HOME][0];
+    building_id = GAME_STATE->building_slots[TOWN_LOT_PLAYER_HOME][0];
     home_rank = 0;
     while (home_values[home_rank] != 0) {
-        if (home_values[home_rank] == home_value) {
+        if (home_values[home_rank] == building_id) {
             break;
         }
         home_rank++;

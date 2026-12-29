@@ -12,14 +12,14 @@
 
 /* Copies the selected text without its terminator and returns the destination end. */
 u8 *copy_selected_text_without_terminator(DungeonItemEntry *item, u8 *dest) {
-    s32 text_info;
+    s32 text_mode;
     const char *text;
     s32 length;
 
     if (dungeon_player_actor->creature.state_flags & ACTOR_BLIND) {
         text = blind_item_name_text[0];
     } else {
-        text = get_item_label_and_text_style(item, &text_info);
+        text = get_item_label_and_text_style(item, &text_mode);
     }
     length = strlen(text);
     memcpy(dest, text, length);

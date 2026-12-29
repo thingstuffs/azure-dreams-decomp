@@ -79,13 +79,13 @@ typedef struct OrbitingParticleBody {
 struct ObjectNodeHeader *create_return_magic_ascent_effect(struct ObjectNodeHeader *source);
 
 /* create_orbiting_teleport_effect.c */
-void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 direction, s16 effect_mode);
+void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 familiar_slot, s16 effect_mode);
 
 /* create_return_magic_effect.c */
 void *create_return_magic_effect(struct ActorRecord *actor);
 
 /* create_timed_paired_particle_emitter.c */
-void create_timed_paired_particle_emitter(ObjectPosition *origin, s32 effect_param, ActorRecord *actor);
+void create_timed_paired_particle_emitter(ObjectPosition *origin, s32 center_color, ActorRecord *actor);
 
 /* spawn_radial_particle_burst.c */
 void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused);
@@ -93,7 +93,7 @@ void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused);
 /* tick_paired_particle_emitter.c */
 void tick_paired_particle_emitter(PairedParticleEmitterState *emitter);
 
-/* Restores the familiar's saved height when the relocation timer expires. */
+/* Applies the chosen tile's floor height again when its 32 ticks are over. */
 typedef struct HeightRestoreTask {
     u8 pad_00[2];
     s16 remaining_ticks;

@@ -13,16 +13,16 @@ struct ObjectNodeHeader;
 void relink_familiars_and_clear_beldo_action(void)
 {
     s16 slot;
-    void *object;
-    ActorRecord *state;
+    void *familiar;
+    ActorRecord *actor;
 
-    state = NODE_BODY(beldo_active_entity);
-    state->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    actor = NODE_BODY(beldo_active_entity);
+    actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     func_80173A48();
     for (slot = 0; slot < 2; slot++) {
-        object = dungeon_player_actor->tail.player.familiars[slot];
-        if (object != 0) {
-            insert_node_before_primary_actor(NODE_HEADER(object));
+        familiar = dungeon_player_actor->tail.player.familiars[slot];
+        if (familiar != 0) {
+            insert_node_before_primary_actor(NODE_HEADER(familiar));
         }
     }
 }

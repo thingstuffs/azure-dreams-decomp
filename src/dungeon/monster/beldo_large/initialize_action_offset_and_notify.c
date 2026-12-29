@@ -2,6 +2,7 @@
 #include "dungeon/monster/beldo_large_data.h"
 #include "shared/object_node.h"
 #include "shared/record_ptrs.h"
+#include "shared/item_ids.h"
 #include "shared/object_flags.h"
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/player.h"
@@ -28,15 +29,15 @@ void update_scripted_sword_and_equip_player(ActionOffsetObjectBody *action, Obje
             direction_offsets[FACING_DIRECTION(actor->creature.facing) * 2 + 1] * 6;
     }
 
-    if (action->phase == 3) {
-        u8 *message;
+    if (action->phase == SWORD_EQUIP_PLAYER) {
+        DungeonItemEntry *sword;
 
-        beldo_script_equip_item_record[0] = 11;
-        message = beldo_script_equip_item_record;
-        message[1] = 15;
-        message[2] = 0;
-        message[3] = 0;
-        equip_or_remove_weapon((dungeon_player_actor), message);
+        beldo_script_equip_item_record.subtype = ITEM_SERAPHIM_SWORD_SCRIPTED;
+        sword = &beldo_script_equip_item_record;
+        sword->kind = ITEM_KIND_SWORD;
+        sword->amount = 0;
+        sword->flags = 0;
+        equip_or_remove_weapon(dungeon_player_actor, sword);
         NODE_MARK_REMOVE(action);
     }
 }

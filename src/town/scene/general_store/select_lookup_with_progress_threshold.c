@@ -4,20 +4,21 @@
 #include "town/player.h"
 #include "town/scene/flags.h"
 
-/* Looks up a response, applies the helper-result >= 5 override, then checks for a state fallback. */
-void *select_lookup_with_progress_threshold(struct SceneObjectSet *set, s32 check_value, s32 selector) {
+/* Returns a fallback if the table result is below -47; else a response, replaced from deepest floor 5 and by the
+ * entry flag's override. */
+void *select_lookup_with_progress_threshold(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
     void *result;
 
-    if (check_table_result_below_minus_47() != 0) {
-        return &scene_result_fallback;
+    if (is_scene_anchor_z_below_minus_47() != 0) {
+        return scene_result_fallback;
     }
-    result = update_entry_flags_and_get_response(&fur_shop_progress_threshold_response_entries, fur_shop_override_required_flags, set, selector);
+    result = update_entry_flags_and_get_response(fur_shop_progress_threshold_response_entries, fur_shop_override_required_flags, set, person_id);
     if (get_deepest_floor() >= 5) {
         func_80019880();
-        result = &fur_shop_progress_threshold_response;
+        result = fur_shop_progress_threshold_response;
     }
-    if (resolve_entry_flag(&fur_shop_progress_threshold_response_entries, set, selector) != 0) {
-        result = select_response_by_deepest_floor(set, check_value, selector);
+    if (resolve_entry_flag(fur_shop_progress_threshold_response_entries, set, person_id) != 0) {
+        result = select_response_by_deepest_floor(set, entry_index, person_id);
     }
     return result;
 }

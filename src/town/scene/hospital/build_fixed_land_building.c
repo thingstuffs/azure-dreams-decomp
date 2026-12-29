@@ -5,6 +5,6 @@
 #include "shared/town_root.h"
 
 /* Build the hospital on its lot through the town service. */
-void build_fixed_land_building(void) {
+void build_hospital_on_hospital_lot(void) {
     town_scene_root->services->BuildLandBuilding(TOWN_LOT_HOSPITAL, TOWN_BUILDING_HOSPITAL);
 }

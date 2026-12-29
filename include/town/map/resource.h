@@ -18,13 +18,13 @@ void load_resource_data(void);
 void town_sd_se_load_init(void);
 
 /* town_sdall_reserve.c */
-void town_sdall_reserve(s16 effect_id, s16 sound_id, s16 sequence_effect, s16 sequence_id);
+void town_sdall_reserve(s16 effect_bank, s16 sound_command, s16 stream_index, s16 sequence_command);
 
 /* town_se_reserve.c */
-void town_se_reserve(s16 effect_id, s16 sound_id);
+void town_se_reserve(s16 effect_bank, s16 sound_command);
 
 /* town_seq_reserve.c */
-void town_seq_reserve(s16 sequence_effect, s16 sequence_id);
+void town_seq_reserve(s16 stream_index, s16 sequence_command);
 
 
 #include "town/map/state_data.h"

@@ -8,7 +8,7 @@
 #include "town/shop/stat_panel.h"
 #include "town/data.h"
 
-/* Builds a string from fixed fragments and selected text, then passes it to set_display_entry_text_and_position. */
+/* Displays the player's name and title on the first line and the actor's status on the second. */
 void show_player_name_title_and_status(struct ActorRecord *actor, ItemMenuPart **parts) {
     char text[64];
 

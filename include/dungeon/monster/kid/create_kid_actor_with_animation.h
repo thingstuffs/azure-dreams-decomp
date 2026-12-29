@@ -12,13 +12,11 @@
 typedef unsigned long uptr;
 
 
-
 #include "engine/graphics/select_sprite_entry_api.h"
 struct SpriteFrameState;
 #include "engine/texture.h"
 
 #include "dungeon/data.h"
-void child_object_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "dungeon/monster/kid_frames.h"
 #include "dungeon/effect/sprite.h"
 

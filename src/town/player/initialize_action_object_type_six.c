@@ -8,7 +8,7 @@
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 
 
-/* Selects the slot-six direction frames and installs handle_interactions_until_idle_timeout with count six. */
+/* Shows the landing frames and installs handle_interactions_until_idle_timeout with a count of 6. */
 void begin_six_tick_player_landing(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(landing_direction_frames, player, sprite);
     player->action_callback = handle_interactions_until_idle_timeout;

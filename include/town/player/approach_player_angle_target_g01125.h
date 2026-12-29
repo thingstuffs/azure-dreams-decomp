@@ -1,7 +1,8 @@
 #ifndef TOWN_PLAYER_APPROACH_PLAYER_ANGLE_TARGET_G01125_H
 #define TOWN_PLAYER_APPROACH_PLAYER_ANGLE_TARGET_G01125_H
 struct TownPlayerRecord;
-/* Approach player angle target. Shared declarations. */
+/* Walk the player to a point offset from the target according to facing, then spend 16 ticks approaching the
+ * target's X and Y. */
 
 #include "common.h"
 #include "sdk/libgte.h"

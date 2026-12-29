@@ -7,14 +7,14 @@
 #include "main/data.h"
 
 /* Initializes a node with its callback address and 48 bytes of data, then submits it. */
-void create_settings_color_effect(void (*update)(ColorEffect *), const ColorEffect *data) {
+void create_settings_color_effect(void (*update)(ColorEffect *), const ColorEffect *template) {
     ObjectNodeHeader *record;
     ColorEffect *effect;
 
     record = allocate_flagged_object_node(NODE_PLAIN_SPRITE);
     if (record != 0) {
         effect = NODE_BODY(record);
-        *effect = *data;
+        *effect = *template;
         record->update_callback = update;
         register_node(record, build_text_glyph_sprites);
     }

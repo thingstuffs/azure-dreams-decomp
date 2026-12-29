@@ -17,15 +17,15 @@
 
 /* Creates a sprite colored by phase, with random rotation, and stores the center it orbits, offset on Z from the
  * source. */
-void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPosition *source_coords, s16 phase_index, s32 effect_param)
+void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPosition *source_coords, s16 phase_index, s32 angle)
 {
-    s32 color_level;
+    s32 orbit_scale;
     s16 phase_half;
-    s16 step;
+    s16 channel_bit;
     s32 random_angle;
     s32 phase;
-    SpriteFrameState *part;
-    PhaseColoredOrbitBody *base;
+    SpriteFrameState *sprite;
+    PhaseColoredOrbitBody *body;
     ObjectPosition *coords;
     ObjectNodeHeader *node;
     s32 end_z;
@@ -33,33 +33,33 @@ void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPositio
     node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (node != 0) {
         node->update_callback = update_orbital_motion_effect;
-        base = NODE_BODY(node);
-        base->owner = owner->owner;
-        base->elapsed_ticks = 0;
-        base->lifetime = 0x10;
+        body = NODE_BODY(node);
+        body->owner = owner->owner;
+        body->elapsed_ticks = 0;
+        body->lifetime = 0x10;
 
-        color_level = entity_height_offsets[owner->target->creature.species] * 3 / 4;
+        orbit_scale = entity_height_offsets[owner->target->creature.species] * 3 / 4;
         phase = (s16)(phase_index + 1);
-        base->orbit_scale = color_level;
-        base->wave_offset = color_level;
-        base->angle = effect_param;
+        body->orbit_scale = orbit_scale;
+        body->wave_offset = orbit_scale;
+        body->angle = angle;
 
-        part = node->sprite;
-        part->color.c.r = (phase / 4) * 0x80;
+        sprite = node->sprite;
+        sprite->color.c.r = (phase / 4) * 0x80;
         phase_half = phase / 2;
-        step = phase_half % 2;
-        part->color.c.g = step * 128;
-        step = phase % 2;
-        part->color.c.b = step * 128;
-        part->clut = CLUT_ID(240, 503);
-        part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        part->tpage_abr |= BLEND_ADD;
-        part->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(part, shared_sprite_entries, 0);
+        channel_bit = phase_half % 2;
+        sprite->color.c.g = channel_bit * 128;
+        channel_bit = phase % 2;
+        sprite->color.c.b = channel_bit * 128;
+        sprite->clut = CLUT_ID(240, 503);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        sprite->tpage_abr |= BLEND_ADD;
+        sprite->flags |= SPRITE_OWN_CLUT;
+        select_record_entry_and_value(sprite, shared_sprite_entries, 0);
 
         random_angle = rand();
-        part->angle_z = random_angle % 0x1000;
-        part->scale_x = part->scale_y = ONE * 3 / 4;
+        sprite->angle_z = random_angle % 0x1000;
+        sprite->scale_x = sprite->scale_y = ONE * 3 / 4;
         register_node(node, project_sprite_chain);
 
         coords = node->position;
@@ -67,7 +67,7 @@ void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPositio
         coords->velocity_x.v = coords->x.v;
         coords->velocity_y.v = coords->y.v;
         coords->velocity_z.v = coords->z.v;
-        end_z = coords->velocity_z.v + (base->orbit_scale << 16);
+        end_z = coords->velocity_z.v + (body->orbit_scale << 16);
         coords->velocity_z.v = end_z;
         return node;
     }

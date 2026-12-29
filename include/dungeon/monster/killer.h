@@ -24,7 +24,7 @@ struct ActorRecord *spawn_killer_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y,
 struct ActorRecord *spawn_killer_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 struct ActorRecord *spawn_killer_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void begin_killer_attack_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_killer_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
+void update_killer_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s16 try_killer_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 
@@ -47,7 +47,7 @@ struct ActorRecord *spawn_killer_slot_e(s16 spawn_flags, s16 tile_x, s16 tile_y,
 
 
 /* ActorRecord.action_state_flags of this monster. */
-#define KILLER_AFTERIMAGE_MADE 0x2000 /* the effect copy of the sprite exists; the cast may still wait for its spell */
+#define KILLER_AFTERIMAGE_MADE 0x2000 /* an afterimage of the sprite was tried for the spell that is still waiting */
 #define KILLER_WAS_ANGRY 0x4000 /* ACTOR_ANGRY before KILLER_STATE_GET_SERIOUS, restored after it */
 #define KILLER_GET_SERIOUS_CHOSEN 0x8000 /* the next attack is KILLER_STATE_GET_SERIOUS */
 
@@ -55,5 +55,6 @@ struct ActorRecord *spawn_killer_slot_e(s16 spawn_flags, s16 tile_x, s16 tile_y,
 enum KillerState {
     KILLER_STATE_GET_SERIOUS = 0x17, /* leap and strike the actor ahead, with luck 0xFF, which makes a critical hit certain only when it is angry */
 };
+void update_killer_parent_motion(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 
 #endif

@@ -27,7 +27,7 @@ void advance_kewne_uncached_ellipse_attack(ActorRecord *body, ObjectPosition *mo
 
     case KEWNE_ELLIPSE_ATTACK_BEGIN:
         if (!(sprite->flags & SPRITE_OFFSCREEN)) {
-            play_sound_if_enabled(0x80E);
+            play_sound_if_enabled(AUDIO_MONSTER_LUNGE);
         }
         body->action_phase++;
 

@@ -14,9 +14,8 @@
 #include "shared/direction.h"
 #include "shared/item_ids.h"
 
-/*
- * Attempts to take an item from the tile ahead or a neighboring actor's inventory, rejecting
- * protected items and slots.
+/* Takes the floor item ahead, or one from the actor ahead; theft protection guards only the player's items. Returns the
+ * item taken, or 0.
  */
 s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord *actor)
 {
@@ -24,7 +23,7 @@ s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord
     s16 ground_index;
     ActorRecord *target;
     DungeonItemEntry *item;
-    s32 count;
+    s32 count_or_index;
     s32 i;
 
     ground_index = find_floor_item_at_tile_and_height(sprite->tile_x + dir_step_x[direction],
@@ -41,22 +40,22 @@ s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord
             if (has_item_theft_protection(target, target) != 0) {
                 return 0;
             }
-            for (i = 0, count = 0; i < CARRIED_ITEM_COUNT; i++) {
+            for (i = 0, count_or_index = 0; i < CARRIED_ITEM_COUNT; i++) {
                 if (GAME_STATE->item_list[i] != NULL) {
-                    count++;
+                    count_or_index++;
                 }
             }
-            if ((s16)count == 0) {
+            if ((s16)count_or_index == 0) {
                 return 0;
             }
-            count = (s16)((generate_random_value() & 0xFFFF) % (s16)count);
-            if (GAME_STATE->items[count].kind == 0 || GAME_STATE->items[count].kind == ITEM_KIND_FAMILIAR) {
+            count_or_index = (s16)((generate_random_value() & 0xFFFF) % (s16)count_or_index);
+            if (GAME_STATE->items[count_or_index].kind == 0 || GAME_STATE->items[count_or_index].kind == ITEM_KIND_FAMILIAR) {
                 return 0;
             }
-            if (GAME_STATE->items[count].flags & ITEM_IN_USE) {
+            if (GAME_STATE->items[count_or_index].flags & ITEM_IN_USE) {
                 return 0;
             }
-            item = &GAME_STATE->items[count];
+            item = &GAME_STATE->items[count_or_index];
             picket_item_result[0] = *(s32 *)item;
             clear_item_slot(item);
             return picket_item_result;

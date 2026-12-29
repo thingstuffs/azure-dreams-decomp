@@ -19,6 +19,31 @@
 #include "shared/direction.h"
 #include "shared/actor_property_flags.h"
 
+enum { RISE_ORB_COUNT = 32 };
+
+#define ORBIT_FLIGHT_TICKS(ticks, delta, axis) { \
+    (ticks) = (delta).vx; \
+    for (axis = 1; axis < 3; axis++) { \
+        if ((&(delta).vx)[axis] > (ticks)) { \
+            (ticks) = (&(delta).vx)[axis]; \
+        } \
+    } \
+    (ticks) >>= 5; \
+    if ((ticks) == 0) { \
+        (ticks) = 1; \
+    } \
+}
+
+#define EMIT_RISE_TRAIL(spell, motion, ahead, rewind) { \
+    (motion)->x.w.i += (motion)->velocity_x.w.i * (ahead); \
+    (motion)->y.w.i += (motion)->velocity_y.w.i * (ahead); \
+    (motion)->z.w.i += (motion)->velocity_z.w.i * (ahead); \
+    create_random_rotation_effect_sprite(spell, motion); \
+    (motion)->x.w.i -= (motion)->velocity_x.w.i * (rewind); \
+    (motion)->y.w.i -= (motion)->velocity_y.w.i * (rewind); \
+    (motion)->z.w.i -= (motion)->velocity_z.w.i * (rewind); \
+}
+
 void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     ObjectPosition destination;
@@ -43,7 +68,7 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFra
         spell->age = 0;
         spell->busy = 0;
         spell->core = 0;
-        for (i = 0; i < 32; i++) {
+        for (i = 0; i < RISE_ORB_COUNT; i++) {
             spell->orbs[i] = 0;
         }
         sprite->color.word = COLOR_NEUTRAL;
@@ -78,17 +103,7 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFra
             delta.vx = abs(target_position->x.w.i - motion->x.w.i);
             delta.vy = abs(target_position->y.w.i - motion->y.w.i);
             delta.vz = abs(caster->creature.target->creature.ground_height - motion->z.w.i);
-            spell->duration = delta.vx;
-            for (i = 1; i < 3; i++) {
-                s16 distance = (&delta.vx)[i];
-                if (distance > spell->duration) {
-                    spell->duration = distance;
-                }
-            }
-            spell->duration >>= 5;
-            if (spell->duration == 0) {
-                spell->duration = 1;
-            }
+            ORBIT_FLIGHT_TICKS(spell->duration, delta, i);
             motion->velocity_x.w.i = (target_position->x.w.i - motion->x.w.i) / spell->duration;
             motion->velocity_y.w.i = (target_position->y.w.i - motion->y.w.i) / spell->duration;
             motion->velocity_z.w.i = (caster->creature.target->creature.ground_height - motion->z.w.i) / spell->duration;
@@ -127,17 +142,7 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFra
             delta.vx = abs(target_position->x.w.i - motion->x.w.i);
             delta.vy = abs(target_position->y.w.i - motion->y.w.i);
             delta.vz = abs(target_position->z.w.i - motion->z.w.i);
-            spell->duration = delta.vx;
-            for (i = 1; i < 3; i++) {
-                s16 distance = (&delta.vx)[i];
-                if (distance > spell->duration) {
-                    spell->duration = distance;
-                }
-            }
-            spell->duration >>= 5;
-            if (spell->duration == 0) {
-                spell->duration = 1;
-            }
+            ORBIT_FLIGHT_TICKS(spell->duration, delta, i);
             motion->velocity_x.v = (target_position->x.v - motion->x.v) / spell->duration;
             motion->velocity_y.v = (target_position->y.v - motion->y.v) / spell->duration;
             motion->velocity_z.v = (target_position->z.v - motion->z.v) / spell->duration;
@@ -209,30 +214,12 @@ void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFra
         break;
     case ORBIT_BURST_FLY_ASTRAY:
         if (spell->timer < 5 && spell->timer <= spell->duration) {
-            motion->x.w.i += motion->velocity_x.w.i * spell->timer;
-            motion->y.w.i += motion->velocity_y.w.i * spell->timer;
-            motion->z.w.i += motion->velocity_z.w.i * spell->timer;
-            create_random_rotation_effect_sprite(spell, motion);
-            motion->x.w.i -= motion->velocity_x.w.i * spell->timer;
-            motion->y.w.i -= motion->velocity_y.w.i * spell->timer;
-            motion->z.w.i -= motion->velocity_z.w.i * spell->timer;
+            EMIT_RISE_TRAIL(spell, motion, spell->timer, spell->timer);
         } else if (spell->timer <= spell->duration) {
             if (spell->duration < 4) {
-                motion->x.w.i += motion->velocity_x.w.i * (spell->duration + 1);
-                motion->y.w.i += motion->velocity_y.w.i * (spell->duration + 1);
-                motion->z.w.i += motion->velocity_z.w.i * (spell->duration + 1);
-                create_random_rotation_effect_sprite(spell, motion);
-                motion->x.w.i -= motion->velocity_x.w.i * spell->duration;
-                motion->y.w.i -= motion->velocity_y.w.i * spell->duration;
-                motion->z.w.i -= motion->velocity_z.w.i * spell->duration;
+                EMIT_RISE_TRAIL(spell, motion, spell->duration + 1, spell->duration);
             } else {
-                motion->x.w.i += motion->velocity_x.w.i * 5;
-                motion->y.w.i += motion->velocity_y.w.i * 5;
-                motion->z.w.i += motion->velocity_z.w.i * 5;
-                create_random_rotation_effect_sprite(spell, motion);
-                motion->x.w.i -= motion->velocity_x.w.i * 4;
-                motion->y.w.i -= motion->velocity_y.w.i * 4;
-                motion->z.w.i -= motion->velocity_z.w.i * 4;
+                EMIT_RISE_TRAIL(spell, motion, 5, 4);
             }
         } else if (spell->timer <= spell->duration + 4 && spell->timer <= spell->duration * 2) {
             motion->x.w.i += motion->velocity_x.w.i;

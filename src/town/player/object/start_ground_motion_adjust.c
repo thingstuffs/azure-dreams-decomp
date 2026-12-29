@@ -4,7 +4,7 @@
 
 #include "town/player/object/entity_record_fields.h"
 
-/* Assign the state table, initialize the record, and set its secondary value to -0x40000. */
+/* Stops the player, sends them upward at 4 units per update and installs adjust_object_motion_at_threshold. */
 void start_ground_motion_adjust(TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *unused_sprite) {
     player->sub_callback = &adjust_object_motion_at_threshold;
     clear_object_velocity(motion);

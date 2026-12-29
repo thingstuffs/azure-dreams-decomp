@@ -45,6 +45,7 @@
 #include "dungeon/system/random.h"
 #include "modules/dungeon_engine_tile_map_fragment_b5d50.h"
 #include "sdk/libgpu.h"
+#include "dungeon/effect/camera_follow.h"
 
 
 struct S_8003E2D8;
@@ -94,23 +95,23 @@ void draw_fullscreen_fade(void *effect, ObjectPosition *unused_position, SpriteF
 }
 
 
-/* Starts an additive full-screen flash that fades out over the given number of updates: white if flag is nonzero,
+/* Starts an additive full-screen flash that fades out over the given number of updates: white if grayscale is nonzero,
  * else red. */
-void create_fullscreen_fade(s32 flag, s8 frames) {
+void create_fullscreen_fade(s32 grayscale, s8 frames) {
     void *owner_body;
     ObjectNodeHeader *owner;
-    SpriteFrameState *state;
+    SpriteFrameState *sprite;
     ObjectNodeHeader *object;
 
     owner_body = dungeon_player_actor;
     owner = NODE_HEADER(owner_body);
     object = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &owner->next);
     if (object != NULL) {
-        state = object->sprite;
+        sprite = object->sprite;
         object->update_callback = &draw_fullscreen_fade;
-        state->frame_ticks = frames;
-        state->depth_bias = frames;
-        object->sprite->frame_index = (s16)flag != 0;
+        sprite->frame_ticks = frames;
+        sprite->depth_bias = frames;
+        object->sprite->frame_index = (s16)grayscale != 0;
     }
 }
 
@@ -119,7 +120,7 @@ void create_fullscreen_fade(s32 flag, s8 frames) {
 
 /* A Live Shield sometimes (1 in 4) turns a quarter of the wearer's HP loss back on the attacker, with a popup and a
  * message. */
-void pass_quarter_damage_to_target(ActorRecord *body, ActorRecord *target) {
+void pass_quarter_damage_to_target(ActorRecord *shield_bearer, ActorRecord *target) {
     u16 direction_aux[2];
     s32 amount;
     s16 signed_amount;
@@ -129,15 +130,15 @@ void pass_quarter_damage_to_target(ActorRecord *body, ActorRecord *target) {
     SpriteFrameState *source_sprite;
     SpriteFrameState *target_sprite;
 
-    shield = body->creature.shield;
+    shield = shield_bearer->creature.shield;
     if (shield != NULL && shield->subtype == ITEM_LIVE_SHIELD && !(generate_random_value() & 3)) {
-        amount = body->creature.hp_delta >> 2;
+        amount = shield_bearer->creature.hp_delta >> 2;
         signed_amount = amount;
         target->creature.hp_delta += amount;
         if (signed_amount != 0) {
-            source_sprite = NODE_HEADER(body)->sprite;
+            source_sprite = NODE_HEADER(shield_bearer)->sprite;
             target_sprite = NODE_HEADER(target)->sprite;
-            target->creature.target = body;
+            target->creature.target = shield_bearer;
             target->creature.movement_facing = get_rounded_facing_and_rounding_flag(
                 source_sprite->tile_x,
                 source_sprite->tile_y,
@@ -161,7 +162,8 @@ void pass_quarter_damage_to_target(ActorRecord *body, ActorRecord *target) {
 
 
 
-/* Resolve an attack against the linked target and display its damage and effects. */
+/* Resolve an attack on the attacker's target and return the target on a hit, else 0; with no target, the player's
+ * swing can reveal a hidden trap. */
 void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState *sprite, s16 direction, s16 distance) {
     ActorRecord *target;
     u8 *message;
@@ -169,14 +171,14 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     SpriteFrameState *target_sprite;
     s32 attack_elements;
     s32 target_elements;
-    s16 silent;
+    s16 message_mode;
     s16 modifier;
     s16 guarded;
     s16 height;
     s16 item;
     s32 slots;
-    s32 confused;
-    ActorRecord *speaker;
+    s32 attacker_in_party;
+    ActorRecord *notice_actor;
     s32 heading;
     s32 opposite;
     s32 x;
@@ -189,7 +191,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     attacker->creature.target_tile_x = attacker->creature.target_tile_y = 0;
     target = attacker->creature.target;
     modifier = 0;
-    silent = 0;
+    message_mode = 0;
     if (target == NULL) {
         if (attacker == dungeon_player_actor) {
             item = reveal_hidden_trap_in_direction(sprite->tile_x, sprite->tile_y, direction,
@@ -219,16 +221,16 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
             cursor = append_entity_display_text(attacker, cursor);
             cursor = expand_text_control_codes(dungeon_battle_attack_possessive_tail_message, cursor);
             cursor = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, cursor);
-        } else if ((confused = attacker->creature.property_flags & ACTOR_PARTY_MEMBER) || (target->creature.property_flags & ACTOR_PARTY_MEMBER)) {
-            speaker = target;
-            if (confused) {
-                speaker = attacker;
+        } else if ((attacker_in_party = attacker->creature.property_flags & ACTOR_PARTY_MEMBER) || (target->creature.property_flags & ACTOR_PARTY_MEMBER)) {
+            notice_actor = target;
+            if (attacker_in_party) {
+                notice_actor = attacker;
             }
-            cursor = append_entity_display_text(speaker, cursor);
+            cursor = append_entity_display_text(notice_actor, cursor);
             cursor = expand_text_control_codes(dungeon_battle_in_battle_tail_message, cursor);
-            silent = 1;
+            message_mode = 1;
         } else {
-            silent = -1;
+            message_mode = -1;
         }
     }
     target->creature.property_flags |= ACTOR_ATTACK_ARRIVED;
@@ -236,18 +238,18 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
         create_actor_value_popup(POPUP_NUMBER | 3, target, POPUP_LABEL_MISS, 0);
         species = attacker->creature.species;
         if (species >= 0) {
-            if (silent == 0) {
+            if (message_mode == 0) {
                 cursor = append_entity_display_text(target, cursor);
                 cursor = expand_text_control_codes(dungeon_battle_deflected_attack_tail_message, cursor);
             }
-            if (silent >= 0) {
+            if (message_mode >= 0) {
                 clear_byte_and_advance(cursor);
                 display_text_with_fullwidth_adjustment(message);
             }
         }
         return NULL;
     }
-    if (attacker->creature.weapon != NULL && *(u16 *)attacker->creature.weapon == 0xF0D) {
+    if (attacker->creature.weapon != NULL && *(u16 *)attacker->creature.weapon == ((ITEM_KIND_SWORD << 8) | ITEM_TROLL_SWORD)) {
         target->creature.defense_power = target->creature.current_defense;
     } else {
         target->creature.defense_power = target->creature.current_defense + get_clamped_defense_bonus(target);
@@ -258,48 +260,48 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     if (target->creature.defense_power == 0) {
         target->creature.defense_power++;
     }
-    attack_elements = get_actor_and_equipment_elements(attacker, 7, 1);
-    target_elements = get_actor_and_equipment_elements(target, 7, 0);
-    if (attack_elements & 1) {
+    attack_elements = get_actor_and_equipment_elements(attacker, ACTOR_ELEMENT_MASK, 1);
+    target_elements = get_actor_and_equipment_elements(target, ACTOR_ELEMENT_MASK, 0);
+    if (attack_elements & ACTOR_ELEMENT_FIRE) {
         if (get_entity_effect_value(&target->creature, STATUS_WATER_PROTECT) != 0) {
             attacker->creature.attack_power = attacker->creature.attack_power >> 2;
         } else {
-            if (target_elements & 4) {
+            if (target_elements & ACTOR_ELEMENT_WIND) {
                 modifier++;
             }
-            if (target_elements & 2) {
+            if (target_elements & ACTOR_ELEMENT_WATER) {
                 modifier -= 2;
             }
         }
     }
-    if (attack_elements & 2) {
+    if (attack_elements & ACTOR_ELEMENT_WATER) {
         if (get_entity_effect_value(&target->creature, STATUS_WIND_PROTECT) != 0) {
             attacker->creature.attack_power = attacker->creature.attack_power >> 2;
         } else {
-            if (target_elements & 1) {
+            if (target_elements & ACTOR_ELEMENT_FIRE) {
                 modifier++;
             }
-            if (target_elements & 4) {
+            if (target_elements & ACTOR_ELEMENT_WIND) {
                 modifier -= 2;
             }
         }
     }
-    if (attack_elements & 4) {
+    if (attack_elements & ACTOR_ELEMENT_WIND) {
         if (get_entity_effect_value(&target->creature, STATUS_FIRE_PROTECT) != 0) {
             attacker->creature.attack_power = attacker->creature.attack_power >> 2;
         } else {
-            if (target_elements & 2) {
+            if (target_elements & ACTOR_ELEMENT_WATER) {
                 modifier++;
             }
-            if (target_elements & 1) {
+            if (target_elements & ACTOR_ELEMENT_FIRE) {
                 modifier -= 2;
             }
         }
     }
     height = attacker->creature.ground_height - target->creature.ground_height;
-    if (height >= 0x20) {
+    if (height >= HEIGHT_STEP) {
         modifier--;
-    } else if (height < -0x1F) {
+    } else if (height <= -HEIGHT_STEP) {
         modifier++;
     }
     attacker->creature.attack_power += (attacker->creature.attack_power * modifier) >> 3;
@@ -317,7 +319,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
         target->creature.hp_delta = -1;
     }
     guarded = get_entity_effect_value(&target->creature, STATUS_DAMAGE_GUARD);
-    if (silent == 0) {
+    if (message_mode == 0) {
         cursor = append_entity_display_text(target, cursor);
         if (attacker->creature.property_flags & ACTOR_BASE_PLAYER_SIDE) {
             cursor = expand_text_control_codes(dungeon_battle_damage_infix_message, cursor);
@@ -331,7 +333,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
         }
         cursor = expand_text_control_codes(dungeon_battle_damage_tail_message, cursor);
     }
-    if (silent >= 0) {
+    if (message_mode >= 0) {
         clear_byte_and_advance(cursor);
         display_text_with_fullwidth_adjustment(message);
     }
@@ -360,9 +362,9 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     if (attacker == dungeon_player_actor && attacker->tail.player.attack_spell_id != 0) {
         return target;
     }
-    heading = (direction >> 9) & 7;
+    heading = FACING_DIRECTION(direction);
     x = sprite->tile_x + dir_step_x[heading] * distance;
-    opposite = (heading + 4) & 7;
+    opposite = (heading + DIRECTION_COUNT / 2) & DIRECTION_MASK;
     offset_x = (dir_step_x[opposite] << 5) + TILE_SIZE / 2;
     y = sprite->tile_y + dir_step_y[heading] * distance;
     offset_y = (dir_step_y[opposite] << 5) + TILE_SIZE / 2;
@@ -371,46 +373,49 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     return target;
 }
 
-/* Finds a directional attack target, updates facing and hit flags, and rolls attack and evasion values. */
-ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 coordArg, s32 mult, ActorRecord *target) {
+/* Uses the supplied target or looks for one at the given distance ahead (zero: on the own tile), updates facing and
+ * sets the miss and dodge flags. An accuracy miss skips the attack power, and only a target out of MP, blind,
+ * paralyzed or asleep gets a dodge roll. */
+ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target) {
     s32 r;
-    u8 dance;
+    u8 accuracy;
     s32 low_bit;
-    s32 masked;
-    s32 flag;
-    s32 sum_2;
+    s32 second_bit;
+    s32 second_bit_set;
+    s32 bit_sum;
     s32 zero = 0;
-    u16 coord;
+    u16 attack_facing;
     s32 savedMult;
     s32 direction_index;
     s32 shifted;
     s32 value;
-    s32 step;
+    s32 base_accuracy;
+    s32 attack_power;
     ObjectNodeHeader *base;
 
-    coord = coordArg;
-    savedMult = mult;
+    attack_facing = facing;
+    savedMult = distance;
     if (target == 0) {
-        s32 f;
-        u32 nc;
+        s32 property_flags;
+        u32 random_facing;
 
         base = NODE_HEADER(actor);
-        if ((actor->creature.state_flags & ACTOR_CONFUSED) != 0 && ((f = actor->creature.property_flags) & ACTOR_CONFUSION_ROLLED) == 0) {
-            f |= ACTOR_CONFUSION_ROLLED;
-            actor->creature.property_flags = f;
-            nc = coordArg + ((generate_random_value() & 7) << 9);
-            coord = nc;
-            actor->creature.facing = nc;
+        if ((actor->creature.state_flags & ACTOR_CONFUSED) != 0 && ((property_flags = actor->creature.property_flags) & ACTOR_CONFUSION_ROLLED) == 0) {
+            property_flags |= ACTOR_CONFUSION_ROLLED;
+            actor->creature.property_flags = property_flags;
+            random_facing = facing + ((generate_random_value() & DIRECTION_MASK) << DIRECTION_SHIFT);
+            attack_facing = random_facing;
+            actor->creature.facing = random_facing;
         }
     }
     base = NODE_HEADER(actor);
-    shifted = coord >> 8;
+    shifted = attack_facing >> 8;
     direction_index = (shifted & 0xE) >> 1;
 
     start_camera_tracking_of_point_if_near(base,
                   tile_origin(sprite->tile_x) + ((s16)direction_x_offsets[direction_index] >> 1) + TILE_SIZE / 2,
                   tile_origin(sprite->tile_y) + ((s16)direction_y_offsets[direction_index] >> 1) + TILE_SIZE / 2,
-                  actor->creature.ground_height, 8, 0x300);
+                  actor->creature.ground_height, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     actor->creature.target = target;
     actor->creature.property_flags &= ~ACTOR_ATTACK_MISSED;
     if (target == 0) {
@@ -441,23 +446,23 @@ ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sp
     actor->creature.property_flags |= ACTOR_ATTACK_MISSED;
     target->creature.property_flags = (target->creature.property_flags | ACTOR_ATTACK_DODGED) & ~ACTOR_ATTACK_ARRIVED;
 
-    dance = actor->creature.accuracy;
-    value = dance;
+    accuracy = actor->creature.accuracy;
+    value = accuracy;
     r = generate_random_value() & 0xFFFF;
 
-    step = (s16)value;
+    base_accuracy = (s16)value;
     if (actor->creature.luck != 0) {
         r %= actor->creature.luck;
         r <<= 2;
-        value = step + r;
+        value = base_accuracy + r;
     } else {
-        value = step;
+        value = base_accuracy;
     }
 
     if (target->creature.species == 0) {
-        DungeonItemEntry *p = target->creature.shield;
+        DungeonItemEntry *shield = target->creature.shield;
 
-        if (p != 0 && p->subtype == ITEM_LEATHER_SHIELD) {
+        if (shield != 0 && shield->subtype == ITEM_LEATHER_SHIELD) {
             value -= (s16)value >> 2;
         }
     }
@@ -467,12 +472,12 @@ ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sp
     value = generate_random_value();
 
     low_bit = value & 1;
-    masked = value & 2;
-    flag = masked != 0;
-    sum_2 = low_bit + flag;
+    second_bit = value & 2;
+    second_bit_set = second_bit != 0;
+    bit_sum = low_bit + second_bit_set;
 
-    step = sum_2 + (actor->creature.current_attack + get_clamped_attack_bonus(actor)) * 2;
-    actor->creature.attack_power = step;
+    attack_power = bit_sum + (actor->creature.current_attack + get_clamped_attack_bonus(actor)) * 2;
+    actor->creature.attack_power = attack_power;
     if (actor->creature.state_flags & ACTOR_ANGRY) {
         value = actor->creature.luck >> 1;
     } else {
@@ -490,20 +495,20 @@ ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sp
      * (adrando.com/guide/bugs.html).
      */
     if ((target->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP)) != 0) {
-        s32 sum;
-        u8 d;
+        s32 dodge_score;
+        u8 luck;
         s32 rnd;
 
         rnd = generate_random_value() & 0xFFFF;
-        d = target->creature.luck;
+        luck = target->creature.luck;
 
-        if (d != 0) {
+        if (luck != 0) {
             value = (rnd % target->creature.luck) + zero;
         } else {
             value = 0;
         }
-        sum = value + target->creature.evasion;
-        if (((s16)sum >> 7) > 0) {
+        dodge_score = value + target->creature.evasion;
+        if (((s16)dodge_score >> 7) > 0) {
             return target;
         }
     }
@@ -516,74 +521,75 @@ ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sp
 }
 
 
-/* Returns an actor's flags under the mask, adding the element of its sword or wand (mode 1) or of its shield (mode
- * 0). */
-s32 get_actor_and_equipment_elements(ActorRecord *actor, s32 mask, s32 mode) {
+/* Returns an actor's flags under the mask, adding the element of its sword or wand if use_weapon is set, else of its
+ * shield. */
+s32 get_actor_and_equipment_elements(ActorRecord *actor, s32 mask, s32 use_weapon) {
     s32 shifted_mode;
     s32 base_flags;
     s32 flags;
-    s32 third_kind;
-    DungeonItemEntry *kind_ptr;
-    s32 kind;
-    DungeonItemEntry *detail;
+    s32 bit_or_subtype;
+    DungeonItemEntry *shield;
+    s32 subtype;
+    DungeonItemEntry *weapon;
 
     base_flags = (u16)actor->creature.property_flags & mask;
-    shifted_mode = mode << 16;
+    shifted_mode = use_weapon << 16;
     flags = base_flags;
     if (shifted_mode != 0) {
-        detail = actor->creature.weapon;
-        if (detail != NULL) {
-            if (detail->kind == ITEM_KIND_SWORD) {
-                kind = detail->subtype;
-                if (kind == ITEM_FIRE_SWORD) {
-                    third_kind = mask & 1;
-                } else if (kind == ITEM_BLIZZARD_SWORD) {
-                    third_kind = mask & 2;
+        weapon = actor->creature.weapon;
+        if (weapon != NULL) {
+            if (weapon->kind == ITEM_KIND_SWORD) {
+                subtype = weapon->subtype;
+                if (subtype == ITEM_FIRE_SWORD) {
+                    bit_or_subtype = mask & ACTOR_ELEMENT_FIRE;
+                } else if (subtype == ITEM_BLIZZARD_SWORD) {
+                    bit_or_subtype = mask & ACTOR_ELEMENT_WATER;
                 } else {
-                    third_kind = ITEM_GULFWIND_SWORD;
-                    if (kind != third_kind) {
+                    bit_or_subtype = ITEM_GULFWIND_SWORD;
+                    if (subtype != bit_or_subtype) {
                         return flags;
                     }
-                    third_kind = mask & 4;
+                    bit_or_subtype = mask & ACTOR_ELEMENT_WIND;
                 }
             } else {
-                kind = detail->subtype;
-                if (kind == ITEM_SCARLET_WAND) {
-                    third_kind = mask & 1;
-                } else if (kind == ITEM_STREAM_WAND) {
-                    third_kind = mask & 2;
+                subtype = weapon->subtype;
+                if (subtype == ITEM_SCARLET_WAND) {
+                    bit_or_subtype = mask & ACTOR_ELEMENT_FIRE;
+                } else if (subtype == ITEM_STREAM_WAND) {
+                    bit_or_subtype = mask & ACTOR_ELEMENT_WATER;
                 } else {
-                    third_kind = ITEM_GULF_WAND;
-                    if (kind != third_kind) {
+                    bit_or_subtype = ITEM_GULF_WAND;
+                    if (subtype != bit_or_subtype) {
                         return flags;
                     }
-                    third_kind = mask & 4;
+                    bit_or_subtype = mask & ACTOR_ELEMENT_WIND;
                 }
             }
-            flags = base_flags | third_kind;
+            flags = base_flags | bit_or_subtype;
         }
         return flags;
     }
-    kind_ptr = actor->creature.shield;
-    if (kind_ptr != NULL) {
-        kind = kind_ptr->subtype;
-        if (kind == ITEM_SCORCH_SHIELD) {
-            third_kind = mask & 1;
-        } else if (kind == ITEM_ICE_SHIELD) {
-            third_kind = mask & 2;
+    shield = actor->creature.shield;
+    if (shield != NULL) {
+        subtype = shield->subtype;
+        if (subtype == ITEM_SCORCH_SHIELD) {
+            bit_or_subtype = mask & ACTOR_ELEMENT_FIRE;
+        } else if (subtype == ITEM_ICE_SHIELD) {
+            bit_or_subtype = mask & ACTOR_ELEMENT_WATER;
         } else {
-            third_kind = ITEM_EARTH_SHIELD;
-            if (kind != third_kind) {
+            bit_or_subtype = ITEM_EARTH_SHIELD;
+            if (subtype != bit_or_subtype) {
                 return flags;
             }
-            third_kind = mask & 4;
+            bit_or_subtype = mask & ACTOR_ELEMENT_WIND;
         }
-        flags = base_flags | third_kind;
+        flags = base_flags | bit_or_subtype;
     }
     return flags;
 }
 
-/* Compute elemental damage for a target and trigger its hit response. */
+/* Deal elemental damage to a target and start its hit response, unless a mirror status or a Mirror Shield reflects
+ * it. */
 void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power, s16 power_bonus, s16 elements,
                    s16 hit_angle, ActorRecord *attacker, u16 hit_kind) {
     s32 event_id;
@@ -597,8 +603,7 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
     s32 direction_offset;
     s32 affinity;
     s32 affinity_shift;
-    SpriteFrameState *position;
-    s32 source_bits;
+    SpriteFrameState *target_sprite;
     u16 base = base_power;
     s32 base_shift;
 
@@ -634,39 +639,39 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
         if (target->creature.defense_power == 0) {
             target->creature.defense_power++;
         }
-        target_elements = get_actor_and_equipment_elements(target, 7, 0);
-        if (elements & 1) {
+        target_elements = get_actor_and_equipment_elements(target, ACTOR_ELEMENT_MASK, 0);
+        if (elements & ACTOR_ELEMENT_FIRE) {
             if (get_entity_effect_value(&target->creature, STATUS_WATER_PROTECT) != 0) {
                 power >>= 2;
             } else {
-                if (target_elements & 4) {
+                if (target_elements & ACTOR_ELEMENT_WIND) {
                     affinity += 1;
                 }
-                if (target_elements & 2) {
+                if (target_elements & ACTOR_ELEMENT_WATER) {
                     affinity -= 1;
                 }
             }
         }
-        if (elements & 2) {
+        if (elements & ACTOR_ELEMENT_WATER) {
             if (get_entity_effect_value(&target->creature, STATUS_WIND_PROTECT) != 0) {
                 power >>= 2;
             } else {
-                if (target_elements & 1) {
+                if (target_elements & ACTOR_ELEMENT_FIRE) {
                     affinity += 1;
                 }
-                if (target_elements & 4) {
+                if (target_elements & ACTOR_ELEMENT_WIND) {
                     affinity -= 1;
                 }
             }
         }
-        if (elements & 4) {
+        if (elements & ACTOR_ELEMENT_WIND) {
             if (get_entity_effect_value(&target->creature, STATUS_FIRE_PROTECT) != 0) {
                 power >>= 2;
             } else {
-                if (target_elements & 2) {
+                if (target_elements & ACTOR_ELEMENT_WATER) {
                     affinity += 1;
                 }
-                if (target_elements & 1) {
+                if (target_elements & ACTOR_ELEMENT_FIRE) {
                     affinity -= 1;
                 }
             }
@@ -698,23 +703,21 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
             pending_player_damage_kind = hit_kind;
             clear_player_linked_action_flags();
         }
-        /* A caller marks the attacker pointer with bit 29 to choose the other hit sound. */
-        source_bits = (unsigned long)attacker;
         target->creature.target = attacker;
         g_dungeon_status.pending_display_owner = NODE_HEADER(target);
         if (!(NODE_HEADER(target)->sprite->flags & SPRITE_OFFSCREEN)) {
             start_camera_shake(8, 0x10);
         }
         event_id = AUDIO_IMPACT_1;
-        if ((source_bits != 0) && !(source_bits & 0x20000000)) {
+        if (attacker != NULL && !ATTACKER_HAS_IMPACT_1(attacker)) {
             event_id = AUDIO_IMPACT_2;
         }
         play_sound_if_enabled(event_id);
-        position = NODE_HEADER(target)->sprite;
+        target_sprite = NODE_HEADER(target)->sprite;
         direction_offset = (target->creature.facing >> 8) & 0xE;
         transition_effect_halfwords(
-            (u16) (tile_origin(position->tile_x) + ((dir_step_x[direction_offset >> 1] * (TILE_SIZE / 2)) + TILE_SIZE / 2)),
-            (u16) (tile_origin(position->tile_y) + ((dir_step_y[direction_offset >> 1] * (TILE_SIZE / 2)) + TILE_SIZE / 2)),
+            (u16) (tile_origin(target_sprite->tile_x) + ((dir_step_x[direction_offset >> 1] * (TILE_SIZE / 2)) + TILE_SIZE / 2)),
+            (u16) (tile_origin(target_sprite->tile_y) + ((dir_step_y[direction_offset >> 1] * (TILE_SIZE / 2)) + TILE_SIZE / 2)),
             target->creature.ground_height - 0x30,
             elements, hit_angle);
     }
@@ -722,36 +725,35 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
 
 
 
-/*
- * Tests actor effects and a linked item chance, creating a pulsing effect and returning 1 when an
- * effect is triggered.
- */
-s32 try_reflect_spell_with_mirror(ActorRecord *actor, u16 flags, ActorRecord *record_in) {
-    ActorRecord *entity = actor;
-    ActorRecord *record = record_in;
-    DungeonItemEntry *value_ptr;
+/* Returns 1 and starts the reflection effect if the target throws the spell back: by a water mirror status, by a
+ * wind mirror against water, by a fire mirror against wind, or three times in four by a Mirror Shield. Returns 0 for
+ * a hit that cannot be reflected, that has no attacker or that was reflected before (species 0xFF). */
+s32 try_reflect_spell_with_mirror(ActorRecord *target, u16 flags, ActorRecord *attacker) {
+    ActorRecord *defender = target;
+    ActorRecord *attacking_actor = attacker;
+    DungeonItemEntry *shield;
 
-    if (!(flags & 8) && (record != NULL)) {
-        if (flags & 1) {
-            if ((get_entity_effect_value(&entity->creature, STATUS_WATER_MIRROR) != 0) && ((s8)record->creature.species >= 0)) {
-                create_reflected_spell_effect(NODE_HEADER(entity)->position, entity, record);
+    if (!(flags & HIT_NOT_REFLECTED) && (attacking_actor != NULL)) {
+        if (flags & ACTOR_ELEMENT_FIRE) {
+            if ((get_entity_effect_value(&defender->creature, STATUS_WATER_MIRROR) != 0) && ((s8)attacking_actor->creature.species >= 0)) {
+                create_reflected_spell_effect(NODE_HEADER(defender)->position, defender, attacking_actor);
                 return 1;
             }
-        } else if (flags & 2) {
-            if (((get_entity_effect_value(&entity->creature, STATUS_WATER_MIRROR) != 0) || (get_entity_effect_value(&entity->creature, STATUS_WIND_MIRROR) != 0))
-                && ((s8)record->creature.species >= 0)) {
-                create_reflected_spell_effect(NODE_HEADER(entity)->position, entity, record);
+        } else if (flags & ACTOR_ELEMENT_WATER) {
+            if (((get_entity_effect_value(&defender->creature, STATUS_WATER_MIRROR) != 0) || (get_entity_effect_value(&defender->creature, STATUS_WIND_MIRROR) != 0))
+                && ((s8)attacking_actor->creature.species >= 0)) {
+                create_reflected_spell_effect(NODE_HEADER(defender)->position, defender, attacking_actor);
                 return 1;
             }
-        } else if ((flags & 4) && ((get_entity_effect_value(&entity->creature, STATUS_WATER_MIRROR) != 0) || (get_entity_effect_value(&entity->creature, STATUS_FIRE_MIRROR) != 0)) && ((s8)record->creature.species >= 0)) {
-            create_reflected_spell_effect(NODE_HEADER(entity)->position, entity, record);
+        } else if ((flags & ACTOR_ELEMENT_WIND) && ((get_entity_effect_value(&defender->creature, STATUS_WATER_MIRROR) != 0) || (get_entity_effect_value(&defender->creature, STATUS_FIRE_MIRROR) != 0)) && ((s8)attacking_actor->creature.species >= 0)) {
+            create_reflected_spell_effect(NODE_HEADER(defender)->position, defender, attacking_actor);
             return 1;
         }
-        if (record != NULL) {
-            value_ptr = entity->creature.shield;
-            if (value_ptr != NULL) {
-                if ((value_ptr->subtype == ITEM_MIRROR_SHIELD) && ((s8)record->creature.species >= 0) && (generate_random_value() & 3)) {
-                    create_reflected_spell_effect(NODE_HEADER(entity)->position, entity, record);
+        if (attacking_actor != NULL) {
+            shield = defender->creature.shield;
+            if (shield != NULL) {
+                if ((shield->subtype == ITEM_MIRROR_SHIELD) && ((s8)attacking_actor->creature.species >= 0) && (generate_random_value() & 3)) {
+                    create_reflected_spell_effect(NODE_HEADER(defender)->position, defender, attacking_actor);
                     return 1;
                 }
                 return 0;
@@ -763,7 +765,8 @@ s32 try_reflect_spell_with_mirror(ActorRecord *actor, u16 flags, ActorRecord *re
     return 0;
 }
 
-/* Process the 0x200-byte global buffer and run the follow-up routine. */
+/* Clears all packed tile heights (0x200 words) and fills in those of the player's room and its border, or outside a
+ * room those of the eight tiles around the player. */
 void rebuild_packed_tile_heights(void) {
     zero_words(packed_tile_heights, 0x200);
     update_packed_map_levels();
@@ -773,7 +776,7 @@ void rebuild_packed_tile_heights(void) {
 void update_packed_map_levels(void) {
     UnalignedRect map_params = { 768, 128, 16, 64 };
     MapGrid *grid;
-    SpriteFrameState *obj;
+    SpriteFrameState *reference_sprite;
     DungeonRoom *room;
     DungeonGenerationCell *tile;
     u8 *cell;
@@ -783,23 +786,23 @@ void update_packed_map_levels(void) {
     u8 packed;
     s16 x;
     s16 y;
-    s16 n;   /* the room scan's x end, then the neighbour scan's direction */
+    s16 x_end_or_direction;   /* the room scan's x end, or the neighbour scan's direction */
     s16 y_end;
     GameWork *gw;
 
     gw = &g_game_work;
     grid = &gw->map;
-    obj = &reference_tile_object;
-    if (obj->room_index >= 0) {
-        room = &dungeon_rooms[obj->room_index];
+    reference_sprite = &reference_tile_object;
+    if (reference_sprite->room_index >= 0) {
+        room = &dungeon_rooms[reference_sprite->room_index];
         y = room->y - 1;
-        n = room->x + room->w + 1;
+        x_end_or_direction = room->x + room->w + 1;
         y_end = room->h + y + 2;
         for (; y < y_end; y++) {
-            for (x = room->x - 1; x < n; x++) {
+            for (x = room->x - 1; x < x_end_or_direction; x++) {
                 index = (y << grid->shiftX) + x;
                 tile = &generation_cells[index];
-                if (tile->kind != 0 && tile->kind != 3) {
+                if (tile->kind != 0 && tile->kind != CELL_KIND_BLOCK) {
                     cell = &packed_tile_heights[index / 2];
                     level = (s16)(tile->height + 0x200) / 64;
                     if (level >= 16) {
@@ -818,12 +821,12 @@ void update_packed_map_levels(void) {
             }
         }
     } else {
-        for (n = 7; n >= 0; n--) {
-            x = reference_tile_object.tile_x + dir_step_x[n];
-            y = reference_tile_object.tile_y + dir_step_y[n];
+        for (x_end_or_direction = 7; x_end_or_direction >= 0; x_end_or_direction--) {
+            x = reference_tile_object.tile_x + dir_step_x[x_end_or_direction];
+            y = reference_tile_object.tile_y + dir_step_y[x_end_or_direction];
             index = (y << grid->shiftX) + x;
             tile = &generation_cells[index];
-            if (tile->kind != 0 && tile->kind != 3) {
+            if (tile->kind != 0 && tile->kind != CELL_KIND_BLOCK) {
                 cell = &packed_tile_heights[index / 2];
                 level = (s16)(tile->height + 0x200) / 64;
                 if (level >= 16) {
@@ -844,13 +847,13 @@ void update_packed_map_levels(void) {
     LoadImage(&map_params, (u32 *)packed_tile_heights);
 }
 
-/* Refresh nonzero packed grid nibbles from clamped table values, then pass on the saved data. */
+/* Recomputes the nonzero packed tile heights from the cells, as 1 to 15, and uploads them. */
 void refresh_packed_grid_nibbles(void) {
-    UnalignedRect saved_data;
-    UnalignedRect *data_source;
+    UnalignedRect upload_rect;
+    UnalignedRect *source_rect;
     u8 *base;
     u8 *cursor;
-    GameWork *state;
+    GameWork *game_work;
     MapGrid *grid_dims;
     DungeonGenerationCell *table;
     s32 first_col;
@@ -861,17 +864,19 @@ void refresh_packed_grid_nibbles(void) {
     u8 packed_output;
     u8 packed_input;
 
-    data_source = &tile_height_upload_rect;
-    saved_data = *data_source;
+    source_rect = &tile_height_upload_rect;
+    upload_rect = *source_rect;
     packed_input = 0;
     base = packed_tile_heights;
     cursor = base;
     row_index = 0;
-    state = &g_game_work;
-    grid_dims = &state->map;
+    game_work = &g_game_work;
+    grid_dims = &game_work->map;
     if ((1 << grid_dims->shiftY) > 0) {
         s32 col_index;
-        s32 nibble_mask;
+        s32 row_bits;
+        s32 nibble;
+        s32 parity;
         s32 next_col;
 
         first_col = 0;
@@ -880,28 +885,29 @@ void refresh_packed_grid_nibbles(void) {
         do {
             col_index = 0;
             if (first_col < (dimension_unit << grid_dims->shiftX)) {
-                nibble_mask = row_index << 16;
-                row = nibble_mask >> 16;
+                row_bits = row_index << 16;
+                row = row_bits >> 16;
                 do {
-                    nibble_mask = col_index & 1;
-                    if (nibble_mask == 0) {
+                    parity = col_index & 1;
+                    if (parity == 0) {
                         packed_input = *cursor;
                         *cursor = 0;
-                        nibble_mask = packed_input & 0xF;
+                        nibble = packed_input & 0xF;
                     } else {
-                        nibble_mask = packed_input & 0xF0;
+                        nibble = packed_input & 0xF0;
                     }
-                    if (nibble_mask != 0) {
-                        s32 value_bits;
-                        s32 value_bits_2;
+                    if (nibble != 0) {
+                        s32 level_bits;
+                        s32 packed_pair;
+                        s32 raw_level;
                         s32 level;
                         s16 clamped_level;
                         s32 col;
 
                         col = (s16) col_index;
-                        value_bits_2 = (s16) (table[(row << grid_dims->shiftX) + col].height + 0x200) / 64;
-                        clamped_level = value_bits_2;
-                        level = value_bits_2;
+                        raw_level = (s16) (table[(row << grid_dims->shiftX) + col].height + 0x200) / 64;
+                        clamped_level = raw_level;
+                        level = raw_level;
                         if (level >= 0x10) {
                             clamped_level = 15;
                         } else {
@@ -909,15 +915,15 @@ void refresh_packed_grid_nibbles(void) {
                                 clamped_level = 1;
                             }
                         }
-                        value_bits = clamped_level << 0x10;
-                        level = value_bits >> 0x10;
+                        level_bits = clamped_level << 0x10;
+                        level = level_bits >> 0x10;
                         packed_output = *cursor;
                         if (col_index & 1) {
-                            value_bits = packed_output | (level << 4);
+                            packed_pair = packed_output | (level << 4);
                         } else {
-                            value_bits = packed_output | level;
+                            packed_pair = packed_output | level;
                         }
-                        *cursor = value_bits;
+                        *cursor = packed_pair;
                     }
                     if (col_index & 1) {
                         next_col = col_index + 1;
@@ -933,11 +939,11 @@ void refresh_packed_grid_nibbles(void) {
             row_index = next_row;
         } while (next_row < (dimension_unit << grid_dims->shiftY));
     }
-    LoadImage(&saved_data, (u32 *)base);
+    LoadImage(&upload_rect, (u32 *)base);
 }
 struct Other;
 
-/* Pack dungeon cell height levels into nibbles and submit the buffer. */
+/* Pack the height levels of the map's cells into nibbles, upload them and start a white flash of 32 updates. */
 void pack_and_submit_cell_height_levels(void) {
     UnalignedRect upload_pair = { 768, 128, 16, 64 };
     MapGrid *config;
@@ -947,7 +953,7 @@ void pack_and_submit_cell_height_levels(void) {
     DungeonGenerationCell *cells;
     s32 zero;
     s32 one;
-    s32 width_shift;
+    s32 map_size;
     s16 row;
     s32 column;
     s16 next_row;
@@ -955,8 +961,11 @@ void pack_and_submit_cell_height_levels(void) {
     s32 level;
     u16 cell_type;
     s32 packed_levels;
-    u8 packed_empty;
-    s32 value;
+    u8 old_pair;
+    s32 level_value;
+    s32 next_column;
+    s32 next_row_index;
+    s32 packed_pair;
     buffer = packed_tile_heights;
     write_ptr = buffer;
     dungeon_data = &g_game_work;
@@ -969,6 +978,7 @@ void pack_and_submit_cell_height_levels(void) {
         do {
             s32 first_width_shift;
             u16 stride_shift;
+            u16 clamped_level;
             s32 row_index;
 
             column = 0;
@@ -983,53 +993,53 @@ void pack_and_submit_cell_height_levels(void) {
 
                     row_offset += (s16) column;
                     cell_type = cells[row_offset].kind;
-                    if ((cell_type != 0) && (cell_type != 3)) {
+                    if ((cell_type != 0) && (cell_type != CELL_KIND_BLOCK)) {
                         s16 raw_level;
 
-                        value = (s16) (cells[row_offset].height + 0x200) / 64;
-                        stride_shift = value;
-                        raw_level = value;
+                        level_value = (s16) (cells[row_offset].height + 0x200) / 64;
+                        clamped_level = level_value;
+                        raw_level = level_value;
                         if (raw_level >= 0x10) {
-                            stride_shift = 15;
+                            clamped_level = 15;
                         } else if (raw_level <= 0) {
-                            stride_shift = 1;
+                            clamped_level = 1;
                         }
-                        value = (u32) stride_shift << 16;
-                        level = value >> 16;
+                        level_value = (u32) clamped_level << 16;
+                        level = level_value >> 16;
                         packed_levels = *write_ptr;
                         if (column & 1) {
-                            value = packed_levels | (level << 4);
-                            *write_ptr = value;
+                            packed_pair = packed_levels | (level << 4);
+                            *write_ptr = packed_pair;
                         } else {
-                            value = packed_levels | level;
-                            *write_ptr = value;
+                            packed_pair = packed_levels | level;
+                            *write_ptr = packed_pair;
                         }
                     } else {
                         s32 odd_column;
 
-                        packed_empty = *write_ptr;
+                        old_pair = *write_ptr;
                         odd_column = column & 1;
                         if (odd_column) {
-                            value = packed_empty & 0xF;
+                            packed_pair = old_pair & 0xF;
                         } else {
-                            value = packed_empty & 0xF0;
+                            packed_pair = old_pair & 0xF0;
                         }
-                        *write_ptr = value;
+                        *write_ptr = packed_pair;
                     }
                     odd_column_2 = column & 1;
                     if (odd_column_2) {
                         write_ptr += 1;
-                        value = column + 1;
+                        next_column = column + 1;
                     } else {
-                        value = column + 1;
+                        next_column = column + 1;
                     }
-                    column = value;
-                    value <<= 16;
-                    value >>= 16;
-                    width_shift = config->shiftX;
+                    column = next_column;
+                    next_column <<= 16;
+                    next_column >>= 16;
+                    map_size = config->shiftX;
                     stride_shift = config->shiftX;
-                    width_shift = one << width_shift;
-                    if (value >= width_shift) {
+                    map_size = one << map_size;
+                    if (next_column >= map_size) {
                         break;
                     }
                     row_offset = row_index << stride_shift;
@@ -1037,11 +1047,11 @@ void pack_and_submit_cell_height_levels(void) {
             }
             next_row = row + 1;
             row = next_row;
-            value = next_row << 16;
-            value >>= 16;
-            width_shift = config->shiftY;
-            width_shift = one << width_shift;
-        } while (value < width_shift);
+            next_row_index = next_row << 16;
+            next_row_index >>= 16;
+            map_size = config->shiftY;
+            map_size = one << map_size;
+        } while (next_row_index < map_size);
     }
     LoadImage(&upload_pair, (u32 *)buffer);
     create_fullscreen_fade(1, 0x20);

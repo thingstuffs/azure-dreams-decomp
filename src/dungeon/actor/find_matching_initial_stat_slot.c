@@ -3,7 +3,7 @@
 #include "engine/entity.h"
 #include "dungeon/actor.h"
 
-/* Finds a record slot matching an initial-stat value group, or returns -1. */
+/* Returns the slot whose ability belongs to the same group of three as a starting ability of the species, or -1. */
 s16 find_actor_slot_by_initial_ability_group(ActorRecord *record) {
     s32 initial_index;
     s32 initial_ability;

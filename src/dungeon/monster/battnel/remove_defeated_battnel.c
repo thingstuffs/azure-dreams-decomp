@@ -21,7 +21,7 @@
 void remove_defeated_battnel(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 status_flags;
     s32 actor_flags;
-    s32 strength;
+    s32 tile_mask;
     s32 x;
     s32 y;
 
@@ -52,11 +52,11 @@ void remove_defeated_battnel(ActorRecord *body, ObjectPosition *unused_position,
             actor_flags = actor->creature.state_flags;
             x = sprite->tile_x;
             y = sprite->tile_y;
-            strength = TILE_OTHER_SIDE_COUNT_MASK;
+            tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
             if (actor_flags & ACTOR_PLAYER_SIDE) {
-                strength = TILE_PLAYER_SIDE_COUNT_MASK;
+                tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
             }
-            update_map_cell_flags_with_item_limit(x, y, strength);
+            update_map_cell_flags_with_item_limit(x, y, tile_mask);
             unlink_entity_node(actor);
 
             NODE_MARK_REMOVE(actor);

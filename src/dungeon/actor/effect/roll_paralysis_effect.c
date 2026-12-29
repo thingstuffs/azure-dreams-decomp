@@ -6,7 +6,7 @@
 #include "dungeon/actor/effect.h"
 
 /* Roll the state's chance and, on a hit, apply effect 4 to it. */
-s32 roll_paralysis_effect(ActorRecord *actor, s16 chance_limit, s16 flag) {
+s32 roll_paralysis_effect(ActorRecord *actor, s16 chance_limit, s16 duration) {
     s32 roll;
     u16 chance;
 
@@ -20,7 +20,7 @@ s32 roll_paralysis_effect(ActorRecord *actor, s16 chance_limit, s16 flag) {
         chance = 0;
     }
     if (chance < chance_limit || chance_limit == 255) {
-        if (set_or_clear_actor_status_slot(actor, STATUS_PARALYSIS, flag) >= 0) {
+        if (set_or_clear_actor_status_slot(actor, STATUS_PARALYSIS, duration) >= 0) {
             return 1;
         }
     }

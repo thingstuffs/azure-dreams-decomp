@@ -31,24 +31,20 @@ enum UBoatAttackPhase {
     U_BOAT_ATTACK_RETURN = 5, /* glide to the tile centre, spend MP, give control back */
 };
 
-/* Updates a staged movement animation and returns the entity to its tile center. */
-/* Animates U-Boat's backward windup and forward strike, emits directional particles, applies damage, and
- * spends MP after returning. */
+/* Animates U-Boat's draw-back and forward charge with directional particles and resolves the hit. At the end of the
+ * return phase it spends MP before snapping to the tile centre. */
 void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
 
     switch (body->action_phase) {
 
     case U_BOAT_ATTACK_BEGIN:
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            u8 *animation_ids;
-
             body->action_phase = U_BOAT_ATTACK_RETURN;
             body->action_timer = 0;
             sprite->flags |= SPRITE_ANIM_DONE;
             resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
 
-            animation_ids = uboat_default_frames;
-            SELECT_VIEW_FRAMES(sprite, animation_ids, actor->creature.facing);
+            SELECT_VIEW_FRAMES(sprite, uboat_direction_frames, actor->creature.facing);
             if (body->tail.scratch.u_boat.state != 0) {
                 return;
             }
@@ -64,57 +60,39 @@ void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *motion, Spri
 
     case U_BOAT_ATTACK_PAUSE:
     {
-        s16 *direction_x;
-        s16 *direction_y;
-        u16 timer;
-
-        timer = body->action_timer--;
-        if ((s16)timer > 0 && !(sprite->flags & SPRITE_OFFSCREEN)) {
+        if (body->action_timer-- > 0 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
 
         body->action_timer = 0x12;
-        direction_x = dir_step_x;
         body->action_phase++;
-        direction_y = dir_step_y;
         motion->velocity_x.v =
-            -direction_x[FACING_DIRECTION(actor->creature.facing)] << 18;
+            -dir_step_x[FACING_DIRECTION(actor->creature.facing)] << 18;
         motion->velocity_y.v =
-            -direction_y[FACING_DIRECTION(actor->creature.facing)] << 18;
+            -dir_step_y[FACING_DIRECTION(actor->creature.facing)] << 18;
         return;
     }
 
     case U_BOAT_ATTACK_CHARGE:
     {
-        s16 *direction_x;
-        s16 *direction_y;
-        s8 entity_kind;
-        u16 timer;
-
         if (body->action_timer == 0xB) {
             motion->velocity_x.v = 0;
             motion->velocity_y.v = 0;
         }
 
         if (body->action_timer == 8) {
-            u8 *animation_ids;
-
-            animation_ids = uboat_attack_charge_frames;
-            sprite->frameTable = animation_ids;
+            sprite->frameTable = uboat_attack_charge_frames;
             select_sprite_entry(sprite,
-                animation_ids[VIEW_DIRECTION(actor->creature.facing)],
+                uboat_attack_charge_frames[VIEW_DIRECTION(actor->creature.facing)],
                 1);
 
-            direction_x = dir_step_x;
-            direction_y = dir_step_y;
             motion->velocity_x.v =
-                direction_x[FACING_DIRECTION(actor->creature.facing)] << 19;
+                dir_step_x[FACING_DIRECTION(actor->creature.facing)] << 19;
             motion->velocity_y.v =
-                direction_y[FACING_DIRECTION(actor->creature.facing)] << 19;
+                dir_step_y[FACING_DIRECTION(actor->creature.facing)] << 19;
         }
 
-        entity_kind = sprite->frame_index;
-        if (entity_kind == 4 || entity_kind == 8) {
+        if (sprite->frame_index == 4 || sprite->frame_index == 8) {
             s32 particles_left;
 
             play_sound_if_enabled(0x706);
@@ -128,8 +106,7 @@ void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *motion, Spri
             }
         }
 
-        timer = body->action_timer--;
-        if ((s16)timer <= 0 || (sprite->flags & SPRITE_OFFSCREEN)) {
+        if (body->action_timer-- <= 0 || (sprite->flags & SPRITE_OFFSCREEN)) {
             body->action_timer = 4;
             body->action_phase++;
         }
@@ -147,13 +124,10 @@ void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *motion, Spri
 
         timer = --body->action_timer;
         if (timer == 3 || (sprite->flags & SPRITE_OFFSCREEN)) {
-            u8 *animation_ids;
-
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
 
-            animation_ids = uboat_default_frames;
-            SELECT_VIEW_FRAMES(sprite, animation_ids, actor->creature.facing);
+            SELECT_VIEW_FRAMES(sprite, uboat_direction_frames, actor->creature.facing);
             body->height_offset.parts.high = HOVER_HEIGHT;
             if (body->tail.scratch.u_boat.state == 0) {
                 create_owner_linked_directional_object(body, motion, sprite);
@@ -171,10 +145,7 @@ void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *motion, Spri
 
     case U_BOAT_ATTACK_HOLD:
     {
-        u16 timer;
-
-        timer = body->action_timer--;
-        if ((s16)timer > 0 && !(sprite->flags & SPRITE_OFFSCREEN)) {
+        if (body->action_timer-- > 0 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         body->action_timer = 6;
@@ -184,24 +155,18 @@ void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *motion, Spri
 
     case U_BOAT_ATTACK_RETURN:
     {
-        s32 distance;
-        s32 axis_position;
+        s32 return_dx;
+        s32 return_dy;
         s16 timer;
 
         timer = body->action_timer;
         if (timer != 0) {
-            distance = sprite->tile_x << TILE_SHIFT;
-            axis_position = motion->x.w.i;
-            axis_position -= TILE_SIZE / 2;
-            distance -= axis_position;
-            motion->velocity_x.v = (distance << 16) / timer;
+            return_dx = distance_to_tile_center(sprite->tile_x, motion->x.w.i);
+            motion->velocity_x.v = (return_dx << 16) / timer;
 
-            axis_position = motion->y.w.i;
-            distance = tile_origin(sprite->tile_y);
-            axis_position -= TILE_SIZE / 2;
-            distance -= axis_position;
+            return_dy = distance_to_tile_center(sprite->tile_y, motion->y.w.i);
             motion->velocity_y.v =
-                (distance << 16) / body->action_timer;
+                (return_dy << 16) / body->action_timer;
         }
 
         body->action_timer--;

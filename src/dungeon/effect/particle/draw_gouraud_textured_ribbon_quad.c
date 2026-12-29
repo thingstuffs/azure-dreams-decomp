@@ -23,7 +23,7 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
     SpritePartTexture *texture;
     s32 ot_index;
     u16 render_flags;
-    u8 tex_flags;
+    u8 primitive_code;
     MATRIX view_matrix;
 
     scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
@@ -135,12 +135,12 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
 
             SetPolyGT4(packet);
 
-            tex_flags = texture->code;
-            render_state->color.c.code = tex_flags;
+            primitive_code = texture->code;
+            render_state->color.c.code = primitive_code;
             render_flags = scratch->render_flags;
             if (render_flags & SPRITE_SET_SEMI_TRANS) {
                 render_state->color.c.code = (render_flags & SPRITE_SEMI_TRANS) ?
-                    (tex_flags | GPU_CODE_SEMI_TRANS) : (tex_flags & ~GPU_CODE_SEMI_TRANS);
+                    (primitive_code | GPU_CODE_SEMI_TRANS) : (primitive_code & ~GPU_CODE_SEMI_TRANS);
             }
 
             packet->color0.c.code |= render_state->color.c.code;

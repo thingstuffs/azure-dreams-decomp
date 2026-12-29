@@ -81,7 +81,8 @@ void reserve_twch_load(s32 character_id) {
     } while (i < 15);
 }
 
-/* Loads the queued resources, then resets the queue to entry 1 or empty based on the resource value table. */
+/* Loads the queued resources, then resets the head of the queue: to entry 1 and an end mark if a queued resource is
+ * in the resource value table, else to an end mark. Later entries stay. */
 void load_reserved_slot_resources(void) {
     s32 slot;
     u8 *entry_id;

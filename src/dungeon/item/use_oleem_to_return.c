@@ -34,41 +34,41 @@ s32 use_oleem_to_return(ActorRecord *entity, DungeonItemEntry *item, s16 action_
         return 0;
     }
     if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
-        void *original_value;
-        void *current_value;
-        void *adjusted_value;
+        void *message_start;
+        void *text_cursor;
+        void *text_end;
 
         if (entity->creature.species >= MONSTER_DRAGON && entity->creature.species <= MONSTER_MAXIMUM) {
             if (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_STORY && current_dungeon_floor == DUNGEON_TOP_FLOOR && test_resident_bit(F_end_ending) == 0) {
-                DungeonGlobalStatus *counter;
+                DungeonGlobalStatus *dungeon_status;
                 display_formatted_context_message(familiar_return_magic_floor_restriction_message);
-                counter = &g_dungeon_status;
-                counter->activity_counts.parts.pending_action_count--;
+                dungeon_status = &g_dungeon_status;
+                dungeon_status->activity_counts.parts.pending_action_count--;
                 clear_item_slot(item);
                 return 1;
             }
             if (create_return_magic_effect(entity) != 0) {
-                DungeonGlobalStatus *counter;
+                DungeonGlobalStatus *dungeon_status;
                 clear_item_slot(item);
-                counter = &g_dungeon_status;
-                counter->activity_counts.parts.pending_action_count--;
+                dungeon_status = &g_dungeon_status;
+                dungeon_status->activity_counts.parts.pending_action_count--;
                 return 1;
             }
             return 0;
         }
 
-        adjusted_value = append_entity_display_text(entity, current_value = get_unused_text_buffer());
-        original_value = current_value;
-        current_value = adjusted_value;
-        clear_byte_and_advance(expand_text_control_codes(return_magic_refused_period, append_item_name_with_value(item, expand_text_control_codes(return_magic_refused_lead_text, current_value))));
-        display_text_with_fullwidth_adjustment(original_value);
+        text_end = append_entity_display_text(entity, text_cursor = get_unused_text_buffer());
+        message_start = text_cursor;
+        text_cursor = text_end;
+        clear_byte_and_advance(expand_text_control_codes(return_magic_refused_period, append_item_name_with_value(item, expand_text_control_codes(return_magic_refused_lead_text, text_cursor))));
+        display_text_with_fullwidth_adjustment(message_start);
         place_actor_item(entity, item);
         return 1;
     }
     if (entity->creature.species >= MONSTER_DRAGON && entity->creature.species <= MONSTER_MAXIMUM) {
         if (create_return_magic_effect(entity) != 0) {
-            DungeonGlobalStatus *counter = &g_dungeon_status;
-            counter->activity_counts.parts.pending_action_count--;
+            DungeonGlobalStatus *dungeon_status = &g_dungeon_status;
+            dungeon_status->activity_counts.parts.pending_action_count--;
             return 1;
         }
         return 0;

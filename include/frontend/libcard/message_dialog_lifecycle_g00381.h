@@ -11,7 +11,6 @@
 #include "engine/node/registration.h"
 #include "engine/menu/backdrop_node_data.h"
 #include "sdk/memory.h"
-extern u8 card_boot_message_dialog_node[];
 
 
 #endif

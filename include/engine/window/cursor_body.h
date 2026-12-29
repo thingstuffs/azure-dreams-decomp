@@ -28,7 +28,7 @@ enum WindowPartState {
 };
 
 /* Body of the cursors (node + 0x20 of a window-list node); the cursor's sprite is the node's SpriteFrameState,
- * which the update callbacks receive as their third argument. unlink_cursor_when_finished tests the parent's
+ * which the update callbacks receive as their third argument. unlink_window_part_when_asked tests the parent's
  * state byte only while head.active is set. */
 typedef struct WindowCursorBody {
     WindowNodeHead head;

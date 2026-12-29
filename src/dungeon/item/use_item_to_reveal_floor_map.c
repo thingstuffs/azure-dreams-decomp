@@ -24,11 +24,11 @@ struct DroppedObjectMotionBody;
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
 /* Applies an item to the target and removes it when consumed. */
-s32 use_item_to_reveal_floor_map(ActorRecord *target, DungeonItemEntry *item, s16 target_kind,
-    struct DroppedObjectMotionBody *target_data)
+s32 use_item_to_reveal_floor_map(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
+    struct DroppedObjectMotionBody *thrown)
 {
-    if (target_kind == 13) {
-        return resolve_item_attack(item, target_data);
+    if (action_type == 13) {
+        return resolve_item_attack(item, thrown);
     }
 
     if (target == dungeon_player_actor) {
@@ -37,7 +37,7 @@ s32 use_item_to_reveal_floor_map(ActorRecord *target, DungeonItemEntry *item, s1
         return 0;
     }
 
-    if ((u32)target < KSEG1_BASE) {
+    if (!ITEM_TARGET_IS_RESUMED(target)) {
         display_actor_item_status_message(target, item);
         if (feed_actor_restore_mp(target,
                           species_feed_gains[target->creature.species] & FEED_GAIN_MASK,

@@ -8,16 +8,16 @@
 
 /* Updates an Ifrit effect particle: moves it, applies its color step, animates it and marks it for removal when its
  * lifetime ends. */
-void tick_object_motion_and_expire(ActorImpactEffectBody *object_data, ObjectPosition *motion, SpriteFrameState *sprite)
+void tick_object_motion_and_expire(ActorImpactEffectBody *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
-    sprite->color.word -= object_data->color_step;
+    sprite->color.word -= body->color_step;
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
 
-    object_data->lifetime--;
-    if (object_data->lifetime <= 0) {
-        NODE_MARK_REMOVE(object_data);
+    body->lifetime--;
+    if (body->lifetime <= 0) {
+        NODE_MARK_REMOVE(body);
     }
 
     advance_sprite_animation_and_textures(sprite);

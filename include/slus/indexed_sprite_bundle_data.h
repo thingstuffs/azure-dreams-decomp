@@ -12,6 +12,4 @@ typedef struct IndexedSpriteBundleEntry {
 /* One row for each bundle: its read command, two words long, and the address that the command reads to. */
 extern IndexedSpriteBundleEntry indexed_sprite_bundle_records[];
 
-struct SpriteBundle **load_dungeon_sprite_bundle(void);
-
 #endif

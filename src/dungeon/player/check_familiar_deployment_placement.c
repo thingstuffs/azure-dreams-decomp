@@ -25,8 +25,8 @@ s16 check_familiar_deployment_placement(PlayerRecord *actor, ObjectPosition *unu
     s32 direction;
     s32 blocked_result;
     ActorRecord *actor_base;
-    ActorRecord *status;
-    ActorRecord *selected_slot;
+    ActorRecord *carried_actor;
+    ActorRecord *familiar;
 
     actor_base = &actor->actor;
     if (item != NULL) {
@@ -41,8 +41,8 @@ s16 check_familiar_deployment_placement(PlayerRecord *actor, ObjectPosition *unu
         next_y = sprite->tile_y + dir_step_y[direction];
         if (((probe_result = find_valid_nearby_position(0, next_x, next_y, out_x, out_y)) == 0) ||
             ((actor->actor.creature.state_flags & ACTOR_CARRYING) &&
-             (status = actor->carried_or_pushed_object, (status != NULL)) &&
-             ((s8)status->creature.species > 0) && /* carried kind byte: -1 on a dropped-item body, read signed */
+             (carried_actor = actor->carried_or_pushed_object, (carried_actor != NULL)) &&
+             ((s8)carried_actor->creature.species > 0) && /* carried kind byte: -1 on a dropped-item body, read signed */
              (saved_x = *out_x, saved_y = *out_y,
               set_tile_flags_or_count_occupant(saved_x, saved_y, TILE_BLOCKED),
               probe_result = find_valid_nearby_position(0, next_x, next_y, out_x, out_y),
@@ -51,8 +51,8 @@ s16 check_familiar_deployment_placement(PlayerRecord *actor, ObjectPosition *unu
             return 1;
         }
     }
-    selected_slot = actor->actor.tail.player.familiars[actor_base->creature.action_param];
-    if ((selected_slot != NULL) && !(selected_slot->creature.state_flags & ACTOR_PLAYER_AWARE)) {
+    familiar = actor->actor.tail.player.familiars[actor_base->creature.action_param];
+    if ((familiar != NULL) && !(familiar->creature.state_flags & ACTOR_PLAYER_AWARE)) {
         return 2;
     }
     clear_player_linked_action_flags();

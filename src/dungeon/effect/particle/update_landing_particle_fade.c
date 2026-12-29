@@ -8,12 +8,14 @@
 #include "dungeon/effect/particle/landing_sparks.h"
 
 
-/* Updates object motion, landing, and fading before marking it finished. */
+/* Flies a spark until it lands, then enlarges it, waits for encounter_blink_update_flag and fades it out; one that
+ * stays in the air is removed. */
 void update_landing_particle_fade(ScatterLandingSparksOnGridBody *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     s32 height;
     s32 counter_check;
     s32 next_tick;
+    s32 scale;
 
     switch (body->phase) {
     case 0:
@@ -45,9 +47,9 @@ void update_landing_particle_fade(ScatterLandingSparksOnGridBody *body, ObjectPo
     case 1:
     {
         s32 source_size = sprite->scale_y;
-        next_tick = source_size << 1;
-        next_tick += source_size;
-        sprite->scale_x = sprite->scale_y = next_tick;
+        scale = source_size << 1;
+        scale += source_size;
+        sprite->scale_x = sprite->scale_y = scale;
         body->ticks = 0;
         body->phase++;
         return;

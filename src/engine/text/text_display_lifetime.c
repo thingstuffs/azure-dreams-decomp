@@ -16,7 +16,7 @@ void flag_optional_object_for_removal(SpritePartTexture *glyphs)
     }
 }
 
-/* Update the object when its pointer is non-NULL. */
+/* Mark the node of this body for removal, if there is a body. */
 void flag_optional_object_for_removal_b(unsigned short *object) {
     if (object != 0) {
         flag_object_for_removal(object);

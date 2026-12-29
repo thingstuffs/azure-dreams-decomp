@@ -17,7 +17,7 @@
 
 
 /* Updates action movement and directional animation through three states. */
-void advance_kewne_uncached_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
+void advance_kewne_uncached_lunge_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 delta_x;
     s32 delta_y;
@@ -40,7 +40,7 @@ void advance_kewne_uncached_leap_attack(ActorRecord *body, ObjectPosition *motio
         if (body->height_offset.parts.high != 0) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, kewne_uncached_leap_attack_direction_frames, actor->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, kewne_uncached_lunge_attack_direction_frames, actor->creature.facing);
         body->action_timer = 0;
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         body->action_phase++;

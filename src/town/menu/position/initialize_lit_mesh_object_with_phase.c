@@ -11,7 +11,7 @@
 /* Sets up a door part: draws it as the lit mesh for its part index and places it at the origin, moved by 40 in X and
  * -8 in Y. */
 void initialize_door_mesh_to_follow_heading(DoorDisplayBody *door, ObjectPosition *position, LitMeshSprite *mesh_sprite) {
-    s32 *value_table;
+    s32 *mesh_indices;
     mesh_sprite->frame_entry = 0;
     mesh_sprite->frame_index = 0;
     mesh_sprite->frame_ticks = 0;
@@ -20,8 +20,8 @@ void initialize_door_mesh_to_follow_heading(DoorDisplayBody *door, ObjectPositio
     position->y.v = door->origin->y.v;
     position->z.v = door->origin->z.v;
     door->callback = &turn_door_mesh_by_negated_heading;
-    value_table = door_display_mesh_indices;
-    mesh_sprite->mesh_index = value_table[door->part_index];
+    mesh_indices = door_display_mesh_indices;
+    mesh_sprite->mesh_index = mesh_indices[door->part_index];
     position->x.w.i += 0x28;
     position->y.w.i -= 8;
     mesh_sprite->rotation[2] = 0;

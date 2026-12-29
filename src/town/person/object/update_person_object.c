@@ -17,7 +17,7 @@
 /* Updates a person: removes it once its spawn flag or the window rules it out, else runs its state and sets its
  * animation and mirroring by heading. */
 void update_person_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *display) {
-    s32 frame_index;
+    s32 direction_index;
     TownSpawnEntry *spawn_entry;
 
     if (classify_object_by_spawn_flags_and_window(object, position) != 0) {
@@ -33,10 +33,10 @@ void update_person_object(TownObjectRecord *object, ObjectPosition *position, Sp
     clamp_moving_object_to_bounds(position);
     object->state_callback(object, object, position, display);
     if (!(NODE_HEADER(object)->flags & NODE_REMOVE)) {
-        frame_index = quantize_heading_to_sector(object->heading, object->direction_count);
-        if (object->direction_index != frame_index) {
-            select_record_entry_and_value(display, object->direction_animations[frame_index], display->frame_index);
-            object->direction_index = frame_index;
+        direction_index = quantize_heading_to_sector(object->heading, object->direction_count);
+        if (object->direction_index != direction_index) {
+            select_record_entry_and_value(display, object->direction_animations[direction_index].frames, display->frame_index);
+            object->direction_index = direction_index;
         }
 
         if (check_heading_needs_sprite_flip(object->heading, object->direction_count) != 0) {

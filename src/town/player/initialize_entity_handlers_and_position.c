@@ -14,7 +14,7 @@
 
 
 /* Sends the player walking to X and Y: sets the facing, walk frames and callbacks, with a timer of 16. */
-void start_timed_player_walk_to_xy(s32 entity_id, s32 x, s32 y) {
+void start_timed_player_walk_to_xy(s32 facing, s32 x, s32 y) {
     TownPlayerRecord *entity = &town_player_record;
     ObjectNodeHeader *node = NODE_HEADER(entity);
     struct SpriteFrameState *sprite = node->sprite;
@@ -23,7 +23,7 @@ void start_timed_player_walk_to_xy(s32 entity_id, s32 x, s32 y) {
     dispatch_selected_entry_if_nonzero(walk_direction_frames, entity, sprite);
     entity->action_callback = invoke_object_state_callback;
     entity->sub_callback = &walk_player_to_target_point;
-    entity->facing = entity_id & ANGLE_MASK;
+    entity->facing = facing & ANGLE_MASK;
     entity->target_x = x;
     entity->target_y = y;
     entity->timer = 0x10;

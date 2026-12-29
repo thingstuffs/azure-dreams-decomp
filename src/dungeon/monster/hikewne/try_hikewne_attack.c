@@ -26,12 +26,12 @@ s16 try_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     s32 result;
     s32 action_ready;
     ActorRecord *nearby_actor;
-    u8 actor_flags;
+    u8 path_length;
 
-    actor_flags = actor_data->creature.movement_queue_state;
+    path_length = actor_data->creature.movement_queue_state;
 
-    actor_flags &= PATH_LENGTH_MASK;
-    actor_data->creature.movement_queue_state = actor_flags;
+    path_length &= PATH_LENGTH_MASK;
+    actor_data->creature.movement_queue_state = path_length;
     action_ready = 0;
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {

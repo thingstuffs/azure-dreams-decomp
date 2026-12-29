@@ -10,14 +10,14 @@
 #include "town/scene/flags.h"
 #include "town/scene.h"
 
-/* Advance the counter up to five and process the current floor unless an early exit applies. */
-s32 advance_mia_bikou_counter(SceneObjectSet *fallback_arg_a, s32 fallback_arg_b) {
+/* Counts Mia's tailing up to 5 and returns 0; returns 1 once it has ended, or at 5 when coming from map 7. */
+s32 advance_mia_bikou_counter(SceneObjectSet *set, s32 entry_index) {
     s32 count;
     s32 next_count;
     s32 capped_count;
 
     if (get_script_flag_mask(Ft_s07_mia_bikou_end) != 0) {
-        set_indexed_entry_flag(fallback_arg_a, fallback_arg_b);
+        set_indexed_entry_flag(set, entry_index);
         return 1;
     }
 

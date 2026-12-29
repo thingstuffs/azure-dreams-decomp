@@ -21,55 +21,50 @@ void create_viewport_transition_object(void) {
     if (!(dungeon_floor_flags & FLOOR_MAP_VIEW_CREATED)) {
         object = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (object != NULL) {
-            u16 field_value;
-            u16 field_z;
-            InactiveTypeTwelveObjectBody *object_state;
-            ObjectPosition *child;
-            s32 color;
+            u16 center_x;
+            u16 center_y;
+            MapViewportTransition *transition;
+            ObjectPosition *position;
             s32 config_word;
-            s32 flags;
-            SpriteFrameState *render_data;
+            SpriteFrameState *sprite;
 
             object->update_callback = update_viewport_transition;
             register_node(object, build_transformed_sprite_quads);
 
-            child = object->position;
-            child->z.w.i = -1;
-            render_data = object->sprite;
-            render_data->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            render_data->source = viewport_transition_sprite_source;
-            render_data->scale_x = render_data->scale_y = 0;
-            object_state = NODE_BODY(object);
-            object_state->target_scale = GAME_STATE->map_view.scale;
-            field_value = GAME_STATE->map_view.center_x;
-            child->x.w.i = field_value;
-            object_state->target_center_x = field_value;
-            field_z = GAME_STATE->map_view.center_y;
-            child->y.w.i = field_z;
-            object_state->target_center_y = field_z;
-            object_state->state = 0x10;
-            object_state->frames_left = 8;
-            color = COLOR_NEUTRAL;
-            render_data->color.word = color;
+            position = object->position;
+            position->z.w.i = -1;
+            sprite = object->sprite;
+            sprite->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            sprite->source = viewport_transition_sprite_source;
+            sprite->scale_x = sprite->scale_y = 0;
+            transition = NODE_BODY(object);
+            transition->target_scale = GAME_STATE->map_view.scale;
+            center_x = GAME_STATE->map_view.center_x;
+            position->x.w.i = center_x;
+            transition->target_center_x = center_x;
+            center_y = GAME_STATE->map_view.center_y;
+            position->y.w.i = center_y;
+            transition->target_center_y = center_y;
+            transition->state = 0x10;
+            transition->frames_left = 8;
+            sprite->color.word = COLOR_NEUTRAL;
             /* BYTES: The two words are read through the address of the member; as plain members they change the registers. */
             config_word = (&GAME_STATE->map_view.corner)->word;
-            render_data->angle_y = 0;
-            render_data->angle_x = 0;
-            render_data->angle_y = 0;
-            render_data->angle_x = 0;
+            /* The transition resets both angles twice. */
+            sprite->angle_x = sprite->angle_y = 0;
+            sprite->angle_x = sprite->angle_y = 0;
             /* BYTES: Halfword stores change the viewport setup. */
-            *(s32 *)&object_state->view_x = config_word;
+            *(s32 *)&transition->view_x = config_word;
             /* BYTES: Halfword stores change the viewport setup. */
-            *(s32 *)&object_state->target_x = config_word;
+            *(s32 *)&transition->target_x = config_word;
             config_word = (&GAME_STATE->map_view.size)->word;
             /* BYTES: Halfword stores change the viewport setup. */
-            *(s32 *)&object_state->view_width = config_word;
+            *(s32 *)&transition->view_width = config_word;
             /* BYTES: Halfword stores change the viewport setup. */
-            *(s32 *)&object_state->target_width = config_word;
-            flags = dungeon_floor_flags;
-            object_state->frames_left = 4;
-            object_state->unk_18 = 0;
-            dungeon_floor_flags = flags | FLOOR_MAP_VIEW_CREATED;
+            *(s32 *)&transition->target_width = config_word;
+            transition->frames_left = 4;
+            transition->unk_18 = 0;
+            dungeon_floor_flags |= FLOOR_MAP_VIEW_CREATED;
         }
     }
 }

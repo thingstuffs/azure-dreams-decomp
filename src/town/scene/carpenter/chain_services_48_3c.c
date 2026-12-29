@@ -7,9 +7,9 @@
 
 // Calls two callbacks with shared arguments, passing the first callback's result to the second, and returns the second's.
 s32 set_town_map_for_selected_building(void) {
-    s32 callbackResult;
+    s32 slot_count;
 
-    callbackResult = town_scene_root->services->CheckBuildBuildingLandNo(carpenter_selected_building_id,
+    slot_count = town_scene_root->services->CheckBuildBuildingLandNo(carpenter_selected_building_id,
         scene_service_arguments);
-    return town_scene_root->services->town_map_set(scene_service_arguments, callbackResult);
+    return town_scene_root->services->town_map_set(scene_service_arguments, slot_count);
 }

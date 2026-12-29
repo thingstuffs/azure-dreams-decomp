@@ -13,7 +13,7 @@
 /* ActorRecord.action_phase of the pose that goes with PLAYER_STATE_IDLE_POSE. */
 enum GolemIdlePosePhase {
     GOLEM_IDLE_POSE_WAIT_FRAMES = 0, /* wait for the end of the running frames */
-    GOLEM_IDLE_POSE_HOLD = 1, /* hold the pose until a button is pressed */
+    GOLEM_IDLE_POSE_HOLD = 1, /* hold the pose until a button is held while Select is not */
 };
 
 /* After Golem's frames end, holds it in its alternate pose until a button is held without Select, then restores its
@@ -35,7 +35,7 @@ void update_golem_idle_pose(ActorRecord *entity, ObjectPosition *position, Sprit
         break;
     case GOLEM_IDLE_POSE_HOLD:
     {
-        s32 scene_flags = scene_data->buttons;
+        s32 held_buttons = scene_data->controller.held;
 
         /*
          * BUG: Select blocks the Golem idle reservation's release and leaves its normal callback null. The
@@ -43,7 +43,7 @@ void update_golem_idle_pose(ActorRecord *entity, ObjectPosition *position, Sprit
          * familiar to leave its tile, but this Golem still cannot move while Select blocks completion, so Koh can
          * enter its tile. Found and documented by the Azure Dreams community (adrando.com/guide/bugs.html).
          */
-        if (!(scene_flags & PAD_SELECT) && (scene_flags & 0xFFFF)) {
+        if (!(held_buttons & PAD_SELECT) && (held_buttons & 0xFFFF)) {
             sprite->frameTable = golem_direction_frames;
             select_sprite_entry(sprite,
                 golem_direction_frames[NEAREST_DIRECTION(scene_data->view.camera_rotation.parts.viewAngle + actor->creature.facing)], 0);

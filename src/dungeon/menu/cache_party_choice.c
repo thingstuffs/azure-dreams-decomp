@@ -22,16 +22,16 @@ void shade_party_choices(CachedPartyChoice *choice)
     s32 index;
 
     for (index = 0; index < choice->actor_count; index++) {
-        AnimatedSelectionEntry *entry = choice->entries[index];
+        ObjectNodeHeader *entry = choice->entries[index];
         const u8 *row = cached_party_shade_keys[index];
         s32 start = cached_party_shade_colors[row[choice->previous_index]].c.r;
         s32 end = cached_party_shade_colors[row[choice->selected_index]].c.r;
         s32 delta = (end - start) * choice->transition_tick / choice->transition_frames;
-        MenuDisplayNode *node = entry->display;
+        MenuDisplayNode *node = menu_entry_display_head(entry);
 
-        node->block->color.c.r = start + delta;
-        node->block->color.c.g = node->block->color.c.r;
-        node->block->color.c.b = node->block->color.c.r;
+        node->block->fields.color.c.r = start + delta;
+        node->block->fields.color.c.g = node->block->fields.color.c.r;
+        node->block->fields.color.c.b = node->block->fields.color.c.r;
     }
 }
 
@@ -41,7 +41,7 @@ void position_cached_party_choice_entries(CachedPartyChoice *choice)
     s32 index;
 
     for (index = 0; index < choice->actor_count; index++) {
-        MenuDisplayNode *node = choice->entries[index]->display;
+        MenuDisplayNode *node = menu_entry_display_head(choice->entries[index]);
         const u8 *row = cached_party_shade_keys[index];
 
         {
@@ -86,7 +86,7 @@ s32 find_party_choice(CachedPartyChoice *choice, s32 actor_index)
 }
 
 
-/* Open and advance the selectors using their own callback bindings. */
+/* Position, shade and sort the party choices, and switch to idle_party_choice once the transition's frames are over. */
 void advance_party_choice_transition(CachedPartyChoice *choice)
 {
     reorder_party_choices(choice);
@@ -104,7 +104,7 @@ void spread_party_choices(CachedPartyChoice *choice)
         choice->animate = idle_party_choice;
     }
     for (index = 0; index < choice->actor_count; index++) {
-        MenuDisplayNode *node = choice->entries[index]->display;
+        MenuDisplayNode *node = menu_entry_display_head(choice->entries[index]);
         node->block->fields.x = choice->spacing * index - 92;
     }
     choice->spacing += (40 - choice->spacing) >> 3;
@@ -137,7 +137,8 @@ void resume_party_choice_transition(CachedPartyChoice *choice)
     }
 }
 
-/* Read controller input and start the selected actor preview. */
+/* Read directional input and change the selected actor and its preview; if that cannot be done at once, retry on
+ * later updates. */
 void poll_party_choice_input(CachedPartyChoice *choice)
 {
     GameWork *input;
@@ -145,7 +146,7 @@ void poll_party_choice_input(CachedPartyChoice *choice)
 
     input = &g_game_work;
     delta = 0;
-    if (input->buttons != 0) {
+    if (input->controller.held != 0) {
         READ_CACHED_CHOICE_DIRECTION(choice, input, delta);
         if (delta != 0) {
             SD_Call(AUDIO_CURSOR_MOVE);
@@ -172,7 +173,7 @@ void update_party_choice(CachedPartyChoice *choice)
     poll_party_choice_input(choice);
 }
 
-/* Return the actor ID selected in the preview panel. */
+/* Returns the menu actor index of the party member selected in the list. */
 s32 get_party_choice_selection(ObjectNodeHeader *node)
 {
     CachedPartyChoice *choice = NODE_BODY(node);
@@ -249,7 +250,7 @@ void place_party_choice_focus(CachedPartyChoice *choice)
 
         do {
             s32 x = cached_party_focus_positions[choice->focus_column][choice->focus_step - 2];
-            MenuDisplayBlock *block = choice->entries[row]->display->block;
+            MenuDisplayBlock *block = menu_entry_display_head(choice->entries[row])->block;
 
             if (row != 0) {
                 x += choice->spacing;
@@ -269,14 +270,14 @@ void ease_cached_party_choice_focus(CachedPartyChoice *choice)
         s32 column = choice->focus_column;
         s32 step = choice->focus_step;
         s32 target = cached_party_focus_targets[column][step - 1];
-        MenuDisplayBlock *block = choice->entries[row]->display->block;
+        MenuDisplayBlock *block = menu_entry_display_head(choice->entries[row])->block;
         s32 x = block->fields.x;
         s32 distance;
         s32 current;
 
         distance = target + (column != 0 ? 3 : -3) - x;
         /* BYTES: Read X through the entry again. Using block makes the function 28 bytes shorter. */
-        current = choice->entries[row]->display->block->fields.x;
+        current = menu_entry_display_head(choice->entries[row])->block->fields.x;
         block->fields.x = current + (row != 0 ? distance + choice->spacing : distance) / 4;
     }
     if (choice->focus_step == 1) {
@@ -317,7 +318,7 @@ void reorder_party_choices(CachedPartyChoice *choice)
     s32 index;
 
     for (index = 0; index < choice->actor_count; index++) {
-        ordered[index] = (ObjectNodeHeader *)choice->entries[index];
+        ordered[index] = choice->entries[index];
     }
     position_cached_party_choice_entries(choice);
     shade_party_choices(choice);

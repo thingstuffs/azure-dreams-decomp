@@ -27,7 +27,8 @@
 #include "dungeon/actor/state_ids.h"
 
 
-/* Keeps Saber asleep, handling damage, pushes, lifts and turns, until it wakes; then returns to its behavior. */
+/* Keeps the monster asleep, passing its turns with a 1 in 8 chance to wake near the player, then plays its wake-up
+ * frames and resumes its actions. */
 void update_sleeping_grounded_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     DungeonGlobalStatus *status;
     s32 actor_flags;
@@ -37,7 +38,7 @@ void update_sleeping_grounded_monster(ActorRecord *body, ObjectPosition *positio
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, saber_direction_frames_2, actor->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, saber_sleep_direction_frames, actor->creature.facing);
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->action_phase++;
@@ -87,9 +88,9 @@ void update_sleeping_grounded_monster(ActorRecord *body, ObjectPosition *positio
             on_actor_status_updated(actor);
             if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
                 SpriteFrameState *origin = &reference_tile_object;
-                s8 tile = sprite->room_index;
+                s8 room_index = sprite->room_index;
 
-                if (((tile == origin->room_index) && (tile >= 0)) ||
+                if (((room_index == origin->room_index) && (room_index >= 0)) ||
                     (get_tile_chebyshev_distance(origin, sprite) < 2)) {
                     if (!(generate_random_value() & 7)) {
                         end_actor_status_effects(actor, STATUS_SLEEP);

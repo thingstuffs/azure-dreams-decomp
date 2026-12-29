@@ -16,7 +16,7 @@ void init_player_spun_object(TownObjectRecord *object, ObjectPosition *position,
     NODE_HEADER(object)->update_callback = update_player_spun_object;
     register_node(NODE_HEADER(object), draw_linked_lit_meshes);
 
-    object->unk_66 = 0;
+    object->work_66 = 0;
     mesh->scale[0] = ONE;
     mesh->scale[1] = ONE;
     mesh->scale[2] = ONE;

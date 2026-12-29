@@ -11,20 +11,20 @@
 
 
 /* Looks up an entry and applies conditional overrides for variants 45 through 47. */
-void *lookup_variant_with_flag_overrides(SceneObjectSet *entry_id, s32 unused, s32 person_id)
+void *lookup_variant_with_flag_overrides(SceneObjectSet *set, s32 unused, s32 person_id)
 {
     void *default_result;
 
-    default_result = update_entry_flags_and_get_response(grandpa_house_flag_override_response_entries, grandpa_house_required_entry_flags, entry_id, person_id);
+    default_result = update_entry_flags_and_get_response(grandpa_house_flag_override_response_entries, grandpa_house_required_entry_flags, set, person_id);
 
-    if (person_id == TOWN_PERSON_AUNT && resolve_entry_flag(grandpa_house_flag_override_response_entries, entry_id, TOWN_PERSON_AUNT)) {
+    if (person_id == TOWN_PERSON_AUNT && resolve_entry_flag(grandpa_house_flag_override_response_entries, set, TOWN_PERSON_AUNT)) {
         clear_script_flag_bit(F_sbs35_pad03);
         return grandpa_variant_45_pad03_clear_response;
     }
-    if (person_id == TOWN_PERSON_UNCLE && resolve_entry_flag(grandpa_house_flag_override_response_entries, entry_id, TOWN_PERSON_UNCLE)) {
+    if (person_id == TOWN_PERSON_UNCLE && resolve_entry_flag(grandpa_house_flag_override_response_entries, set, TOWN_PERSON_UNCLE)) {
         return grandpa_variant_46_flag_response;
     }
-    if (person_id == TOWN_PERSON_GRANDPA && resolve_entry_flag(grandpa_house_flag_override_response_entries, entry_id, TOWN_PERSON_GRANDPA)) {
+    if (person_id == TOWN_PERSON_GRANDPA && resolve_entry_flag(grandpa_house_flag_override_response_entries, set, TOWN_PERSON_GRANDPA)) {
         return grandpa_variant_47_flag_response;
     }
     return default_result;

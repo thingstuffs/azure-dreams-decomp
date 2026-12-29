@@ -10,14 +10,15 @@
 
 /* Initialize callback data, invoke the owner callback, and dispatch conditional updates. */
 #include "modules/town_ovl_5ff1d0.h"
+#include "shared/town_building_ids.h"
 
 void start_casino_slot_and_update_flags(void)
 {
-    casino_slot_active_sets = &casino_slot_scene_record;
+    casino_slot_active_sets = casino_slot_object_sets;
     town_scene_root->services->scr_func_sn_casino_slot(0);
 
     if (get_script_flag_mask(F_sbs32_pad24) != 0) {
-        if (is_building_in_slot_first_byte(0xB) != 0) {
+        if (is_building_in_slot_first_byte(TOWN_BUILDING_THEATER) != 0) {
             set_script_flag_bit(F_sbs43_pad12);
             if (get_script_flag_mask(F_sbs43_pad13) == 0) {
                 set_script_flag_bit(F_sbs43_pad11);

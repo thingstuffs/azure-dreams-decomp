@@ -6,24 +6,25 @@
 #include "dungeon/item/actor_target.h"
 #include "dungeon/player.h"
 #include "dungeon/player/item.h"
+#include "dungeon/item.h"
 
 
 /* Dispatches an item effect or equipment update according to the item type. */
-s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_id, s16 other_item_id) {
+s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_selector, s16 secondary_selector) {
     ObjectPosition *position;
     SpriteFrameState *saved_sprite;
     s16 result;
     u8 item_type;
     ActorRecord *actor = &player->actor;
     DungeonItemEntry *equipment_item;
-    DungeonItemEntry *accessory_item;
+    DungeonItemEntry *shield;
 
     position = NODE_HEADER(player)->position;
     saved_sprite = NODE_HEADER(player)->sprite;
     result = 1;
-    selected_item_record_alias.subject.item = select_item_record_pointer(item_id);
-    if (other_item_id != 0) {
-        selected_item_record_alias.secondary_item = select_item_record_pointer(other_item_id);
+    selected_item_record_alias.subject.item = select_item_record_pointer(item_selector);
+    if (secondary_selector != 0) {
+        selected_item_record_alias.secondary_item = select_item_record_pointer(secondary_selector);
     } else {
         selected_item_record_alias.secondary_item = NULL;
     }
@@ -38,11 +39,11 @@ s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_id, s16 other_item
         equip_or_remove_weapon(actor, equipment_item);
         break;
     case ITEM_KIND_SHIELD:
-        accessory_item = NULL;
+        shield = NULL;
         if (selected_item_record_alias.subject.item != actor->creature.shield) {
-            accessory_item = selected_item_record_alias.subject.item;
+            shield = selected_item_record_alias.subject.item;
         }
-        equip_or_remove_shield(actor, accessory_item);
+        equip_or_remove_shield(actor, shield);
         break;
     case ITEM_KIND_HERB:
     case ITEM_KIND_FRUIT:
@@ -58,10 +59,10 @@ s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_id, s16 other_item
     case ITEM_KIND_GOODS:
     case ITEM_KIND_TOWN_ITEM:
     case ITEM_KIND_COIN:
-        result = dispatch_dungeon_category_action(actor, selected_item_record_alias.subject.item, 3, 0);
+        result = dispatch_dungeon_category_action(actor, selected_item_record_alias.subject.item, ITEM_ACTION_FROM_MENU, 0);
         break;
     case ITEM_KIND_EGG:
-        player->held_item = selected_item_record_alias.subject.item;
+        player->action_item = selected_item_record_alias.subject.item;
         begin_player_egg_hatch(player, position, saved_sprite, actor);
         break;
     case ITEM_KIND_FAMILIAR:

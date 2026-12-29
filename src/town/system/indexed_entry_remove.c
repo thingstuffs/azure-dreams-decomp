@@ -7,11 +7,10 @@
 
 /* Frees the familiar record that the item refers to by clearing its species. */
 static void clear_item_familiar_species(DungeonItemEntry *item) {
-    GameState *page = GAME_STATE;
-    page->item_monsters[item->flags & FAMILIAR_RECORD_MASK].species = 0;
+    GameState *game = GAME_STATE;
+    game->item_monsters[item->flags & FAMILIAR_RECORD_MASK].species = 0;
 }
 
-/* Include the public prototypes after the file-private definition to keep its internal linkage. */
 #include "town.h"
 
 /* Removes the indexed item from the list: frees a familiar's snapshot slot, clears the item's first word and closes

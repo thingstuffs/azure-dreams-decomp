@@ -14,8 +14,8 @@
 /* Populate up to five shop item rows with item details and buy or sell prices. */
 void populate_shop_item_rows(ShopWindow *ctx) {
     char price_text[32];
-    s32 item_info;
-    s32 item_value;
+    s32 text_style;
+    s32 price;
     s32 item_index;
     s32 row;
     void *widget_data;
@@ -25,15 +25,15 @@ void populate_shop_item_rows(ShopWindow *ctx) {
     item_index = ctx->page * 5;
     while (row < 5 && item_index < ctx->entry_count) {
         ctx->widgets->rows[0][row]->handler = lookup_item_category_mapped_value(ctx->items[item_index].kind, ctx->items[item_index].subtype);
-        widget_data = create_label_glyph_entries(get_item_label_and_text_style(&ctx->items[item_index], &item_info), item_info);
+        widget_data = create_label_glyph_entries(get_item_label_and_text_style(&ctx->items[item_index], &text_style), text_style);
         ctx->widgets->rows[2][row]->handler = widget_data;
         if (check_shop_entry_type_and_flags(&ctx->items[item_index]) != 0) {
             if (ctx->price_mode == 0) {
-                item_value = get_item_buy_money(&ctx->items[item_index]);
+                price = get_item_buy_money(&ctx->items[item_index]);
             } else {
-                item_value = get_item_sell_money(&ctx->items[item_index]);
+                price = get_item_sell_money(&ctx->items[item_index]);
             }
-            format_int_space_padded(item_value, 8, price_text);
+            format_int_space_padded(price, 8, price_text);
             convert_string_digits_to_small_glyphs(price_text);
             strcat(price_text, shop_price_suffix_text);
             widget_data = alloc_parsed_string(price_text, 0);

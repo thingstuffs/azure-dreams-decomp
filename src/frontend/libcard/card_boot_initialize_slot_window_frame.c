@@ -2,23 +2,23 @@
 #include "frontend/libcard/message.h"
 
 /* Initialize and link two template blocks, applying defaults and a slot-based offset. */
-void card_boot_initialize_slot_window_frame(CardChoiceDisplayNode *node, MenuDisplayBlock *primary, DisplayPositionWords *secondary, s32 slot_index) {
-    MenuDisplayBlock *primary_template = &display_block_defaults;
-    DisplayPositionWords *secondary_template = &display_vector_defaults;
-    s32 *secondary_head;
+void card_boot_initialize_slot_window_frame(CardChoiceDisplayNode *node, MenuDisplayBlock *block, DisplayPositionWords *vector, s32 slot_index) {
+    MenuDisplayBlock *block_defaults = &display_block_defaults;
+    DisplayPositionWords *vector_defaults = &display_vector_defaults;
+    s32 *default_rotation_xy;
 
-    primary->words[0] = primary_template->words[0];
-    secondary_head = &secondary_template->rotation_xy;
-    primary->words[1] = primary_template->words[1];
-    primary->words[2] = primary_template->words[2];
-    primary->words[3] = primary_template->words[3];
+    block->words[0] = block_defaults->words[0];
+    default_rotation_xy = &vector_defaults->rotation_xy;
+    block->words[1] = block_defaults->words[1];
+    block->words[2] = block_defaults->words[2];
+    block->words[3] = block_defaults->words[3];
 
-    secondary->rotation_xy = *secondary_head;
-    secondary->rotation_z_offset_x = secondary_template->rotation_z_offset_x;
-    secondary->offset_yz = secondary_template->offset_yz;
+    vector->rotation_xy = *default_rotation_xy;
+    vector->rotation_z_offset_x = vector_defaults->rotation_z_offset_x;
+    vector->offset_yz = vector_defaults->offset_yz;
 
-    node->block = primary;
-    node->vector = secondary;
+    node->block = block;
+    node->vector = vector;
     node->draw_commands = 0;
 
     node->block->fields.x = -0xA0;

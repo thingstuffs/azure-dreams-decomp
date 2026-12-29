@@ -2,7 +2,7 @@
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/object_node.h"
 #include "shared/actor_status_flags.h"
-/* Pulunpa map selection and actor action and animation updates. */
+/* Pulunpa's behavior: facing frames, turns, and the special action that replaces a familiar. */
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "shared/actor_action_flags.h"
@@ -38,13 +38,12 @@ static __inline__ void set_map(SpriteFrameState *sprite, ActorRecord *actor, u8 
     SELECT_VIEW_FRAMES(sprite, direction_map, actor->creature.facing);
 }
 
-/* Updates dungeon creature actions, facing direction, and animation. */
 /* Dispatches alternate Pulunpa's movement and target actions, handles turn processing, and restores its
  * idle frames. */
 void update_pulunpa_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 direction_aux;
     s32 status_flags;
-    s8 tile_index;
+    s8 room_index;
     u16 action_flags;
 
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
@@ -78,8 +77,8 @@ void update_pulunpa_behavior(ActorRecord *body, ObjectPosition *position, Sprite
             return;
         }
         if (body->action_id != ACTOR_STATE_NO_OP) {
-            if (sprite->frameTable != pulunpa_frame_set_2) {
-                set_map(sprite, actor, pulunpa_frame_set_2);
+            if (sprite->frameTable != pulunpa_alternate_idle_direction_frames) {
+                set_map(sprite, actor, pulunpa_alternate_idle_direction_frames);
             }
             body->action_id = ACTOR_STATE_NO_OP;
         }
@@ -98,8 +97,8 @@ void update_pulunpa_behavior(ActorRecord *body, ObjectPosition *position, Sprite
             apply_pending_actor_level_up(body, position, sprite, actor);
         }
     }
-    tile_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
-    sprite->room_index = tile_index;
+    room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
+    sprite->room_index = room_index;
     if (actor->creature.pending_turn_updates > 0) {
         if (actor->creature.state_flags & ACTOR_PARALYZED) {
             update_actor_status_and_mp(actor);
@@ -152,7 +151,7 @@ void update_pulunpa_behavior(ActorRecord *body, ObjectPosition *position, Sprite
     }
     status_flags = actor->creature.state_flags;
     if (!(status_flags & ACTOR_PLAYER_SIDE)) {
-        if (tile_index >= 0 && (dungeon_rooms[tile_index].flags & ROOM_HOLY_BEAM)) {
+        if (room_index >= 0 && (dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
         } else if (!(status_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
             if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
@@ -167,8 +166,8 @@ void update_pulunpa_behavior(ActorRecord *body, ObjectPosition *position, Sprite
     if (sprite->flags & SPRITE_UPDATED_THIS_FRAME) {
         return;
     }
-    if (sprite->frameTable == pulunpa_frame_set_2) {
+    if (sprite->frameTable == pulunpa_alternate_idle_direction_frames) {
         return;
     }
-    set_map(sprite, actor, pulunpa_frame_set_2);
+    set_map(sprite, actor, pulunpa_alternate_idle_direction_frames);
 }

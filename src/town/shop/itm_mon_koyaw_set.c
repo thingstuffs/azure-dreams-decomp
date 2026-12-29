@@ -7,21 +7,21 @@
 
 /* itm_mon_koyaw_set: Stores the item in the given town slot; for a familiar, also copies its monster record there and
  * points the item at it. */
-void itm_mon_koyaw_set(s32 slot, DungeonItemEntry *entry, TownSlotSnapshot *snapshot, s8 record_byte)
+void itm_mon_koyaw_set(s32 slot, DungeonItemEntry *entry, TownSlotSnapshot *snapshot, s8 taken_from_hut)
 {
-    u8 *flags;
+    u8 *entry_base;
     u8 *copy_flags;
     u8 *copy_page;
     u8 *record_base;
     s32 flag_bits;
     s32 flags_offset;
 
-    flags = (u8 *)0x80010000;
-    flags += slot * 4;
-    flags[0x980] = entry->subtype;
-    flags[0x981] = entry->kind;
-    flags[0x982] = entry->amount;
-    flags[0x983] = entry->flags;
+    entry_base = (u8 *)0x80010000;
+    entry_base += slot * 4;
+    entry_base[0x980] = entry->subtype;
+    entry_base[0x981] = entry->kind;
+    entry_base[0x982] = entry->amount;
+    entry_base[0x983] = entry->flags;
 
     if (entry->kind == ITEM_KIND_FAMILIAR) {
         GAME_STATE->town_monsters[slot] = *snapshot;
@@ -33,7 +33,7 @@ void itm_mon_koyaw_set(s32 slot, DungeonItemEntry *entry, TownSlotSnapshot *snap
         flag_bits &= 0xC0;
         flag_bits |= slot;
         copy_flags[0x983] = flag_bits;
-        record_base[0xAC4] = record_byte;
+        record_base[0xAC4] = taken_from_hut;
     }
 }
 

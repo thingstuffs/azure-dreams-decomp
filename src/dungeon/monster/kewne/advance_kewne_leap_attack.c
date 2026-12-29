@@ -17,8 +17,9 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Updates the actor's directional motion and animation across three action states. */
-void advance_kewne_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Runs the windup, strike and finish of Kewne's leap. Resolves damage on entering frame 5 or off screen, then spends
+ * MP at the finish. */
+void advance_kewne_lunge_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 delta_x;
     s32 delta_y;
     s32 direction;
@@ -40,7 +41,7 @@ void advance_kewne_leap_attack(ActorRecord *body, ObjectPosition *motion, Sprite
         if (body->height_offset.parts.high != 0) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, kewne_leap_attack_direction_frames, actor->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, kewne_lunge_attack_direction_frames, actor->creature.facing);
         body->action_timer = 0;
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         body->action_phase++;

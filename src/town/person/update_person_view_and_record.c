@@ -18,7 +18,7 @@
 /* Tracks idle time, runs the person's callback, and updates the sprite for its heading and mirror flag. */
 void update_kewne_follower(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     GameWork *work = &g_game_work;
-    Fixed1616 buf[6];
+    Fixed1616 last_position[6];
     s32 index;
     u16 flag_value;
 
@@ -28,16 +28,16 @@ void update_kewne_follower(TownObjectRecord *object, ObjectPosition *position, S
         return;
     }
 
-    load_position_history_entry(buf, 0);
-    if (buf[0].w.i != view_reference_entity.x.w.i || buf[1].w.i != view_reference_entity.y.w.i ||
-        buf[2].w.i != view_reference_entity.z.w.i || is_runtime_script_or_map_change_pending() != 0 ||
-        (work->buttons & PAD_DIRECTIONS) != 0) {
+    load_position_history_entry(last_position, 0);
+    if (last_position[0].w.i != view_reference_entity.x.w.i || last_position[1].w.i != view_reference_entity.y.w.i ||
+        last_position[2].w.i != view_reference_entity.z.w.i || is_runtime_script_or_map_change_pending() != 0 ||
+        (work->controller.held & PAD_DIRECTIONS) != 0) {
         push_position_history();
-        object->unk_90 = 0;
+        object->work_90 = 0;
     } else {
-        object->unk_90++;
-        if (object->unk_90 > 100) {
-            object->unk_90 = 100;
+        object->work_90++;
+        if (object->work_90 > 100) {
+            object->work_90 = 100;
         }
     }
     object->state_callback(object, position, sprite);

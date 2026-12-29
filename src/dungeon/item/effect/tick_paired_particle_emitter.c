@@ -11,12 +11,13 @@
 #include "dungeon/item_callbacks_api.h"
 #include "dungeon/item/effect.h"
 
-/* Spawns two particle effects at the source position, decrements the remaining count and marks the emitter for removal when it reaches zero. */
+/* Spawns two particles above the source by the actor's height and a small random lift, and after the last count
+ * removes the emitter and ends its pending action. */
 void tick_paired_particle_emitter(PairedParticleEmitterState *emitter) {
     s32 effect_index;
     OrbitingParticleBody *effect_state;
     ObjectNodeHeader *effect_item;
-    SpriteFrameState *effect_block;
+    SpriteFrameState *sprite;
     ObjectPosition *effect_pos;
     s32 random_values[3];
 
@@ -37,13 +38,13 @@ void tick_paired_particle_emitter(PairedParticleEmitterState *emitter) {
             effect_pos->z.w.i = emitter->origin->z.w.i - entity_height_offsets[emitter->source_actor->creature.species]
                 - (random_values[2] & 0xF);
             effect_state->orbit_center = emitter->origin;
-            effect_block = effect_item->sprite;
-            effect_block->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            effect_block->source = orbiting_particle_sprite_source;
+            sprite = effect_item->sprite;
+            sprite->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            sprite->source = orbiting_particle_sprite_source;
             if (effect_index != 0) {
-                effect_block->tpage_abr = BLEND_ADD;
+                sprite->tpage_abr = BLEND_ADD;
             } else {
-                effect_block->tpage_abr = BLEND_ADD_QUARTER;
+                sprite->tpage_abr = BLEND_ADD_QUARTER;
             }
             effect_state->ticks_left = 8;
             effect_state->flickering = effect_index;

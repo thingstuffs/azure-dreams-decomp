@@ -13,7 +13,7 @@
 #include "dungeon/data.h"
 
 /* Creates an effect offset from its source with randomized motion. */
-void create_short_lived_child_particle(ObjectNodeHeader *parent, s16 effect_param, s32 state_value, s16 offset_x, s16 offset_y,
+void create_short_lived_child_particle(ObjectNodeHeader *parent, s16 effect_param, s32 launch_color, s16 offset_x, s16 offset_y,
                    s16 offset_z, s32 motion_z)
 {
     ColoredLinearParticleBody *effect_state;
@@ -36,7 +36,7 @@ void create_short_lived_child_particle(ObjectNodeHeader *parent, s16 effect_para
         effect_state->ticks_remaining = 8;
         effect_state->total_ticks = 8;
         register_node(effect, child_particle_draw_address);
-        effect_state->launch_color.word = state_value;
-        effect_state->display_color = state_value;
+        effect_state->launch_color.word = launch_color;
+        effect_state->display_color = launch_color;
     }
 }

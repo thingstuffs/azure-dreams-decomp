@@ -14,7 +14,7 @@ enum TurnActionCode {
     TURN_ACTION_ABILITY_1 = 1,
     TURN_ACTION_ABILITY_2 = 2,
     TURN_ACTION_ABILITY_3 = 3,
-    TURN_ACTION_UNUSED = 4, /* nothing stores it; the switches list it beside default */
+    TURN_ACTION_UNUSED = 4, /* the familiar menu never offers it; some switches list it beside default */
     TURN_ACTION_COMBINED_1 = 5,
     TURN_ACTION_COMBINED_2 = 6,
     TURN_ACTION_COMBINED_3 = 7,

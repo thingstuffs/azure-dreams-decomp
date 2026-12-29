@@ -14,7 +14,9 @@ struct ObjectNodeHeader;
 /* Position and sprite state for a floor object. Each slot has a matching
  * floor_objects entry. The attached node is cleared when the slot is freed. */
 typedef struct DungeonFloorObjectPosition {
-    u8 pad_00[6];
+    void *frame_entry; /* this member, the next two, sprite_source and flags stand where SpriteFrameState has them: the frame step takes both */
+    s8 frame_index;
+    s8 frame_ticks;
     u8 x;
     u8 y;
     struct SpritePartTexture *sprite_source; /* 0: nothing is drawn */

@@ -28,7 +28,7 @@ s32 register_node(ObjectNodeHeader *node, s32 (*draw_callback)())
                 registered_draw_objects[slot] = node;
             }
             success = 1;
-            node->draw_prev = (ObjectNodeHeader *)&registered_draw_objects[slot];
+            node->draw_prev = &registered_draw_objects[slot];
             node->draw_slot = slot;
             return success;
         }
@@ -49,7 +49,7 @@ s32 register_node(ObjectNodeHeader *node, s32 (*draw_callback)())
                     registered_draw_callbacks[first_free] = draw_callback;
                     registered_draw_objects[first_free] = node;
                     success = 1;
-                    node->draw_prev = (ObjectNodeHeader *)&registered_draw_objects[first_free];
+                    node->draw_prev = &registered_draw_objects[first_free];
                     node->draw_slot = first_free;
                     return success;
                 }
@@ -59,7 +59,7 @@ s32 register_node(ObjectNodeHeader *node, s32 (*draw_callback)())
         registered_draw_callbacks[last_free] = draw_callback;
         registered_draw_objects[last_free] = node;
         success = 1;
-        node->draw_prev = (ObjectNodeHeader *)&registered_draw_objects[last_free];
+        node->draw_prev = &registered_draw_objects[last_free];
         node->draw_slot = last_free;
         return success;
     }

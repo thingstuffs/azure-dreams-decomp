@@ -20,7 +20,7 @@ struct CachedFusionMenu;
 void poll_fusion_cancel(struct CachedFusionMenu *menu);
 
 typedef struct CachedFusionResult {
-    StorageDisplayBlock blocks[4];
+    MenuDisplayBlock blocks[4];
     ItemMenuDisplayPosition vectors[4];
     ItemMenuPart parts[4];
     s32 phase;

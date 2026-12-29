@@ -7,7 +7,7 @@
 /* Observed save-menu body prefix. The callback itself belongs to the
  * ObjectNodeHeader preceding this body, not to any of these members. */
 typedef struct CardSaveMenuBody {
-    void *backdrop;
+    struct ObjectNodeHeader *backdrop;
     struct ObjectNodeHeader *slot_details;
     struct ObjectNodeHeader *heading;
     struct ObjectNodeHeader *slots[5];

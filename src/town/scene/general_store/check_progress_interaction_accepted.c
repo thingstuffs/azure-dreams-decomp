@@ -3,7 +3,7 @@
 #include "town/scene.h"
 #include "town/scene/hooks.h"
 
-/* Returns whether either interaction check accepts the fixed ID/type pair 13 and 3. */
+/* Returns 1 if the player holds or carries octopus dumplings, else 0. */
 s32 has_held_or_carried_octopus_dumplings(void) {
     s32 result = 0;
 

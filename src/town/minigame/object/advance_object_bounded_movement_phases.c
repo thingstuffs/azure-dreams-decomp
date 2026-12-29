@@ -3,18 +3,27 @@
 #include "town/minigame/object.h"
 #include "shared/game_state.h"
 
+enum {
+    BOUNDED_IDLE = 0,
+    BOUNDED_OUT_Y = 1,
+    BOUNDED_OUT_X = 2,
+    BOUNDED_BACK_X = 3,
+    BOUNDED_BACK_Y = 4
+};
 
-/* Advance the object through bounded movement phases and trigger a timed event. */
+
+/* Moves the object along its path when the linked object asks; on one leg, town money ending in 777 makes a sprite
+ * effect appear. */
 void advance_object_bounded_movement_phases(BoundedMovementObject *object, ObjectPosition *position) {
     ObjectPosition event_pos;
     u16 linked_state;
     TownObjectRecord *linked = object->linked_object;
 
     linked_state = linked->phase;
-    if ((linked_state & 1) && object->movement_state == 0)
+    if ((linked_state & 1) && object->movement_state == BOUNDED_IDLE)
         object->movement_state = linked_state;
     switch (object->movement_state) {
-    case 1:
+    case BOUNDED_OUT_Y:
         position->y.v += WORLD_UNITS(4);
         if (position->y.v > 0x023FFFFF) {
             position->y.v = WORLD_UNITS(0x240);
@@ -23,7 +32,7 @@ void advance_object_bounded_movement_phases(BoundedMovementObject *object, Objec
         }
         return;
 
-    case 2:
+    case BOUNDED_OUT_X:
         position->x.v += WORLD_UNITS(4);
         if (position->x.v == WORLD_UNITS(0x1000)) {
             if ((GAME_STATE->town_money % 1000U) == 777U) {
@@ -35,12 +44,12 @@ void advance_object_bounded_movement_phases(BoundedMovementObject *object, Objec
         }
         if (position->x.v > 0x105FFFFF) {
             position->x.v = WORLD_UNITS(0x1060);
-            object->movement_state = 0;
+            object->movement_state = BOUNDED_IDLE;
             return;
         }
         return;
 
-    case 3:
+    case BOUNDED_BACK_X:
         position->x.v += WORLD_UNITS(-4);
         if (position->x.v <= WORLD_UNITS(0xFA0)) {
             position->x.v = WORLD_UNITS(0xFA0);
@@ -50,14 +59,14 @@ void advance_object_bounded_movement_phases(BoundedMovementObject *object, Objec
         object->movement_state++;
         return;
 
-    case 4:
+    case BOUNDED_BACK_Y:
         position->y.v += WORLD_UNITS(-4);
         if (position->y.v > WORLD_UNITS(0x230))
             return;
         position->y.v = WORLD_UNITS(0x230);
-        object->movement_state = 0;
+        object->movement_state = BOUNDED_IDLE;
         return;
-    case 0:
+    case BOUNDED_IDLE:
         return;
     }
 }

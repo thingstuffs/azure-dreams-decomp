@@ -30,9 +30,9 @@
  * to its behavior. */
 void update_sleeping_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     s32 entity_flags;
-    u16 action_value;
-    u16 value_offset;
-    DungeonGlobalStatus *global_base;
+    u16 height_offset;
+    u16 bob_offset;
+    DungeonGlobalStatus *dungeon_status;
 
     switch (body->action_phase) {
     case ACTOR_REST_BEGIN:
@@ -44,8 +44,8 @@ void update_sleeping_u_boat(ActorRecord *body, ObjectPosition *position, SpriteF
         body->action_phase++;
         return;
     case ACTOR_REST_WAIT:
-        global_base = &g_dungeon_status;
-        if (global_base->flags & TURN_ACTORS_MOVE) {
+        dungeon_status = &g_dungeon_status;
+        if (dungeon_status->flags & TURN_ACTORS_MOVE) {
             return;
         }
         if (entity->creature.hp_delta != 0) {
@@ -54,7 +54,7 @@ void update_sleeping_u_boat(ActorRecord *body, ObjectPosition *position, SpriteF
             }
         }
         if (entity->creature.mp == 0) {
-            if (global_base->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
+            if (dungeon_status->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                 return;
             }
             begin_actor_out_of_mp(body, position, sprite, entity);
@@ -70,11 +70,11 @@ void update_sleeping_u_boat(ActorRecord *body, ObjectPosition *position, SpriteF
         }
         if (entity_flags & ACTOR_LIFTED) {
             begin_carried_actor_state(body, position, sprite, entity);
-            action_value = body->height_offset.parts.high;
-            value_offset = body->action_work.parts.high;
+            height_offset = body->height_offset.parts.high;
+            bob_offset = body->action_work.parts.high;
             body->action_work.parts.high = 0;
             body->action_count = 0;
-            body->height_offset.parts.high = action_value - value_offset;
+            body->height_offset.parts.high = height_offset - bob_offset;
             update_u_boat_parent_motion(body, position, sprite, entity);
             return;
         }
@@ -82,10 +82,10 @@ void update_sleeping_u_boat(ActorRecord *body, ObjectPosition *position, SpriteF
             return;
         }
         if (has_pending_actor_or_turn_action(entity) != 0) {
-            ActorRecord *owner = primary_actor_record;
+            ActorRecord *primary_actor = primary_actor_record;
 
             if (move_actor_after_in_turn_order(entity,
-                    NODE_BODY(owner->creature.previous_actor_header)) != 0) {
+                    NODE_BODY(primary_actor->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
@@ -93,9 +93,9 @@ void update_sleeping_u_boat(ActorRecord *body, ObjectPosition *position, SpriteF
         on_actor_status_updated(entity);
         if (get_entity_effect_value(&entity->creature, STATUS_SLEEP) != 0) {
             SpriteFrameState *origin = &reference_tile_object;
-            s8 tile = sprite->room_index;
+            s8 room_index = sprite->room_index;
 
-            if (((tile == origin->room_index) && (tile >= 0)) ||
+            if (((room_index == origin->room_index) && (room_index >= 0)) ||
                 (get_tile_chebyshev_distance(origin, sprite) < 2)) {
                 if (!(generate_random_value() & 7)) {
                     end_actor_status_effects(entity, STATUS_SLEEP);

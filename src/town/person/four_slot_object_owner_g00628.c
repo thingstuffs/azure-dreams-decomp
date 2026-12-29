@@ -1,11 +1,11 @@
-/* Four slot object owner. */
 #include "town/person/four_slot_object_owner_g00628.h"
 #include "town/menu.h"
 #include "town/person.h"
 #include "town/shop.h"
 #include "shared/object_node.h"
 
-/* Initialize slot data and offsets, then configure the object. */
+/* Sets up the display parts of a storage menu: frames, strips, cursor pair, item columns and cursor, then refreshes
+ * the display. */
 void initialize_storage_owner_menu_parts(StorageMenuObject *obj) {
     s32 slot_index;
 

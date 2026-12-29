@@ -28,47 +28,53 @@
 #include "shared/gpu_packets.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Updates actor action states, movement, and impact effects. */
+enum { SPELL_ELEMENT_COUNT = 3 };
+
+#define INIT_IFRIT_IMPACT(state, ticks, image, node, caster) { \
+    (state)->color_step = 0; \
+    (state)->lifetime = (ticks); \
+    (image) = (node)->sprite; \
+    (image)->animation_resource = (caster)->animation_resource; \
+    (image)->scale_x = (image)->scale_y = ONE; \
+    (image)->flags = (caster)->flags; \
+}
+
 /* Starts a targeted spell with two rows of effects, emits impact particles at the sprite attachment, then
  * restores idle. */
 void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     SVECTOR pos;
     SVECTOR delta;
-    u32 anim_id;
-    s16 special_mode;
-    s32 special_test;
-    s32 particle_count;
+    s16 combined_cast;
+    s32 particle_index;
     ActorAbility *ability;
     ObjectNodeHeader *effect;
     ActorImpactEffectBody *effect_state;
-    struct SpriteFrameState *target_sprite;
-    void (*callback)(ActorImpactEffectBody *, ObjectPosition *, SpriteFrameState *);
-    ActorRecord *player_state;
+    struct SpriteFrameState *target_or_effect_sprite;
     ActorRecord *special_target;
     s32 abs_x;
     s32 abs_y;
     s32 flags;
 
-    special_mode = 0;
+    combined_cast = 0;
     switch (body->action_phase) {
     case ACTOR_HELD_SPELL_CAST:
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
-                special_mode = 1;
+                combined_cast = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
-                special_mode = 1;
+                combined_cast = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_2:
                 ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
-                special_mode = 1;
+                combined_cast = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_1:
                 ability = &actor->creature.abilities[0];
@@ -95,20 +101,18 @@ void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
         }
         if (ability->id != 0) {
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
-            special_test = special_mode;
-            if (special_test != 0) {
+            if (combined_cast != 0) {
                 special_target = primary_actor_record;
                 actor->creature.target = special_target;
-                target_sprite = NODE_HEADER(special_target)->sprite;
-                actor->creature.target_tile_x = target_sprite->tile_x;
-                actor->creature.target_tile_y = target_sprite->tile_y;
+                target_or_effect_sprite = NODE_HEADER(special_target)->sprite;
+                actor->creature.target_tile_x = target_or_effect_sprite->tile_x;
+                actor->creature.target_tile_y = target_or_effect_sprite->tile_y;
             } else {
-                anim_id = ability->id;
-                if (spell_definitions[anim_id].aim == SPELL_AIM_TARGET) {
+                if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
                     if (actor->creature.target != 0) {
-                        target_sprite = NODE_HEADER(actor->creature.target)->sprite;
-                        actor->creature.target_tile_x = target_sprite->tile_x;
-                        actor->creature.target_tile_y = target_sprite->tile_y;
+                        target_or_effect_sprite = NODE_HEADER(actor->creature.target)->sprite;
+                        actor->creature.target_tile_x = target_or_effect_sprite->tile_x;
+                        actor->creature.target_tile_y = target_or_effect_sprite->tile_y;
                     }
                 } else {
                     actor->creature.target = scan_actor_along_heading(
@@ -124,10 +128,10 @@ void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
             pos.vx = motion->x.w.i;
             pos.vy = motion->y.w.i;
             pos.vz = motion->z.w.i;
-            if (create_actor_spell_effect(actor, ability, special_mode, &body->action_state_flags) != 0) {
+            if (create_actor_spell_effect(actor, ability, combined_cast, &body->action_state_flags) != 0) {
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
                 play_sound_if_enabled(AUDIO_SPELL_CAST);
-                create_two_row_object_group(&pos, (ability->id - 1) % 3);
+                create_two_row_object_group(&pos, (ability->id - 1) % SPELL_ELEMENT_COUNT);
                 body->action_timer = 30000; body->action_phase++;
                 return;
             }
@@ -135,9 +139,8 @@ void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
         } else {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            player_state = primary_actor_record;
             g_dungeon_status.active_actor = 0;
-            player_state->action_data.halves.high--;
+            primary_actor_record->action_data.halves.high--;
             advance_status_timers(actor);
             actor->creature.pending_turn_updates--;
             body->action_callback.handler = dispatch_monster_actions_without_special;
@@ -176,15 +179,10 @@ void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
                         motion->y.w.i + delta.vy;
                     effect->position->z.w.i =
                         motion->z.w.i + delta.vz;
-                    effect_state->color_step = 0;
-                    effect_state->lifetime = 4;
-                    target_sprite = effect->sprite;
-                    target_sprite->animation_resource = sprite->animation_resource;
-                    target_sprite->scale_x = target_sprite->scale_y = ONE;
-                    target_sprite->flags = sprite->flags;
-                    target_sprite->clut = sprite->clut;
-                    target_sprite->color.word = sprite->color.word;
-                    select_sprite_entry(target_sprite, 0x2D, 0);
+                    INIT_IFRIT_IMPACT(effect_state, 4, target_or_effect_sprite, effect, sprite);
+                    target_or_effect_sprite->clut = sprite->clut;
+                    target_or_effect_sprite->color.word = sprite->color.word;
+                    select_sprite_entry(target_or_effect_sprite, 0x2D, 0);
                 }
             }
         }
@@ -196,13 +194,11 @@ void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
         }
 
         if (body->action_state_flags & IFRIT_IMPACT_SPARKS) {
-            particle_count = 7;
-            callback = tick_object_motion_and_expire;
-            while (particle_count >= 0) {
+            for (particle_index = 7; particle_index >= 0; particle_index--) {
                 effect = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
                 if (effect != 0) {
                     register_node(effect, project_sprite_chain);
-                    effect->update_callback = callback;
+                    effect->update_callback = tick_object_motion_and_expire;
                     effect->position->x.w.i =
                         motion->x.w.i + delta.vx + (rand() & 0xF) - 8;
                     effect->position->y.w.i =
@@ -216,19 +212,13 @@ void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
                     effect->position->velocity_z.v =
                         -(rand() & 0xFF) << 12;
                     effect_state = NODE_BODY(effect);
-                    effect_state->color_step = 0;
-                    effect_state->lifetime = 7;
-                    target_sprite = effect->sprite;
-                    target_sprite->animation_resource = sprite->animation_resource;
-                    target_sprite->scale_x = target_sprite->scale_y = ONE;
-                    target_sprite->flags = sprite->flags;
-                    target_sprite->clut = sprite->clut - CLUT_ROWS(2);
-                    target_sprite->tpage_abr = BLEND_ADD_QUARTER;
-                    target_sprite->color.word = COLOR_NEUTRAL;
-                    target_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                    select_sprite_entry(target_sprite, 0x2F, 0);
+                    INIT_IFRIT_IMPACT(effect_state, 7, target_or_effect_sprite, effect, sprite);
+                    target_or_effect_sprite->clut = sprite->clut - CLUT_ROWS(2);
+                    target_or_effect_sprite->tpage_abr = BLEND_ADD_QUARTER;
+                    target_or_effect_sprite->color.word = COLOR_NEUTRAL;
+                    target_or_effect_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+                    select_sprite_entry(target_or_effect_sprite, 0x2F, 0);
                 }
-                particle_count--;
             }
         }
 

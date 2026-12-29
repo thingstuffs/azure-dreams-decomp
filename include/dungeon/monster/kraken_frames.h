@@ -7,7 +7,7 @@
 extern u8 kraken_hurt_direction_frames[];
 extern u8 kraken_direction_frames[];
 extern u8 kraken_sleep_direction_frames[ ];
-extern u8 kraken_frame_set_6[];
+extern u8 kraken_reset_direction_frames[];
 
 extern u8 kraken_charge_direction_frames[];
 

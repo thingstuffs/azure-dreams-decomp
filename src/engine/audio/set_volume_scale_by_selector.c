@@ -4,9 +4,9 @@
 #include "slus.h"
 
 /* Stores the CD playback scale in g_volume_scale[2] and reapplies the scaled stream volume. */
-void sound_set_cd_playback_volume_scale(s16 value)
+void sound_set_cd_playback_volume_scale(s16 volume_scale)
 {
-    g_volume_scale[2] = value;
+    g_volume_scale[2] = volume_scale;
     apply_scaled_cd_stream_volume();
 }
 
@@ -17,8 +17,8 @@ void sound_set_voice_gain_scale(s16 value)
 }
 
 /* Sets volume scale [0] / [1] / [2] for selector 2 / 1 / 4; [1] and [2] are re-applied at once. */
-void set_volume_scale_by_selector(s16 scale, s32 stat_index) {
-    switch (stat_index) {
+void set_volume_scale_by_selector(s16 scale, s32 sound_kind) {
+    switch (sound_kind) {
     case SOUND_KIND_STREAM:
         g_volume_scale[2] = scale;
         apply_scaled_cd_stream_volume();

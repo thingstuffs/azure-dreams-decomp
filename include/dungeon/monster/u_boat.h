@@ -6,10 +6,13 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
+#define U_BOAT_BOB_ANGLE_STEP 0x55
+#define U_BOAT_BOB_SHIFT 4
+
 /* Monster-owned imports; preserve their registered declaration contracts. */
 
 /* Facing, countdown, and reference position for the spawned item-action effect. */
-typedef struct ActorItemActionEffectBody {
+typedef struct UBoatSpellEffectBody {
     /* PAD: Bytes 0x00-0x29, 0x2C-0x93, 0x98-0xAB keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x2A];
     s16 facing_angle;
@@ -17,14 +20,14 @@ typedef struct ActorItemActionEffectBody {
     s16 direction_index;
     s16 ticks_remaining;
     u8 pad_98[0x14];
-    void *reference_position;
-} ActorItemActionEffectBody;
+    ObjectPosition *reference_position;
+} UBoatSpellEffectBody;
 
 /* The dark spot that turns on the floor while U-Boat is submerged: phase, fade timer and the actor it follows. */
 /* UBoatDarkSpotBody.phase of update_u_boat_dark_spot. */
 enum UBoatDarkSpotPhase {
     U_BOAT_SPOT_APPEAR = 0,
-    U_BOAT_SPOT_STAY = 1, /* until the U-Boat surfaces, is called back, held (except while the player fuses familiars) or removed, or takes its ready or effect-end frames */
+    U_BOAT_SPOT_STAY = 1, /* until the U-Boat surfaces, is called back, held (except while the player fuses familiars) or removed, or takes its hurt or effect-end frames */
     U_BOAT_SPOT_FADE = 2,
     U_BOAT_SPOT_FADE_TO_SIZE = 3, /* the same, with the size of its owner */
 };
@@ -96,10 +99,10 @@ void begin_u_boat_spell_or_join_attack(ActorRecord *entity, ObjectPosition *posi
 void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_u_boat_scouting(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *entity);
 
-void update_facing_and_spawn_sprite_on_expiry(ActorItemActionEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-extern u8 u_boat_item_action_effect_direction_frames[];
+void update_facing_and_spawn_sprite_on_expiry(UBoatSpellEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+extern u8 uboat_spell_effect_direction_frames[];
 extern u8 u_boat_spell_direction_frames[];
-void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position, SpriteFrameState *visual);
 
 extern ActorActionHandler uboat_callbacks[];
 
@@ -110,7 +113,7 @@ enum UBoatState {
     U_BOAT_STATE_SURFACE = 0x19, /* come up again and take a tile */
 };
 
-#define U_BOAT_SCOUTING_FINISH_TICKS 5 /* counted down to zero in FINISH */
+#define U_BOAT_SCOUTING_FINISH_TICKS 5 /* FINISH counts down from here and ends on the update that finds 0 */
 
 /* ActorRecord.action_phase of the scouting under the floor. */
 enum UBoatScoutingPhase {

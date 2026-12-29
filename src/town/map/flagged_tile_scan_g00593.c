@@ -1,24 +1,27 @@
-/* Flagged tile scan. */
 #include "town/map/flagged_tile_scan_g00593.h"
 #include "slus/tile_key_pair_count_data.h"
 #include "town/map.h"
+#include "dungeon/level/movement_limits.h"
 
-/* Appends an accepted byte pair to the first list and marks its end. */
-void append_valid_key_pair(s32 first_value, s32 second_value, u32 unused_cell) {
+enum { FADE_SCAN_QUARTER_MASK = 0x3FF };
+
+/* Adds a map cell to the list of see-through cells unless it is listed or 64 are held, and ends the list. */
+void append_valid_key_pair(s32 tile_x, s32 tile_y, u32 unused_cell) {
     TileCoordinateRecord *entry;
 
     if (tile_key_pair_count < 64) {
-        if (has_tile_coordinate_pair(first_value, second_value) == 0) {
+        if (has_tile_coordinate_pair(tile_x, tile_y) == 0) {
             entry = &tile_coordinate_records[tile_key_pair_count];
-            entry->tile_x = first_value;
-            entry->tile_y = second_value;
+            entry->tile_x = tile_x;
+            entry->tile_y = tile_y;
             tile_key_pair_count++;
             entry[1].tile_x = 0;
         }
     }
 }
 
-/* Visit and count flagged grid cells along two opposite directions for up to ten steps. */
+/* Marks see-through the run of fadeable cells to both sides of a cell, across dir, up to ten each way. Returns the sum
+ * of the two runs, which counts the start cell twice. */
 s16 mark_see_through_cells_both_ways(s32 dir, s16 start_x, s16 start_y) {
     MapGrid *grid = &scene_geometry;
     u16 *cells;
@@ -73,7 +76,7 @@ s16 mark_see_through_cells_both_ways(s32 dir, s16 start_x, s16 start_y) {
                 append_valid_key_pair((u16)fwd_x, (u16)fwd_y, flags);
                 fwd_count++;
                 /* BYTES: The Y steps follow the X steps; the element (dir_step_x + 8)[forward_dir] scales the index again in the loop. */
-                fwd_y += *(u16 *)(forward_offset + (u8 *)(dir_step_x + 8));
+                fwd_y += *(u16 *)(forward_offset + (u8 *)(dir_step_x + DIRECTION_COUNT));
                 fwd_x += *forward_x;
             } else {
                 fwd_blocked = 1;
@@ -104,7 +107,8 @@ s16 mark_see_through_cells_both_ways(s32 dir, s16 start_x, s16 start_y) {
     return (fwd_count + rev_count);
 }
 
-/* Counts flagged tiles along a direction for up to ten in-bounds positions. */
+/* Looks at up to ten cells along direction for the first fadeable one and marks the run across it. Returns 1 if there
+ * was one, else 0. */
 s32 mark_see_through_rows_along_direction(s16 direction, s16 start_x, s16 start_y) {
     s16 x = start_x;
     s16 y = start_y;
@@ -156,21 +160,22 @@ void clear_see_through_cells_and_list(void) {
     tile_coordinate_records->tile_x = 0;
 }
 
-/* Clears visited tile flags, then scans from the camera's tile in a direction selected by the view angle. */
+/* Clears the see-through marks, then, unless the view angle is a multiple of a quarter turn, marks anew from the tile
+ * of the camera position in direction 0 or 4, by the angle. */
 void refresh_see_through_tiles_from_camera(void) {
-    GameView *state = &g_game_work.view;
-    u32 firstScaledAngle;
-    u32 secondScaledAngle;
+    GameView *view = &g_game_work.view;
+    u32 tile_x;
+    u32 tile_y;
     u32 controlAngle;
 
     clear_see_through_cells_and_list();
-    firstScaledAngle = (u16)state->camera_position.vx >> 6;
-    secondScaledAngle = (u16)state->camera_position.vy >> 6;
-    controlAngle = (u16)state->camera_rotation.parts.viewAngle;
-    if (controlAngle & 0x3FF) {
+    tile_x = (u16)view->camera_position.vx >> TILE_SHIFT;
+    tile_y = (u16)view->camera_position.vy >> TILE_SHIFT;
+    controlAngle = (u16)view->camera_rotation.parts.viewAngle;
+    if (controlAngle & FADE_SCAN_QUARTER_MASK) {
         mark_see_through_rows_along_direction(
             (((ANGLE_QUARTER_TURN - controlAngle) & ANGLE_MASK) - ANGLE_QUARTER_TURN <= ANGLE_HALF_TURN) * 4,
-            firstScaledAngle,
-            secondScaledAngle);
+            tile_x,
+            tile_y);
     }
 }

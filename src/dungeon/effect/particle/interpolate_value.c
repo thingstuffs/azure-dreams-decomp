@@ -10,6 +10,8 @@
 
 #include "dungeon/effect/sprite/ribbon_entries.h"
 
+enum { RIBBON_FRAME_MASK = 3 };
+
 /* Returns the signed 16-bit value at step/7 along the supplied delta from the start value. */
 static __inline__ s16 interpolate_value(s32 delta, s32 step, u16 start)
 {
@@ -87,7 +89,7 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, Object
             render_data->source = texture;
             texture->u0 += effect->segment_index * 4;
             texture = render_data->source;
-            texture->v0 += (effect->frame_counter & 3) * 8;
+            texture->v0 += (effect->frame_counter & RIBBON_FRAME_MASK) * 8;
             for (pair = 0; pair < 2; pair++) {
                 for (axis = 0; axis < 3; axis++) {
                     segment->vertices[pair][axis] = ribbon_vertices[effect->segment_index][row][1 - pair][axis];

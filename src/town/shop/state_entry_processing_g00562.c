@@ -20,16 +20,16 @@ void refresh_entity_slot_snapshot(TownSlotSnapshot *snapshot) {
 void refresh_active_slot_snapshots(void) {
     s32 entry_count;
     s32 entry_index;
-    GameState *state_page;
-    u8 state;
+    GameState *game;
+    u8 item_kind;
 
     entry_count = town_record_capacities[get_monster_hut_size_index()];
-    state_page = GAME_STATE;
+    game = GAME_STATE;
     for (entry_index = 0; entry_index < entry_count; entry_index++) {
-        state = state_page->town_monster_entries[entry_index].kind;
-        if (state != 0) {
-            if (state == ITEM_KIND_FAMILIAR) {
-                refresh_entity_slot_snapshot(&GAME_STATE->town_monsters[state_page->town_monster_entries[entry_index].flags & TOWN_MONSTER_RECORD_MASK]);
+        item_kind = game->town_monster_entries[entry_index].kind;
+        if (item_kind != 0) {
+            if (item_kind == ITEM_KIND_FAMILIAR) {
+                refresh_entity_slot_snapshot(&GAME_STATE->town_monsters[game->town_monster_entries[entry_index].flags & TOWN_MONSTER_RECORD_MASK]);
                 set_resident_bitmap_bit(paired_scene_flag_ids[entry_index]);
             }
         }
@@ -38,25 +38,20 @@ void refresh_active_slot_snapshots(void) {
 
 /* Refreshes the monster snapshot of each familiar in the item list. */
 void refresh_item_list_snapshots(void) {
-    DungeonItemEntry **object_entry;
+    DungeonItemEntry **items;
+    s32 i;
     DungeonItemEntry *object;
-    s32 object_type;
-    u32 table_base;
 
     if (GAME_STATE->item_list[0] != 0) {
-        object_type = ITEM_KIND_FAMILIAR;
-
-        table_base = 0x800102F0;
-
-        object_entry = GAME_STATE->item_list;
+        items = GAME_STATE->item_list;
+        i = 0;
         do {
-            object = *object_entry;
-            if (object->kind == object_type) {
-                /* BYTES: Indexing the snapshots swaps the operands of the snapshot address. */
-                refresh_entity_slot_snapshot((TownSlotSnapshot *)((object->flags & FAMILIAR_RECORD_MASK) * sizeof(TownSlotSnapshot) + table_base));
+            object = items[i];
+            if (object->kind == ITEM_KIND_FAMILIAR) {
+                refresh_entity_slot_snapshot(&GAME_STATE->item_monsters[object->flags & FAMILIAR_RECORD_MASK]);
             }
-            object_entry++;
-        } while (*object_entry != 0);
+            i++;
+        } while (items[i] != 0);
     }
 }
 

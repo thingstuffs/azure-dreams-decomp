@@ -30,10 +30,16 @@
 #include "dungeon/data.h"
 #include "shared/direction.h"
 
+enum {
+    AQUA_SPARK_RISE = 0,
+    AQUA_SPARK_EXPAND = 1,
+    AQUA_SPARK_FALL = 2
+};
+
 /* Converts the grid coordinate to units of 64 and adds random modulo 64. */
 static __inline__ s32 jitter_coordinate_64(s32 grid, s32 random)
 {
-    return (grid << 6) + random % 64;
+    return (grid << TILE_SHIFT) + random % TILE_SIZE;
 }
 
 /*
@@ -42,7 +48,7 @@ static __inline__ s32 jitter_coordinate_64(s32 grid, s32 random)
  */
 static __inline__ s32 jitter_coordinate_32(s32 grid, s32 random)
 {
-    s32 scaled = grid << 6;
+    s32 scaled = grid << TILE_SHIFT;
     s32 jitter = random % 32 + 16;
 
     return scaled + jitter;
@@ -52,7 +58,7 @@ static __inline__ s32 jitter_coordinate_32(s32 grid, s32 random)
  * follows it, and then the code. */
 void (*const dungeon_199c800_entry)(TimedSpellBody *, ObjectPosition *) = update_aqua_blade_spell;
 
-/* spell.phase of the spell. */
+/* TimedSpellBody.effect.phase of the Aqua Blade spell. */
 enum RisingSparksSpellPhase {
     RISING_SPARKS_BEGIN = 0,
     RISING_SPARKS_WAIT_RELEASE = 1, /* wait until the caster lets the spell go, then create the trail */
@@ -68,13 +74,13 @@ void update_aqua_blade_spell(TimedSpellBody *body, ObjectPosition *position)
     SVECTOR offsets;
     ActorRecord *owner_data;
     ObjectNodeHeader *owner;
-    ActorRecord *scene;
+    ActorRecord *player;
     ObjectNodeHeader *particle;
     SpriteFrameState *sprite;
     RisingLandingEffectBody *particle_data;
     s32 remaining;
     s32 height;
-    s32 random_value;
+    s32 color_or_roll;
 
 
     owner_data = body->effect.caster;
@@ -95,10 +101,10 @@ void update_aqua_blade_spell(TimedSpellBody *body, ObjectPosition *position)
             return;
         }
 
-        scene = primary_actor_record;
+        player = primary_actor_record;
         body->ticks_left = 10;
-        scene->action_data.halves.high--;
-        scene->tail.player.attack_spell_id = body->effect.spell_id;
+        player->action_data.halves.high--;
+        player->tail.player.attack_spell_id = body->effect.spell_id;
         particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (particle != 0) {
             if (get_sprite_attachment_offset(owner->sprite->source,
@@ -108,7 +114,7 @@ void update_aqua_blade_spell(TimedSpellBody *body, ObjectPosition *position)
             particle_data = NODE_BODY(particle);
             particle->update_callback = update_homing_trail_particle;
             register_node(particle, project_sprite_chain);
-            random_value = 0x00800000;
+            color_or_roll = 0x00800000;
             sprite = particle->sprite;
             particle->position->x.v = position->x.v = owner->position->x.v + (offsets.vx << 16);
             particle->position->y.v = position->y.v = owner->position->y.v + (offsets.vy << 16);
@@ -118,7 +124,7 @@ void update_aqua_blade_spell(TimedSpellBody *body, ObjectPosition *position)
             sprite->frame_entry = rising_sprite_entries;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             sprite->source = rising_sprite_entries->source;
-            random_value |= 0x8080u;
+            color_or_roll |= 0x8080u;
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
             sprite->color.word = COLOR_NEUTRAL;
@@ -150,21 +156,19 @@ void update_aqua_blade_spell(TimedSpellBody *body, ObjectPosition *position)
                 if (particle != 0) {
                     ObjectPosition *position_x;
                     ObjectPosition *position_y;
-                    u32 color;
                     SpriteSourceEntry *sprite_template;
 
                     particle->update_callback = move_sprite_until_animation_ends;
                     register_node(particle, project_sprite_chain);
                     sprite = particle->sprite;
                     particle_data = NODE_BODY(particle);
-                    random_value = rand();
+                    color_or_roll = rand();
                     position_x = particle->position;
-                    position_x->x.w.i = jitter_coordinate_32(reference_tile_object.tile_x + dir_step_x[primary_actor_record->creature.facing >> DIRECTION_SHIFT], random_value);
-                    random_value = rand();
+                    position_x->x.w.i = jitter_coordinate_32(reference_tile_object.tile_x + dir_step_x[primary_actor_record->creature.facing >> DIRECTION_SHIFT], color_or_roll);
+                    color_or_roll = rand();
                     position_y = particle->position;
-                    position_y->y.w.i = jitter_coordinate_32(reference_tile_object.tile_y + dir_step_y[primary_actor_record->creature.facing >> DIRECTION_SHIFT], random_value);
+                    position_y->y.w.i = jitter_coordinate_32(reference_tile_object.tile_y + dir_step_y[primary_actor_record->creature.facing >> DIRECTION_SHIFT], color_or_roll);
                     sprite_template = 0;
-                    color = 0x00600000;
                     sprite_template = countdown_sprite_entries;
                     particle->position->z.w.i = height;
                     sprite->scale_x = ONE * 3 / 2;
@@ -186,38 +190,33 @@ void update_aqua_blade_spell(TimedSpellBody *body, ObjectPosition *position)
                 if (particle != 0) {
                     ObjectPosition *position_x;
                     ObjectPosition *position_y;
-                    u16 flags;
-                    u32 color;
                     SpriteSourceEntry *sprite_template;
 
                     particle->update_callback = update_rising_landing_effect;
                     register_node(particle, project_sprite_chain);
                     sprite = particle->sprite;
                     particle_data = NODE_BODY(particle);
-                    random_value = rand();
+                    color_or_roll = rand();
                     position_x = particle->position;
-                    position_x->x.w.i = jitter_coordinate_64(reference_tile_object.tile_x + dir_step_x[primary_actor_record->creature.facing >> DIRECTION_SHIFT], random_value);
-                    random_value = rand();
+                    position_x->x.w.i = jitter_coordinate_64(reference_tile_object.tile_x + dir_step_x[primary_actor_record->creature.facing >> DIRECTION_SHIFT], color_or_roll);
+                    color_or_roll = rand();
                     position_y = particle->position;
-                    position_y->y.w.i = jitter_coordinate_64(reference_tile_object.tile_y + dir_step_y[primary_actor_record->creature.facing >> DIRECTION_SHIFT], random_value);
+                    position_y->y.w.i = jitter_coordinate_64(reference_tile_object.tile_y + dir_step_y[primary_actor_record->creature.facing >> DIRECTION_SHIFT], color_or_roll);
                     particle->position->z.w.i = height - (rand() & 0x1F);
                     sprite_template = 0;
-                    color = 0x00100000;
                     particle->position->velocity_z.v =
                         -0x1A0000 - (rand() << 2);
                     sprite->scale_x = sprite->scale_y = ONE / 2;
                     sprite->tpage_abr = BLEND_ADD;
-                    flags = sprite->flags;
                     sprite_template = directional_sprite_entries;
                     sprite->frame_entry = sprite_template;
-                    flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                    sprite->flags = flags;
+                    sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     sprite->source = sprite_template->source;
                     sprite->frame_index = 0;
                     sprite->frame_ticks = 0;
                     sprite->color.word = 0x101010;
                     particle_data->owner = body;
-                    particle_data->state = 0;
+                    particle_data->state = AQUA_SPARK_RISE;
                 }
             }
         }
@@ -246,10 +245,11 @@ void update_aqua_blade_spell(TimedSpellBody *body, ObjectPosition *position)
 }
 
 
-/* Advance the actor animation, move toward the entry position, and spawn trailing particles. */
+/* Animates the trail sprite and draws it toward the player's attachment point, shedding particles. It grows during
+ * the first seven ticks and again from tick 18, and is removed at tick 28. */
 void update_homing_trail_particle(RisingLandingEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 remaining;
-    s32 amount; /* particles to create, then the distance covered on one axis */
+    s32 count_or_span; /* last particle index, then the x distance covered, then |y now + y before| */
     SVECTOR entry_pos;
     u16 start_pos[3];
 
@@ -304,14 +304,14 @@ void update_homing_trail_particle(RisingLandingEffectBody *effect, ObjectPositio
     effect->cell_v = (((s16)effect->timer >> 2) << 5) + 0x80;
 
     if ((s16)effect->timer < 8) {
-        amount = 4;
+        count_or_span = 4;
     } else if (effect->timer >= 8 && effect->timer <= 12) {
-        amount = 0xC;
+        count_or_span = 0xC;
     } else {
-        amount = 3;
+        count_or_span = 3;
     }
 
-    remaining = amount;
+    remaining = count_or_span;
     if (remaining >= 0) {
         void (*particle_callback)() = move_sprite_until_animation_ends;
         SpriteSourceEntry *particle_data = &secondary_sprite;
@@ -321,9 +321,9 @@ void update_homing_trail_particle(RisingLandingEffectBody *effect, ObjectPositio
             if (spawn != 0) {
                 s32 x_offset;
                 s32 z_jitter;
-                void *data_word;
+                void *particle_source;
                 TimedSpellBody *parent;
-                SpriteFrameState *state;
+                SpriteFrameState *particle_sprite;
                 RisingLandingEffectBody *child;
                 s32 target_y;
                 s32 start_y;
@@ -331,38 +331,38 @@ void update_homing_trail_particle(RisingLandingEffectBody *effect, ObjectPositio
 
                 spawn->update_callback = particle_callback;
                 register_node(spawn, project_sprite_chain);
-                state = spawn->sprite;
-                amount = abs((s16)position->x.w.i - (s16)start_pos[0]);
+                particle_sprite = spawn->sprite;
+                count_or_span = abs((s16)position->x.w.i - (s16)start_pos[0]);
                 child = NODE_BODY(spawn);
-                if (amount == 0) {
-                    amount = 1;
+                if (count_or_span == 0) {
+                    count_or_span = 1;
                 }
-                x_offset = rand() % amount;
+                x_offset = rand() % count_or_span;
                 spawn->position->x.w.i = ((((s16)position->x.w.i + (s16)start_pos[0]) >> 1)
-                    + x_offset - (amount >> 1));
+                    + x_offset - (count_or_span >> 1));
                 target_y = position->y.w.i;
                 start_y = (s16)start_pos[1];
                 start_y_bits = start_pos[1];
-                amount = abs(target_y + start_y);
-                if (amount == 0) {
+                count_or_span = abs(target_y + start_y);
+                if (count_or_span == 0) {
                     spawn->position->y.v = position->y.v;
                 } else {
                     spawn->position->y.w.i =
-                        (start_y_bits + ((target_y - start_y) * x_offset) / amount);
+                        (start_y_bits + ((target_y - start_y) * x_offset) / count_or_span);
                 }
                 spawn->position->x.v += (((rand() & 0x3FF) - 0x1FF) << 10);
                 spawn->position->y.v += (((rand() & 0x3FF) - 0x1FF) << 10);
                 z_jitter = rand();
                 spawn->position->z.v = position->z.v + (((z_jitter & 0x3FF) - 0x1FF) << 10);
-                state->scale_x = state->scale_y = ONE * 3 / 2;
-                state->tpage_abr = BLEND_ADD_QUARTER;
-                state->frame_entry = particle_data;
-                state->flags = state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-                data_word = particle_data->source;
-                state->frame_index = 0;
-                state->frame_ticks = 0;
-                state->color.word = (0xC00000 | 0x6060);
-                state->source = data_word;
+                particle_sprite->scale_x = particle_sprite->scale_y = ONE * 3 / 2;
+                particle_sprite->tpage_abr = BLEND_ADD_QUARTER;
+                particle_sprite->frame_entry = particle_data;
+                particle_sprite->flags = particle_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+                particle_source = particle_data->source;
+                particle_sprite->frame_index = 0;
+                particle_sprite->frame_ticks = 0;
+                particle_sprite->color.word = (0xC00000 | 0x6060);
+                particle_sprite->source = particle_source;
                 parent = effect->owner;
                 child->state = 0;
                 child->owner = parent;
@@ -378,7 +378,7 @@ void move_sprite_until_animation_ends(RisingLandingEffectBody *particle, ObjectP
 {
     s32 delta_y;
     s32 delta_z;
-    TimedSpellBody *primitive;
+    TimedSpellBody *spell;
 
     delta_y = motion_data->velocity_y.v;
     delta_z = motion_data->velocity_z.v;
@@ -386,8 +386,8 @@ void move_sprite_until_animation_ends(RisingLandingEffectBody *particle, ObjectP
     motion_data->y.v += delta_y;
     motion_data->z.v += delta_z;
 
-    primitive = particle->owner;
-    primitive->particle_flags |= SPELL_PART_ALIVE;
+    spell = particle->owner;
+    spell->particle_flags |= SPELL_PART_ALIVE;
 
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
@@ -401,7 +401,7 @@ void move_sprite_until_animation_ends(RisingLandingEffectBody *particle, ObjectP
 
 
 
-/* Update a rising, expanding, and falling effect, spawning particles on landing. */
+/* Move a spark that rises, grows and falls; within 32 units of the ground it bursts into particles and is removed. */
 void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     RisingLandingEffectBody *particle_work;
     s16 ground_height;
@@ -413,7 +413,8 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
     s32 fall_velocity;
     u16 sprite_flags;
     void *sprite_frames;
-    void *effect_data;
+    void *landing_source;
+    void *spell;
     SpriteFrameState *particle_sprite;
     TimedSpellBody *owner;
     ObjectNodeHeader *particle;
@@ -427,7 +428,7 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
     }
     advance_sprite_animation_and_textures(sprite);
     switch ((s16)effect->state) {
-    case 0:
+    case AQUA_SPARK_RISE:
         motion->z.v += motion->velocity_z.v;
         rise_random = rand();
         rise_velocity = motion->velocity_z.v + 0x1A000;
@@ -451,7 +452,7 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
             return;
         }
         break;
-    case 1:
+    case AQUA_SPARK_EXPAND:
         sprite->color.word = 0x606060;
         sprite->scale_x += 0xC8;
         sprite->scale_y += 0xC8;
@@ -461,13 +462,13 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
             return;
         }
         break;
-    case 2:
+    case AQUA_SPARK_FALL:
         if (sprite->flags & SPRITE_ANIM_DONE) {
             sprite->frame_entry = landing_sprite_entries;
-            effect_data = landing_sprite_entries->source;
+            landing_source = landing_sprite_entries->source;
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
-            sprite->source = effect_data;
+            sprite->source = landing_source;
         }
         motion->z.v += motion->velocity_z.v;
         fall_random = rand();
@@ -508,8 +509,8 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
                     particle_sprite->frame_ticks = 0;
                     particle_sprite->color.word = 0x00C06060;
                     particle_sprite->source = particle_frames;
-                    effect_data = effect->owner;
-                    particle_work->owner = effect_data;
+                    spell = effect->owner;
+                    particle_work->owner = spell;
                     particle_work->state = 0;
                 }
             }

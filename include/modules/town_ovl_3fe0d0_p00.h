@@ -10,12 +10,12 @@ struct SceneObjectSet;
 
 #include "town/scene/dispatch_town_callback_fallback_g00763.h"
 typedef void (*TownCall)(s32, s32);
-extern void *birth_step_data_slot; /* each step of the scene start chain stores the address of its data here */
+extern struct SceneObjectSet *birth_active_sets; /* each step of the scene start chain stores its object sets here */
 
 #include "town/data.h"
 
-extern s32 birth_rain_step_default_script;
-extern s32 birth_active_position_default_script;
+extern u8 birth_rain_step_default_script[];
+extern u8 birth_active_position_default_script[];
 #include "town/scene/event_buffer_data.h"
 /* Placed copy of clear_script_flag_bit. */
 void func_800175E0(s32 bit_index);
@@ -25,12 +25,12 @@ void install_entry_tables_and_next_step(s32 unused_a, s32 unused_b);
 void set_script_flag_sbs07_pad22(void);
 s32 process_first_choice(struct SceneObjectSet *set, s32 entry_index);
 void install_birth_floor_script_and_rain_step(void);
-void fade_sequence_audio_fast(void);
+void start_fast_town_sequence_fade(void);
 void begin_town_rain_step(void);
 s32 clear_sbs34_pad15_and_process_entry(struct SceneObjectSet *set, s32 entry_index);
 #include "town/scene/motion.h"
 
-void run_scene_service_224(void);
+void set_camera_chase_fix_to_birth_target(void);
 void reset_camera_chase_fix(void);
 void play_town_sound_1705(void);
 void play_town_sound_1706(void);

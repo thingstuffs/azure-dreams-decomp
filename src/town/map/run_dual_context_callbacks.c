@@ -5,28 +5,29 @@
 #include "town/data.h"
 
 
-/* Run both contexts' callbacks, then update the flag from the current mode and threshold. */
+/* Runs the callbacks of the town camera and the view brightness; outside SCENE_PLACE sets map_wide_culling while the
+ * view's Y is below 0x600. */
 void update_town_camera_and_view(void)
 {
-    TownCameraState *primary_context;
-    MapSecondaryCallbackState *secondary_context;
+    TownCameraState *camera;
+    MapSecondaryCallbackState *view_state;
     TownCameraCallback callback;
 
-    primary_context = &town_camera_chase_state;
-    secondary_context = &town_secondary_callback_state;
+    camera = &town_camera_chase_state;
+    view_state = &town_secondary_callback_state;
 
-    callback = primary_context->select_target;
+    callback = camera->select_target;
     if (callback != NULL) {
-        callback(primary_context);
+        callback(camera);
     }
-    if (secondary_context->update_view_target != NULL) {
-        secondary_context->update_view_target(secondary_context);
+    if (view_state->update_view_target != NULL) {
+        view_state->update_view_target(view_state);
     }
-    if (primary_context->track_target != NULL) {
-        primary_context->track_target(primary_context);
+    if (camera->track_target != NULL) {
+        camera->track_target(camera);
     }
-    if (secondary_context->update_coordinates != NULL) {
-        secondary_context->update_coordinates(secondary_context);
+    if (view_state->update_coordinates != NULL) {
+        view_state->update_coordinates(view_state);
     }
 
     update_view_gray_level();

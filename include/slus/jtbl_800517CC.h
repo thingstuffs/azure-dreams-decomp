@@ -14,7 +14,5 @@ typedef struct SineMotionBody {
     s16 trigger;
 } SineMotionBody;
 
-/* Update the effect motion state and detach it from its parent when finished. */
-
 
 #endif

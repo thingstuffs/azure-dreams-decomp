@@ -1,4 +1,3 @@
-/* Occupied slot window. */
 #include "frontend/libcard/occupied_slot_window_g00386.h"
 #include "frontend/libcard.h"
 #include "frontend/libcard/message.h"
@@ -7,32 +6,35 @@
 #include "engine/util.h"
 #include "main/data.h"
 
+enum { CARD_WINDOW_TOWER_COUNT = 4 };
+enum { CARD_WINDOW_DUNGEON_LABEL = 3 };
+
 /* Lay out an occupied slot window: its graphic, the save's title, the tower entry count and the wide panel. */
 void card_boot_format_occupied_slot_window(CardSlotWindow *slot_owner) {
-    char data_buffer[8];
-    CardChoiceDisplayNode *slot;
+    char count_text[8];
+    CardChoiceDisplayNode *entry;
 
-    slot = slot_owner->pointers[5];
-    slot->block->fields.x = 0x70;
-    slot->block->fields.y = 0x10;
-    slot->draw_commands = &card_boot_occupied_slot_display_payload;
+    entry = slot_owner->pointers[5];
+    entry->block->fields.x = 0x70;
+    entry->block->fields.y = 0x10;
+    entry->draw_commands = &card_boot_occupied_slot_display_payload;
 
-    slot = slot_owner->pointers[1];
-    slot->draw_commands = decode_fullwidth_text(slot_owner->title_glyphs, card_save_slot_metadata[slot_owner->slot_index].title, 1);
-    slot->block->fields.x = 0xF0;
-    slot->block->fields.y = 0x91;
+    entry = slot_owner->pointers[1];
+    entry->draw_commands = decode_fullwidth_text(slot_owner->title_glyphs, card_save_slot_metadata[slot_owner->slot_index].title, 1);
+    entry->block->fields.x = 0xF0;
+    entry->block->fields.y = 0x91;
 
-    slot = slot_owner->pointers[4];
-    format_int_space_padded(card_save_slot_metadata[slot_owner->slot_index].tower_entry_count, 4, data_buffer);
-    convert_string_digits_to_small_glyphs(data_buffer);
-    slot->draw_commands = build_positioned_text_glyphs(slot_owner->value_glyphs, data_buffer, 1);
-    slot->block->fields.x = 0x147;
-    slot->block->fields.y = 0x91;
+    entry = slot_owner->pointers[CARD_WINDOW_TOWER_COUNT];
+    format_int_space_padded(card_save_slot_metadata[slot_owner->slot_index].tower_entry_count, 4, count_text);
+    convert_string_digits_to_small_glyphs(count_text);
+    entry->draw_commands = build_positioned_text_glyphs(slot_owner->value_glyphs, count_text, 1);
+    entry->block->fields.x = 0x147;
+    entry->block->fields.y = 0x91;
 
-    slot = slot_owner->pointers[7];
-    slot->draw_commands = slot_owner->wide_panel;
-    slot->block->fields.x = 0xAE;
-    slot->block->fields.y = 0x18;
+    entry = slot_owner->pointers[7];
+    entry->draw_commands = slot_owner->wide_panel;
+    entry->block->fields.x = 0xAE;
+    entry->block->fields.y = 0x18;
 }
 
 /* Add the dungeon save parts to an occupied slot window: its graphic, label and small panel. */
@@ -44,7 +46,7 @@ void card_boot_layout_alternate_slot_window(CardSlotWindow *window) {
     target->block->fields.y = 0x10;
     target->draw_commands = &card_boot_alternate_slot_display_payload;
 
-    target = window->pointers[3];
+    target = window->pointers[CARD_WINDOW_DUNGEON_LABEL];
     target->draw_commands = decode_fullwidth_text(window->alternate_glyphs, card_alternate_slot_label_message, 1);
     target->block->fields.x = 0x178;
     target->block->fields.y = 0x90;

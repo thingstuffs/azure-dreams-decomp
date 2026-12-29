@@ -12,7 +12,7 @@ enum GolemChargePhase {
     GOLEM_CHARGE_PLAY = 1, /* play the frames to the end, then keep the charge and give control back */
 };
 
-/* Golem gathers its charge. At the end effect_state is 1, and the next special action is the charged punch. */
+/* Golem gathers its charge. At the end charge_state is 1, and the next special action is the charged punch. */
 void update_golem_charge(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 phase;
 
@@ -34,7 +34,7 @@ void update_golem_charge(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         play_sound_if_enabled(0x803);
     }
     if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-        body->tail.scratch.golem.action.parts.effect_state = 1;
+        body->tail.scratch.golem.charge_state = 1;
         actor->creature.property_flags |= ACTOR_CHARGED;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);

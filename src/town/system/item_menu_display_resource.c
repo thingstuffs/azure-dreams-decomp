@@ -18,9 +18,9 @@
 #include "engine/node/registration.h"
 
 /* Allocates menu display entries, copies the default vector, and shares it among the entries on success. */
-static s32 load_item_menu_display_resource(ItemMenuTransition *transition, s32 resource_id) {
+static s32 load_item_menu_display_resource(ItemMenuTransition *transition, s32 entry_count) {
     s32 success = 0;
-    ItemMenuPart **parts = rebuild_pointer_pool(transition->allocations, resource_id, 8);
+    ItemMenuPart **parts = rebuild_pointer_pool(transition->allocations, entry_count, 8);
 
     transition->parts = parts;
     if (parts != 0) {
@@ -34,8 +34,8 @@ static s32 load_item_menu_display_resource(ItemMenuTransition *transition, s32 r
 }
 
 /* Creates a linked item menu display at the requested position and cleans up if resource loading fails. */
-ObjectNodeHeader *create_item_menu_child_at_position(ObjectNodeHeader *parent, s32 x, s32 y, s32 resource_id,
-                    s32 resource_data, u8 *entry_ids)
+ObjectNodeHeader *create_item_menu_child_at_position(ObjectNodeHeader *parent, s32 x, s32 y, s32 display_config,
+                    s32 entry_count, u8 *entry_ids)
 {
     ObjectNodeHeader *object;
     ItemMenuTransition *payload;
@@ -45,8 +45,8 @@ ObjectNodeHeader *create_item_menu_child_at_position(ObjectNodeHeader *parent, s
         payload = NODE_BODY(object);
         if (load_item_menu_display_resource(payload, 0x1A) != 0) {
             object->sprite = (SpriteFrameState *)&payload->position_links;
-            payload->chain = link_item_menu_display_entries(payload->parts);
-            initialize_item_menu_list_display(payload, parent, resource_id, resource_data, x, y, entry_ids);
+            payload->position_links.next = link_item_menu_display_entries(payload->parts);
+            initialize_item_menu_list_display(payload, parent, display_config, entry_count, x, y, entry_ids);
             register_node(object, draw_tinted_node_sprites_scratch);
             object->update_callback = advance_item_menu_object_animation;
         } else {

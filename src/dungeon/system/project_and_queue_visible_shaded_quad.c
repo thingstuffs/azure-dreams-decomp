@@ -1,4 +1,5 @@
 #include "dungeon/system/project_and_queue_visible_shaded_quad.h"
+#include "dungeon/system/random.h"
 
 
 /* Draws random bit fields until the value is below the positive limit; returns 0 for a nonpositive limit. */

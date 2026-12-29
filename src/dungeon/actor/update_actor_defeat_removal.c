@@ -23,6 +23,7 @@
 #include "shared/monster_ids.h"
 #include "dungeon/actor/state_ids.h"
 #include "shared/audio_commands.h"
+#include "shared/item_ids.h"
 
 
 
@@ -35,7 +36,7 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
     s32 tile_mask;
     s32 special_tile_mask;
     s16 spiral_ticks;
-    s32 effect_flags;
+    s32 state_flags;
     s32 entity_flags;
     s32 orbit_offset;
     s32 finished;
@@ -47,7 +48,7 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
     u8 red;
     u8 green;
     ActorRecord *entity = entity_data;
-    s32 vertical_step;
+    s32 orbit_lift;
 
     switch (body->action_phase) {
     case ACTOR_FADE_DEFEAT_WAIT:
@@ -92,7 +93,7 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
             if (!(entity_flags & ACTOR_PARTY_MEMBER)) {
                 distribute_experience_and_report_gains(entity);
                 detach_record_and_update_slot_state(entity);
-                if (entity->creature.carried_item.kind != 0 && !(entity->creature.carried_item.flags & ITEM_IN_USE)) {
+                if (entity->creature.carried_item.kind != ITEM_KIND_NONE && !(entity->creature.carried_item.flags & ITEM_IN_USE)) {
                     create_item_drop_effect(position->x.w.i, position->y.w.i,
                         entity->creature.ground_height, &entity->creature.carried_item);
                 }
@@ -104,11 +105,11 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
             distribute_experience_and_report_gains(entity);
             detach_record_and_update_slot_state(entity);
             if (get_entity_effect_value(&entity->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
-                effect_flags = entity->creature.state_flags;
+                state_flags = entity->creature.state_flags;
                 tile_x = sprite->tile_x;
                 tile_y = sprite->tile_y;
                 special_tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-                if (effect_flags & ACTOR_PLAYER_SIDE) {
+                if (state_flags & ACTOR_PLAYER_SIDE) {
                     special_tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
                 }
                 update_map_cell_flags_with_item_limit(tile_x, tile_y, special_tile_mask);
@@ -128,9 +129,9 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
         position->y.v += (view_reference_entity.y.v + orbit_offset
             - position->y.v) >> 2;
 
-        vertical_step = rsin(body->action_timer * 8) >> 6;
+        orbit_lift = rsin(body->action_timer * 8) >> 6;
         entity->creature.ground_height = entity->creature.ground_height +
-            ((view_reference_entity.z.w.i - vertical_step - entity->creature.ground_height)
+            ((view_reference_entity.z.w.i - orbit_lift - entity->creature.ground_height)
                 >> 4);
         scale_x = sprite->scale_x;
         scale_y = sprite->scale_y;
@@ -157,11 +158,11 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
         return 0;
     }
     if (get_entity_effect_value(&entity->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
-        effect_flags = entity->creature.state_flags;
+        state_flags = entity->creature.state_flags;
         tile_x = sprite->tile_x;
         tile_y = sprite->tile_y;
         tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-        if (effect_flags & ACTOR_PLAYER_SIDE) {
+        if (state_flags & ACTOR_PLAYER_SIDE) {
             tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);

@@ -4,7 +4,7 @@
 #include "engine/graphics/lit_mesh.h"
 #include "sdk/libgte.h"
 
-/* Finds the lowest surface height at (x, y) that meets the minimum height. */
+/* Finds the highest floor at (x, y) that does not lie above min_height, or returns 0x400. Z grows downward. */
 s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
     TerrainQueryScratch *work = (TerrainQueryScratch *)0x1F800000;
     MapGrid *tables;
@@ -45,7 +45,7 @@ s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
         while (normals[primitive->normal_uv2.halves.normal_index].vz < -2047) {
             u8 group_counts;
 
-            if (!(primitive->uv3_flags.parts.flags & 1)) {
+            if (!(primitive->uv3_flags.parts.flags & LIT_FACE_BLEND)) {
                 u16 local_x;
                 u16 local_y;
                 u16 vertex_index;
@@ -90,12 +90,12 @@ s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
                 }
             }
             group_counts = primitive->uv3_flags.parts.group_counts;
-            if ((group_counts & 0x0F) == 1) {
+            if ((group_counts & LIT_GROUP_COUNT_MASK) == 1) {
                 if (primitive->uv3_flags.parts.flags < 0) {
                     break;
                 }
-                if (group_counts & 0xF0) {
-                    primitive += (group_counts >> 4) + 1;
+                if (group_counts & LIT_FACES_BEHIND_MASK) {
+                    primitive += (group_counts >> LIT_FACES_BEHIND_SHIFT) + 1;
                     continue;
                 }
             }
@@ -106,7 +106,8 @@ s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
     return work->query.best_height;
 }
 
-/* True unless the quad's corner angles are laid out so that one of its successive turns exceeds half a revolution. */
+/* True if the query point is inside the quad: seen from it, no step from one corner to the next turns more than half
+ * a turn. */
 s32 is_point_in_quad(TerrainQueryScratch *poly) {
     s32 delta_3;
     s32 p3_angle;
@@ -124,8 +125,8 @@ s32 is_point_in_quad(TerrainQueryScratch *poly) {
     if (poly->p3.word == 0) {
         return 1;
     }
-    poly->turn.angles[0] = ratan2(poly->p0.half.y, (s16) poly->p0.word);
-    p3_angle = ratan2(poly->p3.half.y, (s16) poly->p3.word);
+    poly->turn.angles[0] = ratan2(poly->p0.half.y, poly->p0.half.x);
+    p3_angle = ratan2(poly->p3.half.y, poly->p3.half.x);
     poly->turn.angles[3] = p3_angle;
     delta_1 = p3_angle - poly->turn.angles[0];
     turn_1 = (ANGLE_FULL_TURN - delta_1) & ANGLE_MASK;
@@ -137,7 +138,7 @@ s32 is_point_in_quad(TerrainQueryScratch *poly) {
     if (poly->p2.word == 0) {
         return 1;
     }
-    p2_angle = ratan2(poly->p2.half.y, (s16) poly->p2.word);
+    p2_angle = ratan2(poly->p2.half.y, poly->p2.half.x);
     poly->turn.angles[2] = p2_angle;
     delta_2 = p2_angle - poly->turn.angles[0];
     turn_2 = (poly->turn.angles[3] - delta_2) & ANGLE_MASK;
@@ -149,7 +150,7 @@ s32 is_point_in_quad(TerrainQueryScratch *poly) {
     if (poly->p1.word == 0) {
         return 1;
     }
-    p1_angle = ratan2(poly->p1.half.y, (s16) poly->p1.word);
+    p1_angle = ratan2(poly->p1.half.y, poly->p1.half.x);
     poly->turn.angles[1] = p1_angle;
     delta_3 = (p1_angle - poly->turn.angles[0]) & ANGLE_MASK;
     poly->turn.angles[1] = delta_3;

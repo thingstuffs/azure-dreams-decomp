@@ -10,11 +10,11 @@
 
 #include "dungeon/data.h"
 
-/* Plays the replacement effect's animation, then eases the view tint back to neutral over 16 frames and marks the
- * task for removal. */
+/* When the animation ends or the sprite is off screen, unlinks it, restores the view tint over 16 updates and
+ * removes the effect. */
 void play_replacement_effect_and_restore_tint(MonsterTintTransition *task, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
-    GameWork *fade_state = &g_game_work;
+    GameWork *game_work = &g_game_work;
 
     if (task->phase == 0) {
         kid_effect_sprite_source = sprite->source;
@@ -26,12 +26,12 @@ void play_replacement_effect_and_restore_tint(MonsterTintTransition *task, Objec
             return;
         }
     } else {
-        fade_state->view.tint.parts.r +=
-            (COLOR_NEUTRAL_LEVEL - fade_state->view.tint.parts.r) / task->ticks;
-        fade_state->view.tint.parts.g +=
-            (COLOR_NEUTRAL_LEVEL - fade_state->view.tint.parts.g) / task->ticks;
-        fade_state->view.tint.parts.b +=
-            (COLOR_NEUTRAL_LEVEL - fade_state->view.tint.parts.b) / task->ticks;
+        game_work->view.tint.parts.r +=
+            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.r) / task->ticks;
+        game_work->view.tint.parts.g +=
+            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.g) / task->ticks;
+        game_work->view.tint.parts.b +=
+            (COLOR_NEUTRAL_LEVEL - game_work->view.tint.parts.b) / task->ticks;
 
         task->ticks--;
         if (task->ticks <= 0) {

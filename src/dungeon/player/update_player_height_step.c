@@ -18,7 +18,7 @@
 
 /* Updates movement toward a target tile and advances the actor's animation state. */
 void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *stats_actor) {
-    s32 motion_value;
+    s32 phase_or_velocity;
     s32 launch_state;
 
     switch (actor->action_phase) {
@@ -30,13 +30,13 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
             if (launch_state == PLAYER_HOP_BEGIN) {
                 motion->velocity_z.v = WORLD_UNITS(-16);
             } else {
-                motion_value = PLAYER_HOP_LOW_BEGIN;
-                if (launch_state != motion_value) {
-                    motion_value = -0x140000;
+                phase_or_velocity = PLAYER_HOP_LOW_BEGIN;
+                if (launch_state != phase_or_velocity) {
+                    phase_or_velocity = -0x140000;
                 } else {
-                    motion_value = -0x80000;
+                    phase_or_velocity = -0x80000;
                 }
-                motion->velocity_z.v = motion_value;
+                motion->velocity_z.v = phase_or_velocity;
             }
             advance_party_turn_fractions(stats_actor->creature.next_actor_header);
             advance_non_party_turn_fractions(stats_actor->creature.next_actor_header);
@@ -65,8 +65,8 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
             motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             if (actor->action_phase >= PLAYER_HOP_HIGH_BEGIN) {
-                sprite->frameTable = player_landing_frame_set;
-                set_sprite_animation_frame(sprite, player_landing_frame_set[VIEW_DIRECTION(stats_actor->creature.facing)],
+                sprite->frameTable = player_landing_direction_frames;
+                set_sprite_animation_frame(sprite, player_landing_direction_frames[VIEW_DIRECTION(stats_actor->creature.facing)],
                     0, 1);
                 actor->action_phase++;
                 g_dungeon_status.movement_frames_left = 1;

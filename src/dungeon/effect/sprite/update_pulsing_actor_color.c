@@ -8,13 +8,13 @@
 
 /* Pulses and spins the sprite of the fixed tile effect until beldo_pulse_fade_trigger is set, then fades it out and
  * removes it. */
-void pulse_and_fade_fixed_tile_effect(FixedTileEffectIfAvailableBody *state_data, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void pulse_and_fade_fixed_tile_effect(FixedTileEffectIfAvailableBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s16 pulse;
     s16 pulse_color;
     u8 fade_color;
 
-    if (state_data->phase == 0) {
-        pulse = rsin(state_data->angle << 7) >> 6;
+    if (body->phase == 0) {
+        pulse = rsin(body->angle << 7) >> 6;
         pulse_color = pulse + 0x80;
         pulse >>= 1;
         pulse_color += pulse;
@@ -22,20 +22,20 @@ void pulse_and_fade_fixed_tile_effect(FixedTileEffectIfAvailableBody *state_data
         sprite->color.c.b = pulse_color;
         sprite->color.c.r = pulse_color;
         if (beldo_pulse_fade_trigger != 0) {
-            state_data->fade_ticks = 0x20;
-            state_data->phase++;
+            body->fade_ticks = 0x20;
+            body->phase++;
         }
     } else {
         fade_color = sprite->color.c.r;
-        fade_color -= fade_color / state_data->fade_ticks;
+        fade_color -= fade_color / body->fade_ticks;
         sprite->color.c.r = fade_color;
         sprite->color.c.g = fade_color;
         sprite->color.c.b = fade_color;
-        state_data->fade_ticks--;
-        if (state_data->fade_ticks <= 0) {
-            NODE_MARK_REMOVE(state_data);
+        body->fade_ticks--;
+        if (body->fade_ticks <= 0) {
+            NODE_MARK_REMOVE(body);
         }
     }
     sprite->angle_z += 0x40;
-    state_data->angle++;
+    body->angle++;
 }

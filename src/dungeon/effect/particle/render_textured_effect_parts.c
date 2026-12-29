@@ -32,25 +32,25 @@
 void (*const dungeon_183a800_entry)(ProjectileBurstImpactBody *, ObjectPosition *, SpriteFrameState *) = update_neabreath_spell;
 const SpriteDirectionSteps textured_particle_direction_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,-32},{0,-32},{32,-32}}};
 
-/* Decrement the record counter, process update data, and flag depletion. */
-void animate_sprite_until_countdown_expires(OffsetPalettedSpriteBody *record_data, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+/* Advances the sprite animation and removes the sprite when its countdown runs out. */
+void animate_sprite_until_countdown_expires(OffsetPalettedSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s16 remaining;
 
     (&textured_effect_update_flag)[0] = 1;
-    remaining = --record_data->remaining;
+    remaining = --body->remaining;
     advance_sprite_animation_and_textures(sprite);
-    if (record_data->remaining <= 0) {
-        NODE_MARK_REMOVE(record_data);
+    if (body->remaining <= 0) {
+        NODE_MARK_REMOVE(body);
     }
 }
 
 
 /* Creates and initializes an object at an offset from the supplied origin. */
 void create_offset_paletted_sprite(ProjectileBurstImpactBody *unused_context, ObjectPosition *origin, SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z) {
-    SpriteFrameState *asset;
+    SpriteFrameState *sprite;
     ObjectNodeHeader *object;
-    s32 asset_param;
-    s32 setup_mode;
+    s32 blend_mode;
+    s32 entry_index;
     OffsetPalettedSpriteBody *body;
     ObjectPosition *position;
 
@@ -61,12 +61,12 @@ void create_offset_paletted_sprite(ProjectileBurstImpactBody *unused_context, Ob
         body->unk_04 = 1;
         object->update_callback = &animate_sprite_until_countdown_expires;
         register_node(object, project_sprite_chain);
-        asset_param = BLEND_ADD_QUARTER;
-        setup_mode = 2;
-        asset = object->sprite;
-        asset->tpage_abr = asset_param;
-        asset->depth_bias = 0;
-        asset->flags = asset->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        blend_mode = BLEND_ADD_QUARTER;
+        entry_index = 2;
+        sprite = object->sprite;
+        sprite->tpage_abr = blend_mode;
+        sprite->depth_bias = 0;
+        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         position = object->position;
         position->x.w.i = offset_x;
         position->y.w.i = offset_y;
@@ -74,12 +74,12 @@ void create_offset_paletted_sprite(ProjectileBurstImpactBody *unused_context, Ob
         position->x.w.i += origin->x.w.i;
         position->y.w.i += origin->y.w.i;
         position->z.w.i += origin->z.w.i;
-        asset = object->sprite;
-        asset->scale_x = asset->scale_y = ONE / 4;
-        asset->color.c.r = asset->color.c.g = asset->color.c.b = COLOR_NEUTRAL_LEVEL;
-        asset->clut = CLUT_ID(240, 503);
-        asset->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(asset, effect_sprite_sources, setup_mode);
+        sprite = object->sprite;
+        sprite->scale_x = sprite->scale_y = ONE / 4;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+        sprite->clut = CLUT_ID(240, 503);
+        sprite->flags |= SPRITE_OWN_CLUT;
+        select_record_entry_and_value(sprite, effect_sprite_sources, entry_index);
     }
 }
 
@@ -155,54 +155,55 @@ s32 draw_shaded_point_chain(PointRecord *first_point, ObjectPosition *first_posi
  *
  * Effect record: the object header precedes it; velocity is added to position every frame.
  */
-void move_and_animate_sprite_until_expired(MotionState *state, ObjectPosition *position, SpriteFrameState *sprite) {
+void move_and_animate_sprite_until_expired(MotionState *motion, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 update_count;
     s32 more_updates;
 
-    state->frames_left--;
-    state->velocity_x = state->velocity_x + state->accel_x;
-    state->velocity_y = state->velocity_y + state->accel_y;
-    state->velocity_z = state->velocity_z + state->accel_z;
-    position->x.v = position->x.v + state->velocity_x;
-    position->y.v = position->y.v + state->velocity_y;
+    motion->frames_left--;
+    motion->velocity_x = motion->velocity_x + motion->accel_x;
+    motion->velocity_y = motion->velocity_y + motion->accel_y;
+    motion->velocity_z = motion->velocity_z + motion->accel_z;
+    position->x.v = position->x.v + motion->velocity_x;
+    position->y.v = position->y.v + motion->velocity_y;
     textured_effect_update_flag = 1;
-    position->z.v = position->z.v + state->velocity_z;
+    position->z.v = position->z.v + motion->velocity_z;
 
-    switch (state->mode) {
+    switch (motion->mode) {
     case 0:
         advance_sprite_animation_and_textures(sprite);
         break;
     case 1:
-        if (state->period > 0) {
+        if (motion->period > 0) {
             update_count = 0;
             do {
                 advance_sprite_animation_and_textures(sprite);
                 update_count++;
-                more_updates = update_count < state->period;
+                more_updates = update_count < motion->period;
             } while (more_updates);
         }
         break;
     case 2:
-        state->tick++;
-        if (state->tick >= state->period) {
+        motion->tick++;
+        if (motion->tick >= motion->period) {
             advance_sprite_animation_and_textures(sprite);
-            state->tick = 0;
+            motion->tick = 0;
         }
         break;
     default:
         break;
     }
 
-    if (state->frames_left <= 0) {
-        NODE_MARK_REMOVE(state);
+    if (motion->frames_left <= 0) {
+        NODE_MARK_REMOVE(motion);
     }
     if (sprite->flags & SPRITE_OFFSCREEN) {
-        NODE_MARK_REMOVE(state);
+        NODE_MARK_REMOVE(motion);
     }
 }
 
 
-/* Applies randomized movement and reduces speed, setting flags when speed runs out. */
+/* Drifts along its direction, slower as it dims, and sinks. The terrain is looked up from two units further down, so
+ * it can sink through a floor. It dims by 8 a tick and is removed at zero or below. */
 void advance_scattered_directional_particle(PointRecord *point, ObjectPosition *position)
 {
     s32 delta_x;
@@ -228,11 +229,11 @@ void advance_scattered_directional_particle(PointRecord *point, ObjectPosition *
 }
 
 /* Spawns an effect under its parent with random offsets of up to 31 per axis. The supplied offsets subtract half the jitter range. */
-void spawn_scattered_point_particle(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x,
+void spawn_scattered_point_particle(ObjectNodeHeader *parent, s16 direction, s32 point_color, s16 brightness, s16 offset_x,
                    s16 offset_y, s16 offset_z) {
-    u32 color = field_28;
+    u32 color = point_color;
     ObjectNodeHeader *spawned;
-    PointRecord *fields;
+    PointRecord *point;
     s32 jitter_x;
     s32 jitter_y;
     s32 jitter_z;
@@ -269,20 +270,20 @@ void spawn_scattered_point_particle(ObjectNodeHeader *parent, s16 field_34, s32 
         jitter_z = rand();
         jitter_z &= 0x1F;
         position_z = parent->position->z.w.i;
-        fields = NODE_BODY(spawned);
+        point = NODE_BODY(spawned);
         dest_z = spawned->position;
         position_z += jitter_z;
         bias_z = offset_z - 0x10;
         position_z += bias_z;
         dest_z->z.w.i = position_z;
-        fields->direction = field_34;
-        fields->brightness = field_52;
+        point->direction = direction;
+        point->brightness = brightness;
         register_node(spawned, draw_shaded_point_chain);
-        fields->color = color;
+        point->color = color;
     }
 }
 
-/* Advances the object cycle and position, flagging expiry or a flagged source. */
+/* Cycles three texture cells, moves in z, and removes the sprite when its time ends or it is off screen. */
 void cycle_moving_effect_phase(CyclingOffsetParticleBody *object, ObjectPosition *position, SpriteFrameState *sprite)
 {
     textured_effect_update_flag = 1;
@@ -320,18 +321,18 @@ void cycle_moving_effect_phase(CyclingOffsetParticleBody *object, ObjectPosition
 
 
 /* Creates an effect at an offset from the source and initializes its state and appearance. */
-void create_cycling_offset_particle(ObjectNodeHeader *source, s16 offset_x, s16 offset_y, s16 offset_z, s16 effect_value) {
+void create_cycling_offset_particle(ObjectNodeHeader *source, s16 offset_x, s16 offset_y, s16 offset_z, s16 frames_left) {
     SpriteFrameState *render;
     SpritePartTexture *part;
-    CyclingOffsetParticleBody *state;
+    CyclingOffsetParticleBody *body;
     ObjectNodeHeader *effect;
     ObjectPosition *position;
 
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
-        state = NODE_BODY(effect);
-        state->frames_left = effect_value;
-        state->velocity_z = (rand() & 0x1FFFF) + 0x10000;
+        body = NODE_BODY(effect);
+        body->frames_left = frames_left;
+        body->velocity_z = (rand() & 0x1FFFF) + 0x10000;
         effect->update_callback = &cycle_moving_effect_phase;
         register_node(effect, project_sprite_chain);
         render = effect->sprite;
@@ -343,13 +344,13 @@ void create_cycling_offset_particle(ObjectNodeHeader *source, s16 offset_x, s16 
         render = effect->sprite;
         render->scale_x = render->scale_y = ONE;
         render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
-        part = &state->part;
+        part = &body->part;
         memcpy(part, &cycling_offset_particle_sprite_source, sizeof(*part));
         render->source = part;
     }
 }
 
-/* Advances the timer, ramps target values, and flags completion on timeout or target status. */
+/* Grows the sprite while its timer is below 40 and removes it at 120 or when off screen. */
 void grow_timed_sprite_effect(TimedSpriteImpactBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s16 timer;
 
@@ -374,9 +375,9 @@ enum TexturedBurstSpellPhase {
     TEXTURED_BURST_BEGIN = 0,
     TEXTURED_BURST_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
     TEXTURED_BURST_FLY = 2, /* fly to the target; at a wall or without a target go to the end */
-    TEXTURED_BURST_DARKEN_TARGET = 3, /* turn the target blue: its red and green fall, its blue rises */
+    TEXTURED_BURST_TINT_TARGET = 3, /* turn the target blue: its red and green fall, its blue rises */
     TEXTURED_BURST_GROW = 4, /* let the burst grow */
-    TEXTURED_BURST_SHRINK = 5, /* throw two particles a tick while the count runs down, then do the damage */
+    TEXTURED_BURST_HIT = 5, /* throw two particles a tick while the count runs down, then do the damage */
     TEXTURED_BURST_WAIT = 6, /* wait about 31 ticks: phase_ticks goes up twice a tick here */
     TEXTURED_BURST_FINISH = 8, /* wait until no part was updated, then remove */
 };
@@ -386,20 +387,19 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
     SVECTOR offset;
     SpriteDirectionSteps velocity_table;
     ActorRecord *source;
-    SpriteFrameState *target_graphics;
+    SpriteFrameState *caster_or_target_sprite;
     ObjectNodeHeader *impact;
-    s32 particle_index;
-    ObjectNodeHeader *node_or_sprite;
+    s32 index_or_side;
+    ObjectNodeHeader *caster_node;
     ObjectPosition *node_position;
     SpriteFrameState *source_sprite;
+    SpriteFrameState *particle_sprite;
     ActorRecord *target;
-    s32 tile_distance;
-    s32 source_coord;
 
     source = effect->spell.caster;
     velocity_table = textured_particle_direction_offsets;
-    node_or_sprite = NODE_HEADER(source);
-    node_position = node_or_sprite->position;
+    caster_node = NODE_HEADER(source);
+    node_position = caster_node->position;
     effect->phase_ticks++;
 
     switch (effect->spell.phase) {
@@ -416,14 +416,14 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
 
     /* fallthrough */
     case TEXTURED_BURST_AT_CASTER:
-        source_sprite = node_or_sprite->sprite;
+        source_sprite = caster_node->sprite;
         if ((get_sprite_attachment_vector(source_sprite->source, source_sprite, &offset, 0) != 0) ||
-            (node_or_sprite->sprite->flags & SPRITE_OFFSCREEN)) {
+            (caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             motion->x.w.i = node_position->x.w.i;
             motion->y.w.i = node_position->y.w.i;
             motion->z.w.i = node_position->z.w.i;
 
-            if (!(node_or_sprite->sprite->flags & SPRITE_OFFSCREEN)) {
+            if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
                 motion->x.w.i += offset.vx;
                 motion->y.w.i += offset.vy;
                 motion->z.w.i += offset.vz;
@@ -442,25 +442,17 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
                 target = source->creature.target;
                 if (target != 0) {
                     effect->target_height = target->creature.ground_height;
-                    target_graphics = NODE_HEADER(source)->sprite;
-                    effect->next_tile_x = target_graphics->tile_x + dir_step_x[effect->direction_index];
-                    effect->next_tile_y = target_graphics->tile_y + dir_step_y[effect->direction_index];
-                    tile_distance = source->creature.target_tile_x;
-                    source_coord = target_graphics->tile_x;
-                    if (tile_distance == source_coord) {
-                        tile_distance = source->creature.target_tile_y;
-                        source_coord = target_graphics->tile_y;
-                    }
-                    tile_distance -= source_coord;
-                    if (tile_distance < 0) {
-                        tile_distance = -tile_distance;
-                    }
-                    effect->steps_left = tile_distance * 2 - 1;
+                    caster_or_target_sprite = NODE_HEADER(source)->sprite;
+                    effect->next_tile_x = caster_or_target_sprite->tile_x + dir_step_x[effect->direction_index];
+                    effect->next_tile_y = caster_or_target_sprite->tile_y + dir_step_y[effect->direction_index];
+                    effect->steps_left = abs(source->creature.target_tile_x != caster_or_target_sprite->tile_x
+                        ? source->creature.target_tile_x - caster_or_target_sprite->tile_x
+                        : source->creature.target_tile_y - caster_or_target_sprite->tile_y) * 2 - 1;
                 } else {
-                    u16 target_z;
-                    target_z = source->creature.ground_height;
+                    u16 ground_height;
+                    ground_height = source->creature.ground_height;
                     effect->steps_left = 8;
-                    effect->target_height = target_z - 0x50;
+                    effect->target_height = ground_height - 0x50;
                 }
 
                 motion->velocity_x.v = velocity_table.entries[effect->direction_index].x
@@ -489,7 +481,7 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
             break;
         }
 
-        for (particle_index = 0; particle_index < 4; particle_index++) {
+        for (index_or_side = 0; index_or_side < 4; index_or_side++) {
             spawn_scattered_point_particle(NODE_HEADER(effect), effect->direction_index, 0xF04040, (rand() & 0xFF) | 0x80, 0, 0, 0);
         }
 
@@ -504,34 +496,30 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
                 motion->y.w.i = target_position->y.w.i;
                 motion->z.w.i = effect->target_height;
                 source->creature.target->creature.state_flags |= ACTOR_NO_STATUS_TINT;
-                target_graphics = NODE_HEADER(source->creature.target)->sprite;
-                target_graphics->color.c.r = COLOR_NEUTRAL_LEVEL;
-                target_graphics->color.c.g = COLOR_NEUTRAL_LEVEL;
-                target_graphics->color.c.b = COLOR_NEUTRAL_LEVEL;
+                caster_or_target_sprite = NODE_HEADER(source->creature.target)->sprite;
+                caster_or_target_sprite->color.c.r = COLOR_NEUTRAL_LEVEL;
+                caster_or_target_sprite->color.c.g = COLOR_NEUTRAL_LEVEL;
+                caster_or_target_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 start_camera_shake(4, 8);
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
 
                 impact = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                 if (impact != 0) {
-                    SpriteFrameState *impact_sprite;
-
                     impact->update_callback = grow_timed_sprite_effect;
                     register_node(impact, draw_linked_sprites_clipped);
-                    node_or_sprite = (ObjectNodeHeader *)impact->sprite;
-                    impact_sprite = (SpriteFrameState *)node_or_sprite;
-                    impact_sprite->tpage_abr = 0;
-                    impact_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+                    particle_sprite = impact->sprite;
+                    particle_sprite->tpage_abr = 0;
+                    particle_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     node_position = impact->position;
                     node_position->x.w.i = motion->x.w.i;
                     node_position->y.w.i = motion->y.w.i;
                     node_position->z.v = motion->z.v;
-                    node_or_sprite = (ObjectNodeHeader *)impact->sprite;
-                    impact_sprite = (SpriteFrameState *)node_or_sprite;
-                    impact_sprite->source = projectile_impact_sprite_source;
-                    impact_sprite->color.c.r = impact_sprite->color.c.g = impact_sprite->color.c.b =
+                    particle_sprite = impact->sprite;
+                    particle_sprite->source = projectile_impact_sprite_source;
+                    particle_sprite->color.c.r = particle_sprite->color.c.g = particle_sprite->color.c.b =
                         COLOR_NEUTRAL_LEVEL;
-                    impact_sprite->scale_x = impact_sprite->scale_y = 1;
-                    impact_sprite->flags ^= (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+                    particle_sprite->scale_x = particle_sprite->scale_y = 1;
+                    particle_sprite->flags ^= (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                     node_position->z.w.i = source->creature.target->creature.ground_height;
                 }
                 motion->z.w.i = source->creature.target->creature.ground_height;
@@ -557,13 +545,13 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
         break;
     }
 
-    case TEXTURED_BURST_DARKEN_TARGET:
+    case TEXTURED_BURST_TINT_TARGET:
     {
         effect->impact_step += 2;
-        target_graphics = NODE_HEADER(source->creature.target)->sprite;
-        target_graphics->color.c.b = effect->impact_step * 3 - 0x70;
-        target_graphics->color.c.g = 0x70 - effect->impact_step * 3;
-        target_graphics->color.c.r = 0x70 - effect->impact_step * 3;
+        caster_or_target_sprite = NODE_HEADER(source->creature.target)->sprite;
+        caster_or_target_sprite->color.c.b = effect->impact_step * 3 - 0x70;
+        caster_or_target_sprite->color.c.g = 0x70 - effect->impact_step * 3;
+        caster_or_target_sprite->color.c.r = 0x70 - effect->impact_step * 3;
         if (effect->impact_step >= 0x24) {
             effect->impact_step = 0;
             effect->phase_ticks = 0;
@@ -575,14 +563,12 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
 
     case TEXTURED_BURST_GROW:
     {
-        SpriteFrameState *particle_sprite;
-
-        for (particle_index = 0; particle_index < 2; particle_index++) {
+        for (index_or_side = 0; index_or_side < 2; index_or_side++) {
             create_cycling_offset_particle(NODE_HEADER(effect), (rand() & 0x3F) - 0x20, (rand() & 0x3F) - 0x20,
                 -(effect->impact_step * 2) + 0x10, 0x1E);
         }
 
-        particle_index = effect->impact_step & 3;
+        index_or_side = effect->impact_step & 3;
         impact = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (impact != 0) {
             MotionState *particle = NODE_BODY(impact);
@@ -600,7 +586,7 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
                 particle_sprite->flags |= SPRITE_FLIP_X;
             }
 
-            switch (particle_index) {
+            switch (index_or_side) {
             case 0:
                 node_position->y.w.i = motion->y.w.i + 8;
                 particle_sprite->depth_bias = 7;
@@ -638,9 +624,9 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
         break;
     }
 
-    case TEXTURED_BURST_SHRINK:
+    case TEXTURED_BURST_HIT:
     {
-        for (particle_index = 0; particle_index < 2; particle_index++) {
+        for (index_or_side = 0; index_or_side < 2; index_or_side++) {
             create_cycling_offset_particle(NODE_HEADER(effect), (rand() & 0x3F) - 0x20, (rand() & 0x3F) - 0x20,
                 -0x20 - (rand() & 0x3F), 0x1E);
         }
@@ -651,12 +637,12 @@ void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *m
             effect->phase_ticks = 0;
             effect->spell.phase++;
             source->creature.target->creature.state_flags ^= ACTOR_NO_STATUS_TINT;
-            target_graphics = NODE_HEADER(source->creature.target)->sprite;
-            target_graphics->color.c.r = COLOR_NEUTRAL_LEVEL;
-            target_graphics->color.c.g = COLOR_NEUTRAL_LEVEL;
-            target_graphics->color.c.b = COLOR_NEUTRAL_LEVEL;
+            caster_or_target_sprite = NODE_HEADER(source->creature.target)->sprite;
+            caster_or_target_sprite->color.c.r = COLOR_NEUTRAL_LEVEL;
+            caster_or_target_sprite->color.c.g = COLOR_NEUTRAL_LEVEL;
+            caster_or_target_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             apply_attack_power_and_element_effects(source->creature.target, 0x10, effect->spell.variant, ACTOR_ELEMENT_WATER,
-                effect->direction_index << 9, source, 2);
+                effect->direction_index << DIRECTION_SHIFT, source, 2);
         }
         break;
     }

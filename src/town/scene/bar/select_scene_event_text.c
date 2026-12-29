@@ -12,6 +12,7 @@
 #include "town/player/state.h"
 #include "town/scene/hooks.h"
 #include "town/scene.h"
+#include "town/scene/object.h"
 
 
 
@@ -19,15 +20,12 @@
  * F_sbs32_pad23 is set and the player has none. */
 char *select_scene_event_text(struct SceneObjectSet *set, s32 index, s32 person_id)
 {
+    SquareSceneEntry *barten_entry = set;
 
     switch (person_id) {
     case TOWN_PERSON_BARTEN:
     {
-        char *text;
-        /* BYTES: without the loop that runs once, set and person_id are copied to other registers at the entry. */
-        do {
-            text = get_bar_message_if_sbs32_pad06(set, index);
-        } while (0);
+        char *text = get_bar_message_if_sbs32_pad06(barten_entry, index);
         scene_event_results[0] = text;
         if (text != 0) {
             return text;

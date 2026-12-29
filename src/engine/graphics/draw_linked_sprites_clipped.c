@@ -7,9 +7,7 @@
 #include "engine/entity.h"
 #include "engine/graphics.h"
 
-/* Of g_game_work only the packet cursor of its draw buffer is read here. */
-
-/* Processes unflagged list entries until the list ends or a stop is requested; returns zero. */
+/* Draws the sprites of the chain that are not hidden, until the chain ends or the packet arena overflows. Returns 0. */
 s32 draw_linked_sprites_clipped(void *first_body, struct ObjectPosition *position, SpriteFrameState *sprite)
 {
     void *body = first_body;

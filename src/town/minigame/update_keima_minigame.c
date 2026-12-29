@@ -5,6 +5,7 @@
 #include "town/minigame/keima.h"
 #include "sdk/abs.h"
 #include "common.h"
+#include "dungeon/level/movement_limits.h"
 #include "town/minigame/payout_data.h"
 #include "town/minigame/keima_selection_mask_data.h"
 #include "shared/entity_objects.h"
@@ -14,364 +15,463 @@
 #include "town/person/effects.h"
 #include "town/minigame.h"
 #include "town/shop/object.h"
-
-/* The record behind a minigame object node (node + 0x20) and the base record D_800834B8 (the node's record half).
- * A ball node's body is a KeimaPathActor; the base record is the town player body (TownPlayerRecord). */
-
-/* The minigame state: four parallel pointer arrays (object 0 is the base record, 1..3 the balls) and the stage timers. */
-
+#include "engine/menu.h"
+#include "sdk/gpu_codes.h"
 #include "town/shop/display_objects.h"
 #include "shared/game_state.h"
-#include "script_symbols.h"
+
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
 
-/* Run the race by stage: line up and drive the runners, check the first two against the bet and add any payout to
- * the town money.
- * BUG: below four units an update the push at a touch uses a made-up velocity along the facing, with cosine for x
- * and sine for y. The player's facing means the other way round, so a slow Koh jerks forward and back instead of
- * moving aside. */
-void update_race_track_minigame(KeimaState *game) {
-    KeimaFadeState dialog_args;
-    s32 x_or_distance;
-    s16 state;
-    s32 transition_timer;
-    s32 scroll;
-    s32 phase_value;
-    s32 initial_speed;
-    s32 shuffle_value;
-    ObjectNodeHeader *moving_object;
-    s32 object_index;
-    s32 partner_index;
-    s32 bounce_x;
-    u16 effect_state;
-    KeimaPathActor *object_motion;
-    ObjectPosition *object_velocity;
-    ObjectPosition *partner_velocity;
-    ObjectPosition *partner_xy;
-    ObjectPosition *object_xy;
-    TownPlayerRecord *base_object;
-    ObjectPosition *init_position;
+enum {
+    KEIMA_LANES = 4,
+    KEIMA_PATH_ACTORS = KEIMA_LANES - 1,
+    KEIMA_LAPS = 4,
+    KEIMA_PATH_SWAPS = 11,
+    KEIMA_GALLOP_STEP = -16,
+    KEIMA_CONTACT_HEIGHT = 64,
+    KEIMA_CONTACT_DISTANCE = 56,
+    KEIMA_MIN_CONTACT_SPEED = WORLD_UNITS(4)
+};
 
-    state = game->stage;
-    base_object = &town_player_record;
-    switch (state) {
+/* Countdown lengths in stage order. The initial wait is set by the interface. */
+enum {
+    KEIMA_SET_OFF_TICKS = 32,
+    KEIMA_VIEW_TICKS_LEFT = KEIMA_SET_OFF_TICKS / 2, /* a mark within set-off */
+    KEIMA_GALLOP_TICKS = 16,
+    KEIMA_TURN_TICKS = 64,
+    KEIMA_GROW_TICKS = 16,
+    KEIMA_SETTLE_TICKS = 33,
+    KEIMA_STAND_TICKS = 16,
+    KEIMA_STAY_TICKS = 143,
+    KEIMA_LEAVE_TICKS = 30
+};
+
+enum {
+    KEIMA_BASE_SPIN = 300,
+    KEIMA_SETTLE_SCALE = 7900,
+    KEIMA_CENTRE_SPRITE = 4
+};
+
+static __inline__ s32 tick_race_countdown(KeimaState *game) {
+    game->timer--;
+    return (s16)game->timer <= 0;
+}
+
+static __inline__ void next_race_stage(KeimaState *game, s32 ticks) {
+    game->timer = ticks;
+    game->stage++;
+}
+
+static __inline__ void maybe_kick_up_dust(KeimaState *game, s32 lane, s32 roll) {
+    if (roll % 3 == 0) {
+        spawn_person_radial_effects(game->runner_positions[lane]);
+    }
+}
+
+static __inline__ void open_race_result_panel(KeimaState *game) {
+    KeimaFadeState panel;
+
+    panel.x = 40;
+    panel.y = 88;
+    panel.width = 240;
+    panel.height = 80;
+    panel.tpage_mode = BLEND_RATE_SUBTRACT;
+    panel.flags = MENU_LINE_SEMI_TRANS;
+    panel.color = 0;
+    panel.phase = 0;
+    panel.delay = 8;
+    panel.owner = game;
+    func_80021120(&advance_timed_color_fade, &panel);
+}
+
+/* Returns the stored timer in the high half: zero or less once it has run out. */
+static __inline__ s32 store_result_timer_and_scale(KeimaState *game, u32 ticks, s32 new_scale) {
+    game->timer = ticks;
+    ticks <<= 16;
+    game->result_scale = new_scale;
+    return ticks;
+}
+
+static __inline__ s32 take_race_instalment(s32 amount) {
+    keima_payout_remaining -= amount;
+    return amount;
+}
+
+/* The two centre sprites share a source and position. A negative X reverses the spin. */
+static __inline__ void show_race_result(KeimaState *game, s32 scale_enabled) {
+    func_80023E6C(80, game->finishers[0], game, scale_enabled);
+    func_80023E6C(-240, game->finishers[1], game, scale_enabled);
+    func_80023E6C(160, KEIMA_CENTRE_SPRITE, game, scale_enabled);
+    func_80023E6C(-160, KEIMA_CENTRE_SPRITE, game, scale_enabled);
+}
+
+/* One unit of rcos or rsin as a velocity: a full facing gives the minimum contact speed. */
+static __inline__ s32 race_contact_component(s32 direction) {
+    return direction * (KEIMA_MIN_CONTACT_SPEED / ONE);
+}
+
+static __inline__ s32 race_contact_speed(const ObjectPosition *position) {
+    return abs(position->velocity_x.v) + abs(position->velocity_y.v);
+}
+
+/* Which way a racer is pushed on contact: sideways to its own velocity, to the side that leaves the greater
+ * Manhattan distance to the other racer after one step. Until the test, the two impulses hold these distances. */
+#define CHOOSE_RACE_IMPULSE(racer, opponent, impulse_x, impulse_y) {                                \
+    const ObjectPosition *moving = (racer);                                                         \
+    const ObjectPosition *other = (opponent);                                                       \
+                                                                                                    \
+    /* After a step of (+vy, -vx), then after one of (-vy, +vx). */                                 \
+    impulse_x = abs(moving->x.w.i + moving->velocity_y.w.i - other->x.w.i) +                        \
+                abs(moving->y.w.i - moving->velocity_x.w.i - other->y.w.i);                         \
+    impulse_y = abs(moving->x.w.i - moving->velocity_y.w.i - other->x.w.i) +                        \
+                abs(moving->y.w.i + moving->velocity_x.w.i - other->y.w.i);                         \
+    /* Choose the greater separation. The second step wins a tie. */                                \
+    if (impulse_y < impulse_x) {                                                                    \
+        impulse_y = -moving->velocity_x.v;                                                          \
+        impulse_x = moving->velocity_y.v;                                                           \
+    } else {                                                                                        \
+        impulse_y = moving->velocity_x.v;                                                           \
+        impulse_x = -moving->velocity_y.v;                                                          \
+    }                                                                                               \
+}
+
+static __inline__ void deflect_race_player(TownPlayerRecord *player, s32 impulse_x, s32 impulse_y) {
+    player->impulse_x += impulse_x;
+    player->impulse_y += impulse_y;
+}
+
+static __inline__ void deflect_path_runner(KeimaPathActor *runner, s32 impulse_x, s32 impulse_y) {
+    runner->impulse_x += impulse_x;
+    runner->impulse_y += impulse_y;
+}
+
+static __inline__ s32 resolve_race_zone(KeimaState *game, s32 lane, s32 *impulse_x, s32 *impulse_y) {
+    return resolve_actor_zone_collisions(game->runner_positions[lane], &game->runner_zone[lane], impulse_x, impulse_y);
+}
+
+/* Run one race tick. The movement callbacks count laps and record finishers.
+ * Payout, sprites and contacts use the stage reached by the end of the switch. */
+void update_race_track_minigame(KeimaState *game) {
+    s16 stage;
+    /* BYTES: This and scale_or_step carry several values in turn. Separate locals compile to other code. */
+    s32 timer_angle_or_step;
+    s32 time_left;
+    s32 scale_or_step;
+    s32 index;
+    s32 partner_index;
+    /* BYTES: A runner in the shuffle, then a distance and the X impulse. Separate locals compile to other code. */
+    s32 swap_or_impulse;
+    KeimaPathActor *runner;
+    TownPlayerRecord *player;
+
+    stage = game->stage;
+    player = &town_player_record;
+
+    switch (stage) {
     case KEIMA_RACE_LINE_UP:
-        for (object_index = 3; object_index >= 0; object_index--) {
-            game->times[object_index] = 0;
+        /* Clear the four lap times, preserving the best lap in slot 4. */
+        for (index = KEIMA_LAPS - 1; index >= 0; index--) {
+            game->times[index] = 0;
         }
-        object_index = 2;
+
+        /* The player has lane zero. Node i owns lane i + 1. */
         game->finishers[0] = game->finishers[1] = -1;
         game->runner_positions[0] = &view_reference_entity;
-        game->angle[0] = &base_object->facing;
-        for (; object_index >= 0; object_index--) {
-            game->runner_positions[object_index + 1] = game->node[object_index]->header.position;
-            object_motion = &game->node[object_index]->body;
-            object_motion->state = KEIMA_RUNNER_SET_FRAMES;
-            object_motion->speed = 0;
-            object_motion->progress.checkpoint_index = 0;
-            object_motion->progress.lap_count = 0;
-            game->angle[object_index + 1] = &object_motion->facing;
+        game->angle[0] = &player->facing;
+        for (index = KEIMA_PATH_ACTORS - 1; index >= 0; index--) {
+            game->runner_positions[index + 1] = game->node[index]->header.position;
+            runner = &game->node[index]->body;
+            runner->state = KEIMA_RUNNER_SET_FRAMES;
+            runner->speed = 0;
+            runner->progress.checkpoint_index = 0;
+            runner->progress.lap_count = 0;
+            game->angle[index + 1] = &runner->facing;
         }
-        base_object->state = KEIMA_PLAYER_STANDS;
-        for (object_index = 3; object_index >= 0; object_index--) {
-            game->runner_positions[object_index]->x.v = WORLD_UNITS(0x1000);
-            game->runner_positions[object_index]->y.v = (object_index << 22) + 0x03E00000;
-            init_position = game->runner_positions[object_index];
+
+        /* Space the racers one tile apart on the starting line. */
+        player->state = KEIMA_PLAYER_STANDS;
+        for (index = KEIMA_LANES - 1; index >= 0; index--) {
+            ObjectPosition *init_position;
+
+            game->runner_positions[index]->x.v = WORLD_UNITS(4096);
+            game->runner_positions[index]->y.v = WORLD_UNITS(TILE_SIZE) * index + WORLD_UNITS(992);
+            init_position = game->runner_positions[index];
             init_position->velocity_x.v = init_position->velocity_y.v = init_position->velocity_z.v = 0;
             init_position->z.v = 0;
-            game->runner_zone[object_index] = 0;
+            game->runner_zone[index] = 0;
         }
         game->stage++;
-                        /* fallthrough */
+        /* fall through to the first countdown tick */
     case KEIMA_RACE_WAIT:
-        game->timer--;
-        if ((s16)game->timer <= 0) {
-            base_object->state = KEIMA_PLAYER_SETS_OFF;
-            game->timer = 0x20;
-            game->stage++;
+        if (tick_race_countdown(game)) {
+            player->state = KEIMA_PLAYER_SETS_OFF;
+            next_race_stage(game, KEIMA_SET_OFF_TICKS);
             SD_Call(0x521);
         }
         break;
+
     case KEIMA_RACE_SET_OFF:
-        if ((s16) game->timer == 0x10) {
+        /* Change the runners' frames for the new view halfway through set-off. */
+        if ((s16)game->timer == KEIMA_VIEW_TICKS_LEFT) {
             SD_Call(0x700);
             SD_Call(0x702);
-            for (object_index = 2; object_index >= 0; object_index--) {
-                game->node[object_index]->body.state = KEIMA_RUNNER_SET_VIEW;
+            for (index = KEIMA_PATH_ACTORS - 1; index >= 0; index--) {
+                game->node[index]->body.state = KEIMA_RUNNER_SET_VIEW;
             }
         }
-        if ((s16) game->timer < 0x10) {
-            for (object_index = 3; object_index >= 0; object_index--) {
-                game->runner_positions[object_index]->x.v += ((s16)game->timer << 16) - 0x100000;
-                if (rand() % 3 == 0) {
-                    spawn_person_radial_effects(game->runner_positions[object_index]);
-                }
+
+        /* Accelerate from one to fifteen units per tick along negative X. */
+        if ((s16)game->timer < KEIMA_VIEW_TICKS_LEFT) {
+            for (index = KEIMA_LANES - 1; index >= 0; index--) {
+                game->runner_positions[index]->x.v += WORLD_UNITS(KEIMA_GALLOP_STEP) +
+                                                      WORLD_UNITS((s16)game->timer);
+                maybe_kick_up_dust(game, index, rand());
             }
         }
-        game->timer--;
-        if ((s16)game->timer <= 0) {
-            base_object->state = KEIMA_PLAYER_GALLOPS;
-            game->timer = 0x10;
+        if (tick_race_countdown(game)) {
+            player->state = KEIMA_PLAYER_GALLOPS;
+            next_race_stage(game, KEIMA_GALLOP_TICKS);
+        }
+        break;
+
+    case KEIMA_RACE_GALLOP:
+        /* Hold the whole field at the same pace while the camera keeps turning. */
+        for (index = KEIMA_LANES - 1; index >= 0; index--) {
+            game->runner_positions[index]->x.v += WORLD_UNITS(KEIMA_GALLOP_STEP);
+            maybe_kick_up_dust(game, index, rand());
+        }
+        if (tick_race_countdown(game)) {
+            /* BYTES: The state of the three opponents, then a path in the shuffle. Separate locals compile to other code. */
+            s32 path_or_state;
+
+            /* Give the player control and start each opponent at its first waypoint. */
+            player->state = KEIMA_PLAYER_RACES;
+            index = KEIMA_PATH_ACTORS - 1;
+            path_or_state = KEIMA_RUNNER_RUN;
+            while (index >= 0) {
+                runner = &game->node[index]->body;
+                runner->path_index = index;
+                runner->state = path_or_state;
+                runner->waypoint_index = 0;
+                runner->speed = WORLD_UNITS(12);
+                index--;
+            }
+
+            /* Shuffle paths in place. A pair of equal draws still counts as a swap. */
+            for (index = KEIMA_PATH_SWAPS - 1; index >= 0; index--) {
+                partner_index = rand() % KEIMA_PATH_ACTORS;
+                swap_or_impulse = rand() % KEIMA_PATH_ACTORS;
+                path_or_state = game->node[partner_index]->body.path_index;
+                game->node[partner_index]->body.path_index =
+                    game->node[swap_or_impulse]->body.path_index;
+                game->node[swap_or_impulse]->body.path_index = path_or_state;
+            }
+            SD_Call(0x1702);
             game->stage++;
         }
         break;
-    case KEIMA_RACE_GALLOP:
-        for (object_index = 3; object_index >= 0; object_index--) {
-            game->runner_positions[object_index]->x.v += WORLD_UNITS(-16);
-            if (rand() % 3 == 0) {
-                spawn_person_radial_effects(game->runner_positions[object_index]);
-            }
-        }
-        game->timer--;
-        if ((s16)game->timer <= 0) {
-            s32 stage;
 
-            base_object->state = KEIMA_PLAYER_RACES;
-            object_index = 2;
-            shuffle_value = KEIMA_RUNNER_RUN;
-            initial_speed = 0xC0000;
-            while (object_index >= 0) {
-                object_motion = &game->node[object_index]->body;
-                object_motion->path_index = object_index;
-                object_index -= 1;
-                object_motion->state = shuffle_value;
-                object_motion->waypoint_index = 0;
-                object_motion->speed = initial_speed;
-            }
-            for (object_index = 0xA; object_index >= 0; object_index--) {
-                partner_index = rand() % 3;
-                bounce_x = rand() % 3;
-                shuffle_value = game->node[partner_index]->body.path_index;
-                game->node[partner_index]->body.path_index = game->node[bounce_x]->body.path_index;
-                game->node[bounce_x]->body.path_index = shuffle_value;
-            }
-            SD_Call(0x1702);
-            stage = game->stage;
-            game->stage = stage + 1;
-        }
-        break;
     case KEIMA_RACE_RACE:
+        /* Wait for two different racers to complete four laps. */
         game->timer++;
         if (game->finishers[1] >= 0) {
-            s32 stage;
-
+            /* Record a player win before sorting the two lanes for display. */
             if (game->finishers[0] != 0) {
                 clear_resident_bit(F_sbs10_pad23);
             } else {
-                set_resident_bit(F_sbs10_pad23); /* runner 0 came in first */
+                set_resident_bit(F_sbs10_pad23);
             }
-            object_index = game->finishers[0];
-            if (game->finishers[1] < object_index) {
+            index = game->finishers[0];
+            if (game->finishers[1] < index) {
                 game->finishers[0] = game->finishers[1];
-                game->finishers[1] = object_index;
+                game->finishers[1] = index;
             }
-            object_index = (1 << game->finishers[0]) + (1 << game->finishers[1]);
-            if (keima_selection_mask != object_index) {
+
+            /* A ticket wins in either order. Each finishing lane contributes one bit. */
+            index = (1 << game->finishers[0]) + (1 << game->finishers[1]);
+            if (keima_selection_mask != index) {
                 keima_payout_remaining = 0;
             }
-            game->timer = 0x40;
-            game->result_scale = 0x400;
-            game->result_angle_z = 0;
-            dialog_args.x = 0x28;
-            dialog_args.y = 0x58;
-            dialog_args.width = 0xF0;
-            dialog_args.height = 0x50;
-            dialog_args.tpage_mode = 2;
-            dialog_args.flags = 1;
-            dialog_args.color = 0;
-            dialog_args.phase = 0;
-            dialog_args.delay = 8;
-            dialog_args.owner = game;
-            func_80021120(&advance_timed_color_fade, &dialog_args);
-            stage = game->stage;
-            game->stage = stage + 1;
-        }
-        break;
-    case KEIMA_RACE_RESULT_TURNS:
-        transition_timer = game->result_angle_z;
-        scroll = game->timer;
-        transition_timer += 0x12C;
-        scroll <<= 1;
-        transition_timer += scroll;
-        scroll = game->result_scale;
-        game->result_angle_z = transition_timer;
-        transition_timer = game->timer;
-        scroll += 0x10;
-        transition_timer -= 1;
-        game->timer = transition_timer;
-        transition_timer <<= 0x10;
-        game->result_scale = scroll;
-        if (transition_timer <= 0) {
-            if (keima_selection_mask != 0) {
-                race_track_payout_widget = create_floating_number_widget(0, -0x50, 0x40);
-            }
-            game->timer = 0x10;
-            game->stage++;
-        }
-        break;
-    case KEIMA_RACE_RESULT_GROWS:
-        scroll = 0x10;
-        transition_timer = game->result_angle_z;
-        phase_value = game->timer;
-        transition_timer += 0x12C;
-        scroll -= phase_value;
-        scroll <<= 3;
-        transition_timer -= scroll;
-        game->result_angle_z = transition_timer;
-        transition_timer = game->timer;
-        scroll = game->result_scale;
-        transition_timer -= 1;
-        game->timer = transition_timer;
-        transition_timer <<= 0x10;
-        scroll += 0x15E;
-        game->result_scale = scroll;
-        if (transition_timer <= 0) {
-            game->timer = 0x21;
-            game->stage++;
-        }
-        break;
-    case KEIMA_RACE_RESULT_SETTLES:
-        game->result_angle_z += 0xA0;
-        game->result_scale += (0x1EDC - (s16)game->result_scale) >> 1;
-        game->timer--;
-        if ((s16)game->timer <= 0) {
-            game->result_angle_z = 0;
-            game->timer = 0x10;
-            game->stage++;
-        }
-        break;
-    case KEIMA_RACE_RESULT_STANDS:
-        transition_timer = 0x2001;
-        scroll = (s16)game->result_scale;
-        phase_value = game->timer;
-        transition_timer -= scroll;
-        transition_timer >>= 1;
-        scroll = game->result_scale;
-        phase_value -= 1;
-        game->timer = phase_value;
-        phase_value <<= 0x10;
-        scroll += transition_timer;
-        game->result_scale = scroll;
-        if (phase_value <= 0) {
-            s32 stage;
 
+            /* Start the sprites at quarter size. The panel fades on its own timer. */
+            game->timer = KEIMA_TURN_TICKS;
+            game->result_scale = ONE / 4;
+            game->result_angle_z = 0;
+            open_race_result_panel(game);
+            game->stage++;
+        }
+        break;
+
+    case KEIMA_RACE_RESULT_TURNS:
+        /* Add twice the remaining tick count to the base spin. */
+        timer_angle_or_step = game->result_angle_z;
+        scale_or_step = game->timer;
+        timer_angle_or_step += KEIMA_BASE_SPIN;
+        scale_or_step <<= 1;
+        timer_angle_or_step += scale_or_step;
+        scale_or_step = game->result_scale;
+        game->result_angle_z = timer_angle_or_step;
+
+        timer_angle_or_step = game->timer;
+        scale_or_step += 16;
+        timer_angle_or_step--;
+        timer_angle_or_step = store_result_timer_and_scale(game, timer_angle_or_step, scale_or_step);
+        if (timer_angle_or_step <= 0) {
             if (keima_selection_mask != 0) {
+                /* Display town money even if the ticket lost. */
+                race_track_payout_widget = create_floating_number_widget(0, -80, 64);
+            }
+            next_race_stage(game, KEIMA_GROW_TICKS);
+        }
+        break;
+
+    case KEIMA_RACE_RESULT_GROWS:
+        /* Reduce the spin by eight for each elapsed tick. */
+        scale_or_step = KEIMA_GROW_TICKS;
+        timer_angle_or_step = game->result_angle_z;
+        time_left = game->timer;
+        timer_angle_or_step += KEIMA_BASE_SPIN;
+        scale_or_step -= time_left;
+        scale_or_step <<= 3;
+        timer_angle_or_step -= scale_or_step;
+        game->result_angle_z = timer_angle_or_step;
+
+        timer_angle_or_step = game->timer;
+        scale_or_step = game->result_scale;
+        timer_angle_or_step--;
+        timer_angle_or_step = store_result_timer_and_scale(game, timer_angle_or_step, scale_or_step + 350);
+        if (timer_angle_or_step <= 0) {
+            next_race_stage(game, KEIMA_SETTLE_TICKS);
+        }
+        break;
+
+    case KEIMA_RACE_RESULT_SETTLES:
+        /* Ease the scale halfway to its target each tick, then stop the spin. */
+        game->result_angle_z += 160;
+        game->result_scale += (KEIMA_SETTLE_SCALE - (s16)game->result_scale) >> 1;
+        if (tick_race_countdown(game)) {
+            game->result_angle_z = 0;
+            next_race_stage(game, KEIMA_STAND_TICKS);
+        }
+        break;
+
+    case KEIMA_RACE_RESULT_STANDS:
+        /* The half step rounds down, so aim one unit above twice normal size. */
+        timer_angle_or_step = 2 * ONE + 1;
+        scale_or_step = (s16)game->result_scale;
+        time_left = game->timer;
+        timer_angle_or_step -= scale_or_step;
+        timer_angle_or_step >>= 1;
+        scale_or_step = game->result_scale;
+        time_left--;
+        time_left = store_result_timer_and_scale(game, time_left, scale_or_step + timer_angle_or_step);
+        if (time_left <= 0) {
+            if (keima_selection_mask != 0) {
+                /* Pay the balance and begin closing the money display. */
                 GAME_STATE->town_money += keima_payout_remaining;
                 set_advance_inner_value_callback(race_track_payout_widget);
             }
-            stage = game->stage;
-                                     /* game->stage is read before the timer value is set, to match the original. */
-            transition_timer = 0x8F;
-            game->timer = transition_timer;
-            game->stage = stage + 1;
+            next_race_stage(game, KEIMA_STAY_TICKS);
         }
         break;
+
     case KEIMA_RACE_RESULT_STAYS:
-        if ((s16) game->timer == 0x64) {
+        if ((s16)game->timer == 100) {
             SD_Call(0x702);
         }
-        game->timer--;
-        if ((s16)game->timer <= 0) {
+        if (tick_race_countdown(game)) {
             SD_Call(AUDIO_STOP_EFFECTS);
-            game->timer = 0x1E;
-            game->flags |= 0x8000;
+            game->timer = KEIMA_LEAVE_TICKS;
+
+            /* Tell the time labels and background panel to close. */
+            game->flags |= KEIMA_CLOSE_DISPLAYS;
             game->stage++;
         }
         break;
-    case KEIMA_RACE_LEAVE:
-        game->timer--;
-        if ((s16)game->timer <= 0) {
-            s32 stage;
 
-            base_object->state = KEIMA_PLAYER_LEAVES;
-            stage = game->stage;
-            game->stage = stage + 1;
+    case KEIMA_RACE_LEAVE:
+        /* The player callback changes maps after the closing delay. */
+        if (tick_race_countdown(game)) {
+            player->state = KEIMA_PLAYER_LEAVES;
+            game->stage++;
         }
         break;
     }
+
+    /* Pay at most one instalment per tick from GROWS through STANDS. */
     if (game->stage >= KEIMA_RACE_RESULT_GROWS && game->stage <= KEIMA_RACE_RESULT_STANDS) {
-        if (keima_payout_remaining >= 0x3E8) {
-            keima_payout_remaining -= 0x3E8;
-            GAME_STATE->town_money += 0x3E8;
-        } else if (keima_payout_remaining >= 0x64) {
-            keima_payout_remaining -= 0x64;
-            GAME_STATE->town_money += 0x64;
+        if (keima_payout_remaining >= 1000) {
+            GAME_STATE->town_money += take_race_instalment(1000);
+        } else if (keima_payout_remaining >= 100) {
+            GAME_STATE->town_money += take_race_instalment(100);
         }
     }
-    effect_state = game->stage;
-    if (effect_state >= KEIMA_RACE_RESULT_TURNS && effect_state <= KEIMA_RACE_RESULT_STAYS) {
-        object_index = (s16) effect_state < KEIMA_RACE_RESULT_STAYS;
-        func_80023E6C(0x50, game->finishers[0], game, object_index);
-        func_80023E6C(-0xF0, game->finishers[1], game, object_index);
-        func_80023E6C(0xA0, 4, game, object_index);
-        func_80023E6C(-0xA0, 4, game, object_index);
+
+    /* Keep drawing the finishers and centre pair while the result is on display. */
+    if (game->stage >= KEIMA_RACE_RESULT_TURNS && game->stage <= KEIMA_RACE_RESULT_STAYS) {
+        /* Turn off the scale flag for sprites created during the hold. */
+        index = (s16)game->stage < KEIMA_RACE_RESULT_STAYS;
+        show_race_result(game, index);
     }
-    if ((s16)game->stage >= KEIMA_RACE_RACE) {
-        for (object_index = 0; object_index < 3; object_index++) {
-            for (partner_index = object_index + 1; partner_index < 4; partner_index++) {
-                if (abs(game->runner_positions[object_index]->z.w.i - game->runner_positions[partner_index]->z.w.i) < 0x40 &&
-                    abs(game->runner_positions[object_index]->x.w.i - game->runner_positions[partner_index]->x.w.i) +
-                        abs(game->runner_positions[object_index]->y.w.i - game->runner_positions[partner_index]->y.w.i) < 0x38) {
-                    if (abs(game->runner_positions[object_index]->velocity_x.v) + abs(game->runner_positions[object_index]->velocity_y.v) < 0x40000) {
-                        game->runner_positions[object_index]->velocity_x.v = rcos(*game->angle[object_index]) << 6;
-                        game->runner_positions[object_index]->velocity_y.v = rsin(*game->angle[object_index]) << 6;
-                    }
-                    object_velocity = game->runner_positions[object_index];
-                    partner_xy = game->runner_positions[partner_index];
-                    bounce_x = abs(object_velocity->x.w.i + object_velocity->velocity_y.w.i - partner_xy->x.w.i) + abs(object_velocity->y.w.i - object_velocity->velocity_x.w.i - partner_xy->y.w.i);
-                    x_or_distance = abs(object_velocity->x.w.i - object_velocity->velocity_y.w.i - partner_xy->x.w.i) + abs(object_velocity->y.w.i + object_velocity->velocity_x.w.i - partner_xy->y.w.i);
-                    if (x_or_distance < bounce_x) {
-                        x_or_distance = -object_velocity->velocity_x.v;
-                        bounce_x = object_velocity->velocity_y.v;
-                    } else {
-                        x_or_distance = object_velocity->velocity_x.v;
-                        bounce_x = -object_velocity->velocity_y.v;
-                    }
-                    if (object_index == 0) {
-                        base_object->impulse_x += bounce_x;
-                        base_object->impulse_y += x_or_distance;
-                        break;
-                    }
-                    object_motion = &game->node[object_index - 1]->body;
-                    object_motion->impulse_x += bounce_x;
-                    object_motion->impulse_y += x_or_distance;
-                    if (abs(game->runner_positions[partner_index]->velocity_x.v) + abs(game->runner_positions[partner_index]->velocity_y.v) < 0x40000) {
-                        game->runner_positions[partner_index]->velocity_x.v = rcos(*game->angle[partner_index]) << 6;
-                        game->runner_positions[partner_index]->velocity_y.v = rsin(*game->angle[partner_index]) << 6;
-                    }
-                    partner_velocity = game->runner_positions[partner_index];
-                    object_xy = game->runner_positions[object_index];
-                    bounce_x = abs(partner_velocity->x.w.i + partner_velocity->velocity_y.w.i - object_xy->x.w.i) + abs(partner_velocity->y.w.i - partner_velocity->velocity_x.w.i - object_xy->y.w.i);
-                    x_or_distance = abs(partner_velocity->x.w.i - partner_velocity->velocity_y.w.i - object_xy->x.w.i) + abs(partner_velocity->y.w.i + partner_velocity->velocity_x.w.i - object_xy->y.w.i);
-                    if (x_or_distance < bounce_x) {
-                        x_or_distance = -partner_velocity->velocity_x.v;
-                        bounce_x = partner_velocity->velocity_y.v;
-                    } else {
-                        x_or_distance = partner_velocity->velocity_x.v;
-                        bounce_x = -partner_velocity->velocity_y.v;
-                    }
-                    if (partner_index == 0) {
-                        base_object->impulse_x += bounce_x;
-                        base_object->impulse_y += x_or_distance;
-                        break;
-                    }
-                    object_motion = &game->node[partner_index - 1]->body;
-                    object_motion->impulse_x += bounce_x;
-                    object_motion->impulse_y += x_or_distance;
-                }
+
+    /* Start checking contacts when the player gains control. Continue during results. */
+    if ((s16)game->stage < KEIMA_RACE_RACE) {
+        return;
+    }
+
+    for (index = 0; index < KEIMA_LANES - 1; index++) {
+        for (partner_index = index + 1; partner_index < KEIMA_LANES; partner_index++) {
+            s32 impulse_y;
+
+            /* Racers at least 64 units apart vertically pass over one another. */
+            if (abs(game->runner_positions[index]->z.w.i - game->runner_positions[partner_index]->z.w.i) >= KEIMA_CONTACT_HEIGHT ||
+                abs(game->runner_positions[index]->x.w.i - game->runner_positions[partner_index]->x.w.i) +
+                abs(game->runner_positions[index]->y.w.i - game->runner_positions[partner_index]->y.w.i) >= KEIMA_CONTACT_DISTANCE) {
+                continue;
             }
-        }
-        if (resolve_actor_zone_collisions(game->runner_positions[0], &game->runner_zone[0], &base_object->impulse_x, &base_object->impulse_y) != 0) {
-            base_object->speed = 0;
-        }
-        for (object_index = 1; object_index < 4; object_index++) {
-            moving_object = &game->node[object_index - 1]->header;
-            object_motion = NODE_BODY(moving_object);
-            if (resolve_actor_zone_collisions(game->runner_positions[object_index], &game->runner_zone[object_index],
-                &object_motion->impulse_x, &object_motion->impulse_y) != 0) {
-                object_motion->speed = 0;
+
+            /* Below four units of |vx| + |vy|, use four units in the runners' (cos, sin) convention.
+             * BUG: Koh moves by (sin, cos), so the push can send him forward or backward instead of sideways. */
+            if (race_contact_speed(game->runner_positions[index]) < KEIMA_MIN_CONTACT_SPEED) {
+                game->runner_positions[index]->velocity_x.v = race_contact_component(rcos(*game->angle[index]));
+                game->runner_positions[index]->velocity_y.v = race_contact_component(rsin(*game->angle[index]));
             }
+
+            CHOOSE_RACE_IMPULSE(game->runner_positions[index], game->runner_positions[partner_index], swap_or_impulse, impulse_y);
+            if (index == 0) {
+                /* Only the player takes this hit. Skip the rest of lane zero's pairs. */
+                deflect_race_player(player, swap_or_impulse, impulse_y);
+                break;
+            }
+            runner = &game->node[index - 1]->body;
+            deflect_path_runner(runner, swap_or_impulse, impulse_y);
+
+            /* Two path actors each get an impulse based on their own velocity. */
+            if (race_contact_speed(game->runner_positions[partner_index]) < KEIMA_MIN_CONTACT_SPEED) {
+                game->runner_positions[partner_index]->velocity_x.v = race_contact_component(rcos(*game->angle[partner_index]));
+                game->runner_positions[partner_index]->velocity_y.v = race_contact_component(rsin(*game->angle[partner_index]));
+            }
+
+            CHOOSE_RACE_IMPULSE(game->runner_positions[partner_index], game->runner_positions[index], swap_or_impulse, impulse_y);
+            /* BYTES: Removing this unreachable lane-zero test changes the branch layout. */
+            if (partner_index == 0) {
+                deflect_race_player(player, swap_or_impulse, impulse_y);
+                break;
+            }
+            runner = &game->node[partner_index - 1]->body;
+            deflect_path_runner(runner, swap_or_impulse, impulse_y);
+        }
+    }
+
+    /* Check every lane against track boundaries and linked boxes. */
+    if (resolve_race_zone(game, 0, &player->impulse_x, &player->impulse_y) != 0) {
+        player->speed = 0;
+    }
+    for (index = 1; index < KEIMA_LANES; index++) {
+        runner = &game->node[index - 1]->body;
+        if (resolve_race_zone(game, index, &runner->impulse_x, &runner->impulse_y) != 0) {
+            runner->speed = 0;
         }
     }
 }

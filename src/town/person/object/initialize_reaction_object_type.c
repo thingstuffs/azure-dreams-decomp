@@ -7,7 +7,7 @@
 #include "town/data.h"
 
 
-/* Initialize the object and set its handler and initial value. */
+/* Select the timed reaction animations and set a 21-tick wait before choosing a roaming direction. */
 void init_reaction_object_with_timer(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     set_direction_animations(object, sprite, timed_reaction_entries);
     object->state_callback = wait_then_choose_roaming_action;

@@ -1,5 +1,4 @@
 #include "slus.h"
-/* Message dialog lifecycle. */
 #include "frontend/libcard/message_dialog_lifecycle_g00381.h"
 #include "shared/object_node.h"
 #include "frontend/libcard.h"
@@ -47,18 +46,18 @@ check:
 }
 
 /* Stores the message dialog's owner, result pointer, entry index and mode, and measures the five line message. */
-void card_boot_bind_message_dialog_record(CardMessageDialogBody *dialog, ObjectNodeHeader *owner, s32 entry_index, s32 value_0c, s32 *result) {
+void card_boot_bind_message_dialog_record(CardMessageDialogBody *dialog, ObjectNodeHeader *owner, s32 entry_index, s32 mode, s32 *result) {
     dialog->owner = owner;
     dialog->result = result;
     dialog->entry_index = entry_index;
-    dialog->mode = value_0c;
+    dialog->mode = mode;
     card_boot_measure_five_line_message(&card_menu_entry_values[entry_index]);
 }
 
 /* Sets record fields, processes its embedded data, and updates the record. */
-void card_boot_initialize_message_dialog_layout(CardMessageDialogBody *dialog, ObjectNodeHeader *owner, s32 entry_index, s32 value_0c, s32 *result) {
-    card_boot_bind_message_dialog_record(dialog, owner, entry_index, value_0c, result);
-    card_boot_initialize_message_render_templates(dialog->display_data, &dialog->frame_block, &dialog->frame_vector);
+void card_boot_initialize_message_dialog_layout(CardMessageDialogBody *dialog, ObjectNodeHeader *owner, s32 entry_index, s32 mode, s32 *result) {
+    card_boot_bind_message_dialog_record(dialog, owner, entry_index, mode, result);
+    card_boot_initialize_message_render_templates(&dialog->display, &dialog->frame_block, &dialog->frame_vector);
     card_boot_init_dialog_packets(dialog);
 }
 
@@ -85,24 +84,24 @@ static __inline__ void set_handler(ObjectNodeHeader *base) {
 
 /* Opens the card message dialog with the given message and mode for the owner, closing one already open first.
  * Returns its node. */
-ObjectNodeHeader *card_boot_create_or_reset_message_dialog(ObjectNodeHeader *owner, s32 entry_index, s32 value_0c, s32 *result) {
+ObjectNodeHeader *card_boot_create_or_reset_message_dialog(ObjectNodeHeader *owner, s32 entry_index, s32 mode, s32 *result) {
     ObjectNodeHeader *base;
-    CardMessageDialogBody *context;
+    CardMessageDialogBody *dialog;
 
-    base = card_boot_message_dialog_node;
-    context = NODE_BODY(base);
+    base = &card_boot_message_dialog_node.header;
+    dialog = NODE_BODY(base);
     if (find_active_list_node(base) == 0) {
         base = initialize_scene_object_in_buffer(0, base, 0x27A);
         register_node(base, card_boot_render_panel_hierarchy);
     } else {
-        card_boot_close_message_dialog(context->mode != 2);
+        card_boot_close_message_dialog(dialog->mode != 2);
         base->flags &= ~NODE_REMOVE;
-        bzero(context, 0x9C8);
+        bzero(dialog, 0x9C8);
     }
-    card_boot_initialize_dialog_draw_nodes(context, 7);
-    base->sprite = context->display_data;
-    context->chain = card_boot_link_message_display_entries(context->entries);
-    card_boot_initialize_message_dialog_layout(context, owner, entry_index, value_0c, result);
+    card_boot_initialize_dialog_draw_nodes(dialog, 7);
+    base->sprite = (struct SpriteFrameState *)&dialog->display;
+    dialog->display.next = card_boot_link_message_display_entries(dialog->entries);
+    card_boot_initialize_message_dialog_layout(dialog, owner, entry_index, mode, result);
     set_handler(base);
     return base;
 }

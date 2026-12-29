@@ -16,22 +16,22 @@
 
 /* Creates an effect with randomized rotation, owner-dependent scale, and copied instance data. */
 ObjectNodeHeader *create_scaled_rotation_effect(DirectedMovementSpell *owner, ObjectPosition *origin) {
-    s32 call_zero;
+    s32 entry_index;
     s32 scale;
     SpriteFrameState *sprite;
     ScaledRotationEffectBody *effect_state;
     ObjectNodeHeader *effect;
-    ObjectPosition *effect_data;
-    void *effect_name;
+    ObjectPosition *position;
+    void *sprite_entries;
 
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != 0) {
         effect_state = NODE_BODY(effect);
-        effect_name = random_variant_sprite_entries;
+        sprite_entries = random_variant_sprite_entries;
         effect->update_callback = update_color_cycling_spinning_sprite;
         effect_state->owner = owner;
         effect_state->elapsed_ticks = 0;
-        call_zero = 0;
+        entry_index = 0;
         effect_state->lifetime = owner->duration;
 
         sprite = effect->sprite;
@@ -40,7 +40,7 @@ ObjectNodeHeader *create_scaled_rotation_effect(DirectedMovementSpell *owner, Ob
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= BLEND_ADD;
         sprite->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(sprite, effect_name, call_zero);
+        select_record_entry_and_value(sprite, sprite_entries, entry_index);
 
         sprite->angle_z = rand() % 4096;
 
@@ -48,8 +48,8 @@ ObjectNodeHeader *create_scaled_rotation_effect(DirectedMovementSpell *owner, Ob
         sprite->scale_x = sprite->scale_y = scale;
         register_node(effect, draw_linked_sprites_clipped);
 
-        effect_data = effect->position;
-        *effect_data = *origin;
+        position = effect->position;
+        *position = *origin;
         return effect;
     }
     return NULL;

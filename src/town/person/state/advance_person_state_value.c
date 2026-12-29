@@ -4,9 +4,10 @@
 #include "town/person/state.h"
 #include "shared/direction.h"
 
-/* Update the state from its value and countdown, advancing unk72 until timeout. */
+/* Turns the follower 45 degrees a tick until its timer runs out, then starts a countdown of 20; it can resume
+ * following earlier. */
 void turn_kewne_follower_by_steps(TownObjectRecord *object) {
-    if (object->unk_90 < 100) {
+    if (object->work_90 < 100) {
         object->state_callback = move_person_toward_sample;
     }
     object->timer--;

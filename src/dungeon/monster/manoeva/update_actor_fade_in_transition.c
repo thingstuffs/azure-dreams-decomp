@@ -35,7 +35,7 @@ enum ManoevaFadeInPhase {
 /* Fades Manoeva in over 16 steps, restores normal drawing and returns it to its behavior, then starts a pending
  * defeat or familiar recall. */
 void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data) {
-    void *actor_base;
+    void *node;
     s32 actor_flags;
     s32 entry_index;
     s32 tile_mask;
@@ -47,9 +47,9 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *p
 
     switch (actor_state->action_phase) {
     case MANOEVA_FADE_IN_BEGIN:
-        actor_base = NODE_HEADER(actor_state);
+        node = NODE_HEADER(actor_state);
         actor_state->action_timer = 0x10;
-        register_node(actor_base, draw_linked_sprites_with_zero_depth_adjustment);
+        register_node(node, draw_linked_sprites_with_zero_depth_adjustment);
         sprite->color.word = 0x08000000;
         sprite->tpage_abr = BLEND_ADD;
         sprite->clut -= CLUT_ROWS(2);
@@ -73,19 +73,19 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *p
         break;
 
     case MANOEVA_FADE_IN_CREATE_EFFECT:
-        actor_base = NODE_HEADER(actor_state);
+        node = NODE_HEADER(actor_state);
         fade_delay = sprite->color.c.code;
         if (fade_delay >= 2) {
             sprite->color.c.code = fade_delay - 1;
             break;
         }
-        unlink_node(actor_base);
-        register_node(actor_base, project_sprite_chain);
+        unlink_node(node);
+        register_node(node, project_sprite_chain);
         sprite->color.word = COLOR_NEUTRAL;
         sprite->tpage_abr = 0;
         sprite->clut += CLUT_ROWS(2);
         sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-        create_terrain_scaled_actor_effect(actor_base, &actor_data->creature.facing,
+        create_terrain_scaled_actor_effect(node, &actor_data->creature.facing,
                       &actor_state->action_id, &actor_state->action_state_flags);
         actor_state->action_phase++;
         break;
@@ -106,7 +106,7 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *p
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         if (actor_data->creature.hp == 0) {
             g_dungeon_status.pending_display_owner = NODE_HEADER(actor_data);
-            begin_actor_defeat_with_frames(actor_state, position, sprite, manoeva_frame_set);
+            begin_actor_defeat_with_frames(actor_state, position, sprite, manoeva_defeat_direction_frames);
             break;
         }
         if ((actor_data->creature.property_flags & ACTOR_PARTY_MEMBER) &&

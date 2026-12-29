@@ -66,7 +66,7 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *positi
         if (action_flags & ACTOR_ACTION_PENDING) {
             if (!(action_flags & ACTOR_ACTION_AUTOMATIC)) {
                 action_type = action_flags & ACTOR_ACTION_CODE_MASK;
-                if ((action_type >= 5 && action_type <= 7) || (action_type == 0xC)) {
+                if ((action_type >= TURN_ACTION_COMBINED_1 && action_type <= TURN_ACTION_COMBINED_3) || (action_type == TURN_ACTION_WAIT)) {
                     entity->creature.action_flags = action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
                 }
             }
@@ -93,7 +93,7 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *positi
 
     if ((entity->creature.state_flags & ACTOR_PLAYER_SIDE) ||
         (entity->creature.property_flags & ACTOR_PARTY_MEMBER)) {
-        if (body->action_id < 0x13 || body->action_id > 0x14) {
+        if (body->action_id < ACTOR_STATE_FADE_IN || body->action_id > ACTOR_STATE_FADE_OUT) {
             if (entity->creature.pending_turn_updates == 0) {
                 if (pending_marked_actor_count == 0) {
                     if (has_pending_dungeon_activity(entity) != 0) {
@@ -116,7 +116,7 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *positi
                     }
                 }
                 if (entity->creature.state_flags & ACTOR_LEAVE_PENDING) {
-                    u32 next_anim;
+                    u32 party_bit_or_action;
 
                     body->action_callback.handler = 0;
                     entity_flags = entity->creature.property_flags;
@@ -127,13 +127,13 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *positi
                         return 0;
                     }
                     entity->creature.property_flags = entity_flags & ~ACTOR_LEAVE_AFTER_FADE;
-                    next_anim = entity_flags & ACTOR_PARTY_MEMBER;
-                    if (next_anim) {
-                        next_anim = ACTOR_STATE_RECALL;
+                    party_bit_or_action = entity_flags & ACTOR_PARTY_MEMBER;
+                    if (party_bit_or_action) {
+                        party_bit_or_action = ACTOR_STATE_RECALL;
                     } else {
-                        next_anim = ACTOR_STATE_REMOVAL;
+                        party_bit_or_action = ACTOR_STATE_REMOVAL;
                     }
-                    body->action_id = next_anim;
+                    body->action_id = party_bit_or_action;
                     body->action_phase = 0;
                 } else if (entity->creature.state_flags & ACTOR_ARRIVE_PENDING) {
                     body->action_callback.handler = 0;

@@ -23,7 +23,7 @@ void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *ho
 
 /* Each placement returns the item slot that begin_picket_steal copies. */
 DungeonItemEntry *func_80170908(SpriteFrameState *origin, ActorRecord *actor);
-void update_picket_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
+void update_picket_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void begin_picket_throw_up(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -33,12 +33,12 @@ extern u8 dungeon_picket_steal_item_lead_message[];
 
 s32 *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord *actor);
 
-void begin_picket_steal(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *part, ActorRecord *actor);
+void begin_picket_steal(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 extern u8 picket_reset_direction_frames[];
 extern u8 picket_steal_actor_suffix_text[];
 
-/* This placed item drop callback is installed by the Viper appearance effect. */
+/* Viper's defeat installs this callback on the item it was carrying, when it drops it. */
 void func_80173770(ActorRecord *drop, ObjectPosition *motion, SpriteFrameState *visual);
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */

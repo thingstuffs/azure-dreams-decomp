@@ -43,9 +43,8 @@ void draw_tinted_node_sprites(void *parent, struct MenuDisplayNode *node)
     SpriteQuadPacket *packet;
     MATRIX *node_matrix;
     MATRIX *sprite_matrix;
-    s32 opcode;
+    s32 code_or_texture;
     CommandSlot *cmd;
-    MATRIX *parent_matrix = 0;
     GpuContext *render_ctx;
     GameWork *render_state;
 
@@ -69,7 +68,6 @@ void draw_tinted_node_sprites(void *parent, struct MenuDisplayNode *node)
 
             work->parent_vector.rotation_xy = node->vector->words.rotation_xy;
             work->parent_vector.rotation_z_offset_x = node->vector->words.rotation_z_offset_x;
-            parent_matrix = &work->parent_matrix;
             work->parent_vector.offset_yz = node->vector->words.offset_yz;
             work->translation.vx = node->block->fields.x + (work->parent_vector.rotation_z_offset_x >> 16);
             work->translation.vy = node->block->fields.y + (s16)work->parent_vector.offset_yz;
@@ -79,8 +77,8 @@ void draw_tinted_node_sprites(void *parent, struct MenuDisplayNode *node)
             /* BYTES: two components are copied as one word; copied as members they are stored as halfwords. */
             *(u32 *)&work->rotation.vz = work->parent_vector.rotation_z_offset_x;
             work->translation.vz = trans_z;
-            RotMatrix(&work->rotation, parent_matrix);
-            TransMatrix(parent_matrix, &work->translation);
+            RotMatrix(&work->rotation, &work->parent_matrix);
+            TransMatrix(&work->parent_matrix, &work->translation);
             work->parent_scale.vx = node->block->fields.scale_x;
             work->parent_scale.vy = node->block->fields.scale_y;
             work->parent_tint.word = node->block->words[0];
@@ -117,12 +115,10 @@ void draw_tinted_node_sprites(void *parent, struct MenuDisplayNode *node)
                 SetTransMatrix(sprite_matrix);
 
                 do {
-                    u32 extent;
-
                     work->command.words[0] = cmd->words[0];
                     work->command.words[1] = cmd->words[1];
-                    extent = work->command.words[2] = cmd->words[2];
-                    if (extent != 0) {
+                    work->command.words[2] = cmd->words[2];
+                    if (work->command.words[2] != 0) {
                         if (work->command.common.flags & DISPLAY_MIRROR_X) {
                             s16 cx = work->block.fields.x - work->command.common.x - work->translation.vx - ((u32)work->parent_vector.rotation_z_offset_x >> 16);
                             work->corners[0].vx = work->corners[2].vx = cx;
@@ -158,9 +154,9 @@ void draw_tinted_node_sprites(void *parent, struct MenuDisplayNode *node)
                     }
 
                     if ((work->command.common.code & 0xFC) == GPU_POLY_FT4) {
-                        u8 tex_u;
+                        u8 tex0_coord;
                         s32 screen_x0;
-                        u8 tex_v;
+                        u8 edge_coord;
                         s32 screen_y0;
                         if (work->command.common.texture.u0 + work->command.common.width >= 0x100) {
                             work->command.common.width--;
@@ -171,26 +167,26 @@ void draw_tinted_node_sprites(void *parent, struct MenuDisplayNode *node)
                         setlen(packet, GPU_POLY_FT4_LENGTH);
                         packet->color.word = work->block.words[0];
                         multiply_rgb_tint_saturated(&packet->color.c.r, &work->parent_tint);
-                        opcode = work->command.common.code;
-                        tex_u = work->command.common.texture.u0;
+                        code_or_texture = work->command.common.code;
+                        tex0_coord = work->command.common.texture.u0;
                         screen_x0 = packet->xy0.parts.x;
-                        packet->color.c.code = opcode;
-                        packet->tex0.bytes.u = tex_u;
-                        opcode = work->command.common.texture.clut;
-                        tex_u = work->command.common.texture.v0;
-                        packet->tex0.halves.attr = opcode;
-                        packet->tex0.bytes.v = tex_u;
+                        packet->color.c.code = code_or_texture;
+                        packet->tex0.bytes.u = tex0_coord;
+                        code_or_texture = work->command.common.texture.clut;
+                        tex0_coord = work->command.common.texture.v0;
+                        packet->tex0.halves.attr = code_or_texture;
+                        packet->tex0.bytes.v = tex0_coord;
                         if (packet->xy1.parts.x < screen_x0 || screen_x0 != packet->xy2.parts.x) {
                             work->command.common.width--;
                         }
-                        tex_v = work->command.common.texture.v0;
+                        edge_coord = work->command.common.texture.v0;
                         screen_y0 = packet->xy0.parts.y;
-                        opcode = work->command.common.texture.u0 + work->command.common.width;
-                        packet->tex1.bytes.u = packet->tex3.bytes.u = opcode;
-                        packet->tex1.bytes.v = tex_v;
-                        tex_v = work->command.common.texture.u0;
+                        code_or_texture = work->command.common.texture.u0 + work->command.common.width;
+                        packet->tex1.bytes.u = packet->tex3.bytes.u = code_or_texture;
+                        packet->tex1.bytes.v = edge_coord;
+                        edge_coord = work->command.common.texture.u0;
                         packet->tex1.halves.attr = work->command.common.texture.tpage;
-                        packet->tex2.bytes.u = tex_v;
+                        packet->tex2.bytes.u = edge_coord;
                         if (packet->xy2.parts.y < screen_y0 || screen_y0 != packet->xy1.parts.y) {
                             work->command.common.height--;
                         }
@@ -200,7 +196,7 @@ void draw_tinted_node_sprites(void *parent, struct MenuDisplayNode *node)
                         packet = (SpriteQuadPacket *)(&packet->tag + packet->tag.len + 1);
                     } else {
                         packet_count = 1;
-                        cmd = build_tinted_command_packet(&work->parent_tint, &work->block.color, packet, cmd, &work->command, &packet_count);
+                        cmd = build_tinted_command_packet(&work->parent_tint, &work->block.fields.color, packet, cmd, &work->command, &packet_count);
                         while (--packet_count != -1) {
                             addPrim(work->ordering_table + work->parent_depth + work->block.fields.order, packet);
                             packet = (SpriteQuadPacket *)(&packet->tag + packet->tag.len + 1);

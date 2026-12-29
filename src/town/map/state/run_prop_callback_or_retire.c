@@ -11,11 +11,11 @@
 /* Prop update: on check result 1 change the map square and retire the prop, on 2 stop drawing it, else draw it and
  * run its callback. */
 void run_prop_callback_or_retire(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    s32 state;
+    s32 bounds_class;
     void (*callback)(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 
-    state = classify_town_object_by_flag_and_view(object, position);
-    if (state == 1) {
+    bounds_class = classify_town_object_by_flag_and_view(object, position);
+    if (bounds_class == 1) {
         write_map_mod_square(0x1B, 0x1C, 0x1D, 0x1E, position);
         if (object->spawn_entry != 0) {
             object->spawn_entry->active = 0;
@@ -24,7 +24,7 @@ void run_prop_callback_or_retire(TownObjectRecord *object, ObjectPosition *posit
         NODE_MARK_REMOVE(object);
         return;
     }
-    if (state == 2) {
+    if (bounds_class == 2) {
         unlink_node_if_registered(object);
         return;
     }

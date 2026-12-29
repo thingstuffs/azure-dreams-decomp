@@ -6,30 +6,30 @@
 #include "town/scene/motion/offset_queries.h"
 
 /* Selects the smaller position query result, capped at 64, and writes its associated value. */
-s16 query_capped_surface_height(ObjectPosition *position, struct SVECTOR **out_value) {
+s16 query_capped_surface_height(ObjectPosition *position, struct SVECTOR **plane_out) {
     TownPositionQueryScratch local_pos;
-    struct SVECTOR *query_value;
+    struct SVECTOR *plane;
     ObjectPosition *motion;
-    struct SVECTOR **query_value_ptr;
+    struct SVECTOR **plane_ptr;
     s32 result;
     s16 min_result;
     s16 candidate_result;
 
     motion = &town_collision_motion;
-    query_value_ptr = &query_value;
+    plane_ptr = &plane;
     local_pos.position.x = position->x.v;
     local_pos.position.y = position->y.v;
     local_pos.position.z = position->z.v - motion->velocity_z.v;
-    min_result = find_min_qualifying_plane_height_at(&local_pos.position, query_value_ptr);
-    *out_value = query_value;
+    min_result = find_min_qualifying_plane_height_at(&local_pos.position, plane_ptr);
+    *plane_out = plane;
     local_pos.position.x = position->x.v;
     local_pos.position.y = position->y.v;
     local_pos.position.z = position->z.v - motion->velocity_z.v;
-    candidate_result = find_smallest_corrected_probe_z(&local_pos.position, town_corrected_probe_samples, 4, query_value_ptr, min_result,
-                                                     *out_value);
+    candidate_result = find_smallest_corrected_probe_z(&local_pos.position, town_corrected_probe_samples, 4, plane_ptr, min_result,
+                                                     *plane_out);
     if (candidate_result < min_result) {
         min_result = candidate_result;
-        *out_value = query_value;
+        *plane_out = plane;
     }
     if (min_result >= 64) {
         min_result = 64;

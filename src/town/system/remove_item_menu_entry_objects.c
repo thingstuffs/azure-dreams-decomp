@@ -2,6 +2,7 @@
 #include "shared/item_menu.h"
 #include "slus.h"
 #include "town.h"
+#include "town/shop/item_menu_cursor_transition_g00601.h"
 
 /*
  * Flags referenced objects for removal across the requested number of entry-table slots, starting
@@ -13,11 +14,11 @@ void remove_item_menu_entry_objects(struct ItemMenuPart **entries, s32 entryCoun
     s32 endIndex;
     s32 entryIndex;
 
-    entryIndex = 0x14;
-    entryCount += 0x14;
+    entryIndex = ITEM_ROW_TEXT;
+    entryCount += ITEM_ROW_TEXT;
     if (entryIndex < entryCount) {
         endIndex = entryCount;
-        entryCursor = entries + 0x14;
+        entryCursor = entries + ITEM_ROW_TEXT;
         do {
             entry = *entryCursor;
             entryCursor += 1;

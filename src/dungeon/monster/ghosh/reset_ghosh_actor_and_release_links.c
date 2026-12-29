@@ -19,26 +19,26 @@ struct ObjectNodeHeader;
 void reset_ghosh_and_relink_familiars(void)
 {
     s32 i;
-    void *object;
-    ActorRecord *base;
-    SpriteFrameState *linked;
+    void *familiar;
+    ActorRecord *actor;
+    SpriteFrameState *sprite;
 
     create_fade_message_effect();
-    base = NODE_BODY(ghosh_actor_node);
-    linked = ghosh_actor_node->sprite;
-    base->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+    actor = NODE_BODY(ghosh_actor_node);
+    sprite = ghosh_actor_node->sprite;
+    actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     GAME_STATE->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
     restore_action_log_data_pointer();
-    base->tail.scratch.ghosh.phase = 1;
-    base->tail.scratch.ghosh.script_active = 0;
-    if (linked->frameTable != ghosh_post_scene_idle_direction_frames) {
-        SELECT_VIEW_FRAMES(linked, ghosh_post_scene_idle_direction_frames, base->creature.facing);
+    actor->tail.scratch.ghosh.phase = 1;
+    actor->tail.scratch.ghosh.script_active = 0;
+    if (sprite->frameTable != ghosh_post_scene_idle_direction_frames) {
+        SELECT_VIEW_FRAMES(sprite, ghosh_post_scene_idle_direction_frames, actor->creature.facing);
     }
 
     for (i = 0; i < 2; i++) {
-        object = dungeon_player_actor->tail.player.familiars[i];
-        if (object != 0) {
-            insert_node_before_primary_actor(NODE_HEADER(object));
+        familiar = dungeon_player_actor->tail.player.familiars[i];
+        if (familiar != 0) {
+            insert_node_before_primary_actor(NODE_HEADER(familiar));
         }
     }
 }

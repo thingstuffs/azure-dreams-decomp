@@ -27,9 +27,9 @@ void draw_sprite_list(void)
     sprite = scene_sprite_draw_list;
     scratch->translation.vx = 0x100;
     scratch->translation.vy = 0xB0;
-    scratch->rotation.vz = scratch->rotation.vy = scratch->rotation.vx = 0;
+    scratch->rotation.vector.vz = scratch->rotation.vector.vy = scratch->rotation.vector.vx = 0;
     TransMatrix(&scratch->matrix_50, &scratch->translation);
-    RotMatrix(&scratch->rotation, &scratch->matrix_50);
+    RotMatrix(&scratch->rotation.vector, &scratch->matrix_50);
     SetRotMatrix(&scratch->matrix_50);
     SetTransMatrix(&scratch->matrix_50);
 

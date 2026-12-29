@@ -29,7 +29,7 @@ int poll_window_switch_flags(void);
 void set_resident_bit(s16 bit_id);
 
 /* set_dungeon_exit_flags.c */
-void set_dungeon_exit_flags(s32 mode);
+void set_dungeon_exit_flags(s32 successful);
 
 /* test_resident_bit.c */
 s32 func_80033BC0(s16 value);

@@ -26,27 +26,30 @@ struct SpriteFrameState;
 
 
 
-/* Updates actor behavior, movement, facing, and height. */
+/* Runs Beldo's frame: queues beldo_effect_pool_script once no action is pending, then runs turn, action and facing.
+ * In script 1 Beldo sinks toward the height kept in velocity_z, in script 2 it rises to about Z -0x3F0. */
 void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ActorRecord *actor = body;
-    u16 state_direction;
+    u16 previous_turn_updates;
+    u16 view_direction;
     void *call_entity;
     void *call_motion;
-    void *call_monster;
-    s32 saved_state;
-    s32 current_state;
+    void *call_sprite;
+    s32 previous_turns;
+    s32 pending_turn_updates;
     ActorActionHandler callback;
     ActorActionHandler active_callback;
     s16 floor_height;
     s32 target_height;
     s32 height;
     s32 height_gap;
-    u16 global_flags;
+    s32 next_z;
+    u16 log_flags;
     s32 height_delta;
-    s32 height_fixed;
-    ActorRecord *linked_body;
-    SpriteFrameState *record;
+    s32 current_z;
+    ActorRecord *familiar;
+    SpriteFrameState *familiar_sprite;
 
     if (actor->tail.scratch.beldo.script_queued == 0 && (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
         actor->tail.scratch.beldo.script_queued = 1;
@@ -55,14 +58,14 @@ void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position,
         actor->action_phase = 0;
     }
 
-    global_flags = *(&GAME_STATE->log.head.flags);
-    if (global_flags & 8) {
+    log_flags = *(&GAME_STATE->log.head.flags);
+    if (log_flags & 8) {
         s32 slot_index;
         for (slot_index = 1; slot_index >= 0; slot_index--) {
-            linked_body = dungeon_player_actor->tail.player.familiars[slot_index];
-            if (linked_body != 0) {
-                record = NODE_HEADER(linked_body)->sprite;
-                record->flags &= ~SPRITE_UPDATED_THIS_FRAME;
+            familiar = dungeon_player_actor->tail.player.familiars[slot_index];
+            if (familiar != 0) {
+                familiar_sprite = NODE_HEADER(familiar)->sprite;
+                familiar_sprite->flags &= ~SPRITE_UPDATED_THIS_FRAME;
             }
         }
     }
@@ -79,9 +82,9 @@ void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position,
 
     call_entity = body;
     call_motion = position;
-    call_monster = sprite;
-    state_direction = actor->creature.pending_turn_updates;
-    if (refresh_actor_facing_and_lifecycle(call_entity, call_motion, call_monster, actor) != 0) {
+    call_sprite = sprite;
+    previous_turn_updates = actor->creature.pending_turn_updates;
+    if (refresh_actor_facing_and_lifecycle(call_entity, call_motion, call_sprite, actor) != 0) {
         return;
     }
 
@@ -91,23 +94,23 @@ void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position,
     }
     beldo_callbacks[body->action_id](body, position, sprite, actor);
 
-    saved_state = state_direction << 16;
-    current_state = actor->creature.pending_turn_updates;
-    saved_state >>= 16;
-    if (saved_state != current_state) {
+    previous_turns = previous_turn_updates << 16;
+    pending_turn_updates = actor->creature.pending_turn_updates;
+    previous_turns >>= 16;
+    if (previous_turns != pending_turn_updates) {
         try_move_actor_to_valid_position(body, position, sprite, actor);
     }
 
     position->x.v += position->velocity_x.v;
     position->y.v += position->velocity_y.v;
 
-    state_direction = VIEW_DIRECTION(actor->creature.facing);
-    if (body->sprite_direction != state_direction) {
+    view_direction = VIEW_DIRECTION(actor->creature.facing);
+    if (body->sprite_direction != view_direction) {
         u8 *facing_frames = sprite->frameTable;
         set_sprite_group_frame(sprite,
-                      facing_frames[state_direction],
+                      facing_frames[view_direction],
                       sprite->frame_index);
-        body->sprite_direction = state_direction;
+        body->sprite_direction = view_direction;
     }
 
     sprite->flags &= ~SPRITE_FLIP_X;
@@ -125,20 +128,20 @@ void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position,
     if (body->tail.scratch.beldo.script_index == 1) {
         target_height = position->velocity_z.w.i;
         height = position->z.w.i;
-        height_fixed = (u16)position->z.w.i;
+        current_z = (u16)position->z.w.i;
         if (target_height > height) {
             height_gap = target_height - height;
             height_gap = abs(height_gap);
             if (height_gap >= 0x65) {
-                height_gap = height_fixed + 8;
-                position->z.w.i = height_gap;
+                next_z = current_z + 8;
+                position->z.w.i = next_z;
             } else {
                 height_delta = position->velocity_z.v;
-                height_fixed = position->z.v;
-                height_delta -= height_fixed;
+                current_z = position->z.v;
+                height_delta -= current_z;
                 height_delta = abs(height_delta);
-                height_fixed += height_delta / 10;
-                position->z.v = height_fixed;
+                current_z += height_delta / 10;
+                position->z.v = current_z;
             }
         }
     }

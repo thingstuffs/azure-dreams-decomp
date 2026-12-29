@@ -5,19 +5,19 @@
 #include "sdk/libapi.h"
 
 /* Reads a file range in 128-byte units and returns whether the full read succeeded. */
-s32 card_boot_read_file_units_128(char *path, void *buffer, s32 read_size, s32 block_offset) {
-    s32 success;
+s32 card_boot_read_file_units_128(char *path, void *buffer, s32 unit_count, s32 unit_offset) {
+    s32 result;
     s32 fd;
 
-    success = 0;
+    result = 0;
     fd = open(path, 1);
     if (fd != -1) {
-        read_size <<= 7;
-        if ((block_offset == 0) || (lseek(fd, block_offset << 7, success) != -1)) {
-            success = read(fd, buffer, read_size);
-            success = success == read_size;
+        unit_count <<= 7;
+        if ((unit_offset == 0) || (lseek(fd, unit_offset << 7, result) != -1)) {
+            result = read(fd, buffer, unit_count);
+            result = result == unit_count;
         }
         close(fd);
     }
-    return success;
+    return result;
 }

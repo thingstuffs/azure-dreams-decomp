@@ -27,7 +27,7 @@
  * x = 0x30, 0x70, 0xB0 and 0xF0 are copied to the place 0x30 to the left. */
 ActorRecord *spawn_mandara(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
-    s32 kind;
+    s32 spawn_side;
     ActorRecord *actor;
     ActorRecord *body;
     ObjectNodeHeader *node;
@@ -50,15 +50,15 @@ ActorRecord *spawn_mandara(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
         position = node->position;
         position->z.w.i = spawn_height;
         sprite = node->sprite;
-        kind = spawn_flags & MONSTER_SPAWN_SIDE_MASK;
+        spawn_side = spawn_flags & MONSTER_SPAWN_SIDE_MASK;
         sprite->tile_y = tile_y;
         sprite->frameTable = mandara_direction_frames;
         sprite->tile_x = tile_x;
 
-        if (kind == MONSTER_SPAWN_FAMILIAR) {
+        if (spawn_side == MONSTER_SPAWN_FAMILIAR) {
             actor->creature.property_flags |= (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
             actor->creature.state_flags |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-        } else if (kind >= MONSTER_SPAWN_HELPER) {
+        } else if (spawn_side >= MONSTER_SPAWN_HELPER) {
             actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
             actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
         } else if ((spawn_flags & ~MONSTER_SPAWN_SIDE_MASK) == 0) {

@@ -3,7 +3,7 @@
 #include "common.h"
 
 #include "town/scene.h"
-/* Stores scene_price_object_set_data in scene_price_active_sets. */
+/* Makes the object sets of this scene the active ones. */
 #include "modules/town_ovl_5ff1d0.h"
 
 void set_shared_buffer_pointer(void) { scene_price_active_sets = scene_price_object_set_data; }

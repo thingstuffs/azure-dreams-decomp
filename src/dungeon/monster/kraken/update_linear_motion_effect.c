@@ -11,7 +11,7 @@ void update_linear_motion_effect(KrakenParticleBody *effect, ObjectPosition *mot
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
     advance_sprite_animation_and_textures(sprite);
-    if ((s16)--effect->lifetime <= 0) {
+    if (--effect->lifetime <= 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

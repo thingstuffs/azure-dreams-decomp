@@ -1,4 +1,5 @@
 #include "dungeon/effect/projected_quad_scratch.h"
+#include "dungeon/effect/flight_line.h"
 #include "dungeon/level/tile_flags.h"
 #include "shared/audio_commands.h"
 #include "dungeon/actor/spell_resource_ids_data.h"
@@ -21,19 +22,19 @@
 void (*const dungeon_ovl_188898c_entry)(LinkedPathEffectBody *input_ctrl, ObjectPosition *input_motion, SpriteFrameState *render_data) = update_noapoison_spell;
 
 /* Attempts a status effect on compatible, eligible actors within two tiles of the supplied center. */
-void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 flags) {
+void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 variant_or_duration) {
     ActorRecord *actor = dungeon_player_actor;
     x = (s16)x;
     y = (s16)y;
-    flags = ((u8)flags >> 2) + 0x10;
+    variant_or_duration = ((u8)variant_or_duration >> 2) + 0x10;
     do {
         if (check_entity_interaction_compatibility(caster, actor) != 0) {
             SpriteFrameState *sprite = NODE_HEADER(actor)->sprite;
             if (abs(sprite->tile_x - x) < 3 && abs(sprite->tile_y - y) < 3 && check_actor_targetable(actor) != 0) {
-                s32 amount = flags + (generate_random_value() & 3);
-                s32 mode = 0x10;
-                if (current_spell_effect_variant == 0xFF) mode = 0xFF;
-                try_apply_poison_effect(actor, mode, amount);
+                s32 duration = variant_or_duration + (generate_random_value() & 3);
+                s32 chance = 0x10;
+                if (current_spell_effect_variant == 0xFF) chance = 0xFF;
+                try_apply_poison_effect(actor, chance, duration);
             }
         }
         actor = NODE_BODY(actor->creature.next_actor_header);
@@ -44,15 +45,15 @@ void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 flags)
    animation completion. */
 void advance_fading_effect(GrayscaleFadeSpriteBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    u16 coordinate;
+    u16 scale;
     u8 intensity;
 
     effect->owner->child_updates++;
-    coordinate = sprite->scale_y;
+    scale = sprite->scale_y;
     intensity = sprite->color.c.b;
-    coordinate += 0x400;
+    scale += 0x400;
     intensity -= 4;
-    sprite->scale_x = sprite->scale_y = coordinate;
+    sprite->scale_x = sprite->scale_y = scale;
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
     if (intensity == 0) {
         NODE_MARK_REMOVE(effect);
@@ -187,54 +188,54 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
 /* Creates a controller for three expanding particle spirals, saving the owner and a copy of the origin
    coordinates. */
 void create_grayscale_spiral_effect(LinkedPathEffectBody *owner, ObjectPosition *coords) {
-    u32 owner_value;
+    u32 spell_variant;
     u16 x;
     u16 y;
     u16 z;
     ObjectNodeHeader *object;
-    CoordinateSpriteObjectBody *state;
-    ObjectPosition *coord_pairs;
+    CoordinateSpriteObjectBody *body;
+    ObjectPosition *position;
 
     object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != 0) {
         object->update_callback = animate_spiral_grayscale_effect;
-        state = NODE_BODY(object);
-        state->phase = SPIRAL_TRAIL_RISE;
-        state->phase_ticks = 0;
-        owner_value = owner->spell.variant;
-        state->radius = 0;
-        state->angle = 0;
-        state->angular_speed = 0;
-        state->owner = owner;
-        state->brightness = 0x40;
-        state->spell_variant = owner_value;
-        coord_pairs = object->position;
+        body = NODE_BODY(object);
+        body->phase = SPIRAL_TRAIL_RISE;
+        body->phase_ticks = 0;
+        spell_variant = owner->spell.variant;
+        body->radius = 0;
+        body->angle = 0;
+        body->angular_speed = 0;
+        body->owner = owner;
+        body->brightness = 0x40;
+        body->spell_variant = spell_variant;
+        position = object->position;
         x = coords->x.w.i;
-        coord_pairs->velocity_x.w.i = x;
-        coord_pairs->x.w.i = x;
+        position->velocity_x.w.i = x;
+        position->x.w.i = x;
         y = coords->y.w.i;
-        coord_pairs->velocity_y.w.i = y;
-        coord_pairs->y.w.i = y;
+        position->velocity_y.w.i = y;
+        position->y.w.i = y;
         z = coords->z.w.i;
-        coord_pairs->velocity_z.w.i = z;
-        coord_pairs->z.w.i = z;
+        position->velocity_z.w.i = z;
+        position->z.w.i = z;
     }
 }
 
 /* Shrinks and brightens a sprite, then signals its owner and removes it when the animation finishes. */
-void shrink_and_brighten_effect(DelayAndFadeParticleBody *state_ref, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void shrink_and_brighten_effect(DelayAndFadeParticleBody *particle, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u16 scale;
     u8 brightness;
 
-    state_ref->owner->child_updates++;
+    particle->owner->child_updates++;
     scale = sprite->scale_y - 0x400;
     brightness = sprite->color.c.b + 4;
     sprite->scale_x = sprite->scale_y = scale;
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        state_ref->owner->ready = 1;
-        NODE_MARK_REMOVE(state_ref);
+        particle->owner->ready = 1;
+        NODE_MARK_REMOVE(particle);
     }
 }
 
@@ -265,194 +266,56 @@ void create_shrinking_brightening_gray_sprite(LinkedPathEffectBody *owner, Objec
     }
 }
 
-/* Returns the end-minus-start difference as a 32-bit value. */
-static __inline__ s32 first_delta_s32_s32(s32 end, s32 start)
-{
-    return end - start;
-}
-
-/* Interpolate and shade a line, project its endpoints, and add it to the ordering table. */
+/* Draw Noapoison's line. The tip travels to the target, then the tail follows. */
 s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFrameState *unused_sprite)
 {
-    s32 timer;
-    s32 line_red;
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
-    LINE_G2 *packet;
-    s32 *projection_work_a;
-    s32 *projection_work_b;
-    Fixed1616 coord_delta;
-    s32 bit_mask;
-    s32 multiplier;
-    s32 coord_y;
-    s32 first_z;
-    s32 second_z;
     GpuContext *render_ctx = g_game_work.draw_buffer;
-    s32 end_clip_x0;
-    s32 end_mask;
-    s32 end_clip_y0;
-    s32 end_clip_z0;
-    s32 end_step_x;
-    s32 end_step_y;
-    s32 end_old_z;
-    s32 level;
-    s32 start_x0;
-    s32 start_mask;
-    s32 start_y0;
-    s32 start_z0;
-    s32 start_step_x;
-    s32 start_step_y;
-    s32 end_z_2;
-    s32 k;
-    s32 k23;
+    LINE_G2 *packet;
 
+    /* Reserve the packet even if its depth later keeps it out of the ordering table. */
     scratch->ordering_table = &render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
     packet = render_ctx->packetCursor;
     render_ctx->packetCursor = packet + 1;
-
     setlen(packet, GPU_LINE_G2_LENGTH);
     packet->code = GPU_LINE_G2;
 
-    scratch->vertices[0].vx = line_data->saved.x.w.i;
-    scratch->vertices[0].vy = line_data->saved.y.w.i;
-    scratch->vertices[0].vz = line_data->saved.z.w.i;
-    scratch->vertices[1].vx = line_data->target[0].w.i;
-    scratch->vertices[1].vy = line_data->target[1].w.i;
-    scratch->vertices[1].vz = line_data->target[2].w.i;
+    /* Rebuild the full path from the saved release point and the chosen target. */
+    scratch->vertices[LINE_TAIL].vx = line_data->saved.x.w.i;
+    scratch->vertices[LINE_TAIL].vy = line_data->saved.y.w.i;
+    scratch->vertices[LINE_TAIL].vz = line_data->saved.z.w.i;
+    scratch->vertices[LINE_TIP].vx = line_data->target[0].w.i;
+    scratch->vertices[LINE_TIP].vy = line_data->target[1].w.i;
+    scratch->vertices[LINE_TIP].vz = line_data->target[2].w.i;
 
-    timer = line_data->timer;
-    switch (timer) {
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
+    /* The caller advances the spell over 15 ticks. Each end follows its own seven-tick pass. */
+    {
+        s32 timer = line_data->timer;
+        Fixed1616 coord_delta;
 
-        coord_delta.v = first_delta_s32_s32((u16)scratch->vertices[1].vx,
-            (end_clip_x0 = (u16)scratch->vertices[0].vx)) << 16;
-        coord_delta.v >>= 3;
-        coord_delta.v *= line_data->timer + 1;
+        /* Ticks outside 1 through 15 leave both colors untouched and still project the full path. */
+        switch (timer) {
+        case FLIGHT_LINE_EXTEND_FIRST ... FLIGHT_LINE_EXTEND_LAST:
+            /* Hold the gray tail at the release point while the tip advances. */
+            ADVANCE_LINE_ENDPOINT(scratch->vertices, LINE_TIP, line_data->timer, coord_delta);
+            shade_moving_tip(packet, line_data->timer);
+            break;
 
-        end_clip_y0 = (u16)scratch->vertices[0].vy;
-        end_mask = 0xFFFF0000;
-        end_step_x = (coord_delta.v & end_mask) >> 16;
-        coord_delta.w.i = scratch->vertices[1].vy - end_clip_y0;
-        coord_delta.v &= end_mask;
-        scratch->vertices[1].vx = end_clip_x0 + end_step_x;
-        coord_delta.v >>= 3;
-        coord_delta.v *= line_data->timer + 1;
+        case FLIGHT_LINE_FULL:
+            /* The tip reached the target on tick 7. Now it turns violet. */
+            set_gray_tail(packet);
+            set_violet_tip(packet, LINE_VIOLET_RED);
+            break;
 
-        end_old_z = (u16)scratch->vertices[1].vz;
-        end_clip_z0 = (u16)scratch->vertices[0].vz;
-        end_step_y = coord_delta.w.i;
-        coord_delta.w.i = end_old_z - end_clip_z0;
-        coord_delta.v &= end_mask;
-        scratch->vertices[1].vy = end_clip_y0 + end_step_y;
-        coord_delta.v >>= 3;
-        coord_delta.v *= line_data->timer + 1;
-        end_clip_z0 += coord_delta.w.i;
-        scratch->vertices[1].vz = end_clip_z0;
-
-        bit_mask = line_data->timer;
-        multiplier = 15;
-        level = bit_mask + 1;
-        line_red = (level * multiplier);
-        multiplier = 23;
-        coord_y = level * multiplier;
-        level = 0x40;
-        packet->r0 = level;
-        packet->g0 = level;
-        packet->b0 = level;
-        level -= (7 - bit_mask) * 8;
-        multiplier = line_red + 0x40;
-        packet->g1 = level;
-        packet->r1 = multiplier;
-        multiplier = coord_y + 0x40;
-        packet->b1 = multiplier;
-        break;
-    case 8:
-
-        packet->r0 = 0x40;
-        packet->g0 = 0x40;
-        packet->b0 = 0x40;
-        packet->r1 = 0x7F;
-        packet->g1 = 0;
-        packet->b1 = 0xFF;
-        break;
-    case 9:
-    case 10:
-    case 11:
-    case 12:
-    case 13:
-    case 14:
-    case 15:
-
-        coord_delta.v = first_delta_s32_s32((u16)scratch->vertices[1].vx,
-            (start_x0 = (u16)scratch->vertices[0].vx)) << 16;
-        coord_delta.v >>= 3;
-        coord_delta.v *= line_data->timer - 7;
-
-        start_y0 = (u16)scratch->vertices[0].vy;
-        start_mask = 0xFFFF0000;
-        start_step_x = (coord_delta.v & start_mask) >> 16;
-        coord_delta.w.i = scratch->vertices[1].vy - start_y0;
-        coord_delta.v &= start_mask;
-        scratch->vertices[0].vx = start_x0 + start_step_x;
-        coord_delta.v >>= 3;
-        coord_delta.v *= line_data->timer - 7;
-
-        end_z_2 = (u16)scratch->vertices[1].vz;
-        start_z0 = (u16)scratch->vertices[0].vz;
-        start_step_y = coord_delta.w.i;
-        coord_delta.w.i = end_z_2 - start_z0;
-        coord_delta.v &= start_mask;
-        scratch->vertices[0].vy = start_y0 + start_step_y;
-        coord_delta.v >>= 3;
-        coord_delta.v *= line_data->timer - 7;
-        start_z0 += coord_delta.w.i;
-        scratch->vertices[0].vz = start_z0;
-
-        coord_y = line_data->timer;
-        k = 15;
-        bit_mask = coord_y - 7;
-        line_red = (bit_mask * k);
-        k23 = 23;
-        bit_mask *= k23;
-        packet->g1 = 0;
-        packet->g0 = (k - coord_y) * 8;
-        multiplier = 0x7F;
-        packet->r1 = multiplier;
-        multiplier = 0xFF;
-        packet->b1 = multiplier;
-        multiplier = line_red + 0x40;
-        packet->r0 = multiplier;
-        multiplier = bit_mask + 0x40;
-        packet->b0 = multiplier;
-        break;
+        case FLIGHT_LINE_RETRACT_FIRST ... FLIGHT_LINE_RETRACT_LAST:
+            /* Hold the violet tip at the target until the tail catches up. */
+            ADVANCE_LINE_ENDPOINT(scratch->vertices, LINE_TAIL, line_data->timer, coord_delta);
+            shade_moving_tail(packet, line_data->timer, LINE_VIOLET_RED);
+            break;
+        }
     }
 
-    projection_work_a = &scratch->depth_cue;
-    projection_work_b = &scratch->gte_flag;
-    /* The projector reads a short vector and writes the screen pair as one word. */
-    first_z = RotTransPers(&scratch->vertices[0],
-                            &scratch->screen[0].word, projection_work_a, projection_work_b);
-    scratch->start_depth = first_z;
-    second_z = RotTransPers(&scratch->vertices[1],
-                             &scratch->screen[1].word, projection_work_a, projection_work_b);
-    scratch->end_depth = second_z;
-
-    packet->x0 = scratch->screen[0].parts.x;
-    packet->y0 = scratch->screen[0].parts.y;
-    packet->x1 = scratch->screen[1].parts.x;
-    packet->y1 = scratch->screen[1].parts.y;
-
-    scratch->ot_index = (scratch->start_depth + scratch->end_depth) / 2;
-    if (scratch->ot_index < GPU_ORDER_DEPTH_COUNT) {
-
-        addPrim(&scratch->ordering_table[scratch->ot_index], packet);
-    }
-
+    queue_flight_line(scratch, packet);
     return 0;
 }
 
@@ -461,30 +324,28 @@ enum LinkedPathSpellPhase {
     LINKED_PATH_SPELL_BEGIN = 0,
     LINKED_PATH_SPELL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
     LINKED_PATH_SPELL_FLY = 2, /* fly to the target for 15 ticks */
-    LINKED_PATH_SPELL_BRIGHTEN = 3, /* wait until the first sprite is done, then create the second */
-    LINKED_PATH_SPELL_SPREAD = 4, /* wait until the second one is done, then set the status around the tile */
+    LINKED_PATH_SPELL_BRIGHTEN = 3, /* wait for the shrinking sprite, then create the spirals */
+    LINKED_PATH_SPELL_SPREAD = 4, /* wait for the spirals, then try to poison the actors within two tiles */
     LINKED_PATH_SPELL_WAIT_PARTS = 5, /* wait until no part is left, then remove */
 };
 
-/* Moves a line effect to a linked actor or forward tile, runs two arrival effects, and applies a nearby status effect. */
+/* Flies a line to the caster's target or up to 8 tiles ahead, runs two arrival effects there, then tries to poison
+ * the actors around that tile. */
 void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *input_motion, SpriteFrameState *sprite)
 {
     ActorRecord *root;
     ObjectNodeHeader *root_prefix;
     Fixed1616 *target_2;
-    /* The target sprite and direction step share one temporary. */
-    void *lookup;
     SpriteFrameState *target_sprite;
     SpriteFrameState *prefix_sprite;
     ObjectPosition *source_motion;
-    void *destination;
+    void *position_or_coords;
     ActorRecord *linked_root;
-    ActorRecord *linked_root_3;
     SVECTOR offsets;
     u16 end_x;
     u16 end_y;
     s32 steps;
-    s32 coord_diff;
+    s32 ground_height;
     s32 origin_coord;
     s16 floor_height;
     s16 cell_x;
@@ -532,8 +393,8 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *in
         if (linked_root != 0) {
             ObjectPosition *linked_motion;
 
-            destination = NODE_HEADER(linked_root)->position;
-            linked_motion = destination;
+            position_or_coords = NODE_HEADER(linked_root)->position;
+            linked_motion = position_or_coords;
 
             origin_coord = input_motion->x.w.i;
             offsets.vx = abs(linked_motion->x.w.i - origin_coord);
@@ -544,22 +405,20 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *in
             origin_coord = input_motion->z.w.i;
             offsets.vz = abs(linked_root->creature.ground_height - origin_coord);
 
-            linked_root_3 = root->creature.target;
-            lookup = NODE_HEADER(linked_root_3)->sprite;
-            target_sprite = lookup;
+            target_sprite = NODE_HEADER(root->creature.target)->sprite;
             input_ctrl->cell_x = target_sprite->tile_x;
             input_ctrl->cell_y = target_sprite->tile_y;
 
             input_ctrl->target[0].v = linked_motion->x.v;
             input_ctrl->target[1].v = linked_motion->y.v;
             linked_root = root->creature.target;
-            coord_diff = (u16)linked_root->creature.ground_height;
+            ground_height = (u16)linked_root->creature.ground_height;
             input_ctrl->target[2].w.frac = 0;
-            input_ctrl->target[2].w.i = coord_diff;
+            input_ctrl->target[2].w.i = ground_height;
 
-            input_motion->velocity_x.v = (input_ctrl->target[0].v - input_motion->x.v) / 15;
-            input_motion->velocity_y.v = (input_ctrl->target[1].v - input_motion->y.v) / 15;
-            input_motion->velocity_z.v = (input_ctrl->target[2].v - input_motion->z.v) / 15;
+            input_motion->velocity_x.v = (input_ctrl->target[0].v - input_motion->x.v) / FLIGHT_LINE_TICKS;
+            input_motion->velocity_y.v = (input_ctrl->target[1].v - input_motion->y.v) / FLIGHT_LINE_TICKS;
+            input_motion->velocity_z.v = (input_ctrl->target[2].v - input_motion->z.v) / FLIGHT_LINE_TICKS;
             input_ctrl->timer = 0;
             input_ctrl->spell.phase++;
             break;
@@ -581,17 +440,16 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *in
 
             if (is_next_tile_blocked_or_without_floor(tile_origin(cell_x), tile_origin(cell_y),
                 root->creature.ground_height,
-                input_ctrl->direction << 9) != 0) {
+                input_ctrl->direction << DIRECTION_SHIFT) != 0) {
                 break;
             }
 
             direction = input_ctrl->direction;
             root_z = root->creature.ground_height;
-            lookup = &dir_step_x[direction];
-            step_x = lookup;
-            height = root_z - 32;
+            step_x = &dir_step_x[direction];
+            height = root_z - HEIGHT_STEP;
             floor_height = sample_terrain_surface_height(tile_center(cell_x + *step_x),
-                tile_center(cell_y + *(&dir_step_y[direction])),
+                tile_center(cell_y + dir_step_y[direction]),
                 height);
             if (floor_height > TERRAIN_NO_FLOOR) {
                 break;
@@ -608,8 +466,8 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *in
             end_y = cell_y;
         } while (steps < 8);
 
-        destination = input_ctrl->target;
-        target_2 = destination;
+        position_or_coords = input_ctrl->target;
+        target_2 = position_or_coords;
         target_2[2].v = 0;
         target_2[1].v = 0;
         input_ctrl->target[0].v = 0;
@@ -621,9 +479,9 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *in
             target_2[2].w.i = input_motion->z.w.i + 32;
         }
 
-        input_motion->velocity_x.v = (input_ctrl->target[0].v - input_motion->x.v) / 15;
-        input_motion->velocity_y.v = (input_ctrl->target[1].v - input_motion->y.v) / 15;
-        input_motion->velocity_z.v = (input_ctrl->target[2].v - input_motion->z.v) / 15;
+        input_motion->velocity_x.v = (input_ctrl->target[0].v - input_motion->x.v) / FLIGHT_LINE_TICKS;
+        input_motion->velocity_y.v = (input_ctrl->target[1].v - input_motion->y.v) / FLIGHT_LINE_TICKS;
+        input_motion->velocity_z.v = (input_ctrl->target[2].v - input_motion->z.v) / FLIGHT_LINE_TICKS;
         input_ctrl->cell_x = end_x;
         input_ctrl->cell_y = end_y;
         goto advance;
@@ -633,7 +491,7 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *in
         input_motion->y.v += input_motion->velocity_y.v;
         input_motion->z.v += input_motion->velocity_z.v;
         interpolate_shade_and_queue_line(input_ctrl, sprite);
-        if (input_ctrl->timer < 15) {
+        if (input_ctrl->timer < FLIGHT_LINE_TICKS) {
             break;
         }
         input_ctrl->timer = 0;

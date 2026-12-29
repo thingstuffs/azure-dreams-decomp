@@ -7,12 +7,13 @@
 #include "frontend/libcard.h"
 #include "frontend/card/server_aliases.h"
 
-/* Initializes or retrieves the memory card options object. */
+/* Initializes the memory card options panel, clearing and rebuilding it if already active. Starts the selection
+ * marker animation and returns the panel. */
 ObjectNodeHeader *init_card_options_object(ObjectNodeHeader *owner) {
     ObjectNodeHeader *object = card_dev_options_object;
-    CardDevCommandPanel *subobject;
+    CardDevCommandPanel *panel;
 
-    subobject = NODE_BODY(object);
+    panel = NODE_BODY(object);
     if (find_active_list_node_80047FD8(object) == 0) {
         object = initialize_scene_object_in_buffer_8003C714(0, object, 0x118);
         if (object == 0) {
@@ -21,15 +22,15 @@ ObjectNodeHeader *init_card_options_object(ObjectNodeHeader *owner) {
         }
         func_80040560(object, card_dev_render_panel_hierarchy);
     } else {
-        card_dev_destroy_command_panel(NODE_HEADER(subobject));
-        card_options_object_flags &= 0x7FFF;
-        bzero_8007BFE0(subobject, 0x440);
+        card_dev_destroy_command_panel(NODE_HEADER(panel));
+        card_options_object_flags &= ~NODE_REMOVE;
+        bzero_8007BFE0(panel, 0x440);
     }
-    card_dev_init_options_menu_entries(subobject, CARD_OPTION_ENTRIES);
-    object->sprite = (struct SpriteFrameState *)&subobject->template_node;
-    subobject->template_node.next = card_dev_bind_panel_template(subobject->entries);
-    card_dev_initialize_command_panel(subobject, owner);
+    card_dev_init_options_menu_entries(panel, CARD_OPTION_ENTRIES);
+    object->sprite = (struct SpriteFrameState *)&panel->template_node;
+    panel->template_node.next = card_dev_bind_panel_template(panel->entries);
+    card_dev_initialize_command_panel(panel, owner);
     object->update_callback = card_animate_selection_marker_rows;
-    card_animate_selection_marker_rows(subobject);
+    card_animate_selection_marker_rows(panel);
     return object;
 }

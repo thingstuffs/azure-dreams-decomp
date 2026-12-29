@@ -8,7 +8,6 @@
 #include "shared/gpu_packets.h"
 #include "shared/object_node.h"
 #include "dungeon/monster/pulunpa_action_data.h"
-/* Builds and displays a message containing the record's name between fixed text. */
 void show_pulunpa_collar_takeover_message(ActorRecord *actor)
 {
     void *text_arg;

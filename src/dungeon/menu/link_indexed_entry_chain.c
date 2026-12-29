@@ -15,7 +15,7 @@ MenuDisplayNode *link_indexed_entry_chain(MenuDisplayNode *nodes, s32 use_alt_or
     if (use_alt_order != 0) {
         index_order = menu_entry_link_order_alt;
     } else {
-        index_order = &menu_entry_link_order;
+        index_order = menu_entry_link_order;
     }
     if (*index_order < 9U) {
         index_ptr = index_order;

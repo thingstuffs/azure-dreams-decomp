@@ -51,6 +51,17 @@ void update_salaman_dive_attack(ActorRecord *body, ObjectPosition *position, Spr
 
 
 
+enum DroppedItemState {
+    DROPPED_ITEM_AT_SOURCE = 0, /* wait for a lift, release or throw */
+    DROPPED_ITEM_IN_FLIGHT = 1
+};
+
+enum {
+    ITEM_THROW_TICKS_PER_TILE = 2,
+    ITEM_THROW_DEFAULT_Z = -0x30,
+    ITEM_CARRY_Z_OFFSET = 8
+};
+
 /* Body created by create_carryable_item_object (flags 0x110) and consumed by
  * update_thrown_or_dropped_item. The creator borrows its source actor's
  * position and sprite from the actor's node header. */
@@ -89,7 +100,7 @@ typedef struct DroppedItemNode {
 } DroppedItemNode;
 
 DroppedItemNode *create_carryable_item_object(void *owner, ObjectPosition *source_coords, SpriteFrameState *unused_sprite,
-                                 ActorRecord *actor, DungeonItemEntry *init_data, s16 tile_id);
+                                 ActorRecord *actor, DungeonItemEntry *init_data, s16 item_slot);
 void update_thrown_or_dropped_item(DroppedObjectMotionBody *body, register ObjectPosition *motion, SpriteFrameState *sprite);
 
 
@@ -132,29 +143,29 @@ void unmark_selected_item(void *selection);
 /* Functions and data declared for other files. */
 s32 place_item_at_valid_floor_position(s16 x, s16 y, s16 z, struct SpritePartCommand *sprite_source, DungeonItemEntry *object_data);
 
-s32 try_apply_paralysis_effect(struct ActorRecord *actor, s32 chance, s32 action);
+s32 try_apply_paralysis_effect(struct ActorRecord *actor, s32 chance, s32 duration);
 s32 try_apply_sleep_effect(struct ActorRecord *actor, s32 chance, s32 action);
 #include "dungeon/actor/effect/create_item_render_object_api.h"
 s16 find_floor_item_at_tile_and_height(s16 input_x, s16 input_y, s16 input_z);
 
-s16 find_valid_floor_item_position(s16 x, s16 y, s16 z, s16 *out_x, s16 *out_y, s16 *out_distance);
+s16 find_valid_floor_item_position(s16 x, s16 y, s16 z, s16 *out_x, s16 *out_y, s16 *out_height);
 
 void mark_category_items(s32 group_bit);
 
 struct ObjectNodeHeader;
 struct State;
 void *create_source_linked_fading_effect(struct ObjectNodeHeader *source_node, s16 copy_position);
-void *get_item_sprite_source(DungeonItemEntry *item_data);
+struct SpritePartCommand *get_item_sprite_source(DungeonItemEntry *item_data);
 void snapshot_item_flag_bitmap(u16 unused_saved_setting);
-s32 roll_paralysis_effect(struct ActorRecord *actor, s16 chance_limit, s16 flag);
-s32 roll_poison_effect(struct ActorRecord *actor, s16 limit_input, s16 byte_input);
-s32 roll_blind_effect(struct ActorRecord *actor, s16 limit_input, s16 byte_input);
-s32 try_apply_blind_effect(struct ActorRecord *entity, s16 chance, s16 effect_value);
+s32 roll_paralysis_effect(struct ActorRecord *actor, s16 chance_limit, s16 duration);
+s32 roll_poison_effect(struct ActorRecord *actor, s16 limit, s16 duration);
+s32 roll_blind_effect(struct ActorRecord *actor, s16 limit, s16 duration);
+s32 try_apply_blind_effect(struct ActorRecord *entity, s16 chance, s16 duration);
 
 void compact_item_entry_table(s32 entry_index);
 
 
-s32 render_floor_items(s32 unused_value, ObjectPosition *unused_position, SpriteFrameState *render_params);
+s32 render_floor_items(s32 unused0, ObjectPosition *unused_position, SpriteFrameState *render_params);
 
 void remove_floor_items_at_tile(s16 target_x, s16 target_y);
 
@@ -162,7 +173,7 @@ struct SourceLinkedFadeEffectBody;
 void fade_effect_primitive(struct SourceLinkedFadeEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 struct StatusLinkedRenderBody;
-s32 render_status_linked_sprite_chain(struct StatusLinkedRenderBody *initial_state, ObjectPosition *position, SpriteFrameState *sprite);
+s32 render_status_linked_sprite_chain(struct StatusLinkedRenderBody *first_body, ObjectPosition *position, SpriteFrameState *sprite);
 /* The first argument is the body whose node owns the sprite; the routine does not read it. */
 void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
@@ -172,7 +183,7 @@ extern u8 blinded_message[];
 extern const u8 item_lost_message[];
 extern u8 paralysis_failed_message[];
 extern u8 paralyzed_message[];
-void * create_item_flight_to_tile(s32 tile_x, s32 tile_y, s32 height, DungeonItemEntry *payload_ptr, s32 field_aa, s32 field_ac, s32 field_ae);
+void * create_item_flight_to_tile(s32 tile_x, s32 tile_y, s32 height, DungeonItemEntry *payload_ptr, s32 target_tile_x, s32 target_tile_y, s32 target_height);
 s32 choose_water_medal_or_take_healing_herb(ActorRecord *actor);
 
 

@@ -11,80 +11,82 @@
 #include "town/player/item.h"
 #include "shared/item_ids.h"
 #include "town/map/town_map_calls.h"
+#include "engine/script/opcodes.h"
 
 /* Returns whether the scene is a place with map index 6, 8, 9, 12, 42 or 43. */
 s32 is_item_drop_refused_on_map(void) {
-    s32 isAcceptedStatePair;
-    s16 primaryState;
-    s16 secondaryState;
+    s32 is_accepted;
+    s16 scene_selector;
+    s16 map_index;
 
-    isAcceptedStatePair = 0;
-    primaryState = map_runtime_state.scene_selector;
-    if (primaryState == SCENE_PLACE) {
-        secondaryState = map_runtime_state.map_index;
-        if (secondaryState == 6 ||
-            secondaryState == 8 ||
-            secondaryState == 9 ||
-            secondaryState == 42 ||
-            secondaryState == 12 ||
-            secondaryState == 43) {
-            isAcceptedStatePair = 1;
+    is_accepted = 0;
+    scene_selector = map_runtime_state.scene_selector;
+    if (scene_selector == SCENE_PLACE) {
+        map_index = map_runtime_state.map_index;
+        if (map_index == 6 ||
+            map_index == 8 ||
+            map_index == 9 ||
+            map_index == 42 ||
+            map_index == 12 ||
+            map_index == 43) {
+            is_accepted = 1;
         }
     }
-    return isAcceptedStatePair;
+    return is_accepted;
 }
 
-/* Initialize the global context record using its two stored values. */
 void return_town_player_to_standing(void) {
-    ObjectNodeHeader *context = &scene_object_list_anchor;
-    start_player_standing(NODE_BODY(context),
-                  context->position,
-                  context->sprite);
+    ObjectNodeHeader *player_node = &scene_object_list_anchor;
+    start_player_standing(NODE_BODY(player_node),
+                  player_node->position,
+                  player_node->sprite);
 }
 
-/* Checks the current selection, displays rejection messages, or creates and selects an object. */
+/* In item menu phase 3, takes the chosen item out as a carried object or shows why not; else runs the pending player
+ * action. */
 void check_and_carry_selected_item(void) {
     TownSelectionWork work;
-    ObjectNodeHeader *data;
+    ObjectNodeHeader *player_node;
     TownPlayerRecord *object;
     ObjectPosition *position;
-    SpriteFrameState *callback_data;
+    SpriteFrameState *sprite;
     ObjectNodeHeader *created_entry;
-    u32 state_code;
-    s32 state_index;
-    s32 state_is_12_or_13;
-    s32 is_available;
+    u32 item_kind;
+    s32 kind_offset;
+    s32 egg_or_familiar;
+    s32 in_monster_hut;
     s32 mode;
+    s32 capacity_index;
 
-    data = &scene_object_list_anchor;
-    object = NODE_BODY(data);
-    position = data->position;
-    callback_data = data->sprite;
+    player_node = &scene_object_list_anchor;
+    object = NODE_BODY(player_node);
+    position = player_node->position;
+    sprite = player_node->sprite;
 
     if (item_menu_scene_state.phase == 3) {
         DungeonItemEntry *source = item_menu_scene_state.item;
 
         work.item.subtype = source->subtype;
-        state_code = source->kind;
-        work.item.kind = state_code;
+        item_kind = source->kind;
+        work.item.kind = item_kind;
         work.item.amount = source->amount;
         work.item.flags = source->flags;
-        state_index = state_code - 0x12;
-        state_is_12_or_13 = (u32)state_index < 2;
-        is_available = is_in_monster_hut_map() == 1;
+        kind_offset = item_kind - ITEM_KIND_EGG;
+        egg_or_familiar = (u32)kind_offset < 2;
+        in_monster_hut = is_in_monster_hut_map() == 1;
 
-        switch (is_available) {
+        switch (in_monster_hut) {
         case 0: {
             if (is_item_drop_refused_on_map() != 0) {
-                write_resource_command(town_drop_place_rejected_message, 0x11);
+                write_resource_command(town_drop_place_rejected_message, SCRIPT_OP_WAIT_BUTTON);
             } else if (count_live_item_links() >= 0x12) {
-                write_resource_command(town_drop_item_limit_message, 0x11);
+                write_resource_command(town_drop_item_limit_message, SCRIPT_OP_WAIT_BUTTON);
             } else if (work.item.kind == ITEM_KIND_FAMILIAR) {
-                write_resource_command(town_drop_monster_rejected_message, 0x11);
+                write_resource_command(town_drop_monster_rejected_message, SCRIPT_OP_WAIT_BUTTON);
             } else {
                 break;
             }
-            set_deferred_dispatch_handler(object, position, callback_data);
+            set_deferred_dispatch_handler(object, position, sprite);
             town_player_action_callback = start_player_standing;
             town_interaction_pending = 0;
             return;
@@ -92,17 +94,17 @@ void check_and_carry_selected_item(void) {
         default: {
             if (work.item.kind != ITEM_KIND_FAMILIAR) {
                 if (work.item.kind == ITEM_KIND_EGG) {
-                    mode = get_monster_hut_size_index();
-                    if (find_free_entry_index(GAME_STATE->town_monster_entries, town_record_capacities[mode]) == -1) {
-                        write_resource_command(town_monster_entries_full_message, 0x11);
-                        set_deferred_dispatch_handler(object, position, callback_data);
+                    capacity_index = get_monster_hut_size_index();
+                    if (find_free_entry_index(GAME_STATE->town_monster_entries, town_record_capacities[capacity_index]) == -1) {
+                        write_resource_command(town_monster_entries_full_message, SCRIPT_OP_WAIT_BUTTON);
+                        set_deferred_dispatch_handler(object, position, sprite);
                         town_player_action_callback = start_player_standing;
                         town_interaction_pending = 0;
                         return;
                     }
                 } else {
-                    write_resource_command(town_special_range_item_rejected_message, 0x11);
-                    set_deferred_dispatch_handler(object, position, callback_data);
+                    write_resource_command(town_special_range_item_rejected_message, SCRIPT_OP_WAIT_BUTTON);
+                    set_deferred_dispatch_handler(object, position, sprite);
                     town_player_action_callback = start_player_standing;
                     town_interaction_pending = 0;
                     return;
@@ -116,24 +118,24 @@ void check_and_carry_selected_item(void) {
         work.pos[1].v = position->y.v;
         work.pos[2].v = position->z.v + town_target_height_offset;
         mode = 0;
-        if (state_is_12_or_13) {
-            mode = is_available != 0;
+        if (egg_or_familiar) {
+            mode = in_monster_hut != 0;
         }
         created_entry = move_inventory_item_into_town_object(item_menu_scene_state.item, work.pos, mode);
         if (created_entry != 0) {
-            MovingCollider *state = &town_actor_control.collider;
-            void *next_object;
+            MovingCollider *collider = &town_actor_control.collider;
+            void *created_body;
 
-            next_object = NODE_BODY(created_entry);
-            object->carried_object = next_object;
-            state->head.selected = next_object;
-            state->selected_face = 0;
-            begin_town_player_carry(object, position, callback_data);
+            created_body = NODE_BODY(created_entry);
+            object->carried_object = created_body;
+            collider->head.selected = created_body;
+            collider->selected_face = 0;
+            begin_town_player_carry(object, position, sprite);
             return;
         }
-        start_player_standing(object, position, callback_data);
+        start_player_standing(object, position, sprite);
         return;
     }
 
-    town_player_action_callback(object, position, callback_data);
+    town_player_action_callback(object, position, sprite);
 }

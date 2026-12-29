@@ -5,7 +5,7 @@
 
 #include "town/scene/state_data.h"
 
-/* Set the script flag named by the saved scene choice. */
+/* Set the entry flag of the saved choice row. */
 void set_saved_choice_entry_flag(void) {
     set_script_flag_bit(scene_saved_choice_row->entry_flag);
 }

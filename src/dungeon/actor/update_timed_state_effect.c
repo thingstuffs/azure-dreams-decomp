@@ -3,15 +3,18 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/mesh.h"
 
-/* Advances the object's timed state and updates its 30 entries. */
+enum { SHADED_STRIP_POINTS = 30 };
+
+/* Rotate and spread the spell strip's 30 vertices, changing the height of all but the first six. Mark the strip for
+ * removal after phases of 8, 12, 4 and 8 ticks. */
 void advance_rotating_spell_vertex_strip(ShadedVertexStripRecord *strip)
 {
     s32 entry_index;
-    u16 accumulated_value;
+    u16 angle;
     u16 increment;
-    u16 counter;
-    s32 signed_value;
-    s32 adjusted_value;
+    u16 radius;
+    s32 height;
+    s32 next_height;
 
     strip->spell->child_updates++;
     strip->phase_ticks++;
@@ -53,24 +56,24 @@ void advance_rotating_spell_vertex_strip(ShadedVertexStripRecord *strip)
     entry_index = 0;
 
     do {
-        accumulated_value = strip->angle[entry_index];
+        angle = strip->angle[entry_index];
         increment = strip->angle_step;
-        counter = strip->radius[entry_index];
-        counter++;
-        strip->angle[entry_index] = accumulated_value + increment;
-        counter += entry_index / 6;
-        strip->radius[entry_index] = counter;
+        radius = strip->radius[entry_index];
+        radius++;
+        strip->angle[entry_index] = angle + increment;
+        radius += entry_index / 6;
+        strip->radius[entry_index] = radius;
         if (entry_index >= 6) {
-            signed_value = strip->height[entry_index];
+            height = strip->height[entry_index];
             if (entry_index < 24) {
-                adjusted_value = signed_value + 5;
-                adjusted_value -= entry_index;
+                next_height = height + 5;
+                next_height -= entry_index;
             } else {
-                adjusted_value = signed_value - 19;
+                next_height = height - 19;
             }
-            strip->height[entry_index] = adjusted_value;
+            strip->height[entry_index] = next_height;
         }
         entry_index++;
-    } while (entry_index < 30);
+    } while (entry_index < SHADED_STRIP_POINTS);
 
 }

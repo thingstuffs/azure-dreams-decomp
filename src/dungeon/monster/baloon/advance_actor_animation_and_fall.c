@@ -23,7 +23,8 @@ enum BaloonAttackPhase {
     BALOON_ATTACK_START = 1, /* set the attack frames */
     BALOON_ATTACK_STRIKE = 2, /* do the damage */
     BALOON_ATTACK_RISE = 3, /* wait, then rise again */
-    BALOON_ATTACK_FINISH = 4, /* end the animation, spend MP, give control back */
+    BALOON_ATTACK_FINISH = 4, /* wait for the animation to end or the sprite to be off screen, spend MP and give
+                               * control back */
 };
 
 /* Run Baloon's attack: once sunk to the floor it strikes, rises to hover height, spends 1 MP and returns to choosing

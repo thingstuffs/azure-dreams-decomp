@@ -22,7 +22,7 @@ static __inline__ u32 set_flag_bits(u32 flags, u32 mask)
 /* Creates and initializes an object at the supplied position plus coordinate offsets. */
 void create_offset_half_scale_sprite(ObjectPosition *base_pos, s16 offset_x, s16 offset_y, s16 offset_z) {
     u16 flags;
-    s32 render_value;
+    s32 blend_or_depth;
     SpriteFrameState *render_state;
     ObjectNodeHeader *object;
     ObjectPosition *position;
@@ -34,12 +34,12 @@ void create_offset_half_scale_sprite(ObjectPosition *base_pos, s16 offset_x, s16
         register_node(object, project_sprite_chain);
         render_state = object->sprite;
         flags = render_state->flags;
-        render_value = BLEND_ADD;
-        render_state->tpage_abr = render_value;
+        blend_or_depth = BLEND_ADD;
+        render_state->tpage_abr = blend_or_depth;
         flags = set_flag_bits(flags, 0xC);
         render_state->flags = flags;
-        render_value = 6;
-        render_state->depth_bias = render_value;
+        blend_or_depth = 6;
+        render_state->depth_bias = blend_or_depth;
         flags = set_flag_bits(flags, 2);
         render_state->flags = flags;
         position = object->position;

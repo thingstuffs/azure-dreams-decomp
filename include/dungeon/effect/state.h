@@ -33,7 +33,7 @@ void update_accelerating_fading_sprite(OppositeOffsetEffectBody *effect, ObjectP
 s32 update_hop_and_shrink_callback(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Functions and data declared for other files. */
-s32 apply_weapon_hit_effects(s16 tile_index, ActorRecord *target, ActorRecord *caster);
+s32 apply_weapon_hit_effects(s16 spell_id, ActorRecord *target, ActorRecord *caster);
 
 extern u8 attached_effect_period[];
 extern u8 dungeon_attached_effect_magic_blind_lead_message[];

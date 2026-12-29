@@ -12,7 +12,7 @@
  * recoil, returns Troll to its tile and hands back to its behavior. */
 void update_troll_recoil(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    s32 actor_kind;
+    s32 weapon_subtype;
     s16 timer;
     s16 old_timer;
 
@@ -23,8 +23,8 @@ void update_troll_recoil(ActorRecord *body, ObjectPosition *transform, SpriteFra
         body->action_phase++;
         if (actor->creature.hp == 0) {
             transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
-            actor_kind = actor->creature.carried_item.subtype;
-            switch (actor_kind) {
+            weapon_subtype = actor->creature.carried_item.subtype;
+            switch (weapon_subtype) {
             case ITEM_TROLL_SWORD:
                 begin_actor_defeat_with_frames(body, transform, sprite, troll_sword_hurt_direction_frames);
                 break;
@@ -62,8 +62,8 @@ void update_troll_recoil(ActorRecord *body, ObjectPosition *transform, SpriteFra
     case ACTOR_RECOIL_RETURN_GLIDE_BACK:
         if (actor->creature.hp == 0) {
             transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
-            actor_kind = actor->creature.carried_item.subtype;
-            switch (actor_kind) {
+            weapon_subtype = actor->creature.carried_item.subtype;
+            switch (weapon_subtype) {
             case ITEM_TROLL_SWORD:
                 begin_actor_defeat_with_frames(body, transform, sprite, troll_sword_hurt_direction_frames);
                 break;

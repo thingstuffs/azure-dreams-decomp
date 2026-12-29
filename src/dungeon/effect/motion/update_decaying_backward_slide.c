@@ -15,7 +15,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* actor_render_callbacks[7] receives the same actor in both body slots. */
-/* Initializes and slows entity motion, then stops it or moves it to the target tile. */
+/* Slides a struck actor backwards, then removes it if its HP is 0, else centers it on its tile and hands over to
+ * update_manoeva_item_disguise_and_fade. */
 void update_actor_hit_recoil_and_removal(ActorRecord *motion_state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s16 initial_delay;
     s16 frames_left;

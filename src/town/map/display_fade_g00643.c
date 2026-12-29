@@ -7,6 +7,12 @@
 #include "engine/audio/sequence.h"
 #include "main/data.h"
 
+enum {
+    BANNER_WAIT = 0,
+    BANNER_FADE = 1,
+    BANNER_REMOVE = 2
+};
+
 /* Advances a timed color fade and sets completion flags when it finishes. */
 void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, SpriteFrameState *visual)
 {
@@ -16,7 +22,7 @@ void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, Sprit
     fade_state->timer = ticks_left;
 
     switch (fade_state->state) {
-    case 0:
+    case BANNER_WAIT:
         if (ticks_left <= 0) {
             visual->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             visual->color.word = 0xC0C0C0;
@@ -25,7 +31,7 @@ void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, Sprit
         }
         break;
 
-    case 1:
+    case BANNER_FADE:
     {
         s32 color;
         s32 color_step;
@@ -36,14 +42,14 @@ void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, Sprit
             color += color_step;
             visual->color.word = color;
         }
-        if ((s16)fade_state->timer <= 0) {
+        if (fade_state->timer <= 0) {
             noop_release_notification(banner_decoded_glyph_buffer);
             fade_state->state++;
         }
         break;
     }
 
-    case 2:
+    case BANNER_REMOVE:
         NODE_MARK_REMOVE(fade_state);
         break;
     }
@@ -54,13 +60,13 @@ void decay_timed_display_object(TimedDisplayDecayBody *body)
 {
     s32 state;
     s16 timer;
-    s32 decay_value;
+    s32 color;
 
     state = body->state;
     timer = body->timer - 1;
     body->timer = timer;
     switch (state) {
-    case 0:
+    case BANNER_WAIT:
         if (timer > 0) {
             return;
         }
@@ -69,24 +75,25 @@ void decay_timed_display_object(TimedDisplayDecayBody *body)
         body->state++;
         return;
 
-    case 1:
-        decay_value = body->panel.color;
-        if (decay_value > 0) {
-            body->panel.color = decay_value + 0xFFF7FBFC;
+    case BANNER_FADE:
+        color = body->panel.color;
+        if (color > 0) {
+            body->panel.color = color + 0xFFF7FBFC;
         }
-        if ((s16)body->timer > 0) {
+        if (body->timer > 0) {
             return;
         }
         body->state++;
         return;
 
-    case 2:
+    case BANNER_REMOVE:
         NODE_MARK_REMOVE(body);
         return;
     }
 }
 
-/* Builds two display entries and initializes a display object. */
+/* Creates the town map banner: the text, moved sideways by position_offset, a fixed graphic and a translucent panel,
+ * which later fade. */
 void create_fading_text_banner(const char *text, s32 position_offset)
 {
     TownBannerPositions layout = { { 233, 184 }, { 160, 48 } };

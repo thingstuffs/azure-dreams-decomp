@@ -10,43 +10,45 @@
 #include "engine/node.h"
 #include "dungeon/data.h"
 
+enum { KEWNE_TRAIL_COUNT = 3 };
+
 
 /* Creates three linked objects and initializes their shared palette data. */
 void create_three_trail_objects(ObjectNodeHeader *parent, s16 *source_facing) {
     RECT palette_rect;
     s16 next_palette_x;
     s32 object_index;
-    u16 first_component;
-    u16 second_component;
-    u16 third_component;
+    u16 source_x;
+    u16 source_y;
+    u16 source_z;
     u16 clut_id;
     SpritePartCommand *texture_entry;
     ObjectNodeHeader *object;
-    SpriteTrailHistory *object_data;
+    SpriteTrailHistory *trail;
     SpriteFrameState *scale_state;
     SpriteFrameState *render_state;
     void *object_callback;
 
     object_index = 0;
     object_callback = &update_effect_fade_and_history;
-    while (object_index < 3) {
+    while (object_index < KEWNE_TRAIL_COUNT) {
         object = allocate_list_node(NODE_WITH_SPRITE, &parent->next);
         if (object != NULL) {
-            object_data = NODE_BODY(object);
+            trail = NODE_BODY(object);
             object->update_callback = object_callback;
-            object_data->source_sprite = parent->sprite;
-            object_data->source_position = parent->position;
-            first_component = parent->position->x.w.i;
-            object_data->x_history[0] = object_data->x_history[1] = object_data->x_history[2] =
-                first_component;
-            second_component = parent->position->y.w.i;
-            object_data->y_history[0] = object_data->y_history[1] = object_data->y_history[2] =
-                second_component;
-            third_component = parent->position->z.w.i;
-            object_data->source_facing = source_facing;
-            object_data->delay = object_index;
-            object_data->z_history[0] = object_data->z_history[1] = object_data->z_history[2] =
-                third_component;
+            trail->source_sprite = parent->sprite;
+            trail->source_position = parent->position;
+            source_x = parent->position->x.w.i;
+            trail->x_history[0] = trail->x_history[1] = trail->x_history[2] =
+                source_x;
+            source_y = parent->position->y.w.i;
+            trail->y_history[0] = trail->y_history[1] = trail->y_history[2] =
+                source_y;
+            source_z = parent->position->z.w.i;
+            trail->source_facing = source_facing;
+            trail->delay = object_index;
+            trail->z_history[0] = trail->z_history[1] = trail->z_history[2] =
+                source_z;
             scale_state = object->sprite;
             scale_state->scale_x = scale_state->scale_y = ONE;
             register_node(object, project_sprite_chain);

@@ -1,13 +1,13 @@
 #include "engine/graphics/sprite_animation.h"
 #include "shared/entity.h"
-/* Randomized position effect. */
+/* Scatter fading sprites at random offsets above the origin and give each a random lifetime. */
 #include "town/map/randomized_position_effect_g00585.h"
 #include "town/map/timed_primitive_body.h"
 #include "shared/object_node.h"
 #include "town/map.h"
 #include "engine/window.h"
 
-/* Creates an effect at the supplied position and initializes its sprite and random state. */
+/* Create a fading sprite at the supplied whole coordinates and set its lifetime to the sum of two random draws. */
 void *create_fading_sprite_with_random_lifetime(ObjectPosition *source_position) {
 
     s32 random_offset;
@@ -41,22 +41,22 @@ void *create_fading_sprite_with_random_lifetime(ObjectPosition *source_position)
  * the spread and one and a half spreads above it. */
 void spawn_effects_at_random_offsets(const ObjectPosition *origin, const IntVector3 *spread, s32 count) {
 
-    ObjectPosition record;
+    ObjectPosition spawn_position;
     s32 index;
     s32 z;
 
     if (count != 0) {
         index = 0;
         rand();
-        record.z.w.i = origin->z.w.i;
-        record.velocity_z.w.i = -4;
+        spawn_position.z.w.i = origin->z.w.i;
+        spawn_position.velocity_z.w.i = -4;
         while (index < count) {
             index++;
-            record.x.w.i = (origin->x.w.i + scale_random_by_limit(spread->x)) - (spread->x / 2);
-            record.y.w.i = (origin->y.w.i + scale_random_by_limit(spread->y)) - (spread->y / 2);
+            spawn_position.x.w.i = (origin->x.w.i + scale_random_by_limit(spread->x)) - (spread->x / 2);
+            spawn_position.y.w.i = (origin->y.w.i + scale_random_by_limit(spread->y)) - (spread->y / 2);
             z = ((u16)origin->z.w.i - scale_random_by_limit(spread->z)) - (spread->z / 2);
-            record.z.w.i = z;
-            create_fading_sprite_with_random_lifetime(&record);
+            spawn_position.z.w.i = z;
+            create_fading_sprite_with_random_lifetime(&spawn_position);
         }
     }
 }

@@ -24,50 +24,32 @@ struct SpriteFrameState;
 #include "dungeon/level/movement_limits.h"
 
 
-/* Update object callbacks, motion, facing, and ground-relative height. */
 /* Runs U-Boat's callbacks, facing, and motion, adds idle bobbing, and resolves falling and
  * terrain-relative height. */
 void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
-    ActorRecord *base = body;
-    s16 state_or_dir;
-    s32 direction;
-    s32 prior_state;
-    s8 turn_updates;
-    void *check_obj;
-    void *check_motion;
-    void *check_part;
-    void *check_context;
-    u16 part_flags;
-    ActorActionHandler paused_callback;
+    FamiliarRecord *creature = &body->creature;
+    s16 old_turn_updates;
+    u16 sprite_flags;
+    ActorActionHandler early_callback;
     ActorActionHandler callback;
-    s32 new_state;
-    s16 ground_height;
+    s16 floor_offset;
     s32 flags;
     s32 normal_flags;
     s32 special_flags;
-    u16 bob_step;
-    s32 bob_phase;
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        paused_callback = body->action_callback.handler;
-        if (paused_callback == update_actor_turn_and_action) {
-            void *callback_obj = body;
-
-            paused_callback(callback_obj, motion, sprite, callback_obj);
+        early_callback = body->action_callback.handler;
+        if (early_callback == update_actor_turn_and_action) {
+            early_callback(body, motion, sprite, body);
             return;
         }
         body->creature.movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
 
-    check_obj = body;
-    check_motion = motion;
-    check_part = sprite;
-    turn_updates = body->creature.pending_turn_updates;
-    check_context = body;
-    state_or_dir = turn_updates;
-    if (refresh_actor_facing_and_lifecycle(check_obj, check_motion, check_part, check_context) != 0) {
+    old_turn_updates = body->creature.pending_turn_updates;
+    if (refresh_actor_facing_and_lifecycle(body, motion, sprite, body) != 0) {
         return;
     }
 
@@ -77,10 +59,7 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion, Sprit
     }
     uboat_callbacks[body->action_id](body, motion, sprite, body);
 
-    prior_state = state_or_dir << 16;
-    new_state = body->creature.pending_turn_updates;
-    prior_state >>= 16;
-    if (prior_state != new_state) {
+    if (old_turn_updates != body->creature.pending_turn_updates) {
         try_move_actor_to_valid_position(body, motion, sprite, body);
     }
 
@@ -95,22 +74,22 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion, Sprit
         body->fall_ticks = 0;
     }
     body->height_offset.value += motion->velocity_z.v;
-    part_flags = sprite->flags;
+    sprite_flags = sprite->flags;
 
-    if (!(part_flags & SPRITE_OFFSCREEN)) {
+    if (!(sprite_flags & SPRITE_OFFSCREEN)) {
+        s16 view_direction;
         u16 facing_flags;
 
-        direction = VIEW_DIRECTION(base->creature.facing);
-        state_or_dir = direction;
-        if (body->sprite_direction != state_or_dir) {
+        view_direction = VIEW_DIRECTION(creature->facing);
+        if (body->sprite_direction != view_direction) {
             u8 *facing_frames = sprite->frameTable;
             set_sprite_group_frame(sprite,
-                facing_frames[state_or_dir],
+                facing_frames[view_direction],
                 sprite->frame_index);
-            body->sprite_direction = direction;
+            body->sprite_direction = view_direction;
         }
 
-        if (dir_sprite_flag[state_or_dir] != 0) {
+        if (dir_sprite_flag[view_direction] != 0) {
             facing_flags = sprite->flags;
             facing_flags |= SPRITE_FLIP_X;
         } else {
@@ -118,34 +97,29 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion, Sprit
         }
         sprite->flags = facing_flags;
 
-        apply_actor_status_tint((base->creature.state_flags), &sprite->color);
-        if (!((base->creature.state_flags) & ACTOR_PARALYZED)) {
+        apply_actor_status_tint(creature->state_flags, &sprite->color);
+        if (!(creature->state_flags & ACTOR_PARALYZED)) {
             if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                 advance_sprite_animation_and_textures(sprite);
             }
         } else {
             sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
-            base->creature.state_flags &= ~ACTOR_HOVERING;
+            creature->state_flags &= ~ACTOR_HOVERING;
         }
 
-        normal_flags = (base->creature.state_flags) & ~ACTOR_GROUNDED;
-        base->creature.state_flags = normal_flags;
+        normal_flags = creature->state_flags & ~ACTOR_GROUNDED;
+        creature->state_flags = normal_flags;
         if (normal_flags & ACTOR_HOVERING) {
             if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME) &&
-                sprite->frameTable == uboat_default_frames) {
-                s32 bob_signed;
+                sprite->frameTable == uboat_direction_frames) {
+                s16 bob_tick = body->action_count++;
 
-                bob_step = body->action_count++;
-                bob_signed = bob_step << 16;
-                bob_signed >>= 16;
-                bob_phase = bob_signed * 0x55;
-                body->action_work.height +=
-                    rsin(bob_phase) << 4;
+                body->action_work.height += rsin(bob_tick * U_BOAT_BOB_ANGLE_STEP) << U_BOAT_BOB_SHIFT;
             }
 
-            ground_height = HOVER_HEIGHT;
+            floor_offset = HOVER_HEIGHT;
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
-                if (ground_height < body->height_offset.parts.high) {
+                if (floor_offset < body->height_offset.parts.high) {
                     body->height_offset.parts.high -= HOVER_STEP;
                 } else {
                     if (body->height_offset.parts.high < HOVER_HEIGHT - HOVER_BAND) {
@@ -159,58 +133,51 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion, Sprit
             body->action_work.height = 0;
             body->height_offset.value -= bob_offset;
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
-                ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                                      base->creature.ground_height - HEIGHT_STEP) -
-                        base->creature.ground_height;
-                if (ground_height < body->height_offset.parts.high) {
-                    body->height_offset.parts.high = ground_height;
+                floor_offset = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+                    creature->ground_height - HEIGHT_STEP) - creature->ground_height;
+                if (floor_offset < body->height_offset.parts.high) {
+                    body->height_offset.parts.high = floor_offset;
                     body->fall_ticks = 0;
                     motion->velocity_z.v = 0;
-                    base->creature.state_flags |= ACTOR_GROUNDED;
+                    creature->state_flags |= ACTOR_GROUNDED;
                 }
             }
         }
     } else {
-        if (part_flags & SPRITE_ANIM_PAUSED) {
-            sprite->flags = part_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
+        if (sprite_flags & SPRITE_ANIM_PAUSED) {
+            sprite->flags = sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
         } else {
-            sprite->flags = part_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
+            sprite->flags = sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
         }
 
-        special_flags = (base->creature.state_flags) & ~ACTOR_GROUNDED;
-        base->creature.state_flags = special_flags;
+        special_flags = creature->state_flags & ~ACTOR_GROUNDED;
+        creature->state_flags = special_flags;
         if (!(special_flags & ACTOR_HOVERING)) {
             s32 bob_offset = body->action_work.height;
             body->action_count = 0;
             body->action_work.height = 0;
             body->height_offset.value -= bob_offset;
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
-                ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                                      base->creature.ground_height - HEIGHT_STEP) -
-                        base->creature.ground_height;
-                if (ground_height < body->height_offset.parts.high) {
-                    body->height_offset.parts.high = ground_height;
+                floor_offset = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+                    creature->ground_height - HEIGHT_STEP) - creature->ground_height;
+                if (floor_offset < body->height_offset.parts.high) {
+                    body->height_offset.parts.high = floor_offset;
                     body->fall_ticks = 0;
                     motion->velocity_z.v = 0;
-                    base->creature.state_flags |= ACTOR_GROUNDED;
+                    creature->state_flags |= ACTOR_GROUNDED;
                 }
             }
         } else {
             if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME) &&
-                sprite->frameTable == uboat_default_frames) {
-                s32 bob_signed;
+                sprite->frameTable == uboat_direction_frames) {
+                s16 bob_tick = body->action_count++;
 
-                bob_step = body->action_count++;
-                bob_signed = bob_step << 16;
-                bob_signed >>= 16;
-                bob_phase = bob_signed * 0x55;
-                body->action_work.height +=
-                    rsin(bob_phase) << 4;
+                body->action_work.height += rsin(bob_tick * U_BOAT_BOB_ANGLE_STEP) << U_BOAT_BOB_SHIFT;
             }
 
-            ground_height = HOVER_HEIGHT;
+            floor_offset = HOVER_HEIGHT;
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
-                if (ground_height < body->height_offset.parts.high) {
+                if (floor_offset < body->height_offset.parts.high) {
                     body->height_offset.parts.high -= HOVER_STEP;
                 } else if (body->height_offset.parts.high < HOVER_HEIGHT - HOVER_BAND) {
                     body->height_offset.parts.high += HOVER_STEP;
@@ -223,18 +190,20 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion, Sprit
         }
     }
 
-    flags = (base->creature.state_flags);
+    flags = creature->state_flags;
     if (flags & ACTOR_REFRESH_GROUND) {
-        base->creature.state_flags = flags & ~ACTOR_REFRESH_GROUND;
-        ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-            base->creature.ground_height - HEIGHT_STEP);
-        if (ground_height < TERRAIN_NO_FLOOR) {
-            body->height_offset.parts.high += base->creature.ground_height - ground_height;
-            base->creature.ground_height = ground_height;
+        s16 tile_height;
+
+        creature->state_flags = flags & ~ACTOR_REFRESH_GROUND;
+        tile_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
+            creature->ground_height - HEIGHT_STEP);
+        if (tile_height < TERRAIN_NO_FLOOR) {
+            body->height_offset.parts.high += creature->ground_height - tile_height;
+            creature->ground_height = tile_height;
         }
     }
 
-    motion->z.w.i = base->creature.ground_height +
+    motion->z.w.i = creature->ground_height +
         body->height_offset.parts.high - body->action_work.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

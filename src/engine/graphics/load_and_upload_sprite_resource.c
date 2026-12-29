@@ -17,7 +17,7 @@ void load_and_upload_sprite_resource(s16 entity_type)
     if (bundle) {
         drain_cd_command_queue();
         if (entity_type == MONSTER_BELDO_LARGE) {
-            register_sprite_resource(MONSTER_BELDO_LARGE, bundle);
+            register_and_upload_three_slot_sprite_resource(MONSTER_BELDO_LARGE, bundle);
         } else {
             register_and_upload_sprite_resource(entity_type, bundle);
         }

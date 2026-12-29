@@ -11,8 +11,8 @@
 /* Queue enabled nodes as line primitives with draw modes, sorted by average depth. */
 s32 draw_depth_sorted_line_nodes(PairedIndicators *indicators, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
 {
-    s32 coords[2];
-    s32 *second_coord;
+    s32 cue_and_flags[2];
+    s32 *gte_flags;
     GameWork *town_state;
     GpuContext *render_state;
     FlatLinePacket *line_prim;
@@ -22,7 +22,7 @@ s32 draw_depth_sorted_line_nodes(PairedIndicators *indicators, struct ObjectPosi
     s16 avg_depth;
 
     town_state = &g_game_work;
-    second_coord = &coords[1];
+    gte_flags = &cue_and_flags[1];
     for (;;) {
         if (!(indicators->flags & INDICATORS_HIDDEN)) {
             render_state = town_state->draw_buffer;
@@ -32,9 +32,9 @@ s32 draw_depth_sorted_line_nodes(PairedIndicators *indicators, struct ObjectPosi
             SetLineF2(line_prim);
             SetSemiTrans(line_prim, 1);
             first_depth = RotTransPers(&indicators->first, &line_prim->first_xy,
-                                  &coords[0], second_coord);
+                                  &cue_and_flags[0], gte_flags);
             avg_depth = (first_depth + RotTransPers(&indicators->second, &line_prim->second_xy,
-                                             &coords[0], second_coord)) >> 1;
+                                             &cue_and_flags[0], gte_flags)) >> 1;
             if ((u16)avg_depth < GPU_ORDER_DEPTH_LIMIT) {
                 addPrim(&town_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + avg_depth], line_prim);
 

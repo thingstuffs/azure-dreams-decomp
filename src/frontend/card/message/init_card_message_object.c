@@ -10,7 +10,7 @@
 
 /* Opens the memory card message dialog with the given message and mode for the owner, closing one already open first.
  * Returns its node. */
-ObjectNodeHeader *init_card_message_object(struct ObjectNodeHeader *owner, s32 message_param_2, s32 message_param_3, s32 *result_slot)
+ObjectNodeHeader *init_card_message_object(struct ObjectNodeHeader *owner, s32 layout_index, s32 mode, s32 *result_slot)
 {
     ObjectNodeHeader *root = card_message_object;
     CardDevDialogDisplay *child = NODE_BODY(card_message_object);
@@ -24,7 +24,7 @@ ObjectNodeHeader *init_card_message_object(struct ObjectNodeHeader *owner, s32 m
         func_80040560(root, card_dev_render_panel_hierarchy);
     } else {
         close_card_message_and_return_selection(card_message_object_mode != 2);
-        card_message_object_flags &= 0x7FFF;
+        card_message_object_flags &= ~NODE_REMOVE;
         bzero_8007BFE0(child, 0x764);
     }
 
@@ -33,7 +33,7 @@ ObjectNodeHeader *init_card_message_object(struct ObjectNodeHeader *owner, s32 m
      * update dispatch passes to the node's callback as its third (sprite) argument. */
     root->sprite = (struct SpriteFrameState *)&child->template_node;
     child->template_node.next = bind_dialog_template(child->entries);
-    card_dev_initialize_message_dialog_layout(child, owner, message_param_2, message_param_3, result_slot);
+    card_dev_initialize_message_dialog_layout(child, owner, layout_index, mode, result_slot);
     root->update_callback = initialize_card_dialog_layout_and_input;
     return root;
 }

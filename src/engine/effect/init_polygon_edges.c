@@ -1,6 +1,9 @@
 #include "common.h"
 
 #include "engine/effect.h"
+#include "dungeon/level/movement_limits.h"
+
+enum { SCAN_QUAD_EDGES = 4 };
 
 /* Initialize four polygon edges for rasterization and return the aligned minimum y. */
 s16 init_polygon_edges(SVECTOR *vertices, ScanEdge *edges, u16 *edge_count) {
@@ -8,7 +11,7 @@ s16 init_polygon_edges(SVECTOR *vertices, ScanEdge *edges, u16 *edge_count) {
     s32 i;
     ScanEdge *edge = edges;
 
-    for (i = 0; i < 4; i++, edge++) {
+    for (i = 0; i < SCAN_QUAD_EDGES; i++, edge++) {
         s32 dy = vertices[i].vy - vertices[i + 1].vy;
 
         if (dy == 0) {
@@ -38,7 +41,7 @@ s16 init_polygon_edges(SVECTOR *vertices, ScanEdge *edges, u16 *edge_count) {
             edge->remaining_x = __builtin_abs(edge->x_inc);
             edge->error_inc = edge->remaining_x << 7;
             if (edge->x_inc > 0) {
-                edge->x_inc = 0x40;
+                edge->x_inc = TILE_SIZE;
             } else if (edge->x_inc < 0) {
                 edge->x_inc = -0x40;
             }

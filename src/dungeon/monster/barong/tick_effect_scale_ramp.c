@@ -7,24 +7,24 @@
 
 /* Grow the particle while its countdown is 5 or more and then shrink it; mark it for removal at zero or when off
  * screen. */
-void tick_effect_scale_ramp(BarongScaleRampBody *countdown, ObjectPosition *unused_position, SpriteFrameState *sprite)
+void tick_effect_scale_ramp(BarongScaleRampBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
-    u16 next_value;
+    u16 scale;
 
-    countdown->ticks_left--;
-    if (countdown->ticks_left >= 5) {
-        next_value = sprite->scale_y + 0x200;
+    effect->ticks_left--;
+    if (effect->ticks_left >= 5) {
+        scale = sprite->scale_y + 0x200;
     } else {
-        next_value = sprite->scale_y - 0x200;
+        scale = sprite->scale_y - 0x200;
     }
 
-    sprite->scale_x = sprite->scale_y = next_value;
+    sprite->scale_x = sprite->scale_y = scale;
 
-    if (countdown->ticks_left <= 0) {
-        NODE_MARK_REMOVE(countdown);
+    if (effect->ticks_left <= 0) {
+        NODE_MARK_REMOVE(effect);
     }
 
     if (sprite->flags & SPRITE_OFFSCREEN) {
-        NODE_MARK_REMOVE(countdown);
+        NODE_MARK_REMOVE(effect);
     }
 }

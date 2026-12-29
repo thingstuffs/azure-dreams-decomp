@@ -18,10 +18,10 @@ s32 event_pool_clean_in(void)
 {
     ObjectPosition *origin;
     s32 color;
-    s32 *motion;
+    ObjectPosition *motion;
     s32 origin_z;
     ObjectNodeHeader *object;
-    SpriteFrameState *object_part;
+    SpriteFrameState *sprite;
     EffectPhaseTimer16 *body;
 
     object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
@@ -33,17 +33,17 @@ s32 event_pool_clean_in(void)
         register_node(object, project_sprite_chain);
         body->timer = 0x10;
         color = COLOR_NEUTRAL;
-        motion[0] = view_reference_entity.x.v;
+        motion->x.v = view_reference_entity.x.v;
         origin = &view_reference_entity;
-        motion[1] = origin->y.v;
+        motion->y.v = origin->y.v;
         origin_z = origin->z.v;
-        motion[3] = 0x100000;
-        motion[5] = -0x100000;
-        motion[2] = origin_z + (-0x600000);
-        object_part = object->sprite;
-        object_part->scale_x = object_part->scale_y = ONE;
-        object_part->source = pool_clean_effect_sprite_source;
-        object_part->color.word = color;
+        motion->velocity_x.v = 0x100000;
+        motion->velocity_z.v = -0x100000;
+        motion->z.v = origin_z + (-0x600000);
+        sprite = object->sprite;
+        sprite->scale_x = sprite->scale_y = ONE;
+        sprite->source = pool_clean_effect_sprite_source;
+        sprite->color.word = color;
     }
     return 0;
 }

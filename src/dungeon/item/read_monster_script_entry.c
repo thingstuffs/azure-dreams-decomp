@@ -2,7 +2,8 @@
 #include "shared/game_state.h"
 #include "dungeon/item.h"
 
-/* Returns the current script entry, updating its index and repeat count. */
+/* Back up one action log repeat, stepping to the previous entry and restoring its repeat count when necessary.
+ * Return the entry reached. */
 ActionLogEntry *step_back_action_log(void) {
     ActionLog *log = &GAME_STATE->log;
     u16 cursor = log->head.cursor;

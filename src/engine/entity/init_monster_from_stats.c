@@ -14,22 +14,22 @@
  * defense and native talents, then applies effects. */
 void init_monster_from_stats(ActorRecord *actor, s16 monsterId)
 {
-    EntityInitialStats *rec = &initialStatsTable[monsterId];
+    EntityInitialStats *stats = &initialStatsTable[monsterId];
     s32 *trait_mask = &monster_native_trait_masks[monsterId];
     u32 oldFlags, recFlags;
 
-    memcpy(actor, rec, 20);
+    memcpy(actor, stats, 20);
 
     oldFlags = actor->creature.property_flags;
-    recFlags = rec->flags;
+    recFlags = stats->flags;
     actor->creature.species = monsterId;
     actor->creature.property_flags = oldFlags | recFlags;
 
-    actor->creature.hp = rec->hp;
-    actor->creature.mp = rec->mp;
+    actor->creature.hp = stats->hp;
+    actor->creature.mp = stats->mp;
     actor->creature.mp_fraction = 0xFF;
-    actor->creature.current_attack = rec->attack;
-    actor->creature.current_defense = rec->defense;
+    actor->creature.current_attack = stats->attack;
+    actor->creature.current_defense = stats->defense;
     actor->creature.approach_direction = 6;
     actor->creature.pending_experience_low = 0;
     actor->creature.pending_experience_high = 0;

@@ -4,10 +4,10 @@
 #include "common.h"
 #include "shared/entity.h"
 
-/* Actor action callbacks receive the four current actor contexts. */
+/* The player's action ID selects a handler that receives the player body, position, sprite and actor. */
 extern ActorActionHandler player_action_handlers[];
 
-/* Entries selected by the linked actor's action identifier. */
+/* Player action callbacks, selected by the player's actor.action_id. */
 void update_player_pickup_pause(PlayerRecord *player, ObjectPosition *unused_position,
                                 struct SpriteFrameState *unused_sprite, ActorRecord *unused_actor);
 void update_player_frog_sleep(ActorRecord *body, ObjectPosition *unused_position,

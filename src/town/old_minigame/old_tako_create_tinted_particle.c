@@ -13,7 +13,7 @@
 void old_tako_create_tinted_particle(s32 color, s32 x, s32 y, s32 z) {
     SpriteFrameState *render_data;
     ObjectNodeHeader *object;
-    void *resource_word;
+    void *source;
 
     object = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object != NULL) {
@@ -25,11 +25,11 @@ void old_tako_create_tinted_particle(s32 color, s32 x, s32 y, s32 z) {
         object->position->z.v = z;
         render_data->scale_x = render_data->scale_y = ONE;
         render_data->frame_entry = colored_object_sprite_frames;
-        resource_word = colored_object_sprite_frames_source_alias[0];
+        source = colored_object_sprite_frames_source_alias[0];
         render_data->frame_index = 0;
         render_data->frame_ticks = 0;
         render_data->color.word = color;
-        render_data->source = resource_word;
+        render_data->source = source;
         if (color == COLOR_NEUTRAL) {
             render_data->flags = render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         } else if (color == 0xF0F0F0) {

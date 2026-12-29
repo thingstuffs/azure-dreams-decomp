@@ -4,6 +4,7 @@
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/monster/troll.h"
+#include "dungeon/monster/path_choice.h"
 #include "shared/entity.h"
 #include "dungeon/item.h"
 /* Troll path movement, move eligibility checks, and directional animation setup. */
@@ -28,9 +29,9 @@ void advance_troll_stored_path(ActorRecord *body, ObjectPosition *position, Spri
     s16 heading;
     s32 x;
     s32 y;
-    s32 move_kind;
+    s32 weapon_subtype;
     s32 path_length;
-    unsigned long direction_addr;
+    unsigned long view_direction;
     u8 *frame;
     u8 *direction_table;
     u8 *current_table;
@@ -43,16 +44,16 @@ void advance_troll_stored_path(ActorRecord *body, ObjectPosition *position, Spri
         return;
     }
 
-    move_kind = actor->creature.carried_item.subtype;
-    switch (move_kind) {
+    weapon_subtype = actor->creature.carried_item.subtype;
+    switch (weapon_subtype) {
     case ITEM_TROLL_SWORD:
         current_table = sprite->frameTable;
-        direction_table = troll_stored_path_frames;
+        direction_table = troll_sword_move_direction_frames;
         if (current_table != direction_table) {
             sprite->frameTable = direction_table;
-            direction_addr =
+            view_direction =
                 VIEW_DIRECTION(actor->creature.facing);
-            frame = direction_addr + direction_table;
+            frame = view_direction + direction_table;
             select_sprite_entry(sprite, *frame, 0);
         }
         break;
@@ -61,9 +62,9 @@ void advance_troll_stored_path(ActorRecord *body, ObjectPosition *position, Spri
         direction_table = troll_hammer_move_direction_frames;
         if (current_table != direction_table) {
             sprite->frameTable = direction_table;
-            direction_addr =
+            view_direction =
                 VIEW_DIRECTION(actor->creature.facing);
-            frame = direction_addr + direction_table;
+            frame = view_direction + direction_table;
             select_sprite_entry(sprite, *frame, 0);
         }
         break;
@@ -72,9 +73,9 @@ void advance_troll_stored_path(ActorRecord *body, ObjectPosition *position, Spri
         direction_table = troll_bow_gun_move_direction_frames;
         if (current_table != direction_table) {
             sprite->frameTable = direction_table;
-            direction_addr =
+            view_direction =
                 VIEW_DIRECTION(actor->creature.facing);
-            frame = direction_addr + direction_table;
+            frame = view_direction + direction_table;
             select_sprite_entry(sprite, *frame, 0);
         }
         break;
@@ -122,218 +123,137 @@ void advance_troll_stored_path(ActorRecord *body, ObjectPosition *position, Spri
     }
 }
 
-/*
- * Chooses Troll's next clear step toward an actor or player-relative tile, records its path, and
- * updates occupancy and height.
- */
-void choose_troll_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 near_target;
-    s32 attempt;
-    s32 target_nearby = 0;
-    u32 state_flags;
+/* Even with the Bow Gun, Troll starts an attack only if a foe stands on the tile ahead. */
+void choose_troll_move(ActorRecord *body, ObjectPosition *position,
+                       SpriteFrameState *sprite, ActorRecord *actor) {
+    s16 limit_detour = 0;
     u32 actor_flags;
-    s32 direction_offset;
-    s32 base_angle;
-    s16 move_angle;
-    ActorRecord *found_target;
-    SpriteFrameState *object;
+    /* BYTES: The turn, then the floor height. A second local compiles to other code. */
+    s32 turn_or_height;
+    ActorRecord *neighbor;
 
-    state_flags = g_dungeon_status.flags;
-    near_target = 0;
-
-    if ((state_flags & TURN_ACTORS_DONE) || ((s8)actor->creature.movement_queue_state >= 0)) {
-        if ((actor->creature.ai_mode >= FAMILIAR_SUPPORTS) ||
-            (try_begin_troll_attack(body, position, sprite, actor) == 0)) {
+    if ((g_dungeon_status.flags & TURN_ACTORS_DONE) || path_choice_closed(actor)) {
+        if (actor->creature.ai_mode >= FAMILIAR_SUPPORTS ||
+            try_begin_troll_attack(body, position, sprite, actor) == 0) {
             update_actor_status_and_mp(actor);
-            return;
+        } else {
+            order_attack_if_active(actor);
         }
-        if (g_dungeon_status.active_actor != actor) {
-            return;
-        }
-        actor->creature.action_flags = ACTOR_ACTION_PENDING | ACTOR_ACTION_AUTOMATIC | TURN_ACTION_ATTACK;
-        return;
-    }
-    if (!(state_flags & TURN_ACTORS_CHOOSE)) {
         return;
     }
 
-    update_actor_proximity_flag(sprite, actor, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &body->route_room);
-    actor_flags = actor->creature.state_flags;
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
+        return;
+    }
+
+    actor_flags = refresh_player_awareness(body, sprite, actor,
+        NOTICE_RANGE_TILES, FORGET_RANGE_TILES);
+
+    /* Confusion looks in all directions. Blindness alone only checks ahead. */
     if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
         if (actor_flags & ACTOR_CONFUSED) {
-            found_target = find_adjacent_actor(actor, sprite->tile_x,
-                sprite->tile_y);
-            if (found_target != NULL) {
-                object = NODE_HEADER(found_target)->sprite;
-                actor->creature.facing = get_rounded_facing_and_rounding_flag(
-                    sprite->tile_x, sprite->tile_y,
-                    object->tile_x, object->tile_y, &body->action_state_flags);
-                actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
+            neighbor = adjacent_actor(actor, sprite);
+            if (neighbor != NULL) {
+                face_neighbor_and_stop(body, sprite, actor, neighbor);
                 return;
             }
-
-            if (!(actor->creature.property_flags & ACTOR_CONFUSION_ROLLED)) {
-                actor->creature.property_flags |= ACTOR_CONFUSION_ROLLED;
-                actor->creature.facing += (generate_random_value() & 7) << 9;
-            }
-        } else {
-            if (probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing) != NULL) {
-                actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
-                return;
-            }
+            roll_confused_turn(actor);
+        } else if (actor_ahead(actor, sprite) != NULL) {
+            close_path_choice(actor);
+            return;
         }
     } else if (actor_flags & ACTOR_PLAYER_SIDE) {
-        if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
+        if (!action_pending(actor)) {
             if (actor_flags & ACTOR_PLAYER_AWARE) {
-                s32 direction;
-                u16 target_x;
-                u16 target_y;
-                s16 new_angle;
-                SpriteFrameState *target;
+                s32 direction = formation_direction(actor);
+                u16 formation_x = reference_tile_object.tile_x + dir_step_x[direction];
+                u16 formation_y = reference_tile_object.tile_y + dir_step_y[direction];
 
-                target = &reference_tile_object;
-                direction = (actor->creature.approach_direction +
-                             (primary_actor_record->creature.facing >> DIRECTION_SHIFT)) & DIRECTION_MASK;
-                target_x = target->tile_x +
-                           dir_step_x[direction];
-                target_y = target->tile_y +
-                           dir_step_y[direction];
-                if ((sprite->tile_x == target_x) &&
-                    (sprite->tile_y == target_y)) {
-                    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
+                if (sprite->tile_x == formation_x && sprite->tile_y == formation_y) {
+                    close_path_choice(actor);
                     return;
                 }
-                new_angle = get_rounded_facing_and_rounding_flag(sprite->tile_x,
-                    sprite->tile_y,
-                                          target_x, target_y, &body->action_state_flags);
-                actor->creature.facing = new_angle;
-                if (check_movement_clearance_and_height(new_angle, sprite, actor, HEIGHT_STEP) <= MOVE_BLOCKED) {
-                    actor->creature.facing = get_rounded_facing_and_rounding_flag(
-                        sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_x, reference_tile_object.tile_y,
-                        &body->action_state_flags);
-                }
 
-                if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
-                    near_target = 1;
+                if (approach_formation(body, sprite, actor, formation_x, formation_y)) {
+                    limit_detour = 1;
                 }
             } else {
-                select_actor_route_target(sprite, body->route_room, actor, &body->action_state_flags);
+                choose_route_heading(body, sprite, actor);
             }
         }
-    } else {
-        if (sprite->room_index >= 0 && (dungeon_rooms[sprite->room_index].flags & ROOM_HOLY_BEAM)) {
-            select_actor_route_target(sprite, body->route_room, actor, &body->action_state_flags);
-        } else if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
-            found_target = probe_directional_neighbor(actor, sprite->tile_x,
-                sprite->tile_y,
-                                  actor->creature.facing);
-            if ((found_target != NULL) && (found_target->creature.state_flags & ACTOR_PLAYER_SIDE) &&
-                (get_actor_height_difference(found_target, actor) < 0x81) &&
-                (check_diagonal_side_height((actor->creature.facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
-                    actor->creature.ground_height - HEIGHT_STEP) != 0)) {
-                actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
+    } else if (sprite->room_index >= 0 && has_holy_beam(sprite->room_index)) {
+        /* Holy Beam takes priority even with an action pending. */
+        choose_route_heading(body, sprite, actor);
+    } else if (!action_pending(actor)) {
+        /* Check the current facing before turning toward the player. */
+        neighbor = actor_ahead(actor, sprite);
+        if (neighbor != NULL && (neighbor->creature.state_flags & ACTOR_PLAYER_SIDE) &&
+            within_drop_limit(neighbor, actor) && side_heights_clear(actor, sprite)) {
+            close_path_choice(actor);
+            return;
+        }
+
+        if (actor->creature.state_flags & ACTOR_PLAYER_AWARE) {
+            face_player(body, sprite, actor);
+            if (beside_player(sprite) && within_drop_limit(primary_actor_record, actor) &&
+                side_heights_clear(actor, sprite)) {
+                close_path_choice(actor);
                 return;
             }
-            if (actor->creature.state_flags & ACTOR_PLAYER_AWARE) {
-                SpriteFrameState *target = &reference_tile_object;
-                actor->creature.facing = get_rounded_facing_and_rounding_flag(
-                    sprite->tile_x, sprite->tile_y,
-                    target->tile_x, target->tile_y, &body->action_state_flags);
-                if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y, target->tile_x,
-                    target->tile_y) != 0) {
-                    if (get_actor_height_difference(primary_actor_record, actor) < 0x81) {
-                        if (check_diagonal_side_height((actor->creature.facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x,
-                            sprite->tile_y,
-                                actor->creature.ground_height - HEIGHT_STEP) != 0) {
-                            actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
-                            return;
-                        }
-                    }
-                }
-            } else {
-                select_actor_route_target(sprite, body->route_room, actor, &body->action_state_flags);
-            }
+        } else {
+            choose_route_heading(body, sprite, actor);
         }
     }
 
-    for (attempt = 0; attempt < DIRECTION_COUNT; attempt++) {
-        base_angle = actor->creature.facing;
-        if (body->action_state_flags & ACTION_FACING_ROUNDED_UP) {
-            s32 angle_delta = actor_turn_angle_offsets[attempt];
+    for (turn_or_height = 0; turn_or_height < DIRECTION_COUNT; turn_or_height++) {
+        s32 heading = actor->creature.facing;
+        s16 trial_angle;
 
-            move_angle = base_angle - angle_delta;
+        if (rounded_up(body)) {
+            trial_angle = heading - heading_offset(turn_or_height);
         } else {
-            s32 angle_delta = actor_turn_angle_offsets[attempt];
-
-            move_angle = base_angle + angle_delta;
+            trial_angle = heading + heading_offset(turn_or_height);
         }
-        if (check_movement_clearance_and_height(move_angle, sprite, actor, HEIGHT_STEP) > MOVE_BLOCKED) {
-            if (attempt >= 3) {
-                target_nearby = near_target;
 
-                if (target_nearby) {
-                    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
-                    return;
-                }
+        if (step_clearance(trial_angle, sprite, actor) > MOVE_BLOCKED) {
+            if (turn_or_height >= NEAR_PLAYER_OPTIONS && limit_detour) {
+                close_path_choice(actor);
+                return;
             }
-            actor->creature.facing = move_angle;
-            actor->creature.path_x[actor->creature.movement_queue_state & PATH_LENGTH_MASK] =
-                sprite->tile_x;
-            actor->creature.path_y[actor->creature.movement_queue_state & PATH_LENGTH_MASK] =
-                sprite->tile_y;
-            actor->creature.movement_queue_state++;
-            update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-                          (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
-            direction_offset = FACING_DIRECTION(actor->creature.facing);
-            sprite->tile_x += dir_step_x[direction_offset];
-            sprite->tile_y += dir_step_y[direction_offset];
-            set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
-                (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+            queue_step(actor, sprite, trial_angle);
             break;
         }
-        if (attempt == 0) {
-            if ((reference_tile_object.tile_x != sprite->tile_x || reference_tile_object.tile_y != sprite->tile_y)
-                &&
-                (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0)) {
-                return;
-            }
+
+        /* A deferred actor keeps its path open. */
+        if (turn_or_height == 0 && off_player_tile(sprite) &&
+            try_defer_path_choice(actor)) {
+            return;
         }
     }
-    if (attempt >= DIRECTION_COUNT) {
-        actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
-        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        update_actor_status_and_mp(actor);
-        return;
-    }
-    actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-    body->route_room = sprite->room_index;
-    actor->creature.pending_turn_updates--;
-    g_dungeon_status.activity_counts.parts.pending_movement_count++;
-    if (actor->creature.pending_turn_updates == 0) {
-        actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
-        return;
-    }
-    attempt = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                      actor->creature.ground_height - HEIGHT_STEP);
-    if (attempt < TERRAIN_NO_FLOOR) {
-        actor->creature.ground_height = attempt;
+
+    if (turn_or_height >= DIRECTION_COUNT) {
+        finish_blocked_path(actor);
+    } else if (spend_path_step(body, sprite, actor) == 0) {
+        close_path_choice(actor);
+    } else {
+        turn_or_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
+            tile_center(sprite->tile_y), actor->creature.ground_height - HEIGHT_STEP);
+        update_path_height(actor, turn_or_height);
     }
 }
 
 /* Start Troll's hop to a tile and give the sprite the frames for the carried weapon. */
 void begin_troll_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *display, ActorRecord *entity) {
-    s32 kind;
+    s32 weapon_subtype;
     u8 *direction_table;
     u8 *previous_table;
 
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
-    body->action_phase = 0;
-    kind = entity->creature.carried_item.subtype;
-    switch (kind) {
+    body->action_phase = ACTOR_HOP_TAKE_OFF;
+    weapon_subtype = entity->creature.carried_item.subtype;
+    switch (weapon_subtype) {
     case ITEM_TROLL_SWORD:
-        direction_table = troll_form_13_reset_direction_frames;
+        direction_table = troll_sword_hop_start_direction_frames;
         previous_table = display->frameTable;
         if (previous_table == direction_table) {
             return;
@@ -341,7 +261,7 @@ void begin_troll_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position,
         SELECT_VIEW_FRAMES(display, direction_table, entity->creature.facing);
         return;
     case ITEM_HAMMER:
-        direction_table = troll_form_14_reset_direction_frames;
+        direction_table = troll_hammer_hop_start_direction_frames;
         previous_table = display->frameTable;
         if (previous_table == direction_table) {
             return;
@@ -349,7 +269,7 @@ void begin_troll_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position,
         SELECT_VIEW_FRAMES(display, direction_table, entity->creature.facing);
         return;
     case ITEM_BOW_GUN:
-        direction_table = troll_ranged_form_reset_direction_frames;
+        direction_table = troll_bow_gun_hop_start_direction_frames;
         previous_table = display->frameTable;
         if (previous_table == direction_table) {
             return;
@@ -358,7 +278,9 @@ void begin_troll_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position,
     }
 }
 
-/* Initializes an actor action and resolves its target and chained effects. */
+/* Starts Troll's attack when a foe within reach of height stands on the tile ahead (blind or confused: anyone), with
+ * accuracy and bonus by weapon. A Bow Gun shot looks up to ten tiles ahead and after a miss flies on to further
+ * actors. Returns 1 if it started, 0 if nobody suitable is on the tile ahead, -1 if Troll cannot act now. */
 s16 try_begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorRecord *initial_target;
     s32 result = 0;
@@ -368,7 +290,7 @@ s16 try_begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
     u8 origin_x;
     u8 origin_y;
 
-    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
+    close_path_choice(actor);
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
@@ -382,7 +304,7 @@ s16 try_begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
-    if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING) &&
+    if (!action_pending(actor) &&
         (g_dungeon_status.flags & TURN_PLAYER_STEP)) {
         return -1;
     }
@@ -399,7 +321,7 @@ s16 try_begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         return -1;
     }
 
-    body->action_phase = 0;
+    body->action_phase = TROLL_ATTACK_BEGIN;
     body->action_callback.handler = 0;
     body->action_id = ACTOR_STATE_ATTACK;
 
@@ -485,7 +407,7 @@ loop:
                 ((s16)direction_x_offsets[direction] >> 1) + TILE_SIZE / 2,
             tile_origin(sprite->tile_y) +
                 ((s16)direction_y_offsets[direction] >> 1) + TILE_SIZE / 2,
-            actor->creature.ground_height, 8, 0x300);
+            actor->creature.ground_height, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     } else {
         prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
         body->tail.scratch.troll.travel_steps = 1;
@@ -502,10 +424,10 @@ void begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFrame
     s32 next_y;
     u32 saved_x;
     u32 saved_y;
-    s32 action_state;
-    u8 state_param;
+    s32 weapon_subtype;
+    u8 attack_bonus;
 
-    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
+    close_path_choice(actor);
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return;
     }
@@ -521,7 +443,7 @@ void begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFrame
 
     body->action_callback.handler = 0;
     body->action_id = ACTOR_STATE_ATTACK;
-    body->action_phase = 0;
+    body->action_phase = TROLL_ATTACK_BEGIN;
     actor->creature.pending_turn_updates--;
 
     if (actor->creature.carried_item.subtype == ITEM_BOW_GUN) {
@@ -590,29 +512,29 @@ loop:
                 ((s16)direction_x_offsets[direction] >> 1) + TILE_SIZE / 2,
             tile_origin(sprite->tile_y) +
                 ((s16)direction_y_offsets[direction] >> 1) + TILE_SIZE / 2,
-            actor->creature.ground_height, 8, 0x300);
+            actor->creature.ground_height, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     } else {
         prepare_directional_attack(actor, sprite, actor->creature.facing, 1, 0);
         body->tail.scratch.troll.travel_steps = 1;
     }
 
-    action_state = actor->creature.carried_item.subtype;
-    switch (action_state) {
+    weapon_subtype = actor->creature.carried_item.subtype;
+    switch (weapon_subtype) {
     case ITEM_TROLL_SWORD:
         actor->creature.accuracy = 0x78;
-        state_param = 8;
+        attack_bonus = 8;
         break;
     case ITEM_HAMMER:
         actor->creature.accuracy = 0x70;
-        state_param = 2;
+        attack_bonus = 2;
         break;
     case ITEM_BOW_GUN:
         actor->creature.accuracy = 0x74;
-        state_param = 1;
+        attack_bonus = 1;
         break;
     default:
         return;
     }
-    actor->creature.attack_bonus = state_param;
+    actor->creature.attack_bonus = attack_bonus;
 
 }

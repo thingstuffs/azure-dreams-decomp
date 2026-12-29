@@ -24,25 +24,25 @@ struct TownPlayerRecord;
  * entry before the fallback action. */
 void update_actor_input_actions(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite)
 {
-    GameWork *state = &g_game_work;
-    s16 reference_value;
+    GameWork *game_work = &g_game_work;
+    s16 ground_height;
     s32 state_flags;
     s32 check_result;
 
     resolve_collision_axis_order(position);
     apply_velocity_friction(position);
-    reference_value = query_capped_surface_height(position, &position_query_scratch);
-    if ((reference_value - position->z.w.i) >= 4) {
+    ground_height = query_capped_surface_height(position, &position_query_scratch);
+    if ((ground_height - position->z.w.i) >= 4) {
         if (town_actor_control.collider.contact_counts[1] == 0) {
             initialize_action_object(player, position, sprite);
             return;
         }
     }
     else if (town_actor_control.collider.contact_counts[1] == 0) {
-        set_height_and_slope_velocity(position, reference_value, &position_query_scratch);
+        set_height_and_slope_velocity(position, ground_height, &position_query_scratch);
     }
 
-    state_flags = state->pressed_buttons;
+    state_flags = game_work->controller.pressed;
     if (state_flags & PAD_TRIANGLE) {
         begin_town_player_jump(player, position, sprite);
         return;
@@ -63,7 +63,7 @@ void update_actor_input_actions(TownPlayerRecord *player, ObjectPosition *positi
         }
     }
     else {
-        if (state->buttons & PAD_DIRECTIONS) {
+        if (game_work->controller.held & PAD_DIRECTIONS) {
             store_input_angle(player);
             if (select_entry_by_input_direction(&town_actor_control.collider) > 0) {
                 return;

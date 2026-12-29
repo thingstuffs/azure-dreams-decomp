@@ -3,6 +3,7 @@
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "shared/dungeon_trail_views.h"
+#include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "sdk/libgte_matrix.h"
 #include "modules/dungeon_native_abi.h"
@@ -13,7 +14,8 @@ typedef struct JitteringFivePointEffect {
     FadingProjectileSpellBody *owner;
     DungeonVertex points[5];
     u8 pad2C[8];
-    s32 color;
+    /* the tint; it fades to black (one callback tests its red part, the other counts ticks) */
+    SpriteColor color;
     s16 tex_u;
     s16 tex_v;
     s16 tex_width;
@@ -32,7 +34,7 @@ typedef struct FivePointProjectionBody {
     FadingProjectileSpellBody *owner;
     SVECTOR points[5];
     u8 pad2C[8];
-    s32 color;
+    SpriteColor color; /* Same tint at +0x34, read by project_linked_shape_quads. */
     u8 u0;
     u8 pad39;
     u8 v0;

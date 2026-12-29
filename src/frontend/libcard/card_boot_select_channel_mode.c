@@ -4,8 +4,8 @@
 
 
 
-/* Wait for both card operations, set the mode flag, and apply the current card state. */
-void card_boot_select_channel_mode(s32 mode_enabled)
+/* Wait for both card slots, select channel 0 or 16 by selected_channel and start an information request. */
+void card_boot_select_channel_mode(s32 selected_channel)
 {
     s32 *state_base;
 
@@ -14,7 +14,7 @@ void card_boot_select_channel_mode(s32 mode_enabled)
     _card_wait(1);
     /* BYTES: Naming the selected channel changes the store sequence. */
     state_base = (s32 *)0x80030000;
-    if (mode_enabled != 0) {
+    if (selected_channel != 0) {
         state_base[-0x1E0D] = 16;
     } else {
         state_base[-0x1E0D] = 0;

@@ -11,6 +11,6 @@ extern ScenePositionPair scene_pair_position_entries;
 
 extern ScenePositionTemplate scene_template_position_entries;
 
-void *select_scene_position_template_result(struct SceneObjectSet *request, s32 unused, s32 second_value);
+void *select_scene_position_template_result(struct SceneObjectSet *set, s32 unused, s32 person_id);
 
 #endif

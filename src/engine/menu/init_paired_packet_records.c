@@ -7,7 +7,7 @@
  * returns the command after them. */
 void *init_paired_packet_records(ColorCommand *line, const RECT *rect)
 {
-    u8 last_byte;
+    u8 height;
     void *records_end;
 
     line->color = 0x586868;
@@ -25,10 +25,10 @@ void *init_paired_packet_records(ColorCommand *line, const RECT *rect)
     line->y = rect->y;
     line->width = rect->w;
 
-    last_byte = rect->h;
+    height = rect->h;
     line->flags = DISPLAY_MIRROR_X | DISPLAY_MIRROR_Y;
     records_end = line + 1;
-    line->height = last_byte;
+    line->height = height;
     return records_end;
 }
 

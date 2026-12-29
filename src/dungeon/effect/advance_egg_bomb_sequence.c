@@ -36,17 +36,17 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
     s16 spawn_y;
     s32 held_x;
     s32 held_y;
-    u16 action_parameter;
+    u16 facing;
     ActorRecord *monster;
     ActorRecord *tracked_monster;
     ActorRecord *action_target;
-    void *message_id;
+    void *message_start;
     s16 action_id;
     s32 target_experience;
     s16 egg_bomb_level;
-    GameWork *state_base;
+    GameWork *game_work;
 
-    state_base = &g_game_work;
+    game_work = &g_game_work;
     switch (egg_bomb->phase) {
     case 0:
         if (find_valid_nearby_position(0, (u16) position->x.w.i >> TILE_SHIFT, (u16) position->y.w.i >> TILE_SHIFT, &spawn_x, &spawn_y) == 0) {
@@ -64,12 +64,12 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
         if (monster != NULL) {
             void *body;
             ActorRecord *actor;
-            s32 clamp_value;
-            void *first_call_arg;
-            s32 first_call_mode;
-            void * raw_first_result;
-            ActorRecord *call_obj;
-            ActorRecord *call_state;
+            s32 uncapped_level;
+            void *text_start;
+            s32 clear_opcode;
+            void * text_cursor;
+            ActorRecord *summoned_actor;
+            ActorRecord *player;
 
             set_packed_2bit_flag(monster->creature.species, 0);
             unmark_selected_item(egg_bomb);
@@ -80,9 +80,9 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
             actor = body;
 
             set_or_clear_actor_status_slot(actor, STATUS_NO_TILE_OCCUPANCY, 0);
-            clamp_value = dungeon_player_actor->creature.level + 0x32;
-            egg_bomb_level = clamp_value;
-            if (clamp_value >= 0x64) {
+            uncapped_level = dungeon_player_actor->creature.level + 0x32;
+            egg_bomb_level = uncapped_level;
+            if (uncapped_level >= 0x64) {
                 egg_bomb_level = 0x63;
             }
             /*
@@ -94,24 +94,24 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
             target_experience = entity_level_thresholds[egg_bomb_level];
             monster->creature.experience = target_experience;
             if ((u32) target_experience >= (u32) entity_level_thresholds[monster->creature.level]) {
-                s32 *loop_base = entity_level_thresholds;
+                s32 *level_thresholds = entity_level_thresholds;
                 do {
                     raise_entity_level(monster, 0);
-                } while ((u32) loop_base[monster->creature.level]
+                } while ((u32) level_thresholds[monster->creature.level]
                     <= (u32) monster->creature.experience);
             }
-            raw_first_result = get_unused_text_buffer();
-            first_call_mode = SCRIPT_OP_CLEAR_TEXT_WINDOW;
-            first_call_arg = raw_first_result;
-            message_id = first_call_arg;
-            raw_first_result = write_text_byte_and_advance(first_call_mode, first_call_arg);
+            text_cursor = get_unused_text_buffer();
+            clear_opcode = SCRIPT_OP_CLEAR_TEXT_WINDOW;
+            text_start = text_cursor;
+            message_start = text_start;
+            text_cursor = write_text_byte_and_advance(clear_opcode, text_start);
             clear_byte_and_advance(expand_text_control_codes(egg_bomb_spawn_suffix_text, write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, append_entity_display_text(monster,
-                expand_text_control_codes(egg_bomb_spawn_prefix_text, raw_first_result)))));
-            display_text_with_fullwidth_adjustment(message_id);
-            call_obj = monster;
-            call_state = dungeon_player_actor;
+                expand_text_control_codes(egg_bomb_spawn_prefix_text, text_cursor)))));
+            display_text_with_fullwidth_adjustment(message_start);
+            summoned_actor = monster;
+            player = dungeon_player_actor;
             egg_bomb->frames_left = 0x10;
-            move_actor_after_in_turn_order(call_obj, call_state);
+            move_actor_after_in_turn_order(summoned_actor, player);
             egg_bomb->phase++;
         }
 
@@ -119,7 +119,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
     case 1:
         egg_bomb->frames_left--;
         if ((egg_bomb->frames_left > 0) && !(sprite->flags & SPRITE_OFFSCREEN)
-            && (state_base->pressed_buttons == 0)) {
+            && (game_work->controller.pressed == 0)) {
             break;
         }
         egg_bomb->phase++;
@@ -132,8 +132,8 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
             action_target = monster->creature.target;
             monster->creature.action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_WAIT;
             if (action_target != 0) {
-                action_id = choose_usable_ability_or_attack(monster, action_target, &action_parameter, 1);
-                monster->creature.facing = action_parameter;
+                action_id = choose_usable_ability_or_attack(monster, action_target, &facing, 1);
+                monster->creature.facing = facing;
                 if (action_id >= 0) {
                     monster->creature.action_flags = action_id | ACTOR_ACTION_PENDING;
                 }

@@ -13,27 +13,27 @@
 #include "shared/object_node.h"
 
 /* Apply an entity effect when a random roll passes its threshold. */
-s32 try_apply_confusion_status(ActorRecord *actor, s32 threshold_input, s32 kind_input) {
-    s32 value;
+s32 try_apply_confusion_status(ActorRecord *actor, s32 threshold_input, s32 duration) {
+    s32 luck;
     s16 threshold = threshold_input;
-    s16 kind = kind_input;
+    s16 short_duration = duration;
     s32 roll;
-    s32 signed_threshold;
+    s32 dividend_or_limit;
     s32 rng_result;
 
     rng_result = generate_random_value();
-    value = actor->creature.luck;
-    signed_threshold = rng_result & 0xFFFF;
-    if (value != 0) {
+    luck = actor->creature.luck;
+    dividend_or_limit = rng_result & 0xFFFF;
+    if (luck != 0) {
         s32 divisor = (*(u32 *)actor) >> 24;
-        roll = signed_threshold % divisor;
+        roll = dividend_or_limit % divisor;
     } else {
         roll = 0;
     }
 
-    signed_threshold = threshold;
-    if (((roll < signed_threshold) != 0) || (signed_threshold == 0xFF)) {
-        if (set_or_clear_actor_status_slot(actor, STATUS_CONFUSION, kind) >= 0) {
+    dividend_or_limit = threshold;
+    if (((roll < dividend_or_limit) != 0) || (dividend_or_limit == 0xFF)) {
+        if (set_or_clear_actor_status_slot(actor, STATUS_CONFUSION, short_duration) >= 0) {
             display_message_after_actor_name(actor, confused_message);
             if (actor->creature.species == 0) {
                 show_hud_status_label(confusion_status_label[0]);

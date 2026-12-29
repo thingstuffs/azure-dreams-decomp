@@ -9,7 +9,8 @@
 #include "town/scene/map_scene_data.h"
 
 
-/* Selects context data and overrides it when both event flags are set. */
+/* Applies the entry's flags and returns its town map reply; once F_engei_build and the entry flag are set, the
+ * repeat reply. */
 u8 *select_town_map_theater_build_response(SceneObjectSet *set, s32 unused, s32 selector) {
     u8 *selected_data;
 

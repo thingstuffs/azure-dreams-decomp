@@ -24,7 +24,7 @@
 /* Advance movement toward the target tile and finish the action when its timer expires. */
 void hop_manoeva_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    u16 target_distance;
+    u16 facing_flags;
     s16 move_ticks;
     s32 actor_flags;
     s32 tile_delta;
@@ -112,7 +112,7 @@ void hop_manoeva_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 actor->creature.facing =
                     get_rounded_facing_and_rounding_flag(sprite->tile_x,
                                   sprite->tile_y,
-                                  reference_tile_object.tile_x, reference_tile_object.tile_y, &target_distance);
+                                  reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
             }
         }
 

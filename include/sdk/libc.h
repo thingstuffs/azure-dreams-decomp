@@ -20,5 +20,6 @@ char * strncpy(char *, const char *, s32);
 
 /* Functions and data declared for other files. */
 char * rindex(char *, s32);
+char *strrchr(const char *str, s32 ch);
 
 #endif

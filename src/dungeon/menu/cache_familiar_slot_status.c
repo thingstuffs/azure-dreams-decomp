@@ -2,7 +2,8 @@
 #include "dungeon/menu_cache_familiar_prompt.h"
 #include "shared/actor_status_flags.h"
 
-/* Slot availability and the fainted state choose different marker graphics. */
+/* Familiar slot markers: an empty slot's follows its stored state, a deployed familiar's follows whether it is aware
+ * of the player. */
 static SpritePartCommand *cached_familiar_slot_markers[3][3] = {
     {0, &cached_available_slot_markers[0], &cached_unavailable_slot_markers[0]},
     {0, &cached_available_slot_markers[1], &cached_unavailable_slot_markers[1]},

@@ -4,14 +4,10 @@
 #include "slus/data.h"
 #include "engine/cd_commands.h"
 
-/*
- * Clears the state byte and registers two callbacks, binding the default handler to it.
- *
- * Control_CD(kind, callback, arg) - registers a callback in some table
- */
-void scene_begin_transition_data_read(u8 *state)
+/* Clears the ready byte, queues the CD read of the transition data, then queues a callback that sets the byte. */
+void scene_begin_transition_data_read(u8 *data_ready)
 {
-    *state = 0;
+    *data_ready = 0;
     Control_CD(CdlReadN, &transition_data_resource, 0);
-    Control_CD(CD_QUEUE_CALLBACK, set_byte_one, state);
+    Control_CD(CD_QUEUE_CALLBACK, set_byte_one, data_ready);
 }

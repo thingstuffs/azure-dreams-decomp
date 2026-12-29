@@ -1,6 +1,6 @@
 #include "dungeon/item/category.h"
 #include "engine/item.h"
-/* Inventory action menu input, item text editing, and widget allocation and layout. */
+/* The name editor for items and familiars: its action menu input, text editing, and part allocation and layout. */
 #include "shared/audio_commands.h"
 #include "shared/object_node.h"
 #include "dungeon/item.h"
@@ -15,6 +15,12 @@
 #include "sdk/strcpy.h"
 #include "shared/pad_state.h"
 #include "slus.h"
+#include "engine/util.h"
+
+enum { EDITOR_ACTION_COUNT = 5 };
+enum { ITEMWIN_PART_CURSOR = 1 };
+enum { EDITOR_PANEL_PART = 3 };
+enum { ITEMWIN_PART_LABELS = 5 };
 
 
 /* Runs the window action with that index. */
@@ -27,7 +33,7 @@ void set_item_window_cursor_row(struct ItemMenuPart **parts, s32 index) {
     s16 offset;
 
     offset = (index * 0x10) - 0x38;
-    parts[1]->position->y = offset;
+    parts[ITEMWIN_PART_CURSOR]->position->y = offset;
     parts[2]->position->y = offset;
 }
 
@@ -40,17 +46,17 @@ void restore_item_text_before_edit(ItemWindowBody *item_object)
 {
     s32 category;
     ItemWindowBody *object = item_object;
-    ItemViewBody *subobject;
+    ItemViewBody *owner_body;
 
     category = object->item_kind;
-    subobject = NODE_BODY(object->owner);
+    owner_body = NODE_BODY(object->owner);
     if (category != ITEM_KIND_FAMILIAR) {
-        if (subobject->original_text != 0) {
+        if (owner_body->original_text != 0) {
             ItemRecord *records;
 
-            free_item_data_slot(category, subobject->item_index);
+            free_item_data_slot(category, owner_body->item_index);
             records = item_category_groups[object->item_kind].records.full;
-            records[subobject->item_index].unidentified_name = subobject->original_text;
+            records[owner_body->item_index].unidentified_name = owner_body->original_text;
             return;
         }
     }
@@ -82,17 +88,18 @@ s32 is_final_action_text_empty(ItemWindowBody *window) {
     return check_passed;
 }
 
-/* Handles inventory cancel and activation buttons and moves among five actions with held-button repeat. */
+/* Handles the name editor: Circle restores the old name, Cross runs the chosen action, Triangle selects the last
+ * one, Up and Down move with repeat. */
 void handle_item_window_input(ItemWindowBody *menu) {
     GameWork *input = &g_game_work;
     s32 selection_step;
 
-    if (input->buttons != 0 && menu->enabled != 0) {
-        if (input->pressed_buttons & PAD_CIRCLE) {
+    if (input->controller.held != 0 && menu->enabled != 0) {
+        if (input->controller.pressed & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             install_mode_gated_callback(menu->owner);
             restore_item_text_before_edit(menu);
-        } else if (input->pressed_buttons & PAD_CROSS) {
+        } else if (input->controller.pressed & PAD_CROSS) {
             if (text_editor_returns_zero(menu) != 0 || is_final_action_text_empty(menu) != 0) {
                 SD_Call(AUDIO_REFUSED);
             } else {
@@ -103,24 +110,24 @@ void handle_item_window_input(ItemWindowBody *menu) {
                 }
                 dispatch_item_window_action(menu, menu->selected_action);
             }
-        } else if (input->pressed_buttons & PAD_TRIANGLE) {
+        } else if (input->controller.pressed & PAD_TRIANGLE) {
             menu->selected_action = 4;
             set_item_window_cursor_row(menu->parts, menu->selected_action);
-        } else if (input->buttons & (PAD_UP | PAD_DOWN)) {
+        } else if (input->controller.held & (PAD_UP | PAD_DOWN)) {
             selection_step = 0;
-            if (input->pressed_buttons & (PAD_UP | PAD_DOWN)) {
+            if (input->controller.pressed & (PAD_UP | PAD_DOWN)) {
                 menu->repeat_ticks = 0;
-                if (input->pressed_buttons & PAD_UP) {
+                if (input->controller.pressed & PAD_UP) {
                     selection_step = -1;
-                } else if (input->pressed_buttons & PAD_DOWN) {
+                } else if (input->controller.pressed & PAD_DOWN) {
                     selection_step = 1;
                 }
             } else {
                 if (menu->repeat_ticks >= 9) {
                     menu->repeat_ticks--;
-                    if (input->buttons & PAD_UP) {
+                    if (input->controller.held & PAD_UP) {
                         selection_step = -1;
-                    } else if (input->buttons & PAD_DOWN) {
+                    } else if (input->controller.held & PAD_DOWN) {
                         selection_step = 1;
                     }
                 } else {
@@ -129,7 +136,7 @@ void handle_item_window_input(ItemWindowBody *menu) {
             }
             if (selection_step != 0) {
                 SD_Call(AUDIO_CURSOR_MOVE);
-                menu->selected_action = advance_index_with_single_wrap(selection_step, menu->selected_action, 5);
+                menu->selected_action = advance_index_with_single_wrap(selection_step, menu->selected_action, EDITOR_ACTION_COUNT);
                 set_item_window_cursor_row(menu->parts, menu->selected_action);
             }
         }
@@ -138,97 +145,94 @@ void handle_item_window_input(ItemWindowBody *menu) {
     select_item_window_entry_data(menu);
 }
 
-/* Calls handle_item_window_input with menu. */
 void update_text_editor_actions(ItemWindowBody *menu) { handle_item_window_input(menu); }
 
-/* Steps the inventory opening transform for five updates, then installs its regular menu callback. */
-void step_text_editor_open_animation(ItemWindowBody *entity) {
+/* Open the text editor by scaling it vertically over five updates. Handle input throughout and switch to
+ * update_text_editor_actions on the fifth. */
+void step_text_editor_open_animation(ItemWindowBody *window) {
     s32 t;
 
-    t = entity->opening_step;
-    entity->draw_root.block->fields.scale_y = t << 10;
-    entity->opening_step++;
-    if (entity->opening_step >= 5) {
-        entity->opening_step = 0;
-        NODE_HEADER(entity)->update_callback = update_text_editor_actions;
+    t = window->opening_step;
+    window->draw_root.display->scale_y = t << 10;
+    window->opening_step++;
+    if (window->opening_step >= 5) {
+        window->opening_step = 0;
+        NODE_HEADER(window)->update_callback = update_text_editor_actions;
     }
-    handle_item_window_input(entity);
+    handle_item_window_input(window);
 }
 
 /* Clears the word addressed by the entry field at offset 4. */
 void clear_item_window_entry_data(struct ItemMenuPart **parts) {
-    parts[1]->handler = 0;
+    parts[ITEMWIN_PART_CURSOR]->handler = 0;
 }
 
 /* Stores menu_cursor_marker_widget_resource through the destination field at offset 4. */
 void set_item_window_entry_default_data(struct ItemMenuPart **parts) {
-    parts[1]->handler = menu_cursor_marker_widget_resource;
+    parts[ITEMWIN_PART_CURSOR]->handler = menu_cursor_marker_widget_resource;
 }
 
 /* Initializes five 12-byte sprite entries at 16-pixel intervals and marks the last entry as the
    terminator. */
 ColorCommand *init_action_row_sprites(ColorCommand *entries) {
     s32 entryIndex;
-    s32 sharedEntryValue;
+    s32 color;
 
-    for (entryIndex = 0; entryIndex < 5; entryIndex++) {
+    for (entryIndex = 0; entryIndex < EDITOR_ACTION_COUNT; entryIndex++) {
         entries[entryIndex].code = GPU_POLY_F4;
-        sharedEntryValue = item_window_row_color;
+        color = item_window_row_color;
         entries[entryIndex].y = (entryIndex * 16) - 62;
         entries[entryIndex].x = 2;
         entries[entryIndex].width = 12;
         entries[entryIndex].height = 12;
-        entries[entryIndex].color = sharedEntryValue;
+        entries[entryIndex].color = color;
     }
     entries[entryIndex - 1].flags = DISPLAY_LAST;
     return entries;
 }
 
-/* Initializes the large inventory sprite descriptor with a zero payload and sets its end bit. */
+/* Sets up the editor's first command, a black 48 by 88 flat quad at (-24, 4), and sets its end bit. */
 void init_large_editor_descriptor(ColorCommand *packet) {
     s32 zero;
-    s32 payload;
+    s32 color;
 
     zero = 0;
     packet->code = GPU_POLY_F4;
-    payload = *&zero;
+    color = *&zero;
     packet->x = -0x18;
     packet->y = 4;
     packet->width = 0x30;
     packet->height = 0x58;
-    packet->color = payload;
+    packet->color = color;
     packet->flags |= DISPLAY_LAST;
 }
 
 /* Sets up a 12 by 12 flat quad at (2, 2) as the last command of the text editor. */
 void init_small_editor_descriptor(ColorCommand *packet) {
-    s32 initial_payload;
-    s32 payload;
+    s32 initial_color;
+    s32 color;
     u8 flags;
 
-    initial_payload = 0xB8C8;
+    initial_color = 0xB8C8;
     packet->code = GPU_POLY_F4;
-    payload = *&initial_payload;
+    color = *&initial_color;
     flags = packet->flags;
     packet->x = 2;
     packet->y = 2;
     packet->width = 0xC;
     packet->height = 0xC;
-    packet->color = payload;
+    packet->color = color;
     packet->flags = flags | DISPLAY_LAST;
 }
 
-/*
- * Calls build_reverse_indexed_chain with context, item_window_chain_indices, 13 and returns its
- * result.
- */
+/* Links the item window's parts in the reverse order of item_window_chain_indices and returns the head of the chain. */
 struct ItemMenuPart *create_item_window_chain(struct ItemMenuPart **parts) {
     return build_reverse_indexed_chain(parts, item_window_chain_indices, 13);
 }
 
 /* Sets up the item window's draw block and position from the defaults, with its place, depth, zero vertical scale
  * and drawing order. */
-void init_item_window_display_defaults(ItemWindowBody *unused, MenuPartsDrawRoot *owner, MenuDisplayBlock *patch,
+void init_item_window_display_defaults(ItemWindowBody *unused, ItemMenuDisplayLinks *owner, MenuDisplayBlock *patch,
                                        ItemMenuDisplayPosition *position) {
     MenuDisplayBlock *patch_defaults = &display_block_defaults;
     DisplayPositionWords *state_defaults = &display_vector_defaults;
@@ -244,62 +248,63 @@ void init_item_window_display_defaults(ItemWindowBody *unused, MenuPartsDrawRoot
     position->words.rotation_z_offset_x = state_defaults->rotation_z_offset_x;
     position->words.offset_yz = state_defaults->offset_yz;
 
-    owner->block = patch;
-    owner->vector = position;
+    owner->display = &patch->fields;
+    owner->position = position;
     owner->draw_commands = 0;
 
-    owner->block->fields.x = 0x2C;
-    owner->block->fields.y = -8;
-    owner->block->fields.depth = 0x200;
-    owner->block->fields.scale_y = 0;
-    owner->block->fields.order = 4;
+    owner->display->x = 0x2C;
+    owner->display->y = -8;
+    owner->display->depth = 0x200;
+    owner->display->scale_y = 0;
+    owner->display->order = 4;
 }
 
-/* Assigns inventory widget resources, text buffers, action rows, and their display offsets. */
-void initialize_item_window_layout(ItemWindowBody *window, struct ItemMenuPart **owners)
+/* Gives the name editor's parts their graphics and positions, among them the cursor marks, the command labels and
+ * five rows. */
+void initialize_item_window_layout(ItemWindowBody *window, struct ItemMenuPart **parts)
 {
-    s32 owner_idx;
+    s32 part_index;
 
-    owners[0]->handler = item_window_part_0_widget_resource;
-    owners[0]->position->y = 0;
+    parts[0]->handler = item_window_part_0_widget_resource;
+    parts[0]->position->y = 0;
 
-    owners[1]->handler = menu_cursor_marker_widget_resource;
-    owners[1]->position->x = -20;
+    parts[ITEMWIN_PART_CURSOR]->handler = menu_cursor_marker_widget_resource;
+    parts[ITEMWIN_PART_CURSOR]->position->x = -20;
 
-    owners[2]->handler = &window->commands[1];
-    owners[2]->position->x = -20;
-    set_item_window_cursor_row(owners, 0);
+    parts[2]->handler = &window->commands[1];
+    parts[2]->position->x = -20;
+    set_item_window_cursor_row(parts, 0);
 
-    owners[3]->handler = window->commands;
-    owners[3]->position->y = -64;
+    parts[EDITOR_PANEL_PART]->handler = window->commands;
+    parts[EDITOR_PANEL_PART]->position->y = -64;
     init_action_row_sprites(&window->commands[2]);
 
-    owners[4]->handler = &window->commands[2];
-    owners[4]->position->x = -20;
-    owners[4]->position->y = 8;
+    parts[4]->handler = &window->commands[2];
+    parts[4]->position->x = -20;
+    parts[4]->position->y = 8;
 
-    owners[5]->handler = func_8004DC14(item_window_editor_command_labels, 0);
-    owners[5]->position->x = 124;
-    owners[5]->position->y = 72;
+    parts[ITEMWIN_PART_LABELS]->handler = func_8004DC14(item_window_editor_command_labels, 0);
+    parts[ITEMWIN_PART_LABELS]->position->x = 124;
+    parts[ITEMWIN_PART_LABELS]->position->y = 72;
 
-    for (owner_idx = 6; owner_idx < 11; owner_idx++) {
-        owners[owner_idx]->handler = item_window_row_widget_resource;
-        owners[owner_idx]->position->x = -12;
-        owners[owner_idx]->position->y = (owner_idx - 6) * 16 - 41;
+    for (part_index = 6; part_index < 11; part_index++) {
+        parts[part_index]->handler = item_window_row_widget_resource;
+        parts[part_index]->position->x = -12;
+        parts[part_index]->position->y = (part_index - 6) * 16 - 41;
     }
 
     select_item_window_entry_data(window);
-    owners[12]->position->x = -12;
-    owners[12]->position->y = 23;
+    parts[12]->position->x = -12;
+    parts[12]->position->y = 23;
 }
 
 /* Sets up the text editor's two commands, stores the item kind and owner, backs up the text and starts the opening
  * animation. */
-void initialize_text_editor_context(ItemWindowBody *window, ObjectNodeHeader *owner, s32 initial_value, char *text)
+void initialize_text_editor_context(ItemWindowBody *window, ObjectNodeHeader *owner, s32 item_kind, char *text)
 {
     init_large_editor_descriptor(&window->commands[0]);
     init_small_editor_descriptor(&window->commands[1]);
-    window->item_kind = initial_value;
+    window->item_kind = item_kind;
     window->owner = owner;
     window->owner_body = NODE_BODY(owner);
     window->item_text = text;
@@ -308,28 +313,29 @@ void initialize_text_editor_context(ItemWindowBody *window, ObjectNodeHeader *ow
 }
 
 /*
- * Initializes the text editor context, binds the three embedded owner-data blocks, and initializes
- * pointers from the linked owner state.
+ * Starts the text editor, sets up the window's draw block and position and lays out its parts.
  */
-void init_item_window_object(ItemWindowBody *window, ObjectNodeHeader *owner, s32 initial_value, char *text) {
-    initialize_text_editor_context(window, owner, initial_value, text);
+void init_item_window_object(ItemWindowBody *window, ObjectNodeHeader *owner, s32 item_kind, char *text) {
+    initialize_text_editor_context(window, owner, item_kind, text);
     init_item_window_display_defaults(window, &window->draw_root, &window->display, &window->position);
     initialize_item_window_layout(window, window->parts);
 }
 
-/* Allocates inventory widget buffers, copies the default vector, and shares it among 13 entries. */
+/* Allocates the name editor's parts and commands and gives 13 parts one default vector. Returns 1, or 0 if an
+ * allocation fails. */
 s32 allocate_item_window_buffers(ItemWindowBody *window, s32 entry_count)
 {
     s32 success = 0;
     void **buffer = window->buffers;
-    void *call_result;
+    void *parts;
+    void *commands;
 
-    call_result = rebuild_pointer_pool(buffer, entry_count, 6);
-    window->parts = call_result;
-    if (call_result != 0) {
-        call_result = append_allocated_node_body(buffer, 6);
-        window->commands = call_result;
-        if (call_result != 0) {
+    parts = rebuild_pointer_pool(buffer, entry_count, 6);
+    window->parts = parts;
+    if (parts != 0) {
+        commands = append_allocated_node_body(buffer, 6);
+        window->commands = commands;
+        if (commands != 0) {
             window->part_vector.words.rotation_xy = display_vector_defaults.rotation_xy;
             window->part_vector.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
             window->part_vector.words.offset_yz = display_vector_defaults.offset_yz;
@@ -340,23 +346,23 @@ s32 allocate_item_window_buffers(ItemWindowBody *window, s32 entry_count)
     return success;
 }
 
-/* Creates an inventory editor child with buffers and drawing, retiring the object if buffer setup fails. */
-ObjectNodeHeader *create_item_window(ObjectNodeHeader *parent, s32 initial_value, char *text)
+/* Creates the name editor window for a text, enables it and returns it, or 0 if it cannot be set up. */
+ObjectNodeHeader *create_item_window(ObjectNodeHeader *parent, s32 item_kind, char *text)
 {
     ObjectNodeHeader *obj;
-    ItemWindowBody *state;
+    ItemWindowBody *window;
 
     obj = allocate_flagged_object_node(0);
-    state = NODE_BODY(obj);
+    window = NODE_BODY(obj);
     if (obj != 0) {
-        if (allocate_item_window_buffers(state, 13) != 0) {
-            obj->sprite = (SpriteFrameState *)&state->draw_root;
-            state->draw_root.next = create_item_window_chain(state->parts);
-            init_item_window_object(state, parent, initial_value, text);
+        if (allocate_item_window_buffers(window, 13) != 0) {
+            obj->sprite = (SpriteFrameState *)&window->draw_root;
+            window->draw_root.next = create_item_window_chain(window->parts);
+            init_item_window_object(window, parent, item_kind, text);
             register_node(obj, draw_tinted_node_sprites_scratch);
             enable_item_window(obj);
         } else {
-            release_null_terminated_entries(state->buffers);
+            release_null_terminated_entries(window->buffers);
             obj->flags |= NODE_REMOVE;
             obj = 0;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -367,8 +373,8 @@ ObjectNodeHeader *create_item_window(ObjectNodeHeader *parent, s32 initial_value
 
 /* Flags the referenced object for removal and clears its handle. */
 void release_item_window_handle(struct ItemMenuPart **parts) {
-    flag_optional_object_for_removal(parts[5]->handler);
-    parts[5]->handler = 0;
+    flag_optional_object_for_removal(parts[ITEMWIN_PART_LABELS]->handler);
+    parts[ITEMWIN_PART_LABELS]->handler = 0;
 }
 
 /*
@@ -394,27 +400,27 @@ void close_item_window(ObjectNodeHeader *object)
 
 /* Disables the item window and hides its cursor marker. */
 void disable_item_window(ObjectNodeHeader *node) {
-    ItemWindowBody *object_data;
+    ItemWindowBody *window;
 
-    object_data = NODE_BODY(node);
-    object_data->enabled = 0;
-    clear_item_window_entry_data(object_data->parts);
+    window = NODE_BODY(node);
+    window->enabled = 0;
+    clear_item_window_entry_data(window->parts);
 }
 
 /* Enables the item window and gives its second part the cursor marker again. */
 void enable_item_window(ObjectNodeHeader *node) {
-    ItemWindowBody *state;
+    ItemWindowBody *window;
 
-    state = NODE_BODY(node);
-    state->enabled = 1;
-    set_item_window_entry_default_data(state->parts);
+    window = NODE_BODY(node);
+    window->enabled = 1;
+    set_item_window_entry_default_data(window->parts);
 }
 
 /* Selects action 4 of the item window and moves the cursor to that row. */
 void select_item_window_final_action(ObjectNodeHeader *node) {
-    ItemWindowBody *state;
+    ItemWindowBody *window;
 
-    state = NODE_BODY(node);
-    state->selected_action = 4;
-    set_item_window_cursor_row(state->parts, 4);
+    window = NODE_BODY(node);
+    window->selected_action = 4;
+    set_item_window_cursor_row(window->parts, 4);
 }

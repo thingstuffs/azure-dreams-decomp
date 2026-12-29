@@ -32,19 +32,19 @@ void fall_and_fade_rectangle_point(PointRecord *point, ObjectPosition *position)
 /* Creates a linked particle at a jittered source offset with the supplied direction, color, and initial brightness. */
 void spawn_linked_effect_particle(ObjectNodeHeader *owner, s32 direction, s32 color, s32 brightness, s16 dx, s16 dy, s16 dz) {
     ObjectNodeHeader *node = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &owner->next);
-    PointRecord *work;
+    PointRecord *point;
     if (node != 0) {
         node->update_callback = fall_and_fade_rectangle_point;
-        /* BYTES: only the integer half of the source X is read, as an unsigned 16-bit value, as the original does. */
+        /* BYTES: Read only the signed 16-bit integer half of the source X before adding jitter and the offset. */
         (*(ParticleVector * *)&node->position)->x = owner->position->x.w.i + (rand() & 31) + (dx - 16);
-        /* BYTES: only the integer half of the source Y is read, as an unsigned 16-bit value, as the original does. */
+        /* BYTES: Read only the signed 16-bit integer half of the source Y before adding jitter and the offset. */
         (*(ParticleVector * *)&node->position)->y = owner->position->y.w.i + (rand() & 31) + (dy - 16);
-        /* BYTES: only the integer half of the source Z is read, as an unsigned 16-bit value, as the original does. */
+        /* BYTES: Read only the signed 16-bit integer half of the source Z before adding jitter and the offset. */
         (*(ParticleVector * *)&node->position)->z = owner->position->z.w.i + (rand() & 31) + (dz - 16);
-        work = NODE_BODY(node);
-        work->direction = direction;
-        work->brightness = brightness;
+        point = NODE_BODY(node);
+        point->direction = direction;
+        point->brightness = brightness;
         register_node(node, draw_linked_brightness_points);
-        work->color = color;
+        point->color = color;
     }
 }

@@ -15,15 +15,15 @@
  * the player's room and updates the notice of all actors. */
 void refresh_actor_proximity_state(ActorRecord *actor) {
     if ((actor == 0) || (actor->creature.species == 0)) {
-        SpriteFrameState *state = &reference_tile_object;
+        SpriteFrameState *sprite = &reference_tile_object;
 
-        state->room_index = find_active_rect_containing_point(state->tile_x, state->tile_y);
+        sprite->room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
         update_actors_player_awareness(3, 6);
         return;
     } else {
-        SpriteFrameState *state = NODE_HEADER(actor)->sprite;
+        SpriteFrameState *sprite = NODE_HEADER(actor)->sprite;
 
-        state->room_index = find_active_rect_containing_point(state->tile_x, state->tile_y);
-        update_actor_proximity_flag(state, actor, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &actor->route_room);
+        sprite->room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
+        update_actor_proximity_flag(sprite, actor, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &actor->route_room);
     }
 }

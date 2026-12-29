@@ -3,45 +3,46 @@
 #include "slus.h"
 #include "engine/audio/sequence_control.h"
 
-/* Decode a packed selector and dispatch its index and offset if its code is available. */
+/* Decode the packed sound selector and skip unloaded banks. Stop matching effect voices if bit 0x1000 is set,
+ * otherwise start them. */
 void start_or_stop_effect_voices(s32 selector) {
-    s16 selected_code;
+    s16 selected_bank;
     s16 saved_selector;
-    s32 dispatch_code;
-    s32 entry_index;
-    s32 entry_offset;
+    s32 bank_slot;
+    s32 bank_program;
+    s32 note_pitch;
 
     saved_selector = selector;
     switch (selector & 0xF00) {
     case 0x500:
-        selected_code = 1;
+        selected_bank = 1;
         break;
     case 0x600:
-        selected_code = 2;
+        selected_bank = 2;
         break;
     case 0x700:
-        selected_code = 3;
+        selected_bank = 3;
         break;
     case 0x800:
-        selected_code = 0;
+        selected_bank = 0;
         break;
     default:
-        selected_code = 1;
+        selected_bank = 1;
         break;
     }
-    dispatch_code = selected_code;
+    bank_slot = selected_bank;
 
-    if (is_sound_bank_loaded(dispatch_code) != 0) {
-        entry_index = (dispatch_code << 8) | ((saved_selector & 0xFF) >> 4);
-        entry_offset = ((saved_selector & 0xF) << 0xA) + 0x1C00;
-        if (dispatch_code == 0) {
-            entry_index += 0x10;
+    if (is_sound_bank_loaded(bank_slot) != 0) {
+        bank_program = (bank_slot << 8) | ((saved_selector & 0xFF) >> 4);
+        note_pitch = ((saved_selector & 0xF) << 0xA) + 0x1C00;
+        if (bank_slot == 0) {
+            bank_program += 0x10;
         }
         if (saved_selector & 0x1000) {
-            stop_matching_effect_voices(entry_index, entry_offset);
+            stop_matching_effect_voices(bank_program, note_pitch);
             return;
         }
-        start_scaled_effect_voices(entry_index, entry_offset);
+        start_scaled_effect_voices(bank_program, note_pitch);
     }
 }
 
@@ -53,7 +54,7 @@ void func_800555FC(void) {
 void func_80055604(void) {
 }
 
-/* Stops the voices selected by the incoming packed key and channel. */
+/* Stops the active effect voices on channels 16 and up that play the given bank, program and note. */
 void stop_matching_effect_voices(s32 packed_key, s32 packed_channel)
 {
     audio_stop_matching_effect_voices(packed_key, packed_channel);

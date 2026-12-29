@@ -13,7 +13,7 @@
 
 /* Picks the fifth response table once F_cheriru_first_cheriru is set, else one of the first four at random, and
  * returns the speaker's entry. */
-void *select_event_table_entry(SceneObjectSet *forwarded_first, s32 unused, s32 forwarded_last)
+void *select_event_table_entry(SceneObjectSet *set, s32 unused, s32 person_id)
 {
     s32 pair_start;
 
@@ -22,5 +22,5 @@ void *select_event_table_entry(SceneObjectSet *forwarded_first, s32 unused, s32 
     } else {
         pair_start = (town_scene_root->services->rand_sn(4) & 3) * 2;
     }
-    return update_entry_flags_and_get_response(scene_event_entries_by_index + pair_start * 8, scene_state_required_flags, forwarded_first, forwarded_last);
+    return update_entry_flags_and_get_response(&scene_event_entries_by_index[pair_start], scene_state_required_flags, set, person_id);
 }

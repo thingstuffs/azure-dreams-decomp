@@ -3,13 +3,14 @@
 
 /* Flag halfword at +4 of a six-byte map cell. set_tile_flags_or_count_occupant adds occupants, update_map_cell_flags_with_item_limit
  * takes them away. TILE_SHOWS_NEIGHBOR_SIDES, TILE_CAN_FADE and TILE_FADE_WITH_HEIGHT are copied from the table of the tile kinds by
- * apply_tile_flags_to_rectangle. Not named here: 0x10 (set by the Malicious Light item). While a floor is generated the
+ * apply_tile_flags_to_rectangle. While a floor is generated the
  * halfword holds the numbers of generation_cell.h. */
 enum TileFlags {
     TILE_SHOWS_NEIGHBOR_SIDES = 0x1, /* the map mesh draws the sides of the tiles around it in full; also set around some kinds and on solid edge blocks */
     TILE_HOLY_BEAM = 0x2, /* tile of the Holy Beam item: the actors' movement checks refuse it; the player's own check does not test it */
     TILE_CAN_FADE = 0x4, /* may stand between the camera and the player: the scan of the tiles in front marks it */
     TILE_FADE_WITH_HEIGHT = 0x8, /* with TILE_CAN_FADE: its height goes into the list of the marked tiles */
+    TILE_MALICIOUS_LIGHT = 0x10, /* set by the Malicious Light item (apply_malicious_light_tile_item) */
     TILE_HAS_OBJECT = 0x20, /* floor object/fixed-marker occupancy; neighboring-tile blockage checks include this bit */
     TILE_CHECK_HEIGHT = 0x40, /* occupants may stand at another height, so an occupied tile is refused only after a height comparison; the map mesh ignores the neighbor's height */
     TILE_SEE_THROUGH = 0x80, /* marked by that scan: while blending is on, faces with a vertex above the view height are drawn translucent, unless their face flag 2 is set */

@@ -15,7 +15,7 @@
 void create_owner_positioned_sprite(ObjectNodeHeader *owner, s16 angle) {
     GpuRectBuffer rect;
     ObjectNodeHeader *spawned;
-    SpriteFrameState *node;
+    SpriteFrameState *sprite;
     OwnerPositionedSpriteBody *tail;
 
     spawned = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &owner->next);
@@ -25,13 +25,13 @@ void create_owner_positioned_sprite(ObjectNodeHeader *owner, s16 angle) {
         spawned->position->x.w.i = owner->position->x.w.i;
         spawned->position->y.w.i = owner->position->y.w.i;
         spawned->position->z.w.i = owner->position->z.w.i;
-        node = spawned->sprite;
-        node->source = screen_effect_sprite_entries;
-        node->scale_x = node->scale_y = ONE * 5 / 2;
-        node->depth_bias = 8;
-        node->angle_z = angle + ANGLE_QUARTER_TURN;
+        sprite = spawned->sprite;
+        sprite->source = screen_effect_sprite_entries;
+        sprite->scale_x = sprite->scale_y = ONE * 5 / 2;
+        sprite->depth_bias = 8;
+        sprite->angle_z = angle + ANGLE_QUARTER_TURN;
         tail = NODE_BODY(spawned);
-        node->color.word = COLOR_NEUTRAL;
+        sprite->color.word = COLOR_NEUTRAL;
         tail->owner = owner;
         tail->angle = angle;
         rect.words[0] = RECT_WORD(0x340, 0x140);

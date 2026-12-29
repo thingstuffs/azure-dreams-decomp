@@ -25,7 +25,7 @@
 void dispatch_town_transition(void)
 {
     u16 runtime_flags;
-    GameState *page;
+    GameState *game;
 
     reset_callback_list(&town_callbacks_before_sound);
     reset_callback_list(&town_callbacks_after_sound);
@@ -63,12 +63,12 @@ void dispatch_town_transition(void)
         reserve_tw_mon_load(1);
         file_load_com(&town_scene_resource);
     } else {
-        page = GAME_STATE;
+        game = GAME_STATE;
         if (runtime_flags & TOWN_ENTRY_SAVE_LOADED) {
-            page->log.head.flags &= ~LOG_RESTORE;
-            if (page->dungeon_exit_pending != 0) {
+            game->log.head.flags &= ~LOG_RESTORE;
+            if (game->dungeon_exit_pending != 0) {
                 set_dungeon_exit_flags(1);
-                page->dungeon_exit_pending = 0;
+                game->dungeon_exit_pending = 0;
                 delete_items_and_reset_state();
                 chg_map_second_house_sel();
             } else {
@@ -79,10 +79,10 @@ void dispatch_town_transition(void)
             file_load_com(&town_scene_resource);
         } else {
             reset_money_and_view_defaults();
-            page->familiar_slot_state[0] = 1;
+            game->familiar_slot_state[0] = 1;
             load_building_slot_states();
-            page->town_money = 0;
-            change_map(town_transition_map_descriptor);
+            game->town_money = 0;
+            change_map(&town_transition_map_descriptor);
             reserve_twch_load(0);
             reserve_tw_mon_load(0);
         }

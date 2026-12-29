@@ -9,9 +9,9 @@
 #include "town/scene/motion.h"
 
 
-/* Update the object's orbit, apply a movement offset, and advance its timed state. */
+/* Moves the actor along a curve; side contact with the player, or the timer running out, starts a random wait. */
 void update_object_orbit_and_timer(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    CollisionOverlap *motion_entry;
+    CollisionOverlap *overlap;
     u16 angle;
 
     if (select_object_setup_path(object, position, sprite) != 0) {
@@ -27,12 +27,12 @@ void update_object_orbit_and_timer(TownObjectRecord *object, ObjectPosition *pos
         rcos(object->origin_y) / (0x1000 / object->origin_x) -
         object->origin_x;
 
-    motion_entry = get_box_overlap_axis(&object->collider.head, &town_actor_control.collider);
-    if (motion_entry != 0 && motion_entry->axis != 2) {
-        if (motion_entry->axis == 0) {
-            position->x.v -= motion_entry->amount;
+    overlap = get_box_overlap_axis(&object->collider.head, &town_actor_control.collider);
+    if (overlap != 0 && overlap->axis != 2) {
+        if (overlap->axis == 0) {
+            position->x.v -= overlap->amount;
         } else {
-            position->y.v -= motion_entry->amount;
+            position->y.v -= overlap->amount;
         }
     } else {
         object->timer--;

@@ -25,6 +25,7 @@ ObjectNodeHeader *create_cached_fusion_menu(ObjectNodeHeader *owner, s32 index)
 {
     ObjectNodeHeader *node = allocate_list_node(0, &owner->next);
     CachedFusionMenu *menu;
+    ActorRecord *preview;
     u16 flags;
     s32 pending;
 
@@ -41,15 +42,15 @@ ObjectNodeHeader *create_cached_fusion_menu(ObjectNodeHeader *owner, s32 index)
             if (menu->actor_choice != 0) {
                 submit_control_command_six();
                 drain_cd_command_queue();
+                preview = (ActorRecord *)&menu->actor_preview;
                 if (merge_creature_abilities_and_state(primary_actor_record->tail.player.familiars[0],
                                                        primary_actor_record->tail.player.familiars[1],
-                                                       (ActorRecord *)menu->actor_preview) == 0) {
+                                                       preview) == 0) {
                     node->update_callback = check_fusion_close_signal;
                     show_fusion_invalid_pair();
                     break;
                 }
-                /* BYTES: Passing the merge result keeps it live across the panel call and changes the saved node temporaries. */
-                menu->confirmation_panel = allocate_menu_entry_object((ActorRecord *)menu->actor_preview,
+                menu->confirmation_panel = allocate_menu_entry_object(preview,
                                                                        3, 82, -116, 512);
                 if (menu->confirmation_panel != 0) {
                     node->update_callback = poll_fusion_confirmation;
@@ -95,7 +96,7 @@ void start_fusion_close(CachedFusionMenu *menu)
 }
 
 
-/* Finish the fusion and release the original selection owner. */
+/* Close the confirmed fusion menu: release its children and destroy the selection menu that owns it. */
 void finish_fusion_cleanup(CachedFusionMenu *menu)
 {
     ObjectNodeHeader *owner;

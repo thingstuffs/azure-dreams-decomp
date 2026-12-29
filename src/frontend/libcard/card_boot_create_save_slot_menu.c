@@ -13,22 +13,22 @@
 
 /* Creates the save slot menu for a request: erases the temporary file, reads the directory again and builds the
  * backdrop, the slot details and the heading. */
-void *card_boot_create_save_slot_menu(ObjectNodeHeader *init_value, s32 state_value)
+ObjectNodeHeader *card_boot_create_save_slot_menu(ObjectNodeHeader *request, s32 mode)
 {
     ObjectNodeHeader *object;
-    CardSaveMenuBody *state;
+    CardSaveMenuBody *menu;
 
     object = allocate_flagged_object_node(0);
     if (object != NULL) {
-        state = NODE_BODY(object);
-        state->mode = state_value;
-        card_boot_initialize_save_menu_request(state, init_value);
+        menu = NODE_BODY(object);
+        menu->mode = mode;
+        card_boot_initialize_save_menu_request(menu, request);
         card_boot_erase_temporary_file();
         card_boot_refresh_directory_summary();
-        state->backdrop = create_menu_backdrop(object, 0);
-        state->slot_details = card_boot_create_or_reset_slot_details(object, state->selection, 3);
-        state->heading = create_save_heading(object);
-        state->window_index = 0;
+        menu->backdrop = create_menu_backdrop(object, 0);
+        menu->slot_details = card_boot_create_or_reset_slot_details(object, menu->selection, 3);
+        menu->heading = create_save_heading(object);
+        menu->window_index = 0;
         object->update_callback = create_next_save_slot_window;
     }
     return object;

@@ -13,12 +13,12 @@ extern u8 dreamin_direction_frames[];
 s16 try_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_dreamin_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
-struct ActorRecord *spawn_dreamin_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_dreamin_slot_c(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 struct ActorRecord *spawn_dreamin_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 struct ActorRecord *spawn_dreamin_slot_b(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 extern u8 dungeon_dreamin_used_hypnosis_tail_message[];
-extern s32 dreamin_slot_f_spawn_frames;
+extern u8 dreamin_slot_f_direction_frames[];
 extern u8 dreamin_action_16_direction_frames[9];
 extern u8 dreamin_hop_direction_frames[];
 extern u8 dreamin_landing_direction_frames[];
@@ -26,10 +26,8 @@ extern u8 dreamin_attack_direction_frames[];
 extern u8 dreamin_spell_direction_frames[];
 extern u8 dreamin_hypnosis_direction_frames[];
 void dreamin_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void dreamin_slot_f_action_callback(ActorRecord *body, ObjectPosition *position,
-                                    struct SpriteFrameState *sprite, ActorRecord *actor);
 
-struct ActorRecord *spawn_dreamin_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_dreamin_slot_f(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void begin_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct ActorRecord *spawn_dreamin_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
@@ -50,5 +48,7 @@ enum DreaminState {
     DREAMIN_STATE_HYPNOSIS = 0x17, /* hypnosis attack that can put the target to sleep */
 };
 
+struct R03_80170A28_S_80170A28_2;
+void func_8015EA3C(void *entity, struct R03_80170A28_S_80170A28_2 *motion, void *part);
 
 #endif

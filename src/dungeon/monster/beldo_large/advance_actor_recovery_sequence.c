@@ -23,17 +23,18 @@
 enum BeldoRecoilPhase {
     BELDO_RECOIL_HIT = 0, /* clear the damage; from state 2 on turn to the player */
     BELDO_RECOIL_KNOCK_BACK = 1, /* fly back for six ticks */
-    BELDO_RECOIL_GLIDE_BACK = 2, /* glide back to the tile for nine ticks */
+    BELDO_RECOIL_GLIDE_BACK = 2, /* glide back to the tile for eight ticks and stop on the ninth */
     BELDO_RECOIL_WAIT_SCENE = 3, /* wait for the scripted scene, if one was asked for */
     BELDO_RECOIL_WAIT_CUE = 4, /* wait 80 ticks after the CD cue */
     BELDO_RECOIL_FINISH = 5, /* start the defeat without HP, or give control back */
 };
 
-/* Move the actor back to its tile, update its animation, and advance its recovery state. */
+/* Knock Beldo back, glide to the tile center and restore the facing frames for his form. Begin defeat at zero HP or
+ * return to normal control. */
 void update_beldo_large_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite,
     ActorRecord *actor)
 {
-    s16 target_distance;
+    s16 facing_flags;
     s16 frame_count;
     u8 *anim_table;
     u8 *current_anim;
@@ -50,7 +51,7 @@ void update_beldo_large_recoil(ActorRecord *body, ObjectPosition *motion, Sprite
         }
         actor->creature.facing = get_rounded_facing_and_rounding_flag(
             sprite->tile_x, sprite->tile_y,
-            reference_tile_object.tile_x, reference_tile_object.tile_y, &target_distance);
+            reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
         body->sprite_direction = 1;
         return;
 

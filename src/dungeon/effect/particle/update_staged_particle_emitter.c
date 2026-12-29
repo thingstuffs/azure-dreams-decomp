@@ -7,18 +7,26 @@
 #include "dungeon/effect/particle/landing_sparks.h"
 #include "dungeon/effect/particle.h"
 
+enum {
+    BELDO_EMITTER_INIT = 0,
+    BELDO_EMITTER_BURST = 1,
+    BELDO_EMITTER_SCATTER = 2,
+    BELDO_EMITTER_WAIT_REMOVE = 3,
+    BELDO_EMITTER_ALT_WAIT_REMOVE = 4
+};
+
 /* Emits particles and sounds in two timed phases, then waits a few frames and removes itself. */
 void update_staged_particle_emitter(PlayerCenteredSequenceEffectBody *effect)
 {
     s32 particle_index;
 
     switch (effect->phase) {
-    case 0:
+    case BELDO_EMITTER_INIT:
         effect->phase += 1;
         effect->launch_velocity = 0xFFE80000;
 
     /* fallthrough */
-    case 1:
+    case BELDO_EMITTER_BURST:
     {
         u16 frame;
         s32 next_frame;
@@ -62,7 +70,7 @@ void update_staged_particle_emitter(PlayerCenteredSequenceEffectBody *effect)
         return;
     }
 
-    case 2:
+    case BELDO_EMITTER_SCATTER:
     {
         u16 frame;
         s32 next_frame;
@@ -108,8 +116,8 @@ void update_staged_particle_emitter(PlayerCenteredSequenceEffectBody *effect)
         return;
     }
 
-    case 3:
-    case 4:
+    case BELDO_EMITTER_WAIT_REMOVE:
+    case BELDO_EMITTER_ALT_WAIT_REMOVE:
     {
         u16 frame;
         s32 next_frame;

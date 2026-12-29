@@ -12,14 +12,14 @@ void append_map_dot_tile(s32 x, s32 y, const SpriteColor *color_data, u32 *submi
 {
     s32 maskedY = y & 0xFFFF;
     s32 adjustedY = maskedY + 0xC0;
-    GpuContext *state = g_game_work.draw_buffer;
-    TILE_1 *entry = state->packetCursor;
+    GpuContext *draw_buffer = g_game_work.draw_buffer;
+    TILE_1 *entry = draw_buffer->packetCursor;
     s32 adjustedX = x + 0x300;
 
-    state->packetCursor = entry + 1;
+    draw_buffer->packetCursor = entry + 1;
     setlen(entry, GPU_TILE_1_LENGTH);
     entry->x0 = adjustedX;
-    if (state != upper_draw_context) {
+    if (draw_buffer != upper_draw_context) {
         adjustedY = maskedY - 0x20;
     }
     entry->y0 = adjustedY;

@@ -36,7 +36,7 @@ void begin_actor_random_warp(ActorRecord *entity, ObjectPosition *unused_positio
     while (select_dungeon_spawn_tile(tile_x_ptr, &sprite->tile_y) < 0) {
         tile_x_ptr = &sprite->tile_x;
     }
-    sprite->room_index = find_active_rect_containing_point(sprite->tile_x,
+    sprite->room_index = find_active_room_at_tile(sprite->tile_x,
         sprite->tile_y);
     refresh_actor_proximity_state(entity_state);
     g_dungeon_status.activity_counts.parts.pending_action_count++;

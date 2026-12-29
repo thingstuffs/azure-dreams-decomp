@@ -29,38 +29,39 @@ struct TownPlayerRecord;
 #include "shared/pad_state.h"
 
 /* Updates the actor's position and dispatches town actions from input and interaction state. */
-void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPosition *body, struct SpriteFrameState *sprite) {
+void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPosition *motion, struct SpriteFrameState *sprite) {
     GameWork *input_state;
-    struct SVECTOR **position_data;
+    struct SVECTOR **plane_ptr;
     MovingCollider *interaction_ctrl;
-    s16 position;
+    s16 ground_height;
+    s16 step_sound_timer;
     s32 input_flags;
     u8 *response_script;
     TownObjectRecord *entity;
     TownStateHandler handler;
 
     input_state = &g_game_work;
-    resolve_collision_axis_order(body);
-    apply_velocity_friction(body);
+    resolve_collision_axis_order(motion);
+    apply_velocity_friction(motion);
 
-    position_data = &position_query_scratch;
-    position = query_capped_surface_height(body, position_data);
-    if ((position - body->z.w.i) >= 4) {
+    plane_ptr = &position_query_scratch;
+    ground_height = query_capped_surface_height(motion, plane_ptr);
+    if ((ground_height - motion->z.w.i) >= 4) {
         if (town_actor_control.collider.contact_counts[1] == 0) {
-            init_radial_effects_action(actor, body, sprite);
+            init_radial_effects_action(actor, motion, sprite);
             return;
         }
     } else if (town_actor_control.collider.contact_counts[1] == 0) {
-        set_height_and_slope_velocity((body), position, position_data);
+        set_height_and_slope_velocity((motion), ground_height, plane_ptr);
     }
 
-    input_flags = input_state->pressed_buttons;
+    input_flags = input_state->controller.pressed;
     if (input_flags & PAD_TRIANGLE) {
-        begin_town_jump_while_carrying((actor), (body), sprite);
+        begin_town_jump_while_carrying((actor), (motion), sprite);
         return;
     }
     if (input_flags & PAD_CROSS) {
-        begin_town_player_throw(actor, body, sprite);
+        begin_town_player_throw(actor, motion, sprite);
         return;
     }
 
@@ -69,7 +70,7 @@ void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPositi
         select_entry_by_input_direction(interaction_ctrl);
         store_input_angle(actor);
         dispatch_selected_entry_if_nonzero(movement_interaction_direction_frames, actor, sprite);
-        init_motion_action_callback(actor, body, sprite);
+        init_motion_action_callback(actor, motion, sprite);
 
         entity = actor->carried_object;
         handler = entity->state_callback;
@@ -89,13 +90,13 @@ void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPositi
         return;
     }
 
-    if (input_state->buttons & PAD_DIRECTIONS) {
-        position = --actor->step_sound_timer;
-        play_periodic_sound(position, 0xC);
+    if (input_state->controller.held & PAD_DIRECTIONS) {
+        step_sound_timer = --actor->step_sound_timer;
+        play_periodic_sound(step_sound_timer, 0xC);
         store_input_angle(actor);
-        accelerate_toward_input_with_speed_cap(body);
+        accelerate_toward_input_with_speed_cap(motion);
         return;
     }
 
-    begin_town_player_carry(actor, body, sprite);
+    begin_town_player_carry(actor, motion, sprite);
 }

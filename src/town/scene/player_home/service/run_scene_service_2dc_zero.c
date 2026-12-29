@@ -4,6 +4,6 @@
 #include "town/scene/service.h"
 
 /* Goes to the map that second_house_rank_map_table holds for the player's home rank. */
-void run_scene_service_2dc_zero(void) {
+void change_map_to_second_house_from_home(void) {
     town_scene_root->services->chg_map_second_house_sel(0);
 }

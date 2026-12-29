@@ -18,7 +18,7 @@ void initialize_message_window_runtime_task(void)
     MessageWindowLinks *links;
     ScriptController *controller;
     ScriptController *linked_controller;
-    u8 *state_data;
+    u8 *default_script;
     s32 index;
 
     task = initialize_scene_object_in_buffer(0, &window_node_list_storage, 0x49);
@@ -38,8 +38,8 @@ void initialize_message_window_runtime_task(void)
     do {
         controller = &runtime_script_state;
     } while (0);
-    state_data = message_window_default_script;
-    controller->default_script = state_data;
+    default_script = message_window_default_script;
+    controller->default_script = default_script;
     controller->script_start = 0;
     linked_controller = links->controller;
     linked_controller->text_speed = GAME_STATE->message_speed;

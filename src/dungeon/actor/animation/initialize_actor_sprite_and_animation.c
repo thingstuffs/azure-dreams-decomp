@@ -53,7 +53,7 @@ void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPositio
     }
 
     sprite->room_index =
-        find_active_rect_containing_point(sprite->tile_x,
+        find_active_room_at_tile(sprite->tile_x,
                       sprite->tile_y);
     set_record_integer_tile_center(position,
                   sprite->tile_x,

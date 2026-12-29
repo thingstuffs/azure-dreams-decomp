@@ -71,16 +71,15 @@ typedef struct AcceleratingSpinSpriteBody {
     s16 limit;
 } AcceleratingSpinSpriteBody;
 void spin_sprite_and_accelerate_upward(AcceleratingSpinSpriteBody *spin, ObjectPosition *motion, SpriteFrameState *sprite);
-void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *spell, ObjectPosition *origin, s16 state_value);
+void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *spell, ObjectPosition *origin, s16 tick_limit);
 void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_state, ObjectPosition *motion, SpriteFrameState *sprite);
-void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, ObjectPosition *source_transform, s16 variant);
+void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, ObjectPosition *source_transform, s16 update_limit);
 void expire_counted_child_effect(TimedTransformCopyEffectBody *counter_state);
 s32 draw_expanding_red_ring(TimedTransformCopyEffectBody *effect, struct ObjectPosition *center, struct SpriteFrameState *unused_sprite);
-void *create_timed_red_ring(LaunchedProjectileSpellBody *object_arg, ObjectPosition *origin, s16 initial_value, s16 field_delta);
+void *create_timed_red_ring(LaunchedProjectileSpellBody *owner, ObjectPosition *origin, s16 frame_limit, s16 z_offset);
 void animate_sprite_and_emit_red_rings(AnimatedSpriteBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void step_sprite_height_and_animation(AnimatedSpriteBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite);
-void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPosition *origin, s16 status_param);
-void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosition *effect_motion, SpriteFrameState *color_part);
-extern void func_80042640(void *, s32);
+void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPosition *origin, s16 update_limit);
+void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosition *effect_motion, SpriteFrameState *effect_sprite);
 extern s32 animated_sprite_burst_frames;
 #endif

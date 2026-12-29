@@ -7,7 +7,7 @@
 #include "shared/object_node.h"
 
 
-/* Calls func_800C3050 with actor, 0x16, jorda_state_handlers, jorda_script_action_handlers, jorda_animation_lists, jorda_descriptor. */
+/* Sets up TOWN_PERSON_JORDA with Jorda's handlers, animations and descriptor. */
 #include "town/person/object_slots.h"
 
 void init_jorda_person(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {

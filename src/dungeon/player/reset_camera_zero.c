@@ -11,10 +11,11 @@
 #include "dungeon/menu/select.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Advances the camera reset animation and resumes actor state handling. */
+/* Holds the player's idle pose until a button is pressed, then plays the exit frames. Action input can start the
+ * next action before those frames finish. */
 void play_reset_pose_until_player_input(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor)
 {
-    GameWork *camera = &g_game_work;
+    GameWork *game_work = &g_game_work;
     ActorRecord *actor_state = &player->actor;
 
     switch (actor_state->action_phase) {
@@ -22,15 +23,15 @@ void play_reset_pose_until_player_input(PlayerRecord *player, ObjectPosition *mo
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             animation->frameTable = player_idle_direction_frames;
             set_sprite_animation_frame(animation,
-                player_idle_direction_frames[NEAREST_DIRECTION(camera->view.camera_rotation.parts.viewAngle + actor->creature.facing)], 0, 1);
+                player_idle_direction_frames[NEAREST_DIRECTION(game_work->view.camera_rotation.parts.viewAngle + actor->creature.facing)], 0, 1);
             actor_state->action_phase += 1;
         }
         break;
     case IDLE_POSE_HOLD:
-        if ((u16)camera->buttons != 0) {
+        if ((u16)game_work->controller.held != 0) {
             animation->frameTable = player_idle_end_direction_frames;
             set_sprite_animation_frame(animation,
-                player_idle_end_direction_frames[NEAREST_DIRECTION(camera->view.camera_rotation.parts.viewAngle + actor->creature.facing)], 0, 1);
+                player_idle_end_direction_frames[NEAREST_DIRECTION(game_work->view.camera_rotation.parts.viewAngle + actor->creature.facing)], 0, 1);
             actor_state->action_phase += 1;
 
             g_dungeon_status.flags &= 0xFEFF;

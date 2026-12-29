@@ -17,11 +17,11 @@
  * row. Returns 0. */
 s32 initialize_casino_minigame(void)
 {
-    BettingGame *display = 0;
+    BettingGame *bet_effect = 0;
     RECT rect = { 112, 449, 48, 1 };
     const u8 *interaction_script = casino_empty_interaction_script;
     ObjectNodeHeader *node;
-    BettingWheel *main;
+    BettingWheel *wheel;
     BettingPanel *digit;
     ObjectPosition *position;
     LitMeshSprite *mesh;
@@ -34,21 +34,21 @@ s32 initialize_casino_minigame(void)
 
     node = allocate_flagged_object_node(NODE_SPRITE);
     if (node != 0) {
-        display = NODE_BODY(node);
+        bet_effect = NODE_BODY(node);
         node->update_callback = update_wheel_betting_round;
     }
 
     node = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
-    /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null display pointer
-     * here; the low 64 KB is mapped on the console, so the store does not fault. */
-    display->center = node;
+    /* BUG: Nothing here asks whether bet_effect was allocated. With the node pool exhausted, retail stores through
+     * the null bet_effect here; the low 64 KB is mapped on the console, so the store does not fault. */
+    bet_effect->center = node;
     if (node != 0) {
-        main = NODE_BODY(node);
+        wheel = NODE_BODY(node);
         register_node(node, draw_linked_lit_meshes);
         position = node->position;
         mesh = (LitMeshSprite *)node->sprite;
         node->update_callback = update_casino_wheel;
-        main->game = display;
+        wheel->game = bet_effect;
         mesh->scale[0] = ONE;
         mesh->scale[1] = ONE;
         mesh->scale[2] = ONE;
@@ -67,20 +67,20 @@ s32 initialize_casino_minigame(void)
         position->x.v = WORLD_UNITS(0x360);
         position->y.v = WORLD_UNITS(0x360);
         position->z.v = 0;
-        main->target = *position;
-        main->interaction_script = interaction_script;
-        init_scene_node_mode_3(&main->scene, &main->target, casino_main_model_bounds);
+        wheel->target = *position;
+        wheel->interaction_script = interaction_script;
+        init_scene_node_mode_3(&wheel->scene, &wheel->target, casino_main_model_bounds);
     }
 
     for (index = 2; index >= 0; index--) {
         node = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
-        display->panels[index] = node;
+        bet_effect->panels[index] = node;
         if (node != 0) {
             register_node(node, draw_linked_lit_meshes);
             digit = NODE_BODY(node);
             position = node->position;
             node->update_callback = update_wheel_bet_field;
-            digit->game = display;
+            digit->game = bet_effect;
             digit->index = index;
             mesh = (LitMeshSprite *)node->sprite;
             mesh->clut = 0;
@@ -96,12 +96,12 @@ s32 initialize_casino_minigame(void)
             mesh->scale[1] = ONE;
             mesh->scale[2] = ONE;
             mesh->color.word = COLOR_NEUTRAL;
-            mesh->mesh_index = casino_digit_source_ids[digit->index];
+            mesh->mesh_index = casino_field_mesh_ids[digit->index];
             position->x.v = (index << 23) + 0x04600000;
             position->y.v = WORLD_UNITS(0x360);
             position->z.v = 0;
             digit->interaction_script = interaction_script;
-            init_scene_node_mode_3(&digit->scene, position, casino_digit_bounds);
+            init_scene_node_mode_3(&digit->scene, position, casino_field_bounds);
         }
     }
 

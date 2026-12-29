@@ -59,7 +59,7 @@ typedef struct SevenEntryMenuBackdropBody {
     /* 0x008 */ CommandSlot ellipse_glow[BACKDROP_COMMAND_SLOTS]; /* a fan, its colours and a draw mode, as the next two */
     /* 0x080 */ CommandSlot left_glow[BACKDROP_COMMAND_SLOTS];
     /* 0x0F8 */ CommandSlot right_glow[BACKDROP_COMMAND_SLOTS];
-    /* 0x170 */ Prim12 tile_page_commands[BACKDROP_COMMAND_SLOTS];
+    /* 0x170 */ CommandSlot tile_page_commands[BACKDROP_COMMAND_SLOTS];
     /* 0x1E8 */ MenuDisplayBlock template_block;
     /* 0x1F8 */ StorageVector template_vector;
     /* 0x204 */ StorageVector display_position;
@@ -94,7 +94,6 @@ s32 call_menu_state_callback(MenuSelectionBody *obj);
 struct ObjectNodeHeader *create_animated_selection_menu(s32 initial_id);
 
 /* create_animated_selection_menu_owner.c */
-/* Registered code-address alias of create_animated_selection_menu_owner. */
 struct ObjectNodeHeader *create_animated_selection_menu_owner(struct ObjectNodeHeader *actor, s32 initial_id);
 
 /* create_menu_backdrop.c */
@@ -116,7 +115,7 @@ void handle_animated_selection_menu_cancel(AnimatedSelectionMenuOwnerBody *paylo
 void handle_animated_selection_menu_input(AnimatedSelectionMenuBody *menu);
 
 /* handle_selection_menu_input.c */
-void handle_selection_menu_input(MenuSelectionBody *object);
+void handle_selection_menu_input(MenuSelectionBody *obj);
 
 /* init_paired_packet_records.c */
 void *init_paired_packet_records(struct ColorCommand *line, const RECT *rect);
@@ -131,7 +130,7 @@ void initialize_menu_backdrop_display_nodes(SevenEntryMenuBackdropBody *body, s3
 void initialize_menu_backdrop_layout(SevenEntryMenuBackdropBody *backdrop, struct ObjectNodeHeader *owner);
 
 /* layout_menu_backdrop_display_entries.c */
-void layout_menu_backdrop_display_entries(SevenEntryMenuBackdropBody *body);
+void layout_menu_backdrop_display_entries(SevenEntryMenuBackdropBody *host);
 
 /* assign_menu_object_data_pointers.c */
 void assign_menu_object_data_pointers(MenuSelectionWidgets *widgets, StorageVector **group_bases);

@@ -6,8 +6,9 @@
 #include "frontend/card/server_aliases.h"
 #include "frontend/card/service.h"
 
-/* Chooses a card-load callback from the selected slot header, table state and nonzero-entry count. */
-void route_save_destination_choice(CardDevLoadSlotScreen *screen) {
+/* Ask before overwriting an occupied slot, or save to an empty slot with at least three blocks free. Otherwise show
+ * space advice based on whether any saves exist. */
+void route_save_destination_choice(CardDevSaveDestinationScreen *screen) {
     if (card_slot_header_cache[screen->selection].marker != 0) {
         NODE_HEADER(screen)->update_callback = card_dev_enter_overwrite_confirmation;
         return;

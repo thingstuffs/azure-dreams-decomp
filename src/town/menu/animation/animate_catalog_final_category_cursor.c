@@ -15,11 +15,11 @@ void animate_catalog_two_entry_cursor(CatalogDisplay *obj)
     s32 index_base;
     s32 side_stride16;
     s32 side_stride8;
-    ItemMenuPartPosition *primary;
-    ItemMenuDisplayPosition *secondary;
-    s16 state = obj->transition_frame;
+    ItemMenuPartPosition *cursor_position;
+    ItemMenuDisplayPosition *cursor_vector;
+    s16 transition_frame = obj->transition_frame;
 
-    switch (state) {
+    switch (transition_frame) {
     case CATALOG_CURSOR_NUMBER:
         index_base = 1 - obj->column_index;
         side_stride8 = index_base << 3;
@@ -43,8 +43,8 @@ void animate_catalog_two_entry_cursor(CatalogDisplay *obj)
 
     case CATALOG_CURSOR_HIDE:
     {
-        ItemMenuPartPosition *first_pair = obj->parts[CATALOG_CURSOR_PART]->position;
-        first_pair->scale_x = first_pair->scale_y = 0;
+        ItemMenuPartPosition *hidden_cursor = obj->parts[CATALOG_CURSOR_PART]->position;
+        hidden_cursor->scale_x = hidden_cursor->scale_y = 0;
         return;
     }
 
@@ -57,12 +57,12 @@ void animate_catalog_two_entry_cursor(CatalogDisplay *obj)
         return;
     }
 
-    primary = obj->parts[CATALOG_CURSOR_PART]->position;
-    secondary = obj->parts[CATALOG_CURSOR_PART]->vector;
-    secondary->position.offset_x = primary->x;
-    primary = obj->parts[CATALOG_CURSOR_PART]->position;
-    secondary = obj->parts[CATALOG_CURSOR_PART]->vector;
-    secondary->position.offset_y = primary->y;
-    primary = obj->parts[CATALOG_CURSOR_PART]->position;
-    primary->scale_x = primary->scale_y = ONE / 2;
+    cursor_position = obj->parts[CATALOG_CURSOR_PART]->position;
+    cursor_vector = obj->parts[CATALOG_CURSOR_PART]->vector;
+    cursor_vector->position.offset_x = cursor_position->x;
+    cursor_position = obj->parts[CATALOG_CURSOR_PART]->position;
+    cursor_vector = obj->parts[CATALOG_CURSOR_PART]->vector;
+    cursor_vector->position.offset_y = cursor_position->y;
+    cursor_position = obj->parts[CATALOG_CURSOR_PART]->position;
+    cursor_position->scale_x = cursor_position->scale_y = ONE / 2;
 }

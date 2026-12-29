@@ -7,8 +7,7 @@
 #include "engine/resource.h"
 #include "shared/sprite_part_command.h"
 
-/* Allocate a 0x100-byte object holding a label's glyph display commands (the list an item menu part draws),
- * freeing it if the text yields none. */
+/* Build a label's glyph commands in a new node body; if the text yields none, mark it for removal and return NULL. */
 SpritePartTexture *create_label_glyph_entries(const char *text, s32 glyph_style)
 {
     SpritePartTexture *entries;

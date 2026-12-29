@@ -175,10 +175,10 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             actor->creature.state_flags |= ACTOR_HOVERING;
             body->action_state_flags |= ACTION_NO_GRAVITY;
-            if (sprite->frameTable == uboat_default_frames) {
+            if (sprite->frameTable == uboat_direction_frames) {
                 return;
             }
-            SELECT_VIEW_FRAMES(sprite, uboat_default_frames, actor->creature.facing);
+            SELECT_VIEW_FRAMES(sprite, uboat_direction_frames, actor->creature.facing);
             body->action_timer = U_BOAT_SCOUTING_FINISH_TICKS;
             body->action_phase++;
             if (body->tail.scratch.u_boat.state != 0) {

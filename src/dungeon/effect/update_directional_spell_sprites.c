@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/actor_property_flags.h"
 #include "dungeon/effect/spell_effect.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/motion.h"
@@ -24,6 +25,12 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "shared/spell_ids.h"
 
+enum {
+    SLED_WAIT_RELEASE = 0,
+    SLED_TRAVEL_AND_HIT = 1,
+    SLED_WAIT_SPRITES = 2
+};
+
 void update_sled_spell(DirectionalSpell *spell, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     ObjectNodeHeader *caster_node;
@@ -40,8 +47,8 @@ void update_sled_spell(DirectionalSpell *spell, ObjectPosition *position, Sprite
     spell->timer--;
     caster_node = NODE_HEADER(caster);
     switch (spell->effect.phase) {
-    case 0:
-        if (!(*spell->effect.context & 0x80)) {
+    case SLED_WAIT_RELEASE:
+        if (!(*spell->effect.context & ACTION_SPELL_RELEASED)) {
             return;
         }
         position->x.v = caster_node->position->x.v;
@@ -52,9 +59,9 @@ void update_sled_spell(DirectionalSpell *spell, ObjectPosition *position, Sprite
         caster->creature.target = scan_actor_along_heading(caster, caster_sprite->tile_x,
             caster_sprite->tile_y, caster->creature.facing, get_spell_range(SPELL_SLED));
         if (!caster->creature.target) {
-            endpoint.x.w.i = ((caster_sprite->tile_x + dx * get_spell_range(SPELL_SLED)) << TILE_SHIFT) + TILE_SIZE / 2;
+            endpoint.x.w.i = tile_center(caster_sprite->tile_x + dx * get_spell_range(SPELL_SLED));
             /* BUG: The no-target endpoint uses tile_x as the origin for both axes. */
-            endpoint.y.w.i = ((caster_sprite->tile_x + dy * get_spell_range(SPELL_SLED)) << TILE_SHIFT) + TILE_SIZE / 2;
+            endpoint.y.w.i = tile_center(caster_sprite->tile_x + dy * get_spell_range(SPELL_SLED));
             endpoint.z.w.i = sample_terrain_surface_height(endpoint.x.w.i, endpoint.y.w.i,
                                                             caster_node->position->z.w.i - 48);
             if (endpoint.z.w.i > 0) {
@@ -78,7 +85,7 @@ void update_sled_spell(DirectionalSpell *spell, ObjectPosition *position, Sprite
             i = node->sprite->tile_x - caster_sprite->tile_x;
             j = node->sprite->tile_y - caster_sprite->tile_y;
             if ((node->sprite->flags & SPRITE_OFFSCREEN) && (sprite->flags & SPRITE_OFFSCREEN)) {
-                spell->effect.phase = 1;
+                spell->effect.phase = SLED_TRAVEL_AND_HIT;
                 spell->timer = 0;
                 return;
             }
@@ -106,12 +113,12 @@ void update_sled_spell(DirectionalSpell *spell, ObjectPosition *position, Sprite
                     child = NODE_BODY(node);
                     node->update_callback = advance_delayed_sprite_animation;
                     particle = node->sprite;
-                    node->position->x.w.i = ((caster_sprite->tile_x + i * dx) << TILE_SHIFT) + TILE_SIZE / 2 + dx * (j << 4);
-                    node->position->y.w.i = ((caster_sprite->tile_y + i * dy) << TILE_SHIFT) + TILE_SIZE / 2 + dy * (j << 4);
+                    node->position->x.w.i = tile_origin(caster_sprite->tile_x + i * dx) + TILE_SIZE / 2 + dx * (j << 4);
+                    node->position->y.w.i = tile_origin(caster_sprite->tile_y + i * dy) + TILE_SIZE / 2 + dy * (j << 4);
                     node->position->z.w.i = sample_terrain_surface_height(node->position->x.w.i,
                         node->position->y.w.i,
                                                                           caster_node->position->z.w.i - 48);
-                    if (node->position->z.w.i >= 512) {
+                    if (node->position->z.w.i >= TERRAIN_NO_FLOOR) {
                         node->position->z.w.i = height;
                     }
                     height = node->position->z.w.i;
@@ -190,7 +197,7 @@ void update_sled_spell(DirectionalSpell *spell, ObjectPosition *position, Sprite
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         spell->effect.phase++;
         break;
-    case 1:
+    case SLED_TRAVEL_AND_HIT:
         if (spell->timer >= 22) {
             position->x.v += position->velocity_x.v;
             position->y.v += position->velocity_y.v;
@@ -202,21 +209,19 @@ void update_sled_spell(DirectionalSpell *spell, ObjectPosition *position, Sprite
         }
         if (spell->timer < 0) {
             if (caster->creature.target) {
-                apply_attack_power_and_element_effects(caster->creature.target, 8, spell->effect.variant, 1,
+                apply_attack_power_and_element_effects(caster->creature.target, 8, spell->effect.variant, ACTOR_ELEMENT_FIRE,
                                                        caster->creature.facing, caster, 2);
             }
             spell->timer = 16;
             spell->effect.phase++;
         }
         break;
-    case 2:
+    case SLED_WAIT_SPRITES:
         if (spell->flags & SPELL_PART_ALIVE) {
             spell->flags &= ~SPELL_PART_ALIVE;
         } else if (spell->timer <= 0) {
-            ObjectFlagBlock *status = &object_flag_block;
             g_dungeon_status.active_actor = 0;
-            NODE_HEADER(spell)->flags |= NODE_REMOVE;
-            status->flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(spell);
         }
         break;
     }

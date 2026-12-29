@@ -7,9 +7,8 @@ struct SpriteFrameState;
 
 struct DirectionalGridEffectBody;
 struct ObjectPosition;
-void update_aqua_wheel_spell(TimedTargetHitSpellBody *state, struct ObjectPosition *position);
-s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *node, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *object);
+void update_aqua_wheel_spell(TimedTargetHitSpellBody *body, struct ObjectPosition *position);
+void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj);
 void animate_sprite_once_marking_spell_alive(FragmentSpawningEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void update_directional_grid_segments(struct DirectionalGridEffectBody *effect);
 #endif

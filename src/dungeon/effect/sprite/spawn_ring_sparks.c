@@ -8,39 +8,42 @@
 #include "engine/node.h"
 #include "sdk/libgte.h"
 
+enum { RING_SAMPLE_LOW_MASK = 0x7FF };
+enum { RING_SPARK_COUNT = 0x20 };
 
-/* Spawn 32 sparks at (x, y, z), each moving upward and off by its own angle step. */
+
+/* Spawns 32 copies of a 32-pixel screen square at (x, y, z), each moving up and outward at its own angle. */
 void *spawn_screen_copy_ring(s16 x, s16 y, s16 z) {
-    ObjectPosition *part;
+    ObjectPosition *position;
     ObjectNodeHeader *obj;
     s32 i;
-    s32 scale;
+    s32 size_or_ticks;
     s32 sign_bits;
-    RingSparkBody *info;
+    RingSparkBody *spark;
 
     i = 0;
     sign_bits = -0x800;
-    scale = 0x20;
-    while (i < 0x20) {
+    size_or_ticks = 0x20;
+    while (i < RING_SPARK_COUNT) {
         obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (obj != NULL) {
             obj->update_callback = advance_damped_motion;
             register_node(obj, queue_linked_visible_rectangle_copies);
-            part = obj->position;
-            part->x.w.i = x;
-            part->y.w.i = y;
-            part->z.w.i = z;
-            part->velocity_x.v = ((rcos(i * 0x80) & 0x800) ? (rcos(i * 0x80)
-                | sign_bits) : (rcos(i * 0x80) & 0x7FF)) << 0xB;
-            part->velocity_y.v = ((rsin(i * 0x80) & 0x800) ? (rsin(i * 0x80)
-                | sign_bits) : (rsin(i * 0x80) & 0x7FF)) << 0xB;
-            part->velocity_z.v = WORLD_UNITS(-2);
-            info = NODE_BODY(obj);
-            info->copy.width = scale;
-            info->copy.height = scale;
-            info->copy.delta_x = 1;
-            info->copy.delta_y = 0;
-            info->ticks_left = scale;
+            position = obj->position;
+            position->x.w.i = x;
+            position->y.w.i = y;
+            position->z.w.i = z;
+            position->velocity_x.v = ((rcos(i * 0x80) & 0x800) ? (rcos(i * 0x80)
+                | sign_bits) : (rcos(i * 0x80) & RING_SAMPLE_LOW_MASK)) << 0xB;
+            position->velocity_y.v = ((rsin(i * 0x80) & 0x800) ? (rsin(i * 0x80)
+                | sign_bits) : (rsin(i * 0x80) & RING_SAMPLE_LOW_MASK)) << 0xB;
+            position->velocity_z.v = WORLD_UNITS(-2);
+            spark = NODE_BODY(obj);
+            spark->copy.width = size_or_ticks;
+            spark->copy.height = size_or_ticks;
+            spark->copy.delta_x = 1;
+            spark->copy.delta_y = 0;
+            spark->ticks_left = size_or_ticks;
         }
         i += 1;
     }

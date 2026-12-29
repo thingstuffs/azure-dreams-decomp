@@ -51,8 +51,9 @@ typedef struct TownSpawnEntry {
     /* UNION: in the lists that populate_and_dispatch_entry_records copies, `active` of the source entry decides what the argument is.
      * An entry with it set holds a routine, which is called with the address of the output slot; no such entry was found in the
      * lists that the object sets name. Any other entry holds value: 0, a resource key (the copying routines write it), the script
-     * of the object, or for a door the address of its InputRecord or of a table of them. So value is as wide as an address. */
-    union { unsigned long value; void (*routine)(struct TownSpawnEntry *slot); } creation_argument;
+     * of the object, or for a door the address of its InputRecord or of a table of them. So value is as wide as an address.
+     * map_change: the row of a door (callback 0x50) with variant 0, which change_door_map reads as one InputRecord. */
+    union { unsigned long value; void (*routine)(struct TownSpawnEntry *slot); const struct InputRecord *map_change; } creation_argument;
     TownSpawnCallback callback;
     u16 x_offset;
     u16 y_offset;

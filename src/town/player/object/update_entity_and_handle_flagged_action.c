@@ -11,25 +11,25 @@
 
 /* Standing player: unless another action starts, Square tries to open the item menu, else the timer runs down to
  * init_button_transition_action. */
-void update_standing_player_and_item_menu(TownPlayerRecord *record_arg, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_standing_player_and_item_menu(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     void *previous_action;
-    GameWork *global_state;
+    GameWork *game_work;
 
-    global_state = &g_game_work;
-    previous_action = record_arg->action_callback;
-    dispatch_actor_interaction_actions(record_arg, position, sprite);
-    if (previous_action == record_arg->action_callback) {
-        if (global_state->buttons & PAD_SQUARE) {
+    game_work = &g_game_work;
+    previous_action = player->action_callback;
+    dispatch_actor_interaction_actions(player, position, sprite);
+    if (previous_action == player->action_callback) {
+        if (game_work->controller.held & PAD_SQUARE) {
             clear_object_velocity(position);
             sync_collision_motion_xyz(position);
-            if (create_item_menu_unless_minigame(&NODE_HEADER(record_arg)->next) != 0) {
-                suspend_player_action(record_arg, position, sprite);
+            if (create_item_menu_unless_minigame(&NODE_HEADER(player)->next) != 0) {
+                suspend_player_action(player, position, sprite);
                 return;
             }
         } else {
-            record_arg->timer--;
-            if (record_arg->timer <= 0) {
-                init_button_transition_action(record_arg, position, sprite);
+            player->timer--;
+            if (player->timer <= 0) {
+                init_button_transition_action(player, position, sprite);
             }
         }
     }

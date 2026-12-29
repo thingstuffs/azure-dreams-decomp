@@ -11,11 +11,11 @@
 
 /* Creates a sprite effect offset from its origin and initializes its return motion. */
 void create_returning_sprite_effect(
-    ObjectNodeHeader *origin, s16 effect_id, s32 effect_value, s16 duration,
-    s32 offset_x, s32 offset_y, s32 offset_z)
+    ObjectNodeHeader *origin, s16 effect_id, s32 color, s16 duration,
+    s16 offset_x, s16 offset_y, s16 offset_z)
 {
     ObjectNodeHeader *node;
-    ReturningSpriteEffect *work;
+    ReturningSpriteEffect *body;
     SpriteFrameState *sprite;
     u16 sprite_flags;
 
@@ -30,20 +30,20 @@ void create_returning_sprite_effect(
         node->position->z.w.i =
             origin->position->z.w.i + offset_z - 0x14;
 
-        work = NODE_BODY(node);
-        work->origin_x = origin->position->x.w.i;
-        work->origin_y = origin->position->y.w.i;
-        work->origin_z = origin->position->z.w.i;
-        work->step[0] = -(offset_x << 16) / (duration / 8) / 2;
-        work->step[1] = -(offset_y << 16) / (duration / 8) / 2;
-        work->step[2] = -(offset_z << 16) / (duration / 8) / 2;
-        work->step_delta[0] = -(offset_x << 16) / (duration / 8) / 4;
-        work->step_delta[1] = -(offset_y << 16) / (duration / 8) / 4;
-        work->step_delta[2] = -(offset_z << 16) / (duration / 8) / 4;
+        body = NODE_BODY(node);
+        body->origin_x = origin->position->x.w.i;
+        body->origin_y = origin->position->y.w.i;
+        body->origin_z = origin->position->z.w.i;
+        body->step[0] = -(offset_x << 16) / (duration / 8) / 2;
+        body->step[1] = -(offset_y << 16) / (duration / 8) / 2;
+        body->step[2] = -(offset_z << 16) / (duration / 8) / 2;
+        body->step_delta[0] = -(offset_x << 16) / (duration / 8) / 4;
+        body->step_delta[1] = -(offset_y << 16) / (duration / 8) / 4;
+        body->step_delta[2] = -(offset_z << 16) / (duration / 8) / 4;
 
-        work->effect_id = effect_id;
-        work->fade = duration;
-        work->fade_duration = duration;
+        body->effect_id = effect_id;
+        body->fade = duration;
+        body->fade_duration = duration;
         register_node(node, project_sprite_chain);
 
         sprite = node->sprite;
@@ -52,8 +52,8 @@ void create_returning_sprite_effect(
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
         sprite->flags = sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        work->color.word = effect_value;
-        work->initial_color = effect_value;
+        body->color.word = color;
+        body->initial_color = color;
         select_record_entry_and_value(sprite, shared_sprite_entries, 0);
     }
 }

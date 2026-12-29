@@ -26,7 +26,7 @@ s32 count_pointer_list_entries(DungeonItemEntry **entries)
     return count;
 }
 
-/* Compare strings by their first characters' translated ordering values. */
+/* Sort comparator: order two items by the rank their first byte has in current_sort_rank_table. */
 int compare_mapped_leading_bytes(void *left, void *right)
 {
     unsigned char **left_slot = left;
@@ -76,23 +76,21 @@ void sort_with_comparator(void *base, s32 count, s32 size, s32 (*compar)(void *,
     selection_sort_elements(base, count, size, compar);
 }
 
-/*
- * Counts the initial run of records whose field at offset 1 matches the first record, advancing
- * the supplied pointer table.
+/* Returns how many items at the start of the NULL-ended table have the same kind as the first.
  */
 s32 count_entries_matching_first(DungeonItemEntry **entries)
 {
     s32 count;
-    s32 first_value;
+    s32 first_kind;
     DungeonItemEntry **entry;
 
     entry = entries;
-    first_value = (*entry)->kind;
+    first_kind = (*entry)->kind;
     count = 0;
     /* BUG: the table ends in a null pointer, and retail loads the kind through each entry before the cursor test
      * (0x8004AFFC, 0x8004B004), so at the terminator it reads the kind byte at address 1 through a null item.
      * Harmless on the console: the low 64 KB is mapped kernel RAM, so the load does not fault. */
-    while (entry != 0 && (*entry)->kind == first_value) {
+    while (entry != 0 && (*entry)->kind == first_kind) {
         entry += 1;
         count += 1;
     }

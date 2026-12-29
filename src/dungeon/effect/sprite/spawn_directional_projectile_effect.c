@@ -19,14 +19,14 @@ void create_damped_directional_projectile(ObjectPosition *position, s16 x_offset
     SignedPair16 direction_table[8] = {
         { 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 1 }, { -1, 0 }, { -1, -1 }, { 0, -1 }, { 1, -1 }
     };
-    ObjectNodeHeader *global_state;
-    ActorRecord *direction_state;
+    ObjectNodeHeader *anchor_node;
+    ActorRecord *anchor_actor;
     ObjectPosition *motion;
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
 
-    global_state = &scene_object_list_anchor;
-    direction_state = NODE_BODY(global_state);
+    anchor_node = &scene_object_list_anchor;
+    anchor_actor = NODE_BODY(anchor_node);
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != 0) {
         SpriteFrameState *render_state;
@@ -46,8 +46,8 @@ void create_damped_directional_projectile(ObjectPosition *position, s16 x_offset
         motion->x.w.i += x_offset;
         motion->y.w.i += y_offset;
         motion->z.w.i += z_offset;
-        motion->velocity_x.v = direction_table[FACING_DIRECTION(direction_state->creature.facing)].x * 0x180000;
-        motion->velocity_y.v = direction_table[FACING_DIRECTION(direction_state->creature.facing)].y * 0x180000;
+        motion->velocity_x.v = direction_table[FACING_DIRECTION(anchor_actor->creature.facing)].x * 0x180000;
+        motion->velocity_y.v = direction_table[FACING_DIRECTION(anchor_actor->creature.facing)].y * 0x180000;
         sprite = effect->sprite;
         sprite->scale_x = sprite->scale_y = ONE / 2;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;

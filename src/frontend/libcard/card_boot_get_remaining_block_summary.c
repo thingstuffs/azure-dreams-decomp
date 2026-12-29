@@ -7,11 +7,11 @@
 
 /* Returns the first or second remaining-block count according to the selected card channel. */
 s32 card_boot_get_remaining_block_summary(void) {
-    s32 *selected_word;
+    s32 *free_blocks;
 
-    selected_word = &card_remaining_block_counts[0];
+    free_blocks = &card_remaining_block_counts[0];
     if (card_selected_channel_alias[0] != 0) {
-        selected_word = &card_remaining_block_counts[1];
+        free_blocks = &card_remaining_block_counts[1];
     }
-    return *selected_word;
+    return *free_blocks;
 }

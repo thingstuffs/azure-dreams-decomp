@@ -24,13 +24,12 @@
 struct SpriteFrameState;
 
 
-/*
- * Moves Blume to its target tile over a timed arc and, when the action timer expires, spends its
- * MP, updates its facing and checks for a floor trap.
+/* Hops Blume to its tile; when the action timer runs out, spends the step's MP, turns an aware enemy toward the player,
+ * unless blind or confused, and checks for a floor trap.
  */
 void update_timed_tile_approach(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
-    s32 direction_work[2];
+    s32 facing_flags[2];
     s32 facing_index;
     u32 entity_flags;
 
@@ -115,7 +114,7 @@ end_state:
         if ((entity_flags & ACTOR_PLAYER_AWARE) != 0) {
             entity->creature.facing = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
-                reference_tile_object.tile_y, direction_work);
+                reference_tile_object.tile_y, facing_flags);
         }
     }
 

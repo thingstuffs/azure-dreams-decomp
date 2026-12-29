@@ -3,7 +3,7 @@
 #include "frontend/card/load.h"
 
 
-/* Pass the load screen and request to its initializer. */
-void card_dev_forward_save_screen_request(CardDevLoadSlotScreen *screen, struct ObjectNodeHeader *request) {
+/* Forward the request node for storage on the save destination screen. */
+void card_dev_forward_save_screen_request(CardDevSaveDestinationScreen *screen, struct ObjectNodeHeader *request) {
     card_dev_store_save_screen_request(screen, request);
 }

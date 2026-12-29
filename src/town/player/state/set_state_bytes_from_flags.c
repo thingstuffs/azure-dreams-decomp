@@ -1,7 +1,7 @@
 #include "common.h"
 #include "town/player/state.h"
 
-/* Set state bytes from flags, giving lower bits priority within each pair. */
+/* Sets the collider's response side on each axis from the flags; the lower bit goes first. */
 void set_collider_flags_from_hit_sides(s32 flags, TownObjectRecord *object) {
     if (flags & 1) {
         object->collider.response_flags[3] = 1;

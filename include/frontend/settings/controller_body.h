@@ -45,7 +45,7 @@ enum TitleState {
     TITLE_SHOW_ENTRIES = 19, /* puts the entries in place at once */
     TITLE_CHOSEN = 32,       /* the chosen entry blinks, then it is done */
     TITLE_CLOSE = 253,
-    TITLE_START_DEMO = 254,  /* nobody chose for 1800 ticks */
+    TITLE_START_DEMO = 254,  /* no button held for 1800 ticks while choosing */
     TITLE_DONE = 255         /* nothing more is done; reached after a scene is asked for, also when the chosen entry cannot be started */
 };
 

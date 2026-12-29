@@ -10,10 +10,10 @@
 /* Complete a purchase: apply the marked furniture, add the other marked goods to the item list and take scene_price
  * from the town money. */
 void process_goods_and_charge_price(void) {
-    GameState *context;
+    GameState *game;
 
     process_flagged_goods_entries();
     process_lshop_entries_default(town_event_records);
-    context = town_scene_root->town_state;
-    context->town_money -= scene_price;
+    game = town_scene_root->town_state;
+    game->town_money -= scene_price;
 }

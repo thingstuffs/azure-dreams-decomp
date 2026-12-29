@@ -14,8 +14,8 @@ struct TownObjectRecord;
 #include "shared/sprite_frame_state.h"
 
 
-extern void *camera_chase_heading_entries[];
-extern void **camera_chase_animation_lists[];
+extern TownAnimationSource camera_chase_heading_entries[];
+extern TownAnimationSource *camera_chase_animation_lists[];
 extern PersonDescriptor camera_chase_descriptor;
 extern TownStateHandler camera_chase_state_handlers[];
 extern TownIndexedHandler camera_chase_script_action_handlers[];

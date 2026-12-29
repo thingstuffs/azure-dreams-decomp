@@ -16,16 +16,16 @@ void *create_directional_target_object(ActorRecord *actor, ObjectPosition *posit
 {
     ObjectPosition target_position;
     SVECTOR position_offset;
-    u16 direction_flags;
+    u16 facing;
     s32 direction_index;
     CycloneBobbingMotionBody *motion_data;
     ObjectNodeHeader * object;
     ObjectPosition *transform;
     SpriteFrameState *render;
     void *result;
-    direction_flags = actor->creature.facing;
+    facing = actor->creature.facing;
     target_position = *position;
-    direction_index = FACING_DIRECTION(direction_flags);
+    direction_index = FACING_DIRECTION(facing);
     target_position.x.w.i += (dir_step_x[direction_index]
         * actor->tail.scratch.cyclone.offset) * TILE_SIZE;
     target_position.y.w.i += (dir_step_y[direction_index] * actor->tail.scratch.cyclone.offset) * TILE_SIZE;

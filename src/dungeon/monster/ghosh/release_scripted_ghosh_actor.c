@@ -3,15 +3,15 @@
 #include "dungeon/monster/ghosh.h"
 #include "dungeon/player/object.h"
 
-// Processes and clears slot zero's entry, setting entry and global status flags.
+// Detaches the scripted actor's record, marks its node for removal and clears the pointer to it.
 void release_scripted_actor(void) {
-    void *entryData;
+    void *node_or_actor;
 
-    entryData = ghosh_scripted_actor;
-    if (entryData != 0) {
-        entryData = NODE_BODY(entryData);
-        detach_record_and_update_slot_state(entryData);
-        NODE_HEADER(entryData)->flags |= NODE_REMOVE;
+    node_or_actor = ghosh_scripted_actor;
+    if (node_or_actor != 0) {
+        node_or_actor = NODE_BODY(node_or_actor);
+        detach_record_and_update_slot_state(node_or_actor);
+        NODE_HEADER(node_or_actor)->flags |= NODE_REMOVE;
         ghosh_scripted_actor = 0;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

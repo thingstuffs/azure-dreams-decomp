@@ -7,9 +7,10 @@
 #include "town/player/object.h"
 #include "town/map.h"
 
-/* Initialize the record pointers and clear the associated state field. */
-void init_seraphim_sword_pickup_check(TownObjectRecord *record_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
-    NODE_HEADER(record_data)->update_callback = retire_object_on_check_or_callback;
-    record_data->state_callback = &set_guy_sword_pickup_flag;
+/* Sets up the object to set F_guy_sword_pickup and leave once the player has the Seraphim sword, and sets its Z to
+ * 0. */
+void init_seraphim_sword_pickup_check(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
+    NODE_HEADER(object)->update_callback = retire_object_on_check_or_callback;
+    object->state_callback = &set_guy_sword_pickup_flag;
     position->z.v = 0;
 }

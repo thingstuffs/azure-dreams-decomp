@@ -9,9 +9,9 @@
 
 
 extern s32 find_nearest_empty_monster_spot(s32 record_set, ObjectPosition *position);
-extern u8 shop_kind_19_target_entry;
+extern u8 familiar_hut_target_slot;
 
 
-void start_item_move_into_hut_slot(TownObjectRecord *object, struct MovingCollider *status, ObjectPosition *position, s32 unused_finish_ctx);
+void start_item_move_into_hut_slot(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *position, s32 unused_sprite);
 
 #endif

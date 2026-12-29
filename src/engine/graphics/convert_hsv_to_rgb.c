@@ -4,6 +4,16 @@
 
 #include "engine/graphics.h"
 
+enum {
+    HSV_RED_TO_YELLOW = 0,
+    HSV_YELLOW_TO_GREEN = 1,
+    HSV_GREEN_TO_CYAN = 2,
+    HSV_CYAN_TO_BLUE = 3,
+    HSV_BLUE_TO_MAGENTA = 4,
+    HSV_MAGENTA_TO_RED = 5
+};
+enum { HSV_FRACTION_MASK = 0xFF };
+
 /* Converts hue in six 256-step sectors and byte saturation/value to three RGB bytes; returns the output. */
 SpriteColor *convert_hsv_to_rgb(u32 hue, s32 saturation, s32 value, SpriteColor *out)
 {
@@ -27,37 +37,37 @@ SpriteColor *convert_hsv_to_rgb(u32 hue, s32 saturation, s32 value, SpriteColor 
         channel_min = (channel_max * (0xFF00 - (sat_byte << 8)) + 0x7F80) / 0xFF00;
         hue = hue % 0x600;
         sector = hue >> 8;
-        hue_frac = hue & 0xFF;
+        hue_frac = hue & HSV_FRACTION_MASK;
         channel_fall = (channel_max * (0xFF00 - sat_byte * hue_frac) + 0x7F80) / 0xFF00;
         channel_rise = (channel_max * (0xFF00 - sat_byte * (0x100 - hue_frac)) + 0x7F80) / 0xFF00;
 
         switch (sector) {
-        case 0:
+        case HSV_RED_TO_YELLOW:
             out->c.r = channel_max;
             out->c.g = channel_rise;
             out->c.b = channel_min;
             break;
-        case 1:
+        case HSV_YELLOW_TO_GREEN:
             out->c.r = channel_fall;
             out->c.g = channel_max;
             out->c.b = channel_min;
             break;
-        case 2:
+        case HSV_GREEN_TO_CYAN:
             out->c.r = channel_min;
             out->c.g = channel_max;
             out->c.b = channel_rise;
             break;
-        case 3:
+        case HSV_CYAN_TO_BLUE:
             out->c.r = channel_min;
             out->c.g = channel_fall;
             out->c.b = channel_max;
             break;
-        case 4:
+        case HSV_BLUE_TO_MAGENTA:
             out->c.r = channel_rise;
             out->c.g = channel_min;
             out->c.b = channel_max;
             break;
-        case 5:
+        case HSV_MAGENTA_TO_RED:
             out->c.r = channel_max;
             out->c.g = channel_min;
             out->c.b = channel_fall;

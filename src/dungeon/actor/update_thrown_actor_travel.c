@@ -50,7 +50,7 @@ s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *motion, Sprite
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
             body->route_room = sprite->room_index;
-            sprite->room_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
+            sprite->room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
             update_actor_proximity_flag(sprite, actor, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &body->route_room);
             if (find_valid_nearby_position(actor, sprite->tile_x, sprite->tile_y, &resolved_x, &resolved_y) == 0) {
                 set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
@@ -83,7 +83,7 @@ s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *motion, Sprite
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             body->route_room = sprite->room_index;
-            sprite->room_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
+            sprite->room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
             update_actor_proximity_flag(sprite, actor, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &body->route_room);
             ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
                 tile_center(sprite->tile_y),

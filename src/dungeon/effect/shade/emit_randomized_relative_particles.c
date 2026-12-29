@@ -14,11 +14,11 @@
 
 
 /* Emit randomized particles at the parent-relative position and expire the emitter when its lifetime ends. */
-void emit_randomized_relative_particles(TimedParticleEmitter *emitter, ObjectPosition *position, s32 spawn_context) {
+void emit_randomized_relative_particles(TimedParticleEmitter *emitter, ObjectPosition *position, s32 sprite) {
     s32 particle_index;
     u16 jitter;
     s16 coord;
-    s16 particle_size;
+    s16 lifetime;
     ObjectNodeHeader *parent;
     ObjectPosition *particle_motion;
     void (*particle_update)(FadingMotionParticleBody *, ObjectPosition *, SpriteFrameState *);
@@ -35,15 +35,15 @@ void emit_randomized_relative_particles(TimedParticleEmitter *emitter, ObjectPos
     emitter->age++;
     if (emitter->age < 0x14) {
         particle_index = 0;
-        particle_size = 0x20;
+        lifetime = 0x20;
         particle_update = update_phased_jitter_effect;
         while (particle_index < 4) {
             particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (particle != NULL) {
-                init_fading_particle_from_emitter(particle, emitter, position, spawn_context);
+                init_fading_particle_from_emitter(particle, emitter, position, sprite);
                 particle_state = NODE_BODY(particle);
-                particle_state->remaining_ticks = particle_size;
-                particle_state->initial_ticks = particle_size;
+                particle_state->remaining_ticks = lifetime;
+                particle_state->initial_ticks = lifetime;
                 particle->update_callback = particle_update;
                 particle_motion = particle->position;
                 jitter = rand() & 0x3F;

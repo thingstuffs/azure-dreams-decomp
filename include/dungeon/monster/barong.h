@@ -94,14 +94,14 @@ void update_tossed_item_motion(TossedItemMotionBody *motion, ObjectPosition *pos
 
 void begin_barong_item_replacement(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *actor);
 
-void update_barong_recoil(ActorRecord *body, ObjectPosition *motion_arg, SpriteFrameState *sprite_arg, ActorRecord *entity_arg);
+void update_barong_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
 void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_in, ActorRecord *actor_in);
 
 void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Particle updater and its entry in the spawning image. */
-void tick_effect_scale_ramp(BarongScaleRampBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void tick_effect_scale_ramp(BarongScaleRampBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void update_barong_motion_and_facing(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 
 extern ActorActionHandler barong_callbacks[];

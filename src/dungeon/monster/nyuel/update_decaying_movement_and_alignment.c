@@ -32,7 +32,7 @@ void update_monster_recoil_fast(ActorRecord *body, ObjectPosition *motion, Sprit
 
         if (actor_data->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, nyuel_frame_set);
+            begin_actor_defeat_with_frames(body, motion, sprite, nyuel_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -67,7 +67,7 @@ void update_monster_recoil_fast(ActorRecord *body, ObjectPosition *motion, Sprit
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        begin_actor_defeat_with_frames(body, motion, sprite, nyuel_frame_set);
+        begin_actor_defeat_with_frames(body, motion, sprite, nyuel_defeat_direction_frames);
         return;
 
     case ACTOR_RECOIL_SETTLE:
@@ -83,7 +83,7 @@ void update_monster_recoil_fast(ActorRecord *body, ObjectPosition *motion, Sprit
         if ((sprite->flags & SPRITE_ANIM_DONE) &&
             actor_data->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, nyuel_frame_set);
+            begin_actor_defeat_with_frames(body, motion, sprite, nyuel_defeat_direction_frames);
             return;
         } else {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;

@@ -9,7 +9,8 @@ ObjectNodeHeader *initialize_runtime_node_storage(s32 flags, ObjectNodeHeader *s
 {
     ObjectNodeHeader *old_head;
     /* Goes to the end of the storage, then back over the sprite and position records, whose sizes are in bytes. */
-    u8 *payload_cursor = (u8 *)storage;
+    void *payload_cursor = storage;
+    u8 *payload_end = payload_cursor;
     ObjectNodeHeader *node;
     s32 payload_flags;
 
@@ -24,21 +25,24 @@ ObjectNodeHeader *initialize_runtime_node_storage(s32 flags, ObjectNodeHeader *s
         old_head->pprev = &node->next;
     }
     node->flags = flags | NODE_ACTIVE;
-    payload_cursor += word_count << 2;
+    payload_end += word_count << 2;
+    payload_cursor = payload_end;
     if (flags & NODE_SPRITE_MASK) {
-        payload_cursor -= 0x24;
-        node->sprite = (struct SpriteFrameState *)payload_cursor;
+        payload_cursor = payload_end - 0x24;
+        node->sprite = payload_cursor;
         payload_flags = flags & (NODE_POSITION_MASK & ~NODE_ANIMATION);
     } else if (flags & NODE_PLAIN_SPRITE_MASK) {
-        payload_cursor -= 0x18;
-        node->sprite = (struct SpriteFrameState *)payload_cursor;
+        payload_cursor = payload_end - 0x18;
+        node->sprite = payload_cursor;
         payload_flags = flags & (NODE_POSITION_MASK & ~NODE_ANIMATION);
     } else {
         payload_flags = flags & (NODE_POSITION_MASK & ~NODE_ANIMATION);
     }
     if (payload_flags != 0) {
-        payload_cursor -= 0x18;
-        node->position = (struct ObjectPosition *)payload_cursor;
+        u8 *position_end = payload_cursor;
+
+        payload_cursor = position_end - 0x18;
+        node->position = payload_cursor;
     }
     return node;
 }

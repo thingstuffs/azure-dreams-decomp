@@ -9,14 +9,14 @@
 /* Leave the player to invoke_object_state_callback: save the position as movement target and the facing in
  * saved_facing, and clear town_action_reset_byte. */
 void copy_motion_parameters_and_reset_flag(TownPlayerRecord *player, ObjectPosition *position) {
-    u16 saved_value;
-    u16 source_value;
+    u16 saved_facing;
+    u16 move_target_y;
 
     player->action_callback = invoke_object_state_callback;
     player->move_target_x = position->x.w.i;
-    saved_value = player->facing;
-    source_value = position->y.w.i;
-    player->saved_facing = saved_value;
-    player->move_target_y = source_value;
+    saved_facing = player->facing;
+    move_target_y = position->y.w.i;
+    player->saved_facing = saved_facing;
+    player->move_target_y = move_target_y;
     town_action_reset_byte[0] = 0;
 }

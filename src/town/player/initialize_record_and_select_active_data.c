@@ -7,10 +7,8 @@
 
 
 
-/*
- * Copies motion parameters and initializes the handler table, then selects
- * start_player_standing as the deferred player action.
- */
+/* Save the player's X, Y and facing, stop in standing pose and schedule dispatch by mode. Set start_player_standing
+ * as the deferred action. */
 void save_player_pose_and_schedule_mode_dispatch(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     copy_motion_parameters_and_reset_flag(player, position);
     stand_player_and_schedule_mode_dispatch(player, position, sprite);

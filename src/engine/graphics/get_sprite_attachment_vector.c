@@ -7,11 +7,8 @@
 
 
 
-/* arg1: entity/actor-like struct; only the status/flag halfword at 0x14 is
- * touched directly here (bits 0x6000); rest is opaque and forwarded to
- * transform_sprite_attachment_point. */
-
-/* Looks up an entry and fills its vector, using a fixed fallback for flagged entities. */
+/* Gets the sprite's attachment point entry_id into out_vec; without one, gives (0, 0, -64) once the animation is
+ * done, else returns 0 and leaves out_vec. */
 SpritePartCommand *get_sprite_attachment_vector(SpritePartCommand *table, SpriteFrameState *sprite, SVECTOR *out_vec, s16 entry_id) {
     SVECTOR vector;
     u16 entry_index;

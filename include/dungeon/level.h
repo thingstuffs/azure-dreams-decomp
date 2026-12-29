@@ -47,7 +47,7 @@ void advance_party_turn_fractions(struct ObjectNodeHeader *first_node);
 
 
 struct Source;
-s32 run_floor_trap_effect(s32 handler_id, ActorRecord *actor, s32 slot_id, s8 update_state);
+s32 run_floor_trap_effect(s32 handler_id, ActorRecord *actor, s32 slot_id, s8 ignores_luck);
 void *take_lift_target_at_tile(ActorRecord *actor, s16 target_x, s16 target_y);
 s16 move_actor_off_occupied_tile(SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -59,7 +59,7 @@ s32 render_active_sprite_parts_and_shadows(struct ActorRecord *unused_body, Obje
 #include "shared/object_node.h"
 void insert_node_before_primary_actor(ObjectNodeHeader *node);
 
-s32 reveal_hidden_trap_in_direction(s32 origin_x, s32 origin_y, u32 direction, s16 search_param);
+s32 reveal_hidden_trap_in_direction(s32 origin_x, s32 origin_y, u32 direction, s16 ground_height);
 void remove_floor_objects_at_tile(s16 x, s16 y);
 
 extern void clear_dungeon_ground_items(void);

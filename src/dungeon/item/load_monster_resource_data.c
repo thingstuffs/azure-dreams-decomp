@@ -14,7 +14,8 @@
 MonsterFactory load_monster_code_module(s32 resource_id, MonsterResourceSlot *entry, s32 wait_for_read) {
     s16 asset_id = resource_id;
     s32 wait = wait_for_read;
-    s32 cached_id = entry->type;
+    s32 slot_type = entry->type;
+    s32 cached_id;
     MonsterFactory factory = NULL;
     MonsterModule *module;
     s32 sector;
@@ -23,7 +24,7 @@ MonsterFactory load_monster_code_module(s32 resource_id, MonsterResourceSlot *en
     s32 module_sector;
     s32 sector_count;
 
-    if (cached_id != MONSTER_SLOT_SUMMONED) {
+    if (slot_type != MONSTER_SLOT_SUMMONED) {
         cached_id = abs(monster_resource_cache_ids[entry->cache_index]);
         if (cached_id == asset_id && cached_id != MONSTER_KEWNE_FIRST_VISIT) {
             entry->resource_id = asset_id;

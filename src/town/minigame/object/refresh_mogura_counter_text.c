@@ -9,13 +9,13 @@
 /* While its state is 0, rewrites the counter's number into its text, and marks the text for removal once the mole
  * game is over. */
 void refresh_mogura_counter_text(TextGlyphBody *counter_text) {
-    MoleGameController *text_info;
+    MoleGameController *controller;
 
-    text_info = counter_text->owner;
+    controller = counter_text->owner;
     if (counter_text->state == 0) {
         format_decimal_field_space_padded(*counter_text->number, strlen(counter_text->text),
             counter_text->text);
-        if (text_info->flags & MOLE_GAME_OVER) {
+        if (controller->flags & MOLE_GAME_OVER) {
             NODE_MARK_REMOVE(counter_text);
         }
     }

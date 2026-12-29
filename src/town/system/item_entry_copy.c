@@ -1,4 +1,5 @@
-/* Item entry copy and its file-private helper. */
+/* Adds an item to the inventory if there is room; for a familiar it also creates its monster record with the default
+ * name and links the item to it. */
 #include "engine/resource.h"
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
@@ -20,7 +21,7 @@
 /* Copies an item into a slot and creates a saved actor record for ITEM_KIND_FAMILIAR entries. */
 static void *add_item_and_create_familiar_record(s32 slot_index, const DungeonItemEntry *source_entry) {
     s32 record_index;
-    GameState *state;
+    GameState *game;
     DungeonItemEntry *entry;
 
     entry = find_unused_default_pool_slot();
@@ -42,9 +43,9 @@ static void *add_item_and_create_familiar_record(s32 slot_index, const DungeonIt
                          CREATURE_DEFAULT_NAME_SIZE);
         entry->flags = (entry->flags & ~(FAMILIAR_RECORD_MASK | ITEM_IN_USE)) | record_index;
     }
-    state = GAME_STATE;
-    state->item_list[slot_index] = entry;
-    state->item_list[slot_index + 1] = 0;
+    game = GAME_STATE;
+    game->item_list[slot_index] = entry;
+    game->item_list[slot_index + 1] = 0;
     return entry;
 }
 

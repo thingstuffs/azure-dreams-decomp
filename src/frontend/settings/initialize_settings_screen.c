@@ -16,57 +16,49 @@
 #include "slus/saved_volume_scales_data.h"
 #include "frontend/card.h"
 
+enum { SETTINGS_TOP_CHOICES = 2 };
+enum { SETTINGS_TOP_LINES = 2 };
+enum { SETTINGS_COLOR_LINES = 2 };
+
 /* The palette rectangle in the settings data has no alignment. */
 static inline void copy_rectangle(RECT *output, const void *input) {
     __builtin_memcpy(output, input, sizeof(RECT));
 }
 
+/* The saved maximum represents the right endpoint, one step past 255. */
+#define SETTINGS_VOLUME_LEVEL(scale) \
+    ((scale) != 0x7FFF ? (scale) >> 7 : 0x100)
+
+static __inline__ void add_settings_label(SettingsLabelTemplate *label, u8 *text)
+{
+    label->text = text;
+    create_settings_color_effect(remove_effect_with_marked_owner, label);
+}
+
+#define ADD_SETTINGS_PANEL(entry, top, height_px)                                      \
+    {                                                                                  \
+        (entry).panel.height = (height_px);                                            \
+        (entry).panel.y = (top);                                                       \
+        create_settings_value_entry(remove_value_entry_with_marked_source, &(entry));  \
+    }
+
 /* Initializes the settings screen palette, labels, panels, and sliders. */
 void initialize_settings_screen(void) {
     SettingsInitializationFrame frame;
-    s32 heading_x;
-    s32 heading_y;
-    s32 panel_x_fixed;
-    s32 panel_y_fixed;
-    s32 next_slider;
-    s32 footer_text;
-    s32 top_text;
-    s32 choice_text;
-    s32 middle_text;
-    s32 choice_heading;
-    s32 bottom_text;
-    s32 channel_text;
-    s32 next_channel;
-    s32 second_level;
-    s32 first_level;
     s32 palette_mask;
     s32 *levels;
-    s32 descriptor_color;
     s32 index;
     s32 item_index;
-    s32 third_level;
     ObjectNodeHeader *screen_object;
     SettingsScreenBody *settings;
 
     settings = NULL;
     copy_rectangle(&frame.rectangle, settings_palette_rect);
-    first_level = 0x100;
     animation_tick_scale = 1;
     levels = volume_slider_levels;
-    if (saved_sequence_volume_scale != 0x7FFF) {
-        first_level = saved_sequence_volume_scale >> 7;
-    }
-    second_level = 0x100;
-    levels[0] = first_level;
-    if (saved_voice_gain_scale != 0x7FFF) {
-        second_level = saved_voice_gain_scale >> 7;
-    }
-    third_level = 0x100;
-    levels[1] = second_level;
-    if (saved_cd_playback_volume_scale != 0x7FFF) {
-        third_level = saved_cd_playback_volume_scale >> 7;
-    }
-    levels[2] = third_level;
+    levels[0] = SETTINGS_VOLUME_LEVEL(saved_sequence_volume_scale);
+    levels[1] = SETTINGS_VOLUME_LEVEL(saved_voice_gain_scale);
+    levels[2] = SETTINGS_VOLUME_LEVEL(saved_cd_playback_volume_scale);
     SD_Call(AUDIO_PLAY_SEQUENCE);
     StoreImage(&frame.rectangle, (u32 *)frame.palette);
     DrawSync(0);
@@ -101,16 +93,12 @@ void initialize_settings_screen(void) {
             settings->flags &= 0xFFFD;
         }
     }
-    render_screen_fade_decreasing_intensity(settings);
-    panel_x_fixed = 0x400000;
-    panel_y_fixed = 0xA00000;
-    frame.position.x.v = panel_x_fixed;
-    frame.position.y.v = panel_y_fixed;
+    render_screen_fade_decreasing_intensity(&settings->fade);
+    frame.position.x.v = 64 << 16;
+    frame.position.y.v = 160 << 16;
     create_settings_sprite_object(&frame.position, remove_record_with_marked_owner, settings_screen_panel_sprite_source, settings);
-    heading_x = 0x94;
-    heading_y = 0x44;
-    frame.position.x.w.i = heading_x;
-    frame.position.y.w.i = heading_y;
+    frame.position.x.w.i = 0x94;
+    frame.position.y.w.i = 0x44;
     create_settings_sprite_object(&frame.position, set_value_output_position, menu_right_marker_commands, settings);
     frame.label.y = 0xD0;
     frame.label.blend_mode = 1;
@@ -121,75 +109,55 @@ void initialize_settings_screen(void) {
     frame.label.state = 0;
     for (index = 0x1A; index >= 0; index--) {
         frame.label.x = index * 8 + 48;
-        footer_text = settings_footer_label_pointers[index];
+        frame.label.text = settings_footer_label_pointers[index];
         frame.label.timer = index * 2 + 30;
-        frame.label.text = footer_text;
         create_settings_color_effect(update_settings_color_cycle, &frame.label);
     }
     frame.label.x = 0x74;
     frame.label.y = 0xC;
-    frame.label.text = settings_screen_title_text_pointer;
-    create_settings_color_effect(remove_effect_with_marked_owner, &frame.label);
+    add_settings_label(&frame.label, settings_screen_title_text_pointer);
     frame.label.x = 0x20;
-    for (index = 0; index < 2; index++) {
+    for (index = 0; index < SETTINGS_TOP_LINES; index++) {
         frame.label.y = index * 0xC + 0x20;
-        top_text = (&settings_top_section_label_pointers)[index];
-        frame.label.text = top_text;
-        create_settings_color_effect(remove_effect_with_marked_owner, &frame.label);
+        add_settings_label(&frame.label, settings_top_section_label_pointers[index]);
     }
     frame.label.y -= 6;
-    for (item_index = 0; item_index < 2; item_index++) {
+    for (item_index = 0; item_index < SETTINGS_TOP_CHOICES; item_index++) {
         frame.label.selector = 0;
         frame.label.choice_index = item_index;
         frame.label.x = item_index * 0x40 + 0xBE;
-        choice_text = (&settings_top_choice_label_pointers)[item_index];
-        frame.label.text = choice_text;
+        frame.label.text = settings_top_choice_label_pointers[item_index];
         create_settings_color_effect(update_settings_effect_color, &frame.label);
     }
     frame.label.x = 0x20;
     for (item_index = 3; item_index >= 0; item_index--) {
         frame.label.y = item_index * 0xC + 0x40;
-        middle_text = settings_volume_section_label_pointers[item_index];
-        frame.label.text = middle_text;
-        create_settings_color_effect(remove_effect_with_marked_owner, &frame.label);
+        add_settings_label(&frame.label, settings_volume_section_label_pointers[item_index]);
     }
     for (item_index = 1; item_index >= 0; item_index--) {
         frame.label.x = item_index * 0x40 + 0xBE;
-        choice_heading = settings_volume_heading_label_pointers[item_index];
-        frame.label.text = choice_heading;
-        create_settings_color_effect(remove_effect_with_marked_owner, &frame.label);
+        add_settings_label(&frame.label, settings_volume_heading_label_pointers[item_index]);
     }
     frame.label.x = 0x20;
-    for (item_index = 0; item_index < 2; item_index++) {
+    for (item_index = 0; item_index < SETTINGS_COLOR_LINES; item_index++) {
         frame.label.y = item_index * 0xC + 0x78;
-        bottom_text = (&settings_color_section_label_pointers)[item_index];
-        frame.label.text = bottom_text;
-        create_settings_color_effect(remove_effect_with_marked_owner, &frame.label);
+        add_settings_label(&frame.label, settings_color_section_label_pointers[item_index]);
     }
     frame.label.x = 0xB2;
     for (item_index = 2; item_index >= 0; item_index--) {
         frame.label.y = item_index * 0xC + 0x7E;
-        channel_text = settings_color_channel_label_pointers[item_index];
-        frame.label.text = channel_text;
-        create_settings_color_effect(remove_effect_with_marked_owner, &frame.label);
+        add_settings_label(&frame.label, settings_color_channel_label_pointers[item_index]);
     }
     frame.panel.panel.x = 0x1C;
     frame.panel.panel.width = 0x100;
     frame.panel.panel.blend_mode = BLEND_RATE_SUBTRACT;
     frame.panel.panel.flags = MENU_LINE_SEMI_TRANS;
-    descriptor_color = 0x202020;
-    frame.panel.panel.color = descriptor_color;
+    frame.panel.panel.color = 0x202020;
     frame.panel.flags = 0;
     frame.panel.owner = settings;
-    frame.panel.panel.height = 0x1C;
-    frame.panel.panel.y = 0x1C;
-    create_settings_value_entry(remove_value_entry_with_marked_source, &frame.panel);
-    frame.panel.panel.height = 0x34;
-    frame.panel.panel.y = 0x3C;
-    create_settings_value_entry(remove_value_entry_with_marked_source, &frame.panel);
-    frame.panel.panel.height = 0x2E;
-    frame.panel.panel.y = 0x74;
-    create_settings_value_entry(remove_value_entry_with_marked_source, &frame.panel);
+    ADD_SETTINGS_PANEL(frame.panel, 0x1C, 0x1C);
+    ADD_SETTINGS_PANEL(frame.panel, 0x3C, 0x34);
+    ADD_SETTINGS_PANEL(frame.panel, 0x74, 0x2E);
     frame.panel.panel.x = 0x20;
     frame.panel.panel.y = 0xA6;
     frame.panel.panel.width = 0x40;
@@ -204,8 +172,7 @@ void initialize_settings_screen(void) {
         frame.panel.panel.color = 0xFF << (frame.panel.index * 8);
         frame.panel.panel.y = (frame.panel.index * 0xC) + 0x7E;
         create_settings_value_entry(update_color_channel_entry, &frame.panel);
-        next_channel = --frame.panel.index;
-    } while (next_channel >= 0);
+    } while (--frame.panel.index >= 0);
     frame.panel.panel.height = 8;
     frame.panel.panel.color = 0xFFFFFF;
     frame.panel.panel.blend_mode = BLEND_RATE_HALF;
@@ -214,6 +181,5 @@ void initialize_settings_screen(void) {
     do {
         frame.panel.panel.y = ((frame.panel.index + 1) * 0xC) + 0x40;
         create_settings_value_entry(update_volume_slider_entry, &frame.panel);
-        next_slider = --frame.panel.index;
-    } while (next_slider >= 0);
+    } while (--frame.panel.index >= 0);
 }

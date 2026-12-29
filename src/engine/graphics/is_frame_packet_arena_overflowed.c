@@ -15,17 +15,17 @@ s32 project_and_draw_sprite_node_chain(void *first_data, ObjectPosition *first_c
 {
     u8 *node_data = first_data;
     ObjectPosition *coords = first_coords;
-    SpriteFrameState *entry = sprite;
+    SpriteFrameState *current_sprite = sprite;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     ObjectNodeHeader *next_node;
 
     for (;;) {
-        if (!(entry->flags & SPRITE_HIDDEN)) {
+        if (!(current_sprite->flags & SPRITE_HIDDEN)) {
             scratch->vertices[0].vx = coords->x.w.i;
             scratch->vertices[0].vy = coords->y.w.i;
             scratch->vertices[0].vz = coords->z.w.i;
             RotTransPers(&scratch->vertices[0], (s32 *)&scratch->position, &scratch->depth_cue, &scratch->gte_flag);
-            draw_sprite_parts(node_data, entry, entry->depth_bias);
+            draw_sprite_parts(node_data, current_sprite, current_sprite->depth_bias);
             if (is_frame_packet_arena_overflowed(g_game_work.draw_buffer->packetCursor)) {
                 return 0;
             }
@@ -37,6 +37,6 @@ s32 project_and_draw_sprite_node_chain(void *first_data, ObjectPosition *first_c
         }
         node_data = NODE_BODY(next_node);
         coords = next_node->position;
-        entry = next_node->sprite;
+        current_sprite = next_node->sprite;
     }
 }

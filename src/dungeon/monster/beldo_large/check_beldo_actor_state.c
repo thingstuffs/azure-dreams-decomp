@@ -4,9 +4,8 @@
 
 
 
-/* Checks whether the actor's action ID equals the expected value. */
-s32 is_large_beldo_action(s32 expected_value) {
+s32 is_large_beldo_action(s32 action_id) {
     ActorRecord *actor = NODE_BODY(beldo_actor_node);
 
-    return actor->action_id == expected_value;
+    return actor->action_id == action_id;
 }

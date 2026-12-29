@@ -5,10 +5,10 @@
 
 /* Set the object state and initialize both fields with the generated value. */
 void initialize_randomized_scale_timer(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
-    s16 initial_value;
+    s16 duration;
 
     object->state_callback = &update_scale_effect_and_advance;
-    initial_value = scale_random_by_limit(0x60) + 0xC0;
-    object->unk_90 = initial_value;
-    object->timer = initial_value;
+    duration = scale_random_by_limit(0x60) + 0xC0;
+    object->work_90 = duration;
+    object->timer = duration;
 }

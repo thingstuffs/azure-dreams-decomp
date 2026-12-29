@@ -18,7 +18,8 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/audio_commands.h"
 
-/* Fades out an entity, then removes it and updates its tile flags. */
+/* Fade the defeated Mandara on screen, distribute experience and update its tile occupancy before unlinking it and
+ * marking it for removal. */
 void update_mandara_defeat(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *visual_data, ActorRecord *entity) {
     s32 entity_flags;
     ObjectNodeHeader *owner_node;

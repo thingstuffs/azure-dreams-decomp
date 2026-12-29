@@ -5,21 +5,21 @@
 #include "town/player/state.h"
 #include "town/scene/flags.h"
 
-/* Selects dialogue, then applies a script-flag response or state fallback when the table check passes. */
-void *select_dialogue_with_flag_override(struct SceneObjectSet *set, s32 check_value, s32 selector) {
+/* Returns a fallback when the table result is below -47; else selects dialogue, which the entry's flag can override. */
+void *select_dialogue_with_flag_override(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
     void *dialogue;
 
-    if (check_table_result_below_minus_47() != 0) {
+    if (is_scene_anchor_z_below_minus_47() != 0) {
 
-        return &scene_result_fallback;
+        return scene_result_fallback;
     }
-    dialogue = update_entry_flags_and_get_response(&fur_shop_dialogue_override_entries, fur_shop_response_required_flags, set, selector);
-    if (resolve_entry_flag(&fur_shop_dialogue_override_entries, set, selector) != 0) {
+    dialogue = update_entry_flags_and_get_response(fur_shop_dialogue_override_entries, fur_shop_response_required_flags, set, person_id);
+    if (resolve_entry_flag(fur_shop_dialogue_override_entries, set, person_id) != 0) {
         if (get_script_flag_mask(F_sbs22_pad29) != 0) {
 
-            dialogue = &fur_shop_dialogue_flag_override_response;
+            dialogue = fur_shop_dialogue_flag_override_response;
         } else {
-            dialogue = select_response_by_deepest_floor(set, check_value, selector);
+            dialogue = select_response_by_deepest_floor(set, entry_index, person_id);
         }
     }
     return dialogue;

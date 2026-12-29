@@ -7,6 +7,9 @@
 #include "town/menu/catalog_cursor_data.h"
 #include "town/menu/catalog_grid_data.h"
 
+enum { CATALOG_FINAL_PAGE_ENTRIES = 2 };
+enum { CATALOG_UNUSED_NUMBER_PARTS = 21 };
+
 
 /* Returns the number of an entry on the page: each column holds eight rows. */
 static __inline__ s32 menu_entry_index(s16 column, s16 row)
@@ -42,7 +45,7 @@ void refresh_catalog_entry_grid(CatalogDisplay *menu)
         normal_digits = catalog_normal_digits;
         entry_id = digit_base;
         entry_number = digit_base | 1;
-        for (; entry_index < 2; entry_index++, entry_id++, entry_number++) {
+        for (; entry_index < CATALOG_FINAL_PAGE_ENTRIES; entry_index++, entry_id++, entry_number++) {
             if (is_catalog_entry_available(entry_id) != 0) {
                 menu->parts[sprite_slot++]->handler = catalog_number_marker;
                 if (entry_index == menu->column_index) {
@@ -60,7 +63,7 @@ void refresh_catalog_entry_grid(CatalogDisplay *menu)
                 menu->parts[sprite_slot++]->handler = 0;
             }
 
-            for (blank_count = 0; blank_count < 21; blank_count++) {
+            for (blank_count = 0; blank_count < CATALOG_UNUSED_NUMBER_PARTS; blank_count++) {
                 menu->parts[sprite_slot++]->handler = 0;
             }
         }

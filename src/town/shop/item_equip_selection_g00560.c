@@ -21,11 +21,11 @@ s32 equip_entry_and_save_slot(DungeonItemEntry *item) {
 }
 
 /* set_item_equip_00: Equips the selected item, returning -1 if no item is found. */
-s32 set_item_equip_00(s32 first, s32 second) {
+s32 set_item_equip_00(s32 item_id, s32 item_kind) {
     DungeonItemEntry *item;
     s32 result;
 
-    item = find_carried_item(first, second);
+    item = find_carried_item(item_id, item_kind);
     if (item == 0) {
         result = -1;
     } else {

@@ -22,7 +22,7 @@ void draw_random_tinted_triangle_outlines(struct DoorTransitionEffect *effect)
     u32 rgb_mask = 0xFFFFFF;
     MenuLineScratch *scratch = (MenuLineScratch *)0x1F800000;
     s32 intensity;
-    MenuLineG4 *quad;
+    MenuLineG4 *outline;
     s32 random_value;
     s32 random_color;
 
@@ -32,32 +32,32 @@ void draw_random_tinted_triangle_outlines(struct DoorTransitionEffect *effect)
         GpuContext *render_ctx = *render_ctx_addr;
         DR_MODE *draw_mode;
 
-        quad = render_ctx->packetCursor;
-        render_ctx->packetCursor = (quad + 1);
+        outline = render_ctx->packetCursor;
+        render_ctx->packetCursor = (outline + 1);
         random_value = rand();
-        quad->vertices[0].color.word = (random_value * rand()) & rgb_mask;
+        outline->vertices[0].color.word = (random_value * rand()) & rgb_mask;
         random_value = rand();
-        quad->vertices[1].color.word = (random_value * rand()) & rgb_mask;
+        outline->vertices[1].color.word = (random_value * rand()) & rgb_mask;
         random_value = rand();
-        quad->vertices[2].color.word = (random_value * rand()) & rgb_mask;
+        outline->vertices[2].color.word = (random_value * rand()) & rgb_mask;
         random_value = rand();
         random_color = random_value * rand();
-        quad->vertices[3].color.word = random_color & rgb_mask;
+        outline->vertices[3].color.word = random_color & rgb_mask;
 
-        quad->vertices[0].color.c.r = SCALE255(quad->vertices[0].color.c.r * intensity);
-        quad->vertices[0].color.c.g = SCALE255(quad->vertices[0].color.c.g * intensity);
-        quad->vertices[0].color.c.b = SCALE255(quad->vertices[0].color.c.b * intensity);
-        quad->vertices[1].color.c.r = SCALE255(quad->vertices[1].color.c.r * intensity);
-        quad->vertices[1].color.c.g = SCALE255(quad->vertices[1].color.c.g * intensity);
-        quad->vertices[1].color.c.b = SCALE255(quad->vertices[1].color.c.b * intensity);
-        quad->vertices[2].color.c.r = SCALE255(quad->vertices[2].color.c.r * intensity);
-        quad->vertices[2].color.c.g = SCALE255(quad->vertices[2].color.c.g * intensity);
-        quad->vertices[2].color.c.b = SCALE255(quad->vertices[2].color.c.b * intensity);
-        quad->vertices[3].color.c.r = quad->vertices[0].color.c.r;
-        quad->vertices[3].color.c.g = quad->vertices[0].color.c.g;
-        quad->vertices[3].color.c.b = quad->vertices[0].color.c.b;
-        SetLineG4(quad);
-        SetSemiTrans(quad, 1);
+        outline->vertices[0].color.c.r = SCALE255(outline->vertices[0].color.c.r * intensity);
+        outline->vertices[0].color.c.g = SCALE255(outline->vertices[0].color.c.g * intensity);
+        outline->vertices[0].color.c.b = SCALE255(outline->vertices[0].color.c.b * intensity);
+        outline->vertices[1].color.c.r = SCALE255(outline->vertices[1].color.c.r * intensity);
+        outline->vertices[1].color.c.g = SCALE255(outline->vertices[1].color.c.g * intensity);
+        outline->vertices[1].color.c.b = SCALE255(outline->vertices[1].color.c.b * intensity);
+        outline->vertices[2].color.c.r = SCALE255(outline->vertices[2].color.c.r * intensity);
+        outline->vertices[2].color.c.g = SCALE255(outline->vertices[2].color.c.g * intensity);
+        outline->vertices[2].color.c.b = SCALE255(outline->vertices[2].color.c.b * intensity);
+        outline->vertices[3].color.c.r = outline->vertices[0].color.c.r;
+        outline->vertices[3].color.c.g = outline->vertices[0].color.c.g;
+        outline->vertices[3].color.c.b = outline->vertices[0].color.c.b;
+        SetLineG4(outline);
+        SetSemiTrans(outline, 1);
 
         copy_position_to_vertex(&scratch->vertices[0], &effect->children[vertex_index]->position->x);
         copy_position_to_vertex(&scratch->vertices[1], &effect->children[vertex_index + 1]->position->x);
@@ -67,19 +67,19 @@ void draw_random_tinted_triangle_outlines(struct DoorTransitionEffect *effect)
             &scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3], &scratch->screen[0].word, &scratch->screen[1].word,
             &scratch->screen[2].word, &scratch->screen[3].word, &scratch->interp, &scratch->flag) - 0x30;
 
-        quad->vertices[0].x = scratch->screen[0].parts.x;
-        quad->vertices[0].y = scratch->screen[0].parts.y;
-        quad->vertices[1].x = scratch->screen[1].parts.x;
-        quad->vertices[1].y = scratch->screen[1].parts.y;
-        quad->vertices[2].x = scratch->screen[2].parts.x;
-        quad->vertices[2].y = scratch->screen[2].parts.y;
-        quad->vertices[3].x = scratch->screen[3].parts.x;
-        quad->vertices[3].y = scratch->screen[3].parts.y;
+        outline->vertices[0].x = scratch->screen[0].parts.x;
+        outline->vertices[0].y = scratch->screen[0].parts.y;
+        outline->vertices[1].x = scratch->screen[1].parts.x;
+        outline->vertices[1].y = scratch->screen[1].parts.y;
+        outline->vertices[2].x = scratch->screen[2].parts.x;
+        outline->vertices[2].y = scratch->screen[2].parts.y;
+        outline->vertices[3].x = scratch->screen[3].parts.x;
+        outline->vertices[3].y = scratch->screen[3].parts.y;
         if (scratch->depth >= GPU_ORDER_DEPTH_COUNT)
             scratch->depth = 0x1DF;
         if (scratch->depth < 0)
             scratch->depth = 0;
-        AddPrim(scratch->ordering_table + scratch->depth, quad);
+        AddPrim(scratch->ordering_table + scratch->depth, outline);
         vertex_index += 3;
         render_ctx = *render_ctx_addr;
         draw_mode = render_ctx->packetCursor;

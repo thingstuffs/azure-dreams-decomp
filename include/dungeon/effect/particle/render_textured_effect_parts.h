@@ -55,14 +55,14 @@ typedef struct ProjectileBurstImpactBody {
 } ProjectileBurstImpactBody;
 
 extern s16 textured_effect_update_flag;
-void animate_sprite_until_countdown_expires(OffsetPalettedSpriteBody *record_data, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void animate_sprite_until_countdown_expires(OffsetPalettedSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void create_offset_paletted_sprite(ProjectileBurstImpactBody *unused_context, ObjectPosition *origin, SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z);
 s32 draw_shaded_point_chain(PointRecord *first_point, struct ObjectPosition *first_position, struct SpriteFrameState *unused_sprite);
-void move_and_animate_sprite_until_expired(MotionState *state, ObjectPosition *position, SpriteFrameState *sprite);
+void move_and_animate_sprite_until_expired(MotionState *motion, ObjectPosition *position, SpriteFrameState *sprite);
 void advance_scattered_directional_particle(PointRecord *point, ObjectPosition *position);
-void spawn_scattered_point_particle(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
+void spawn_scattered_point_particle(ObjectNodeHeader *parent, s16 direction, s32 point_color, s16 brightness, s16 offset_x, s16 offset_y, s16 offset_z);
 void cycle_moving_effect_phase(struct CyclingOffsetParticleBody *object, ObjectPosition *position, SpriteFrameState *sprite);
-void create_cycling_offset_particle(ObjectNodeHeader *source, s16 offset_x, s16 offset_y, s16 offset_z, s16 effect_value);
+void create_cycling_offset_particle(ObjectNodeHeader *source, s16 offset_x, s16 offset_y, s16 offset_z, s16 frames_left);
 /* Lifetime counter for the spawned projectile impact sprite. */
 typedef struct TimedSpriteImpactBody {
     u8 pad_00[0x2];

@@ -10,13 +10,13 @@
 
 /* Return 1, clearing F_sbs32_pad25, if that flag is set and the entry check passes; else reserve town stream 15 and
  * return 0. */
-s32 update_and_test_pending_entry_flags(SceneObjectSet *kind, s32 entry_index) {
+s32 update_and_test_pending_entry_flags(SceneObjectSet *set, s32 entry_index) {
     TownResourceContext *root;
 
     set_script_flag_sbs32_pad34();
     if (get_script_flag_mask(F_sbs32_pad25) != 0) {
         func_80019988();
-        if (apply_choice_flag_if_unblocked(kind, entry_index) != 0) {
+        if (apply_choice_flag_if_unblocked(set, entry_index) != 0) {
             clear_script_flag_bit(F_sbs32_pad25);
             return 1;
         }

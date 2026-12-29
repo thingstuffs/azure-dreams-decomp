@@ -25,63 +25,63 @@
 /* Creates Blume with default frames at blume_direction_frames, applies spawn flags, and attempts valid tile placement. */
 ActorRecord *spawn_blume(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
-    s32 kind;
-    s32 flags0;
-    s32 flags1;
-    ActorRecord *result;
+    s32 spawn_side;
+    s32 property_flags;
+    s32 state_flags;
+    ActorRecord *spawned_actor;
     ObjectNodeHeader *object;
-    ObjectPosition *part0;
-    SpriteFrameState *part1;
-    ActorRecord *result_copy;
+    ObjectPosition *position;
+    SpriteFrameState *sprite;
+    ActorRecord *actor;
 
-    result = 0;
+    spawned_actor = 0;
     object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != 0) {
         void *direction_frames;
 
-        result = NODE_BODY(object);
+        spawned_actor = NODE_BODY(object);
         object->update_callback = update_entity_callbacks_and_floor_motion;
-        result->creature.species = MONSTER_BLUME;
+        spawned_actor->creature.species = MONSTER_BLUME;
         register_node(object, project_sprite_chain);
 
-        part0 = object->position;
+        position = object->position;
         direction_frames = blume_direction_frames;
-        part0->z.w.i = spawn_height;
-        part1 = object->sprite;
-        kind = spawn_flags & MONSTER_SPAWN_SIDE_MASK;
-        part1->tile_y = tile_y;
-        result_copy = result;
-        part1->frameTable = direction_frames;
-        part1->tile_x = tile_x;
+        position->z.w.i = spawn_height;
+        sprite = object->sprite;
+        spawn_side = spawn_flags & MONSTER_SPAWN_SIDE_MASK;
+        sprite->tile_y = tile_y;
+        actor = spawned_actor;
+        sprite->frameTable = direction_frames;
+        sprite->tile_x = tile_x;
 
-        if (kind == MONSTER_SPAWN_FAMILIAR) {
-            flags0 = result->creature.property_flags;
-            flags1 = result->creature.state_flags;
-            flags0 |= ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
-            flags1 |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
-            result->creature.property_flags = flags0;
-            result->creature.state_flags = flags1;
-        } else if (kind >= MONSTER_SPAWN_HELPER) {
-            flags0 = result->creature.property_flags;
-            flags1 = result->creature.state_flags;
-            flags0 |= ACTOR_BASE_PLAYER_SIDE;
-            flags1 |= ACTOR_PLAYER_SIDE;
-            result->creature.property_flags = flags0;
-            result->creature.state_flags = flags1;
+        if (spawn_side == MONSTER_SPAWN_FAMILIAR) {
+            property_flags = spawned_actor->creature.property_flags;
+            state_flags = spawned_actor->creature.state_flags;
+            property_flags |= ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
+            state_flags |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
+            spawned_actor->creature.property_flags = property_flags;
+            spawned_actor->creature.state_flags = state_flags;
+        } else if (spawn_side >= MONSTER_SPAWN_HELPER) {
+            property_flags = spawned_actor->creature.property_flags;
+            state_flags = spawned_actor->creature.state_flags;
+            property_flags |= ACTOR_BASE_PLAYER_SIDE;
+            state_flags |= ACTOR_PLAYER_SIDE;
+            spawned_actor->creature.property_flags = property_flags;
+            spawned_actor->creature.state_flags = state_flags;
         } else {
-            if ((spawn_flags & -4) == 0 &&
-                (result->creature.property_flags & ACTOR_RESIST_SLEEP) == 0) {
+            if ((spawn_flags & ~MONSTER_SPAWN_SIDE_MASK) == 0 &&
+                (spawned_actor->creature.property_flags & ACTOR_RESIST_SLEEP) == 0) {
                 if ((generate_random_value() & 1) != 0) {
-                    set_or_clear_actor_status_slot(result, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
-                    part1->frameTable = blume_sleep_direction_frames;
+                    set_or_clear_actor_status_slot(spawned_actor, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
+                    sprite->frameTable = blume_sleep_direction_frames;
                 }
             }
         }
-        initialize_actor_sprite_and_animation(object, part0, part1, spawn_flags);
-        result_copy->action_id = ACTOR_STATE_NONE;
-        result_copy->route_room = -1;
-        result_copy->action_callback.handler = dispatch_monster_actions_with_special;
-        try_move_actor_to_valid_position(result_copy, part0, part1, result);
+        initialize_actor_sprite_and_animation(object, position, sprite, spawn_flags);
+        actor->action_id = ACTOR_STATE_NONE;
+        actor->route_room = -1;
+        actor->action_callback.handler = dispatch_monster_actions_with_special;
+        try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
     }
-    return result;
+    return spawned_actor;
 }

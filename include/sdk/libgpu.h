@@ -19,6 +19,7 @@ struct POLY_G4;
 /* Ordering-table links occupy the low 24 bits of the packet tag; the high byte is the command-word count.
  * Spelled as the Psy-Q libgpu.h packet macros (P_TAG there, GpuLinkTag here). */
 #define setlen(packet, length) (((struct GpuLinkTag *)(packet))->len = (u8)(length))
+#define getlen(packet) ((u8)((struct GpuLinkTag *)(packet))->len)
 #define setaddr(packet, address) (((struct GpuLinkTag *)(packet))->addr = (unsigned long)(address))
 #define getaddr(packet) ((u32)((struct GpuLinkTag *)(packet))->addr)
 #define addPrim(ordering_table, primitive) \
@@ -34,11 +35,11 @@ u16 GetClut(s32, s32);
 u16 GetTPage(s32, s32, s32, s32);
 s32 LoadImage(struct RECT *, u32 *);
 s32 MoveImage(struct RECT *, s32, s32);
-void * PutDispEnv(void *);
-void * PutDrawEnv(void *);
+void * PutDispEnv(struct DISPENV *);
+void * PutDrawEnv(struct DRAWENV *);
 s32 ResetGraph(s32);
-void * SetDefDispEnv(void *, s32, s32, s32, s32);
-void * SetDefDrawEnv(void *, s32, s32, s32, s32);
+void * SetDefDispEnv(struct DISPENV *, s32, s32, s32, s32);
+void * SetDefDrawEnv(struct DRAWENV *, s32, s32, s32, s32);
 void SetDispMask(s32);
 void SetDrawMove(struct DR_MOVE *, struct RECT *, s32, s32);
 void SetDrawMode(struct DR_MODE *, s32, s32, s32, struct RECT *);

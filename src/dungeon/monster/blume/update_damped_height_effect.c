@@ -7,9 +7,9 @@
 #include "shared/object_flags.h"
 
 
-/* Applies damped motion and height limits, updates the object, and checks its lifetime.
- * BUG: the velocity is already cut to two thirds when a hit takes the step back in x or y, so a third of the step
- * stays and the sprite ends less than six units nearer the wall. */
+/* Moves Blume's brainwash particle, slowing it sideways, and removes it when it touches the ground, expires or
+ * leaves the screen. BUG: the velocity is already cut to two thirds when a hit takes the step back in x or y, so a
+ * third of the step stays and the sprite ends less than six units nearer the wall. */
 void update_blume_brainwash_particle(DirectionalParticlesAndResetActorBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 height;

@@ -20,43 +20,39 @@
 void card_boot_update_save_slot_menu_input(CardSaveMenuBody *menu)
 {
     s32 held_buttons;
-    s32 pressed_buttons;
-    s32 repeat_buttons;
-    s32 status;
+    s32 direction;
+    s32 card_status;
     s32 repeat_ticks;
 
-    held_buttons = g_game_work.buttons;
-    status = 0;
+    held_buttons = g_game_work.controller.held;
+    direction = 0;
     if (held_buttons != 0) {
-        pressed_buttons = g_game_work.pressed_buttons;
-        if (pressed_buttons & PAD_CIRCLE) {
+        if (g_game_work.controller.pressed & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             card_boot_remove_save_menu(NODE_HEADER(menu));
             init_card_boot_request_object(menu->request, menu->mode);
             return;
         }
-        if (pressed_buttons & PAD_CROSS) {
+        if (g_game_work.controller.pressed & PAD_CROSS) {
             SD_Call(AUDIO_MENU_CONFIRM);
             route_save_slot_validation(menu);
         } else {
             if (held_buttons & (PAD_UP | PAD_DOWN)) {
-                if (pressed_buttons & (PAD_UP | PAD_DOWN)) {
+                if (g_game_work.controller.pressed & (PAD_UP | PAD_DOWN)) {
                     menu->repeat_ticks = 0;
-                    pressed_buttons = g_game_work.pressed_buttons;
-                    if (pressed_buttons & PAD_UP) {
-                        status = -1;
-                    } else if (pressed_buttons & PAD_DOWN) {
-                        status = 1;
+                    if (g_game_work.controller.pressed & PAD_UP) {
+                        direction = -1;
+                    } else if (g_game_work.controller.pressed & PAD_DOWN) {
+                        direction = 1;
                     }
                 } else {
                     repeat_ticks = menu->repeat_ticks;
                     if (repeat_ticks >= 13) {
                         menu->repeat_ticks = repeat_ticks - 4;
-                        repeat_buttons = g_game_work.buttons;
-                        if (repeat_buttons & PAD_UP) {
-                            status = -1;
-                        } else if (repeat_buttons & PAD_DOWN) {
-                            status = 1;
+                        if (g_game_work.controller.held & PAD_UP) {
+                            direction = -1;
+                        } else if (g_game_work.controller.held & PAD_DOWN) {
+                            direction = 1;
                         }
                     } else {
                         menu->repeat_ticks = repeat_ticks + 1;
@@ -64,20 +60,20 @@ void card_boot_update_save_slot_menu_input(CardSaveMenuBody *menu)
                 }
             }
         }
-        if (status != 0) {
+        if (direction != 0) {
             SD_Call(AUDIO_CURSOR_MOVE);
             menu->selection =
-                advance_index_with_single_wrap(menu->selection, status, 5);
+                advance_index_with_single_wrap(menu->selection, direction, 5);
             card_boot_highlight_selected_save_slot(menu);
         }
     }
 
-    status = card_boot_debounce_card_status_events();
+    card_status = card_boot_debounce_card_status_events();
     no_op_card_stub();
-    if (status == CARD_STATUS_PENDING) {
+    if (card_status == CARD_STATUS_PENDING) {
         return;
     }
-    if (status == CARD_STATUS_READY) {
+    if (card_status == CARD_STATUS_READY) {
         return;
     }
 

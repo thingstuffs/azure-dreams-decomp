@@ -47,20 +47,20 @@ void init_lit_mesh_object(TownObjectRecord *object, ObjectPosition *position, Li
 /* Turn the object's sprite a little about Z each call and retire the object when it is out of bounds. */
 void update_spinning_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     u16 *angle = &sprite->angle_z;
-    s32 t;
+    s32 raw_angle;
     retire_object_when_out_of_bounds(object, position);
     *angle += 0x20;
-    t = *angle;
-    *angle = t & ANGLE_MASK;
+    raw_angle = *angle;
+    *angle = raw_angle & ANGLE_MASK;
 }
 
 /* Install the update handler and select mesh 30. */
 void init_spinning_lit_mesh_30(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    LitMeshSprite *state = (LitMeshSprite *)sprite;
+    LitMeshSprite *mesh = (LitMeshSprite *)sprite;
 
     NODE_HEADER(object)->update_callback = update_spinning_object;
-    init_lit_mesh_object(object, position, state);
-    state->mesh_index = 30;
+    init_lit_mesh_object(object, position, mesh);
+    mesh->mesh_index = 30;
 }
 
 /* Forward the object and value to retire_object_when_out_of_bounds. */
@@ -77,11 +77,11 @@ void init_static_lit_mesh_30(TownObjectRecord *object, ObjectPosition *position,
 
 /* Install the update handler and select mesh 14. */
 void init_spinning_lit_mesh_14(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    LitMeshSprite *state = (LitMeshSprite *)sprite;
+    LitMeshSprite *mesh = (LitMeshSprite *)sprite;
 
     NODE_HEADER(object)->update_callback = update_spinning_object;
-    init_lit_mesh_object(object, position, state);
-    state->mesh_index = 14;
+    init_lit_mesh_object(object, position, mesh);
+    mesh->mesh_index = 14;
 }
 
 /* Install the update handler and select mesh 14. */

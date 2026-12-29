@@ -9,7 +9,7 @@
 #include "town/data.h"
 
 
-/* Initialize the object callback and set its state value to negative ten in fixed point. */
+/* Starts the person's jump: the jump frames and an upward speed of 10. */
 void start_person_jump(TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *sprite) {
     set_direction_animations(object, sprite, person_jump_start_entries);
     object->handler = &rise_until_apex_then_advance_position;

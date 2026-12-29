@@ -1,4 +1,4 @@
-/* Encounter activity checks and scripted object creation. */
+/* Creates the scripted Kewne object of the encounter. */
 #include "common.h"
 #include "dungeon/monster/beldo_large_data.h"
 #include "shared/monster_ids.h"
@@ -31,27 +31,27 @@ static __inline__ u16 active_flag(u32 flags)
 
 /* Create and initialize a dungeon object and store it as the active object. */
 void create_scripted_kewne_actor(void) {
-    s32 masked_flags;
+    s32 player_side;
     s32 cell_x;
     s32 cell_y;
     ObjectNodeHeader *object;
     s32 cell_mask;
     s32 origin_x;
     s32 origin_y;
-    ObjectPosition *object_attrs;
+    ObjectPosition *position;
     SpriteFrameState *sprite;
-    ActorRecord *st;
+    ActorRecord *actor;
 
     object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != NULL) {
         u8 *facing_frames;
 
-        st = NODE_BODY(object);
+        actor = NODE_BODY(object);
         object->update_callback = &advance_kewne_scene_and_town_return;
-        st->creature.species = MONSTER_KEWNE;
+        actor->creature.species = MONSTER_KEWNE;
         register_node(object, project_sprite_chain);
-        object_attrs = object->position;
-        object_attrs->z.w.i =
+        position = object->position;
+        position->z.w.i =
             scene_object_list_anchor.position->z.w.i;
         sprite = object->sprite;
         origin_x = reference_tile_object.tile_x;
@@ -59,23 +59,23 @@ void create_scripted_kewne_actor(void) {
         origin_y = reference_tile_object.tile_y;
         sprite->frameTable = beldo_slow_bob_direction_frames;
         sprite->tile_y = origin_y + 7;
-        initialize_actor_sprite_and_animation(object, object_attrs, sprite, 0);
-        st->creature.facing = 3 * ANGLE_QUARTER_TURN;
+        initialize_actor_sprite_and_animation(object, position, sprite, 0);
+        actor->creature.facing = 3 * ANGLE_QUARTER_TURN;
         facing_frames = sprite->frameTable;
         select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(3 * ANGLE_QUARTER_TURN)], 0);
         sprite->scale_x = sprite->scale_y = ONE;
-        st->creature.state_flags |= ACTOR_HOVERING;
-        st->action_work.height = 0;
-        masked_flags = active_flag(st->creature.state_flags);
-        st->height_offset.parts.high = HOVER_HEIGHT;
+        actor->creature.state_flags |= ACTOR_HOVERING;
+        actor->action_work.height = 0;
+        player_side = active_flag(actor->creature.state_flags);
+        actor->height_offset.parts.high = HOVER_HEIGHT;
         cell_x = sprite->tile_x;
         cell_y = sprite->tile_y;
         cell_mask = TILE_OTHER_SIDE_COUNT_MASK;
-        if (masked_flags) {
+        if (player_side) {
             cell_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(cell_x, cell_y, cell_mask);
-        unlink_entity_node(st);
+        unlink_entity_node(actor);
         beldo_script_node = object;
         *(u32 *)&object->update_callback |= NODE_CALLBACK_RUNS;
     }

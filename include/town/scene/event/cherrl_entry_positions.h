@@ -2,8 +2,9 @@
 #define TOWN_SCENE_EVENT_CHERRL_ENTRY_POSITIONS_H
 
 #include "common.h"
+#include "town/scene/position_entry.h"
 
-extern s32 cherrl_house_name_response_entries;
-extern s8 scene_event_entries_by_index[];
+extern ScenePositionEntry cherrl_house_name_response_entries[];
+extern ScenePositionEntry scene_event_entries_by_index[];
 
 #endif

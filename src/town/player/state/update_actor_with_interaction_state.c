@@ -16,37 +16,37 @@ struct TownPlayerRecord;
 
 /* Timed player action: start a fall if the ground drops, let Triangle start a jump, and at the end stand or, by
  * the mode of the selected collider, start carrying. */
-void update_actor_with_interaction_state(TownPlayerRecord *controller, ObjectPosition *position, SpriteFrameState *sprite) {
-    s16 sampled_value;
+void update_actor_with_interaction_state(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+    s16 ground_height;
     s16 countdown;
-    GameWork *state = &g_game_work;
+    GameWork *game_work = &g_game_work;
     struct SVECTOR **samples;
 
     resolve_collision_axis_order(position);
     apply_velocity_friction(position);
     samples = &position_query_scratch;
-    sampled_value = query_capped_surface_height(position, samples);
-    if ((sampled_value - position->z.w.i) >= 4) {
+    ground_height = query_capped_surface_height(position, samples);
+    if ((ground_height - position->z.w.i) >= 4) {
         if (town_actor_control.collider.contact_counts[1] == 0) {
-            initialize_action_object(controller, position, sprite);
+            initialize_action_object(player, position, sprite);
             return;
         }
     } else if (town_actor_control.collider.contact_counts[1] == 0) {
-        set_height_and_slope_velocity(position, sampled_value, samples);
+        set_height_and_slope_velocity(position, ground_height, samples);
     }
-    countdown = controller->timer - 1;
-    controller->timer = countdown;
+    countdown = player->timer - 1;
+    player->timer = countdown;
     if (countdown < 0) {
         if (town_actor_control.collider.head.selected != NULL) {
             if (town_actor_control.collider.head.selected->mode == 2) {
-                start_player_standing(controller, position, sprite);
+                start_player_standing(player, position, sprite);
                 return;
             }
         }
-        begin_town_player_carry(controller, position, sprite);
+        begin_town_player_carry(player, position, sprite);
         return;
     }
-    if (state->pressed_buttons & PAD_TRIANGLE) {
-        begin_town_player_jump(controller, position, sprite);
+    if (game_work->controller.pressed & PAD_TRIANGLE) {
+        begin_town_player_jump(player, position, sprite);
     }
 }

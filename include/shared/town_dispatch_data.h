@@ -3,8 +3,8 @@
 
 #include "shared/dungeon_item_entries.h"
 
-/* The shop initializes a four-byte header followed by a terminated list.
- * The alternate registration path clears the full buffer before filling it. */
+/* The weapon shop writes entries 0 to 3: a four-byte header and a terminated list. The other shop buffer is cleared
+ * whole before it is filled. */
 typedef struct TownFlaggedSceneEntryTable {
     DungeonItemEntry entries[64]; /* entry zero is the header */
 } TownFlaggedSceneEntryTable;

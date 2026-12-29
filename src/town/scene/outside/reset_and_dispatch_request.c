@@ -8,10 +8,10 @@
 
 /* From deepest floor 5 on, sets the current entry's script flag; always sets Ftt_pad78 and applies the choice unless
  * it is blocked. */
-s32 apply_choice_setting_tt_pad78(SceneObjectSet *request, s32 request_data) {
+s32 apply_choice_setting_tt_pad78(SceneObjectSet *set, s32 entry_index) {
     if (get_deepest_floor() >= 5) {
         set_current_entry_script_flag();
     }
     set_script_flag_bit(Ftt_pad78);
-    return apply_choice_flag_if_unblocked(request, request_data);
+    return apply_choice_flag_if_unblocked(set, entry_index);
 }

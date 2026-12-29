@@ -26,7 +26,7 @@ struct SpriteFrameState;
 
 /* Updates an actor's jump toward its target tile and completes the landing. */
 void hop_naplass_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    u16 facing_aux;
+    u16 facing_flags;
     s32 jump_ticks;
     s32 actor_flags;
 
@@ -108,7 +108,7 @@ void hop_naplass_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_aux);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
             }
         }
 

@@ -3,13 +3,13 @@
 #include "engine/effect.h"
 
 /* Searches a zero-terminated list for the two arguments truncated to 16-bit keys; returns 1 on a match. */
-s16 has_tile_coordinate_pair(u16 first_value, u16 second_value) {
-    u16 first_key = first_value;
-    u16 second_key = second_value;
+s16 has_tile_coordinate_pair(u16 tile_x, u16 tile_y) {
+    u16 match_x = tile_x;
+    u16 match_y = tile_y;
     TileCoordinateRecord *record = tile_coordinate_records;
 
     for (; record->tile_x != 0; record++) {
-        if (record->tile_x == first_key && record->tile_y == second_key) {
+        if (record->tile_x == match_x && record->tile_y == match_y) {
             return 1;
         }
     }

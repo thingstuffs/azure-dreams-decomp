@@ -20,7 +20,7 @@ void initialize_selection_menu_display_rows(MenuSelectionWidgets *widgets, MenuS
     u8 *variant_data;
 
     widgets->rows[SELECTION_COUNT_ROW]->draw_commands = get_menu_count_template(6);
-    widgets->rows[1]->draw_commands = menu_leaf_template_0;
+    widgets->rows[SELECTION_FIRST_ENTRY]->draw_commands = menu_leaf_template_0;
     widgets->rows[2]->draw_commands = menu_leaf_template_1;
     widgets->rows[3]->draw_commands = menu_leaf_template_2;
     widgets->rows[4]->draw_commands = menu_leaf_template_3;

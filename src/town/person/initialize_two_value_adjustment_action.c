@@ -8,7 +8,7 @@
 #include "town/person/action_heading_tables.h"
 #include "town/data.h"
 
-/* Initialize the actor and set its counter to 40 and its handler. */
+/* Set directional animations and start a 40-tick diagonal exit toward decreasing X and increasing Y. */
 void start_diagonal_exit(TownObjectRecord *actor, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     set_direction_animations(actor, sprite, person_two_value_adjust_entries);
     actor->timer = 0x28;

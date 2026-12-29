@@ -10,6 +10,6 @@ typedef struct SpriteSourceEntry {
     /* 0x04 */ void *source; /* command stream or linked frame entry selected by the animation type */
 } SpriteSourceEntry;
 
-void select_record_entry_and_value(void *state, void *entries, short index);
+void select_record_entry_and_value(void *sprite_alias, void *entry_table, short index);
 
 #endif

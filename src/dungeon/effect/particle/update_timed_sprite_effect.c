@@ -19,6 +19,14 @@
 #include "shared/actor_property_flags.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "shared/spell_ids.h"
+
+enum {
+    BRID_PART_DELAY = 0,
+    BRID_PART_FADE = 1,
+    BRID_PART_PLAY_OUT = 2
+};
+enum { BRID_COLUMN_MASK = 3 };
+
 /* Projectile movement and impact sequencing with projected textured sprite animation. */
 
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
@@ -33,7 +41,7 @@ enum TimedProjectileSpellPhase {
     TIMED_PROJECTILE_FLY = 2, /* fly on to the tile */
     TIMED_PROJECTILE_HIT = 3, /* do the damage */
     TIMED_PROJECTILE_HIDE = 4, /* take the sprite out of the draw list */
-    TIMED_PROJECTILE_FINISH = 5, /* wait until no part was updated, then remove */
+    TIMED_PROJECTILE_FINISH = 5, /* wait until no part was updated and the count has run out, then remove */
 };
 
 /* Updates a projectile effect, spawning particles and moving toward its target before impact and cleanup. */
@@ -54,7 +62,7 @@ void update_brid_spell(TimedSpriteSpellBody *effect, ObjectPosition *motion, Spr
     s32 range;
     s32 facing_or_tile;
     s32 abs_dy;
-    s32 offset_y;
+    s32 coord_or_offset;
     s32 distance;
 
     s32 direction_index;
@@ -132,16 +140,16 @@ void update_brid_spell(TimedSpriteSpellBody *effect, ObjectPosition *motion, Spr
         motion->z.v = caster_obj->position->z.v + (launch_offset.vz << 16);
         register_node(NODE_HEADER(effect), draw_animated_projectile_quads);
         range = get_spell_range(SPELL_BRID);
-        offset_y = caster_sprite->tile_x;
-        target = scan_actor_along_heading(caster, offset_y,
+        coord_or_offset = caster_sprite->tile_x;
+        target = scan_actor_along_heading(caster, coord_or_offset,
                                        caster_sprite->tile_y,
                                        caster->creature.facing, range);
         caster->creature.target = target;
         if (target == 0) {
             for (distance = 0; distance < get_spell_range(SPELL_BRID); distance++) {
                 index_or_x = (caster_sprite->tile_x + step_x * distance) * TILE_SIZE + TILE_SIZE / 2;
-                offset_y = (caster_sprite->tile_y + step_y * distance) * TILE_SIZE + TILE_SIZE / 2;
-                if (check_enabled_neighbor_height((u16)index_or_x, (u16)offset_y, sample_terrain_surface_height((u16)index_or_x, (u16)offset_y, caster_obj->position->z.w.i - 128),
+                coord_or_offset = (caster_sprite->tile_y + step_y * distance) * TILE_SIZE + TILE_SIZE / 2;
+                if (check_enabled_neighbor_height((u16)index_or_x, (u16)coord_or_offset, sample_terrain_surface_height((u16)index_or_x, (u16)coord_or_offset, caster_obj->position->z.w.i - 128),
                     caster->creature.facing, caster->creature.target) != 0) {
                     break;
                 }
@@ -163,20 +171,20 @@ void update_brid_spell(TimedSpriteSpellBody *effect, ObjectPosition *motion, Spr
         target_pos.y.w.i = tile_center(facing_or_tile);
         target_pos.z.w.i = sample_terrain_surface_height(target_pos.x.w.i, target_pos.y.w.i,
                                            caster_obj->position->z.w.i - 48);
-        if (target_pos.z.w.i >= 512) {
+        if (target_pos.z.w.i >= TERRAIN_NO_FLOOR) {
             target_pos.z.w.i = caster_obj->position->z.w.i;
         }
         target_pos.z.w.i -= 48;
         index_or_x = target_pos.x.w.i - motion->x.w.i;
-        offset_y = target_pos.y.w.i - motion->y.w.i;
+        coord_or_offset = target_pos.y.w.i - motion->y.w.i;
         distance = abs(index_or_x);
-        abs_dy = abs(offset_y);
+        abs_dy = abs(coord_or_offset);
         if (distance < abs_dy) {
             distance = abs_dy;
         }
         effect->travel_ticks = distance / 8 + 1;
         motion->velocity_x.v = (index_or_x << 16) / effect->travel_ticks;
-        motion->velocity_y.v = (offset_y << 16) / effect->travel_ticks;
+        motion->velocity_y.v = (coord_or_offset << 16) / effect->travel_ticks;
         motion->velocity_z.v = (target_pos.z.v - motion->z.v) /
                                  effect->travel_ticks;
         effect->phase_ticks = 8;
@@ -283,7 +291,7 @@ next_record:
         s32 tex_v;
         poly = render_state->draw_buffer->packetCursor;
         render_state->draw_buffer->packetCursor = poly + 1;
-        *(u32 *)&poly->r0 = COLOR_NEUTRAL;
+        poly->color.word = COLOR_NEUTRAL;
         SetPolyFT4(poly);
         SetSemiTrans(poly, 1);
         poly->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x2C0, 0x100);
@@ -296,7 +304,7 @@ next_record:
         poly->y1 = poly->y3 = screen[1].vy;
 
         tex_u = frame_record->frame;
-        tex_u = (tex_u & 3) << 5;
+        tex_u = (tex_u & BRID_COLUMN_MASK) << 5;
         poly->u0 = poly->u1 = tex_u;
         poly->u2 = poly->u3 = tex_u + 31;
         tex_v = (frame_record->frame >> 2) * 32 - 128;
@@ -318,7 +326,8 @@ next_record:
 /* In draw_animated_projectile_quads the points are projected through screen_base, not through screen
  * directly, to match the original. */
 
-/* Updates effect motion and advances its timed sprite animation. */
+/* Runs a particle of the spell and marks it alive for its parent: after a delay it shrinks and dims, stops at the
+ * target tile, plays a last animation and is removed. */
 void move_and_fade_projectile_particle(ProjectileParticle *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 state;
     s32 rounded_x;
@@ -327,7 +336,7 @@ void move_and_fade_projectile_particle(ProjectileParticle *effect, ObjectPositio
     s32 vel_z;
     s32 pos_x;
     s32 vel_x;
-    void *sprite_word;
+    void *sprite_source;
     s32 timer_shift;
     s32 timer;
     u8 green_blue;
@@ -353,7 +362,7 @@ void move_and_fade_projectile_particle(ProjectileParticle *effect, ObjectPositio
     timer = effect->timer - 1;
     effect->timer = timer;
     switch (state) {
-    case 0:
+    case BRID_PART_DELAY:
         timer_shift = timer << 0x10;
         if (timer_shift > 0) {
             return;
@@ -361,7 +370,7 @@ void move_and_fade_projectile_particle(ProjectileParticle *effect, ObjectPositio
         register_node(NODE_HEADER(effect), project_sprite_chain);
         effect->phase++;
         return;
-    case 1:
+    case BRID_PART_FADE:
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & SPRITE_ANIM_DONE) {
             sprite->frame_index = 0;
@@ -375,14 +384,14 @@ void move_and_fade_projectile_particle(ProjectileParticle *effect, ObjectPositio
             sprite->color.word = sprite->color.word * 4;
             if (effect->timer & 1) {
                 sprite->frame_entry = shared_sprite_entries;
-                sprite_word = shared_sprite_entries[0].source;
+                sprite_source = shared_sprite_entries[0].source;
             } else {
                 sprite->frame_entry = &timed_projectile_sprite_entries;
-                sprite_word = timed_projectile_sprite_entries.source;
+                sprite_source = timed_projectile_sprite_entries.source;
             }
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
-            sprite->source = sprite_word;
+            sprite->source = sprite_source;
             effect->phase++;
         } else {
             sprite->scale_x = sprite->scale_y = (sprite->scale_y - 0x200);
@@ -391,7 +400,7 @@ void move_and_fade_projectile_particle(ProjectileParticle *effect, ObjectPositio
             sprite->color.c.g = sprite->color.c.b = green_blue;
         }
                         /* fall through */
-    case 2:
+    case BRID_PART_PLAY_OUT:
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & SPRITE_ANIM_DONE) {
             NODE_MARK_REMOVE(effect);

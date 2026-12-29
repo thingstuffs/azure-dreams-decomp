@@ -108,7 +108,7 @@ void refresh_item_page(MenuPanelState *display)
     mark_assigned_familiars_on_item_page(display->parts, display);
 }
 
-/* Refresh the page and update the label for the selected item. */
+/* Refreshes the item page, including its labels and familiar markers, then shows the selected item's description. */
 void redraw_item_selection(MenuPanelState *display)
 {
     refresh_item_cursor_pair(display);
@@ -189,13 +189,13 @@ void initialize_item_parts(MenuPanelState *panel)
 ObjectNodeHeader *create_open_item_display(ObjectNodeHeader *owner)
 {
     ObjectNodeHeader *object;
-    MenuPanelState *state;
+    MenuPanelState *display;
 
     object = create_item_display(owner);
     if (object != 0) {
-        state = NODE_BODY(object);
+        display = NODE_BODY(object);
         object->update_callback = update_item_panel_and_poll_input;
-        state->links.display->scale_y = 0x1000;
+        display->links.display->scale_y = ONE;
     }
     return object;
 }
@@ -286,13 +286,13 @@ void update_item_page_turn_indicators(MenuPanelState *display)
 
 void mark_assigned_familiars_on_item_page(ItemMenuPart **parts, MenuPanelState *display)
 {
-    s32 row;
+    s32 page_slot;
     s32 index;
 
     parts[36]->handler = 0;
     parts[37]->handler = 0;
     index = display->list->page * 10;
-    for (row = 0; row < 10; row++) {
+    for (page_slot = 0; page_slot < 10; page_slot++) {
         DungeonItemEntry *entry;
         s32 slot;
 
@@ -306,8 +306,8 @@ void mark_assigned_familiars_on_item_page(ItemMenuPart **parts, MenuPanelState *
                 SpritePartCommand *marker = get_assigned_familiar_marker(slot);
 
                 parts[cached_item_marker_parts[slot]]->handler = marker;
-                parts[cached_item_marker_parts[slot]]->position->x = (row / 5) * 128 + 56;
-                parts[cached_item_marker_parts[slot]]->position->y = (row % 5) * 16 + 22;
+                parts[cached_item_marker_parts[slot]]->position->x = (page_slot / 5) * 128 + 56;
+                parts[cached_item_marker_parts[slot]]->position->y = (page_slot % 5) * 16 + 22;
             }
         }
         index++;
@@ -345,7 +345,7 @@ ObjectNodeHeader *create_item_display(ObjectNodeHeader *owner)
         if (prepare_item_parts(display, 40) != 0) {
             node->sprite = (SpriteFrameState *)&display->links;
             configure_item_display(display, owner);
-            display->draw_chain = link_item_display_entries(display->parts);
+            display->links.next = link_item_display_entries(display->parts);
             register_node(node, draw_tinted_node_sprites_scratch);
             return node;
         }
@@ -359,10 +359,10 @@ ObjectNodeHeader *create_item_display(ObjectNodeHeader *owner)
 
 CachedMenuRetryResult open_item_display_selection_action(MenuPanelState *display)
 {
-    s32 row = display->list->position % 10;
-    s32 column = row / 5;
+    s32 page_slot = display->list->position % 10;
+    s32 column = page_slot / 5;
     s32 x = column != 0 ? 40 : -180;
-    s32 y = (row - column * 5) * 24 - 128;
+    s32 y = (page_slot - column * 5) * 24 - 128;
 
     display->enabled = 0;
     return open_paged_item_menu(display->owner, display->list->position,
@@ -403,50 +403,51 @@ void confirm_item_selection(MenuPanelState *display)
 void poll_item_display_input(MenuPanelState *display)
 {
     GameWork *input = &g_game_work;
-    s32 position = 0;
+    s32 step_or_position = 0;
+    s32 page;
 
-    if (input->buttons != 0 && display->enabled != 0) {
-        if (display->visible_count == 0 && (input->pressed_buttons & PAD_CIRCLE)) {
+    if (input->controller.held != 0 && display->enabled != 0) {
+        if (display->visible_count == 0 && (input->controller.pressed & PAD_CIRCLE)) {
             SD_Call(AUDIO_CANCEL);
             cancel_item_selection(display);
         }
 
-        if (input->pressed_buttons & PAD_CIRCLE) {
+        if (input->controller.pressed & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             cancel_item_selection(display);
-        } else if (input->pressed_buttons & PAD_CROSS) {
+        } else if (input->controller.pressed & PAD_CROSS) {
             if (display->visible_count != 0) {
                 SD_Call(AUDIO_ACCEPT);
                 confirm_item_selection(display);
             }
-        } else if (input->pressed_buttons & PAD_TRIANGLE) {
+        } else if (input->controller.pressed & PAD_TRIANGLE) {
             if (display->visible_count != 0) {
                 SD_Call(AUDIO_MENU_CONFIRM);
                 sort_entries_by_category(GAME_STATE->item_list);
                 refresh_item_page(display);
                 submit_item_description(display->list->entries[display->list->position]);
             }
-        } else if (input->buttons & PAD_DIRECTIONS) {
-            if (input->pressed_buttons & PAD_DIRECTIONS) {
+        } else if (input->controller.held & PAD_DIRECTIONS) {
+            if (input->controller.pressed & PAD_DIRECTIONS) {
                 display->repeat_delay = 0;
-                if (input->pressed_buttons & PAD_LEFT) {
-                    position = -5;
-                } else if (input->pressed_buttons & PAD_RIGHT) {
-                    position = 5;
-                } else if (input->pressed_buttons & PAD_UP) {
-                    position = -1;
-                } else if (input->pressed_buttons & PAD_DOWN) {
-                    position = 1;
+                if (input->controller.pressed & PAD_LEFT) {
+                    step_or_position = -5;
+                } else if (input->controller.pressed & PAD_RIGHT) {
+                    step_or_position = 5;
+                } else if (input->controller.pressed & PAD_UP) {
+                    step_or_position = -1;
+                } else if (input->controller.pressed & PAD_DOWN) {
+                    step_or_position = 1;
                 }
             } else if (display->repeat_delay >= 5) {
-                if (input->buttons & PAD_LEFT) {
-                    position = -5;
-                } else if (input->buttons & PAD_RIGHT) {
-                    position = 5;
-                } else if (input->buttons & PAD_UP) {
-                    position = -1;
-                } else if (input->buttons & PAD_DOWN) {
-                    position = 1;
+                if (input->controller.held & PAD_LEFT) {
+                    step_or_position = -5;
+                } else if (input->controller.held & PAD_RIGHT) {
+                    step_or_position = 5;
+                } else if (input->controller.held & PAD_UP) {
+                    step_or_position = -1;
+                } else if (input->controller.held & PAD_DOWN) {
+                    step_or_position = 1;
                 }
                 display->repeat_delay--;
             } else {
@@ -454,8 +455,8 @@ void poll_item_display_input(MenuPanelState *display)
                 return;
             }
 
-            position = advance_index_with_directional_clamp(display->list->position, position, display->list->count);
-            if ((position >= display->visible_count && display->list->position / 10 == display->last_visible_page)
+            step_or_position = advance_index_with_directional_clamp(display->list->position, step_or_position, display->list->count);
+            if ((step_or_position >= display->visible_count && display->list->position / 10 == display->last_visible_page)
                 || display->visible_count == 0) {
                 SD_Call(AUDIO_CURSOR_MOVE);
                 display->list->position = display->visible_count;
@@ -469,15 +470,15 @@ void poll_item_display_input(MenuPanelState *display)
                     display->saved_update = previous_update;
                 }
             } else {
-                position = advance_index_with_directional_clamp(position, 0, display->visible_count);
-                if (position != display->list->position) {
+                step_or_position = advance_index_with_directional_clamp(step_or_position, 0, display->visible_count);
+                if (step_or_position != display->list->position) {
                     SD_Call(AUDIO_CURSOR_MOVE);
-                    display->list->position = position;
-                    position = display->list->position / 10;
+                    display->list->position = step_or_position;
+                    page = display->list->position / 10;
                     position_item_cursors(display);
                     submit_item_description(display->list->entries[display->list->position]);
-                    if (position != display->list->page) {
-                        display->list->page = position;
+                    if (page != display->list->page) {
+                        display->list->page = page;
                         refresh_item_page(display);
                     }
                 }

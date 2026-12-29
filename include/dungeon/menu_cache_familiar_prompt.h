@@ -19,17 +19,16 @@ typedef struct CachedFamiliarPrompt {
     s32 last_page;
     s32 input_enabled;
     s32 assignment_slot;
-    s32 available_slots;
+    s32 available_slot_mask;
     u8 pad_24[0xc];
     ActorRecord *actors[20];
     ActorRecord *selected_actor;
     ObjectNodeHeader *owner;
     struct CachedFamiliarPromptPackets *packets;
-    StorageDisplayBlock display;
+    MenuDisplayBlock display;
     ItemMenuDisplayPosition position;
     ItemMenuDisplayPosition part_common;
     ItemMenuDisplayLinks links;
-    ItemMenuPart *draw_chain;
     ItemMenuPart **parts;
     void *resources[9];
     void (*previous_update)();
@@ -37,7 +36,7 @@ typedef struct CachedFamiliarPrompt {
 
 typedef struct CachedFamiliarPromptFlow {
     CachedMenuOwnerLink owner_link;
-    struct AnimatedSelectionEntry *actor_status;
+    ObjectNodeHeader *actor_status;
     ObjectNodeHeader *prompt;
 } CachedFamiliarPromptFlow;
 
@@ -56,7 +55,7 @@ void schedule_familiar_prompt_close(ObjectNodeHeader *node);
 ObjectNodeHeader *release_familiar_prompt_owner(ObjectNodeHeader *header);
 void finish_familiar_prompt_close(CachedFamiliarPromptFlow *flow);
 void schedule_familiar_prompt_cleanup(ObjectNodeHeader *node);
-struct AnimatedSelectionEntry *get_familiar_prompt_actor_status(ObjectNodeHeader *node);
+ObjectNodeHeader *get_familiar_prompt_actor_status(ObjectNodeHeader *node);
 void enable_familiar_prompt_flow_input(ObjectNodeHeader *node);
 void disable_familiar_prompt_flow_input(ObjectNodeHeader *node);
 
@@ -69,7 +68,7 @@ s32 prepare_familiar_prompt(CachedFamiliarPrompt *prompt, s32 count);
 void initialize_familiar_prompt_request(CachedFamiliarPrompt *prompt, ObjectNodeHeader *owner, ActorRecord *actor);
 void populate_familiar_prompt_parts(CachedFamiliarPrompt *prompt, ItemMenuPart **parts);
 void configure_familiar_prompt_links(CachedFamiliarPrompt *prompt, ItemMenuDisplayLinks *links,
-                                          StorageDisplayBlock *block, ItemMenuDisplayPosition *vector,
+                                          MenuDisplayBlock *block, ItemMenuDisplayPosition *vector,
                                           CachedFamiliarPromptCoordinate x, CachedFamiliarPromptCoordinate y);
 void setup_familiar_prompt(CachedFamiliarPrompt *prompt, ObjectNodeHeader *owner, ActorRecord *actor, s32 x, s32 y);
 
@@ -120,7 +119,7 @@ struct CachedFamiliarPromptPackets {
 };
 
 struct DungeonItemEntry;
-ObjectNodeHeader *create_familiar_assignment_menu(ObjectNodeHeader *owner, s32 index, s32 mode,
+ObjectNodeHeader *create_familiar_assignment_menu(ObjectNodeHeader *owner, s32 list_index, s32 selected_row,
                                                         s32 x, s32 y, struct DungeonItemEntry *item, s32 slot);
 struct DungeonItemEntry *find_familiar_assignment_item(ActorRecord *actor);
 ObjectNodeHeader *begin_familiar_assignment(CachedFamiliarPrompt *prompt);

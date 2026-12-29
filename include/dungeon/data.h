@@ -1,5 +1,6 @@
 #ifndef DUNGEON_DATA_H
 #define DUNGEON_DATA_H
+#include "engine/scene/command_words.h"
 #include "dungeon/monster/garuda_frames.h"
 #include "shared/vector.h"
 #include "dungeon/monster/picket_frames.h"
@@ -33,7 +34,7 @@ struct DungeonParameters;
 
 /* Data declarations. */
 extern struct DungeonParameters dungeon_ellipse_parameters;
-extern u8 manoeva_frame_set[ ];
+extern u8 manoeva_defeat_direction_frames[ ];
 
 /* Functions and data declared for other files. */
 
@@ -96,7 +97,7 @@ extern u8 ring_sprite_command[ ];
 
 extern s16 wind_protection_part_updated[ 5 ];
 
-extern u8 shaded_quad_frame_set[ 9 ];
+extern u8 item_projectile_frames[ 9 ];
 
 extern SpriteSourceEntry random_motion_sprite_data_a[ ];
 extern SpriteSourceEntry random_motion_sprite_data_b[ ];
@@ -107,8 +108,8 @@ extern u8 player_damage_frames[ ];
 extern u8 player_height_step_frames[ ];
 extern u8 player_hop_frames[ ];
 extern u32 stalled_activity_ticks;
-extern u8 player_jump_frame_set[ 8 ];
-extern u8 player_landing_frame_set[ ];
+extern u8 player_throw_release_direction_frames[ 8 ];
+extern u8 player_landing_direction_frames[ ];
 extern u8 player_push_frames[ ];
 extern u8 player_push_loop_frames[ ];
 extern u8 player_push_start_frames[ ];
@@ -127,11 +128,11 @@ extern u8 encounter_transition_pool_script[ ];
 
 extern u8 ghosh_motion_path[ ];
 extern u8 kid_cue_seek_done;
-extern u32 kid_image_commands;
+extern CdReadCommand kid_image_commands;
 extern u8 kid_image_load_done;
 #include "dungeon/monster/kraken_frames.h"
 extern u8 nyuel_cue_seek_done[ ];
-extern u32 nyuel_image_commands;
+extern CdReadCommand nyuel_image_commands;
 extern u8 nyuel_image_load_done[ ];
 extern u8 picket_steal_direction_frames[ ];
 extern MonsterInitialStats species_base_stats[];
@@ -331,7 +332,7 @@ extern u8 fusion_period[];
 s32 ghosh_object_callback_2(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void golem_object_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern s8 jitter_phase_amplitudes[];
-extern void *kid_effect_sprite_source;
+extern struct SpritePartCommand *kid_effect_sprite_source;
 extern u8 nyuel_attack_direction_frames[];
 extern u8 player_facing_camera_end_direction_frames[];
 extern u8 thrown_item_barong_catch;
@@ -356,7 +357,7 @@ extern const u8 zu_slot_f_roar_suffix_text[20];
 extern struct ActionLogEntry view_marker_transition_log_script[];
 extern u8 manoeva_transform_refused_lead_text[];
 extern s32 nyuel_cd_effect_resource_offsets;
-extern void *nyuel_transition_sprite_source[];
+extern struct SpritePartCommand *nyuel_transition_sprite_source[];
 extern s16 nyuel_transition_vertex_y_offset[]; /* vertex y offset of the transition sprite */
 
 extern SpritePartCommand circular_segment_sprite_source[];
@@ -381,8 +382,8 @@ extern u8 pulunpa_alternate_hop_landing_frames[];
 extern u8 pulunpa_alternate_hop_takeoff_frames[];
 extern u8 saber_hop_landing_frames[];
 extern u8 saber_hop_launch_frames[];
-extern u8 troll_form_13_attack_direction_frames[8];
-extern u8 troll_form_14_attack_direction_frames[8];
+extern u8 troll_sword_attack_direction_frames[8];
+extern u8 troll_hammer_attack_direction_frames[8];
 extern u8 viper_egg_grab_return_frames[];
 extern u8 viper_staged_backstep_frames[8];
 extern u8 viper_staged_leap_frames[8];

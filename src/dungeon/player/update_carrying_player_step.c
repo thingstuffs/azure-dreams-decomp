@@ -23,7 +23,7 @@ void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion
     ObjectPosition *motion = motion_in;
     SpriteFrameState *sprite = sprite_in;
     PlayerRecord *actor = actor_in;
-    s32 vertical_speed;
+    s32 phase_or_velocity;
     u8 phase;
     u8 *anim_table;
     PlayerActionHandler next_handler;
@@ -39,19 +39,19 @@ void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion
             return;
         }
         phase = entity->actor.action_phase;
-        vertical_speed = PLAYER_HOP_LOW_BEGIN;
+        phase_or_velocity = PLAYER_HOP_LOW_BEGIN;
         if (phase == PLAYER_HOP_BEGIN) {
-            vertical_speed = -0x100000;
+            phase_or_velocity = -0x100000;
         } else {
-            if (phase != vertical_speed) {
-                vertical_speed = -0x140000;
+            if (phase != phase_or_velocity) {
+                phase_or_velocity = -0x140000;
             } else {
-                vertical_speed = -0x80000;
+                phase_or_velocity = -0x80000;
             }
         }
-        motion->velocity_z.v = vertical_speed;
+        motion->velocity_z.v = phase_or_velocity;
         if (actor->actor.creature.state_flags & ACTOR_CARRYING) {
-            anim_table = player_throw_frame_set;
+            anim_table = player_carry_jump_direction_frames;
         } else {
             anim_table = player_height_step_frames;
         }
@@ -97,7 +97,7 @@ void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion
             entity->actor.action_callback.player_handler = next_handler;
             return;
         }
-        sprite->frameTable = player_landing_frame_set;
+        sprite->frameTable = player_landing_direction_frames;
         landing_frames = sprite->frameTable;
         set_sprite_animation_frame(sprite, landing_frames[VIEW_DIRECTION(actor->actor.creature.facing)], 0, 1);
         g_dungeon_status.movement_frames_left = 1;

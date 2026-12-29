@@ -12,7 +12,7 @@
 /* Decrement the lifetime and ease the position toward the target with a vertical offset. */
 void ease_reaction_position_with_vertical_offset(TownObjectRecord *object, ObjectPosition *position) {
     s32 z_step;
-    ObjectNodeHeader *target_table;
+    ObjectNodeHeader *target_node;
     s32 x_delta;
     s32 y_delta;
 
@@ -21,16 +21,16 @@ void ease_reaction_position_with_vertical_offset(TownObjectRecord *object, Objec
         start_reaction_move_toward_target(object);
         return;
     }
-    target_table = &scene_object_list_anchor;
-    x_delta = target_table->position->x.w.i
+    target_node = &scene_object_list_anchor;
+    x_delta = target_node->position->x.w.i
         - position->x.w.i;
     position->x.w.i += x_delta / 4;
-    y_delta = target_table->position->y.w.i
+    y_delta = target_node->position->y.w.i
         - position->y.w.i;
     position->y.w.i += y_delta / 4;
 
     z_step = position->z.w.i;
     z_step += 0xD0;
-    z_step = target_table->position->z.w.i - z_step;
+    z_step = target_node->position->z.w.i - z_step;
     position->z.w.i += z_step / 4;
 }

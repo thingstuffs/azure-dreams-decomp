@@ -2,7 +2,7 @@
 #include "town/shop.h"
 #include "town/shop/slot_resource_updates_g00621.h"
 
-/* Writes the table value at entry_index - 2 to the selected entry's destination. */
+/* Color the selected storage menu part using the template color at entry_index minus two. */
 void set_storage_choice_color(StorageMenuObject *menu, s32 entry_index) {
     s32 colors[4];
 

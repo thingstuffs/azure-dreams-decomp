@@ -3,11 +3,6 @@
 #include "slus/data.h"
 
 /*
- * Element zero of audio_sequence_data_base is the start of the resident sequence data, initialized
- * by audio_initialize_resident_sequence.
- */
-
-/*
  * Searches the sequence data from start_index for the four byte header tag, up to the stream limit. Returns the index
  * after it, or -1.
  */

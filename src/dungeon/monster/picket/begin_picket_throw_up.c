@@ -12,15 +12,15 @@ struct SpriteFrameState;
 
 /* Starts to throw up the carried item once no activity is pending. */
 void begin_picket_throw_up(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    DungeonGlobalStatus *flags = &g_dungeon_status;
+    DungeonGlobalStatus *dungeon_status = &g_dungeon_status;
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
-    if (!(flags->flags & TURN_ACTORS_CHOOSE) && (has_pending_dungeon_activity(actor) == 0)) {
+    if (!(dungeon_status->flags & TURN_ACTORS_CHOOSE) && (has_pending_dungeon_activity(actor) == 0)) {
         entity->action_id = PICKET_STATE_THROW_UP;
         entity->action_callback.handler = 0;
         entity->action_phase = 0;
-        SELECT_VIEW_FRAMES(sprite, picket_frame_set_4, actor->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, picket_hurt_direction_frames, actor->creature.facing);
         actor->creature.pending_turn_updates--;
-        flags->activity_counts.parts.pending_action_count++;
+        dungeon_status->activity_counts.parts.pending_action_count++;
     }
 }

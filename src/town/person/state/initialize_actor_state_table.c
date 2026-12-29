@@ -6,7 +6,7 @@
 #include "town/person/action_heading_tables.h"
 #include "town/data.h"
 
-/* Initialize the actor with the state table and run its follow-up handler. */
+/* Start the one-shot direction animation and schedule a reset when it finishes. */
 void start_one_shot_person_animation(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
     set_direction_animations(actor, sprite, person_state_table_init_entries);
     schedule_person_reset_after_animation(actor, position, sprite);

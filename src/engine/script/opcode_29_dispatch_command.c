@@ -8,26 +8,27 @@
 #include "engine/message.h"
 
 
-/* Opcode 0x1D: Play a voice / CD audio cue (two 32-bit words) and send SD_Call(AUDIO_PLAY_CD_CUE); waits while sound is busy. */
+/* Opcode 0x1D: Play a voice cue from two words once the stream is idle; while skipping with Circle or Cross, wait
+ * only for starting or fading out. */
 void script_play_voice_cue(MessageWindow *window)
 {
-    s32 runtime_state;
-    s32 owner_gate;
+    s32 stream_status;
+    s32 not_skipping;
     u8 *command_ptr;
     u8 *second_word_ptr;
     u32 command_word;
     u32 payload_word;
     u32 table_index;
 
-    runtime_state = read_sound_mode_blocking_status(SOUND_KIND_STREAM);
-    owner_gate = is_message_skip_inactive(window);
-    if (owner_gate != 0) {
-        if (runtime_state != SOUND_STATUS_IDLE) {
+    stream_status = read_sound_mode_blocking_status(SOUND_KIND_STREAM);
+    not_skipping = is_message_skip_inactive(window);
+    if (not_skipping != 0) {
+        if (stream_status != SOUND_STATUS_IDLE) {
             window->message_handler = 0;
             window->cursor--;
             return;
         }
-    } else if (runtime_state == SOUND_STATUS_STARTING || runtime_state == SOUND_STATUS_FADING_OUT) {
+    } else if (stream_status == SOUND_STATUS_STARTING || stream_status == SOUND_STATUS_FADING_OUT) {
         window->message_handler = 0;
         window->cursor--;
         return;

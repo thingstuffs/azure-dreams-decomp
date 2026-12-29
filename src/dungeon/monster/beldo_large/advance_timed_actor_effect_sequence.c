@@ -15,8 +15,6 @@
 #include "dungeon/monster/beldo_large_frames.h"
 #include "shared/actor_action_flags.h"
 
-/* Sparse views for fields not covered by the existing record types. */
-
 /* ActorRecord.action_phase of the ribbon attack. */
 enum BeldoRibbonAttackPhase {
     BELDO_RIBBON_BEGIN = 0, /* create the light */
@@ -31,14 +29,14 @@ enum BeldoRibbonAttackPhase {
  * and returns to turn control. */
 void update_beldo_ribbon_strike(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 anim_mode;
-    ActorRecord *effect_actor;
+    ActorRecord *primary_actor;
     s16 old_timer;
     switch (body->action_phase) {
     case BELDO_RIBBON_BEGIN:
         create_layered_sprite_pulse(transform);
         body->action_timer = 5;
         body->action_phase++;
-        play_sound_if_enabled(0x703);
+        play_sound_if_enabled(AUDIO_SPELL_CAST);
         encounter_blink_update_flag = 0;
         return;
 
@@ -56,9 +54,9 @@ void update_beldo_ribbon_strike(ActorRecord *body, ObjectPosition *transform, Sp
             create_eight_part_textured_ribbon(body, transform, sprite, &view_reference_entity);
         }
         if (body->action_timer == 2) {
-            effect_actor = primary_actor_record;
-            ((PlayerRecord *)effect_actor)->damage_reaction_flags |= PLAYER_DAMAGE_REACTION_DUE;
-            effect_actor->creature.movement_facing = effect_actor->creature.facing + ANGLE_HALF_TURN;
+            primary_actor = primary_actor_record;
+            ((PlayerRecord *)primary_actor)->damage_reaction_flags |= PLAYER_DAMAGE_REACTION_DUE;
+            primary_actor->creature.movement_facing = primary_actor->creature.facing + ANGLE_HALF_TURN;
             start_camera_shake(6, 0xC);
             play_sound_if_enabled(AUDIO_IMPACT_1);
             create_player_centered_sequence_effect(body, transform, sprite);

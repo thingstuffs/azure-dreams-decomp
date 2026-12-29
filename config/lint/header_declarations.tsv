@@ -8,13 +8,9 @@ calculate_planar_heading	include/modules/dungeon_ovl_197e800.h	definition	return
 create_rock_actor	include/dungeon/monster/volcano.h	definition	parameter 1, parameter 2, parameter 3
 create_wall_of_fire_actor	include/dungeon/effect/particle/create_randomly_rotated_sprite_object.h	definition	parameter 1, parameter 2, parameter 3
 create_wall_of_ice_actor	include/dungeon/effect/travel/random_rotation_sprite_effects.h	definition	parameter 1, parameter 2, parameter 3
-drain_audio_commands_and_service_channels	include/engine/effect/cache_afe.h	definition	return
-find_active_rect_containing_point	include/modules/dungeon_dungeon_setup.h	definition	return, count
+find_active_room_at_tile	include/modules/dungeon_dungeon_setup.h	definition	return, count
 find_monster_entry_by_type_and_id	include/dungeon/monster/manoeva/linked_entity_state_g00259.h	definition	parameter 1
 find_or_retain_sprite_resource_slot	include/slus/jtbl_80042BDC.h	definition	parameter 2
-func_80042640	include/dungeon/menu/select.h	header	parameter 2
-func_80042640	include/engine/entity.h	header	parameter 2
-func_80042640	include/town/shop/position/update_position_displacement_dispatch_active_entity_handler_g01131.h	header	parameter 2
 func_80048EE4	include/engine/util.h	header	return
 get_sprite_attachment_offset	include/dungeon/effect/motion/interpolate_view_parameters.h	definition	return, parameter 4
 get_sprite_attachment_offset	include/dungeon/effect/particle/create_randomly_rotated_sprite_object.h	definition	return, parameter 4
@@ -26,8 +22,6 @@ get_sprite_attachment_offset	include/modules/dungeon_ovl_185e800.h	definition	re
 get_sprite_attachment_offset	include/modules/dungeon_ovl_190681c.h	definition	return, parameter 4
 get_sprite_attachment_offset	include/modules/dungeon_ovl_1918800.h	definition	return, parameter 4
 get_sprite_attachment_vector	include/modules/dungeon_ovl_18a0800.h	definition	return, parameter 3, parameter 4
-init_display_blocks_at_position	include/town/shop/floating_number_widget_g00612.h	definition	parameter 5
-initialize_positioned_display_templates	include/town/shop/monster_status_initialization_g00634.h	definition	parameter 5, parameter 6
 pack_tagged_resource_descriptor	include/dungeon/actor/spell_resource_ids_g01008.h	definition	parameter 2
 pack_tagged_resource_descriptor	include/dungeon/level/generate.h	definition	parameter 2
 pack_tagged_resource_descriptor	include/modules/dungeon_dungeon_setup.h	definition	parameter 2

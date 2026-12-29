@@ -6,7 +6,7 @@
 /* Shows or hides the previous/next page indicators (parts 38 and 39) and updates the page flags. */
 void update_item_menu_page_indicators(ItemMenuObject *obj)
 {
-    ItemMenuState *state;
+    ItemMenuState *menu_state;
     s32 clear_mask;
 
     if (obj->menu->page > 0) {
@@ -20,8 +20,8 @@ void update_item_menu_page_indicators(ItemMenuObject *obj)
         obj->parts[38]->handler = 0;
         obj->page_flags |= 2;
     }
-    state = obj->menu;
-    if (state->page < state->last_page) {
+    menu_state = obj->menu;
+    if (menu_state->page < menu_state->last_page) {
         clear_mask = -2;
         obj->page_flags &= clear_mask;
         obj->parts[39]->handler = menu_right_marker_commands;

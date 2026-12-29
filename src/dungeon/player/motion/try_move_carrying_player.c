@@ -31,12 +31,12 @@ struct SpriteFrameState;
 
 /* Attempts a move and updates the actor position, animation, and movement state. */
 void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data) {
-    GameWork *dungeon_state;
+    GameWork *game_work;
     s16 move_result;
     u8 direction_index;
     u8 tile_x;
 
-    dungeon_state = &g_game_work;
+    game_work = &g_game_work;
     move_result = classify_adjacent_tile_height(actor_data->creature.facing, motion, sprite,
                            actor_data->creature.ground_height, HEIGHT_STEP);
 
@@ -57,7 +57,7 @@ void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, Spri
         if (move_result != STEP_DROP) {
             if (GAME_STATE->log.head.flags & LOG_RESTORE) {
                 g_dungeon_status.flags |= TURN_FAST;
-            } else if ((dungeon_state->buttons & PAD_CIRCLE) && check_fast_turn_allowed()) {
+            } else if ((game_work->controller.held & PAD_CIRCLE) && check_fast_turn_allowed()) {
                 g_dungeon_status.flags |= TURN_FAST;
             }
         }
@@ -89,7 +89,7 @@ void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, Spri
         append_packed_action_record(actor_data, LOG_ACTION_MOVE, 0, 0);
     } else {
         sprite->frameTable = player_carry_frames;
-        direction_index = NEAREST_DIRECTION(dungeon_state->view.camera_rotation.parts.viewAngle + actor_data->creature.facing);
+        direction_index = NEAREST_DIRECTION(game_work->view.camera_rotation.parts.viewAngle + actor_data->creature.facing);
         set_sprite_animation_frame(sprite, player_carry_frames[direction_index], 0, 1);
         player->actor.action_callback.player_handler = handle_carrying_player_input;
         return;

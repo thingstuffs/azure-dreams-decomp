@@ -1,6 +1,7 @@
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
 #include "shared/dungeon_status.h"
+#include "dungeon/item.h"
 #include "dungeon/level.h"
 #include "dungeon/player.h"
 #include "dungeon/player/category_action_handlers_data.h"
@@ -30,9 +31,7 @@ void advance_category_action_callback(PlayerRecord *player, ObjectPosition *unus
         if (bank != 0) {
             bank_selector_no_op(--bank);
         }
-        /* The handler is re-entered with the KSEG1 alias of the actor, so its
-         * `target == dungeon_player_actor` deferral test fails this time. */
-        if (callback((ActorRecord *)((unsigned long)actor | 0xA0000000), callback_data, 0, 0) != 0) {
+        if (callback(ITEM_TARGET_RESUMED(actor), callback_data, 0, 0) != 0) {
             player->pending_item_action = 0;
             player->actor.action_phase += 1;
             return;

@@ -15,12 +15,12 @@ void create_randomized_item_object(ActorRecord *body, ObjectPosition *source_pos
                    ActorRecord *actor)
 {
     ObjectNodeHeader *entity;
-    TossedItemMotionBody *work;
+    TossedItemMotionBody *motion;
     SpriteFrameState *render;
     ObjectPosition *position;
     ItemCategory *item_category_table;
     ItemCategory *item_category;
-    SpritePartCommand **results;
+    SpritePartCommand **icon_sources;
 
     entity = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (entity == 0) {
@@ -32,10 +32,10 @@ void create_randomized_item_object(ActorRecord *body, ObjectPosition *source_pos
 
     render = entity->sprite;
     render->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-    work = NODE_BODY(entity);
-    work->owner = body;
-    work->item = actor->creature.carried_item;
-    select_random_replacement_item(&work->item, actor);
+    motion = NODE_BODY(entity);
+    motion->owner = body;
+    motion->item = actor->creature.carried_item;
+    select_random_replacement_item(&motion->item, actor);
     actor->creature.carried_item.subtype = 0;
     actor->creature.carried_item.kind = 0;
 
@@ -44,26 +44,26 @@ void create_randomized_item_object(ActorRecord *body, ObjectPosition *source_pos
     position->y.w.i = source_pos->y.w.i;
     position->z.w.i = source_pos->z.w.i - 0x20;
 
-    work->velocity_x = barong_direction_vectors[FACING_DIRECTION(actor->creature.facing)].x << 18;
-    work->velocity_y = barong_direction_vectors[FACING_DIRECTION(actor->creature.facing)].y << 18;
-    work->velocity_z = -0x80000;
-    work->acceleration_z = 0x14900;
-    work->direction = FACING_DIRECTION(actor->creature.facing);
+    motion->velocity_x = barong_direction_vectors[FACING_DIRECTION(actor->creature.facing)].x << 18;
+    motion->velocity_y = barong_direction_vectors[FACING_DIRECTION(actor->creature.facing)].y << 18;
+    motion->velocity_z = -0x80000;
+    motion->acceleration_z = 0x14900;
+    motion->direction = FACING_DIRECTION(actor->creature.facing);
 
     render = entity->sprite;
     render->scale_x = render->scale_y = ONE;
     render->depth_bias = barong_direction_vectors[FACING_DIRECTION(actor->creature.facing)].y * 6;
 
     body->action_work.parts.high = 0x4D;
-    work->cell_x = source_pos->x.w.i / TILE_SIZE;
-    work->cell_y = source_pos->y.w.i / TILE_SIZE;
+    motion->cell_x = source_pos->x.w.i / TILE_SIZE;
+    motion->cell_y = source_pos->y.w.i / TILE_SIZE;
 
-    results = display_icon_commands;
+    icon_sources = display_icon_commands;
     item_category_table = item_category_groups;
     render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
 
-    item_category = &item_category_table[work->item.kind];
-    render->source = results[item_category->record_format == 0
-        ? item_category->records.full[work->item.subtype].icon_index
-        : item_category->records.brief[work->item.subtype].icon_index];
+    item_category = &item_category_table[motion->item.kind];
+    render->source = icon_sources[item_category->record_format == 0
+        ? item_category->records.full[motion->item.subtype].icon_index
+        : item_category->records.brief[motion->item.subtype].icon_index];
 }

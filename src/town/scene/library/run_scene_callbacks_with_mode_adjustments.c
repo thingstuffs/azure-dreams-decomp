@@ -9,7 +9,7 @@
 void set_fixed_scene_xy_by_player_angle(void) {
     TownResourceContext **root_ptr;
     TownResourceContext *root;
-    TownPositionState *state;
+    TownPositionState *position;
 
     root_ptr = &town_scene_root;
     (*root_ptr)->services->anyone_now_pos_get(TOWN_PERSON_MIA);
@@ -19,20 +19,20 @@ void set_fixed_scene_xy_by_player_angle(void) {
     root = *root_ptr;
     root->position->x = 11;
     root->position->y = 10;
-    state = root->position;
+    position = root->position;
 
-    switch (state->script_var_0) {
+    switch (position->script_var_0) {
     case 1:
         break;
     case 2:
-        state->x++;
+        position->x++;
         return;
     case 0:
     case 3:
-        state->x--;
+        position->x--;
         return;
     }
     root_ptr = &town_scene_root;
-    state = (*root_ptr)->position;
-    state->y--;
+    position = (*root_ptr)->position;
+    position->y--;
 }

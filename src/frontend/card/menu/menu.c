@@ -4,9 +4,9 @@
 #include "main/data.h"
 
 /* Decrement the record's counter and replace its pointer when the counter becomes negative. */
-void decrement_card_menu_countdown(CardChooserBody *record_data) {
-    record_data->format_countdown--;
-    if (record_data->format_countdown < 0) {
-        NODE_HEADER(record_data)->update_callback = card_boot_format_card_and_show_result;
+void decrement_card_menu_countdown(CardChooserBody *chooser) {
+    chooser->format_countdown--;
+    if (chooser->format_countdown < 0) {
+        NODE_HEADER(chooser)->update_callback = card_boot_format_card_and_show_result;
     }
 }

@@ -15,9 +15,8 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Updates timed movement, returns the entity to its tile, and restores its animation. */
-/* Applies Ghosh's pending HP change, animates damped recoil, then recenters it and updates its action
- * state. */
+/* Applies the HP change with a damped recoil and recenters the actor; at zero HP starts the defeat sequence in mode
+ * 0, else just resumes its actions. */
 void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite,
     ActorRecord *actor) {
     s32 state;
@@ -37,7 +36,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         body->action_phase++;
         if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            if (body->tail.scratch.ghosh.progress.parts.mode != 0) {
+            if (body->tail.scratch.ghosh.mode != 0) {
                 body->action_phase = 0;
                 body->action_callback.handler = update_main_actor_action_and_facing;
                 return;
@@ -107,7 +106,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            if (body->tail.scratch.ghosh.progress.parts.mode == 0) {
+            if (body->tail.scratch.ghosh.mode == 0) {
                 body->action_phase = 0;
                 begin_actor_defeat_with_frames(body, motion, sprite, ghosh_defeat_direction_frames);
                 return;

@@ -4,7 +4,7 @@
 #include "shared/town_root.h"
 #include "town.h"
 /* Call the town service tw_sd_sq_ld_call with 0x11 and 0x200. */
-void call_scene_service_pair_a(void)
+void load_weapon_shop_sound_sequence_11(void)
 {
     town_scene_root->services->tw_sd_sq_ld_call(0x11, 0x200);
 }

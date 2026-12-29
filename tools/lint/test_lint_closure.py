@@ -387,6 +387,122 @@ class AcceptedSitesTests(unittest.TestCase):
         self.assertEqual(C.sdk_functions(root), {'RotMatrix'})
 
 
+class MissingResultTests(unittest.TestCase):
+    """Hand-written -Wreturn-type rows: one test for each condition, and the fault the class is watched for."""
+
+    RET = '-Wreturn-type'
+    REASON = 'the original sets no result here; five callers in C, none reads it'
+    SOURCE = ('#include "a.h"\n'
+              's32 poll(s32 mode)\n'
+              '{\n'
+              '    if (mode) {\n'
+              '        /* BUG: retail sets no result on this path; no caller reads one. */\n'
+              '        drain();\n'
+              '    } else {\n'
+              '        return 2;\n'
+              '    }\n'
+              '}\n')
+    CALLER = ('void loop(s32 n)\n{\n    poll(2);\n    while (n) {\n        if (n & 1)\n            poll(n);\n        else\n'
+              '            poll(1);\n        switch (n) {\n        case 3: (void)poll(3); break;\n        }\n        n--;\n    }\n}\n')
+
+    def tree(self, source=None, caller=None, row=None, stamp=True, header='s32 poll(s32 mode);\n'):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        for folder in ('tools/lint', 'src', 'include'):
+            (root / folder).mkdir(parents=True)
+        git(root, 'init', '-q')
+        (root / 'include/a.h').write_text('/* poll says 2 */\n' + header)
+        git(root, 'add', '-A'); git(root, 'commit', '-qm', 'base')
+        (root / 'src/a.c').write_text(self.SOURCE if source is None else source)
+        (root / 'src/b.c').write_text(self.CALLER if caller is None else caller)
+        row = '\t'.join([self.RET, 'src/a.c', 'poll', '1', '', self.REASON]) if row is None else row
+        (root / C.ACCEPTED).write_text((C.STAMP + C.stamp_of(None) + '\n' if stamp else '')
+                                       + C.ACCEPTED_HEADER + '\n' + row + '\n')
+        return root
+
+    def rising(self, sites=('src/a.c:10:1',), message=C.NO_RESULT):
+        return [dict(finding('src/a.c', 'poll', self.RET, list(sites)), messages=message)]
+
+    def gate(self, root, head=None, **more):
+        with redirect_stdout(io.StringIO()) as out:
+            code = C.report([], self.rising() if head is None else head, [], [], {}, 0,
+                            accepted=C.accepted_rows(root, 'HEAD'),
+                            reasons=C.read_reasons((root / C.ACCEPTED).read_text()), tree=root, **more)
+        return code, out.getvalue()
+
+    def refused(self, root, why, head=None):
+        code, out = self.gate(root, head)
+        self.assertEqual(code, 1, out)
+        self.assertIn(why, out)
+
+    def test_a_row_that_meets_every_condition_is_honoured(self):
+        code, out = self.gate(self.tree())
+        self.assertEqual(code, 0, out)
+        self.assertIn('accepted -Wreturn-type src/a.c poll: sites 0 -> 1', out)
+
+    def test_a_missing_result_without_a_row_fails(self):
+        self.refused(self.tree(row=''), 'NEW -Wreturn-type src/a.c poll')
+
+    def test_the_row_needs_a_reason(self):
+        for reason in ('', '\t', '\t  '):
+            self.refused(self.tree(row='\t'.join([self.RET, 'src/a.c', 'poll', '1']) + reason), 'gives its reason in column 6')
+
+    def test_the_row_needs_the_stamp(self):
+        self.refused(self.tree(stamp=False), 'no --write-accepted stamp')
+
+    def test_the_row_accepts_one_site_only(self):
+        self.refused(self.tree(row='\t'.join([self.RET, 'src/a.c', 'poll', '2', '', self.REASON])), 'accepts one site')
+        self.refused(self.tree(), 'NEW -Wreturn-type', self.rising(('src/a.c:8:1', 'src/a.c:10:1')))
+
+    def test_a_bare_return_is_not_a_missing_result(self):
+        self.refused(self.tree(), 'a message other than',
+                     self.rising(message="'return' with no value, in function returning non-void"))
+        self.refused(self.tree(), 'a message other than',
+                     self.rising(message=C.NO_RESULT + " | 'return' with no value, in function returning non-void"))
+
+    def test_the_routine_says_so_itself(self):
+        plain = self.SOURCE.replace('BUG: retail', 'Retail')
+        self.refused(self.tree(source=plain), 'no `BUG:` comment')
+        above = '/* BUG: of the routine above. */\n' + plain
+        self.refused(self.tree(source=above), 'no `BUG:` comment', self.rising(('src/a.c:11:1',)))
+
+    def test_a_result_that_is_read_refuses_the_row(self):
+        for text in ('void f(void)\n{\n    s32 x = poll(1);\n}\n',
+                     's32 f(void)\n{\n    return poll(1);\n}\n',
+                     'void f(void)\n{\n    if (poll(1)) g();\n}\n',
+                     'void f(void)\n{\n    x = (s32)poll(1);\n}\n',
+                     'void f(void)\n{\n    g(1, poll(1));\n}\n',
+                     'void f(void)\n{\n    x = y ? 1 : poll(1);\n}\n',
+                     'void f(void)\n{\n    x = poll(1) + 1;\n}\n',
+                     'void f(void)\n{\n    while (!poll(1));\n}\n'):
+            self.refused(self.tree(caller=text), 'a result may be read: src/b.c:3')
+
+    def test_an_address_or_a_macro_may_read_it(self):
+        self.refused(self.tree(caller='s32 (*table[1])(s32) = { poll };\n'), 'named without a call')
+        self.refused(self.tree(header='s32 poll(s32 mode);\n#define WAIT() \\\n    poll(1);\n'), 'named in a preprocessor line')
+
+    def test_comments_strings_and_longer_names_are_no_reads(self):
+        text = '/* x = poll(1) */\nvoid f(void)\n{\n    puts("poll(1) + 1");\n    y = poll_all(1);\n    default_: poll(2);\n}\n'
+        self.assertEqual(self.gate(self.tree(caller=text))[0], 0)
+
+    def test_other_classes_are_still_refused(self):
+        self.refused(self.tree(row='\t'.join(['-Wint-conversion', 'src/a.c', 'poll', '1', '', self.REASON])),
+                     'class cannot be accepted')
+
+    def test_write_accepted_stamps_a_hand_written_row_and_makes_none(self):
+        root = self.tree(stamp=False)
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(C.report([], self.rising(), [], [], {}, 0, write_root=root, base='HEAD', tree=root,
+                                      reasons=C.read_reasons((root / C.ACCEPTED).read_text())), 0)
+        self.assertIn('\t'.join([self.RET, 'src/a.c', 'poll', '1', '', self.REASON]), (root / C.ACCEPTED).read_text())
+        self.assertEqual(self.gate(root)[0], 0)
+        root = self.tree(row='')
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(C.report([], self.rising(), [], [], {}, 0, write_root=root, base='HEAD', tree=root), 1)
+        self.assertNotIn('poll', (root / C.ACCEPTED).read_text())
+
+
 class RecordedRenamePairTests(unittest.TestCase):
     """A small file renamed with its function changes too much for git -M; names.tsv pairs it."""
 

@@ -6,18 +6,19 @@
 #include "engine/node.h"
 #include "town/menu/object.h"
 
-/* Creates a town effect that shows a copy of the source sprite for five ticks. */
+/* Create a town effect with the source sprite's image and flags. Its five-tick timer can be cut short by the removal
+ * check. */
 void create_timed_effect_object(TownObjectRecord *owner, ObjectPosition *position, SpriteFrameState *source_sprite) {
     TownObjectRecord *objectState;
     ObjectNodeHeader *createdObject;
-    SpriteFrameState *objectData;
+    SpriteFrameState *sprite;
 
     createdObject = create_town_effect_object(NODE_HEADER(owner), position, retire_object_on_check_or_timeout, 0);
     objectState = NODE_BODY(createdObject);
     if (createdObject != NULL) {
-        objectData = createdObject->sprite;
-        objectData->source = source_sprite->source;
-        objectData->flags = source_sprite->flags;
+        sprite = createdObject->sprite;
+        sprite->source = source_sprite->source;
+        sprite->flags = source_sprite->flags;
         register_node_if_unregistered(objectState, project_sprite_chain);
         objectState->timer = 5;
     }

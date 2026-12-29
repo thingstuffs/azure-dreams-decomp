@@ -35,7 +35,7 @@
 enum GlacierIcePhase {
     GLACIER_ICE_BEGIN = 0, /* play the sound and set the ticks; off screen go to CREATE */
     GLACIER_ICE_BLOW = 1, /* blow cold particles */
-    GLACIER_ICE_CREATE = 2, /* create the ice when the tile ahead is free */
+    GLACIER_ICE_CREATE = 2, /* create the ice if it can stand on the tile ahead */
     GLACIER_ICE_TURN_AWAY = 3, /* turn half around */
     GLACIER_ICE_PAUSE = 4, /* wait ten ticks; off screen go on at once */
     GLACIER_ICE_PLAY = 5, /* play the frames */
@@ -46,8 +46,28 @@ enum GlacierIcePhase {
     GLACIER_ICE_NO_ROOM = 0x10, /* the ice cannot stand on the tile ahead: wait thirty ticks, then end */
 };
 
-/* Glacier makes ice on the tile ahead, which slides on and pushes an actor along, then spins and spends MP. If the
- * tile is blocked there is no ice and no spin, but the MP is spent. */
+static __inline__ void update_glacier_half_turn(ActorRecord *actor, ActorRecord *entity)
+{
+    s32 spin_angle;
+
+    actor->action_timer++;
+    if ((actor->action_timer & 3) == 0) {
+        spin_angle = entity->creature.facing;
+        spin_angle += ANGLE_STEP;
+        if (spin_angle >= ANGLE_FULL_TURN) {
+            spin_angle -= ANGLE_FULL_TURN;
+        }
+        entity->creature.facing = spin_angle;
+    }
+    if (actor->action_timer != 0x13) {
+        return;
+    }
+    actor->action_timer = 0;
+    actor->action_phase++;
+}
+
+/* Glacier makes ice on the tile ahead that slides on and can push an actor along; meanwhile Glacier turns half
+ * around twice, and spends MP after the ice is gone. A blocked tile means no ice or turning, but MP is still spent. */
 void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *entity) {
     SVECTOR offsets;
     u16 collision_flags;
@@ -55,15 +75,12 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
     s32 particle_index;
     s32 x;
     s32 y;
-    s32 target_x;
-    s32 target_y;
     ObjectNodeHeader *particle;
     CollidingSpriteParticleBody *particle_work;
     SpriteFrameState *sprite;
     ObjectPosition *particle_transform;
     SpriteFrameState *owner;
     ActorDirectionStep *directions;
-    s32 spin_angle;
 
     switch (actor->action_phase) {
     case GLACIER_ICE_BEGIN:
@@ -149,17 +166,15 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
             animation->flags &= ~SPRITE_ANIM_PAUSED;
         }
 
-        if (!(actor->action_timer != 0x0A && !(animation->flags & SPRITE_OFFSCREEN))) {
+        if (actor->action_timer == 0x0A || (animation->flags & SPRITE_OFFSCREEN)) {
             directions = glacier_direction_offsets;
             actor->tail.scratch.glacier.action_marker = 0;
             x = motion->x.w.i +
                 (directions[FACING_DIRECTION(entity->creature.facing)].x << TILE_SHIFT);
             y = motion->y.w.i +
                 (directions[FACING_DIRECTION(entity->creature.facing)].y << TILE_SHIFT);
-            target_x = x;
-            target_y = y;
 
-            if (is_position_blocked_or_without_floor(target_x, target_y,
+            if (is_position_blocked_or_without_floor(x, y,
                                    motion->z.w.i) != 0) {
                 actor->tail.scratch.glacier.action_marker = 1;
             }
@@ -183,11 +198,11 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
                 }
             }
             if (actor->tail.scratch.glacier.action_marker == 0) {
-                floor_height = sample_terrain_surface_height(target_x, target_y,
-                                     motion->z.w.i - 0x20);
+                floor_height = sample_terrain_surface_height(x, y,
+                                     motion->z.w.i - HEIGHT_STEP);
                 if (floor_height >= TERRAIN_NO_FLOOR ||
-                    floor_height > motion->z.w.i + 0x20 ||
-                    floor_height < motion->z.w.i - 0x20) {
+                    floor_height > motion->z.w.i + HEIGHT_STEP ||
+                    floor_height < motion->z.w.i - HEIGHT_STEP) {
                     actor->tail.scratch.glacier.action_marker = 1;
                 }
             }
@@ -221,22 +236,7 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
         return;
 
     case GLACIER_ICE_TURN_AWAY:
-        actor->action_timer++;
-        if ((actor->action_timer & 3) == 0) {
-
-            spin_angle = entity->creature.facing;
-            spin_angle += ANGLE_STEP;
-
-            if (spin_angle >= ANGLE_FULL_TURN) {
-                spin_angle -= ANGLE_FULL_TURN;
-            }
-            entity->creature.facing = spin_angle;
-        }
-        if (actor->action_timer != 0x13) {
-            return;
-        }
-        actor->action_timer = 0;
-        actor->action_phase++;
+        update_glacier_half_turn(actor, entity);
         return;
 
     case GLACIER_ICE_PAUSE:
@@ -246,7 +246,7 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
         }
         actor->action_timer = 0;
         actor->action_phase++;
-        SELECT_VIEW_FRAMES(animation, glacier_frame_set_1, entity->creature.facing);
+        SELECT_VIEW_FRAMES(animation, glacier_alt_direction_frames, entity->creature.facing);
         return;
 
     case GLACIER_ICE_PLAY:
@@ -267,22 +267,7 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
         return;
 
     case GLACIER_ICE_TURN_BACK:
-        actor->action_timer++;
-        if ((actor->action_timer & 3) == 0) {
-
-            spin_angle = entity->creature.facing;
-            spin_angle += ANGLE_STEP;
-
-            if (spin_angle >= ANGLE_FULL_TURN) {
-                spin_angle -= ANGLE_FULL_TURN;
-            }
-            entity->creature.facing = spin_angle;
-        }
-        if (actor->action_timer != 0x13) {
-            return;
-        }
-        actor->action_timer = 0;
-        actor->action_phase++;
+        update_glacier_half_turn(actor, entity);
         return;
 
     case GLACIER_ICE_WAIT_ICE:

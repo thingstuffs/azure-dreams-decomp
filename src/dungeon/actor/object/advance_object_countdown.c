@@ -5,7 +5,8 @@
 #include "dungeon/actor/object.h"
 
 
-/* Decrements an object's countdown and invokes both handlers when it expires. */
+/* When the countdown runs out, restore the person's animation table, select the directional animation and install
+ * the script handler. */
 void install_object_handler_after_countdown(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     object->timer--;
     if (object->timer <= 0) {

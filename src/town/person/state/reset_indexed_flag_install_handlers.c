@@ -13,7 +13,7 @@
  * inverted mirroring. */
 void install_flipped_actor_tables_on_anim_done(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        set_direction_animations(object, sprite, person_menu_object_entries);
+        set_direction_animations(object, sprite, cherrl_in_bed_animation_entries);
         object_index_slots[object->slot].motion_id = 0;
         object->state_handlers = town_actor_mode_13_state_handlers;
         object->indexed_handlers = town_actor_mode_13_indexed_handlers;

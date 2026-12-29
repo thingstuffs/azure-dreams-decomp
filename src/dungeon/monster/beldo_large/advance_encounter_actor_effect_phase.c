@@ -14,11 +14,10 @@
 #include "dungeon/effect/particle.h"
 #include "sdk/libc.h"
 
-/* Updates the effect phases, particle bursts, movement, and directional sprite. */
-/* Shrinks Beldo while emitting particles, sustains spark bursts, then turns, moves, and hides the
- * encounter sprite. */
+/* Shrinks Beldo for 120 ticks amid particles, adds sparks, then only sparks until other code moves the phase on;
+ * later phases turn, move and hide the sprite. */
 void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
-    u16 distance;
+    u16 facing_flags;
     s32 direction;
     s32 count;
     s32 phase_active;
@@ -26,36 +25,36 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
     s16 turned_angle;
     u16 angle;
     u8 phase;
-    ActorRecord *heading;
-    ActorRecord *linked_entity;
-    SpriteFrameState *linked_object;
-    u32 common_page;
-    s16 *table_page;
+    ActorRecord *beldo_actor;
+    ActorRecord *familiar;
+    SpriteFrameState *familiar_sprite;
+    u32 view_angle;
+    s16 *direction_offsets;
     u16 table_angle;
     u32 table_index;
 
-    heading = NODE_BODY(beldo_actor_node);
+    beldo_actor = NODE_BODY(beldo_actor_node);
     for (count = 1; count >= 0; count--) {
-        linked_entity = dungeon_player_actor->tail.player.familiars[count];
-        if (linked_entity != NULL) {
-            linked_object = NODE_HEADER(linked_entity)->sprite;
-            linked_object->flags &= ~SPRITE_UPDATED_THIS_FRAME;
+        familiar = dungeon_player_actor->tail.player.familiars[count];
+        if (familiar != NULL) {
+            familiar_sprite = NODE_HEADER(familiar)->sprite;
+            familiar_sprite->flags &= ~SPRITE_UPDATED_THIS_FRAME;
         }
     }
     phase = actor->action_id;
     switch (phase) {
     case 0:
     {
-        s32 shrink_step;
-        heading->creature.facing = get_rounded_facing_and_rounding_flag(
+        s32 shrink_offset_z;
+        beldo_actor->creature.facing = get_rounded_facing_and_rounding_flag(
             sprite->tile_x, sprite->tile_y,
-            reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
+            reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
         actor->action_timer++;
         sprite->scale_y -= 0x14;
         sprite->scale_x -= 0x14;
-        shrink_step = -(sprite->scale_y << 6) / 0x1000;
+        shrink_offset_z = -(sprite->scale_y << 6) / ONE;
         for (count = 0; count < 6; count++) {
-            create_random_velocity_child_effect(NODE_HEADER(actor), 0xFFFFFF, 0xE, 0, 0, shrink_step);
+            create_random_velocity_child_effect(NODE_HEADER(actor), 0xFFFFFF, 0xE, 0, 0, shrink_offset_z);
         }
         if (actor->action_timer == 1)
             play_sound_if_enabled(AUDIO_FADE_SEQUENCE_FAST);
@@ -68,13 +67,13 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
     }
     case 1:
     {
-        s32 burst_step;
-        heading->creature.facing = get_rounded_facing_and_rounding_flag(
+        s32 burst_offset_z;
+        beldo_actor->creature.facing = get_rounded_facing_and_rounding_flag(
             sprite->tile_x, sprite->tile_y,
-            reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
-        burst_step = -(sprite->scale_y << 6) / 0x1000;
+            reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
+        burst_offset_z = -(sprite->scale_y << 6) / ONE;
         for (count = 0; count < 6; count++) {
-            create_random_velocity_child_effect(NODE_HEADER(actor), 0xFFFFFF, 0xE, 0, 0, burst_step);
+            create_random_velocity_child_effect(NODE_HEADER(actor), 0xFFFFFF, 0xE, 0, 0, burst_offset_z);
         }
         actor->action_timer++;
         if (!(actor->action_timer & 1)) {
@@ -100,22 +99,22 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
     case 4:
         turn_ticks = ++actor->action_timer;
         if ((turn_ticks == 3) || (turn_ticks == 6) || (turn_ticks == 9) || (turn_ticks == 0xC)) {
-            angle = heading->creature.facing;
+            angle = beldo_actor->creature.facing;
             turned_angle = angle - ANGLE_STEP;
             angle = turned_angle;
             if (turned_angle < 0)
                 angle += ANGLE_FULL_TURN;
-            heading->creature.facing = angle;
+            beldo_actor->creature.facing = angle;
         }
         if (actor->action_timer < 0xE)
             break;
         actor->action_timer = 0;
-        table_page = beldo_large_direction_offsets; actor->action_id++;
-        table_angle = heading->creature.facing;
+        direction_offsets = beldo_large_direction_offsets; actor->action_id++;
+        table_angle = beldo_actor->creature.facing;
         table_index = FACING_DIRECTION(table_angle);
-        position->velocity_x.v = table_page[table_index * 2] * 0x30000;
-        table_index = FACING_DIRECTION(heading->creature.facing);
-        position->velocity_y.v = table_page[table_index * 2 + 1] * 0x30000;
+        position->velocity_x.v = direction_offsets[table_index * 2] * 0x30000;
+        table_index = FACING_DIRECTION(beldo_actor->creature.facing);
+        position->velocity_y.v = direction_offsets[table_index * 2 + 1] * 0x30000;
         break;
     case 5:
         position->x.v += position->velocity_x.v;
@@ -136,8 +135,8 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
     if (beldo_actor_node != 0) {
         s16 sprite_direction;
         s32 old_direction;
-        common_page = g_game_work.view.camera_rotation.parts.viewAngle;
-        direction = NEAREST_DIRECTION((s32)common_page + heading->creature.facing);
+        view_angle = g_game_work.view.camera_rotation.parts.viewAngle;
+        direction = NEAREST_DIRECTION((s32)view_angle + beldo_actor->creature.facing);
         old_direction = actor->sprite_direction;
         sprite_direction = direction;
         if (old_direction != sprite_direction) {

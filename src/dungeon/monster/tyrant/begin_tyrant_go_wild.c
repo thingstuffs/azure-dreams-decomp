@@ -12,50 +12,50 @@
 
 /* Starts Tyrant's rage once no activity is pending, and shows its message. */
 void begin_tyrant_go_wild(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 burst;
+    s32 tile_mask;
     void *msg;
     void *msg_actor;
-    void *msg_handle;
-    u8 flags71;
-    u8 call_a0;
-    u8 call_a1;
-    s32 call_flags;
-    ActorRecord *work;
-    void *work_arg;
-    SpriteFrameState *part_b;
+    void *message_start;
+    u8 queue_state;
+    u8 tile_x;
+    u8 tile_y;
+    s32 player_side;
+    ActorRecord *body_alias;
+    void *raw_body;
+    SpriteFrameState *sprite_alias;
 
-    flags71 = actor->creature.movement_queue_state;
-    work_arg = body;
-    work = work_arg;
-    actor->creature.movement_queue_state = flags71 & PATH_LENGTH_MASK;
-    part_b = sprite;
+    queue_state = actor->creature.movement_queue_state;
+    raw_body = body;
+    body_alias = raw_body;
+    actor->creature.movement_queue_state = queue_state & PATH_LENGTH_MASK;
+    sprite_alias = sprite;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (has_pending_dungeon_activity(actor) == 0)) {
-        work->action_callback.handler = 0;
-        work->action_id = TYRANT_STATE_GO_WILD;
-        work->action_phase = 0;
-        work->action_timer = 0;
-        if (!(work->action_state_flags & TYRANT_WILD)) {
-            work->action_data.halves.high = part_b->clut;
-            work->tail.scratch.tyrant.element = actor->creature.property_flags & ACTOR_ELEMENT_MASK;
+        body_alias->action_callback.handler = 0;
+        body_alias->action_id = TYRANT_STATE_GO_WILD;
+        body_alias->action_phase = 0;
+        body_alias->action_timer = 0;
+        if (!(body_alias->action_state_flags & TYRANT_WILD)) {
+            body_alias->action_data.halves.high = sprite_alias->clut;
+            body_alias->tail.scratch.tyrant.element = actor->creature.property_flags & ACTOR_ELEMENT_MASK;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         actor->creature.pending_turn_updates--;
-        call_flags = actor->creature.state_flags & ACTOR_PLAYER_SIDE;
-        call_a0 = part_b->tile_x;
-        call_a1 = part_b->tile_y;
-        burst = TILE_OTHER_SIDE_COUNT_MASK;
-        if (call_flags) {
-            burst = TILE_PLAYER_SIDE_COUNT_MASK;
+        player_side = actor->creature.state_flags & ACTOR_PLAYER_SIDE;
+        tile_x = sprite_alias->tile_x;
+        tile_y = sprite_alias->tile_y;
+        tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
+        if (player_side) {
+            tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
-        update_map_cell_flags_with_item_limit(call_a0, call_a1, burst);
+        update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
         actor->creature.state_flags &= ~ACTOR_PLAYER_SIDE;
-        set_tile_flags_or_count_occupant(part_b->tile_x, part_b->tile_y, TILE_OTHER_SIDE_COUNT_MASK);
-        SELECT_VIEW_FRAMES(part_b, tyrant_go_wild_direction_frames, actor->creature.facing);
+        set_tile_flags_or_count_occupant(sprite_alias->tile_x, sprite_alias->tile_y, TILE_OTHER_SIDE_COUNT_MASK);
+        SELECT_VIEW_FRAMES(sprite_alias, tyrant_go_wild_direction_frames, actor->creature.facing);
         msg = get_unused_text_buffer();
         msg_actor = actor;
-        msg_handle = msg;
-        msg = append_entity_display_text(msg_actor, msg_handle);
+        message_start = msg;
+        msg = append_entity_display_text(msg_actor, message_start);
         clear_byte_and_advance(expand_text_control_codes(tyrant_go_wild_suffix_text, msg));
-        display_text_with_fullwidth_adjustment(msg_handle);
+        display_text_with_fullwidth_adjustment(message_start);
     }
 }

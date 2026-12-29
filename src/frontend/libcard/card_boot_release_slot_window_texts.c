@@ -3,7 +3,7 @@
 #include "frontend/libcard/slot_list.h"
 #include "slus.h"
 
-/* Release and clear the text of display slots 1-3, then clear slot 4's text. */
+/* Pass the texts of entries 1 to 3 to the empty release hook and clear the draw commands of entries 1 to 4. */
 void card_boot_release_slot_window_texts(CardSlotWindow *window) {
     s32 slotIndex;
 

@@ -7,10 +7,8 @@
 #include "town/shop.h"
 #include "town/shop/item_lookup.h"
 
-/*
- * Moves halfway toward view_reference_entity with a Z offset of 0x200000 each update. After
- * countdown expiry, when item processing fails, restores the target height and selects the next
- * height-band state.
+/* Moves halfway toward a point 32 units above the player; when the timer ends it adds the item to the item list, or
+ * drops it if the list is full.
  */
 void move_item_to_player_and_try_pickup(TownObjectRecord *actor, MovingCollider *collider,
                    ObjectPosition *motion, SpriteFrameState *sprite)

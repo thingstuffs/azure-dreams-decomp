@@ -21,16 +21,17 @@
 
 /* Draws the map dots for the player, monsters in sight, and known or revealed items, elevators and traps, after any
  * map redraw the floor flags ask for. */
-void draw_floor_map_dots(u32 *ordering_table, InactiveTypeTwelveObjectBody *unused_object) {
+void draw_floor_map_dots(u32 *ordering_table, MapViewportTransition *unused_object) {
     SpriteColor colour;
     ActorRecord *head;
     ActorRecord *entry;
-    long playerAndIndex;
+    long index;
     SpriteFrameState *player;
     GameWork *system;
     DungeonItemPosition *mapEntry;
     DungeonFloorMarker *objectEntry;
-    DungeonItemEntry *info;
+    DungeonItemEntry *ground_items;
+    DungeonItemEntry *traps;
     DungeonFloorObjectPosition *position;
     s32 brightness;
     SpriteColor *firstColour;
@@ -83,14 +84,14 @@ void draw_floor_map_dots(u32 *ordering_table, InactiveTypeTwelveObjectBody *unus
             union { long value; } markerKind = {0};
             /* UNION: The initialized kind local accumulates the marker choice for this entry. */
             union { long value; } kind = {0};
-            /* UNION: The initialized object local holds the sprite used for visibility and tile coordinates. */
-            union { SpriteFrameState *value; } object = {0};
+            /* UNION: The initialized sprite local holds the sprite used for visibility and tile coordinates. */
+            union { SpriteFrameState *value; } monster_sprite = {0};
             if ((s8)entry->creature.species > 0) {
-                object.value = NODE_HEADER(entry)->sprite;
+                monster_sprite.value = NODE_HEADER(entry)->sprite;
                 if (!(dungeon_floor_flags & FLOOR_MONSTERS_VISIBLE)) {
-                    if (object.value->room_index < 0 ||
-                        object.value->room_index != reference_tile_object.room_index) {
-                        distance = get_tile_chebyshev_distance(object.value,
+                    if (monster_sprite.value->room_index < 0 ||
+                        monster_sprite.value->room_index != reference_tile_object.room_index) {
+                        distance = get_tile_chebyshev_distance(monster_sprite.value,
                                                  &reference_tile_object);
                         if (distance >= 4) {
                             continue;
@@ -100,7 +101,7 @@ void draw_floor_map_dots(u32 *ordering_table, InactiveTypeTwelveObjectBody *unus
 
                 kind.value = 0;
                 if ((entryType.value = entry->creature.species) == MONSTER_MANOEVA) {
-                    if ((entryFlag.value = entry->tail.scratch.common.unk_AC.parts.action_marker) != 0) {
+                    if ((entryFlag.value = entry->tail.scratch.manoeva.disguised) != 0) {
                         kind.value = 2;
                     } else {
                         kind.value = 1;
@@ -117,7 +118,7 @@ void draw_floor_map_dots(u32 *ordering_table, InactiveTypeTwelveObjectBody *unus
                         colour.c.b = brightness;
                         colour.c.r = 0;
                     }
-                    append_map_dot_tile(object.value->tile_x, object.value->tile_y, &colour, ordering_table);
+                    append_map_dot_tile(monster_sprite.value->tile_x, monster_sprite.value->tile_y, &colour, ordering_table);
                     if (markerKind.value == 2) {
                         colour.c.b = 0;
                         colour.c.r = brightness;
@@ -126,53 +127,53 @@ void draw_floor_map_dots(u32 *ordering_table, InactiveTypeTwelveObjectBody *unus
             }
         }
     }
-    playerAndIndex = 0;
+    index = 0;
     mapEntry = dungeon_ground_item_positions;
-    info = dungeon_ground_items;
+    ground_items = dungeon_ground_items;
     colour.c.b = brightness;
     colour.c.r = 0;
     do {
-        if (info[playerAndIndex].kind != ITEM_KIND_NONE) {
+        if (ground_items[index].kind != ITEM_KIND_NONE) {
             if ((dungeon_floor_flags & FLOOR_ITEMS_VISIBLE) ||
-                get_packed_tile_height(mapEntry[playerAndIndex].x,
-                              mapEntry[playerAndIndex].y)) {
-                append_map_dot_tile(mapEntry[playerAndIndex].x,
-                              mapEntry[playerAndIndex].y, &colour, ordering_table);
+                get_packed_tile_height(mapEntry[index].x,
+                              mapEntry[index].y)) {
+                append_map_dot_tile(mapEntry[index].x,
+                              mapEntry[index].y, &colour, ordering_table);
             }
         }
-        playerAndIndex++;
-    } while (playerAndIndex < GROUND_ITEM_COUNT);
+        index++;
+    } while (index < GROUND_ITEM_COUNT);
 
-    playerAndIndex = 0;
+    index = 0;
     objectEntry = dungeon_floor_marker_entries;
     colour.c.b = 0;
     colour.c.g = brightness;
-    for (; playerAndIndex < 4 && objectEntry[playerAndIndex].kind == FLOOR_MARKER_ELEVATOR; playerAndIndex++) {
+    for (; index < 4 && objectEntry[index].kind == FLOOR_MARKER_ELEVATOR; index++) {
         if ((dungeon_floor_flags & FLOOR_ELEVATOR_VISIBLE) ||
-            get_packed_tile_height(objectEntry[playerAndIndex].x,
-                          objectEntry[playerAndIndex].y)) {
-            append_map_dot_tile((u16)objectEntry[playerAndIndex].x,
-                          (u16)objectEntry[playerAndIndex].y, &colour, ordering_table);
+            get_packed_tile_height(objectEntry[index].x,
+                          objectEntry[index].y)) {
+            append_map_dot_tile((u16)objectEntry[index].x,
+                          (u16)objectEntry[index].y, &colour, ordering_table);
         }
     }
 
-    playerAndIndex = 0;
+    index = 0;
     position = dungeon_floor_object_positions;
-    info = floor_objects;
+    traps = floor_objects;
     colour.c.g = 0x20;
     colour.c.r = colour.c.b = brightness;
     do {
-        if (info[playerAndIndex].kind != ITEM_KIND_NONE &&
-            info[playerAndIndex].subtype != 0 &&
-            !(info[playerAndIndex].flags & TRAP_STAYS_HIDDEN)) {
+        if (traps[index].kind != ITEM_KIND_NONE &&
+            traps[index].subtype != 0 &&
+            !(traps[index].flags & TRAP_STAYS_HIDDEN)) {
             if ((dungeon_floor_flags & FLOOR_TRAPS_VISIBLE) ||
-                (!(info[playerAndIndex].flags & TRAP_HIDDEN) &&
-                 get_packed_tile_height(position[playerAndIndex].x,
-                               position[playerAndIndex].y))) {
-                append_map_dot_tile(position[playerAndIndex].x,
-                              position[playerAndIndex].y, &colour, ordering_table);
+                (!(traps[index].flags & TRAP_HIDDEN) &&
+                 get_packed_tile_height(position[index].x,
+                               position[index].y))) {
+                append_map_dot_tile(position[index].x,
+                              position[index].y, &colour, ordering_table);
             }
         }
-        playerAndIndex++;
-    } while (playerAndIndex < 0x20);
+        index++;
+    } while (index < FLOOR_OBJECT_COUNT);
 }

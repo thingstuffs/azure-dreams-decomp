@@ -12,11 +12,11 @@
 
 /* Initializes town resources and stores their pointers in the runtime. */
 void init_object_set_runtime_pointers(void) {
-    s16 *position;
+    s16 *dependency_ids;
     TownResourceContext *runtime;
 
-    position = scene_dependency_ids;
-    update_dependent_script_flags(scene_dependency_ids[0], position[1], position[2]);
+    dependency_ids = scene_dependency_ids;
+    update_dependent_script_flags(scene_dependency_ids[0], dependency_ids[1], dependency_ids[2]);
     init_town_map_sets_building_and_doors();
     build_object_set_and_select_lists(active_object_sets, scene_object_set_work_buffer, scene_object_select_list);
     runtime = town_scene_root;

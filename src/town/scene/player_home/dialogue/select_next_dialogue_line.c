@@ -15,20 +15,21 @@
 
 /* Pick the home dialogue from progress flags, deepest floor and town state; each first invitation sets its once-only
  * flag. */
-s8 *select_next_dialogue_line(void) {
-    s32 initial;
-    s32 value;
+u8 *select_next_dialogue_line(void) {
+    s32 repeat_visit;
+    s32 service_result;
+    s32 selected_entry;
 
-    initial = 0;
+    repeat_visit = 0;
     if (get_script_flag_mask(Ft_home01_rees_once) == 0) {
         set_script_flag_bit(Ft_home01_rees_once);
     } else {
-        initial = 1;
+        repeat_visit = 1;
     }
 
-    if (get_script_flag_mask(initial) == 0 && get_deepest_floor() != 0) {
+    if (get_script_flag_mask(repeat_visit) == 0 && get_deepest_floor() != 0) {
         TownResourceContext *root;
-        TownEventState *state;
+        TownEventState *event_state;
 
         if (get_deepest_floor() >= 5) {
             if (get_script_flag_mask(Ftt_fkoya_isaku_scene00_first) == 0) {
@@ -65,8 +66,8 @@ s8 *select_next_dialogue_line(void) {
             }
         }
 
-        value = town_scene_root->services->get_player_homerank(0);
-        if (value > 0) {
+        service_result = town_scene_root->services->get_player_homerank(0);
+        if (service_result > 0) {
             GameState *town = town_scene_root->town_state;
             if (town->building_slots[TOWN_LOT_TEMPLE][0] != TOWN_BUILDING_TEMPLE && town->building_slots[TOWN_LOT_TEMPLE][1] != TOWN_BUILDING_TEMPLE) {
                 if (get_script_flag_mask(F_ie_otera_no_sasoi_once) == 0) {
@@ -76,47 +77,47 @@ s8 *select_next_dialogue_line(void) {
             }
         }
 
-        state = town_event_state;
-        if (state->event_phase == 2) {
-            if (state->selection_mode == 2) {
-                if (state->dispatchState == 1) {
+        event_state = town_event_state;
+        if (event_state->event_phase == 2) {
+            if (event_state->selection_mode == 2) {
+                if (event_state->dispatchState == 1) {
                     if (town_scene_root->services->get_player_homerank(0) == 2) {
                         if (count_listed_enabled_records() >= 3) {
                             return home_multi_entry_response;
                         }
                         if (count_listed_enabled_records() == 1) {
-                            TownEventState *phase;
+                            TownEventState *same_event_state;
 
-                            phase = town_event_state;
-                            value = phase->selected_entry;
-                            if (value == 1) {
+                            same_event_state = town_event_state;
+                            selected_entry = same_event_state->selected_entry;
+                            if (selected_entry == 1) {
                                 return home_selected_entry_1_response;
                             }
-                            if (value == 2) {
+                            if (selected_entry == 2) {
                                 return home_selected_entry_2_response;
                             }
-                            if (value == 3) {
+                            if (selected_entry == 3) {
                                 return home_selected_entry_3_response;
                             }
-                            if (value == 6) {
+                            if (selected_entry == 6) {
                                 return home_selected_entry_6_response;
                             }
                         }
                     } else {
-                        TownEventState *phase;
+                        TownEventState *same_event_state;
 
-                        phase = town_event_state;
-                        value = phase->selected_entry;
-                        if (value == 1) {
+                        same_event_state = town_event_state;
+                        selected_entry = same_event_state->selected_entry;
+                        if (selected_entry == 1) {
                             return home_selected_entry_1_response;
                         }
-                        if (value == 2) {
+                        if (selected_entry == 2) {
                             return home_selected_entry_2_response;
                         }
-                        if (value == 3) {
+                        if (selected_entry == 3) {
                             return home_selected_entry_3_response;
                         }
-                        if (value == 6) {
+                        if (selected_entry == 6) {
                             return home_selected_entry_6_response;
                         }
                     }

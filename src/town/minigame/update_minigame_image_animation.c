@@ -12,7 +12,7 @@
 
 
 
-/* Updates image-strip animation and sets completion flags when its timer expires. */
+/* Cycle the slot jackpot palettes in VRAM for 120 ticks and then mark the animation for removal. */
 void cycle_slot_jackpot_palettes(MinigameImageAnimationObject *anim)
 {
     RECT rect;

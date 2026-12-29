@@ -13,9 +13,9 @@ void set_monster_sprite_clut_by_class(ActorRecord *entity)
     u8 type_id = entity->creature.species;
 
     if (type_id >= MONSTER_DRAGON && type_id <= MONSTER_MAXIMUM) {
-        SpriteFrameState *owner = NODE_HEADER(entity)->sprite;
-        s32 masked_status = owner->clut & 0xFFC0;
+        SpriteFrameState *sprite = NODE_HEADER(entity)->sprite;
+        s32 clut_base = sprite->clut & 0xFFC0;
 
-        owner->clut = masked_status + (get_entity_class(entity) << 2);
+        sprite->clut = clut_base + (get_entity_class(entity) << 2);
     }
 }

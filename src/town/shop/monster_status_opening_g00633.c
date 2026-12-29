@@ -8,7 +8,7 @@
 
 /* Updates two display entries for the mode and adjusts their spacing. */
 void layout_monster_status_entries(ItemMenuPart **parts, s32 display_mode) {
-    s32 total_width = 0;
+    s32 total_height = 0;
     s32 index;
     s32 spacing;
     s32 entry_id;
@@ -25,18 +25,19 @@ void layout_monster_status_entries(ItemMenuPart **parts, s32 display_mode) {
         if (spacing == 0x10) {
             entry->position->y = 0;
         } else {
-            entry->position->y = total_width - index * 8;
-            total_width += spacing;
+            entry->position->y = total_height - index * 8;
+            total_height += spacing;
         }
     }
     spacing = 0;
-    if (total_width != 0) {
-        spacing = total_width - 0x14;
+    if (total_height != 0) {
+        spacing = total_height - 0x14;
     }
     set_monster_status_panel_height(parts[23]->handler, spacing);
 }
 
-/* Advance the object's five-step sequence, then reset it and set its next handler. */
+/* Lays out the status entries over five calls; on the next it builds the status display and switches to the idle
+ * callback. */
 void advance_monster_status_opening(ShopFirstCallbackObject *status) {
     s16 step;
 

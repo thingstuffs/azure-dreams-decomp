@@ -5,15 +5,16 @@
 #include "town/player/position_handlers.h"
 
 
-/* Ease the object's value toward -0x800000 until the timer expires, then advance the state. */
+/* Raises the player to Z -128, halving the distance each tick; when the timer ends, gives ten ticks to reach the
+ * target's X and Y. */
 void raise_player_then_move_to_target(TownPlayerRecord *player, ObjectPosition *position) {
-    s32 current_value;
+    s32 z;
 
     player->timer--;
     if (player->timer > 0) {
-        current_value = position->z.v;
-        current_value += ((s32)0xFF800000 - current_value) / 2;
-        position->z.v = current_value;
+        z = position->z.v;
+        z += ((s32)0xFF800000 - z) / 2;
+        position->z.v = z;
         return;
     }
 

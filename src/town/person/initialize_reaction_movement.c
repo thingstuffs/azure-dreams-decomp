@@ -7,10 +7,10 @@
 #include "shared/object_node.h"
 #include "town/person/motion.h"
 
-// Initialize the object's data, movement state, and variant.
+// Starts a reaction jump with the reaction frames and an upward speed of 10.
 void initialize_reaction_movement(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     set_direction_animations(object, sprite, reaction_movement_heading_entries);
     object->state_callback = advance_reaction_rise;
     position->velocity_z.v = WORLD_UNITS(-10);
-    object->unk_90 = scale_random_by_limit(3) + 1;
+    object->work_90 = scale_random_by_limit(3) + 1;
 }

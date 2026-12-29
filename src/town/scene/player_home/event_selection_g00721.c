@@ -2,6 +2,9 @@
 #include "town/scene/event_selection_g00721.h"
 #include "town/scene.h"
 #include "town/player/state.h"
+#include "shared/audio_commands.h"
+
+enum { HOME_RANK_RESULT_COUNT = 4 };
 
 /* Return the candidate if check_event_value_in_list succeeds, otherwise use find_first_enabled_entry_id. */
 s32 choose_valid_entry_or_fallback(s32 candidate) {
@@ -27,7 +30,7 @@ void initialize_event_selection_state(s32 unused, s32 unused_second)
  * stream 39, makes home_default_script the default script and returns 1; else prepares the event selection and
  * returns 0. */
 s32 start_event_or_init_selection(s32 fallback_first, s32 fallback_second) {
-    s16 indexed_values[4] = { 944, 1296, 1296, 0 };
+    s16 indexed_values[HOME_RANK_RESULT_COUNT] = { 944, 1296, 1296, 0 };
 
     if (get_script_flag_mask(F_end_ending_step0) != 0) {
         if (get_script_flag_mask(F_sbs01_pad19) == 0) {
@@ -39,7 +42,7 @@ s32 start_event_or_init_selection(s32 fallback_first, s32 fallback_second) {
 
     if (town_event_state->dispatchState == 0) {
         town_scene_root->services->town_rain_in(indexed_values[town_scene_root->services->get_player_homerank(0)], 0x100);
-        town_scene_root->services->town_seq_reserve(0x27, 0x200);
+        town_scene_root->services->town_seq_reserve(0x27, AUDIO_PLAY_SEQUENCE);
         town_scene_root->position->default_script = home_default_script;
 
         if (town_scene_root->services->get_player_homerank(0) == 2) {

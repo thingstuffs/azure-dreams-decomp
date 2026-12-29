@@ -33,19 +33,19 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
 {
     void *call_owner;
     ObjectPosition *call_motion;
-    void *call_data;
+    void *call_sprite;
     ActorRecord *actor = body;
-    s16 initial_state;
+    s16 previous_turn_updates;
     s16 direction;
-    u32 state_bits;
+    u32 view_facing;
     ActorActionHandler special_callback;
     ActorActionHandler update_callback;
     s16 terrain_height;
     s32 actor_flags;
     s32 slot_index;
-    ActorRecord *slot_entry;
-    SpriteFrameState *slot_record;
-    u16 status;
+    ActorRecord *familiar;
+    SpriteFrameState *familiar_sprite;
+    u16 sprite_flags;
     u16 height;
     s32 signed_height;
     s32 height_offset;
@@ -60,10 +60,10 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
 
     if (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) {
         for (slot_index = 1; slot_index >= 0; slot_index--) {
-            slot_entry = dungeon_player_actor->tail.player.familiars[slot_index];
-            if (slot_entry != NULL) {
-                slot_record = NODE_HEADER(slot_entry)->sprite;
-                slot_record->flags &= ~SPRITE_UPDATED_THIS_FRAME;
+            familiar = dungeon_player_actor->tail.player.familiars[slot_index];
+            if (familiar != NULL) {
+                familiar_sprite = NODE_HEADER(familiar)->sprite;
+                familiar_sprite->flags &= ~SPRITE_UPDATED_THIS_FRAME;
             }
         }
     }
@@ -86,10 +86,10 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
 
     call_owner = body;
     call_motion = motion;
-    call_data = sprite;
+    call_sprite = sprite;
 
-    initial_state = actor->creature.pending_turn_updates;
-    if (refresh_actor_facing_and_lifecycle(call_owner, call_motion, call_data, actor) != 0) {
+    previous_turn_updates = actor->creature.pending_turn_updates;
+    if (refresh_actor_facing_and_lifecycle(call_owner, call_motion, call_sprite, actor) != 0) {
         return;
     }
 
@@ -98,21 +98,21 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
         update_callback(body, motion, sprite, actor);
     }
     beldo_large_callbacks[body->action_id](body, motion, sprite, actor);
-    if (initial_state != actor->creature.pending_turn_updates) {
+    if (previous_turn_updates != actor->creature.pending_turn_updates) {
         try_move_actor_to_valid_position(body, motion, sprite, actor);
     }
 
-    status = sprite->flags;
-    if (!(status & SPRITE_OFFSCREEN)) {
+    sprite_flags = sprite->flags;
+    if (!(sprite_flags & SPRITE_OFFSCREEN)) {
         u16 frame_status;
         u16 cleared_status;
-        state_bits = g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2;
-        state_bits = (s32)state_bits >> DIRECTION_SHIFT;
-        direction = state_bits & DIRECTION_MASK;
+        view_facing = g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2;
+        view_facing = (s32)view_facing >> DIRECTION_SHIFT;
+        direction = view_facing & DIRECTION_MASK;
         if (body->sprite_direction != direction) {
-            u8 *facing_steps = sprite->frameTable;
-            if (facing_steps != NULL) {
-                set_sprite_group_frame(sprite, facing_steps[direction], sprite->frame_index);
+            u8 *direction_groups = sprite->frameTable;
+            if (direction_groups != NULL) {
+                set_sprite_group_frame(sprite, direction_groups[direction], sprite->frame_index);
             }
             body->sprite_direction = direction;
         }
@@ -129,8 +129,8 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
         }
         apply_actor_status_tint(actor->creature.state_flags, &sprite->color);
     } else {
-        sprite->flags = (status & SPRITE_ANIM_PAUSED) ?
-                                (status & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (status | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
+        sprite->flags = (sprite_flags & SPRITE_ANIM_PAUSED) ?
+                                (sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
     }
 
     motion->x.v += motion->velocity_x.v;

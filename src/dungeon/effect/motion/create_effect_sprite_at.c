@@ -17,7 +17,7 @@
 void *create_effect_sprite_at(ObjectPosition *origin) {
     SpriteFrameState *appearance;
     ObjectNodeHeader *object;
-    ObjectPosition *components;
+    ObjectPosition *position;
     void *result; /* The return value is kept in the separate local result to match the original. */
 
     object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
@@ -28,10 +28,10 @@ void *create_effect_sprite_at(ObjectPosition *origin) {
         select_record_entry_and_value(appearance, effect_sprite_sources, 0);
         appearance->scale_x = appearance->scale_y = ONE * 2;
         register_node(object, project_sprite_chain);
-        components = object->position;
-        components->x.w.i = origin->x.w.i;
-        components->y.w.i = origin->y.w.i;
-        components->z.w.i = origin->z.w.i;
+        position = object->position;
+        position->x.w.i = origin->x.w.i;
+        position->y.w.i = origin->y.w.i;
+        position->z.w.i = origin->z.w.i;
         result = object;
         return result;
     } else {

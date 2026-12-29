@@ -10,45 +10,46 @@
 #include "town/devkit/old_minigame_imports.h"
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
+#include "town/scene/motion.h"
 
-/* A target of the older tako game: runs its modes and creates its particles. */
-void old_tako_update_target(RisingScorePanel *panel, ObjectPosition *position, SpriteFrameState *sprite)
+/* A target of the older tako game: it comes up, throws its projectile on cue, then sinks and is removed. */
+void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    TownScoreCounterBody *base;
-    RisingEffectObject local;
-    ScoreTimingStep *cell;
-    ScoreColumnMotion *record;
+    TakoMinigameState *controller;
+    TakoProjectileBody projectile;
+    TakoRoundTiming *cell;
+    TakoThrowTiming *record;
     u16 bits;
     s32 dispatch;
     s32 i;
-    s32 value0;
-    s32 value;
-    s32 next_value;
+    s32 rise_z;
+    s32 sink_z;
+    s32 next_z;
     s32 x;
     u32 random;
-    s32 case_0_height;
-    s32 case_3_height;
+    s32 rise_y_offset;
+    s32 sink_y_offset;
     s32 position_base;
-    s32 height0;
-    s32 height_raw;
+    s32 particle_y;
+    s32 target_y;
 
-    base = panel->parent;
+    controller = target->parent;
 
-    if (panel->flags & TAKO_TARGET_DARKEN) {
+    if (target->flags & TAKO_TARGET_DARKEN) {
         if (sprite->color.c.r != 0) {
             sprite->color.word += 0xFFFEFEFF;
         }
     }
 
-    bits = base->flags;
-    base->flags = bits | TAKO_GAME_TARGET_ALIVE;
-    if (panel->flags & TAKO_TARGET_SHOT_ALIVE) {
-        base->flags = bits | TAKO_GAME_TARGET_ALIVE | TAKO_GAME_SHOT_ALIVE;
+    bits = controller->flags;
+    controller->flags = bits | TAKO_GAME_TARGET_ALIVE;
+    if (target->flags & TAKO_TARGET_SHOT_ALIVE) {
+        controller->flags = bits | TAKO_GAME_TARGET_ALIVE | TAKO_GAME_SHOT_ALIVE;
     }
 
     advance_sprite_animation_and_textures_8003EA54(sprite);
 
-    if (panel->flags & TAKO_TARGET_THROWING) {
+    if (target->flags & TAKO_TARGET_THROWING) {
         if (sprite->frame_entry == old_tako_idle_sprite_entries) {
             select_record_entry_and_value_80034A1C(sprite, old_tako_target_throw_frames, 0);
         }
@@ -58,14 +59,14 @@ void old_tako_update_target(RisingScorePanel *panel, ObjectPosition *position, S
         select_record_entry_and_value_80034A1C(sprite, old_tako_idle_sprite_entries, 0);
     }
 
-    dispatch = panel->mode;
+    dispatch = target->state;
     switch (dispatch) {
     case TAKO_TARGET_COME_UP:
-        value0 = position->z.v;
-        if (value0 > 0) {
+        rise_z = position->z.v;
+        if (rise_z > 0) {
             i = 3;
-            position->z.v = value0 + position->velocity_z.v;
-            case_0_height = 0x80000;
+            position->z.v = rise_z + position->velocity_z.v;
+            rise_y_offset = 0x80000;
             while (i >= 0) {
                 i--;
                 x = rand_80071494() & 0xFF;
@@ -73,58 +74,58 @@ void old_tako_update_target(RisingScorePanel *panel, ObjectPosition *position, S
                 x <<= 14;
                 x += position->x.v;
                 random = rand_80071494();
-                height0 = position->y.v;
-                height0 += case_0_height;
-                old_tako_create_tinted_particle(COLOR_NEUTRAL, x, height0,
+                particle_y = position->y.v;
+                particle_y += rise_y_offset;
+                old_tako_create_tinted_particle(COLOR_NEUTRAL, x, particle_y,
                               (random & 0xF) << 16);
             }
             break;
         }
         position->z.v = 0;
         position->velocity_z.v = 0;
-        panel->mode = TAKO_TARGET_READY;
+        target->state = TAKO_TARGET_READY;
         break;
 
     case TAKO_TARGET_READY:
-        if (!(base->flags & TAKO_GAME_THROW)) {
+        if (!(controller->flags & TAKO_GAME_THROW)) {
             break;
         }
-        cell = &old_tako_timing_table[base->timing_pattern][base->round];
-        record = &cell->columns[panel->column];
-        local.timer = record->timer;
-        local.velocity_x = record->velocity_x;
-        local.accel_x = record->accel_x;
-        local.mode = 0;
-        local.flags = 0;
-        local.thrower = panel;
-        old_tako_create_projectile(&local, position->y.v, 0);
+        cell = &old_tako_timing_table[controller->timing_pattern][controller->round];
+        record = &cell->throws[target->throw_index];
+        projectile.timer = record->timer;
+        projectile.velocity_x = record->velocity_x;
+        projectile.acceleration_x = record->acceleration_x;
+        projectile.phase = TAKO_SHOT_WIND_UP;
+        projectile.flags = 0;
+        projectile.target = target;
+        old_tako_create_projectile(&projectile, position->y.v, 0);
         break;
 
     case TAKO_TARGET_WAIT:
-        panel->timer--;
-        if (panel->timer > 0) {
+        target->timer--;
+        if (target->timer > 0) {
             break;
         }
-        if (panel->column == 0) {
+        if (target->throw_index == 0) {
             old_tako_create_timed_sound(0x5A);
         }
         position->velocity_z.v = WORLD_UNITS(4);
-        panel->mode = TAKO_TARGET_SINK;
+        target->state = TAKO_TARGET_SINK;
         break;
 
     case TAKO_TARGET_SINK:
-        value = position->z.v;
-        if (value <= 0x7FFFFF) {
-            next_value = value + position->velocity_z.v;
-            position->z.v = next_value;
-            if (next_value <= 0x3FFFFF) {
+        sink_z = position->z.v;
+        if (sink_z <= 0x7FFFFF) {
+            next_z = sink_z + position->velocity_z.v;
+            position->z.v = next_z;
+            if (next_z <= 0x3FFFFF) {
                 i = 3;
                 position_base = 0x05600000;
-                case_3_height = 0x80000;
+                sink_y_offset = 0x80000;
                 for (; i >= 0; i--) {
                     u32 colour;
                     s32 pos_x;
-                    u32 spin;
+                    u32 particle_z;
 
                     x = rand_80071494() & 0xFF;
                     x -= 0x80;
@@ -133,30 +134,30 @@ void old_tako_update_target(RisingScorePanel *panel, ObjectPosition *position, S
                     random = rand_80071494();
                     colour = COLOR_NEUTRAL;
                     pos_x = x;
-                    spin = (random & 0xF) << 16;
-                    height_raw = position->y.v;
-                    old_tako_create_tinted_particle(colour, pos_x, height_raw + case_3_height, spin);
+                    particle_z = (random & 0xF) << 16;
+                    target_y = position->y.v;
+                    old_tako_create_tinted_particle(colour, pos_x, target_y + sink_y_offset, particle_z);
                 }
             }
         } else {
-            panel->timer = 2;
-            panel->mode = TAKO_TARGET_REMOVE;
+            target->timer = 2;
+            target->state = TAKO_TARGET_REMOVE;
         }
         break;
 
     case TAKO_TARGET_REMOVE:
-        panel->timer--;
-        if (panel->timer > 0) {
+        target->timer--;
+        if (target->timer > 0) {
             break;
         }
-        unlink_scene_list_node_8023FB18(&panel->scene[0]);
+        unlink_scene_list_node_8023FB18(&target->scene);
         {
-            u16 *flags = &NODE_HEADER(panel)->flags;
+            u16 *flags = &NODE_HEADER(target)->flags;
             *flags |= NODE_REMOVE;
         }
         scene_object_flags |= OBJECT_REMOVE_PENDING;
     }
 
 cleanup:
-    panel->flags &= 0xFFFF & ~TAKO_TARGET_DARKEN;
+    target->flags &= 0xFFFF & ~TAKO_TARGET_DARKEN;
 }

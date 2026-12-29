@@ -12,9 +12,9 @@
 #include "modules/town_ovl_4d9100.h"
 
 
-/* Run setup and install the global and context pointers. */
+/* Initialize scene 48 flags and install Vivian's outing object sets and default script. */
 void init_vivian_outing_sets_and_script(void) {
     init_sbs48_scene_flags();
-    vivian_outing_active_sets = &vivian_outing_entry_data;
+    vivian_outing_active_sets = vivian_outing_object_sets;
     town_scene_root->position->default_script = vivian_outing_default_script;
 }

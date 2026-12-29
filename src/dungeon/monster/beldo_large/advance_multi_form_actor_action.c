@@ -6,10 +6,10 @@
 
 /* Move Beldo on to its next action, with the action phase and timer cleared. */
 void advance_multi_form_actor_action(void) {
-    ActorRecord *state;
+    ActorRecord *actor;
 
-    state = NODE_BODY(beldo_actor_node);
-    state->action_phase = 0;
-    state->action_timer = 0;
-    state->action_id++;
+    actor = NODE_BODY(beldo_actor_node);
+    actor->action_phase = 0;
+    actor->action_timer = 0;
+    actor->action_id++;
 }

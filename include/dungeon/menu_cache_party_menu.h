@@ -54,5 +54,9 @@ void open_party_preview(CachedPartyMenu *menu);
 void prepare_party_preview(CachedPartyMenu *menu);
 void open_party_behavior_panel(CachedPartyMenu *menu);
 void schedule_party_menu_resume(ObjectNodeHeader *node);
+void poll_party_menu_cancel(struct CachedPartyMenu *menu);
+void schedule_party_menu_close(ObjectNodeHeader *node);
+void schedule_party_behavior_panel(ObjectNodeHeader *node);
+void schedule_menu_preview(ObjectNodeHeader *node);
 
 #endif

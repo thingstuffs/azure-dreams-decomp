@@ -30,21 +30,32 @@ enum FacingTravelSpellPhase {
     FACING_TRAVEL_FLY_ASTRAY = 6, /* without a target, fly ahead */
 };
 
+#define SET_DEFORTH_DURATION(spell, offset, axis) \
+    { \
+        (spell)->duration = (offset).vx; \
+        for ((axis) = 1; (axis) < 3; (axis)++) { \
+            if ((&(offset).vx)[axis] > (spell)->duration) { \
+                (spell)->duration = (&(offset).vx)[axis]; \
+            } \
+        } \
+        (spell)->duration >>= 4; \
+        if ((spell)->duration == 0) { \
+            (spell)->duration = 1; \
+        } \
+    }
+
 /* Advance an effect toward its target or along its facing direction, then handle its timed states. */
-void update_deforth_spell(FacingTravelSpell *state, ObjectPosition *motion, register SpriteFrameState *part) {
+void update_deforth_spell(FacingTravelSpell *travel, ObjectPosition *motion, register SpriteFrameState *part) {
     ActorRecord *owner;
     ObjectNodeHeader *owner_meta;
-    SpriteFrameState *owner_node;
+    SpriteFrameState *owner_sprite;
     ObjectPosition *source_motion;
     ObjectPosition *target_pos;
-    void *position_or_step;
-    s16 *table_x_entry;
     ReachableTileWork work;
     s32 index;
     s32 state_index;
     s32 z_distance;
     s32 next_state;
-    u32 color;
     s32 x_distance;
     s16 source_z;
     s16 ground_z;
@@ -52,35 +63,31 @@ void update_deforth_spell(FacingTravelSpell *state, ObjectPosition *motion, regi
     u16 tile_y;
     s16 grid_x;
     s16 grid_y;
-    s16 *table_y_entry;
-    s32 probe_z;
     s32 dest_x;
     s32 dest_y;
     u16 end_tile_x;
     u16 end_tile_y;
-    state_index = state->spell.phase;
-    owner = state->spell.caster; state->timer++;
+    state_index = travel->spell.phase;
+    owner = travel->spell.caster; travel->timer++;
 
     switch (state_index) {
     case FACING_TRAVEL_BEGIN:
-        color = COLOR_NEUTRAL;
-        state->timer = 0;
-        state->spell.phase++;
-        state->direction = FACING_DIRECTION(owner->creature.facing);
-        part->color.word = color;
+        travel->timer = 0;
+        travel->spell.phase++;
+        travel->direction = FACING_DIRECTION(owner->creature.facing);
+        part->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
     case FACING_TRAVEL_AT_CASTER:
         owner_meta = NODE_HEADER(owner);
-        owner_node = owner_meta->sprite;
-        if (!get_sprite_attachment_offset(owner_node->source, owner_node, &work.offset, 0)) {
+        owner_sprite = owner_meta->sprite;
+        if (!get_sprite_attachment_offset(owner_sprite->source, owner_sprite, &work.offset, 0)) {
             if (!(owner_meta->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
         }
 
-        position_or_step = owner_meta->position;
-        source_motion = position_or_step;
+        source_motion = owner_meta->position;
         motion->x.w.i = source_motion->x.w.i;
         motion->y.w.i = source_motion->y.w.i;
         source_z = source_motion->z.w.i;
@@ -93,15 +100,14 @@ void update_deforth_spell(FacingTravelSpell *state, ObjectPosition *motion, regi
         } else {
             motion->z.w.i = source_z - 0x40;
         }
-        if (!(*state->spell.context & ACTION_SPELL_RELEASED)) {
+        if (!(*travel->spell.context & ACTION_SPELL_RELEASED)) {
             break;
         }
 
-        index = 1;
         if (owner->creature.target != 0) {
             s32 y_delta;
 
-            state->target = owner->creature.target;
+            travel->target = owner->creature.target;
             target_pos = NODE_HEADER(owner->creature.target)->position;
 
             x_distance = target_pos->x.w.i - motion->x.w.i;
@@ -114,35 +120,26 @@ void update_deforth_spell(FacingTravelSpell *state, ObjectPosition *motion, regi
             work.offset.vy = y_delta;
 
             z_distance = target_pos->z.w.i -
-                    entity_height_offsets[state->target->creature.species] - motion->z.w.i;
+                    entity_height_offsets[travel->target->creature.species] - motion->z.w.i;
             z_distance = abs(z_distance);
             work.offset.vz = z_distance;
 
-            state->duration = x_distance;
-            for (; index < 3; index++) {
-                if ((&work.offset.vx)[index] > state->duration) {
-                    state->duration = (&work.offset.vx)[index];
-                }
-            }
-            state->duration = state->duration >> 4;
-            if (state->duration == 0) {
-                state->duration = 1;
-            }
+            SET_DEFORTH_DURATION(travel, work.offset, index);
 
-            motion->velocity_x.v = (target_pos->x.v - motion->x.v) / state->duration;
-            motion->velocity_y.v = (target_pos->y.v - motion->y.v) / state->duration;
+            motion->velocity_x.v = (target_pos->x.v - motion->x.v) / travel->duration;
+            motion->velocity_y.v = (target_pos->y.v - motion->y.v) / travel->duration;
             motion->velocity_z.v = (target_pos->z.v -
-                          (((entity_height_offsets[state->target->creature.species] >> 1) * 3) << 16) -
-                          motion->z.v) / state->duration;
-            create_random_spin_effect(state, motion);
-            next_state = (u16)state->spell.phase + 1;
+                          (((entity_height_offsets[travel->target->creature.species] >> 1) * 3) << 16) -
+                          motion->z.v) / travel->duration;
+            create_random_spin_effect(travel, motion);
+            next_state = (u16)travel->spell.phase + 1;
         } else {
-            SpriteFrameState *tile_node;
+            SpriteFrameState *tile_sprite;
 
             index = 0;
-            tile_node = owner_meta->sprite;
-            tile_x = tile_node->tile_x;
-            tile_y = tile_node->tile_y;
+            tile_sprite = owner_meta->sprite;
+            tile_x = tile_sprite->tile_x;
+            tile_y = tile_sprite->tile_y;
             end_tile_x = tile_x;
             end_tile_y = tile_y;
 
@@ -151,110 +148,93 @@ void update_deforth_spell(FacingTravelSpell *state, ObjectPosition *motion, regi
                 grid_y = tile_y;
                 if (is_next_tile_blocked_or_without_floor(tile_origin(grid_x), tile_origin(grid_y),
                                        owner->creature.ground_height,
-                                       state->direction << DIRECTION_SHIFT) != 0) {
+                                       travel->direction << DIRECTION_SHIFT) != 0) {
                     break;
                 }
-                position_or_step = &dir_step_x[state->direction];
-                table_x_entry = position_or_step;
-                probe_z = (u16)owner->creature.ground_height;
-                probe_z -= 0x20;
-                probe_z <<= 16;
-                probe_z >>= 16;
-                table_y_entry = &dir_step_y[state->direction];
-                ground_z = sample_terrain_surface_height(tile_center(grid_x + *table_x_entry),
-                    tile_center(grid_y + *table_y_entry),
-                    probe_z);
+                ground_z = sample_terrain_surface_height(tile_center(grid_x + dir_step_x[travel->direction]),
+                    tile_center(grid_y + dir_step_y[travel->direction]),
+                    owner->creature.ground_height - HEIGHT_STEP);
                 if (ground_z > TERRAIN_NO_FLOOR || (s16)(ground_z - owner->creature.ground_height) < -0x3F) {
                     break;
                 }
                 index++;
-                tile_x += dir_step_x[state->direction];
-                tile_y += dir_step_y[state->direction];
+                tile_x += dir_step_x[travel->direction];
+                tile_y += dir_step_y[travel->direction];
                 end_tile_y = tile_y;
                 end_tile_x = tile_x;
             }
 
             target_pos = &work.destination;
-            index = 1;
-            dest_x = ((end_tile_x << 16) >> 10) + ((dir_step_x[state->direction] + 1) << 5);
+            dest_x = ((end_tile_x << 16) >> 10) + ((dir_step_x[travel->direction] + 1) << 5);
             target_pos->x.w.i = dest_x;
-            dest_y = ((end_tile_y << 16) >> 10) + ((dir_step_y[state->direction] + 1) << 5);
+            dest_y = ((end_tile_y << 16) >> 10) + ((dir_step_y[travel->direction] + 1) << 5);
             target_pos->y.w.i = dest_y;
             target_pos->z.w.i = motion->z.w.i + 0x20;
             work.offset.vx = abs(target_pos->x.w.i - motion->x.w.i);
             work.offset.vy = abs(target_pos->y.w.i - motion->y.w.i);
             work.offset.vz = abs(target_pos->z.w.i - motion->z.w.i);
 
-            state->duration = work.offset.vx;
-            for (; index < 3; index++) {
-                if ((&work.offset.vx)[index] > state->duration) {
-                    state->duration = (&work.offset.vx)[index];
-                }
-            }
-            state->duration = state->duration >> 4;
-            if (state->duration == 0) {
-                state->duration = 1;
-            }
+            SET_DEFORTH_DURATION(travel, work.offset, index);
 
-            motion->velocity_x.v = (target_pos->x.v - motion->x.v) / state->duration;
-            motion->velocity_y.v = (target_pos->y.v - motion->y.v) / state->duration;
-            motion->velocity_z.v = (target_pos->z.v - motion->z.v) / state->duration;
-            create_timed_spinning_sprite(state, motion);
+            motion->velocity_x.v = (target_pos->x.v - motion->x.v) / travel->duration;
+            motion->velocity_y.v = (target_pos->y.v - motion->y.v) / travel->duration;
+            motion->velocity_z.v = (target_pos->z.v - motion->z.v) / travel->duration;
+            create_timed_spinning_sprite(travel, motion);
             next_state = FACING_TRAVEL_FLY_ASTRAY;
         }
-        state->spell.phase = next_state;
-        state->timer = 0;
+        travel->spell.phase = next_state;
+        travel->timer = 0;
         break;
 
     case FACING_TRAVEL_FLY:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
-        if (state->timer < state->duration) {
+        if (travel->timer < travel->duration) {
             break;
         }
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-        state->spell.phase++;
-        state->timer = 0;
+        travel->spell.phase++;
+        travel->timer = 0;
         break;
 
     case FACING_TRAVEL_ARRIVE:
-        if (state->timer < 0x10) {
+        if (travel->timer < 0x10) {
             break;
         }
-        state->spell.phase++;
-        state->timer = 0;
+        travel->spell.phase++;
+        travel->timer = 0;
         break;
 
     case FACING_TRAVEL_HEAL:
-        if (state->timer < 0x30) {
+        if (travel->timer < 0x30) {
             break;
         }
-        add_hp_delta_and_show_popup(owner->creature.target, state->spell.variant, owner);
-        state->spell.phase++;
-        state->timer = 0;
+        add_hp_delta_and_show_popup(owner->creature.target, travel->spell.variant, owner);
+        travel->spell.phase++;
+        travel->timer = 0;
         break;
 
     case FACING_TRAVEL_WAIT_PARTS:
-        if (state->child_updates != 0) {
+        if (travel->child_updates != 0) {
             break;
         }
         g_dungeon_status.active_actor = 0;
-        NODE_MARK_REMOVE(state);
+        NODE_MARK_REMOVE(travel);
         break;
 
     case FACING_TRAVEL_FLY_ASTRAY:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
-        if (state->timer >= state->duration) {
-            state->spell.phase = FACING_TRAVEL_WAIT_PARTS;
-            state->timer = 0;
+        if (travel->timer >= travel->duration) {
+            travel->spell.phase = FACING_TRAVEL_WAIT_PARTS;
+            travel->timer = 0;
         }
         break;
 
     default:
         break;
     }
-    state->child_updates = 0;
+    travel->child_updates = 0;
 }

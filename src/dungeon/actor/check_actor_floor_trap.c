@@ -21,10 +21,10 @@ s16 check_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *target)
     SpriteFrameState *player;
     DungeonGlobalStatus *dungeon_state;
     DungeonItemEntry *entries;
-    s32 entry_index;
+    s32 trap_or_moves;
     s32 result;
     s32 cost;
-    s8 adjustment;
+    s8 queued_moves;
 
     if (NODE_HEADER(target)->flags & NODE_REMOVE) {
         return 1;
@@ -37,24 +37,24 @@ s16 check_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *target)
         return 1;
     }
 
-    entry_index = find_entry_at_tile_coordinates(sprite->tile_x,
+    trap_or_moves = find_entry_at_tile_coordinates(sprite->tile_x,
                                   sprite->tile_y,
                                   target->creature.ground_height);
     result = 1;
-    if (entry_index >= 0) {
+    if (trap_or_moves >= 0) {
         entries = floor_objects;
-        if (!(entries[entry_index].flags & TRAP_HIDDEN)) {
+        if (!(entries[trap_or_moves].flags & TRAP_HIDDEN)) {
             return 1;
         }
 
         dungeon_state = &g_dungeon_status;
         if (dungeon_state->flags & TURN_ACTORS_MOVE) {
-            adjustment = target->creature.movement_queue_state;
-            if (adjustment > 0) {
-                cost = adjustment - (u16)target->creature.action_param;
-                entry_index = (u16)dungeon_state->activity_counts.parts.pending_movement_count;
-                entry_index -= cost;
-                dungeon_state->activity_counts.parts.pending_movement_count = entry_index;
+            queued_moves = target->creature.movement_queue_state;
+            if (queued_moves > 0) {
+                cost = queued_moves - (u16)target->creature.action_param;
+                trap_or_moves = (u16)dungeon_state->activity_counts.parts.pending_movement_count;
+                trap_or_moves -= cost;
+                dungeon_state->activity_counts.parts.pending_movement_count = trap_or_moves;
                 target->creature.movement_queue_state = 0;
             }
         }

@@ -11,7 +11,7 @@
 /* Mark inactive objects or advance their wrapped 12-bit state value. */
 void spin_object_until_flag_clears(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
-    s32 t;
+    s32 raw_angle;
     if (object->spawn_entry->active == 0) {
         unlink_node_if_registered(object);
         NODE_MARK_REMOVE(object);
@@ -19,6 +19,6 @@ void spin_object_until_flag_clears(TownObjectRecord *object, ObjectPosition *unu
     }
 
     sprite->angle_z += object->parent->work_97;
-    t = sprite->angle_z;
-    sprite->angle_z = t & ANGLE_MASK;
+    raw_angle = sprite->angle_z;
+    sprite->angle_z = raw_angle & ANGLE_MASK;
 }

@@ -14,19 +14,19 @@
 
 /* Handle interaction input; if the action did not change and square is held, stop the player and try to open the item
  * menu. */
-void update_player_interactions_and_item_menu(TownPlayerRecord *record_arg, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_player_interactions_and_item_menu(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     void *saved_action;
-    GameWork *state_words;
+    GameWork *game_work;
 
-    state_words = &g_game_work;
-    saved_action = record_arg->action_callback;
-    dispatch_actor_interaction_actions(record_arg, position, sprite);
-    if ((saved_action == record_arg->action_callback) &&
-        (state_words->buttons & PAD_SQUARE)) {
+    game_work = &g_game_work;
+    saved_action = player->action_callback;
+    dispatch_actor_interaction_actions(player, position, sprite);
+    if ((saved_action == player->action_callback) &&
+        (game_work->controller.held & PAD_SQUARE)) {
         clear_object_velocity(position);
         sync_collision_motion_xyz(position);
-        if (create_item_menu_unless_minigame(&NODE_HEADER(record_arg)->next) != 0) {
-            suspend_player_action(record_arg, position, sprite);
+        if (create_item_menu_unless_minigame(&NODE_HEADER(player)->next) != 0) {
+            suspend_player_action(player, position, sprite);
         }
     }
 }

@@ -10,17 +10,26 @@
 #include "slus.h"
 #include "engine/effect.h"
 
-/* Times child effects, cancels them on a skip flag, and requests the next scene after all children finish. */
+enum {
+    CUE_WAIT_STREAM = 0,
+    CUE_TRIGGER_VISUALS = 1,
+    CUE_SIGNAL_DEPARTURE = 2,
+    CUE_SIGNAL_COLOR_FADE = 3,
+    CUE_WAIT_CHILDREN = 4
+};
+
+/* Time the effects to CD playback and let Cross cancel them before the final wait. Request town entry once all
+ * attached effects are accounted for. */
 void run_cd_effects_and_enter_town(Controller *controller)
 {
-    s32 notify_id;
+    s32 scene_id;
     s32 zero;
     s32 third_zero;
     GameWork *work = &g_game_work;
 
     controller->timer++;
 
-    if (controller->state < 4 && (work->pressed_buttons & PAD_CROSS)) {
+    if (controller->state < CUE_WAIT_CHILDREN && (work->controller.pressed & PAD_CROSS)) {
         if (controller->staged_motion_node != 0) {
             controller->staged_motion_node->flags |= NODE_REMOVE;
             controller->staged_motion_node = 0;
@@ -50,11 +59,11 @@ void run_cd_effects_and_enter_town(Controller *controller)
         }
         SD_Call(AUDIO_FADE_CD_FAST);
         controller->timer = 0;
-        controller->state = 4;
+        controller->state = CUE_WAIT_CHILDREN;
     }
 
     switch (controller->state) {
-    case 0:
+    case CUE_WAIT_STREAM:
         if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_PLAYING) {
             return;
         }
@@ -64,7 +73,7 @@ void run_cd_effects_and_enter_town(Controller *controller)
         controller->timer = 0;
         controller->state++;
         return;
-    case 1:
+    case CUE_TRIGGER_VISUALS:
         if (controller->fade_in_out_node != 0) {
             if (controller->script->tick != controller->timer) {
                 return;
@@ -79,7 +88,7 @@ void run_cd_effects_and_enter_town(Controller *controller)
         }
         controller->state++;
         return;
-    case 2:
+    case CUE_SIGNAL_DEPARTURE:
         if (controller->timer != 0x1C09) {
             return;
         }
@@ -87,7 +96,7 @@ void run_cd_effects_and_enter_town(Controller *controller)
         trigger_sine_motion_effect(controller->child1);
         controller->state++;
         return;
-    case 3:
+    case CUE_SIGNAL_COLOR_FADE:
         if (controller->timer != 0x1CCF) {
             return;
         }
@@ -95,15 +104,15 @@ void run_cd_effects_and_enter_town(Controller *controller)
         controller->timer = 0;
         controller->state++;
         return;
-    case 4:
+    case CUE_WAIT_CHILDREN:
         if (controller->attached != controller->finished) {
             return;
         }
-        notify_id = SCENE_TOWN_ENTRY;
+        scene_id = SCENE_TOWN_ENTRY;
         zero = 0;
         third_zero = zero;
         runtime_dispatch_state.entry_flags |= TOWN_ENTRY_FROM_DUNGEON;
-        request_scene_state_with_parameters(notify_id, zero, third_zero, zero, runtime_dispatch_state.entry_flags ^ 1);
+        request_scene_state_with_parameters(scene_id, zero, third_zero, zero, runtime_dispatch_state.entry_flags ^ 1);
         {
             u16 *flags = &NODE_HEADER(controller)->flags;
             *flags |= NODE_REMOVE;
@@ -142,12 +151,12 @@ void run_cd_effects_and_enter_town(Controller *controller)
             return;
         }
         SD_Call(AUDIO_FADE_CD_FAST);
-        notify_id = SCENE_TOWN_ENTRY;
+        scene_id = SCENE_TOWN_ENTRY;
         zero = 0;
         third_zero = zero;
     }
     runtime_dispatch_state.entry_flags |= TOWN_ENTRY_FROM_DUNGEON;
-    request_scene_state_with_parameters(notify_id, zero, third_zero, zero, runtime_dispatch_state.entry_flags ^ 1);
+    request_scene_state_with_parameters(scene_id, zero, third_zero, zero, runtime_dispatch_state.entry_flags ^ 1);
     {
         u16 *flags = &NODE_HEADER(controller)->flags;
         *flags |= NODE_REMOVE;

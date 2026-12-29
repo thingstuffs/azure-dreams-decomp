@@ -25,6 +25,8 @@ options:
   o_as_suffix: True
   use_legacy_include_asm: False
 
+  # Names with their addresses: the library's and the engine's routines and data, and addresses in separately loaded
+  # programs that only the C names (func_80027DD0 is the panel routine of the memory card screen).
   symbol_addrs_path: config/slus_006.14.symbols.txt
   reloc_addrs_path: config/generated/slus_006.14.reloc.txt
 

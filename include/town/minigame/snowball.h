@@ -48,4 +48,17 @@ extern SnowballTargetPosition snowball_target_spawn_positions[8][8];
 
 extern struct CollisionBounds snowball_actor_collision_bounds;
 
+struct MenuLineBody;
+void old_snowball_show_tile_until_complete(struct MenuLineBody *panel);
+
+struct TextGlyphBody;
+void old_snowball_retire_text_on_completion(struct TextGlyphBody *text);
+void old_snowball_fade_tile_on_completion(struct MenuLineBody *panel);
+
+/* old_snowball_update_round_text.c */
+void old_snowball_update_round_text(struct TextGlyphBody *text);
+
+/* Callback entry points. */
+void old_snowball_update_total_text(struct TextGlyphBody *text);
+
 #endif

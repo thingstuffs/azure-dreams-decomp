@@ -18,14 +18,14 @@
 
 void create_colored_effect_with_sound(ObjectNodeHeader *anchor, s32 color, unsigned short sound_id)
 {
-    DungeonGlobalStatus *effect_state;
+    DungeonGlobalStatus *dungeon_status;
     s32 *color_ptr;
     s32 sound;
     s32 packed_color;
-    SpriteFrameState *render_flags;
+    SpriteFrameState *sprite;
     SpriteFrameState *render_data;
     TimedParticleEmitter *effect_data;
-    void *sprite_data;
+    void *sprite_entries;
     ObjectNodeHeader *effect;
     ObjectPosition *position;
     color_ptr = &color;
@@ -35,9 +35,9 @@ void create_colored_effect_with_sound(ObjectNodeHeader *anchor, s32 color, unsig
         effect_data->anchor = anchor;
         effect->update_callback = &emit_particles_then_expire;
         effect_data->lifetime = 0x1E;
-        render_flags = effect->sprite;
-        render_flags->tpage_abr = BLEND_ADD;
-        render_flags->flags = render_flags->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite = effect->sprite;
+        sprite->tpage_abr = BLEND_ADD;
+        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         position = effect->position;
         position->x.w.i = anchor->position->x.w.i;
         position->y.w.i = anchor->position->y.w.i;
@@ -49,14 +49,14 @@ void create_colored_effect_with_sound(ObjectNodeHeader *anchor, s32 color, unsig
         render_data->color.word = packed_color;
         effect_data->color = packed_color;
         render_data->clut = CLUT_ID(224, 503);
-        sprite_data = fading_sprite_entries;
+        sprite_entries = fading_sprite_entries;
         render_data->flags |= SPRITE_OWN_CLUT;
-        select_record_entry_and_value(render_data, sprite_data, 0);
+        select_record_entry_and_value(render_data, sprite_entries, 0);
         sound = sound_id & 0xFFFF;
         if (sound != 0) {
             play_sound_if_enabled(sound);
         }
-        effect_state = &g_dungeon_status;
-        effect_state->activity_counts.parts.pending_action_count = effect_state->activity_counts.parts.pending_action_count + 1;
+        dungeon_status = &g_dungeon_status;
+        dungeon_status->activity_counts.parts.pending_action_count = dungeon_status->activity_counts.parts.pending_action_count + 1;
     }
 }

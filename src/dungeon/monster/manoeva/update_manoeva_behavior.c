@@ -32,13 +32,13 @@
 /* Update dungeon actor behavior, facing, and directional animation. */
 void update_manoeva_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data) {
     u32 dungeon_flags = g_dungeon_status.flags;
-    s16 distance;
+    s16 facing_flags;
     s32 status_flags;
-    s8 tile_index;
+    s8 room_index;
     s16 facing_angle;
     u16 action_flags;
     u8 *animation_table;
-    ActorRecord *target_actor;
+    ActorRecord *primary_actor;
 
     if (dungeon_flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
@@ -100,9 +100,9 @@ void update_manoeva_behavior(ActorRecord *body, ObjectPosition *position, Sprite
         }
     }
 
-    tile_index = find_active_rect_containing_point(sprite->tile_x,
+    room_index = find_active_room_at_tile(sprite->tile_x,
         sprite->tile_y);
-    sprite->room_index = tile_index;
+    sprite->room_index = room_index;
 
     if (actor_data->creature.pending_turn_updates > 0) {
         if (actor_data->creature.state_flags & ACTOR_PARALYZED) {
@@ -153,10 +153,10 @@ void update_manoeva_behavior(ActorRecord *body, ObjectPosition *position, Sprite
         case TURN_ACTION_COMBINED_3:
             facing_angle = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
-            target_actor = primary_actor_record;
+                reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
+            primary_actor = primary_actor_record;
             actor_data->creature.facing = facing_angle;
-            if (target_actor->action_id == ACTOR_STATE_ATTACK) {
+            if (primary_actor->action_id == ACTOR_STATE_ATTACK) {
                 begin_actor_spell_action(body, position, sprite, manoeva_spell_direction_frames, update_manoeva_behavior);
                 return;
             }
@@ -181,15 +181,15 @@ void update_manoeva_behavior(ActorRecord *body, ObjectPosition *position, Sprite
 
     status_flags = actor_data->creature.state_flags;
     if (!(status_flags & ACTOR_PLAYER_SIDE)) {
-        if ((tile_index < 0) ||
-            !(dungeon_rooms[tile_index].flags & ROOM_HOLY_BEAM)) {
+        if ((room_index < 0) ||
+            !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
             if (!(status_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
                 if (are_tiles_adjacent_no_cross_room_diagonal(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                     actor_data->creature.facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
+                        reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
                 }
             }
         }

@@ -4,7 +4,7 @@
 #include "town/map.h"
 #include "town/data.h"
 
-/* akichi_vivian_chk: return the vacant-lot Vivian check flag. */
+/* akichi_vivian_chk: return the ID of the building in the vacant lot seen on the walk with Vivian. */
 u8 akichi_vivian_chk(void) {
     return GAME_STATE->building_slots[TOWN_LOT_VIVIAN_WALK][0];
 }

@@ -30,7 +30,7 @@ ItemMenuPart *link_storage_display_entries(ItemMenuPart **entries)
 }
 
 /* Copy the display defaults and set the storage panel position. */
-void configure_storage_display_blocks(ItemMenuDisplayLinks *links, StorageDisplayBlock *primary,
+void configure_storage_display_blocks(ItemMenuDisplayLinks *links, MenuDisplayBlock *primary,
                                              ItemMenuDisplayPosition *secondary)
 {
     s32 *defaults = display_block_defaults.words;
@@ -46,7 +46,7 @@ void configure_storage_display_blocks(ItemMenuDisplayLinks *links, StorageDispla
     secondary->words.rotation_xy = head;
     secondary->words.rotation_z_offset_x = vector->rotation_z_offset_x;
     secondary->words.offset_yz = vector->offset_yz;
-    links->display = &primary->display;
+    links->display = &primary->fields;
     links->position = secondary;
     links->draw_commands = 0;
     links->display->x = offset;
@@ -107,7 +107,7 @@ void release_storage_components(CachedStoragePanel *panel)
     }
 }
 
-/* Reopen the linked menu, retrying on the next frame if allocation fails. */
+/* Try once to reopen the menu pair and return the result; 0 makes the caller try again. */
 CachedMenuRetryResult try_storage_panel_reopen(CachedStoragePanel *panel)
 {
     return (ObjectNodeHeader *)(long)(reopen_menu_pair(panel->owner));
@@ -152,7 +152,8 @@ void locate_storage_cursor(CachedStoragePanel *panel)
     panel->parts[3]->position->y = panel->parts[2]->position->y - 9;
 }
 
-/* Move between the extra rows or reopen the regular item display. */
+/* Handle the storage panel's input: Cross confirms, Circle cancels, the directions move through the extra rows or
+ * back to the item pages. */
 void poll_storage_panel_input(CachedStoragePanel *panel)
 {
     GameWork *input;
@@ -162,35 +163,35 @@ void poll_storage_panel_input(CachedStoragePanel *panel)
 
     input = &g_game_work;
     delta = 0;
-    if (input->buttons && panel->enabled) {
-        if (input->pressed_buttons & PAD_CROSS) {
+    if (input->controller.held && panel->enabled) {
+        if (input->controller.pressed & PAD_CROSS) {
             if (!is_familiar_item(panel->extra_entries[panel->selected_extra_index])) {
                 SD_Call(AUDIO_ACCEPT);
             }
             confirm_storage_selection(panel);
-        } else if (input->pressed_buttons & PAD_CIRCLE) {
+        } else if (input->controller.pressed & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             cancel_storage_selection(panel);
-        } else if (input->buttons & PAD_DIRECTIONS) {
-            if (input->pressed_buttons & PAD_DIRECTIONS) {
+        } else if (input->controller.held & PAD_DIRECTIONS) {
+            if (input->controller.pressed & PAD_DIRECTIONS) {
                 panel->repeat_ticks = 0;
-                if (input->pressed_buttons & PAD_LEFT) {
+                if (input->controller.pressed & PAD_LEFT) {
                     delta = -5;
-                } else if (input->pressed_buttons & PAD_RIGHT) {
+                } else if (input->controller.pressed & PAD_RIGHT) {
                     delta = 5;
-                } else if (input->pressed_buttons & PAD_UP) {
+                } else if (input->controller.pressed & PAD_UP) {
                     delta = -1;
-                } else if (input->pressed_buttons & PAD_DOWN) {
+                } else if (input->controller.pressed & PAD_DOWN) {
                     delta = 1;
                 }
             } else if (panel->repeat_ticks >= 5) {
-                if (input->buttons & PAD_LEFT) {
+                if (input->controller.held & PAD_LEFT) {
                     delta = -5;
-                } else if (input->buttons & PAD_RIGHT) {
+                } else if (input->controller.held & PAD_RIGHT) {
                     delta = 5;
-                } else if (input->buttons & PAD_UP) {
+                } else if (input->controller.held & PAD_UP) {
                     delta = -1;
-                } else if (input->buttons & PAD_DOWN) {
+                } else if (input->controller.held & PAD_DOWN) {
                     delta = 1;
                 }
                 panel->repeat_ticks--;
@@ -346,7 +347,7 @@ ObjectNodeHeader *create_storage_display_node(ObjectNodeHeader *owner)
         if (prepare_storage_parts(panel, 11) != 0) {
             node->sprite = (SpriteFrameState *)&panel->links;
             configure_storage_panel(panel, owner);
-            panel->draw_chain = link_storage_display_entries(panel->parts);
+            panel->links.next = link_storage_display_entries(panel->parts);
             register_node(node, draw_tinted_node_sprites_scratch);
             return node;
         }

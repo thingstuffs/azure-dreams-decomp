@@ -3,8 +3,6 @@
 
 /* card_boot_create_choice_panel clears a 0xF0-byte body and requests four nodes. */
 
-/* Sibling message files declare these templates through their own local views. */
-
 /* Build the requested node links and copy their common display defaults. */
 void init_card_choice_nodes(CardChoiceOwner *choice, s32 count)
 {

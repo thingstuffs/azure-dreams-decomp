@@ -1,5 +1,6 @@
 #include "common.h"
 #include "town/shop/shop_window_layout_g00610.h"
+#include "town/shop/storage_page.h"
 #include "town/shop/state.h"
 #include "slus/card_selection_display_data.h"
 #include "slus/item_menu_primary_page_data.h"

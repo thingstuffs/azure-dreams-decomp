@@ -23,13 +23,13 @@ void play_selected_movie_and_restore_display(void) {
     GpuContext *frame_buffers;
     GameWork *work = &g_game_work;
 
-    runtime_dispatch_state.status_flags &= ~1;
+    runtime_dispatch_state.status_flags &= ~SCENE_IS_LOADING;
     if (scene_music_hold == 0) {
         SD_Call(AUDIO_STOP_ALL);
         drain_audio_commands_and_service_channels();
     }
 
-    set_cd_ext_reverb_or_mix(0, 0, 1);
+    set_cd_ext_reverb_or_mix(0, 0, SPU_ON);
     movie_volume = 0x7F;
     set_spu_cd_or_ext_volume(0, movie_volume, movie_volume);
 
@@ -60,12 +60,12 @@ void play_selected_movie_and_restore_display(void) {
 
     frame_buffers[1].disp.isrgb24 = frame_buffers[0].disp.isrgb24 = 0;
     work->draw_buffer = work->draw_buffer == frame_buffers ? frame_buffers + 1 : frame_buffers;
-    ClearOTagR(work->draw_buffer->orderTag, 0x218);
+    ClearOTagR(work->draw_buffer->orderTag, GPU_ORDER_COUNT);
     PutDrawEnv(&work->draw_buffer->draw);
     VSync(0);
 
     work->draw_buffer = work->draw_buffer == frame_buffers ? frame_buffers + 1 : frame_buffers;
-    ClearOTagR(work->draw_buffer->orderTag, 0x218);
+    ClearOTagR(work->draw_buffer->orderTag, GPU_ORDER_COUNT);
     PutDrawEnv(&work->draw_buffer->draw);
     VSync(0);
     clear_movie_display_area(movie_uses_full_height);
@@ -79,12 +79,12 @@ void clear_movie_display_area(s32 full_height) {
     area.x = 0;
     area.y = 0;
     area.w = VRAM_WIDTH_RGB24(MOVIE_WIDTH);
-    area.h = full_height ? 2 * 240 : 2 * 224;
+    area.h = full_height ? 2 * MOVIE_HEIGHT : 2 * 224;
     ClearImage(&area, 0, 0, 0);
     DrawSync(0);
 }
 
-/* Moves the movie away from the corner of its buffer. */
+/* Sets how far right and down the movie's slices are moved when they are uploaded to video memory. */
 void set_movie_offset(s16 x, s16 y) {
     movie_x_offset = x;
     movie_y_offset = y;
@@ -195,11 +195,11 @@ s32 decode_next_movie_frame(MovieDecoder *decoder) {
 /* Waits for a frame of the stream, notes its number and takes over its size. Returns its data, 0 when none came,
  * MOVIE_LID_OPENED when the lid of the drive was opened. */
 u32 *get_next_movie_frame(MovieDecoder *decoder) {
-    u32 *data;
+    u32 *coded_frame;
     StHEADER *header;
     s32 polls_left = MOVIE_POLL_LIMIT;
 
-    while (StGetNext(&data, &header)) {
+    while (StGetNext(&coded_frame, &header)) {
         CdSync(1, movie_cd_status);
         if (movie_cd_status[0] & CdlStatShellOpen) return MOVIE_LID_OPENED;
         if (--polls_left == 0) return 0;
@@ -214,7 +214,7 @@ u32 *get_next_movie_frame(MovieDecoder *decoder) {
     else decoder->rect[0].w = decoder->rect[1].w = active_movie->width;
     decoder->rect[0].h = decoder->rect[1].h = active_movie->height;
     decoder->slice.h = (active_movie->height + 15) / 16 * 16;
-    return data;
+    return coded_frame;
 }
 
 /* Waits until the last slice of the frame is uploaded; after too long a wait it goes on to the other picture. */
@@ -240,7 +240,7 @@ void start_movie_cd_read(MovieState *movie) {
     }
 }
 
-/* The movies outside the story end at any button that is held; the others at a newly pressed one of six. */
+/* Returns 1 for a skip request: any held button in the attract and boot movies, else a newly pressed one of six. */
 static inline s32 movie_skip_requested(s32 buttons, s32 previous) {
     s32 requested = 0;
     if (current_scene == SCENE_ATTRACT_MOVIE_1 || current_scene == SCENE_ATTRACT_MOVIE_2 || current_scene == SCENE_BOOT_MOVIE) {
@@ -249,8 +249,8 @@ static inline s32 movie_skip_requested(s32 buttons, s32 previous) {
     return requested;
 }
 
-/* Shows the frames of the stream. A button or the coming end starts a fade of the sound; the movie stops when the sound is
- * gone or eight frames before last_frame. */
+/* Shows the frames of the stream. A button or the coming end starts a fade of the sound; the movie stops when the sound
+ * is gone, eight frames before last_frame, at a loop count limit or when no frame can be decoded. */
 s32 play_movie_stream(s32 unused, s32 last_frame, s32 start_sector, s32 full_height) {
     DISPENV display;
     DRAWENV draw;
@@ -264,7 +264,7 @@ s32 play_movie_stream(s32 unused, s32 last_frame, s32 start_sector, s32 full_hei
     movie_frame_number = 0;
     active_movie = movie_work_buffer;
     CdIntToPos(start_sector, &active_movie->start);
-    if (full_height) init_movie_decoder(&active_movie->decoder, 0, 0, 0, 240);
+    if (full_height) init_movie_decoder(&active_movie->decoder, 0, 0, 0, MOVIE_HEIGHT);
     else init_movie_decoder(&active_movie->decoder, 0, 0, 0, 224);
     start_movie_stream(active_movie, upload_movie_slice);
     if (decode_next_movie_frame(&active_movie->decoder)) {

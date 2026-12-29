@@ -18,25 +18,25 @@
 ObjectNodeHeader *card_boot_create_or_reset_slot_details(ObjectNodeHeader *parent, s32 selected_slot, s32 mode)
 {
     ObjectNodeHeader *base;
-    CardBootSlotDetails *work;
+    CardBootSlotDetails *panel;
 
-    base = card_boot_slot_details_object;
-    work = NODE_BODY(card_boot_slot_details_object);
+    base = &card_boot_slot_details_object.header;
+    panel = NODE_BODY(base);
     if (find_active_list_node(base) == 0) {
         base = initialize_scene_object_in_buffer(0, base, 0x394);
         register_node(base, card_boot_render_panel_hierarchy);
     } else {
         func_80024EEC(base);
         base->flags &= ~NODE_REMOVE;
-        bzero(work, 0xE30);
+        bzero(panel, 0xE30);
     }
 
-    work->selected_slot = selected_slot;
-    work->mode = mode;
-    card_boot_init_slot_details_nodes(work, 0x15);
-    base->sprite = &work->heading;
-    work->heading.next = card_boot_link_slot_details_entries(work->pointers);
-    card_boot_init_slot_details(work, parent);
+    panel->selected_slot = selected_slot;
+    panel->mode = mode;
+    card_boot_init_slot_details_nodes(panel, 0x15);
+    base->sprite = (struct SpriteFrameState *)&panel->heading;
+    panel->heading.next = card_boot_link_slot_details_entries(panel->pointers);
+    card_boot_init_slot_details(panel, parent);
     base->update_callback = 0;
     return base;
 }

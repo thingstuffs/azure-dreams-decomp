@@ -6,17 +6,17 @@
 #include "town/menu/window.h"
 #include "slus.h"
 
-/*
- * Requests SCENE_TOWN at the selected building rectangle bottom center and clears the
- * selection. Uses rectangle zero and clears town_map_variant when no match is found.
+/* Requests SCENE_TOWN just past the selected building's lower edge and clears the selection; with no match uses
+ * rectangle 0 and clears town_map_variant instead.
  */
 #include "town/map.h"
+#include "dungeon/level/movement_limits.h"
 
 void request_town_below_selected_building(void)
 {
     s32 entry_index = 0x20;
     u8 *selection_state = town_map_selection_state;
-    RuntimeDispatchState *shared_state = &runtime_dispatch_state;
+    RuntimeDispatchState *dispatch_state = &runtime_dispatch_state;
     TownBuildingSlotRectangle *entries = town_building_slot_rectangles;
     TownBuildingSlotRectangle *entry;
     TownBuildingSlotRectangle *fallback_entries;
@@ -25,14 +25,14 @@ void request_town_below_selected_building(void)
         entry = entries + entry_index;
         if (GAME_STATE->building_slots[entry_index][0] == selection_state[6]) {
             request_scene_state_with_parameters(SCENE_TOWN, ((entry->x + (entry->width >> 1)) << 6) | 0x20, ((entry->y + entry->height) << 6) | 0x20,
-                0, shared_state->entry_flags ^ 1);
+                0, dispatch_state->entry_flags ^ 1);
             selection_state[6] = 0;
             return;
         }
     }
     fallback_entries = town_building_slot_rectangles;
     entry = fallback_entries + entry_index;
-    request_scene_state_with_parameters(SCENE_TOWN, ((entry->x + (entry->width >> 1)) << 6) | 0x20,
-        ((entry->y + entry->height) << 6) | 0x20, 0, runtime_dispatch_state.entry_flags ^ 1);
+    request_scene_state_with_parameters(SCENE_TOWN, ((entry->x + (entry->width >> 1)) << TILE_SHIFT) | 0x20,
+        ((entry->y + entry->height) << TILE_SHIFT) | 0x20, 0, runtime_dispatch_state.entry_flags ^ 1);
     town_map_variant = 0;
 }

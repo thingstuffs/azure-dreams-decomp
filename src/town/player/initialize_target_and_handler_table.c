@@ -5,7 +5,7 @@
 #include "town/player/object.h"
 
 
-/* Initialize the target, assign the state table, and clear the global flag. */
+/* Stop the player, schedule dispatch by mode and clear player_handler_reset_byte. */
 void stop_player_and_schedule_mode_dispatch(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     clear_object_velocity(position);
     player->sub_callback = dispatch_state_callback_by_mode;

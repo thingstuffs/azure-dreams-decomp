@@ -10,32 +10,32 @@
 /* Clear the memory region and copy defaults while preserving six saved fields. */
 void reset_game_state_preserving_session_fields(void)
 {
-    GameState *page = GAME_STATE;
-    u8 saved_3186;
-    u32 saved_3180;
-    u8 saved_3184;
-    u8 saved_2d6e;
+    GameState *game = GAME_STATE;
+    u8 saved_toggle_flags;
+    u32 kept_option_color;
+    u8 saved_draw_mode;
+    u8 saved_message_speed;
     u16 familiar_direction;
     u16 familiar_ai_mode;
 
 
-    saved_3186 = GAME_STATE->options.toggle_flags;
-    saved_3180 = GAME_STATE->options.option_color;
-    saved_3184 = GAME_STATE->options.draw_mode;
-    saved_2d6e = GAME_STATE->message_speed;
+    saved_toggle_flags = GAME_STATE->options.toggle_flags;
+    kept_option_color = GAME_STATE->options.option_color;
+    saved_draw_mode = GAME_STATE->options.draw_mode;
+    saved_message_speed = GAME_STATE->message_speed;
     familiar_direction = GAME_STATE->familiar_direction[0];
     familiar_ai_mode = GAME_STATE->familiar_ai_mode[0];
 
     /* The resident block ends before the unused card image tail. */
-    bzero(page, sizeof(*page));
+    bzero(game, sizeof(*game));
 
-    memcpy(page->player_name, session_default_player_name, sizeof(SessionResetDefaultPair));
-    memcpy(page->kewne_name, session_default_kewne_name, sizeof(SessionResetDefaults));
+    memcpy(game->player_name, session_default_player_name, sizeof(SessionResetDefaultPair));
+    memcpy(game->kewne_name, session_default_kewne_name, sizeof(SessionResetDefaults));
 
-    GAME_STATE->options.toggle_flags = saved_3186;
-    GAME_STATE->options.option_color = saved_3180;
-    GAME_STATE->options.draw_mode = saved_3184;
-    GAME_STATE->message_speed = saved_2d6e;
+    GAME_STATE->options.toggle_flags = saved_toggle_flags;
+    GAME_STATE->options.option_color = kept_option_color;
+    GAME_STATE->options.draw_mode = saved_draw_mode;
+    GAME_STATE->message_speed = saved_message_speed;
     GAME_STATE->familiar_direction[0] = familiar_direction;
     GAME_STATE->familiar_ai_mode[0] = familiar_ai_mode;
 }

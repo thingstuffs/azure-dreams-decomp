@@ -4,6 +4,6 @@
 #include "common.h"
 
 extern u8 saber_timed_action_direction_frames[];
-extern u8 saber_item_effect_frames[];
+extern u8 saber_spell_effect_frames[];
 
 #endif

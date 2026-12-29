@@ -4,9 +4,10 @@
 #include "town/person/motion.h"
 #include "town/person/state_callbacks_api.h"
 
-/* Updates coordinates and selects the state handler based on the threshold and timer. */
+/* Bob Kewne in place and resume following if the idle count is below 100. If the timer goes negative, start turning
+ * with a timer of 10 instead. */
 void hover_kewne_follower_in_place(TownObjectRecord *object, ObjectPosition *coords) {
-    if (object->unk_90 < 100) {
+    if (object->work_90 < 100) {
         object->state_callback = move_person_toward_sample;
     }
     coords->x.w.i = ((u32)coords->velocity_x.v >> 16);

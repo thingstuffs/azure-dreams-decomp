@@ -5,6 +5,6 @@
 
 
 /* Play sound command 0xC1 through the town scene services. */
-void invoke_callback_280_c_1(void) {
+void start_town_sequence_fade(void) {
     town_scene_root->services->play_sound(0xC1);
 }

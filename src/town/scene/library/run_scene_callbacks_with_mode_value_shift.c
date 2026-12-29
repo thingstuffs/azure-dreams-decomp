@@ -9,34 +9,34 @@
 /* Puts the player's facing and position into the script variables. At facing 3 X becomes Mia's, 0x30 to the side
  * where the player is, and 1 is returned; else 0. */
 s32 set_scene_x_beside_mia_when_facing_three(void) {
-    TownResourceContext *context_4;
+    TownResourceContext *root;
     TownServiceTable *services;
-    TownPositionState *state;
-    TownPositionState *state_2;
-    s32 adjusted_value;
+    TownPositionState *position;
+    TownPositionState *same_position;
+    s32 new_x;
     TownResourceContext **context_ptr;
-    s32 previous_value;
+    s32 mia_x;
 
     context_ptr = &town_scene_root;
 
     (*context_ptr)->services->anyone_now_pos_get(TOWN_PERSON_MIA);
 
-    context_4 = *context_ptr;
-    services = context_4->services;
-    state = context_4->position;
-    previous_value = state->x;
+    root = *context_ptr;
+    services = root->services;
+    position = root->position;
+    mia_x = position->x;
     services->player_now_pos_get(1);
 
     (*context_ptr)->services->player_now_ang_get(1);
 
-    state_2 = (*context_ptr)->position;
-    if (state_2->script_var_0 == 3) {
-        if (previous_value < state_2->x) {
-            adjusted_value = previous_value + 0x30;
+    same_position = (*context_ptr)->position;
+    if (same_position->script_var_0 == 3) {
+        if (mia_x < same_position->x) {
+            new_x = mia_x + 0x30;
         } else {
-            adjusted_value = previous_value - 0x30;
+            new_x = mia_x - 0x30;
         }
-        state_2->x = adjusted_value;
+        same_position->x = new_x;
         return 1;
     }
     return 0;

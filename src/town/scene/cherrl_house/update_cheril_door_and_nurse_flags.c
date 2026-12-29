@@ -10,14 +10,14 @@
 
 /* Initializes state pointers and updates flags based on the current state. */
 void update_cheril_door_and_nurse_flags(void) {
-    cherrl_house_active_sets = &cherrl_house_object_set_data;
+    cherrl_house_active_sets = cherrl_house_object_set_data;
     set_script_flag_bit(F_sb24_door_dummy);
     clear_script_flag_bit(F_sb24_nd_dummy0);
 
     if (get_script_flag_mask(Ft_name_to_cheril) == 0) {
         clear_script_flag_bit(F_sb24_door_dummy);
         set_script_flag_bit(F_sb24_nd_dummy0);
-        town_scene_root->position->default_script = &cherrl_house_pre_name_default_script;
+        town_scene_root->position->default_script = cherrl_house_pre_name_default_script;
     }
 
     if (get_script_flag_mask(Fp_cheriru_kangofu) != 0) {

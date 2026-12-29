@@ -30,7 +30,7 @@
 
 /* Restore the player's stats, money, items, familiar records and equipment from the carried save, then respawn the
  * familiars that were out. */
-void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, u16 base_x, u16 base_y) {
+void restore_inventory_and_familiars(PlayerRecord *player, ActorRecord *actor, u16 base_x, u16 base_y) {
     s16 place_x;
     s16 place_y;
     u8 rand_x;
@@ -38,17 +38,17 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
     s32 i;
     s32 item_number;
     s16 slot;
-    u16 log_open;
+    u16 was_restoring;
     DungeonItemEntry *item;
     ActorRecord *familiar;
     void *resource;
 
-    log_open = GAME_STATE->log.head.flags & LOG_RESTORE;
+    was_restoring = GAME_STATE->log.head.flags & LOG_RESTORE;
     GAME_STATE->log.head.flags |= LOG_RESTORE;
     restore_marked_item_flags();
     restore_actor_stats_from_snapshot(&actor->creature, &GAME_STATE->carry.player);
-    dungeon->luck_phase = GAME_STATE->carry.luck_phase;
-    dungeon->dungeon_money = GAME_STATE->carry.dungeon_money;
+    player->luck_phase = GAME_STATE->carry.luck_phase;
+    player->dungeon_money = GAME_STATE->carry.dungeon_money;
     for (i = 0; i < CARRIED_ITEM_COUNT; i++) {
         GAME_STATE->items[i] = GAME_STATE->carry.items[i];
         if (GAME_STATE->carry.item_list[i] != 0xFF) {
@@ -66,9 +66,9 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
     GAME_STATE->item_list[i] = NULL;
     for (i = 0; i < 2; i++) {
         if (GAME_STATE->carry.familiar_items[i] != 0xFF) {
-            dungeon->familiar_items[i] = &GAME_STATE->items[GAME_STATE->carry.familiar_items[i]];
+            player->familiar_items[i] = &GAME_STATE->items[GAME_STATE->carry.familiar_items[i]];
         } else {
-            dungeon->familiar_items[i] = NULL;
+            player->familiar_items[i] = NULL;
         }
     }
     if (GAME_STATE->carry.player.weapon_index != 0xFF) {
@@ -87,7 +87,7 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
     for (item_number = 0; item_number < CARRIED_ITEM_COUNT; item_number++, item++) {
         if (item->kind == ITEM_KIND_FAMILIAR && (item->flags & ITEM_IN_USE)) {
             for (i = 0, slot = 0; i < 2; i++) {
-                if (dungeon->familiar_items[i] == item) {
+                if (player->familiar_items[i] == item) {
                     slot = i + 1;
                 }
             }
@@ -103,11 +103,11 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
                     }
                     familiar = load_monster_code_module(item->subtype, resource, 1)(MONSTER_SPAWN_FAMILIAR, place_x, place_y,
                                                                       actor->creature.ground_height);
-                    dungeon->actor.tail.player.familiars[slot] = familiar;
+                    player->actor.tail.player.familiars[slot] = familiar;
                     if (familiar != NULL) {
-                        func_80042640(familiar, familiar->creature.species);
+                        init_monster_from_stats(familiar, familiar->creature.species);
                         apply_actor_template_and_class(familiar, familiar->creature.species, item);
-                        dungeon->familiar_items[slot] = item;
+                        player->familiar_items[slot] = item;
                         item->flags |= ITEM_IN_USE;
                         familiar_hp_regen_accumulators[slot] = 0;
                         if (familiar->creature.mp == 0) {
@@ -124,7 +124,7 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
             }
         }
     }
-    if (log_open == 0) {
+    if (was_restoring == 0) {
         GAME_STATE->log.head.flags &= ~LOG_RESTORE;
     }
     call_script(restore_actor_script);

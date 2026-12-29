@@ -41,7 +41,7 @@ s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *position
             saved_actor->action_phase = 0;
         }
 
-        saved_actor->creature.facing = (command & 7) << 9;
+        saved_actor->creature.facing = (command & DIRECTION_MASK) << DIRECTION_SHIFT;
         saved_actor->creature.action_flags |= ACTOR_ACTION_PENDING;
 
         command_type = command_byte & 0xF8;

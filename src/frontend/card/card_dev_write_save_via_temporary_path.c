@@ -5,21 +5,21 @@
 
 /* Saves to a slot by way of the file of slot 5: an existing save is renamed to it, the new data is written there, and
  * it is renamed back. */
-s32 card_dev_write_save_via_temporary_path(s32 entry_id, struct CardDevSaveWork *request_id) {
-    u8 entry_buffer[32];
-    u8 work_buffer[32];
+s32 card_dev_write_save_via_temporary_path(s32 entry_id, struct CardDevSaveWork *save) {
+    u8 slot_path[32];
+    u8 temporary_path[32];
     s32 result;
 
-    card_dev_build_slot_path(entry_buffer, entry_id);
-    card_dev_build_slot_path(work_buffer, 5);
+    card_dev_build_slot_path(slot_path, entry_id);
+    card_dev_build_slot_path(temporary_path, 5);
     if (card_slot_header_cache[entry_id].marker != 0) {
-        rename_8007CAD8(entry_buffer, work_buffer);
+        rename_8007CAD8(slot_path, temporary_path);
     }
-    card_dev_store_save_xor_checksum(request_id);
-    result = card_dev_write_file_units_128(work_buffer, request_id, 0xC0, 0, card_slot_header_cache[entry_id].marker);
+    card_dev_store_save_xor_checksum(save);
+    result = card_dev_write_file_units_128(temporary_path, save, 0xC0, 0, card_slot_header_cache[entry_id].marker);
     if (result != 0) {
-        card_dev_cache_save_header(entry_id, request_id);
+        card_dev_cache_save_header(entry_id, save);
     }
-    rename_8007CAD8(work_buffer, entry_buffer);
+    rename_8007CAD8(temporary_path, slot_path);
     return result;
 }

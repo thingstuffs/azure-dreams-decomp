@@ -12,9 +12,9 @@
 /* Starts the older mole game: its controller, the panel tiles and the text labels. */
 s32 old_mole_initialize(void)
 {
-    FallingSceneController *anchor = 0;
-    FallingSceneLabelTexts header_texts = falling_scene_header_label_texts;
-    FallingSceneLabelTexts counter_texts = falling_scene_counter_label_texts;
+    MoleGameController *anchor = 0;
+    OldMoleLabelTexts header_texts = old_mole_header_label_texts;
+    OldMoleLabelTexts counter_texts = old_mole_counter_label_texts;
     ObjectNodeHeader *object;
     TextGlyphBody *label;
     MenuLineBody *panel;
@@ -30,7 +30,7 @@ s32 old_mole_initialize(void)
         anchor = NODE_BODY(object);
         object->update_callback = old_mole_update_controller;
         anchor->spawns_left = 0x1E;
-        anchor->path_index = rand_80071494() & 3;
+        anchor->hole_index = rand_80071494() & 3;
         anchor->flags |= MOLE_GAME_NONE_MISSED;
     }
 

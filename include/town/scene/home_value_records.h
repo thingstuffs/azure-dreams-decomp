@@ -8,7 +8,7 @@
 /* Each scene selection supplies a pair for the last two fields of a spawn entry. */
 typedef UnsignedPair16 TownSpawnOffset;
 
-void fill_records_from_selection_kinds(TownSpawnEntry *records, TownSpawnOffset **value_sets);
+void fill_records_from_selection_kinds(TownSpawnEntry *records, TownSpawnOffset **offset_tables);
 
 
 extern TownSpawnEntry scene_copied_entry_state[5];

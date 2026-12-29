@@ -25,11 +25,11 @@ struct ActorRecord;
 
 /* Updates movement toward a tile and completes the timed action. */
 void update_selfi_hop_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
-    u16 facing_aux;
+    u16 facing_flags;
     s32 frames_left;
     s32 next_frame;
     s32 x_step;
-    s32 status_flags;
+    s32 action_flags;
     s32 height;
     s32 y_offset;
     s32 entity_flags;
@@ -94,15 +94,15 @@ void update_selfi_hop_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteF
         }
         entity_flags = entity->creature.state_flags;
         if (entity_flags & ACTOR_PLAYER_SIDE) {
-            status_flags = entity->creature.action_flags;
-            if (status_flags & ACTOR_ACTION_PENDING) {
-                entity->creature.action_flags = status_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
+            action_flags = entity->creature.action_flags;
+            if (action_flags & ACTOR_ACTION_PENDING) {
+                entity->creature.action_flags = action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
         } else {
             if (!(entity_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
                 if (entity_flags & ACTOR_PLAYER_AWARE) {
                     entity->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y,
-                        &facing_aux);
+                        &facing_flags);
                 }
             }
         }

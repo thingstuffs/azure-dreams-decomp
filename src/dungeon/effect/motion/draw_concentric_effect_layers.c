@@ -5,22 +5,22 @@
 #include "dungeon/effect/orbit_burst_spell.h"
 
 /* Draw two concentric effect layers with phase-scaled height and radii. */
-s32 draw_concentric_effect_layers(OrbitBurstSpell *spell, ObjectPosition *position, SpriteFrameState *sprite) {
-    s32 inner_radius;
-    s32 outer_radius;
+s32 draw_concentric_effect_layers(OrbitBurstSpell *spell, ObjectPosition *center, SpriteFrameState *sprite) {
+    s32 wide_radius;
+    s32 narrow_radius;
     s16 height;
-    s32 outer_brightness;
+    s32 narrow_brightness;
 
-    outer_brightness = (u8)spell->timer * 0x10;
-    if (outer_brightness & 0xFF) {
-        outer_brightness = 0xFF;
+    narrow_brightness = (u8)spell->timer * 0x10;
+    if (narrow_brightness & 0xFF) {
+        narrow_brightness = 0xFF;
     }
     height = ((rsin(spell->timer << 6) >> 4) * 0x140) >> 8;
-    inner_radius = (rsin(spell->timer << 6) * 2) >> 8;
-    outer_radius = ((rsin(spell->timer << 6) >> 4) * 0x18) >> 8;
-    draw_shaded_textured_cylinder(spell, position, sprite, spell->age << 5, height,
-                  inner_radius, 3, 0x40);
-    draw_shaded_textured_cylinder(spell, position, sprite, (-( spell->age << 0x16)) >> 0x10,
-                  height, outer_radius, 1, outer_brightness & 0xFF);
+    wide_radius = (rsin(spell->timer << 6) * 2) >> 8;
+    narrow_radius = ((rsin(spell->timer << 6) >> 4) * 0x18) >> 8;
+    draw_shaded_textured_cylinder(spell, center, sprite, spell->age << 5, height,
+                  wide_radius, 3, 0x40);
+    draw_shaded_textured_cylinder(spell, center, sprite, (-( spell->age << 0x16)) >> 0x10,
+                  height, narrow_radius, BLEND_RATE_ADD, narrow_brightness & 0xFF);
     return 0;
 }

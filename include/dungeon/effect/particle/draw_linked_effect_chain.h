@@ -2,6 +2,7 @@
 #define DUNGEON_OVL_19C088C_H
 #include "dungeon/effect/sprite/directional_entries.h"
 #include "shared/vector.h"
+#include "shared/vec3s.h"
 #include "common.h"
 #include "engine/node/registration.h"
 #include "shared/sprite_frame_state.h"
@@ -41,12 +42,13 @@ typedef struct EntityEffectSequencePrefix {
     SpriteColor colors[4];
     SpriteColor initial_colors[4];
     u8 pad2C[0xE];
-    s16 timer3A;
-    s16 timer3C;
-    s16 blend_ticks;
-    u16 angle_step;
+    s16 ticks_left;
+    s16 duration;
+    s16 sweep_ticks;
+    u16 spin_step;
     u8 pad42[0x12];
-    s16 path[18];
+    Vec3s vertices[4];
+    Vec3s sweep[2]; /* displacements of the first edge from the second */
 } EntityEffectSequencePrefix;
 
 typedef struct EntityEffectSequenceBody {
@@ -59,37 +61,30 @@ typedef struct EntityEffectSequenceBody {
 typedef struct LinkedTrailSpellBody {
     SpellEffectHeader spell;
     u8 padC[0x20];
-    /* get_sprite_attachment_vector writes its result to x, y and z: three halfwords only, without a pad. So the next
-     * member stands at +6 and the record cannot hold an SVECTOR here. */
-    s16 x;
-    s16 y;
-    s16 z;
+    /* get_sprite_attachment_vector writes three halfwords. An SVECTOR pad would overlap timer. */
+    Vec3s attachment;
     s16 timer;
     u8 pad34[2];
-    s16 direction;
+    s16 direction; /* facing octant at release */
     u8 pad38[2];
     u16 age;
     u8 pad3C[0x18];
-    s16 path[8][3]; /* eight points of three coordinates */
-    s16 base[3];
+    s16 path[8][3]; /* outer and inner XYZ offsets for each of four samples */
+    Vec3s base; /* player position at the start of the spell */
 } LinkedTrailSpellBody;
 
 #include "sdk/rand.h"
 #include "slus.h"
 
 extern const SpriteDirectionSteps rotating_sprite_direction_steps;
-void D_800246F0(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "dungeon/data.h"
 
 extern const SpriteDirectionSteps linked_effect_octant_offsets[1];
 extern SpritePartTexture linked_effect_rotating_particle_command[];
 extern SpritePartTexture linked_effect_sprite_command[];
-/* The two sprite parts of a target effect, then the flag that lets it update. */
-typedef struct LinkedTargetSpriteData {
-    SpritePartTexture parts[2];
-    s16 update_flag;
-} LinkedTargetSpriteData;
-extern LinkedTargetSpriteData linked_effect_target_sprite_commands;
+/* Two target sprite commands followed by a flag that records updates from any spell part. */
+extern SpritePartTexture linked_effect_target_sprite_commands[2];
+extern s16 linked_effect_update_flag[];
 void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);
 s32 draw_linked_effect_chain(EntityEffectSequencePrefix *quad, ObjectPosition *position, SpriteFrameState *sprite);
 void animate_paired_sprites_by_timer(EntityEffectSequenceBody *body);
@@ -98,9 +93,9 @@ void fade_gray_sprite_by_remaining_life(GrayFadeEffectBody *fadeState, ObjectPos
 void fade_quad_vertex_colors(EntityEffectSequencePrefix *fade);
 void interpolate_quad_geometry_and_fade_colors(EntityEffectSequencePrefix *effect);
 void fade_and_rotate_effect_sprite(EntityEffectSequenceBody *effect, s32 unused, SpriteFrameState *sprite);
-void rotate_and_fade_timed_sprite(EntityEffectSequencePrefix *work, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void rotate_and_fade_timed_sprite(EntityEffectSequencePrefix *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void create_rotating_directional_sprite(LinkedTrailSpellBody *trail, ObjectPosition *unused_position,
                                         SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z);
-void update_wind_cutter_spell(LinkedTrailSpellBody *entity, ObjectPosition *position, SpriteFrameState *saved_data);
-extern s16 linked_effect_update_flag[];
+void update_wind_cutter_spell(LinkedTrailSpellBody *trail, ObjectPosition *position,
+                              SpriteFrameState *effect_sprite);
 #endif

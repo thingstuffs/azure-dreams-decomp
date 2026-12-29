@@ -20,15 +20,18 @@
 #include "dungeon/system.h"
 #include "shared/dungeon_height_query.h"
 #include "dungeon/level/movement_limits.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
  * follows it, and then the code. */
 void (*const dungeon_18ac800_entry)(FollowBrightenEffect *, ObjectPosition *, SpriteFrameState *) = update_deomirror_spell;
 
-/* Scales the coordinate by 64, adds the cell-center offset 32, and masks the result with 0xFFE0. */
-static __inline__ s32 align_effect_coord(s32 coord)
-{
-    return ((coord << 6) + 32) & 0xFFE0;
+#define ADVANCE_MIRROR_AXIS(position, velocity) { \
+    (position).v += (velocity).v; \
+    (velocity).v += (velocity).v >> 4; \
+    if (abs((velocity).v) > 0x200000) { \
+        (velocity).v = (velocity).v > 0 ? 0x200000 : -0x200000; \
+    } \
 }
 
 /* Updates a moving effect through initialization, travel, impact, and fading. */
@@ -36,43 +39,27 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
 {
     ActorRecord *owner;
     ObjectNodeHeader *base;
-    ObjectPosition *record;
-    s32 velocity;
+    ObjectPosition *owner_position;
     s32 state;
     SVECTOR offset;
     GpuRectBuffer rect;
-    u32 color;
-    u32 init_flags;
-    u32 init_size;
-    u8 *effect_params;
-    u16 owner_flags;
+    u8 *radii;
+    SpriteColor *outer;
+    u16 facing;
     void *target_2;
-    s32 position_3;
-    s32 x_velocity;
-    s32 position_2;
-    s32 y_velocity;
-    s32 height_3;
-    s32 height_step;
-    s32 motion_height;
-    s32 motion_height_step;
-    s32 y_2;
-    s32 x_2;
-    u8 old_x;
+    u8 current_tile_x;
     s16 steps_left;
-    u8 old_y;
-    s32 target_height_step;
+    u8 current_tile_y;
 
     owner = self->spell.caster;
     state = self->spell.phase;
     base = NODE_HEADER(owner);
-    record = base->position;
+    owner_position = base->position;
     switch (state) {
     case BLOCKABLE_SPELL_BEGIN:
-        color = COLOR_NEUTRAL;
-        init_flags = 0x01000340;
-        init_size = 0x00200020;
-        effect_params = &glow_texture_ellipse_parameters.radius_x;
-        part->color.word = color;
+        radii = &glow_texture_ellipse_parameters.radius_x;
+        outer = &glow_texture_ellipse_parameters.outer_color;
+        part->color.word = COLOR_NEUTRAL;
         part->scale_x = part->scale_y = 0x555;
         part->source = glow_texture_sprite_commands;
         path_effect_active_count = 0;
@@ -80,15 +67,14 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
         particle_quad_count = 0;
         row_quad_even_color.word = 0;
         row_quad_odd_color.word = 0;
-        owner_flags = owner->creature.facing;
+        facing = owner->creature.facing;
         /* BYTES: Both radii are stored as one halfword; two member stores change the code. */
-        *(u16 *)&glow_texture_ellipse_parameters.radius_x = 0x1010;
-        /* BYTES: The outer color is reached from the radii; the member of the parameters changes the code. */
-        ((MovingParameter *)effect_params)->outer_color = 0;
-        self->direction = FACING_DIRECTION(owner_flags);
-        rect.words[0] = init_flags;
-        rect.words[1] = init_size;
-        draw_textured_ellipse(effect_params - 12, &rect, 1, 0);
+        *(u16 *)radii = 0x1010;
+        outer->word = 0;
+        self->direction = FACING_DIRECTION(facing);
+        rect.words[0] = RECT_WORD(0x340, 0x100);
+        rect.words[1] = RECT_WORD(0x20, 0x20);
+        draw_textured_ellipse(&glow_texture_ellipse_parameters, &rect, 1, 0);
         self->spell.phase++;
     /* fallthrough */
     case BLOCKABLE_SPELL_AIM:
@@ -98,14 +84,14 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
                 break;
             }
         }
-        motion->x.w.i = record->x.w.i;
-        motion->y.w.i = record->y.w.i;
+        motion->x.w.i = owner_position->x.w.i;
+        motion->y.w.i = owner_position->y.w.i;
         if (base->sprite->flags & SPRITE_OFFSCREEN) {
-            u16 height = record->z.w.i - 64;
+            u16 height = owner_position->z.w.i - 64;
             motion->z.w.i = height;
             self->height.w.i = height;
         } else {
-            u16 height = record->z.w.i + offset.vz;
+            u16 height = owner_position->z.w.i + offset.vz;
             motion->z.w.i = height;
             self->height.w.i = height;
         }
@@ -122,33 +108,33 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
         target_2 = owner->creature.target;
         if (target_2 != 0) {
             u8 y_3;
-            s32 owner_coord;
-            s32 record_coord;
+            s32 target_tile;
+            s32 caster_tile;
             s32 tile_distance;
-            SpriteFrameState *target_record;
+            SpriteFrameState *owner_sprite;
             u8 x_3;
             ObjectPosition *target_part = NODE_HEADER(target_2)->position;
             self->target_x = target_part->x.w.i;
             self->target_y = target_part->y.w.i;
             self->target_z = target_part->z.w.i -
                                       entity_height_offsets[0];
-            target_record = NODE_HEADER(owner)->sprite;
-            x_3 = target_record->tile_x +
+            owner_sprite = NODE_HEADER(owner)->sprite;
+            x_3 = owner_sprite->tile_x +
                    dir_step_x[self->direction];
             self->current_tile.tile.x = x_3;
             self->previous_tile.tile.x = x_3;
-            y_3 = target_record->tile_y +
+            y_3 = owner_sprite->tile_y +
                    dir_step_y[self->direction];
             self->current_tile.tile.y = y_3;
             self->previous_tile.tile.y = y_3;
-            owner_coord = owner->creature.target_tile_x;
-            record_coord =
-                target_record->tile_x;
-            if (owner_coord == record_coord) {
-                owner_coord = owner->creature.target_tile_y;
-                record_coord = target_record->tile_y;
+            target_tile = owner->creature.target_tile_x;
+            caster_tile =
+                owner_sprite->tile_x;
+            if (target_tile == caster_tile) {
+                target_tile = owner->creature.target_tile_y;
+                caster_tile = owner_sprite->tile_y;
             }
-            tile_distance = owner_coord - record_coord;
+            tile_distance = target_tile - caster_tile;
             tile_distance = abs(tile_distance);
             self->tiles_left = tile_distance + 1;
         } else {
@@ -165,57 +151,15 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
         break;
 
     case BLOCKABLE_SPELL_TRAVEL:
-        velocity = motion->velocity_x.v;
-        position_3 = motion->x.v;
-        position_3 += velocity;
-        motion->x.v = position_3;
-        x_velocity = motion->velocity_x.v;
-        position_3 = x_velocity >> 4;
-        x_velocity += position_3;
-        velocity = abs(x_velocity);
-        motion->velocity_x.v = x_velocity;
-        if (velocity > 0x200000) {
-            s32 limit = -0x200000;
-            if (x_velocity > 0) {
-                limit = 0x200000;
-            }
-            motion->velocity_x.v = limit;
-        }
-        velocity = motion->velocity_y.v;
-        position_2 = motion->y.v;
-        position_2 += velocity;
-        motion->y.v = position_2;
-        y_velocity = motion->velocity_y.v;
-        position_2 = y_velocity >> 4;
-        y_velocity += position_2;
-        velocity = abs(y_velocity);
-        motion->velocity_y.v = y_velocity;
-        if (velocity > 0x200000) {
-            s32 limit = -0x200000;
-            if (y_velocity > 0) {
-                limit = 0x200000;
-            }
-            motion->velocity_y.v = limit;
-        }
-        height_3 = self->height.v;
-        height_step = ((self->target_z << 16) - height_3) >> 4;
-        self->height.v = height_3 + height_step;
-        motion_height = motion->z.v;
-        motion_height_step = ((self->target_z << 16) - motion_height) >> 4;
-        motion->z.v = motion_height + motion_height_step;
+        ADVANCE_MIRROR_AXIS(motion->x, motion->velocity_x);
+        ADVANCE_MIRROR_AXIS(motion->y, motion->velocity_y);
+        self->height.v += ((self->target_z << 16) - self->height.v) >> 4;
+        motion->z.v += ((self->target_z << 16) - motion->z.v) >> 4;
         motion->z.v += rsin(self->frame_count
             << 7) << 6;
         create_fading_trail_segment(motion, part);
-        x_2 = motion->x.w.i;
-        if (x_2 < 0) {
-            x_2 += TILE_SIZE - 1;
-        }
-        self->current_tile.tile.x = x_2 >> TILE_SHIFT;
-        y_2 = motion->y.w.i;
-        if (y_2 < 0) {
-            y_2 += TILE_SIZE - 1;
-        }
-        self->current_tile.tile.y = y_2 >> TILE_SHIFT;
+        self->current_tile.tile.x = motion->x.w.i / TILE_SIZE;
+        self->current_tile.tile.y = motion->y.w.i / TILE_SIZE;
         if (self->previous_tile.tile.x == self->current_tile.tile.x && self->previous_tile.tile.y == self->current_tile.tile.y) {
             break;
         }
@@ -224,15 +168,8 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
             if (owner->creature.target_tile_x == self->current_tile.tile.x &&
                 owner->creature.target_tile_y == self->current_tile.tile.y) {
                 u16 height;
-                s32 snap_x = owner->creature.target_tile_x;
-                s32 snap_y;
-                snap_x <<= TILE_SHIFT;
-                snap_x += TILE_SIZE / 2;
-                motion->x.w.i = snap_x;
-                snap_y = owner->creature.target_tile_y;
-                snap_y <<= TILE_SHIFT;
-                snap_y += TILE_SIZE / 2;
-                motion->y.w.i = snap_y;
+                motion->x.w.i = tile_center(owner->creature.target_tile_x);
+                motion->y.w.i = tile_center(owner->creature.target_tile_y);
                 motion->z.w.i = self->target_z;
                 create_fading_trail_segment(motion, part);
                 height = owner->creature.target->creature.ground_height; self->spell.phase++;
@@ -241,15 +178,15 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
             }
         }
 
-        old_x = self->current_tile.tile.x;
-        old_y = self->current_tile.tile.y;
+        current_tile_x = self->current_tile.tile.x;
+        current_tile_y = self->current_tile.tile.y;
         steps_left = --self->tiles_left;
-        self->previous_tile.tile.x = old_x;
-        self->previous_tile.tile.y = old_y;
+        self->previous_tile.tile.x = current_tile_x;
+        self->previous_tile.tile.y = current_tile_y;
         if (steps_left != 0) {
-            s32 x = align_effect_coord(self->current_tile.tile.x);
+            s32 x = tile_center(self->current_tile.tile.x);
             s32 height = self->height.w.i;
-            if (is_position_blocked_or_without_floor(x, align_effect_coord(self->current_tile.tile.y), height) == 0) {
+            if (is_position_blocked_or_without_floor(x, tile_center(self->current_tile.tile.y), height) == 0) {
                 break;
             }
         }
@@ -289,10 +226,7 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, 
     case BLOCKABLE_SPELL_MISS:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
-        target_height_step = (self->target_z << 16) -
-                    motion->z.v;
-        target_height_step >>= 4;
-        motion->z.v += target_height_step;
+        motion->z.v += ((self->target_z << 16) - motion->z.v) >> 4;
         part->color.c.r -= part->color.c.r >> 1;
         part->color.c.g -= part->color.c.g >> 1;
         part->color.c.b -= part->color.c.b >> 1;

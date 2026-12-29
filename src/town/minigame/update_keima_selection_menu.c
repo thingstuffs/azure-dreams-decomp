@@ -21,15 +21,18 @@
 #include "shared/pad_state.h"
 #include "script_symbols.h"
 
+enum { KEIMA_BET_OPTIONS = 6 };
 
-/* Updates the selection menu, quantity, payment, and closing state. */
+
+/* Sells race tickets: one of six pairs, then 1 to 10 tickets at 100 each. Giving up returns the money; confirming
+ * stores the pair and the possible payout. */
 void update_race_track_bet_menu(KeimaSelectionMenu *menu)
 {
     TextGlyphBody text_record;
     MenuLineBody panel_record;
     KeimaOptionLabels options = race_track_pair_bet_option_labels;
-    u16 option_ids[6] = { 3, 5, 9, 6, 10, 12 };
-    KeimaFactorPair factor_pairs[6] = { { 0, 1 }, { 0, 2 }, { 0, 3 }, { 1, 2 }, { 1, 3 }, { 2, 3 } };
+    u16 pair_masks[6] = { 3, 5, 9, 6, 10, 12 };
+    KeimaFactorPair factor_pairs[KEIMA_BET_OPTIONS] = { { 0, 1 }, { 0, 2 }, { 0, 3 }, { 1, 2 }, { 1, 3 }, { 2, 3 } };
     s32 option_index;
     TextGlyphBody *label;
     GameWork *input;
@@ -91,27 +94,27 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu)
         menu->timer = 0;
         return;
     case KEIMA_MENU_CHOOSE_BET:
-        if ((input->pressed_buttons & PAD_UP) &&
+        if ((input->controller.pressed & PAD_UP) &&
             (menu->selection > 0)) {
             SD_Call(AUDIO_CURSOR_MOVE);
             menu->selection--;
-        } else if ((input->pressed_buttons & PAD_DOWN) &&
+        } else if ((input->controller.pressed & PAD_DOWN) &&
                    (menu->selection < 5)) {
             SD_Call(AUDIO_CURSOR_MOVE);
             menu->selection++;
         }
-        if (input->pressed_buttons & PAD_CIRCLE) {
+        if (input->controller.pressed & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             set_resident_bit(F_sbs10_pad26); /* also set when a choice is confirmed */
             set_resident_bit(F_sbs10_pad27); /* the choice was given up */
             menu->state = KEIMA_MENU_CLOSE;
             return;
         }
-        if (input->pressed_buttons & PAD_CROSS) {
+        if (input->controller.pressed & PAD_CROSS) {
             SD_Call(AUDIO_MENU_CONFIRM);
             menu->quantity = 1;
             GAME_STATE->town_money -= 100;
-            keima_selection_mask = option_ids[menu->selection];
+            keima_selection_mask = pair_masks[menu->selection];
             set_resident_bit(F_sbs10_pad26);
             keima_panel_object = create_floating_number_widget(0, -0x48, -0x28);
             menu->timer = -1;
@@ -137,7 +140,7 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu)
             menu->timer--;
             return;
         }
-        if ((input->buttons & PAD_RIGHT) &&
+        if ((input->controller.held & PAD_RIGHT) &&
             (menu->quantity < 10) &&
             (GAME_STATE->town_money >= 100)) {
             SD_Call(AUDIO_CURSOR_MOVE);
@@ -149,7 +152,7 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu)
             menu->state--;
             return;
         }
-        if ((input->buttons & PAD_LEFT) &&
+        if ((input->controller.held & PAD_LEFT) &&
             (menu->quantity >= 2)) {
             SD_Call(AUDIO_CURSOR_MOVE);
             set_resident_bit(F_sbs10_pad26);
@@ -160,16 +163,16 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu)
             menu->state--;
             return;
         }
-        if (input->pressed_buttons & PAD_CROSS) {
+        if (input->controller.pressed & PAD_CROSS) {
             SD_Call(AUDIO_MENU_CONFIRM);
             keima_payout_remaining = menu->quantity * keima_payout_factors[factor_pairs[menu->selection].first]
                 * keima_payout_factors[factor_pairs[menu->selection].second] * 100;
-            keima_selection_mask = option_ids[menu->selection];
+            keima_selection_mask = pair_masks[menu->selection];
             set_resident_bit(F_sbs10_pad26);
             set_advance_inner_value_callback(keima_panel_object);
             menu->state = KEIMA_MENU_CLOSE;
         }
-        if (input->pressed_buttons & PAD_CIRCLE) {
+        if (input->controller.pressed & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             GAME_STATE->town_money += menu->quantity * 100;
             set_advance_inner_value_callback(keima_panel_object);

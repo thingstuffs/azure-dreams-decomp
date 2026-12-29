@@ -9,9 +9,9 @@
 #include "shared/actor_status_flags.h"
 
 /* Return the stride index relative to base, or -1 when it reaches the limit. */
-short get_bounded_stride_index(unsigned int value, unsigned int base, unsigned short stride, unsigned short limit)
+short get_bounded_stride_index(unsigned int address, unsigned int base, unsigned short stride, unsigned short limit)
 {
-    unsigned int index = (value - base) / stride;
+    unsigned int index = (address - base) / stride;
     if (index >= limit) {
         return -1;
     }

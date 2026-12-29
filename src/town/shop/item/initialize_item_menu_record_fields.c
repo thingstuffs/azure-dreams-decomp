@@ -4,10 +4,10 @@
 
 
 /* Store the item list menu's owner, display configuration, entry count and IDs, and initialize its row panel. */
-void initialize_item_menu_record_fields(ItemMenuTransition *transition, ObjectNodeHeader *owner, s32 value_34, s32 value_28, u8 *entry_ids) {
+void initialize_item_menu_record_fields(ItemMenuTransition *transition, ObjectNodeHeader *owner, s32 item_index, s32 entry_count, u8 *entry_ids) {
     transition->owner = owner;
-    transition->display_config = value_34;
-    transition->motion.entry_count = value_28;
+    transition->display_config = item_index;
+    transition->motion.entry_count = entry_count;
     transition->entry_ids = entry_ids;
     init_item_menu_sub_record_pair(&transition->row_panel);
 }

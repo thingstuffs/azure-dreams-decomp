@@ -13,7 +13,7 @@ struct ObjectNodeHeader;
 /* BettingGame.flags */
 enum WheelFlag {
     WHEEL_CHOICE_MADE = 1, /* the player chose a field on this update; cleared at the end of each update */
-    WHEEL_ROUND_OVER = 2, /* the bet is paid or given back; cleared by WHEEL_RESET, nothing reads it */
+    WHEEL_ROUND_OVER = 2, /* Marks the end of a payout, refund or loss. WHEEL_RESET clears it and no branch tests it. */
     WHEEL_BET_COUNTED = 8, /* the counter of the bet has run down */
 };
 
@@ -147,5 +147,8 @@ typedef struct BettingSign {
     /* 0x02 */ u16 phase; /* of WHEEL_SIGN_SINE, 0 to 0x7F */
     /* 0x04 */ BettingGame *game;
 } BettingSign;
+void old_wheel_update_hovering_sprite(struct BettingSign *, ObjectPosition *);
+void old_wheel_create_bouncing_pickup(struct BettingCoin *source_data, struct ObjectPosition *source_motion);
+void old_wheel_update_choice_panel(struct BettingPanel *control_data, struct ObjectPosition *position, struct LitMeshSprite *output_data);
 
 #endif

@@ -20,6 +20,6 @@ void spawn_falling_capture_point(ObjectNodeHeader *,s16,s32,s16,s16,s16,s16);
 struct ShuffledSpriteClearBody;
 void update_shuffled_rect_clear_effect(struct ShuffledSpriteClearBody *, ObjectPosition *, struct SpriteFrameState *);
 struct LoDownSpell;
-void update_lodown_spell(struct LoDownSpell *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_lodown_spell(struct LoDownSpell *effect, struct ObjectPosition *motion, struct SpriteFrameState *spell_sprite);
 extern const u8 level_not_decreased_suffix[52];
 #endif

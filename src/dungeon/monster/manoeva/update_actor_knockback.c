@@ -40,7 +40,7 @@ void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
         if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, manoeva_frame_set);
+            begin_actor_defeat_with_frames(body, motion, sprite, manoeva_defeat_direction_frames);
             return;
         }
         random = generate_random_value() & 3;
@@ -84,7 +84,7 @@ void update_actor_knockback(ActorRecord *body, ObjectPosition *motion, SpriteFra
         }
         if (actor->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, manoeva_frame_set);
+            begin_actor_defeat_with_frames(body, motion, sprite, manoeva_defeat_direction_frames);
         } else {
             body->action_timer = 8;
             body->action_phase++;

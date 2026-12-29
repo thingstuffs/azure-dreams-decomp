@@ -14,17 +14,24 @@
 
 #include "dungeon/effect/sprite/directional_entries.h"
 
+enum {
+    ORBIT_CONTROLLER_BURST = 0x0,
+    ORBIT_CONTROLLER_WAIT = 0x1,
+    ORBIT_CONTROLLER_WAIT_REMOVE = 0xFF
+};
 
-/* Spawns effect entries and marks the controller finished after two delays. */
+
+/* Starts 151 orbiting particles at the center in alternating directions; after waits of 60 and 8 ticks, ends the
+ * pending action and removes itself. */
 void update_orbiting_particle_swarm(RotatingEffectBody *controller) {
     OrbitingEffectParticleBody *entry_data;
     s32 spawn_index;
-    void *resource_word;
-    SpriteFrameState *sub_data;
+    void *sprite_source;
+    SpriteFrameState *sprite;
     ObjectNodeHeader *entry;
 
     switch (controller->phase) {
-    case 0:
+    case ORBIT_CONTROLLER_BURST:
         controller->ticks = 0x3C;
         controller->phase++;
         play_sound_if_enabled(0x600);
@@ -34,33 +41,33 @@ void update_orbiting_particle_swarm(RotatingEffectBody *controller) {
                 entry_data = NODE_BODY(entry);
                 entry->update_callback = update_orbiting_effect_particle;
                 register_node(entry, project_sprite_chain);
-                sub_data = entry->sprite;
+                sprite = entry->sprite;
                 entry->position->x.w.i = controller->center.x;
                 entry->position->y.w.i = controller->center.y;
                 entry->position->z.w.i = controller->center.z;
-                sub_data->scale_x = sub_data->scale_y = ONE / 4;
-                sub_data->tpage_abr = BLEND_ADD;
-                sub_data->frame_entry = directional_sprite_entries;
-                sub_data->flags = sub_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-                resource_word = directional_sprite_entries[0].source;
-                sub_data->frame_index = 0;
-                sub_data->frame_ticks = 0;
-                sub_data->color.word = 0;
-                sub_data->source = resource_word;
+                sprite->scale_x = sprite->scale_y = ONE / 4;
+                sprite->tpage_abr = BLEND_ADD;
+                sprite->frame_entry = directional_sprite_entries;
+                sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+                sprite_source = directional_sprite_entries[0].source;
+                sprite->frame_index = 0;
+                sprite->frame_ticks = 0;
+                sprite->color.word = 0;
+                sprite->source = sprite_source;
                 __builtin_memcpy(&entry_data->origin, &controller->center, sizeof(controller->center));
                 entry_data->turn_direction = (spawn_index & 1) ? 1 : -1;
                 entry->position->z.w.i = controller->center.z;
             }
         }
     /* fallthrough */
-    case 1:
+    case ORBIT_CONTROLLER_WAIT:
         controller->ticks--;
         if (controller->ticks <= 0) {
             controller->ticks = 8;
-            controller->phase = 0xFF;
+            controller->phase = ORBIT_CONTROLLER_WAIT_REMOVE;
         }
         return;
-    case 0xFF:
+    case ORBIT_CONTROLLER_WAIT_REMOVE:
         controller->ticks--;
         if (controller->ticks <= 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;

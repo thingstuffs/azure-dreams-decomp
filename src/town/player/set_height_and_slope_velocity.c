@@ -6,20 +6,20 @@
 #include "town/data.h"
 
 /* Puts the object at the given ground height and sets its vertical velocity to follow the slope, within a limit. */
-void set_height_and_slope_velocity(ObjectPosition *motion, s32 base_value, SVECTOR **vec_ptr)
+void set_height_and_slope_velocity(ObjectPosition *motion, s32 ground_height, SVECTOR **vec_ptr)
 {
     SVECTOR *vec;
     s32 x;
     s32 y;
-    s32 initial_base_value;
+    s32 ground_z;
     s32 abs_x;
     s32 abs_y;
     s32 adjustment;
     s32 clamp_value;
 
     player_slope_z_sync_flag = 1;
-    initial_base_value = base_value << 16;
-    motion->z.v = initial_base_value;
+    ground_z = ground_height << 16;
+    motion->z.v = ground_z;
     vec = *vec_ptr;
     x = vec->vx;
     if ((x == 0 && vec->vy == 0) || vec->vz == 0) {

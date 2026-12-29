@@ -14,28 +14,28 @@
 
 /* Loads the given resource package if needed and creates the circular segment object, set up for the top floor or the
  * second tower. */
-void create_circular_segment_object(s16 new_state) {
-    s8 *state;
+void create_circular_segment_object(s16 package_index) {
+    s8 *loaded_index;
     s32 mode;
     ObjectPhaseBody *obj_state;
-    SpriteFrameState *color;
-    SpriteFrameState *scale;
+    SpriteFrameState *color_sprite;
+    SpriteFrameState *scale_sprite;
     ObjectNodeHeader *obj;
 
-    state = &loaded_resource_package_index;
-    if (*state != new_state) {
-        load_indexed_resource_package(new_state);
-        *state = new_state;
+    loaded_index = &loaded_resource_package_index;
+    if (*loaded_index != package_index) {
+        load_indexed_resource_package(package_index);
+        *loaded_index = package_index;
     }
     obj = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (obj != NULL) {
         obj->update_callback = &advance_object_phase_counters;
         register_node(obj, &draw_background_cylinder);
         obj->sprite->source = circular_segment_sprite_source;
-        color = obj->sprite;
-        color->color.c.r = color->color.c.g = color->color.c.b = 0xE0;
-        scale = obj->sprite;
-        scale->scale_x = scale->scale_y = ONE;
+        color_sprite = obj->sprite;
+        color_sprite->color.c.r = color_sprite->color.c.g = color_sprite->color.c.b = 0xE0;
+        scale_sprite = obj->sprite;
+        scale_sprite->scale_x = scale_sprite->scale_y = ONE;
         obj->position->x.w.i = 0;
         obj->position->y.w.i = 0;
         obj->position->z.w.i = 0x4000;

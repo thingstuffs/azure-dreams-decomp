@@ -3,23 +3,24 @@
 #include "frontend/card.h"
 #include "frontend/card/save_operation.h"
 #include "main/data.h"
+#include "shared/action_log_codes.h"
 #include "frontend/card/server_imports.h"
 
-/* Close the card events, record the choice from option_index and request scene state 5 for a dungeon save, else 4. */
+/* Closes the card events, sets the session flags of the choice and requests scene state 5 for a dungeon save, else 4. */
 void card_dev_start_loaded_game_scene(CardSaveOperationBody *menu) {
-    s32 actionId;
-    s16 state;
+    s32 scene_id;
+    s16 flags;
 
     card_dev_effect_mode = 2;
     card_dev_close_events();
-    state = 1;
+    flags = LOG_PLAYBACK;
     if (menu->option_index == 0) {
-        state = 3;
+        flags = LOG_PLAYBACK | LOG_RESTORE;
     }
-    D_80011F48 = state;
-    actionId = 4;
+    CARD_DEV_SAVE_WORK->session_flags = flags;
+    scene_id = 4;
     if (CARD_DEV_SAVE_WORK->dungeon_save_marker != 0) {
-        actionId = 5;
+        scene_id = 5;
     }
-    request_scene_dispatch_state_8003D548(actionId);
+    request_scene_dispatch_state_8003D548(scene_id);
 }

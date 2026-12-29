@@ -3,7 +3,7 @@
 #include "engine/scene.h"
 
 /* Initializes the last free slot and returns its index, or -1 if all eight slots are occupied. */
-s16 reserve_transition_slot(s16 slot_id, s16 slot_value)
+s16 reserve_transition_slot(s16 fade_type, s16 duration)
 {
     s32 slot_index;
     TransitionSlot *slot;
@@ -11,9 +11,9 @@ s16 reserve_transition_slot(s16 slot_id, s16 slot_value)
     for (slot_index = 7; slot_index >= 0; slot_index--) {
         slot = &runtime_transition_slots[slot_index];
         if (slot->type == SCREEN_FADE_FREE) {
-            slot->type = slot_id;
+            slot->type = fade_type;
             slot->elapsed_frames = 0;
-            slot->duration = slot_value;
+            slot->duration = duration;
             slot->blend_mode = 0;
             return slot_index;
         }

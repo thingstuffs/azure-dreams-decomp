@@ -6,10 +6,10 @@
 
 /* Sets Beldo back to action 0, with the action phase and timer cleared. */
 void reset_multi_form_actor_action(void) {
-    ActorRecord *state;
+    ActorRecord *actor;
 
-    state = NODE_BODY(beldo_actor_node);
-    state->action_id = 0;
-    state->action_phase = 0;
-    state->action_timer = 0;
+    actor = NODE_BODY(beldo_actor_node);
+    actor->action_id = 0;
+    actor->action_phase = 0;
+    actor->action_timer = 0;
 }

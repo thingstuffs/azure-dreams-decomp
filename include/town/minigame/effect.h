@@ -9,20 +9,13 @@
 
 struct SpriteFrameState;
 
-/* Body shared by the snowball scene effect creator and copy callback. */
-typedef struct SceneEffectCopyObject {
-    /* 0x00 */ u8 pad_00[0x2];
-    /* 0x02 */ s16 timer;
-    /* 0x04 */ ObjectPosition *source;
-} SceneEffectCopyObject;
-
 /* create_brief_randomized_particle.c */
 void create_brief_randomized_particle(ObjectPosition *origin);
 
 /* create_paired_vector_color_effect.c */
 union SpriteColor;
 void create_translucent_gradient_line(TownCollectionLineUpdate update, const SVECTOR *vectors,
-                                       const union SpriteColor *colors, struct TownCollectionSequence *sub_param);
+                                       const union SpriteColor *colors, struct TownCollectionSequence *sequence);
 
 /* create_randomized_trail_particle.c */
 void create_randomized_trail_particle(ObjectPosition *source_motion);
@@ -44,6 +37,6 @@ extern s32 casino_idle_field_mesh_ids[];
 void move_particle_until_animation_ends(void *, ObjectPosition *, struct SpriteFrameState *);
 struct BriefRandomParticleBody;
 struct ObjectPosition;
-void advance_particle_until_timeout(struct BriefRandomParticleBody *record_data, struct ObjectPosition *motion, struct SpriteFrameState *unused_sprite);
+void advance_particle_until_timeout(struct BriefRandomParticleBody *particle, struct ObjectPosition *motion, struct SpriteFrameState *unused_sprite);
 
 #endif

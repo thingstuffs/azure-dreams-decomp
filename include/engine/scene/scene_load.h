@@ -7,7 +7,7 @@
 typedef struct SceneLoadBody {
     ObjectNodeHeader *parent;
     ObjectNodeHeader *task;
-    void *catalog_display_node;
+    ObjectNodeHeader *catalog_display_node;
     s8 load_status; /* cleared by the creator; load_scene_texture_and_data takes its address as the CD status byte */
     u8 pad_0D[3];
 } SceneLoadBody;

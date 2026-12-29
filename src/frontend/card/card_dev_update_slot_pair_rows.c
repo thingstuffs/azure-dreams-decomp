@@ -10,16 +10,16 @@
 void card_dev_refresh_slot_pair_display(CardDevSlotMenu *panel) {
     s32 slot;
     u8 (*slot_map)[2];
-    s32 *values;
+    s32 *tints;
     u8 mapped_slot;
     CardDevMenuEntry *entry;
-    s32 *value_dst;
+    s32 *block_tint;
     CardDevMenuEntry **slot_entries;
     s32 map_index;
 
     slot = 0;
     slot_map = card_dev_slot_pair_row_mapping;
-    values = card_dev_paired_choice_data.tints;
+    tints = card_dev_paired_choice_data.tints;
     while (slot < 2) {
         mapped_slot = slot_map[panel->selection][slot];
         entry = panel->entry_table[mapped_slot + 2];
@@ -29,13 +29,13 @@ void card_dev_refresh_slot_pair_display(CardDevSlotMenu *panel) {
         }
         mapped_slot = slot_map[panel->selection][slot];
         panel->entry_table[slot]->display.block->words[0] =
-            values[mapped_slot];
+            tints[mapped_slot];
 
         slot_entries = &panel->entry_table[slot];
         map_index = panel->selection;
         mapped_slot = slot_map[map_index][slot];
-        value_dst = &slot_entries[2]->display.block->words[0];
-        *value_dst = values[mapped_slot];
+        block_tint = &slot_entries[2]->display.block->words[0];
+        *block_tint = tints[mapped_slot];
         slot++;
     }
 }

@@ -2,7 +2,7 @@
 #include "town/map.h"
 #include "town/scene/map_display_data.h"
 
-/* Creates the display entries for the first row matching the active map. */
+/* Create a fading text banner using the text and position offset from the first row matching the active map. */
 void build_display_entries_for_map_state(void)
 {
     MapDisplayEntry *entry;

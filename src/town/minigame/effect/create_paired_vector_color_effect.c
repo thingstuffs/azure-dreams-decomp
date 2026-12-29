@@ -6,9 +6,9 @@
 #include "town/scene/collection.h"
 
 
-/* Creates an effect with two vectors, two colors, and the supplied parameters. */
+/* Create a translucent line with a color at each endpoint and attach the supplied sequence and update callback. */
 void create_translucent_gradient_line(TownCollectionLineUpdate update, const SVECTOR *vectors,
-                                       const SpriteColor *colors, TownCollectionSequence *sub_param)
+                                       const SpriteColor *colors, TownCollectionSequence *sequence)
 {
     ObjectNodeHeader *effect;
     TownCollectionLine *line;
@@ -17,7 +17,7 @@ void create_translucent_gradient_line(TownCollectionLineUpdate update, const SVE
     effect = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
     if (effect != NULL) {
         line = NODE_BODY(effect);
-        line->sequence = sub_param;
+        line->sequence = sequence;
         for (pair_index = 1; pair_index >= 0; pair_index--) {
             line->points[pair_index] = vectors[pair_index];
             line->colors[pair_index].c = colors[pair_index].c;

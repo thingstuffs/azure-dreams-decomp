@@ -29,7 +29,7 @@ typedef struct RisingLandingEffectBody {
 } RisingLandingEffectBody;
 
 
-void begin_pushed_actor_move(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor_in);
+void begin_pushed_actor_move(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 s32 apply_healing_or_begin_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
 void begin_carried_actor_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_actor_turn_with_hp_decay(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -48,7 +48,7 @@ s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *motion,
 void run_terrain_tile_interpolation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct CallbackOwner;
-s32 update_carried_actor(struct ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
+s32 update_carried_actor(struct ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor_body);
 
 
 
@@ -99,5 +99,9 @@ s32 update_linked_actor_motion(ActorRecord *body, ObjectPosition *position, Spri
 
 extern ActorActionHandler actor_brightness_callbacks[];
 extern ActorActionHandler actor_facing_callbacks[];
+
+/* Linked copies of update_monster_motion_and_facing. */
+void update_entity_facing_motion_and_ground(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+void update_monster_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 
 #endif

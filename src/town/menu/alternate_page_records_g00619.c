@@ -1,13 +1,14 @@
-/* Updates page boundary indicators and refreshes the linked menu display records. */
+/* Refresh the storage slots and page entries. Show the left and right markers only when there is a page in that
+ * direction. */
 #include "town/menu/alternate_page_records_g00619.h"
 #include "town/menu.h"
 
 /* Shows or hides the two page indicators according to the current page and its limit. */
 void update_alternate_storage_page_indicators(AlternateStorageOwner *obj)
 {
-    AlternateStorageSource *state;
+    ItemMenuInputObject *source;
 
-    if (obj->source->page.current > 0) {
+    if (obj->source->groups[ITEM_MOVE_MENU_ITEMS].current > 0) {
         u32 flags;
 
         obj->parts[38]->handler = menu_left_marker_commands;
@@ -18,8 +19,8 @@ void update_alternate_storage_page_indicators(AlternateStorageOwner *obj)
         obj->parts[38]->handler = 0;
         obj->flags |= 2;
     }
-    state = obj->source;
-    if (state->page.current < state->page.last) {
+    source = obj->source;
+    if (source->groups[ITEM_MOVE_MENU_ITEMS].current < source->groups[ITEM_MOVE_MENU_ITEMS].last) {
         obj->flags &= -2;
         obj->parts[39]->handler = menu_right_marker_commands;
         return;

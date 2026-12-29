@@ -2,11 +2,10 @@
 #include "engine/audio/sequence.h"
 #include "slus.h"
 
-/* Sound driver "sequence slot" table; 8 entries, 12 bytes each. */
 
-
-/* Registers a recognized sequence header in the first free slot, returning its index or -1 on failure. */
-s16 claim_free_sequence_slot(SequenceData *header, s32 sequence_id)
+/* Registers a recognized sequence header in the first free of the first eight slots, returning its index or -1 on
+ * failure. */
+s16 claim_free_sequence_slot(SequenceData *header, s32 bank_slot)
 {
     u32 magic = header->identifier;
     SoundSequenceSlot *slot;
@@ -22,7 +21,7 @@ s16 claim_free_sequence_slot(SequenceData *header, s32 sequence_id)
     while (slot_index < 8) {
         if (slot->bank_slot == free_id) {
             slot->data = header;
-            slot->bank_slot = sequence_id;
+            slot->bank_slot = bank_slot;
             slot->state = SEQUENCE_SLOT_LOADED;
             return slot_index;
         }

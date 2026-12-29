@@ -12,18 +12,21 @@ enum {
     SELECTION_ROW_COUNT = 17
 };
 
-/* Each vector stores rotation x/y/z then translation x/y/z in six
- * halfwords. The drawer and the defaults use three aligned word copies. */
+/* The display nodes of the selection menu, indexed by the SELECTION_ values. Each of the six entries has two, which
+ * move and light up together. */
 typedef struct MenuSelectionWidgets {
     MenuDisplayNode *rows[SELECTION_ROW_COUNT];
 } MenuSelectionWidgets;
 
 struct ObjectNodeHeader;
+struct MenuDisplayNode;
+struct ObjectPosition;
 struct OutlinedGradientCommands;
 
 /* Controller state shared by the input, fade and cleanup callbacks. */
 typedef struct MenuSelectionBody {
-    void *callback; /* The leading dispatch switches from the gauge ramp to menu input. */
+    /* The step of the menu, run each tick: first the gauge ramp, then the menu input. */
+    void (*callback)(struct MenuSelectionBody *menu, struct ObjectPosition *position, struct MenuDisplayNode *gauge);
     void (*saved_callback)();
     s32 fade_ticks;
     s32 repeat_ticks;

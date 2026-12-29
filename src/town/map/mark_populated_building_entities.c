@@ -11,18 +11,18 @@ void mark_populated_building_entities(void)
 {
     s32 entry_index = 0;
     TownBuildingRecord *entities = town_building_records;
-    TownBuildingSlotRectangle *record = town_building_slot_rectangles;
+    TownBuildingSlotRectangle *slot_rectangle = town_building_slot_rectangles;
     u8 entity_id;
 
     do {
         entity_id = GAME_STATE->building_slots[entry_index][0];
         if (entity_id != 0) {
-            func_800B7B48(record->x, record->y,
+            func_800B7B48(slot_rectangle->x, slot_rectangle->y,
                           entities[entity_id].tile_entry);
             entity_id = GAME_STATE->building_slots[entry_index][0];
             entities[entity_id].marked = 1;
         }
-        record++;
+        slot_rectangle++;
         entry_index++;
     } while (entry_index < 0x21);
 }

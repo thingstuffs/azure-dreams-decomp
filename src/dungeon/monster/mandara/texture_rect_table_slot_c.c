@@ -1,3 +1,3 @@
 #include "sdk/libgpu.h"
 
-const RECT mandara_slot_c_texture_rect __attribute__((aligned(4))) = {832, 256, 64, 128};
+const RECT mandara_slot_c_clip_rect __attribute__((aligned(4))) = {832, 256, 64, 128};

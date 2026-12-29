@@ -6,12 +6,13 @@
 #include "town/devkit/old_minigame_imports.h"
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
+#include "town/minigame/snowball.h"
 /* Snowball round score text: keep the number formatted, show it after its delay and mark it for removal when the game
  * is finished. */
 void old_snowball_update_round_text(TextGlyphBody *text)
 {
     s16 selector;
-    s16 value;
+    s16 countdown;
     TownCollectionSequence *sequence;
 
     sequence = text->owner;
@@ -19,8 +20,8 @@ void old_snowball_update_round_text(TextGlyphBody *text)
     selector = text->state;
     switch (selector) {
     case 0:
-        value = --text->timer;
-        if (value > 0) {
+        countdown = --text->timer;
+        if (countdown > 0) {
             return;
         }
         text->flags &= ~TEXT_HIDDEN; text->state++;

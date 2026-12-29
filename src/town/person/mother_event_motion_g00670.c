@@ -1,4 +1,4 @@
-/* mother event motion. */
+/* Mother's event movement: roaming inside her area, pausing, and returning to her starting point. */
 #include "town/person/mother_event_motion_g00670.h"
 #include "town/scene/collision.h"
 #include "engine/window.h"
@@ -7,20 +7,21 @@
 #include "town/person/object.h"
 #include "shared/direction.h"
 
-/* Applies a motion offset or interpolates the position toward the object coordinates. */
+/* On side contact with the player, pushes the actor out and pauses; else moves it back to its origin over the
+ * countdown. */
 void return_mother_event_to_origin(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    CollisionOverlap *motion_entry;
-    s32 state;
+    CollisionOverlap *overlap;
+    s32 axis;
     s32 frames_left;
 
-    motion_entry = get_box_overlap_axis(&object->collider.head, &town_actor_control.collider);
-    if (motion_entry != 0) {
-        state = motion_entry->axis;
-        if (state != 2) {
-            if (state == 0) {
-                position->x.v -= motion_entry->amount;
-            } else if (state == 1) {
-                position->y.v -= motion_entry->amount;
+    overlap = get_box_overlap_axis(&object->collider.head, &town_actor_control.collider);
+    if (overlap != 0) {
+        axis = overlap->axis;
+        if (axis != 2) {
+            if (axis == 0) {
+                position->x.v -= overlap->amount;
+            } else if (axis == 1) {
+                position->y.v -= overlap->amount;
             }
             begin_mother_event_pause(object, position, sprite);
             return;
@@ -53,7 +54,7 @@ void reset_mother_event_callback_on_expiry(TownObjectRecord *object, ObjectPosit
     }
 }
 
-/* Clear two state values, initialize the actor, and set its handler and randomized counter. */
+/* Stop Mother's horizontal motion, switch to idle frames and wait a random time before choosing a roaming action. */
 void start_mother_event_idle_wait(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
     motion->velocity_x.v = motion->velocity_y.v = 0;
     set_direction_animations(actor, sprite, mother_event_idle_heading_entries);
@@ -71,57 +72,57 @@ void choose_mother_event_direction(TownObjectRecord *entity, ObjectPosition *pos
         direction = scale_random_by_limit(4) & 0xFFFF;
         if (direction == 0) {
             s32 upper_edge;
-            s32 bound_test;
+            s32 coord_or_inside;
             s32 extent;
 
             upper_edge = entity->origin_x;
             extent = entity->roam_range_x;
-            bound_test = position->x.w.i;
+            coord_or_inside = position->x.w.i;
             upper_edge += extent;
-            bound_test = bound_test < upper_edge;
-            if (bound_test != 0) {
+            coord_or_inside = coord_or_inside < upper_edge;
+            if (coord_or_inside != 0) {
                 entity->heading = ANGLE_QUARTER_TURN;
                 break;
             }
         } else if (direction == 1) {
             s32 upper_edge;
-            s32 bound_test;
+            s32 coord_or_inside;
             s32 extent;
 
             upper_edge = entity->origin_y;
             extent = entity->roam_range_y;
-            bound_test = position->y.w.i;
+            coord_or_inside = position->y.w.i;
             upper_edge += extent;
-            bound_test = bound_test < upper_edge;
-            if (bound_test != 0) {
+            coord_or_inside = coord_or_inside < upper_edge;
+            if (coord_or_inside != 0) {
                 entity->heading = 0;
                 break;
             }
         } else if (direction == 2) {
-            s32 lower_edge;
+            s32 edge_or_inside;
             s32 extent;
             s32 bound_coord;
 
-            lower_edge = entity->origin_x;
+            edge_or_inside = entity->origin_x;
             extent = entity->roam_range_x;
             bound_coord = position->x.w.i;
-            lower_edge -= extent;
-            lower_edge = lower_edge < bound_coord;
-            if (lower_edge != 0) {
+            edge_or_inside -= extent;
+            edge_or_inside = edge_or_inside < bound_coord;
+            if (edge_or_inside != 0) {
                 entity->heading = 3 * ANGLE_QUARTER_TURN;
                 break;
             }
         } else {
-            s32 lower_edge;
+            s32 edge_or_inside;
             s32 extent;
             s32 bound_coord;
 
-            lower_edge = entity->origin_y;
+            edge_or_inside = entity->origin_y;
             extent = entity->roam_range_y;
             bound_coord = position->y.w.i;
-            lower_edge -= extent;
-            lower_edge = lower_edge < bound_coord;
-            if (lower_edge != 0) {
+            edge_or_inside -= extent;
+            edge_or_inside = edge_or_inside < bound_coord;
+            if (edge_or_inside != 0) {
                 entity->heading = ANGLE_HALF_TURN;
                 break;
             }
@@ -133,7 +134,7 @@ void choose_mother_event_direction(TownObjectRecord *entity, ObjectPosition *pos
     entity->state_callback = advance_bounded_roaming_motion;
 }
 
-/* Initialize the object callback and set the shared timer to 16. */
+/* Start the mother event's return to its original X and Y with directional animations and a shared timer of 16. */
 void start_mother_event_return(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     s32 *timer;
 

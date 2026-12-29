@@ -8,34 +8,35 @@
 #include "shared/object_node.h"
 
 
-/* Activates an unused entry and stores its pair of values according to the block type. */
-s32 accept_message_motion_request(s32 entry_value, s32 first_value, s32 second_value, s32 packed_index) {
+/* Stores a motion and its target for an idle slot's object. Returns 0 if the slot is active, else 1, even when
+ * nothing is stored. */
+s32 accept_message_motion_request(s32 motion_param, s32 target_x, s32 target_y, s32 packed_index) {
     ObjectIndexSlot *entries = object_index_slots;
     u8 entry_index = packed_index;
     ObjectIndexSlot *entry = entries + entry_index;
-    void *block;
+    void *body;
     ObjectNodeHeader *header;
     void (*type)();
 
     if (entry->active == 0) {
         if (entry_index != 0) {
-            block = ms_mot_accpt_ow(entry_index);
-            if (block != 0) {
-                header = NODE_HEADER(block);
+            body = ms_mot_accpt_ow(entry_index);
+            if (body != 0) {
+                header = NODE_HEADER(body);
                 entry->motion_id = packed_index >> 8;
                 entry->active = 1;
-                entry->motion_param = entry_value;
+                entry->motion_param = motion_param;
 
                 if (entry_index == 1 &&
                     (type = header->update_callback) != message_motion_type_a &&
                     type != message_motion_type_b) {
-                    TownPlayerRecord *player = block;
-                    player->target_x = first_value;
-                    player->target_y = second_value;
+                    TownPlayerRecord *player = body;
+                    player->target_x = target_x;
+                    player->target_y = target_y;
                 } else {
-                    TownObjectRecord *person = block;
-                    person->target_x = first_value;
-                    person->target_y = second_value;
+                    TownObjectRecord *person = body;
+                    person->target_x = target_x;
+                    person->target_y = target_y;
                 }
             }
         }

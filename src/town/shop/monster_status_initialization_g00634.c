@@ -8,10 +8,10 @@ SpritePartCommand *get_monster_status_type_data(s32 index) {
     return shop_monster_type_sprite_commands[index];
 }
 
-/* Sets up a monster status for the actor, shown in slot type_id: starts its opening, gets the slot's sprite commands
+/* Sets up a monster status for the actor, shown in slot slot_index: starts its opening, gets the slot's sprite commands
  * and queues a reload. */
-void initialize_monster_status_state(ShopFirstCallbackObject *status, struct ActorRecord *actor, s32 type_id) {
-    status->slot_index = type_id;
+void initialize_monster_status_state(ShopFirstCallbackObject *status, struct ActorRecord *actor, s32 slot_index) {
+    status->slot_index = slot_index;
     status->actor = actor;
     status->unk_0C = 0;
     status->opening_step = 0;
@@ -21,8 +21,13 @@ void initialize_monster_status_state(ShopFirstCallbackObject *status, struct Act
 }
 
 /* Initialize an object's position, internal links, and resource state. */
-void initialize_monster_status_object(ShopFirstCallbackObject *status, struct ActorRecord *actor, s32 resourceIndex, s32 positionX, s32 positionY, s32 positionZ) {
-    initialize_positioned_display_templates(&status->display, &status->display_template, &status->display_position, positionX, positionY, positionZ);
+void initialize_monster_status_object(ShopFirstCallbackObject *status, struct ActorRecord *actor, s32 slot_index, s32 positionX, s32 positionY, s32 positionZ) {
+    MenuPartCoordinate part_y;
+    MenuPartCoordinate part_z;
+
+    part_y.value = positionY;
+    part_z.value = positionZ;
+    initialize_positioned_display_templates(&status->display, &status->display_template, &status->display_position, positionX, part_y, part_z);
     reset_monster_status_links(status);
-    initialize_monster_status_state(status, actor, resourceIndex);
+    initialize_monster_status_state(status, actor, slot_index);
 }

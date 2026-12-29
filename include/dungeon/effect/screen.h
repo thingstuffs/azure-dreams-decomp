@@ -43,27 +43,30 @@ typedef struct ScreenTransitionEffectBody {
     u8 pad_30[0x98];
 } ScreenTransitionEffectBody;
 
-void pass_quarter_damage_to_target(ActorRecord *body, ActorRecord *target);
+void pass_quarter_damage_to_target(ActorRecord *shield_bearer, ActorRecord *target);
 void create_wrapped_texture_scroll(s16 scroll_step);
 struct FivePointEffectBody;
 void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, GpuRectBuffer *rect, s16 fill, struct FivePointEffectBody *effect);
-s32 get_actor_and_equipment_elements(ActorRecord *actor, s32 mask, s32 mode);
+s32 get_actor_and_equipment_elements(ActorRecord *actor, s32 mask, s32 use_weapon);
 void pack_and_submit_cell_height_levels(void);
 void update_packed_map_levels(void);
-s32 try_reflect_spell_with_mirror(ActorRecord *actor, u16 flags, ActorRecord *record_in);
+s32 try_reflect_spell_with_mirror(ActorRecord *target, u16 flags, ActorRecord *attacker);
 
 struct RectangleCopy;
 
 /* Callback entry points. */
-s32 queue_linked_visible_rectangle_copies(struct RectangleCopy *initial_state, ObjectPosition *input_values, struct SpriteFrameState *sprite);
+s32 queue_linked_visible_rectangle_copies(struct RectangleCopy *first_copy, ObjectPosition *first_position, struct SpriteFrameState *sprite);
 
 void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power, s16 power_bonus, s16 elements, s16 hit_angle, ActorRecord *attacker, u16 hit_kind);
+/* An attacker's address in the uncached mirror of RAM: the hit sounds as one without an attacker (AUDIO_IMPACT_1). */
+#define ATTACKER_WITH_IMPACT_1(attacker) ((ActorRecord *)((u32)(attacker) | 0xA0000000))
+#define ATTACKER_HAS_IMPACT_1(attacker) (((u32)(attacker) & 0x20000000) != 0)
 
 /* Functions and data declared for other files. */
 void spawn_blinking_sprite_flash(s32 x, s32 y, s32 z);
 
 struct SpriteQuadScratch;
-void create_fullscreen_fade(s32 flag, s8 frames);
+void create_fullscreen_fade(s32 grayscale, s8 frames);
 void queue_visible_rectangle_copy(struct RectangleCopy *copy_rect, struct SpriteQuadScratch *scratch);
 
 struct DungeonItemEntry;
@@ -73,16 +76,16 @@ struct ActorRecord *prepare_directional_attack(struct ActorRecord *actor, struct
 void *resolve_attack_damage_and_effects(struct ActorRecord *attacker, struct SpriteFrameState *sprite, s16 direction, s16 distance);
 
 /* Rectangle buffers contain packed x/y and width/height words. */
-void draw_textured_ellipse(void *parameters, GpuRectBuffer *rectangle, u16 fill_rect, u16 draw_mode);
-void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
+void draw_textured_ellipse(void *parameters, GpuRectBuffer *rect, u16 fill_rect, u16 draw_mode);
+void draw_transformed_sprite_with_clip_rect(void *body, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 
-void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, struct SpriteSourceEntry *sprite_sources, s16 scale, s32 setup_word_5c, s32 (*completion_routine)(void));
-void *create_orbiting_color_particle(s16 x, s16 y, s16 z, s16 angle, s16 value_50, s16 value_58, s32 state_word, s16 value_48);
+void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, struct SpriteSourceEntry *sprite_sources, s16 scale, s32 particle_color, s32 (*completion_routine)(void));
+void *create_orbiting_color_particle(s16 x, s16 y, s16 z, s16 angle, s16 vertical_extent, s16 angle_step, s32 target_color, s16 shift);
 
 #include "shared/object_node.h"
 struct TrailPoint;
 struct SpritePartCommand;
-void create_shrinking_trail_segment(ObjectNodeHeader **alloc_arg, s32 child_x, s32 child_y, s32 child_z, struct TrailPoint *input, struct SpritePartCommand *trail_source, s16 step_count, s32 range_value, s16 object_tag);
+void create_shrinking_trail_segment(ObjectNodeHeader **list_head, s32 start_x, s32 start_y, s32 start_z, struct TrailPoint *end_point, struct SpritePartCommand *trail_source, s16 blend_mode, s32 scale, s16 decay_rate);
 
 void refresh_packed_grid_nibbles(void);
 
@@ -118,10 +121,10 @@ typedef struct {
 } EllipseFillPacket;
 
 void *create_linked_effect_segments(ObjectPosition *position);
-void *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 user_data);
+void *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 channel_mask);
 struct CentralChildEffectState;
 void update_pulsing_color_fade(struct CentralChildEffectState *effect, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
-void draw_transformed_sprite_parts(struct StripScreenPoint *position, void *context, u32 *ordering_table, s16 draw_mode);
+void draw_transformed_sprite_parts(struct StripScreenPoint *position, void *body, u32 *ordering_table, s16 draw_mode);
 
 extern u8 screen_ellipse_effect_sprite_commands[9];
 extern u8 screen_transition_compressed_image[];
@@ -136,7 +139,7 @@ extern ActorRecord *menu_effect_cached_actor;
 
 extern SpritePartCommand arcing_effect_default_commands[];
 
-void *create_familiar_selection_marker(ActorRecord **entity_ref);
+struct ObjectNodeHeader *create_familiar_selection_marker(ActorRecord **entity_ref);
 
 void update_selection_tile_markers(ActorRecord *entity, s32 selection);
 

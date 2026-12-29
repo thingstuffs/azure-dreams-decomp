@@ -8,7 +8,7 @@
  * update_warp_projectile_and_water_hits. The first 0x20 bytes are animation state. */
 typedef struct LinkedWarpProjectileBody {
     MATRIX animation_state;
-    void *linked_node;
+    struct ObjectNodeHeader *linked_node; /* the piece that this one copies, 0 for the first; see WARP_MARKED_PARENT */
     u8 pad_24[0x8];
     s16 phase;
     u8 pad_2E[0x2];
@@ -28,5 +28,10 @@ typedef struct LinkedWarpProjectileBody {
     s16 tiles_left;
     s16 piece_index;
 } LinkedWarpProjectileBody;
+
+/* linked_node without the top bit of the address. In the parts of the homing attack this mark means a copy that stands where
+ * its parent stands now; here every copy does, and the updater only puts the bit back. */
+#define WARP_MARKED_PARENT(node) ((struct ObjectNodeHeader *)((u32)(node) & 0x7FFFFFFF))
+#define WARP_PARENT(link) ((struct ObjectNodeHeader *)((u32)(link) | 0x80000000))
 
 #endif

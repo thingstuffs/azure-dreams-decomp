@@ -4,6 +4,6 @@
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
-void invoke_callback_with_zero(void);
+void set_mascot_animation_0(void);
 
 #endif

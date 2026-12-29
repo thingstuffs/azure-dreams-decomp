@@ -8,7 +8,7 @@
 /*
  * Returns the first unused slot in the twenty-entry pool, or NULL if full.
  */
-void *find_free_pool_record(void)
+WindowModel *find_free_pool_record(void)
 {
     WindowModel *slot = runtime_object_pool;
     s32 slot_index;

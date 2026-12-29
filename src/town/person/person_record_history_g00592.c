@@ -6,16 +6,16 @@
 /* Fill all eight history entries with the position of view_reference_entity and the player's facing. */
 void fill_position_history(void) {
     s32 record_index;
-    ObjectPosition *primary_values;
+    ObjectPosition *player_position;
     TownPlayerRecord *player;
 
     record_index = 0;
-    primary_values = &view_reference_entity;
+    player_position = &view_reference_entity;
     player = &town_player_record;
     for (; record_index < 8; record_index++) {
-        town_position_history[record_index].x = primary_values->x.w.i;
-        town_position_history[record_index].y = primary_values->y.w.i;
-        town_position_history[record_index].z = primary_values->z.w.i;
+        town_position_history[record_index].x = player_position->x.w.i;
+        town_position_history[record_index].y = player_position->y.w.i;
+        town_position_history[record_index].z = player_position->z.w.i;
         town_position_history[record_index].heading = player->facing;
     }
 }

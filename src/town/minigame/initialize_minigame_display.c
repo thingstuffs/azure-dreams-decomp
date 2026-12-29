@@ -14,16 +14,16 @@
 /* Initializes display resources and creates rectangle and image objects. */
 void initialize_minigame_display(SpritePartTexture *glyphs)
 {
-    TownBannerPositions setup_words = { { 316, 152 }, { 240, 16 } };
+    TownBannerPositions banner_positions = { { 316, 152 }, { 240, 16 } };
     ObjectNodeHeader *rect_obj;
     MenuLineBody *rect_data;
-    ObjectNodeHeader *image_obj;
+    ObjectNodeHeader *label_node;
     TextGlyphBody *label;
-    void *image_resource;
+    void *reward_text;
 
-    create_positioned_callback_object(&setup_words.text, noop_minigame_display_callback,
+    create_positioned_callback_object(&banner_positions.text, noop_minigame_display_callback,
                   &decode_fullwidth_text(glyphs, minigame_display_banner_message_address, 0)->part);
-    create_positioned_callback_object(&setup_words.sprite, noop_minigame_display_callback, banner_sprite_commands);
+    create_positioned_callback_object(&banner_positions.sprite, noop_minigame_display_callback, banner_sprite_commands);
 
     rect_obj = allocate_flagged_object_node(NODE_PLAIN_SPRITE);
     if (rect_obj != NULL) {
@@ -38,17 +38,17 @@ void initialize_minigame_display(SpritePartTexture *glyphs)
         rect_data->panel.color = 0x402020;
     }
 
-    image_obj = allocate_flagged_object_node(NODE_PLAIN_SPRITE);
-    if (image_obj != NULL) {
-        label = NODE_BODY(image_obj);
-        image_obj->update_callback = format_pickup_reward_total;
-        register_node(image_obj, build_text_glyph_sprites);
+    label_node = allocate_flagged_object_node(NODE_PLAIN_SPRITE);
+    if (label_node != NULL) {
+        label = NODE_BODY(label_node);
+        label_node->update_callback = format_pickup_reward_total;
+        register_node(label_node, build_text_glyph_sprites);
         label->x = 0xF0;
         label->y = 0x20;
         label->blend_mode = BLEND_RATE_ADD_QUARTER;
-        image_resource = minigame_reward_total_text;
+        reward_text = minigame_reward_total_text;
         label->clut = CLUT_ID(0, 498);
         label->color = COLOR_NEUTRAL;
-        label->text = image_resource;
+        label->text = reward_text;
     }
 }

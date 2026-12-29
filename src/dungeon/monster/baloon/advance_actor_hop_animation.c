@@ -23,10 +23,11 @@
 
 
 
-/* Advances the actor's hop animation and finishes the action when its timer expires. */
+/* Hops Baloon to its tile without gravity and shows the landing pose; when the action timer runs out, centers
+ * Baloon, spends the step's MP and checks for a trap. */
 void update_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    u16 facing_aux;
+    u16 facing_flags;
     s32 y_offset;
 
     switch (body->action_phase) {
@@ -76,8 +77,8 @@ void update_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
         break;
         break;
     case ACTOR_HOP_RECOVER:
-        if (sprite->frameTable != baloon_default_frames) {
-            SELECT_VIEW_FRAMES(sprite, baloon_default_frames, actor->creature.facing);
+        if (sprite->frameTable != baloon_direction_frames) {
+            SELECT_VIEW_FRAMES(sprite, baloon_direction_frames, actor->creature.facing);
             body->action_count = 0;
         }
         break;
@@ -104,7 +105,7 @@ void update_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
                 if (actor_flags & ACTOR_PLAYER_AWARE) {
                     actor->creature.facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_aux);
+                        reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
                 }
             }
         }

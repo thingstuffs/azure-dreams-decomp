@@ -30,19 +30,6 @@ void card_dev_load_selected_save(struct CardSaveOperationBody *operation);
 
 struct S_8001EC4C_0;
 
-/* A view of the save menu body that no routine uses. */
-typedef struct CardDevSaveMenuBody {
-    u8 pad_00[0x20];
-    void *request;
-    u8 pad_24[4];
-    s32 selected_slot;
-    u8 pad_2C[4];
-    s32 repeat_ticks;
-    u8 pad_34[0x10];
-    s32 callback_index;
-    s32 slot_focus;
-} CardDevSaveMenuBody;
-
 /* handle_object_menu_input.c */
 void card_dev_handle_load_and_manage_input(struct CardSaveOperationBody *menu);
 
@@ -56,6 +43,6 @@ void card_dev_handle_delete_answer(struct CardSaveOperationBody *menu);
 void copy_save_between_slots_and_refresh(struct CardSaveOperationBody *menu);
 
 /* select_slot_menu_callback.c */
-void card_dev_select_copy_source(struct CardSaveOperationBody *object_state);
+void card_dev_select_copy_source(struct CardSaveOperationBody *menu);
 
 #endif

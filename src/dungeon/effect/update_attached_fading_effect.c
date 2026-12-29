@@ -13,13 +13,14 @@
 
 #include "dungeon/data.h"
 
-/* Update an attached effect with damped vertical motion, fading, shrinking, and flashing. */
+/* After any delay, follow the anchor while available, fade in the value popup and damp its bounce. Shrink and lower
+ * it on exit, flashing only when requested. */
 void update_value_popup_shrinking_out(ActorValuePopupBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 rebound_speed;
     s32 velocity;
     s32 rebound_velocity;
     s32 damped_speed;
-    s32 update_value;
+    s32 ticks_velocity_or_color;
     s16 fade_frames;
     s16 shrink_frames;
     u16 scale;
@@ -69,8 +70,8 @@ void update_value_popup_shrinking_out(ActorValuePopupBody *effect, ObjectPositio
     case VALUE_POPUP_REST:
         effect->phase_ticks--;
         if (effect->phase_ticks <= 0) {
-            update_value = 8;
-            effect->phase_ticks = update_value;
+            ticks_velocity_or_color = 8;
+            effect->phase_ticks = ticks_velocity_or_color;
             effect->phase++;
         }
         break;
@@ -92,12 +93,12 @@ void update_value_popup_shrinking_out(ActorValuePopupBody *effect, ObjectPositio
     effect->frame_count++;
     if (effect->frame_count & 1) {
         velocity = motion->velocity_z.v;
-        update_value = velocity >> 1;
+        ticks_velocity_or_color = velocity >> 1;
         damped_speed = velocity >> 0x11;
         if (damped_speed < 0) {
             damped_speed = 0 - damped_speed;
         }
-        motion->velocity_z.v = update_value;
+        motion->velocity_z.v = ticks_velocity_or_color;
         if (damped_speed < 2) {
             rebound_velocity = 0 - (effect->bounce_velocity.v >> 1);
             effect->bounce_velocity.v = rebound_velocity;
@@ -115,10 +116,10 @@ void update_value_popup_shrinking_out(ActorValuePopupBody *effect, ObjectPositio
         }
     }
     if (effect->flashing != 0) {
-        update_value = GPU_COLOR_WORD(GPU_POLY_FT4, 0xF0F0F0);
+        ticks_velocity_or_color = GPU_COLOR_WORD(GPU_POLY_FT4, 0xF0F0F0);
         if (effect->frame_count & 3) {
-            update_value = GPU_COLOR_WORD(GPU_POLY_FT4, 0x404040);
+            ticks_velocity_or_color = GPU_COLOR_WORD(GPU_POLY_FT4, 0x404040);
         }
-        sprite->color.word = update_value;
+        sprite->color.word = ticks_velocity_or_color;
     }
 }

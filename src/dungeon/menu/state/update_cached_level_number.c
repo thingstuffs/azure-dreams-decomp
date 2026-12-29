@@ -7,13 +7,13 @@
 
 /* Processes a change in the global state value and updates the cached value. */
 void update_cached_level_number(DungeonMenuSetupBody *cachedState, MenuDisplayNode *unused_node) {
-    u8 currentValue;
-    ActorRecord **globalStateSlot;
+    u8 level;
+    ActorRecord **primary_actor_slot;
 
-    globalStateSlot = &primary_actor_record;
-    currentValue = (*globalStateSlot)->creature.level;
-    if (currentValue != cachedState->cached_level) {
-        draw_hud_number_tall(currentValue, cachedState->cached_level, 2, 0x18A, 0x190, 0);
-        cachedState->cached_level = (*globalStateSlot)->creature.level;
+    primary_actor_slot = &primary_actor_record;
+    level = (*primary_actor_slot)->creature.level;
+    if (level != cachedState->cached_level) {
+        draw_hud_number_tall(level, cachedState->cached_level, 2, 0x18A, 0x190, 0);
+        cachedState->cached_level = (*primary_actor_slot)->creature.level;
     }
 }

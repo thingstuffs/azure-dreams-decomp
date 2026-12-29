@@ -79,16 +79,16 @@ void create_positioned_view_marker(s16 x, s16 y) {
     SpriteFrameState *render_state;
     ObjectPosition *position;
     ObjectNodeHeader *object;
-    u32 render_config;
+    u32 tint;
 
     object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_SPRITE_4);
     if (object != NULL) {
         object->update_callback = animate_view_marker_sprite;
         register_node(object, project_sprite_chain);
         render_state = object->sprite;
-        render_config = g_game_work.view.tint.word;
+        tint = g_game_work.view.tint.word;
         render_state->scale_x = render_state->scale_y = ONE;
-        render_state->color.word = render_config;
+        render_state->color.word = tint;
         select_record_entry_and_value(render_state, ribbon_sprite_entries, 0);
         render_state->tpage_abr = BLEND_ADD;
         render_state->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -103,7 +103,8 @@ void create_positioned_view_marker(s16 x, s16 y) {
 
 
 
-/* Step the marker's turn state machine with its CD cues and shake its height; when it rests off its rest angle, restart the turn and flag a map cell. */
+/* Turns and shakes the marker, with slot zero handling the CD cues. If it stops off its rest angle and the player's
+ * tile Y is below 61, starts the return turn and blocks tile (31, 62). */
 void update_view_marker_turn_and_block_cell(SlotViewMarkerBody *body, ObjectPosition *position, LitMeshSprite *mesh) {
     GameWork *work = &g_game_work;
     MapGrid *map = &work->map;
@@ -123,7 +124,7 @@ void update_view_marker_turn_and_block_cell(SlotViewMarkerBody *body, ObjectPosi
         body->state = 3;
         break;
     case 17:
-        body->target_angle = 0x400;
+        body->target_angle = ANGLE_QUARTER_TURN;
         mesh->rotation[2] = body->target_angle;
         body->state = 0;
         break;
@@ -201,7 +202,8 @@ const PackedDirectionOffsets dungeon_7ce800_directions = {{
 
 struct ObjectPosition;
 
-/* Creates a dungeon object at the given position and records it in its slot. */
+/* Creates a turning lit mesh 0xC0 above the ground at this point and stores it in its slot; the one of slot 1 is
+ * turned half around. */
 void create_slot_positioned_effect(s32 x, s32 y, s32 slot) {
     ObjectNodeHeader *object;
     LitMeshSprite *mesh;
@@ -229,36 +231,36 @@ void create_slot_positioned_effect(s32 x, s32 y, s32 slot) {
         body->base_z = height;
         body->slot_copy = slot;
         if (slot != 0) {
-            mesh->rotation[2] = body->rest_angle = 0x800;
+            mesh->rotation[2] = body->rest_angle = ANGLE_HALF_TURN;
         }
         view_marker_slots[slot] = body;
         body->slot = slot;
     }
 }
 
-/* Update both state targets and set flags when the mode is 3. */
+/* At log repeat count 3, cursor 0, sets the turn state of both view markers and removes itself. */
 void trigger_view_marker_rotation(MarkerTransitionBody *transition)
 {
     SlotViewMarkerBody **state_slot;
     SlotViewMarkerBody **state_table;
-    SlotViewMarkerBody *state_ptr;
+    SlotViewMarkerBody *marker;
     s16 state;
     s32 slot_index;
-    DungeonGlobalStatus *flags;
+    DungeonGlobalStatus *dungeon_status;
 
     if (GAME_STATE->log.head.repeat == 3 && GAME_STATE->log.head.cursor == 0) {
         slot_index = 1;
-        flags = &g_dungeon_status;
+        dungeon_status = &g_dungeon_status;
         state_table = view_marker_slots;
         state_slot = state_table + 1;
         while (slot_index >= 0) {
-            state_ptr = *state_slot;
-            if (state_ptr != 0) {
+            marker = *state_slot;
+            if (marker != 0) {
                 state = 4;
-                if (flags->flags & TURN_FAST) {
+                if (dungeon_status->flags & TURN_FAST) {
                     state = 0x14;
                 }
-                state_ptr->state = state;
+                marker->state = state;
             }
             slot_index -= 1;
             state_slot -= 1;
@@ -267,20 +269,15 @@ void trigger_view_marker_rotation(MarkerTransitionBody *transition)
     }
 }
 
-/* The scalar count is read directly.
- * The flags address is formed in
- * steps around count setup while
- * both pointers advance through their entries. */
-
-/* Initializes effect state and sets the high flag bit on three adjacent entries. */
+/* Starts the marker turn: puts both markers in state 17, sets up the scripted log and blocks three map cells. */
 void start_view_marker_transition(void) {
     SlotViewMarkerBody **state_slot;
-    SlotViewMarkerBody *state_value;
+    SlotViewMarkerBody *marker;
     TerrainMapCell *cells;
     s32 index;
     GameWork *world_state;
     MapGrid *map_grid;
-    RuntimeDispatchState *effect_state;
+    RuntimeDispatchState *dispatch;
     SlotViewMarkerBody **state_table;
     s32 state_code;
     ObjectNodeHeader *effect;
@@ -292,14 +289,14 @@ void start_view_marker_transition(void) {
     state_code = 0x11;
     state_table = view_marker_slots;
     state_slot = state_table + 1;
-    effect_state = &runtime_dispatch_state;
-    effect_state->spawn_x = 0x1F;
-    effect_state->spawn_y = 0x3E;
-    effect_state->entry_flags |= 1;
+    dispatch = &runtime_dispatch_state;
+    dispatch->spawn_x = 0x1F;
+    dispatch->spawn_y = 0x3E;
+    dispatch->entry_flags |= 1;
     do {
-        state_value = *state_slot;
-        if (state_value != 0) {
-            state_value->state = state_code;
+        marker = *state_slot;
+        if (marker != 0) {
+            marker->state = state_code;
         }
         index -= 1;
         state_slot -= 1;
@@ -342,8 +339,9 @@ void mark_selfi_actors(void) {
     reference_tile_object.tile_x = 0x1F;
 }
 
-/* Lift the scripted boundary: pick the mode from the reference tile position, clear the hidden bit on every listed tile and finish the owner. */
-void lift_scripted_map_boundary(void *owner) {
+/* Lift the scripted boundary: pick the mode from the reference tile position, unblock the listed tiles and remove the
+ * owner. */
+void lift_scripted_map_boundary(void *body) {
     MapGrid *map = &scene_geometry;
     TerrainMapCell *cells = map->cells;
     GameState *game;
@@ -401,7 +399,7 @@ void lift_scripted_map_boundary(void *owner) {
     }
 
     clear_scripted_boundary_cells();
-    NODE_MARK_REMOVE(owner);
+    NODE_MARK_REMOVE(body);
     player = primary_actor_record;
     for (i = 0; i < 2; i++) {
         familiar = player->tail.player.familiars[i];
@@ -423,7 +421,7 @@ void mark_scripted_map_boundary(void)
 {
     MapGrid *dungeon;
     TerrainMapCell *cells;
-    RuntimeDispatchState *global_state;
+    RuntimeDispatchState *dispatch;
     s32 coord;
 
     dungeon = &g_game_work.map;
@@ -452,15 +450,15 @@ void mark_scripted_map_boundary(void)
 
     mark_scripted_boundary_cells();
 
-    global_state = &runtime_dispatch_state;
-    global_state->spawn_x = 0x1F;
-    global_state->spawn_y = 0x39;
+    dispatch = &runtime_dispatch_state;
+    dispatch->spawn_x = 0x1F;
+    dispatch->spawn_y = 0x39;
     scripted_boundary_active = 1;
-    global_state->entry_flags |= 1;
+    dispatch->entry_flags |= 1;
     dungeon_floor_flags |= FLOOR_NO_SPAWNS;
 }
 
-/* Returns the direction to the target position, or 9 for a coincident position. */
+/* Returns the direction from the given position toward the player, or 9 when they coincide. */
 s32 get_direction_to_player(ObjectPosition *target)
 {
     if (view_reference_entity.x.w.i == target->x.w.i && view_reference_entity.y.w.i == target->y.w.i) {
@@ -490,7 +488,7 @@ s32 get_direction_to_player(ObjectPosition *target)
     return 6;
 }
 /* Return the base of the next Pulunpa in the ring, or null if absent. */
-void *find_pulunpa_in_ring(ActorRecord *entity)
+ObjectNodeHeader *find_pulunpa_in_ring(ActorRecord *entity)
 {
     ObjectNodeHeader *entity_base;
     ActorRecord *first_entity;
@@ -513,13 +511,13 @@ void *find_pulunpa_in_ring(ActorRecord *entity)
 
 /* Advances particle levels and queues colored quads in the dungeon ordering table. */
 s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, ObjectPosition *origin, SpriteFrameState *unused_sprite) {
-    GpuContext *dungeon = g_game_work.draw_buffer;
-    void *packet_cursor = dungeon->packetCursor;
+    GpuContext *draw_buffer = g_game_work.draw_buffer;
+    void *packet_cursor = draw_buffer->packetCursor;
     POLY_G4 *quad;
-    GameWork *root_slot = &g_game_work;
+    GameWork *game_work = &g_game_work;
     SpriteQuadScratch *scratch;
     s16 particle_index = 0;
-    s32 *projection_param = &PACKED_SHADED_QUAD_SCRATCH->depth_cue;
+    s32 *depth_cue = &PACKED_SHADED_QUAD_SCRATCH->depth_cue;
     s32 *projection_flags;
 
     body->drawn_count = 0;
@@ -576,13 +574,13 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, Objec
         quad->blue3 = quad->blue2;
 
         scratch->sort_depth = RotTransPers(&scratch->vertices[0], (s32 *)&quad->x0,
-            projection_param, projection_flags);
+            depth_cue, projection_flags);
         quad = packet_cursor;
         /* BYTES: Copying x and y separately changes the loads of the point. */
         *(u32 *)&quad->x1 = *(u32 *)&quad->x0;
         quad->x1 += 4;
         scratch->sort_depth += RotTransPers(&scratch->vertices[1], (s32 *)&quad->x2,
-            projection_param, projection_flags);
+            depth_cue, projection_flags);
         quad = packet_cursor;
         /* BYTES: Copying x and y separately changes the loads of the point. */
         *(u32 *)&quad->x3 = *(u32 *)&quad->x2;
@@ -594,18 +592,19 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, Objec
         AddPrim(scratch->ordering_table + scratch->sort_depth,
             packet_cursor);
         packet_cursor += sizeof(POLY_G4);
-        SetDrawMode(packet_cursor, 0, 0, 96, 0);
+        SetDrawMode(packet_cursor, 0, 0, BLEND_ADD_QUARTER, 0);
         AddPrim(scratch->ordering_table + scratch->sort_depth,
             packet_cursor);
         packet_cursor += 12;
         body->drawn_count++;
     }
-    root_slot->draw_buffer->packetCursor = packet_cursor;
+    game_work->draw_buffer->packetCursor = packet_cursor;
     return 0;
 }
 
 
-/* Initializes random buffer data and advances the cycle and completion counters. */
+/* Sets random levels on the first update, advances the cycle and level count, and removes itself once nothing
+ * was drawn. */
 void advance_linked_particle_effect_state(LinkedParticleEffectBody *body)
 {
     s16 state;
@@ -654,7 +653,7 @@ void create_linked_particle_controller(ActorRecord *source_actor) {
         body->owner = source_actor;
         linkedObject->position = NODE_HEADER(source_actor)->position;
         body->owner_facing = source_actor->creature.facing;
-        play_sound_if_enabled(0x703);
+        play_sound_if_enabled(AUDIO_SPELL_CAST);
     }
 }
 
@@ -693,13 +692,13 @@ void converge_particle_position_and_color(ConvergingColorParticleBody *transitio
 
 
 /* Spawns an effect near the origin with color channels selected by the source flags. */
-void create_converging_color_particle(ObjectNodeHeader *spawn_arg, ObjectPosition *origin, ActorRecord *actor) {
+void create_converging_color_particle(ObjectNodeHeader *list_head, ObjectPosition *origin, ActorRecord *actor) {
     SpriteFrameState *sprite;
     ObjectPosition *position;
     ObjectNodeHeader *effect;
     ConvergingColorParticleBody *effect_state;
 
-    effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &spawn_arg->next);
+    effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &list_head->next);
     if (effect != NULL) {
         effect->update_callback = converge_particle_position_and_color;
         register_node(effect, project_sprite_chain);
@@ -841,7 +840,7 @@ void advance_reverse_direction_particle(ReverseDirectionParticleBody *motion, Ob
 
 
 /* Creates an effect at a randomized offset from the source and initializes its state. */
-void create_reverse_direction_particle(ObjectNodeHeader *source, s16 state_value, s32 render_value) {
+void create_reverse_direction_particle(ObjectNodeHeader *source, s16 direction, s32 color) {
     ReverseDirectionParticleBody *effect_state;
     ObjectNodeHeader *effect;
     SpriteFrameState *render_data;
@@ -860,15 +859,16 @@ void create_reverse_direction_particle(ObjectNodeHeader *source, s16 state_value
         effect_state = NODE_BODY(effect);
         render_data->source = view_marker_sprite_data;
         render_data->scale_x = render_data->scale_y = ONE;
-        render_data->color.word = render_value;
+        render_data->color.word = color;
         render_data->depth_bias = 8;
-        effect_state->direction = state_value;
+        effect_state->direction = direction;
         effect_state->speed = (rand() & 0xFF) | 0x80;
     }
 }
 
 
-/* Set the current entity state to one, reset the global status, increment the counter, and set flag 8. */
+/* Starts Kewne's scripted talk: counts a pending action, marks a scripted scene and makes the next spell load its
+ * code again. */
 void begin_kewne_scripted_event(void) {
     ActorRecord *actor = NODE_BODY(active_action_object);
 
@@ -902,7 +902,8 @@ enum ActorJoinPlayerPhase {
     ACTOR_JOIN_PLAYER_SKIP = 0x63, /* it is already near */
 };
 
-/* Move the entity to a passable tile near the room and update tile occupancy. */
+/* Walks the actor to a tile beside the player that no enemy holds and that can be stood on, unless it is within two
+ * tiles already, and moves its tile occupancy. */
 s32 move_actor_beside_player(void) {
     PackedDirectionOffsets offsets = dungeon_7ce800_directions;
     u16 collision_flags;
@@ -935,10 +936,10 @@ s32 move_actor_beside_player(void) {
             get_offset_map_cell_value_and_flags(reference_tile_object.tile_x, reference_tile_object.tile_y,
                           direction, &collision_flags);
             if (!(collision_flags & (TILE_OTHER_SIDE_COUNT_MASK | TILE_BLOCKED | TILE_HOVER_ONLY))) {
-                actor->tail.scratch.common.unk_AA = reference_tile_object.tile_x + offsets.pair[direction].x;
-                actor->tail.scratch.common.unk_AC.halves.high = reference_tile_object.tile_y + offsets.pair[direction].y;
-                if (is_position_blocked_or_without_floor(tile_center(actor->tail.scratch.common.unk_AA),
-                        tile_center(actor->tail.scratch.common.unk_AC.halves.high),
+                actor->tail.scratch.join_player.tile_x = reference_tile_object.tile_x + offsets.pair[direction].x;
+                actor->tail.scratch.join_player.tile_y = reference_tile_object.tile_y + offsets.pair[direction].y;
+                if (is_position_blocked_or_without_floor(tile_center(actor->tail.scratch.join_player.tile_x),
+                        tile_center(actor->tail.scratch.join_player.tile_y),
                         view_reference_entity.z.w.i) == 0) {
                     break;
                 }
@@ -949,19 +950,19 @@ s32 move_actor_beside_player(void) {
             }
         }
 
-        x = abs(actor->tail.scratch.common.unk_AA - sprite->tile_x);
-        y = abs(actor->tail.scratch.common.unk_AC.halves.high - sprite->tile_y);
+        x = abs(actor->tail.scratch.join_player.tile_x - sprite->tile_x);
+        y = abs(actor->tail.scratch.join_player.tile_y - sprite->tile_y);
         actor->action_timer = x < y ? y * 4 : x * 4;
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
             (entity->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         /* fall through */
     case ACTOR_JOIN_PLAYER_WALK:
-        x = tile_center(actor->tail.scratch.common.unk_AA);
-        y = tile_center(actor->tail.scratch.common.unk_AC.halves.high);
+        x = tile_center(actor->tail.scratch.join_player.tile_x);
+        y = tile_center(actor->tail.scratch.join_player.tile_y);
         ground_height = sample_terrain_surface_height(x, y, TERRAIN_FROM_TOP);
-        position->velocity_x.v = ((tile_center(actor->tail.scratch.common.unk_AA) << 16) - position->x.v) /
+        position->velocity_x.v = ((tile_center(actor->tail.scratch.join_player.tile_x) << 16) - position->x.v) /
             actor->action_timer;
-        position->velocity_y.v = ((tile_center(actor->tail.scratch.common.unk_AC.halves.high) << 16) - position->y.v) /
+        position->velocity_y.v = ((tile_center(actor->tail.scratch.join_player.tile_y) << 16) - position->y.v) /
             actor->action_timer;
         position->velocity_z.v = ((ground_height - entity->creature.ground_height) << 16) / actor->action_timer;
         entity->creature.ground_height += position->velocity_z.w.i;
@@ -984,8 +985,8 @@ s32 move_actor_beside_player(void) {
         break;
 
     case ACTOR_JOIN_PLAYER_ARRIVE:
-        sprite->tile_x = actor->tail.scratch.common.unk_AA;
-        sprite->tile_y = actor->tail.scratch.common.unk_AC.halves.high;
+        sprite->tile_x = actor->tail.scratch.join_player.tile_x;
+        sprite->tile_y = actor->tail.scratch.join_player.tile_y;
         position->x.v = tile_center(sprite->tile_x) << 16;
         position->y.v = tile_center(sprite->tile_y) << 16;
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
@@ -1002,33 +1003,31 @@ s32 move_actor_beside_player(void) {
 
 /* Clears the action timer and action phase of the actor of active_action_object. */
 void reset_active_object_action(void) {
-    ActorRecord *state;
+    ActorRecord *actor;
 
-    state = NODE_BODY(active_action_object);
-    state->action_timer = 0;
-    state->action_phase = 0;
+    actor = NODE_BODY(active_action_object);
+    actor->action_timer = 0;
+    actor->action_phase = 0;
 }
 
 /* Allocate and initialize an object at the center of the specified tile. */
-void create_terrain_particle_emitter(s16 tile_x, s16 tile_y, s16 initial_value) {
-    TerrainParticleEmitterBody *state;
+void create_terrain_particle_emitter(s16 tile_x, s16 tile_y, s16 facing) {
+    TerrainParticleEmitterBody *body;
     ObjectNodeHeader *object;
 
     object = allocate_flagged_object_node(NODE_SPRITE);
     if (object != NULL) {
         object->update_callback = emit_scattered_animated_particles;
         register_node(object, draw_particle_emitter_quads);
-        state = NODE_BODY(object);
-        state->origin_x = tile_center(tile_x);
-        state->origin_y = tile_center(tile_y);
-        state->height = sample_terrain_surface_height(state->origin_x, state->origin_y, TERRAIN_FROM_TOP);
-        state->facing = initial_value;
-        state->tick_count = 0;
+        body = NODE_BODY(object);
+        body->origin_x = tile_center(tile_x);
+        body->origin_y = tile_center(tile_y);
+        body->height = sample_terrain_surface_height(body->origin_x, body->origin_y, TERRAIN_FROM_TOP);
+        body->facing = facing;
+        body->tick_count = 0;
     }
 }
 
-
-   /* &scattered_particle_sprite_source in func_800F81A0 */
 
 /* Spawn a particle near the emitter with randomized motion every other update. */
 void emit_scattered_animated_particles(TerrainParticleEmitterBody *emitter) {
@@ -1074,16 +1073,16 @@ s32 draw_particle_emitter_quads(TerrainParticleEmitterBody *body, ObjectPosition
     ShadedTexturedQuad *flame;
     ProjectedShadedQuad *glow;
     DR_MODE *draw_mode;
-    s32 projection_flag;
+    s32 index_or_flag;
     s32 depth;
     s32 i;
-    s32 u;
-    s32 left;
+    s32 right_u_or_v;
+    s32 left_or_point;
     SVECTOR *pair;
     SVECTOR *vertex;
     s32 x;
-    s32 n;
-    u32 value;
+    s32 start_or_y;
+    u32 frame_v_or_color;
 
     do {
         effect = body;
@@ -1092,20 +1091,20 @@ s32 draw_particle_emitter_quads(TerrainParticleEmitterBody *body, ObjectPosition
                 s32 height;
 
                 pair = &corners[i * 2];
-                n = i * 2;
+                start_or_y = i * 2;
                 pair[0].vx = pair[1].vx = effect->origin_x;
-                projection_flag = n;
+                index_or_flag = start_or_y;
                 vertex = &pair[1];
-                n = effect->origin_y;
+                start_or_y = effect->origin_y;
                 if (i < 2) {
-                    vertex->vy = n - 0x20;
+                    vertex->vy = start_or_y - 0x20;
                 } else {
-                    vertex->vy = n + 0x20;
+                    vertex->vy = start_or_y + 0x20;
                 }
                 pair[0].vy = vertex->vy;
                 height = effect->height;
-                corners[projection_flag + 1].vz = height;
-                corners[projection_flag].vz = height + effect->tick_count % 5 - 0x36;
+                corners[index_or_flag + 1].vz = height;
+                corners[index_or_flag].vz = height + effect->tick_count % 5 - 0x36;
             }
         } else {
             for (i = 0; i < 4; i += 2) {
@@ -1128,7 +1127,7 @@ s32 draw_particle_emitter_quads(TerrainParticleEmitterBody *body, ObjectPosition
 
         depth = 0;
         for (i = 0; i < 4; i++) {
-            depth += RotTransPers(&corners[i], &screen_xy[i], &projection_flag, &projection_flag) - 8;
+            depth += RotTransPers(&corners[i], &screen_xy[i], &index_or_flag, &index_or_flag) - 8;
         }
         depth /= 4;
 
@@ -1140,25 +1139,25 @@ s32 draw_particle_emitter_quads(TerrainParticleEmitterBody *body, ObjectPosition
         SetSemiTrans(flame, 1);
         flame->uv1.halves.attr = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x280, 0x100);
         flame->uv0.halves.attr = GetClut(0x90, 0x1F7);
-        left = screen_xy[0];
-        flame->xy0.word = left;
+        left_or_point = screen_xy[0];
+        flame->xy0.word = left_or_point;
         flame->xy1.word = screen_xy[1];
         flame->xy2.word = screen_xy[2];
         flame->xy3.word = screen_xy[3];
 
-        value = (u16)effect->tick_count;
-        value &= 7;
-        u = (value & 3) * 32;
-        left = u - 0x80;
-        u -= 0x61;
-        value >>= 2;
-        value *= 32;
-        flame->uv2.bytes.u = flame->uv3.bytes.u = u;
-        u = value - 0x40;
-        value -= 0x21;
-        flame->uv1.bytes.v = flame->uv3.bytes.v = u;
-        flame->uv0.bytes.u = flame->uv1.bytes.u = left;
-        flame->uv0.bytes.v = flame->uv2.bytes.v = value;
+        frame_v_or_color = (u16)effect->tick_count;
+        frame_v_or_color &= 7;
+        right_u_or_v = (frame_v_or_color & 3) * 32;
+        left_or_point = right_u_or_v - 0x80;
+        right_u_or_v -= 0x61;
+        frame_v_or_color >>= 2;
+        frame_v_or_color *= 32;
+        flame->uv2.bytes.u = flame->uv3.bytes.u = right_u_or_v;
+        right_u_or_v = frame_v_or_color - 0x40;
+        frame_v_or_color -= 0x21;
+        flame->uv1.bytes.v = flame->uv3.bytes.v = right_u_or_v;
+        flame->uv0.bytes.u = flame->uv1.bytes.u = left_or_point;
+        flame->uv0.bytes.v = flame->uv2.bytes.v = frame_v_or_color;
 
         if ((u32)depth < GPU_ORDER_DEPTH_COUNT) {
             addPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], flame);
@@ -1171,11 +1170,11 @@ s32 draw_particle_emitter_quads(TerrainParticleEmitterBody *body, ObjectPosition
             } else {
                 corners[i].vx = x + 0x20;
             }
-            n = effect->origin_y;
+            start_or_y = effect->origin_y;
             if (i & 1) {
-                corners[i].vy = n + 0x20;
+                corners[i].vy = start_or_y + 0x20;
             } else {
-                corners[i].vy = n - 0x20;
+                corners[i].vy = start_or_y - 0x20;
             }
             corners[i].vz = effect->height;
             colors[i].c.r = colors[i].c.g = colors[i].c.b = ((u8)effect->tick_count & 3) * 8;
@@ -1200,14 +1199,14 @@ s32 draw_particle_emitter_quads(TerrainParticleEmitterBody *body, ObjectPosition
             break;
         }
         for (i = 3; i >= 0; i--) {
-            RotTransPers(&corners[i], &screen_xy[i], &projection_flag, &projection_flag);
+            RotTransPers(&corners[i], &screen_xy[i], &index_or_flag, &index_or_flag);
         }
 
         if ((u32)depth < GPU_ORDER_DEPTH_COUNT) {
             glow = work->draw_buffer->packetCursor;
-            value = colors[0].word;
+            frame_v_or_color = colors[0].word;
             work->draw_buffer->packetCursor = glow + 1;
-            glow->color0.word = value;
+            glow->color0.word = frame_v_or_color;
             glow->color1.word = colors[1].word;
             glow->color2.word = colors[2].word;
             glow->color3.word = colors[3].word;

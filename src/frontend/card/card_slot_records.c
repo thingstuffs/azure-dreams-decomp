@@ -1,13 +1,12 @@
-/* Copy card slot record fields and refresh the five displayed objects. */
+/* Leaving the card menu for the title scene, and refreshing its five slot windows. */
 
 #include "common.h"
 #include "engine/resource.h"
 #include "frontend/card.h"
 #include "frontend/libcard.h"
 
-/*
- * Releases the node's card record handles, closes the card boot events and resumes the timer, then
- * requests SCENE_TITLE.
+/* Removes the save menu and its five slot windows, closes the card events and resumes the timer. Then requests the
+ * title scene.
  */
 
 void release_card_records_and_request_scene_state_three(CardSaveMenuBody *menu) {

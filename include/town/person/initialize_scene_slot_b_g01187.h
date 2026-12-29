@@ -6,7 +6,7 @@
 #include "shared/town_object.h"
 #include "town/person.h"
 
-extern void **uncle_group_animation_lists[];
+extern TownAnimationSource *uncle_group_animation_lists[];
 extern PersonDescriptor uncle_group_descriptor[];
 extern TownStateHandler uncle_group_state_handlers[];
 extern TownIndexedHandler uncle_group_script_action_handlers[];

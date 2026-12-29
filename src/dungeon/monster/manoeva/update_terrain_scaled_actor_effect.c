@@ -7,6 +7,7 @@
 #include "engine/entity.h"
 #include "sdk/libgte.h"
 #include "shared/actor_status_flags.h"
+#include "dungeon/actor/state_ids.h"
 
 
 
@@ -23,16 +24,16 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Object
     ObjectPosition *source_position;
     s16 target_scale;
     s16 sampled_height;
-    s32 scale_cap;
+    s32 scale_goal;
     s16 height_scale;
     s16 next_scale;
     u16 scale_value;
-    u8 effect_kind;
+    u8 owner_action;
 
     height_scale = ONE;
     target_scale = height_scale;
     if (effect->expanding == 0) {
-        if (*effect->owner_action_flags & 1) {
+        if (*effect->owner_action_state_flags & 1) {
             target_scale = 0x1400;
         }
 
@@ -46,7 +47,7 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Object
             return;
         }
 
-        if ((s8)owner->creature.unk_87 != -1) {
+        if ((s8)owner->creature.speed_scale != -1) {
             ObjectPosition *sample_position = effect->owner_position;
 
             sampled_height = sample_terrain_surface_height(sample_position->x.w.i, sample_position->y.w.i,
@@ -69,25 +70,25 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Object
             out_position->y.w.i = effect->owner_position->y.w.i;
             out_position->z.w.i = sampled_height;
 
-            scale_cap = target_scale;
-            if (scale_cap == 0x1000) {
+            scale_goal = target_scale;
+            if (scale_goal == ONE) {
                 scale_value = effect->base_scale;
                 if (effect->base_scale >= 0x1001) {
                     next_scale = scale_value - 0x400;
                     effect->base_scale = next_scale;
                     if (next_scale < ONE) {
-                        effect->base_scale = scale_cap;
+                        effect->base_scale = scale_goal;
                     }
                 } else {
                     next_scale = scale_value + 0x400;
                     effect->base_scale = next_scale;
                     if (next_scale >= 0x1001) {
-                        effect->base_scale = scale_cap;
+                        effect->base_scale = scale_goal;
                     }
                 }
             } else {
                 effect->base_scale += 0x800;
-                if (scale_cap < effect->base_scale) {
+                if (scale_goal < effect->base_scale) {
                     effect->base_scale = target_scale;
                 }
             }
@@ -105,25 +106,25 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Object
         sprite->scale_y = effect->base_scale +
             (rsin(effect->wobble_phase << 8) >> 4);
 
-        effect_kind = *effect->owner_action;
-        if (effect_kind == 0xF) {
+        owner_action = *effect->owner_action;
+        if (owner_action == ACTOR_STATE_WALK) {
             effect->corner0_scale_x =
-                (rcos(effect->wobble_phase << 8) >> 3) + 0x1000;
+                (rcos(effect->wobble_phase << 8) >> 3) + ONE;
             effect->corner0_scale_y =
-                (rsin(effect->wobble_phase << 8) >> 3) + 0x1000;
+                (rsin(effect->wobble_phase << 8) >> 3) + ONE;
             effect->corner1_scale_x =
-                (rcos((effect->wobble_phase << 8) + 0x200) >> 3) + 0x1000;
+                (rcos((effect->wobble_phase << 8) + 0x200) >> 3) + ONE;
             effect->corner1_scale_xy =
-                (rsin((effect->wobble_phase << 8) + 0x200) >> 3) + 0x1000;
+                (rsin((effect->wobble_phase << 8) + 0x200) >> 3) + ONE;
             effect->corner2_scale_x =
-                (rcos((effect->wobble_phase << 8) + 0x400) >> 3) + 0x1000;
+                (rcos((effect->wobble_phase << 8) + 0x400) >> 3) + ONE;
             effect->corner2_scale_y =
-                (rsin((effect->wobble_phase << 8) + 0x400) >> 3) + 0x1000;
+                (rsin((effect->wobble_phase << 8) + 0x400) >> 3) + ONE;
             effect->corner3_scale_x =
-                (rcos((effect->wobble_phase << 8) + 0x600) >> 3) + 0x1000;
+                (rcos((effect->wobble_phase << 8) + 0x600) >> 3) + ONE;
             effect->corner3_scale_xy =
-                (rsin((effect->wobble_phase << 8) + 0x600) >> 3) + 0x1000;
-        } else if (effect_kind == 0) {
+                (rsin((effect->wobble_phase << 8) + 0x600) >> 3) + ONE;
+        } else if (owner_action == ACTOR_STATE_ARRIVE) {
             effect->base_scale = 0;
         } else {
             effect->corner0_scale_x = effect->corner0_scale_y = effect->corner1_scale_x =

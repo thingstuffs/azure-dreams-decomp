@@ -3,7 +3,7 @@
 #include "shared/entity.h"
 #include "town/person/motion.h"
 
-/* Decrements the timer and changes the handler and motion value when it becomes negative. */
+/* Count down until the timer goes negative, then start the jump with an upward speed of 10. */
 void start_jump_after_delay(TownObjectRecord *object, ObjectPosition *motion) {
     object->timer--;
     if (object->timer < 0) {

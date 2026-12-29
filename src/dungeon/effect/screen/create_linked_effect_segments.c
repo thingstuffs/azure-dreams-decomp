@@ -23,7 +23,7 @@ void *create_linked_effect_segments(ObjectPosition *position) {
     u16 x;
     u16 y;
     u16 z;
-    ObjectNodeHeader **parent;
+    ObjectNodeHeader **list_head;
     ObjectPosition *coords;
     FollowingColorEffect *segment_state;
     ObjectNodeHeader *segment;
@@ -37,8 +37,8 @@ void *create_linked_effect_segments(ObjectPosition *position) {
         if (segment_index != 0) {
             alloc_flags = NODE_WITH_SPRITE | NODE_EVICTABLE;
         }
-        parent = previous_segment ? &previous_segment->next : &scene_object_list_anchor.next;
-        segment = allocate_list_node(alloc_flags, parent);
+        list_head = previous_segment ? &previous_segment->next : &scene_object_list_anchor.next;
+        segment = allocate_list_node(alloc_flags, list_head);
         segment_state = NODE_BODY(segment);
         if (segment != NULL) {
             coords = segment->position;

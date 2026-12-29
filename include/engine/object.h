@@ -56,7 +56,7 @@ void clear_script_pending_values(void);
 void clear_word(s32 *value);
 
 /* find_free_pool_record.c */
-void *find_free_pool_record(void);
+struct WindowModel *find_free_pool_record(void);
 
 /* init_unit_scale_record.c */
 void init_unit_scale_record(WindowModel *model, WindowModel *parent);
@@ -84,7 +84,7 @@ void runtime_set_record_byte_three(struct ScriptController *controller, s32 text
 void set_script_text_pointer(struct ScriptController *controller, u8 *script);
 
 /* push_script_slot_value.c */
-void push_script_slot_value(s32 value);
+void push_script_slot_value(s32 script_address);
 
 /* unlink_owner_list_node.c */
 void unlink_owner_list_node(struct RuntimeLinkedNode *node);

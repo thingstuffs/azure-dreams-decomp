@@ -19,7 +19,7 @@ typedef struct EntityPanelObjectBody {
     s16 palette_row_offset;
 } EntityPanelObjectBody;
 
-/* Phase timing and the map cell's height for the installed panel-motion update. */
+/* The floor exit platform keeps its phase timer and a pointer to the cell height it updates as it moves. */
 typedef struct TimedPanelMotionBody {
     s16 *tile_height;
     s16 phase;
@@ -42,17 +42,12 @@ void update_sprite_chain_countdown(SpriteChainEffectBody *counter, ObjectPositio
 
 #include "engine/scene.h"
 
-/* Top bit of an address in FloatingNumberWidget.slots. build_item_icon_and_name_widget stores its two lists of glyphs
- * without it: when the widget has faded out, update_floating_number_widget_fade calls noop_release_notification for the entries
- * that lack it, an empty routine in this game. The drawer puts the bit on its own copy of the address, never in the slot. */
-#define WIDGET_SLOT_NOT_RELEASED 0x80000000
-
 /* Body of the floating number / icon widget (allocate_list_node flags 0x12): build_hud_button_label_widget and
  * build_item_icon_and_name_widget create it, install update_floating_number_widget_fade and register
  * transform_linked_quad_batches, which reads the first three members as its batch head. */
 typedef struct FloatingNumberWidget {
     CommandSlot **command_list;
-    u32 *tint_list;
+    SpriteColor *tint_list;
     u16 projection_mode;
     s16 x;
     s16 y;
@@ -66,8 +61,9 @@ typedef struct FloatingNumberWidget {
     s16 dismiss_predicate_id; /* index into hud_widget_fade_predicates */
     u16 fade_in_delay; /* frames before the fade-in starts */
     CommandSlot *text_buffers[4]; /* text records of the widget (the first from allocate_text_record_buffer); the updater marks each nonzero one for removal */
-    u32 tints[6]; /* One tint per slot, starting with the icon when present. */
-    CommandSlot *slots[6]; /* Up to five linked entries and the cleared terminating slot. */
+    SpriteColor tints[6]; /* One tint per slot, starting with the icon when present. */
+    CommandSlot *slots[6]; /* Up to five linked entries and the cleared terminating slot. build_item_icon_and_name_widget
+                            * marks its two lists of glyphs with COMMAND_SLOT_WITH_NOTICE. */
 } FloatingNumberWidget;
 
 typedef struct FloatingNumberWidgetNode {
@@ -75,7 +71,7 @@ typedef struct FloatingNumberWidgetNode {
     FloatingNumberWidget body;
 } FloatingNumberWidgetNode;
 
-void update_floating_number_widget_fade(FloatingNumberWidget *effect, ObjectPosition *unused_position, struct SpriteFrameState *render_arg);
+void update_floating_number_widget_fade(FloatingNumberWidget *widget, ObjectPosition *unused_position, struct SpriteFrameState *sprite_arg);
 
 /* Frame commands of the actor status panel: create_actor_status_panel stores them as the first entry of the
  * command list that transform_linked_quad_batches walks (QuadBatch.commands points to lists of CommandSlot). */

@@ -15,6 +15,4 @@ struct R03_80170A28_S_80170A28_2;
 struct ObjectNodeHeader;
 
 
-extern void func_8015EA3C(void *entity, struct R03_80170A28_S_80170A28_2 *motion, void *part);
-
 #endif

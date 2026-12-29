@@ -11,18 +11,18 @@
 #include "shared/direction.h"
 
 /* Spawns an effect offset from the source with randomized velocity biased along the given angle. */
-void spawn_angled_random_velocity_effect(ObjectNodeHeader *parent, u32 angle, s32 effect_param) {
+void spawn_angled_random_velocity_effect(ObjectNodeHeader *parent, u32 angle, s32 color) {
     ObjectPosition *position_x;
     ObjectPosition *position_y;
     ObjectPosition *velocity_x;
     ObjectPosition *velocity_y;
     ActorDirectionStep *direction;
-    SpriteDecayState *base;
+    SpriteDecayState *decay;
     ObjectNodeHeader *effect;
 
     effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (effect != NULL) {
-        base = NODE_BODY(effect);
+        decay = NODE_BODY(effect);
         effect->update_callback = advance_damped_effect_motion_and_color;
         effect->position->x.w.i = parent->position->x.w.i;
         effect->position->y.w.i = parent->position->y.w.i;
@@ -47,11 +47,11 @@ void spawn_angled_random_velocity_effect(ObjectNodeHeader *parent, u32 angle, s3
         velocity_y->velocity_y.v =
         (velocity_y->velocity_y.v +
             (direction->y * 0x1C0000));
-        base->angle = angle;
-        base->life = 0xC;
-        base->initial_life = 0xC;
+        decay->angle = angle;
+        decay->life = 0xC;
+        decay->initial_life = 0xC;
         register_node(effect, queue_projected_points_with_additive_blend);
-        base->initial.word = effect_param;
-        base->display.word = effect_param;
+        decay->initial.word = color;
+        decay->display.word = color;
     }
 }

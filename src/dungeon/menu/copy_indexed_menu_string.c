@@ -4,7 +4,7 @@
 #include "engine/texture.h"
 #include "sdk/strcpy.h"
 
-char *copy_indexed_menu_string(char *resource, s32 index, s32 unused_data, s32 unused_size) {
-    strcpy(resource, name_entry_character_pages[index]);
-    return resource;
+char *copy_indexed_menu_string(char *buffer, s32 index, s32 unused_data, s32 unused_size) {
+    strcpy(buffer, name_entry_character_pages[index]);
+    return buffer;
 }

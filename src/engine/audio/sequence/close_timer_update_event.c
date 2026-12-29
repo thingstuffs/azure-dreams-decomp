@@ -3,13 +3,11 @@
 #include "sdk/libapi.h"
 #include "slus/data.h"
 
-/* audio_timer_setup_guard guards the critical section. */
+/* audio_timer_setup_guard keeps timer 2 from being opened again while it is being closed. */
 /* audio_timer_event_handle is the event handle returned by OpenEvent. */
-/* audio_update_guard is the mode flag, also used by tick_sequences_and_service_voices and
- * sound_run_guarded_sequence_update. */
 
 
-/* Stops the periodic-update counter, closes its event, and clears the mode and critical-section flags. */
+/* Stops the periodic-update counter, disables and closes its event, and clears the update and setup guards. */
 void close_timer_2_update_event(void)
 {
     audio_timer_setup_guard = 1;

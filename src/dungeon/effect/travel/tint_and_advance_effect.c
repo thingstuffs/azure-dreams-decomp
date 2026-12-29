@@ -48,17 +48,16 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
     ObjectPosition *owner_motion;
     ActorRecord *target;
     s32 direction_step;
-    s32 height_result;
+    s32 path_blocked;
     s32 velocity;
     s32 position;
     s32 over_limit;
     s32 z_pos;
-    s32 z_delta;
+    s32 target_height;
     u8 tile_x;
     s16 steps_left;
     u8 tile_y;
     ActorRecord *spawn_target;
-    s32 cell_center_x;
     u32 red;
     u32 green;
     u32 blue;
@@ -110,9 +109,8 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
         }
 
         if (owner->creature.target != 0) {
-            s16 x_step_direction;
-            s32 owner_coord;
-            s32 tile_distance;
+            s32 target_coord;
+            s32 origin_coord;
             ObjectPosition *target_position;
             SpriteFrameState *owner_sprite;
             ActorRecord *target_actor;
@@ -127,27 +125,20 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
             target_type = target_actor->creature.species;
             self->target_z = target_position->z.w.i - (height_table[target_type] + 0x20);
 
-            x_step_direction = self->direction;
             owner_sprite = NODE_HEADER(owner)->sprite;
-            tile_coord = owner_sprite->tile_x + dir_step_x[x_step_direction];
+            tile_coord = owner_sprite->tile_x + dir_step_x[self->direction];
             self->current_tile.tile.x = tile_coord;
             self->previous_tile.tile.x = tile_coord;
             tile_coord = owner_sprite->tile_y + dir_step_y[self->direction];
             self->current_tile.tile.y = tile_coord;
             self->previous_tile.tile.y = tile_coord;
-            owner_coord = owner->creature.target_tile_x;
-            z_pos = owner_sprite->tile_x;
-            if (owner_coord == z_pos) {
-                owner_coord = owner->creature.target_tile_y;
-                z_pos = owner_sprite->tile_y;
-                tile_distance = owner_coord - z_pos;
-            } else {
-                tile_distance = owner_coord - z_pos;
+            target_coord = owner->creature.target_tile_x;
+            origin_coord = owner_sprite->tile_x;
+            if (target_coord == origin_coord) {
+                target_coord = owner->creature.target_tile_y;
+                origin_coord = owner_sprite->tile_y;
             }
-            if (tile_distance < 0) {
-                tile_distance = -tile_distance;
-            }
-            self->tiles_left = tile_distance + 1;
+            self->tiles_left = abs(target_coord - origin_coord) + 1;
         } else {
             self->tiles_left = 8;
             self->target_x = motion->x.w.i;
@@ -200,11 +191,9 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
             motion->velocity_y.v = position;
         }
 
-        z_delta = self->target_z << 16;
+        target_height = self->target_z << 16;
         z_pos = motion->z.v;
-        z_delta -= z_pos;
-        z_delta >>= 3;
-        z_pos += z_delta;
+        z_pos += (target_height - z_pos) >> 3;
         motion->z.v = z_pos;
         create_fading_trail_segment(motion, part);
 
@@ -238,11 +227,9 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
         self->previous_tile.tile.x = tile_x;
         self->previous_tile.tile.y = tile_y;
         if (steps_left != 0) {
-            cell_center_x = tile_center(self->current_tile.tile.x) & 0xFFE0;
-            height_result = is_position_blocked_or_without_floor(cell_center_x,
-                tile_center(self->current_tile.tile.y),
-                motion->z.w.i);
-            if (height_result == 0) {
+            path_blocked = is_position_blocked_or_without_floor(
+                tile_center(self->current_tile.tile.x), tile_center(self->current_tile.tile.y), motion->z.w.i);
+            if (path_blocked == 0) {
                 break;
             }
         }
@@ -273,11 +260,9 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
     case BLOCKABLE_SPELL_MISS:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
-        z_delta = self->target_z << 16;
+        target_height = self->target_z << 16;
         z_pos = motion->z.v;
-        z_delta -= z_pos;
-        z_delta >>= 3;
-        z_pos += z_delta;
+        z_pos += (target_height - z_pos) >> 3;
         motion->z.v = z_pos;
         red = part->color.c.r;
         green = part->color.c.g;
@@ -305,15 +290,15 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
 
 /* Tints the target red and back while an effect rises from it throwing sparks, then removes the effect. */
 void tint_target_red_and_emit_sparks(BrighteningFollowerEffectBody *effect, ObjectPosition *motion) {
-    ActorRecord *object;
+    ActorRecord *target;
     SpriteFrameState *sprite;
 
     tint_effect_update_count[0]++;
 
     switch (effect->state) {
     case 0:
-        object = effect->target;
-        object->creature.state_flags |= ACTOR_NO_STATUS_TINT;
+        target = effect->target;
+        target->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         effect->state++;
 
     /* fallthrough */
@@ -370,22 +355,23 @@ void tint_target_red_and_emit_sparks(BrighteningFollowerEffectBody *effect, Obje
     effect->burst_count++;
 }
 
-/* Creates the follower that tints the target and spawns a ring of effects around the origin. Returns it, or NULL. */
-void *create_target_tint_and_spark_emitter(TrackingEffect *parent, ObjectPosition *origin, s16 setup_value, ActorRecord *target) {
-    ObjectPosition *target_values;
+/* Create a rising spark emitter that tints the target red and starts a ring above the origin. Return the emitter or
+ * NULL. */
+void *create_target_tint_and_spark_emitter(TrackingEffect *parent, ObjectPosition *origin, s16 height_limit, ActorRecord *target) {
+    ObjectPosition *position;
     ObjectNodeHeader *object;
     BrighteningFollowerEffectBody *body;
 
     object = allocate_list_node(NODE_SPRITE, &NODE_HEADER(parent)->next);
     if (object != NULL) {
-        target_values = object->position;
+        position = object->position;
         object->update_callback = tint_target_red_and_emit_sparks;
-        target_values->x.w.i = origin->x.w.i;
-        target_values->y.w.i = origin->y.w.i;
-        target_values->z.w.i = origin->z.w.i;
+        position->x.w.i = origin->x.w.i;
+        position->y.w.i = origin->y.w.i;
+        position->z.w.i = origin->z.w.i;
         body = NODE_BODY(object);
         body->target = target;
-        spawn_ring_effects(target_values, setup_value);
+        spawn_ring_effects(position, height_limit);
     }
     return object;
 }
@@ -460,12 +446,10 @@ void advance_falling_fading_emitter(RisingFadingEmitterBody *effect, ObjectPosit
     } else {
         sprite->color.word += 0xFFFBFBFC;
         if (sprite->color.c.r < 4) {
+            u16 *flags = &NODE_HEADER(effect)->flags;
             tint_effect_live_count--;
-            /* BYTES: the two marks form one statement; written apart, the counter update is moved between them. */
-            do {
-                NODE_HEADER(effect)->flags |= NODE_REMOVE;
-                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-            } while (0);
+            *flags |= NODE_REMOVE;
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         }
     }
@@ -487,7 +471,7 @@ void advance_falling_fading_emitter(RisingFadingEmitterBody *effect, ObjectPosit
 
 
 /* Spawns sixteen effects in a ring around the source position. */
-void *spawn_ring_effects(ObjectPosition *source_pos, s16 effect_param) {
+void *spawn_ring_effects(ObjectPosition *source_pos, s16 height_limit) {
     s32 effect_index;
     s32 angle;
     ObjectNodeHeader *effect;
@@ -512,9 +496,9 @@ void *spawn_ring_effects(ObjectPosition *source_pos, s16 effect_param) {
             select_record_entry_and_value(component, tinted_travel_sprite_data, 0);
             body = NODE_BODY(effect);
             component->angle_x = ANGLE_QUARTER_TURN;
-            component->angle_y = angle - 0x400;
+            component->angle_y = angle - ANGLE_QUARTER_TURN;
             body->direction_index = effect_index;
-            body->height_limit = effect_param;
+            body->height_limit = height_limit;
             body->initial_delay = effect_index * 2;
             tint_effect_live_count++;
         }
@@ -549,9 +533,9 @@ void move_and_fade_effect(TravelSpriteEffectBody *effect, ObjectPosition *positi
 }
 
 /* Creates a tall, thin translucent sprite at a position, turned by its index, that moves and fades. */
-void *create_tinted_travel_sprite(ObjectPosition *source_pos, s16 effect_param, s16 size)
+void *create_tinted_travel_sprite(ObjectPosition *source_pos, s16 height_limit, s16 direction_index)
 {
-    s32 signed_size;
+    s32 direction;
     SpriteFrameState *render_state;
     ObjectNodeHeader *object;
     ObjectPosition *position;
@@ -570,14 +554,14 @@ void *create_tinted_travel_sprite(ObjectPosition *source_pos, s16 effect_param, 
         render_state->scale_x = ONE / 4;
         render_state->scale_y = 0x1CCC;
         select_record_entry_and_value(render_state, tinted_travel_sprite_data, 0);
-        signed_size = size;
-        render_state->angle_y = (signed_size << 8) - 0x400;
+        direction = direction_index;
+        render_state->angle_y = (direction << 8) - ANGLE_QUARTER_TURN;
         render_state->tpage_abr = BLEND_ADD_QUARTER;
         render_state->angle_x = ANGLE_QUARTER_TURN;
         effect_state = NODE_BODY(object);
-        effect_state->direction_index = size;
-        effect_state->height_limit = effect_param;
-        effect_state->double_direction_index = signed_size * 2;
+        effect_state->direction_index = direction_index;
+        effect_state->height_limit = height_limit;
+        effect_state->double_direction_index = direction * 2;
         tint_effect_live_count++;
     }
     return object;
@@ -590,7 +574,7 @@ void update_spark_effect(JitteredSparkEffectBody *effect, ObjectPosition *motion
     s32 y_step;
     s32 z_velocity;
     s32 z_position;
-    s32 z_velocity_copy;
+    s32 roll;
     s32 y_motion;
     s32 x_direction;
     s32 y_direction;
@@ -619,8 +603,8 @@ void update_spark_effect(JitteredSparkEffectBody *effect, ObjectPosition *motion
                        (rand() & 0xFFFF);
             motion->y.v += y_step;
 
-            z_velocity_copy = rand();
-            motion->z.v -= 0x20000 + (z_velocity_copy & 0xFFF);
+            roll = rand();
+            motion->z.v -= 0x20000 + (roll & 0xFFF);
         } else {
             motion->x.v += rcos(effect->heading) * effect->remaining_steps * 8;
             y_motion = rsin(effect->heading) *
@@ -691,40 +675,40 @@ s32 queue_projected_point_primitives(JitteredSparkEffectBody *node_data, ObjectP
 
 /* Creates a spark at origin with the given heading and step count. In mode 0 it is scattered by up to 16 units and
  * placed 80 units higher. */
-void create_spark_effect(ObjectPosition *origin, s16 field_1a, s16 field_1c, s16 spawn_mode) {
+void create_spark_effect(ObjectPosition *origin, s16 heading, s16 remaining_steps, s16 spawn_mode) {
     ObjectNodeHeader *node;
 
     node = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
     if (node != 0) {
-        ObjectPosition *payload;
-        s32 value_0a;
-        JitteredSparkEffectBody *fields;
+        ObjectPosition *position;
+        s32 spawn_height;
+        JitteredSparkEffectBody *body;
         s32 mode_test;
 
         node->update_callback = update_spark_effect;
         register_node(node, queue_projected_point_primitives);
         mode_test = spawn_mode << 0x10;
-        payload = node->position;
+        position = node->position;
 
 
         if (mode_test == 0) {
-            payload->x.w.i =
+            position->x.w.i =
                 (origin->x.w.i + (rand() & 0x1F)) - 0x10;
-            payload->y.w.i =
+            position->y.w.i =
                 (origin->y.w.i + (rand() & 0x1F)) - 0x10;
-            value_0a = (u16)origin->z.w.i - 0x50;
+            spawn_height = (u16)origin->z.w.i - 0x50;
         } else {
-            payload->x.w.i = origin->x.w.i;
-            payload->y.w.i = origin->y.w.i;
-            value_0a = (u16)origin->z.w.i;
+            position->x.w.i = origin->x.w.i;
+            position->y.w.i = origin->y.w.i;
+            spawn_height = (u16)origin->z.w.i;
         }
-        payload->z.w.i = value_0a;
+        position->z.w.i = spawn_height;
         node->sprite->color.c.r = 0xF0;
-        fields = NODE_BODY(node);
+        body = NODE_BODY(node);
 
-        fields->heading = field_1a;
-        fields->remaining_steps = field_1c;
-        fields->spawn_mode = spawn_mode;
+        body->heading = heading;
+        body->remaining_steps = remaining_steps;
+        body->spawn_mode = spawn_mode;
     }
 }
 
@@ -750,8 +734,8 @@ void fade_effect_color_below_eight(void *effect, ObjectPosition *unused_position
 
 
 /* Leaves a fading trail segment behind a projectile, one velocity step long, with the look of the source sprite. */
-void *create_fading_trail_segment(ObjectPosition *endpoints, SpriteFrameState *source_sprite) {
-    ObjectPosition *transition;
+void *create_fading_trail_segment(ObjectPosition *motion, SpriteFrameState *source_sprite) {
+    ObjectPosition *position;
     ObjectNodeHeader *object;
     SpriteFrameState *object_settings;
 
@@ -759,13 +743,13 @@ void *create_fading_trail_segment(ObjectPosition *endpoints, SpriteFrameState *s
     if (object != 0) {
         object->update_callback = fade_effect_color_below_eight;
         register_node(object, draw_linked_segment_aligned_quads);
-        transition = object->position;
-        transition->x.w.i = endpoints->x.w.i;
-        transition->y.w.i = endpoints->y.w.i;
-        transition->z.w.i = endpoints->z.w.i;
-        transition->velocity_x.w.i = endpoints->x.w.i - endpoints->velocity_x.w.i;
-        transition->velocity_y.w.i = endpoints->y.w.i - endpoints->velocity_y.w.i;
-        transition->velocity_z.w.i = endpoints->z.w.i - endpoints->velocity_z.w.i;
+        position = object->position;
+        position->x.w.i = motion->x.w.i;
+        position->y.w.i = motion->y.w.i;
+        position->z.w.i = motion->z.w.i;
+        position->velocity_x.w.i = motion->x.w.i - motion->velocity_x.w.i;
+        position->velocity_y.w.i = motion->y.w.i - motion->velocity_y.w.i;
+        position->velocity_z.w.i = motion->z.w.i - motion->velocity_z.w.i;
         object_settings = object->sprite;
         object_settings->scale_x = source_sprite->scale_x;
         object_settings->scale_y = source_sprite->scale_y;
@@ -778,18 +762,18 @@ void *create_fading_trail_segment(ObjectPosition *endpoints, SpriteFrameState *s
 
 
 /* Unless a mirror or shield of the target catches the spell, tries to give the target a Fire Mirror for 2 plus a
- * quarter of packedValue, with a message. */
-void try_apply_fire_mirror_status(ActorRecord *target, u8 packedValue, ActorRecord *owner_context) {
+ * quarter of variant, with a message. */
+void try_apply_fire_mirror_status(ActorRecord *target, u8 variant, ActorRecord *owner_context) {
     if (try_reflect_spell_with_mirror(target, ACTOR_ELEMENT_FIRE, owner_context) == 0) {
-        s32 valueGroupIndex = packedValue >> 2;
-        valueGroupIndex += 2;
+        s32 duration = variant >> 2;
+        duration += 2;
         /*
          * BUG: set_or_clear_actor_status_slot returns a slot index (0..3), or -1 on
          * failure. Testing it as nonzero misreports slot 0 as failure and -1 as success.
          * Slot-0 success loses its message; rejected insertion prints success.
          * try_apply_confusion_status uses the nonnegative success test.
          */
-        if ((set_or_clear_actor_status_slot(target, STATUS_FIRE_MIRROR, valueGroupIndex) << 16) != 0) {
+        if ((set_or_clear_actor_status_slot(target, STATUS_FIRE_MIRROR, duration) << 16) != 0) {
             display_message_after_actor_name(target, dungeon_wind_reflect_gained_tail_message);
         }
     }

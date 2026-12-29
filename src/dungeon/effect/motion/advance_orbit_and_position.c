@@ -10,7 +10,7 @@ struct Elem;
 #include "dungeon/effect/sprite/high_particle_entries.h"
 
 
-/* Advance the orbit angle and update the position when the object flags allow it. */
+/* Turn the orbit angle each call; when the sprite's animation is done, restart it at the new point of the circle. */
 void advance_orbit_and_position(IndexedColorSpriteBody *orbit, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 angle;
     s32 next_angle;

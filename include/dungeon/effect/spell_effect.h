@@ -179,7 +179,7 @@ typedef struct OrbChildEffect {
     struct OrbChildEffect *ramp; /* rectangle: the ramp child's body, handed to the clipped draw */
     u8 reserved_4c[4];
     u8 row_amplitudes[60]; /* ramp: cleared by the creator; the first row_count values rise by 2 per update */
-    s16 wave_phase; /* ramp: its updater adds 200 per update */
+    s16 wave_phase; /* ramp: phase of the first row's sideways wave; the updater adds 200 per update */
     s16 row_phase_step; /* ramp: 200 from the creator; not read by these updaters */
 } OrbChildEffect;
 
@@ -237,7 +237,7 @@ enum PulsingSpellPhase {
     PULSING_SPELL_IMPACT_DELAY = 3, /* count four frames at the target, in one routine then create the effect of the impact */
     PULSING_SPELL_APPLY = 4, /* apply the status */
     PULSING_SPELL_WAIT_BURST = 5, /* wait until the burst of the bolt (burst_done) or the rectangle of the orb (flash_done) is over */
-    PULSING_SPELL_DELAY = 6, /* wait ten frames */
+    PULSING_SPELL_DELAY = 6, /* wait 11 ticks */
     PULSING_SPELL_END = 8, /* remove */
 };
 

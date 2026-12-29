@@ -4,7 +4,7 @@
 
 
 
-/* Checks whether the current record's unk_04 field equals one. */
+/* Returns whether the selected_entry of town_event_state is 1. */
 s32 is_first_entry_selected(void) {
     return town_event_state->selected_entry == 1;
 }

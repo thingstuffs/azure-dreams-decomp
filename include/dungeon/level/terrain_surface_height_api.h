@@ -3,8 +3,8 @@
 #include "common.h"
 #include "dungeon/level/movement_limits.h"
 
-/* The smallest terrain height at world position x, y that is at least min_height; 0x400 when there is none.
- * Defined in dungeon/level/terrain_surface_height_g00351.c. */
+/* The smallest terrain height at world position x, y that is at least min_height and below 0x400; 0x400 when there is
+ * none. Defined in dungeon/level/terrain_surface_height_g00351.c. */
 s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height);
 
 /* World coordinate of the centre of a map tile; a tile is TILE_SIZE units wide. */

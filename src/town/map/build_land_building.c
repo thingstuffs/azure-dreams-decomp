@@ -11,11 +11,11 @@ void BuildLandBuilding(s32 lot, s16 building_id)
     switch (building_id) {
     default:
         {
-            GameState *state = GAME_STATE;
+            GameState *game = GAME_STATE;
             s32 index = lot_index;
             u8 previous_building;
 
-            state->building_slots[index][1] = building_id;
+            game->building_slots[index][1] = building_id;
             previous_building = GAME_STATE->recent_building_ids[1][0];
             GAME_STATE->recent_building_ids[1][0] = building_id;
             GAME_STATE->recent_building_ids[1][1] = previous_building;

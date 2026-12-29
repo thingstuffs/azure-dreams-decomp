@@ -11,20 +11,20 @@
 void place_at_owner_sprite_offset(GraySpriteUserBody *sprite_user, ObjectPosition *out_pos, SpriteFrameState *sprite) {
     SpritePartCommand *source_part;
     s32 z_product;
-    SpriteFrameState *offsets;
+    SpriteFrameState *owner_sprite;
     ObjectPosition *base_pos;
     ObjectNodeHeader *owner;
 
     owner = sprite_user->owner;
     base_pos = owner->position;
-    offsets = owner->sprite;
+    owner_sprite = owner->sprite;
     out_pos->y.v = base_pos->y.v;
-    out_pos->x.v = base_pos->x.v + (offsets->scale_x * owner_sprite_offset_x_scale);
+    out_pos->x.v = base_pos->x.v + (owner_sprite->scale_x * owner_sprite_offset_x_scale);
     /* BUG: when the owner sprite's source is null, retail reads offset_y (the
      * byte at +3 of SpritePartCommand) from address 3. Harmless on the console: the low 64 KB is mapped kernel
      * RAM, so the load does not fault. */
-    source_part = offsets->source;
-    z_product = source_part->offset_y * offsets->scale_y;
+    source_part = owner_sprite->source;
+    z_product = source_part->offset_y * owner_sprite->scale_y;
     out_pos->z.v = base_pos->z.v + ((z_product / 4096) * owner_sprite_offset_z_scale);
     sprite->angle_z -= 0x20;
 }

@@ -6,10 +6,11 @@
 #include "town/scene/hooks.h"
 #include "town.h"
 #include "town/data.h"
+#include "shared/town_building_ids.h"
 
 s32 flag_entry_if_record_eleven(SceneObjectSet *set, s32 entry_index) {
     s32 result;
-    if (is_building_in_slot_first_byte(11) == 0) {
+    if (is_building_in_slot_first_byte(TOWN_BUILDING_THEATER) == 0) {
         result = 0;
     } else {
         set_indexed_entry_flag(set, entry_index);

@@ -12,48 +12,48 @@
 
 /* Draw each tracked owner's sprite flattened on the terrain below it, as its shadow; owners off screen are skipped. */
 s32 draw_sprite_shadows(TrackedSpriteEffect *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
-    GameWork *state = &g_game_work;
+    GameWork *game_work = &g_game_work;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
-    ObjectNodeHeader *previous;
+    ObjectNodeHeader *next_node;
 
-    scratch->angles.vx = -state->view.camera_rotation.parts.camera_rotation_x;
-    scratch->angles.vy = -state->view.camera_rotation.parts.camera_rotation_y;
-    scratch->angles.vz = state->view.view_rotation_offset.vz;
+    scratch->angles.vx = -game_work->view.camera_rotation.parts.camera_rotation_x;
+    scratch->angles.vy = -game_work->view.camera_rotation.parts.camera_rotation_y;
+    scratch->angles.vz = game_work->view.view_rotation_offset.vz;
 
     for (;;) {
         ObjectNodeHeader *object = body->owner;
-        SpriteFrameState *primitive = object->sprite;
+        SpriteFrameState *sprite = object->sprite;
 
-        if (!(primitive->flags & SPRITE_OFFSCREEN)) {
+        if (!(sprite->flags & SPRITE_OFFSCREEN)) {
             ObjectPosition *coord = object->position;
             u16 world_x = coord->x.w.i;
             u16 world_y = coord->y.w.i;
-            s16 depth = sample_terrain_surface_height(world_x, world_y, coord->z.w.i);
-            draw_sprite_shadow(coord, primitive, depth, 0);
-            if (is_frame_packet_arena_overflowed(state->draw_buffer->packetCursor) != 0) {
+            s16 ground_height = sample_terrain_surface_height(world_x, world_y, coord->z.w.i);
+            draw_sprite_shadow(coord, sprite, ground_height, 0);
+            if (is_frame_packet_arena_overflowed(game_work->draw_buffer->packetCursor) != 0) {
                 break;
             }
         }
-        previous = NODE_HEADER(body)->chain_next;
-        if (previous == 0) {
+        next_node = NODE_HEADER(body)->chain_next;
+        if (next_node == 0) {
             break;
         }
-        body = NODE_BODY(previous);
+        body = NODE_BODY(next_node);
     }
     return 0;
 }
 
-/* Project sprite tiles and append textured quads to the ordering table. */
+/* Draws the sprite's shadow on the plane world_z, smaller the higher the sprite is; depth_bias shifts its drawing
+ * order. */
 void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 world_z, s32 depth_bias)
 {
     SpriteQuadScratch *scratch_view = SPRITE_SCRATCH;
-    GpuContext **root_ptr;
+    GameWork *state;
     MATRIX *matrix;
-    POLY_FT4 *packet;
+    SpriteQuadPacket *packet;
     PriorityAndQuad *change;
     SpritePartCommand *part;
     GpuContext *root;
-    u32 projected_depth;
     u32 biased_depth;
     u32 ot_index;
     s32 scale;
@@ -61,7 +61,8 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
     s32 uv_word;
     s16 coord_x;
     s16 coord_y;
-    s16 sprite_z;
+    s16 base_z;
+    u32 projected_depth;
 
     root = g_game_work.draw_buffer;
     packet = root->packetCursor;
@@ -77,14 +78,14 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
     part = sprite->source;
     scratch_view->sprite_flags = sprite->flags;
     scratch_view->position.vx = position->x.w.i;
-    root_ptr = &g_game_work.draw_buffer;
+    state = &g_game_work;
     scratch_view->position.vy = position->y.w.i;
     scratch_view->position.vz = world_z;
 
     projected_depth = RotTransPers(&scratch_view->position, &scratch_view->screen_origin.word,
-                              &scratch_view->depth_cue, &scratch_view->gte_flag);
-    matrix = &sprite_projection_matrix;
+                                   &scratch_view->depth_cue, &scratch_view->gte_flag);
     scratch_view->sort_depth = projected_depth;
+    matrix = &sprite_projection_matrix;
     matrix->t[2] = projected_depth * 4;
     biased_depth = projected_depth - 7;
     ot_index = biased_depth - depth_bias;
@@ -93,10 +94,10 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
     if (ot_index < GPU_ORDER_DEPTH_LIMIT) {
         PushMatrix();
 
-        sprite_z = scratch_view->position.vz;
+        base_z = scratch_view->position.vz;
         scratch_view->screen_origin.point.x -= 0xA0;
         scratch_view->screen_origin.point.y -= 0x78;
-        scale = ((position->z.w.i - sprite_z) << 5) + 0x1000;
+        scale = ((position->z.w.i - base_z) << 5) + ONE;
         scratch_view->input.vz = scale;
         if (scale < 0) {
             scratch_view->input.vz = 0;
@@ -112,7 +113,7 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
 
         scratch_view->input.vx = sprite->scale_x;
         scratch_view->input.vy = sprite->scale_y;
-        scratch_view->input.vz = 0x1000;
+        scratch_view->input.vz = ONE;
         ScaleMatrix(&scratch_view->matrix_50, &scratch_view->input);
         SetTransMatrix(&scratch_view->matrix_50);
         SetRotMatrix(&scratch_view->matrix_50);
@@ -169,25 +170,25 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
                               &scratch_view->projected_vertices[2].word, &scratch_view->projected_vertices[3].word,
                               &scratch_view->depth_cue, &scratch_view->gte_flag);
 
-                packet->x0 = scratch_view->projected_vertices[0].point.x
+                packet->xy0.parts.x = scratch_view->projected_vertices[0].point.x
                     + scratch_view->screen_origin.point.x;
-                packet->y0 = scratch_view->projected_vertices[0].point.y
+                packet->xy0.parts.y = scratch_view->projected_vertices[0].point.y
                     + scratch_view->screen_origin.point.y;
-                packet->x1 = scratch_view->projected_vertices[1].point.x
+                packet->xy1.parts.x = scratch_view->projected_vertices[1].point.x
                     + scratch_view->screen_origin.point.x;
-                packet->y1 = scratch_view->projected_vertices[1].point.y
+                packet->xy1.parts.y = scratch_view->projected_vertices[1].point.y
                     + scratch_view->screen_origin.point.y;
-                packet->x2 = scratch_view->projected_vertices[2].point.x
+                packet->xy2.parts.x = scratch_view->projected_vertices[2].point.x
                     + scratch_view->screen_origin.point.x;
-                packet->y2 = scratch_view->projected_vertices[2].point.y
+                packet->xy2.parts.y = scratch_view->projected_vertices[2].point.y
                     + scratch_view->screen_origin.point.y;
-                packet->x3 = scratch_view->projected_vertices[3].point.x
+                packet->xy3.parts.x = scratch_view->projected_vertices[3].point.x
                     + scratch_view->screen_origin.point.x;
                 bottom_y = scratch_view->projected_vertices[3].point.y;
                 screen_y = scratch_view->screen_origin.point.y;
 
                 setlen(packet, GPU_POLY_FT4_LENGTH);
-                packet->y3 = bottom_y + screen_y;
+                packet->xy3.parts.y = bottom_y + screen_y;
 
                 scratch_view->uv_u_extent += scratch_view->uv_u_start;
                 scratch_view->uv_v_extent = (scratch_view->uv_v_start
@@ -195,52 +196,35 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
                 scratch_view->uv_v_start <<= 8;
                 uv_word = scratch_view->uv_v_start + scratch_view->uv_u_start;
 
-                {
-                    u32 texture_page;
-
-                    if (part->tpage & 0x80) {
-
-                        texture_page = 0x7F800000;
-                        uv_word += texture_page;
-                    } else {
-                        texture_page = 0x7FC00000;
-                        uv_word += texture_page;
-                    }
-
-                }
-                /* BYTES: The first UV pair and palette selector are stored together. Separate members generate two byte stores and one halfword store. */
-                *(s32 *)&packet->u0 = uv_word;
-                /* BYTES: The second UV pair and texture-page selector are stored together. Separate members generate two byte stores and one halfword store. */
-                *(s32 *)&packet->u1 = scratch_view->uv_v_start +
-                                                      scratch_view->uv_u_extent +
-                                                      ((s16)part->tpage << 16);
+                uv_word += (part->tpage & 0x80) ? 0x7F800000U : 0x7FC00000U;
+                packet->tex0.word = uv_word;
+                packet->tex1.word = scratch_view->uv_v_start +
+                                    scratch_view->uv_u_extent +
+                                    ((s16)part->tpage << 16);
 
                 bottom_left_uv = (u16)scratch_view->uv_v_extent;
                 u_left = (u16)scratch_view->uv_u_start;
-                left_x = packet->x0;
+                left_x = packet->xy0.parts.x;
                 bottom_left_uv += u_left;
-                /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-                *(s16 *)&packet->u2 = bottom_left_uv;
+                packet->tex2.halves.uv = bottom_left_uv;
 
                 bottom_right_uv = (u16)scratch_view->uv_v_extent;
                 u_right = (u16)scratch_view->uv_u_extent;
-                right_x = packet->x3;
+                right_x = packet->xy3.parts.x;
                 bottom_right_uv += u_right;
-                /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-                *(s16 *)&packet->u3 = bottom_right_uv;
+                packet->tex3.halves.uv = bottom_right_uv;
 
                 if (right_x < left_x) {
-                    packet->u1--;
-                    packet->u3--;
+                    packet->tex1.bytes.u--;
+                    packet->tex3.bytes.u--;
                 }
-                if (packet->y0 > packet->y3) {
-                    packet->v2--;
-                    packet->v3--;
+                if (packet->xy0.parts.y > packet->xy3.parts.y) {
+                    packet->tex2.bytes.v--;
+                    packet->tex3.bytes.v--;
                 }
 
-                /* BYTES: Sprite RGB and command are copied with one word load and store. Separate members copy four individual bytes. */
-                *(s32 *)&packet->r0 = sprite->color.word;
-                packet->code = GPU_POLY_FT4 | GPU_CODE_SEMI_TRANS;
+                packet->color.word = sprite->color.word;
+                packet->color.c.code = GPU_POLY_FT4 | GPU_CODE_SEMI_TRANS;
                 AddPrim(scratch_view->ordering_table + scratch_view->sort_depth, packet);
                 packet++;
                 change = (PriorityAndQuad *)packet;
@@ -259,5 +243,5 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
         PopMatrix();
     }
 
-    (*root_ptr)->packetCursor = packet;
+    state->draw_buffer->packetCursor = packet;
 }

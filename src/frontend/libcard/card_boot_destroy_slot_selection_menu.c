@@ -7,16 +7,16 @@
 /* Releases the backdrop, the panels and the five slots of the menu and asks for its removal, if there is one. */
 void card_boot_destroy_slot_selection_menu(ObjectNodeHeader *object)
 {
-    s32 handle_count;
-    CardSlotMenuState *state;
+    s32 window_index;
+    CardSlotMenuState *menu;
 
-    state = NODE_BODY(object);
+    menu = NODE_BODY(object);
     if (object != 0) {
-        set_object_cleanup_flag(state->backdrop);
-        card_boot_destroy_command_panel(state->command_panel);
-        func_80024EEC(state->slot_details);
-        for (handle_count = 0; handle_count < 5; handle_count++) {
-            func_80024184(state->slots[handle_count]);
+        set_object_cleanup_flag(menu->backdrop);
+        card_boot_destroy_command_panel(menu->command_panel);
+        func_80024EEC(menu->slot_details);
+        for (window_index = 0; window_index < 5; window_index++) {
+            func_80024184(menu->slots[window_index]);
         }
         object->flags |= NODE_REMOVE;
         object_removal_flags |= OBJECT_REMOVE_PENDING;

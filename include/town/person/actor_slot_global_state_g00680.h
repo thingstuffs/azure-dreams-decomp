@@ -5,7 +5,7 @@
 #include "common.h"
 #include "shared/town_object.h"
 
-extern void **horse_animation_lists[];
+extern TownAnimationSource *horse_animation_lists[];
 extern PersonDescriptor horse_descriptor[];
 extern TownStateHandler horse_state_handlers[];
 extern TownIndexedHandler horse_script_action_handlers[];

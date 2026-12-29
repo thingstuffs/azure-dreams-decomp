@@ -8,7 +8,7 @@ extern u8 tyrant_hurt_direction_frames[];
 
 extern u8 tyrant_slot_f_hop_start_direction_frames[];
 extern u8 tyrant_slot_f_landing_direction_frames[];
-extern u8 tyrant_dormant_direction_frames[];
+extern u8 tyrant_reset_direction_frames[];
 extern u8 tyrant_sleep_direction_frames[];
 extern u8 tyrant_spell_direction_frames[];
 

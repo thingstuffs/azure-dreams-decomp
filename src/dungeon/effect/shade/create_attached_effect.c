@@ -15,7 +15,7 @@
 
 
 
-/* Creates an effect linked to the owner with an offset position and initialized render data. */
+/* Creates the damage guard effect on the projectile's target, starting 50 units above it. */
 void create_attached_effect(ResolvedItemProjectile *owner, ObjectPosition *unused_motion, SpriteFrameState *unused_sprite) {
     ObjectPosition *position;
     SpriteFrameState *render_data;

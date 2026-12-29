@@ -343,7 +343,7 @@ class Loc:
         self.text = (root / self.rel).read_text(errors='replace')
         self.owner, self.field = row['owner'], row['path']
         self.typedef = (self.owner == self.field or not self.field
-                        or row.get('count_basis') == 'member_suffix_upper_bound')
+                        or row.get('count_basis') in UC.TYPE_BASES)
         self.found = False
         self.local = False
         if self.typedef:

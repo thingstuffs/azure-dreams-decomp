@@ -10,10 +10,10 @@
 
 /* Saves the theater choice; unless its flags are both set, forwards it if Frg_vivian_fine (returns 1), else sets
  * F_sbs11_pad25, pad27 and pad34. */
-s32 update_theater_flags_by_vivian_state(SceneObjectSet *set, s32 value) {
+s32 update_theater_flags_by_vivian_state(SceneObjectSet *set, s32 entry_index) {
     s32 status;
 
-    store_scene_value_pair(set, value);
+    store_scene_value_pair(set, entry_index);
     if (get_script_flag_mask(set->entry_flag) != 0) {
         status = get_script_flag_mask(theater_action_flag_id[0]);
     } else {

@@ -1,6 +1,7 @@
 #ifndef DUNGEON_RESOURCE06_SLOT0_H
 #define DUNGEON_RESOURCE06_SLOT0_H
 
+#include "engine/scene/command_words.h"
 #include "engine/graphics/sprite_packet.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "engine/node.h"
@@ -54,23 +55,7 @@ struct SpriteFrameState;
 #include "engine/texture.h"
 struct SpriteFrameState;
 struct ObjectPosition;
-
-/* One ring segment owns its tint, fade timer and the four corners copied to the strips. */
-typedef struct FlameRingSegment {
-    u8 pad_00[4];
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 pad_07[0xF];
-    s16 phase;
-    u8 pad_18[2];
-    s16 remaining_ticks;
-    u16 source_action_timer;
-    s16 texture_offset;
-    u16 texture_tick;
-    u8 pad_22[0x42];
-    s16 vertices[4][3];
-} FlameRingSegment;
+#include "shared/sprite_part_command.h"
 
 #include "modules/control_cd.h"
 struct ActorRecord;
@@ -94,20 +79,20 @@ extern u8 flame_spell_direction_frames[];
 extern u8 flame_reset_direction_frames[];
 extern u8 flame_attack_direction_frames[];
 extern s16 flame_sprite_vertex_y_offset[];
-extern u8 flame_strip_sprite_source[];
-extern void *flame_transition_sprite_source[];
-extern u32 flame_image_commands[];
+extern SpritePartTexture flame_strip_sprite_source;
+extern struct SpritePartCommand *flame_transition_sprite_source[];
+extern CdReadCommand flame_image_commands;
 extern s32 flame_transition_effect_offsets[];
 extern u8 flame_image_load_done[];
 extern u8 flame_cue_seek_done[];
 extern ObjectNodeHeader *flame_transition_object;
-struct ActorRecord *spawn_flame(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-void update_flame_motion_and_facing(struct ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
+struct ActorRecord *spawn_flame(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+void update_flame_motion_and_facing(struct ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void dispatch_flame_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_flame_path_step(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *sprite, ActorRecord *actor);
-void choose_flame_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
+void choose_flame_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s16 try_flame_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-s16 resolve_flame_turn_choice(ActorRecord *entity_arg, ObjectPosition *position, SpriteFrameState *secondary_context_arg, s32 force_state_arg);
+s16 resolve_flame_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);
 void finish_flame_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_flame_linked_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_flame_attack(ActorRecord *body, struct ObjectPosition *motion, struct SpriteFrameState *sprite, ActorRecord *actor);
@@ -119,27 +104,26 @@ void advance_flame_removal(ActorRecord *body, ObjectPosition *motion, SpriteFram
 void grow_hopping_flame(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_sleeping_flame(ActorRecord *in_actor, ObjectPosition *position, SpriteFrameState *in_sprite, ActorRecord *in_entity);
 void wait_for_flame_mp(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *anim, ActorRecord *actor);
-void update_flame_parent_motion(ActorRecord *body, ObjectPosition *action, SpriteFrameState *entity, ActorRecord *map_object);
+void update_flame_parent_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_flame_thrown_travel(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_flame_terrain_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_flame_random_warp(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_flame_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 s32 project_flame_sprite_chain(MonsterTintTransition *initial_payload, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 s32 append_linked_shaded_point_packets(PointRecord *point, ObjectPosition *position);
-void advance_randomized_motion_and_complete(PointRecord *object_data, ObjectPosition *position, SpriteFrameState *sprite);
+void advance_randomized_motion_and_complete(PointRecord *point, ObjectPosition *position, SpriteFrameState *sprite);
 void spawn_jittered_shaded_point(
     ObjectNodeHeader *source_obj,
-    s16 value_34,
-    s32 value_28,
-    s16 value_52,
+    s16 direction,
+    s32 point_color,
+    s16 brightness,
     s16 x_offset,
     s16 y_offset,
     s16 z_offset);
 /* Textured strip built by the ring updater for the quad draw chain. */
 void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
-s32 project_textured_quad_chain(FlameStripPiece *initial_state, ObjectPosition *position, SpriteFrameState *sprite);
-void tick_effect_lifetime(FlameStripPiece *piece);
-void update_fading_four_strip_effect(FlameRingSegment *effect, ObjectPosition *origin, SpriteFrameState *sprite);
+s32 project_textured_quad_chain(FlameStripPiece *body, ObjectPosition *position, SpriteFrameState *sprite);
+void update_fading_four_strip_effect(RingSegmentBody *effect, ObjectPosition *origin, SpriteFrameState *sprite);
 void create_sixteen_segment_ring(ActorRecord *actor, struct ObjectPosition *center, struct SpriteFrameState *unused_sprite);
 void wait_to_begin_flame_replacement(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 void fade_flame_transition_tint(MonsterTintTransition *entity, ObjectPosition *unused_position, SpriteFrameState *sprite);

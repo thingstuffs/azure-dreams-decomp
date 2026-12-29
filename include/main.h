@@ -8,7 +8,7 @@
 struct CardSaveImage;
 
 /* card_boot_select_channel_mode.c */
-void card_boot_select_channel_mode(s32 mode_enabled);
+void card_boot_select_channel_mode(s32 selected_channel);
 
 /* card_boot_toggle_channel.c */
 void card_boot_toggle_channel(void);
@@ -78,7 +78,7 @@ void no_op_card_stub(void);
 s32 card_boot_get_selected_channel_index(void);
 
 /* card_boot_read_file_units_128.c */
-s32 card_boot_read_file_units_128(char *path, void *buffer, s32 read_size, s32 block_offset);
+s32 card_boot_read_file_units_128(char *path, void *buffer, s32 unit_count, s32 unit_offset);
 
 /* card_boot_write_file_units_128.c */
 s32 card_boot_write_file_units_128(char *path, void *buffer, s32 unit_count, s32 unit_offset, s32 skip_create);

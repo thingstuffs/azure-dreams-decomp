@@ -27,6 +27,7 @@ typedef MonsterFactory SpawnFunc;
 #include "dungeon/level/floor_flags.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/actor_property_flags.h"
+#include "shared/item_ids.h"
 
 /* Modes 0 and 1 place a random monster of the spawn table and raise it to its level, mode 0 only away from the
  * player. From mode 2 on the monster of a fixed entry is made and removed at once. */
@@ -70,7 +71,7 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
         FloorMonsterSpawn *spawn_entry;
 
         select_dungeon_spawn_tile(&tile_x, &tile_y);
-        if ((s16)find_active_rect_containing_point(tile_x, tile_y) < 0) {
+        if ((s16)find_active_room_at_tile(tile_x, tile_y) < 0) {
             continue;
         }
 
@@ -113,8 +114,8 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
         monster->creature.ai_mode = FAMILIAR_USES_ALL;
 
         if (mode >= 2) {
-            SpriteFrameState *owner = NODE_HEADER(monster)->sprite;
-            update_map_cell_flags_with_item_limit(owner->tile_x, owner->tile_y, TILE_OTHER_SIDE_COUNT_MASK);
+            SpriteFrameState *sprite = NODE_HEADER(monster)->sprite;
+            update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_OTHER_SIDE_COUNT_MASK);
             detach_record_and_update_slot_state(monster);
             unlink_entity_node(monster);
             NODE_MARK_REMOVE(monster);
@@ -140,7 +141,7 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
             } while ((u32)monster->creature.experience >= next_level_exp);
         }
         level_monster = monster;
-        if (level_monster->creature.carried_item.kind != 0) {
+        if (level_monster->creature.carried_item.kind != ITEM_KIND_NONE) {
             return;
         }
         *(s32 *)&monster->creature.carried_item = choose_water_medal_or_take_healing_herb(monster);

@@ -7,11 +7,11 @@
 
 /* Request information on a card, retrying until the request is accepted, then record CARD_OPERATION_INFO with
  * software events. Always returns 1. */
-s32 card_dev_start_info_request(s32 poll_id) {
+s32 card_dev_start_info_request(s32 channel) {
     card_dev_drain_software_events();
     do {
 
-    } while (_card_info_80408664(poll_id) == 0);
+    } while (_card_info_80408664(channel) == 0);
     card_ui_event_mode = CARD_EVENTS_SOFTWARE;
     card_ui_operation_state = CARD_OPERATION_INFO;
     return 1;

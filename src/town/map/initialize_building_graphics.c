@@ -16,25 +16,25 @@ void initialize_building_graphics(void)
     RuntimeDispatchState *status;
     RECT *image_rect, *first_rect, *palette_rect;
     u32 *image_data;
-    MapGrid *draw;
-    s32 width, color, draw_setting;
+    MapGrid *map;
+    s32 width, mask, shift_y;
     u16 image_width;
-    void *draw_buffer;
+    u16 *cells;
 
     image_rect = &building_upload_rect;
     first_rect = image_rect;
     image_data = building_texture_frame_zero;
     base = &g_game_work;
-    draw = &base->map;
-    color = 0x7F;
+    map = &base->map;
+    mask = 0x7F;
     width = 0x2000;
-    draw->shiftX = 7;
-    draw->maskX = color;
-    draw->spanX = width;
-    draw_setting = 7;
-    draw->shiftY = draw_setting;
-    draw->maskY = color;
-    draw->spanY = width;
+    map->shiftX = 7;
+    map->maskX = mask;
+    map->spanX = width;
+    shift_y = 7;
+    map->shiftY = shift_y;
+    map->maskY = mask;
+    map->spanY = width;
     status = &runtime_dispatch_state;
 
     building_upload_rect.x = 0x328;
@@ -59,8 +59,8 @@ void initialize_building_graphics(void)
     StoreImage(palette_rect, building_palette_backup);
     DrawSync(0);
 
-    draw_buffer = town_tile_grid;
-    base->map.cells = draw_buffer;
+    cells = town_tile_grid;
+    base->map.cells = cells;
     update_active_building_entries();
     runtime_load_packed_resource_chunks(0, town_map_resource_buffer);
 }

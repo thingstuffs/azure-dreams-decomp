@@ -15,7 +15,8 @@ const char *monster_get_species_name_text(int index)
     return entries[index].name;
 }
 
-/* Select item data by category and state, and report its mode. */
+/* Returns the item's name or the familiar's own name; *out_mode is 4 in the dungeon for an item with category flags,
+ * 7 for a shop button in town, else 0. */
 const char *get_item_label_and_text_style(DungeonItemEntry *item, s32 *out_mode)
 {
     s32 item_flags;

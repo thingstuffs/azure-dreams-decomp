@@ -3,7 +3,7 @@
 #include "main/data.h"
 
 
-/* Tint the slot window's frame and show or hide its saved-slot marker at (102, 24). */
+/* Tint the slot window's frame and show or hide the copy source marker at (102, 24). */
 void card_devkit_set_copy_source_marker(CardDevSlotWindow *panel, s32 flag)
 {
     CardMenuDisplayNode *marker;

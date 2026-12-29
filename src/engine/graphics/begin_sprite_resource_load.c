@@ -6,9 +6,9 @@
 #include "engine/cd_commands.h"
 
 /* Gets the code's bundle, refreshing for the large Beldo, and initializes callback state on success. */
-SpriteBundle *begin_sprite_resource_load(s32 packed_code, s32 *callback_state)
+SpriteBundle *begin_sprite_resource_load(s32 species, s32 *callback_state)
 {
-    s16 code = packed_code;
+    s16 code = species;
     SpriteBundle *bundle;
 
     if (code == MONSTER_BELDO_LARGE) {

@@ -7,30 +7,22 @@
 #include "slus/data.h"
 
 /* Initialize a sound voice with the requested volume, pitch, and note. */
-s16 audio_configure_explicit_voice(s16 sound_id, s32 voice_id, s16 note, unsigned short note_offset, u16 pitch, u16 left_volume,
+s16 audio_configure_explicit_voice(s16 bank_id, s32 voice_id, s16 center_note, unsigned short center_fine, u16 pitch, u16 left_volume,
     u16 right_volume)
 {
     SpuVoiceAttr voice_attr;
-    SoundBankSlot *sounds;
-    SoundVoiceRecord *voice_slots;
-    SoundVoiceRecord *voice;
-    s32 *voice_mask;
-    s32 *voice_masks;
     s32 key_status;
-    s32 key_off_status;
-    s8 full_volume;
     audio_update_guard = 1;
-    if (sound_id != (-1)) {
+    if (bank_id != (-1)) {
         if (voice_id < 0x18) {
+            const u8 full_volume = 0x7F;
+
             sound_reset_indexed_voice_envelope(voice_id);
-            voice_masks = audio_voice_masks;
-            voice_mask = &voice_masks[voice_id];
-            key_off_status = SPU_OFF_ENV_ON;
             do {
-                SpuSetKey(SPU_OFF, *voice_mask);
-                key_status = SpuGetKeyStatus(*voice_mask);
+                SpuSetKey(SPU_OFF, audio_voice_masks[voice_id]);
+                key_status = SpuGetKeyStatus(audio_voice_masks[voice_id]);
             }
-            while ((key_status != key_off_status) && (key_status != SPU_OFF));
+            while ((key_status != SPU_OFF_ENV_ON) && (key_status != SPU_OFF));
             voice_attr.mask = SPU_VOICE_VOLL | SPU_VOICE_VOLR | SPU_VOICE_VOLMODEL | SPU_VOICE_VOLMODER | SPU_VOICE_NOTE |
                 SPU_VOICE_SAMPLE_NOTE | SPU_VOICE_WDSA | SPU_VOICE_ADSR_AMODE | SPU_VOICE_ADSR_SMODE |
                 SPU_VOICE_ADSR_RMODE | SPU_VOICE_ADSR_AR | SPU_VOICE_ADSR_DR | SPU_VOICE_ADSR_SR |
@@ -45,36 +37,29 @@ s16 audio_configure_explicit_voice(s16 sound_id, s32 voice_id, s16 note, unsigne
             voice_attr.sl = 0;
             voice_attr.volmode.left = SPU_VOICE_DIRECT;
             voice_attr.volmode.right = SPU_VOICE_DIRECT;
-            sounds = audio_bank_slots;
-            voice_slots = audio_voice_records;
-            voice_attr.voice = *voice_mask;
-            voice_attr.addr = sounds[sound_id].transfer.spu_address;
-            full_volume = 0x7F;
-            /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
-            do {
-                voice = &voice_slots[voice_id];
-            } while (0);
-            voice->channel = 0x11;
-            voice->program_pan = 0x40;
-            voice->tone_pan = 0x40;
-            voice->program_volume = full_volume;
-            voice->tone_volume = full_volume;
-            voice->left_volume = left_volume << 7;
-            voice->index = voice_id;
-            voice->active = 1;
-            voice->center_note = note;
-            voice->center_fine = note_offset;
-            voice->note = pitch;
-            voice->bank_id = sound_id;
-            voice->right_volume = right_volume << 7;
-            voice_attr.volume.left = voice->left_volume;
-            voice_attr.volume.right = voice->right_volume;
+            voice_attr.voice = audio_voice_masks[voice_id];
+            voice_attr.addr = audio_bank_slots[bank_id].transfer.spu_address;
+            audio_voice_records[voice_id].channel = 0x11;
+            audio_voice_records[voice_id].program_volume = full_volume;
+            audio_voice_records[voice_id].program_pan = 0x40;
+            audio_voice_records[voice_id].tone_volume = full_volume;
+            audio_voice_records[voice_id].tone_pan = 0x40;
+            audio_voice_records[voice_id].left_volume = left_volume << 7;
+            audio_voice_records[voice_id].index = voice_id;
+            audio_voice_records[voice_id].active = 1;
+            audio_voice_records[voice_id].center_note = center_note;
+            audio_voice_records[voice_id].center_fine = center_fine;
+            audio_voice_records[voice_id].note = pitch;
+            audio_voice_records[voice_id].bank_id = bank_id;
+            audio_voice_records[voice_id].right_volume = right_volume << 7;
+            voice_attr.volume.left = audio_voice_records[voice_id].left_volume;
+            voice_attr.volume.right = audio_voice_records[voice_id].right_volume;
             voice_attr.note = pitch;
-            if (note_offset & 0xFFFF) {
-                voice_attr.sample_note = ((note - 1) << 8) | (0x7F - note_offset);
+            if (center_fine & 0xFFFF) {
+                voice_attr.sample_note = ((center_note - 1) << 8) | (0x7F - center_fine);
             }
             else {
-                voice_attr.sample_note = note_offset | (note << 8);
+                voice_attr.sample_note = center_fine | (center_note << 8);
             }
             SpuSetKeyOnWithAttr(&voice_attr);
         }

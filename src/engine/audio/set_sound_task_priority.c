@@ -3,32 +3,33 @@
 #include "common.h"
 
 #include "engine/audio.h"
+#include "shared/audio_commands.h"
 
 /* Starts a fade down of the sound task, with a step chosen by the low byte of the event. */
-void begin_sound_task_fade_out(s32 pad_event, SoundTask *task) {
-    s32 priority;
+void begin_sound_task_fade_out(s32 fade_command, SoundTask *task) {
+    s32 fade_out_step;
 
     if (task->fade_mode != SOUND_FADE_DOWN) {
         task->fade_target = task->fade_level;
         task->fade_mode = SOUND_FADE_DOWN;
     }
 
-    switch (pad_event & 0xFF) {
-    case 0xB1:
-    case 0xB4:
-        priority = 0xF;
+    switch (fade_command & 0xFF) {
+    case AUDIO_FADE_SEQUENCE_FAST:
+    case AUDIO_FADE_CD_FAST:
+        fade_out_step = 0xF;
         break;
-    case 0xC1:
-    case 0xC4:
-        priority = 4;
+    case AUDIO_FADE_SEQUENCE:
+    case AUDIO_FADE_CD:
+        fade_out_step = 4;
         break;
-    case 0xD1:
+    case AUDIO_FADE_SEQUENCE_SLOW:
     case 0xD4:
-        priority = 2;
+        fade_out_step = 2;
         break;
     default:
-        priority = 0xA;
+        fade_out_step = 0xA;
         break;
     }
-    task->fade_out_step = priority;
+    task->fade_out_step = fade_out_step;
 }

@@ -2,7 +2,7 @@
 #include "dungeon/player/object.h"
 #include "dungeon/item.h"
 #include "shared/entity.h"
-/* Handles actor action attempts and starts the directional display on success. */
+/* Starts Golem's attack on the tile it faces, with or without checking for a target first. */
 #include "dungeon/monster/golem/actor_action_display_g00034.h"
 #include "dungeon/monster/golem.h"
 #include "dungeon/item/actor_target.h"
@@ -21,7 +21,7 @@ s16 try_golem_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
     u8 *direction_table;
     ActorRecord *target_actor;
     s32 result;
-    s32 action_code;
+    s32 accuracy;
     u16 state_flags;
 
     acting_actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -63,10 +63,10 @@ s16 try_golem_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         result = -1;
     } else {
         body->action_id = ACTOR_STATE_ATTACK;
-        action_code = ACCURACY_NORMAL;
+        accuracy = ACCURACY_NORMAL;
         body->action_phase = 0;
         body->action_callback.handler = 0;
-        acting_actor->creature.accuracy = action_code;
+        acting_actor->creature.accuracy = accuracy;
         acting_actor->creature.attack_bonus = 4;
         direction_table = golem_attack_direction_frames;
         SELECT_VIEW_FRAMES(sprite, direction_table, acting_actor->creature.facing);

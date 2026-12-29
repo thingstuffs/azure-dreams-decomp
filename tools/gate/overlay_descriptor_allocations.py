@@ -7,11 +7,35 @@ cannot substitute for real declarations and registered executable entries.
 import re
 import struct
 
+# A data field may also be a pointer to one record type with a name.
+RECORD_POINTER = re.compile(r'(?:const )?(struct )?([A-Za-z_]\w*) \*')
 SCALARS = {'s16': (2, 'h'), 'u16': (2, 'H'), 's32': (4, 'i'), 'u32': (4, 'I')}
 
 
 def clean(path):
     return re.sub(r'/\*.*?\*/|//[^\n]*', '', path.read_text(), flags=re.S)
+
+
+def defines_record(path, root, tag, name):
+    """The header, or one that it includes, defines the struct: `struct name { ... }` for a tag, `typedef struct { ... } name;` otherwise."""
+    todo, seen = [path], set()
+    while todo:
+        path = todo.pop()
+        if path in seen or not path.is_file():
+            continue
+        seen.add(path)
+        text = clean(path)
+        if tag and re.search(r'\bstruct\s+' + re.escape(name) + r'\s*\{', text):
+            return True
+        for start in () if tag else re.finditer(r'\btypedef\s+struct(?:\s+\w+)?\s*\{', text):
+            depth, end = 1, start.end()
+            while depth and end < len(text):
+                depth += {'{': 1, '}': -1}.get(text[end], 0)
+                end += 1
+            if re.match(r'\s*' + re.escape(name) + r'\s*;', text[end:]):
+                return True
+        todo += [root / 'include' / i for i in re.findall(r'^\s*#\s*include\s+"([^"]+)"', text, re.M)]
+    return False
 
 
 def layout(slot):
@@ -30,7 +54,7 @@ def layout(slot):
                 raise ValueError('unsupported descriptor scalar type')
             size = SCALARS[typ][0]
         elif kind in ('function', 'data'):
-            if not re.fullmatch(r'[A-Za-z_]\w*', typ):
+            if not re.fullmatch(r'[A-Za-z_]\w*', typ) and not (kind == 'data' and RECORD_POINTER.fullmatch(typ)):
                 raise ValueError('descriptor pointer requires a named typedef')
             size = 4
         else:
@@ -76,13 +100,18 @@ def source_words(slot, root):
     layout(slot)
     header = clean(root / slot['declaration'])
     fields = slot['fields']
-    declaration = r'\s*'.join(re.escape(f['type']) + r'\s+' + re.escape(f['name']) + r'\s*;' for f in fields)
+    spelled = [r'\s+'.join(re.escape(w) for w in f['type'].rstrip(' *').split()) + (r'\s*\*\s*' if f['type'].endswith('*') else r'\s+') for f in fields]
+    declaration = r'\s*'.join(t + re.escape(f['name']) + r'\s*;' for t, f in zip(spelled, fields))
     if not re.search(r'\btypedef\s+struct\s*\{\s*' + declaration + r'\s*\}\s*' + re.escape(slot['type']) + r'\s*;', header):
         raise ValueError('descriptor C record layout differs')
     for field in fields:
         if field['kind'] == 'function':
             if not re.search(r'\btypedef\s+(?:s32|void\s*\*)\s*\(\s*\*\s*' + re.escape(field['type']) + r'\s*\)\s*\(\s*[^()]+\)\s*;', header):
                 raise ValueError('descriptor lacks a typed callback contract')
+        elif field['kind'] == 'data' and field['type'].endswith('*'):
+            tag, name = RECORD_POINTER.fullmatch(field['type']).groups()
+            if not defines_record(root / slot['declaration'], root, tag, name):
+                raise ValueError('descriptor data pointer names no record type')
         elif field['kind'] == 'data':
             if not re.search(r'\btypedef\s+(?:const\s+)?(?:u8|char|void)\s*\*\s*' + re.escape(field['type']) + r'\s*;', header):
                 raise ValueError('descriptor lacks a typed data pointer')

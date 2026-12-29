@@ -9,7 +9,7 @@
 
 /* Grow and later fade Noise's flute effect, keeping its vertical offset and depth sorting right, and mark it for
  * removal when its time runs out. */
-void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state, ObjectPosition *position, SpriteFrameState *sprite)
+void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
     SpritePartCommand *effect_params;
     DepthProjectionWork coord_work;
@@ -17,12 +17,12 @@ void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state, Objec
     s16 ticks_left;
     s32 brightness;
     s32 scaled_offset;
-    s32 position_value;
-    s32 reference_value;
+    s32 effect_depth;
+    s32 reference_depth;
     s32 effect_size;
     ObjectPosition *reference_coords;
 
-    ticks_left = state->ticks_remaining;
+    ticks_left = body->ticks_remaining;
     effect = sprite;
     if (ticks_left < 0x15) {
         brightness = (ticks_left << 7) / 20;
@@ -30,7 +30,7 @@ void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state, Objec
             effect->color.c.b = brightness;
     }
 
-    ticks_left = state->ticks_remaining;
+    ticks_left = body->ticks_remaining;
     if (ticks_left >= 0x2B) {
         effect_size = effect->scale_y + 0x2BC;
         effect->scale_x = effect->scale_y = effect_size;
@@ -49,28 +49,28 @@ void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *state, Objec
     }
 
     effect_params = effect->source;
-    scaled_offset = ((effect_params->data.texture.height + effect_params->offset_y) * effect->scale_y) / 4096;
+    scaled_offset = ((effect_params->data.texture.height + effect_params->offset_y) * effect->scale_y) / ONE;
     effect->offset_y = -scaled_offset / 2;
 
-    if (state->use_linked_position == 0) {
+    if (body->use_linked_position == 0) {
         coord_work.position.vx = position->x.w.i;
         coord_work.position.vy = position->y.w.i;
         coord_work.position.vz = position->z.w.i;
-        position_value = RotTransPers(&coord_work.position, &coord_work.screen_xy, &coord_work.depth_cue, &coord_work.gte_flag);
+        effect_depth = RotTransPers(&coord_work.position, &coord_work.screen_xy, &coord_work.depth_cue, &coord_work.gte_flag);
 
-        reference_coords = state->reference_position;
+        reference_coords = body->reference_position;
         coord_work.position.vx = reference_coords->x.w.i;
         coord_work.position.vy = reference_coords->y.w.i;
         coord_work.position.vz = reference_coords->z.w.i;
-        reference_value = RotTransPers(&coord_work.position, &coord_work.screen_xy, &coord_work.depth_cue, &coord_work.gte_flag);
-        effect->depth_bias = position_value - reference_value -
-            (view_direction_depth_biases[VIEW_DIRECTION(state->direction)] * 2);
+        reference_depth = RotTransPers(&coord_work.position, &coord_work.screen_xy, &coord_work.depth_cue, &coord_work.gte_flag);
+        effect->depth_bias = effect_depth - reference_depth -
+            (view_direction_depth_biases[VIEW_DIRECTION(body->direction)] * 2);
     } else {
         effect->depth_bias = 4;
     }
     advance_sprite_animation_and_textures(effect);
-    state->ticks_remaining--;
-    if (state->ticks_remaining <= 0) {
-        NODE_MARK_REMOVE(state);
+    body->ticks_remaining--;
+    if (body->ticks_remaining <= 0) {
+        NODE_MARK_REMOVE(body);
     }
 }

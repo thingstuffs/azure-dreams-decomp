@@ -1,4 +1,5 @@
-/* Prepare progress interactions. */
+/* Once, when the player has Octopus Dumplings, gives the choice its accepted response and scene entries. The second
+ * routine then installs the follow-up. */
 #include "town/scene/progress_interaction_g00708.h"
 #include "town/scene.h"
 #include "town/player/state.h"
@@ -12,7 +13,7 @@ s32 install_progress_interaction_once(SceneObjectSet *set, s32 index) {
     if ((get_script_flag_mask(F_sbs04_pad03) == 0) && (has_held_or_carried_octopus_dumplings() != 0)) {
         set_script_flag_bit(F_sbs04_pad03);
         set->choices.rows[index].select_response = select_interaction_result_with_refresh;
-        set->choices.rows[index].spawn_entries = &accepted_progress_interaction_data;
+        set->choices.rows[index].spawn_entries = accepted_progress_spawn_entries;
         mark_progress_state_ready();
     }
     return 0;
@@ -24,13 +25,13 @@ s32 install_progress_interaction_or_apply(SceneObjectSet *set, s32 index) {
     if ((get_script_flag_mask(F_sbs04_pad03) == 0) && (has_held_or_carried_octopus_dumplings() != 0)) {
         set_script_flag_bit(F_sbs04_pad03);
         set->choices.rows[index].select_response = select_interaction_result_with_refresh;
-        set->choices.rows[index].spawn_entries = &accepted_progress_interaction_data;
+        set->choices.rows[index].spawn_entries = accepted_progress_spawn_entries;
         mark_progress_state_ready();
         return 0;
     }
     if (get_script_flag_mask(F_sbs04_pad03) != 0) {
         set->choices.rows[index].select_response = lookup_entry_with_fallback_e;
-        set->choices.rows[index].spawn_entries = &follow_up_progress_interaction_data;
+        set->choices.rows[index].spawn_entries = follow_up_progress_spawn_entries;
     }
     set_script_flag_bit(set->entry_flag);
     return apply_choice_flag_if_unblocked(set, index);

@@ -3,6 +3,7 @@
 #include "dungeon/system.h"
 #include "dungeon/menu.h"
 #include "sdk/libc.h"
+#include "shared/item_ids.h"
 
 /* Stores a text record in the circular table unless it matches an existing entry. */
 void store_unique_text_record(char *text, s32 type, s32 item_index) {
@@ -10,7 +11,7 @@ void store_unique_text_record(char *text, s32 type, s32 item_index) {
     s32 cursor;
     s32 write_slot, *next_slot;
 
-    if (type == 19) {
+    if (type == ITEM_KIND_FAMILIAR) {
         for (cursor = 0; cursor < 5; cursor++) {
             if (strncmp(text, get_name_entry_preset_name(item_index, cursor), 18) == 0) {
                 return;
@@ -28,12 +29,12 @@ void store_unique_text_record(char *text, s32 type, s32 item_index) {
     write_slot = *next_slot;
     *next_slot = write_slot + 1;
     data_base = GAME_STATE;
-    if (data_base->text_record_next == 64) {
+    if (data_base->text_record_next == TEXT_RECORD_COUNT) {
         data_base->text_record_next = 0;
     }
 
     strncpy(GAME_STATE->text_records[write_slot].text, text, 18);
-    if (type == 19) {
+    if (type == ITEM_KIND_FAMILIAR) {
         data_base->text_records[write_slot].subtype = item_index;
     }
     data_base->text_records[write_slot].type = type;

@@ -14,7 +14,7 @@ void update_opposing_scale_effect(TownObjectRecord *object, ObjectPosition *posi
     s16 ticks_left;
     s32 scale_wave;
     s32 scale_offset;
-    s32 rounded_wave;
+    s32 y_wave;
 
     ticks_left = --object->timer;
     if (ticks_left <= 0) {
@@ -28,6 +28,6 @@ void update_opposing_scale_effect(TownObjectRecord *object, ObjectPosition *posi
         scale_offset = (scale_wave + 3) >> 2;
     }
     sprite->scale_x = ONE - scale_offset;
-    rounded_wave = rsin( object->timer * 0xBA);
-    sprite->scale_y = (rounded_wave / 4) + 0x1000;
+    y_wave = rsin( object->timer * 0xBA);
+    sprite->scale_y = (y_wave / 4) + 0x1000;
 }

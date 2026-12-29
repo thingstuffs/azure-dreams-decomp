@@ -78,6 +78,8 @@ class ExecutableSplitTests(unittest.TestCase):
             root = Path(td)
             yaml = root/'config/slus_006.14.yaml'
             yaml.parent.mkdir()
+            names = root/'config/slus_006.14.symbols.txt'
+            names.write_text('go = 0x80010000;\n')
             calls = []
             def run(argv, cwd=None):
                 calls.append(argv[0])
@@ -103,6 +105,11 @@ class ExecutableSplitTests(unittest.TestCase):
                 for kind in ('asm', 'assets'):
                     self.assertEqual([p.name for p in (root/'build_slus'/kind).iterdir()], ['two'])
                 os.utime(yaml)
+                self.assertEqual(splits(), 0)
+                names.write_text('go = 0x80010000;\nrun = 0x80010020;\n')
+                os.utime(names, (1, 1))
+                self.assertEqual(splits(), 1)
+                os.utime(names)
                 self.assertEqual(splits(), 0)
 
 

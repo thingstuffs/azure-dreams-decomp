@@ -3,21 +3,22 @@
 #include "frontend/card/save.h"
 #include "frontend/card/save_operation.h"
 
-/* Updates the five save-slot selection markers and the object displaying the selected index. */
+/* Refreshes the five slot highlights and the information panel; outside slot_mode 1 also moves the option row to
+ * option_index. */
 void card_devkit_refresh_save_slot_selection(CardSaveOperationBody *menu) {
-    s32 sentinel;
+    s32 show_marker;
     s32 i;
 
     if (menu->slot_mode == 1) {
-        sentinel = 1;
+        show_marker = 1;
     } else {
         card_dev_begin_option_row_transition(menu->options, menu->option_index);
-        sentinel = 0;
+        show_marker = 0;
     }
     i = 0;
     while (1) {
         if (i == menu->entry_index) {
-            card_devkit_set_window_selection_marker(menu->windows[i], sentinel);
+            card_devkit_set_window_selection_marker(menu->windows[i], show_marker);
         } else {
             card_dev_reset_object_tint(menu->windows[i]);
         }

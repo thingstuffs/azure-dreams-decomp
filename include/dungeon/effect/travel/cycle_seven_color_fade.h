@@ -86,15 +86,15 @@ typedef struct ColoredOffsetSpriteBody {
     u16 update_count;
     u16 state;
 } ColoredOffsetSpriteBody;
-void raise_counted_animated_sprite(ColoredOffsetSpriteBody *counter_state, ObjectPosition *position, SpriteFrameState *sprite);
-ObjectNodeHeader *create_colored_offset_sprite(ReachableTileTravelBody *owner, ObjectPosition *origin, s32 render_param, RadialBandBody *ignored_context);
+void raise_counted_animated_sprite(ColoredOffsetSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+ObjectNodeHeader *create_colored_offset_sprite(ReachableTileTravelBody *owner, ObjectPosition *origin, s32 color, RadialBandBody *ignored_context);
 void cycle_seven_color_fade(RadialBandBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 s32 draw_indexed_shaded_quad(s16 texture_index, SpriteFrameState *sprite);
 s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *center, SpriteFrameState *sprite);
 void create_randomized_radial_band_effect(SevenColorSparkBody *source, ObjectPosition *origin);
 void update_seven_color_spark_effect(SevenColorSparkBody *obj, ObjectPosition *motion, SpriteFrameState *sprite);
 struct ObjectNodeHeader *spawn_owner_random_variant_effect(ReachableTileTravelBody *owner, ObjectPosition *transform);
-void advance_spinning_effect_motion(TravelSpinBody *owner, ObjectPosition *motion, SpriteFrameState *sprite);
+void advance_spinning_effect_motion(TravelSpinBody *particle, ObjectPosition *motion, SpriteFrameState *sprite);
 ObjectNodeHeader *spawn_owned_spinning_effect(ReachableTileTravelBody *owner, ObjectPosition *origin);
 void update_deaforth_spell(ReachableTileTravelBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
 #include "engine/graphics/sprite_animation.h"

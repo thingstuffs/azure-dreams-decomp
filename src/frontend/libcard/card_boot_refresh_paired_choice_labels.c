@@ -10,11 +10,11 @@ void card_boot_refresh_paired_choice_labels(CardChoiceOwner *choice)
 {
     s32 slot;
     const u8 (*id_table)[2];
-    s32 *value_table;
+    s32 *tints;
 
     slot = 0;
     id_table = (const u8 (*)[2])card_paired_choice_slot_order;
-    value_table = card_paired_choice_display_words;
+    tints = card_paired_choice_display_words;
     do {
         const u8 (*row)[2];
         const u8 (*second_row)[2];
@@ -25,8 +25,8 @@ void card_boot_refresh_paired_choice_labels(CardChoiceOwner *choice)
         s32 *first_dest;
         s32 *second_dest;
         CardChoiceDisplayNode *entry;
-        s32 first_value;
-        s32 second_value;
+        s32 first_tint;
+        s32 second_tint;
 
         /* Subtracting the negative index keeps the shifted row index as
          * the first add operand. Direct indexing swaps the registers. */
@@ -40,16 +40,16 @@ void card_boot_refresh_paired_choice_labels(CardChoiceOwner *choice)
         first_link = choice->pointers[slot];
         row = id_table - (-choice->selection);
         id = (*row)[slot];
-        first_dest = &first_link->block->fields.tint;
-        first_value = value_table[id];
-        *first_dest = first_value;
+        first_dest = &first_link->block->words[0];
+        first_tint = tints[id];
+        *first_dest = first_tint;
 
         second_link = choice->pointers[slot + 2];
         second_row = id_table - (-choice->selection);
         second_id = (*second_row)[slot];
-        second_dest = &second_link->block->fields.tint;
-        second_value = value_table[second_id];
+        second_dest = &second_link->block->words[0];
+        second_tint = tints[second_id];
         slot++;
-        *second_dest = second_value;
+        *second_dest = second_tint;
     } while (slot < 2);
 }

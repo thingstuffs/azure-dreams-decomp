@@ -101,7 +101,8 @@ enum SwordId { /* ITEM_KIND_SWORD */
     ITEM_GULFWIND_SWORD = 0x7,
     ITEM_VITAL_SWORD = 0x8,
     ITEM_DARK_SWORD = 0x9,
-    ITEM_SERAPHIM_SWORD = 0xc, /* 0xb has the same name in the game; the code asks for this one */
+    ITEM_SERAPHIM_SWORD_SCRIPTED = 0xb, /* the one that the Beldo scene equips; same name in the game as 0xc */
+    ITEM_SERAPHIM_SWORD = 0xc, /* the one that the code asks for */
     ITEM_TROLL_SWORD = 0xd, /* only a troll takes 0xd to 0xf */
     ITEM_HAMMER = 0xe,
     ITEM_BOW_GUN = 0xf,

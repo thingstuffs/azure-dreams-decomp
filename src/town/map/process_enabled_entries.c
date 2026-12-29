@@ -12,7 +12,8 @@
 #include "town/map/building_display_data.h"
 #include "engine/cd_commands.h"
 
-/* Read the town building data, then apply each slot's building tile entry and track type-1 entries. */
+/* Read the building tile data, apply the tiles of the buildings in lots 0 to 32, and set F_funsui_sound if one of
+ * them has tile entry 1. */
 void load_and_apply_town_building_tiles(void) {
     s32 slot_index;
     u8 entry_id;

@@ -7,7 +7,7 @@
 #include "town/person/object/initialize_object_entries_api.h"
 #include "town/person/object.h"
 
-/* Advances motion and changes the object handler when the motion step is nonnegative. */
+/* Advances Z under gravity and, once the Z velocity is no longer negative, switches animation and handler. */
 void rise_person_until_jump_apex(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
     motion->z.v += motion->velocity_z.v;
     add_vertical_gravity(motion);

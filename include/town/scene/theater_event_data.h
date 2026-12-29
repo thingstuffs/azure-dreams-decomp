@@ -7,7 +7,7 @@
 
 extern s32 theater_sbs11_event_counter[];
 
-extern ScenePositionEntry theater_stored_pair_response_entries;
+extern ScenePositionEntry theater_stored_pair_response_entries[];
 
 extern SceneObjectSet theater_object_sets[];
 extern SceneObjectSet *theater_active_sets;

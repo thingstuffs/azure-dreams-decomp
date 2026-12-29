@@ -7,11 +7,12 @@
 
 
 /* Projects two vertical points per linked node and queues a textured quad using the node's tile index. */
-s32 project_linked_vertical_point_quads(DirectionalEffectWork *sprite_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite)
+s32 project_linked_vertical_point_quads(DirectionalEffectWork *current_effect, ObjectPosition *position, struct SpriteFrameState *unused_sprite)
 {
     SVECTOR world_pos;
     DVECTOR screen_points[2];
-    s32 projection_outputs[2]; /* depth cue and flag of RotTransPers; the first word then holds the half width */
+    s32 projection_outputs[2]; /* the depth cue and the flag that RotTransPers returns both go to the first word,
+                                * which later holds the half width */
     DirectionalEffectWork *effect;
     GameWork *work;
     DVECTOR *screen_base;
@@ -19,10 +20,10 @@ s32 project_linked_vertical_point_quads(DirectionalEffectWork *sprite_data, Obje
     DVECTOR *screen_cursor;
     s32 point_index;
     u32 ordering_index;
-    s32 width;
+    s32 height;
     VerticalQuadSlot *slot;
     POLY_FT4 *primitive;
-    GpuContext *state;
+    GpuContext *draw_buffer;
     s32 uv;
     s32 uv_low;
     s32 uv_high;
@@ -33,7 +34,7 @@ s32 project_linked_vertical_point_quads(DirectionalEffectWork *sprite_data, Obje
     screen_base = screen_points;
     scratch_base = projection_outputs;
 loop:
-    effect = sprite_data;
+    effect = current_effect;
     world_pos.vx = position->x.w.i;
     world_pos.vy = position->y.w.i;
     world_pos.vz = position->z.w.i - 0x20;
@@ -48,20 +49,20 @@ loop:
         world_pos.vz += 0x40;
     }
 
-    width = screen_points[0].vy - screen_points[1].vy;
+    height = screen_points[0].vy - screen_points[1].vy;
     if (ordering_index < GPU_ORDER_DEPTH_LIMIT) {
-        state = work->draw_buffer;
-        slot = state->packetCursor;
-        state->packetCursor = slot + 1;
+        draw_buffer = work->draw_buffer;
+        slot = draw_buffer->packetCursor;
+        draw_buffer->packetCursor = slot + 1;
         primitive = &slot->quad;
         /* Initialize all three channels and the code byte in one word. */
-        *(u32 *)&primitive->r0 = 0x00C0C0C0;
+        primitive->color.word = 0x00C0C0C0;
         SetPolyFT4(primitive);
         SetSemiTrans(primitive, 1);
         primitive->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x2C0, 0x100);
         primitive->clut = GetClut(0x20, 0x1F8);
 
-        projection_outputs[0] = width >> 1;
+        projection_outputs[0] = height >> 1;
         center_x = screen_points[0].vx;
         half_width = projection_outputs[0];
         primitive->x0 = primitive->x1 = center_x + half_width;
@@ -85,9 +86,9 @@ loop:
         addPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + ordering_index], primitive);
     }
 
-    node = NODE_HEADER(sprite_data)->chain_next;
+    node = NODE_HEADER(current_effect)->chain_next;
     effect = NODE_BODY(node);
-    sprite_data = effect;
+    current_effect = effect;
     if (node != 0) {
         position = node->position;
         goto loop;

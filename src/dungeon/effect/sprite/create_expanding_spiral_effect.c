@@ -18,24 +18,24 @@ ObjectNodeHeader *create_expanding_spiral_effect(SpiralEffectController *owner, 
     s32 phase_step;
     SpriteFrameState *sprite;
     ObjectPosition *effect_position;
-    ExpandingSpiralBody *state;
+    ExpandingSpiralBody *spiral;
     ObjectNodeHeader *effect;
 
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         phase_step = effect_index * 3;
-        state = NODE_BODY(effect);
-        state->owner = owner;
+        spiral = NODE_BODY(effect);
+        spiral->owner = owner;
         effect->update_callback = update_expanding_spiral_motion;
         phase_index = phase_step % 8;
-        state->angle = phase_index << 9;
-        state->radius = 0x20;
-        state->angle_step = 0;
-        state->cycle_tick = -8;
-        state->cycle_index = phase_index;
-        state->center_x = position->x.w.i;
-        state->center_y = position->y.w.i;
-        state->center_z = position->z.w.i;
+        spiral->angle = phase_index << 9;
+        spiral->radius = 0x20;
+        spiral->angle_step = 0;
+        spiral->cycle_tick = -8;
+        spiral->cycle_index = phase_index;
+        spiral->center_x = position->x.w.i;
+        spiral->center_y = position->y.w.i;
+        spiral->center_z = position->z.w.i;
         sprite = effect->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
@@ -46,13 +46,13 @@ ObjectNodeHeader *create_expanding_spiral_effect(SpiralEffectController *owner, 
         sprite->flags |= SPRITE_OWN_CLUT;
         register_node(effect, project_sprite_chain);
         effect_position = effect->position;
-        effect_position->x.w.i = state->center_x +
-            ((rsin(state->angle) >> 4) *
-             state->radius >> 8);
-        effect_position->y.w.i = state->center_y +
-            ((rcos(state->angle) >> 4) *
-             state->radius >> 8);
-        effect_position->z.w.i = state->center_z - 8;
+        effect_position->x.w.i = spiral->center_x +
+            ((rsin(spiral->angle) >> 4) *
+             spiral->radius >> 8);
+        effect_position->y.w.i = spiral->center_y +
+            ((rcos(spiral->angle) >> 4) *
+             spiral->radius >> 8);
+        effect_position->z.w.i = spiral->center_z - 8;
         return effect;
     }
     return 0;

@@ -41,13 +41,13 @@ void update_troll_weapon_attack(ActorRecord *body, ObjectPosition *motion, Sprit
         body->action_phase++;
         switch (entity->creature.carried_item.subtype) {
         case ITEM_TROLL_SWORD:
-            SELECT_VIEW_FRAMES(sprite, troll_form_13_attack_direction_frames, entity->creature.facing);
+            SELECT_VIEW_FRAMES(sprite, troll_sword_attack_direction_frames, entity->creature.facing);
             return;
         case ITEM_HAMMER:
-            SELECT_VIEW_FRAMES(sprite, troll_form_14_attack_direction_frames, entity->creature.facing);
+            SELECT_VIEW_FRAMES(sprite, troll_hammer_attack_direction_frames, entity->creature.facing);
             return;
         case ITEM_BOW_GUN:
-            SELECT_VIEW_FRAMES(sprite, troll_ranged_form_attack_direction_frames, entity->creature.facing);
+            SELECT_VIEW_FRAMES(sprite, troll_bow_gun_attack_direction_frames, entity->creature.facing);
             body->action_phase = TROLL_ATTACK_SHOOT;
             play_sound_if_enabled(AUDIO_TROLL_SHOOT);
             return;

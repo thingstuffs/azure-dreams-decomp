@@ -3,7 +3,7 @@
 #include "engine/audio.h"
 #include "engine/script/vm.h"
 
-/* Opcode 0x1C: Set byte 2 of the sound-table entry selected by the u8 key. */
+/* Opcode 0x1C: Set the given speaker's current display resource. */
 void script_set_speaker_resource(MessageWindow *parser)
 {
     u8 entry_key;

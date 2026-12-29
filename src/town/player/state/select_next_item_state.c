@@ -9,7 +9,8 @@
 #include "town/shop/item.h"
 #include "town/player/item.h"
 
-/* Select the object's next state based on slot availability. */
+/* If the bag is full, show the message and defer standing. Otherwise start the pickup animation and clear the
+ * pending interaction. */
 void start_item_pickup_unless_bag_full(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     if (get_item_chk() == -1) {
         write_resource_command(town_item_menu_bag_full_message, 0x11);

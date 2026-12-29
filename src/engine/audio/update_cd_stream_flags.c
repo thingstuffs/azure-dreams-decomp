@@ -4,9 +4,8 @@
 #include "engine/audio.h"
 #include "slus.h"
 
-/*
- * Acts when bit 2 of the CD status is set, which also stands for a retry that is due. A stream that waits is started;
- * otherwise the stream is marked as playing unless it is paused, and gets its volume and the CD input.
+/* Acts when bit 2 of the CD flags is set. With a stream pending it stops the CD, which starts that stream unless
+ * paused; else it marks the stream playing and sets its volume and CD mix, unless paused.
  */
 void start_cd_stream_and_mix_when_ready(void) {
     if (get_cd_status_with_stream_start_bit() & 4) {

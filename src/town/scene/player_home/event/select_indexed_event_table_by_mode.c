@@ -8,12 +8,13 @@
 #include "town/player/state.h"
 
 
-/* Return the indexed value from the mode-selected table, signaling mode 1. */
+/* Use the saved entry as the table index. For the player set F_sbs01_pad11 and use home_player_saved_entry_values,
+ * otherwise use home_nonplayer_saved_entry_values. */
 s32 get_saved_entry_value_by_person(struct SceneObjectSet *unused_0, s32 unused_1, s32 person_id)
 {
     if (person_id == TOWN_PERSON_PLAYER) {
         set_script_flag_bit(F_sbs01_pad11);
-        return home_mode_one_saved_entry_values[town_event_state->saved_entry];
+        return home_player_saved_entry_values[town_event_state->saved_entry];
     }
-    return home_other_mode_saved_entry_values[town_event_state->saved_entry];
+    return home_nonplayer_saved_entry_values[town_event_state->saved_entry];
 }

@@ -14,17 +14,17 @@
  * tile. */
 void update_kewne_uncached_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 ticks_left;
-    s32 active_flag;
+    s32 min_hp;
     s32 state;
 
     state = body->action_phase;
-    active_flag = 1;
+    min_hp = 1;
     switch (state) {
     case ACTOR_RECOIL_HIT:
         apply_actor_hp_delta(actor);
         body->action_phase++;
         if (actor->creature.hp == 0) {
-            actor->creature.hp = active_flag;
+            actor->creature.hp = min_hp;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_timer = 0;

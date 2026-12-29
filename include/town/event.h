@@ -16,7 +16,7 @@ struct SpriteFrameState;
 
 /* actor_script_motion_g00549.c */
 void update_actor_surface_motion(TownObjectRecord *actor, struct MovingCollider *subject, ObjectPosition *motion, SpriteFrameState *sprite);
-void handle_stopped_actor_collisions(TownObjectRecord *state_owner, struct MovingCollider *update_target, ObjectPosition *position, SpriteFrameState *sprite);
+void handle_stopped_actor_collisions(TownObjectRecord *state_owner, struct MovingCollider *collider, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* advance_timed_action_handler.c */
 void advance_timed_action_handler(struct TownPlayerRecord *player);
@@ -37,11 +37,11 @@ void init_object_sprite_collider_and_handlers(TownObjectRecord *object, ObjectPo
 void begin_spinning_line_mesh_control(struct TownPlayerRecord *player, IntVector3 *start_position, struct SpriteFrameState *sprite);
 
 /* item_query_checks_g01145.c */
-s32 find_sentinel_table_value_index(s32 target_value);
+s32 find_sentinel_table_value_index(s32 person_id);
 s32 test_selected_resident_flag(s32 table_index);
 s32 test_person_item_response_flag(s32 check_type);
 s32 check_person_query_count_or_flag(s32 slot);
-s32 select_item_response_row_by_resident_state(s32 input);
+s32 select_item_response_row_by_resident_state(s32 table_index);
 s32 get_listed_item_price_band(struct DungeonItemEntry *item);
 s32 filter_entry_by_kind(s32 unused, struct DungeonItemEntry *item);
 u8 *get_person_item_response_text(s32 person_id, struct DungeonItemEntry *item);
@@ -66,7 +66,7 @@ void no_op_action_callback(TownObjectRecord *unused_object, ObjectPosition *unus
 void noop_hook(void);
 
 /* resolve_owner_position_and_dispatch.c */
-void position_carried_object_and_dispatch(struct TownObjectRecord *object, struct MovingCollider *owner, ObjectPosition *resolved_pos, s32 dispatch_param);
+void position_carried_object_and_dispatch(struct TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *resolved_pos, s32 sprite);
 
 /* target_record_angles_g00590.c */
 void queue_half_and_full_scale_line_meshes(Fixed1616 target[3], ObjectPosition *position);

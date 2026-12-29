@@ -34,20 +34,20 @@ void confirm_menu_choice(struct WindowOverlayBody *overlay, ObjectPosition *posi
 void confirm_timed_menu_choice(struct WindowOverlayBody *overlay);
 
 /* create_blinking_cursor_object.c */
-void create_blinking_cursor_object(struct ObjectNodeHeader *node_addr, WindowModel *model, struct WindowOverlayBody *overlay, s16 initial_mode, s32 initial_value, struct ScriptController *owner);
+void create_blinking_cursor_object(struct ObjectNodeHeader *node_addr, WindowModel *model, struct WindowOverlayBody *overlay, s16 child_index, s32 variant_offset, struct ScriptController *owner);
 
 /* create_cursor_object.c */
-void create_cursor_object(struct ObjectNodeHeader *task_buffer, WindowModel *model, struct WindowOverlayBody *window, s16 state_value, struct ScriptController *owner);
+void create_cursor_object(struct ObjectNodeHeader *task_buffer, WindowModel *model, struct WindowOverlayBody *window, s16 child_index, struct ScriptController *owner);
 
 
 /* create_runtime_task.c */
 void initialize_message_window_runtime_task(void);
 
 /* create_window_object.c */
-void create_window_object(struct ObjectNodeHeader *object_addr, WindowModel *model, struct ScriptController *config);
+void create_window_object(struct ObjectNodeHeader *object_addr, WindowModel *model, struct ScriptController *controller);
 
 /* create_window_overlay_object.c */
-void create_window_overlay_object(struct ObjectNodeHeader *node_addr, WindowModel *display, struct MessageWindowImage *image, WindowObjectBody *parent, s32 option, struct ScriptController *owner);
+void create_window_overlay_object(struct ObjectNodeHeader *node_addr, WindowModel *display, struct MessageWindowImage *image, WindowObjectBody *parent, s32 child_index, struct ScriptController *owner);
 
 /* draw_window_rects.c */
 void draw_window_rects(DRAW_DESC *desc);
@@ -65,7 +65,7 @@ void handle_wrapping_menu_cursor_input(struct WindowOverlayBody *window, ObjectP
 void display_speaker_name_plate(struct AttachedMessageWindowBody *window);
 
 /* init_cursor_color_object.c */
-void init_cursor_color_object(struct MenuChoiceCursorStorage *object, WindowModel *model, struct WindowOverlayBody *overlay, s16 index, s16 table_index, struct ScriptController *owner);
+void init_cursor_color_object(struct MenuChoiceCursorStorage *object, WindowModel *model, struct WindowOverlayBody *overlay, s16 index, s16 variant_offset, struct ScriptController *owner);
 
 #include "engine/window/cursor_init.h"
 
@@ -79,7 +79,7 @@ void init_menu_choice_timed(struct WindowOverlayBody *overlay);
 void init_menu_choice_wide(struct WindowOverlayBody *overlay);
 
 /* init_menu_panel.c */
-void init_menu_panel(struct AnimatedMenuPanelBody *panel, s32 config_id, const char *label_text, s16 x, s16 y, s32 size);
+void init_menu_panel(struct AnimatedMenuPanelBody *panel, s32 style_flags, const char *label_text, s16 x, s16 y, s32 size);
 
 /* init_window_object.c */
 void init_window_object(WindowObjectBody *window);
@@ -141,7 +141,7 @@ void fade_and_shrink_window_on_value_change(struct AttachedMessageWindowBody *wi
 void update_blinking_cursor_with_dark_idle(WindowCursorBody *cursor, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* unlink_cursor_when_finished.c */
-s32 unlink_cursor_when_finished(WindowNodeHead *window);
+s32 unlink_window_part_when_asked(WindowNodeHead *window);
 
 /* update_cursor_blink_colors.c */
 void update_cursor_blink_colors(WindowCursorBody *cursor, ObjectPosition *position, SpriteFrameState *sprite);

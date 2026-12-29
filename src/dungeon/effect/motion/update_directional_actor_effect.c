@@ -1,6 +1,7 @@
 #include "shared/audio_commands.h"
 #include "dungeon/effect.h"
-/* Effect texture loading, target tinting, and spiraling model effects with completion tracking. */
+/* Draws two ellipses for Burning Blade, tints the target and sends sprites spiraling out. Waits for the parts to
+ * finish fading. */
 #include "dungeon/effect/motion/update_directional_actor_effect.h"
 #include "dungeon/effect/screen/menu.h"
 #include "shared/object_node.h"
@@ -32,16 +33,15 @@ enum SpiralDarkeningPhase {
     SPIRAL_DARKENING_WAIT_PARTS = 4, /* wait until no spiral is left, then remove */
 };
 
-/* Advances a timed effect sequence, fading model colors and marking completion. */
-/* Loads effect textures, launches a model effect, darkens and restores its target, and waits for
-   completion. */
+/* Draws two ellipses and starts Burning Blade's arc and spirals. Darkens the player's target, restores its neutral
+ * tint and waits for the parts to finish. */
 void update_burning_blade_spell(TimedModelTintSpellBody *effect, ObjectPosition *unused_position) {
     GpuRectBuffer upload_rect;
     s32 stage;
     ActorRecord *model;
     SpriteFrameState *model_colors;
     ActorRecord *actor_state;
-    u16 actor_param;
+    u16 facing;
     ActorRecord *model_owner;
     ActorRecord *actor_counters;
     ActorRecord **actor_slot;
@@ -72,8 +72,8 @@ void update_burning_blade_spell(TimedModelTintSpellBody *effect, ObjectPosition 
         actor_state->tail.player.attack_spell_variant = effect->spell.variant;
         actor_state = *actor_slot;
         spiral_effect_stop_flag = 0;
-        actor_param = actor_state->creature.facing; effect->spell.phase++;
-        effect->facing = actor_param;
+        facing = actor_state->creature.facing; effect->spell.phase++;
+        effect->facing = facing;
         break;
     case SPIRAL_DARKENING_DELAY:
         if (effect->countdown == 8) {
@@ -228,7 +228,7 @@ void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPositi
 void spawn_spiral_effect(ObjectNodeHeader *anchor, s16 angle, s16 unused, ActorRecord *target, s32 mirrored)
 {
     ObjectNodeHeader *node;
-    SpiralingBody *state;
+    SpiralingBody *body;
     ObjectPosition *position;
     ObjectPosition *target_position;
     SpriteFrameState *sprite;
@@ -248,32 +248,32 @@ void spawn_spiral_effect(ObjectNodeHeader *anchor, s16 angle, s16 unused, ActorR
     sprite->source = directional_effect_sprite_data;
     sprite->tpage_abr = BLEND_ADD;
     sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-    state = NODE_BODY(node);
-    state->start_angle = angle;
-    if (mirrored != 0) state->start_angle = angle + ANGLE_HALF_TURN;
-    state->orbit_angle = ANGLE_FULL_TURN - state->start_angle;
+    body = NODE_BODY(node);
+    body->start_angle = angle;
+    if (mirrored != 0) body->start_angle = angle + ANGLE_HALF_TURN;
+    body->orbit_angle = ANGLE_FULL_TURN - body->start_angle;
     if (target == 0) {
         origin = &reference_tile_object;
         direction = FACING_DIRECTION(angle);
         coordinate = tile_center(origin->tile_x + dir_step_x[direction]);
         position->x.w.i = coordinate;
-        state->center_x = coordinate;
+        body->center_x = coordinate;
         coordinate_y = tile_center(origin->tile_y + dir_step_y[direction]);
         position->y.w.i = coordinate_y;
-        state->center_y = coordinate_y;
-        state->center_z = position->z.w.i = primary_actor_record->creature.ground_height;
+        body->center_y = coordinate_y;
+        body->center_z = position->z.w.i = primary_actor_record->creature.ground_height;
     } else {
         target_position = NODE_HEADER(target)->position;
-        state->center_x = position->x.w.i = target_position->x.w.i;
-        state->center_y = position->y.w.i = target_position->y.w.i;
-        state->center_z = target_position->z.w.i;
+        body->center_x = position->x.w.i = target_position->x.w.i;
+        body->center_y = position->y.w.i = target_position->y.w.i;
+        body->center_z = target_position->z.w.i;
         height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, target_position->z.w.i);
         if (height > TERRAIN_NO_FLOOR) height = target_position->z.w.i;
         position->z.w.i = height;
     }
-    state->target = target;
-    state->frames_left = 0x40;
-    state->mirrored = mirrored;
+    body->target = target;
+    body->frames_left = 0x40;
+    body->mirrored = mirrored;
 }
 
 /* Each update starts two mirrored spirals at the player's target, or on the tile ahead. Removes itself when its time
@@ -296,17 +296,17 @@ void update_spiral_spawner(SpiralingEffectObjectBody *effect_state)
 
 
 /* Creates a spawner of spiral sprites for the target, with the facing and spell variant, set to run for 64 updates. */
-void create_spiral_spawner(ObjectNodeHeader *alloc_arg, s16 value_26, s16 value_30, ActorRecord *target) {
+void create_spiral_spawner(ObjectNodeHeader *parent, s16 facing, s16 spell_variant, ActorRecord *target) {
     ObjectNodeHeader *object;
-    SpiralingEffectObjectBody *state;
+    SpiralingEffectObjectBody *body;
 
-    object = allocate_list_node(NODE_EVICTABLE, &alloc_arg->next);
+    object = allocate_list_node(NODE_EVICTABLE, &parent->next);
     if (object != 0) {
         object->update_callback = update_spiral_spawner;
-        state = NODE_BODY(object);
-        state->facing = value_26;
-        state->target = target;
-        state->spell_variant = value_30;
-        state->frames_left = 0x40;
+        body = NODE_BODY(object);
+        body->facing = facing;
+        body->target = target;
+        body->spell_variant = spell_variant;
+        body->frames_left = 0x40;
     }
 }

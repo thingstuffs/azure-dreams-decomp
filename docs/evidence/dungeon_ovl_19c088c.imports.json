@@ -21,17 +21,6 @@
     }
   },
   "views": {
-    "D_800246F0": {
-      "symbol": "D_800246F0",
-      "kind": "data",
-      "vma": 2147632880,
-      "foff": 27004656,
-      "view_bytes": 1,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "native_bank_native_ovl_19c088c_map",
-      "evidence": "docs/evidence/dungeon_ovl_19c088c.imports.json"
-    },
     "D_80026180": {
       "symbol": "D_80026180",
       "kind": "data",
@@ -126,15 +115,6 @@
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_ovl_19c088c.imports.json",
       "declaration": "include/shared/tile_object.h"
-    },
-    "D_80082E86": {
-      "symbol": "D_80082E86",
-      "kind": "runtime_data",
-      "vma": 2148019846,
-      "view_bytes": 12,
-      "owner": "resident_runtime:slus",
-      "evidence": "docs/evidence/dungeon_ovl_19c088c.imports.json",
-      "declaration": "src/dungeon/effect/particle/propagate_target_flags_effect.c"
     },
     "D_80083160": {
       "symbol": "D_80083160",

@@ -11,22 +11,22 @@
 
 /* Advances the animation phase and frame index, applying the state-one offset transition. */
 void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPosition *unused_position) {
-    s32 phase;
+    s32 next_offset;
     s16 offset;
     TownObjectRecord *watched;
 
     switch (anim->transition) {
     case 0:
         if (anim->resource_index == 0) {
-            phase = (s16)(anim->offset + 0x1BC0);
+            next_offset = (s16)(anim->offset + 0x1BC0);
             anim->phase += 2;
-            phase %= 0x1C00;
-            anim->offset = phase;
+            next_offset %= 0x1C00;
+            anim->offset = next_offset;
         } else {
-            phase = (s16)(anim->offset + 0x1B71);
+            next_offset = (s16)(anim->offset + 0x1B71);
             anim->phase += 1;
-            phase %= 0x1C00;
-            anim->offset = phase;
+            next_offset %= 0x1C00;
+            anim->offset = next_offset;
         }
         anim->frame++;
         watched = NODE_BODY(town_menu_watched_actor);
@@ -35,30 +35,30 @@ void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPos
         }
         break;
     case 1:
-        offset = town_display_offset;
+        offset = town_strip_display_offset_y;
         if (offset < -0x1FFF) {
-            town_display_offset = -0x2000;
+            town_strip_display_offset_y = -0x2000;
         } else {
             anim->step -= 0x20;
-            offset = town_display_offset + anim->step;
-            town_display_offset = offset;
+            offset = town_strip_display_offset_y + anim->step;
+            town_strip_display_offset_y = offset;
             if (offset < -0x1FFF) {
-                town_display_offset = -0x2000;
+                town_strip_display_offset_y = -0x2000;
             }
         }
         if (anim->strip_scroll_step < 0x200) {
             anim->strip_scroll_step += 0x20;
         }
         if (anim->resource_index == 0) {
-            phase = (s16)(anim->offset + 0x1C00 - anim->strip_scroll_step);
+            next_offset = (s16)(anim->offset + 0x1C00 - anim->strip_scroll_step);
             anim->phase += 2;
-            phase %= 0x1C00;
-            anim->offset = phase;
+            next_offset %= 0x1C00;
+            anim->offset = next_offset;
         } else {
-            phase = (s16)(anim->offset + 0x1C00 - anim->strip_scroll_step * 2);
+            next_offset = (s16)(anim->offset + 0x1C00 - anim->strip_scroll_step * 2);
             anim->phase += 1;
-            phase %= 0x1C00;
-            anim->offset = phase;
+            next_offset %= 0x1C00;
+            anim->offset = next_offset;
         }
         anim->frame++;
         break;

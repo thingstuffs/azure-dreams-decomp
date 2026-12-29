@@ -27,7 +27,7 @@ enum KewneIdlePosePhase {
 /* Runs Kewne's part of the idle pose: turns Kewne to a set angle to the view and holds until a button is pressed or
  * the player leaves the pose, then restores Kewne's facing. */
 void advance_turn_animation_and_restore_heading(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *actor) {
-    ActorRecord *transform = actor;
+    ActorRecord *actor_alias = actor;
     s32 heading;
     GameWork *scene_state = &g_game_work;
     u8 *frame_2;
@@ -35,10 +35,10 @@ void advance_turn_animation_and_restore_heading(ActorRecord *body, ObjectPositio
 
     switch (body->action_phase) {
     case KEWNE_IDLE_POSE_TURN:
-        heading = transform->creature.facing & ANGLE_MASK;
-        transform->creature.facing = heading;
+        heading = actor_alias->creature.facing & ANGLE_MASK;
+        actor_alias->creature.facing = heading;
         if (((ANGLE_QUARTER_TURN - (((u16)scene_state->view.camera_rotation.parts.viewAngle + ANGLE_STEP / 2) & 0xE00)) & 0xE00) != heading) {
-            transform->creature.facing = heading + ANGLE_STEP;
+            actor_alias->creature.facing = heading + ANGLE_STEP;
             return;
         }
         body->action_phase++;
@@ -48,7 +48,7 @@ void advance_turn_animation_and_restore_heading(ActorRecord *body, ObjectPositio
             u8 *frame;
             u8 *animation_table = kewne_idle_pose_direction_frames;
             animation->frameTable = animation_table;
-            frame = VIEW_DIRECTION(transform->creature.facing) + animation_table;
+            frame = VIEW_DIRECTION(actor_alias->creature.facing) + animation_table;
             select_sprite_entry(animation, *frame, 0);
             body->action_phase++;
             return;
@@ -58,7 +58,7 @@ void advance_turn_animation_and_restore_heading(ActorRecord *body, ObjectPositio
         }
         animation_table_2 = kewne_idle_pose_direction_frames;
         animation->frameTable = animation_table_2;
-        frame_2 = VIEW_DIRECTION(transform->creature.facing) + animation_table_2;
+        frame_2 = VIEW_DIRECTION(actor_alias->creature.facing) + animation_table_2;
         select_sprite_entry(animation, *frame_2, 0);
         body->action_phase++;
         return;
@@ -68,18 +68,18 @@ void advance_turn_animation_and_restore_heading(ActorRecord *body, ObjectPositio
             u8 *animation_table;
             animation_table = kewne_turn_hold_frames;
             animation->frameTable = animation_table;
-            frame = VIEW_DIRECTION(transform->creature.facing) + animation_table;
+            frame = VIEW_DIRECTION(actor_alias->creature.facing) + animation_table;
             select_sprite_entry(animation, *frame, 0);
             body->action_phase++;
             return;
         }
         return;
     case KEWNE_IDLE_POSE_HOLD:
-        if ((u16)scene_state->buttons != 0) {
+        if ((u16)scene_state->controller.held != 0) {
             u8 *frame;
             u8 *animation_table = kewne_idle_pose_direction_frames;
             animation->frameTable = animation_table;
-            frame = VIEW_DIRECTION(transform->creature.facing) + animation_table;
+            frame = VIEW_DIRECTION(actor_alias->creature.facing) + animation_table;
             select_sprite_entry(animation, *frame, 0);
             body->action_phase++;
             return;
@@ -88,7 +88,7 @@ void advance_turn_animation_and_restore_heading(ActorRecord *body, ObjectPositio
             u8 *frame;
             u8 *animation_table = kewne_idle_pose_direction_frames;
             animation->frameTable = animation_table;
-            frame = VIEW_DIRECTION(transform->creature.facing) + animation_table;
+            frame = VIEW_DIRECTION(actor_alias->creature.facing) + animation_table;
             select_sprite_entry(animation, *frame, 0);
             body->action_phase++;
             return;
@@ -100,12 +100,12 @@ void advance_turn_animation_and_restore_heading(ActorRecord *body, ObjectPositio
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *animation_table;
 
-            transform->creature.state_flags |= ACTOR_HOVERING;
+            actor_alias->creature.state_flags |= ACTOR_HOVERING;
             animation_table = kewne_turn_frames;
-            SELECT_VIEW_FRAMES(animation, animation_table, transform->creature.facing);
+            SELECT_VIEW_FRAMES(animation, animation_table, actor_alias->creature.facing);
             body->action_callback.handler = dispatch_kewne_actions;
-            transform->creature.facing = body->tail.scratch.kewne.saved_facing;
-            body->tail.scratch.kewne.charge_ticks = 0;
+            actor_alias->creature.facing = body->tail.scratch.kewne.saved_facing;
+            body->tail.scratch.kewne.idle_turn_ticks = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
         return;

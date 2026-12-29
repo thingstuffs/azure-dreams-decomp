@@ -13,7 +13,8 @@
 #include "town/player/position.h"
 
 
-/* Update the actor record and dispatch follow-up processing when its state is nonnegative. */
+/* Steers and moves the player in the air; once the Z velocity is zero or downward, starts the threshold interaction
+ * action. */
 void steer_player_jump_to_apex(TownPlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
     update_position_upper_bound(motion);
     resolve_collision_axis_order(motion);

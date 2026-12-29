@@ -26,7 +26,7 @@ struct SpriteFrameState;
 /* Advance movement to the actor's tile and finish the timed action. */
 void hop_metal_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
-    s32 direction_work[2];
+    s32 facing_flags[2];
     s32 direction_index;
     u32 entity_flags;
 
@@ -110,7 +110,7 @@ void hop_metal_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
         if ((entity_flags & ACTOR_PLAYER_AWARE) != 0) {
             entity->creature.facing = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
-                reference_tile_object.tile_y, direction_work);
+                reference_tile_object.tile_y, facing_flags);
         }
     }
 

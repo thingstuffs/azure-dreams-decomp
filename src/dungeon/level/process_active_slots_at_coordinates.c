@@ -4,7 +4,7 @@
 
 #include "dungeon/level/floor_object_positions.h"
 
-/* Process each active slot at the given coordinates. */
+/* Removes all floor objects on the tile. */
 void remove_floor_objects_at_tile(s16 x, s16 y) {
     s32 slot_index;
 

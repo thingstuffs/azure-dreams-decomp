@@ -8,20 +8,20 @@
    marked for deletion. */
 void update_owner_positioned_sprite(OwnerPositionedSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    ObjectNodeHeader *outer;
-    ObjectPosition *inner;
-    s32 flags1E;
+    ObjectNodeHeader *owner;
+    ObjectPosition *owner_position;
+    s32 owner_removed;
 
-    outer = body->owner;
-    flags1E = outer->flags & NODE_REMOVE;
+    owner = body->owner;
+    owner_removed = owner->flags & NODE_REMOVE;
     sprite_effect_update_count++;
-    if (flags1E != 0) {
+    if (owner_removed != 0) {
         NODE_MARK_REMOVE(body);
         return;
     }
-    sprite->color.word = outer->sprite->color.word;
-    inner = body->owner->position;
-    position->x.w.i = inner->x.w.i;
-    position->y.w.i = inner->y.w.i;
-    position->z.w.i = inner->z.w.i;
+    sprite->color.word = owner->sprite->color.word;
+    owner_position = body->owner->position;
+    position->x.w.i = owner_position->x.w.i;
+    position->y.w.i = owner_position->y.w.i;
+    position->z.w.i = owner_position->z.w.i;
 }

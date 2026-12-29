@@ -15,16 +15,16 @@ void card_boot_check_copy_destination(CardSlotMenuState *menu)
 {
     void *header_context;
     s32 table_index;
-    s32 status;
+    s32 free_blocks;
 
     table_index = menu->selected_slot;
     header_context = NODE_HEADER(menu);
 
     if (card_save_slot_metadata[table_index].marker == 0) {
-        status = card_boot_get_remaining_block_summary();
+        free_blocks = card_boot_get_remaining_block_summary();
         header_context = 0;
         header_context = NODE_HEADER(menu);
-        if (status < 3) {
+        if (free_blocks < 3) {
             menu->saved_callback = card_boot_resume_menu_after_slot_refresh;
             card_boot_show_no_space_card_notice(header_context);
         } else {

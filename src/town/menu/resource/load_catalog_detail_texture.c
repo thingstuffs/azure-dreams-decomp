@@ -10,7 +10,7 @@
 
 
 /* Load a texture and its palette, then advance the loader after upload. */
-void load_catalog_detail_texture(CatalogDisplay *loader)
+void load_catalog_detail_texture(CatalogDisplay *display)
 {
     RECT texture_rect;
     RECT palette_rect;
@@ -18,32 +18,32 @@ void load_catalog_detail_texture(CatalogDisplay *loader)
     u32 *texture_pixels;
     void *compressed;
     void *pixels;
-    s32 texture_height;
-    s32 palette_rows;
+    s32 y_and_height;
+    s32 rows_or_frame;
     u8 load_state;
 
-    load_state = loader->texture_load_phase;
+    load_state = display->texture_load_phase;
     if (load_state != 0) {
         if (load_state != 1) {
             return;
         }
     } else {
         pack_tagged_resource_descriptor(8, catalog_texture_buffer, &catalog_texture_request,
-                      catalog_texture_resources[loader->selected_entry][1]);
+                      catalog_texture_resources[display->selected_entry][1]);
         Control_CD(CdlReadN, &catalog_texture_request, 0);
-        loader->texture_load_done = 0;
-        Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &loader->texture_load_done);
-        loader->texture_load_phase++;
+        display->texture_load_done = 0;
+        Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &display->texture_load_done);
+        display->texture_load_phase++;
     }
-    if (loader->texture_load_done == 0) {
+    if (display->texture_load_done == 0) {
         return;
     }
 
     palette_rect.x = 0;
-    palette_rect.y = loader->active_detail_slot + 0x1CA;
+    palette_rect.y = display->active_detail_slot + 0x1CA;
     palette_rect.w = 0x100;
-    palette_rows = 1;
-    palette_rect.h = palette_rows;
+    rows_or_frame = 1;
+    palette_rect.h = rows_or_frame;
     LoadImage(&palette_rect, catalog_texture_buffer);
 
     compressed = catalog_texture_buffer + 0x80;
@@ -52,18 +52,18 @@ void load_catalog_detail_texture(CatalogDisplay *loader)
 
     upload_rect = &texture_rect;
     texture_pixels = catalog_texture_pixels;
-    texture_height = 0x80;
-    texture_rect.x = (loader->active_detail_slot << 6) + 0x240;
-    texture_rect.y = texture_height;
+    y_and_height = 0x80;
+    texture_rect.x = (display->active_detail_slot << 6) + 0x240;
+    texture_rect.y = y_and_height;
     texture_rect.w = 0x40;
-    texture_rect.h = texture_height;
+    texture_rect.h = y_and_height;
     LoadImage(upload_rect, texture_pixels);
 
-    loader->loaded_detail_entries[loader->active_detail_slot] =
-        loader->selected_entry;
-    loader->phase = CATALOG_OPEN_DETAIL;
-    loader->texture_load_phase = 0;
-    loader->transition_frame = palette_rows;
-    loader->transition_duration = 0x19;
+    display->loaded_detail_entries[display->active_detail_slot] =
+        display->selected_entry;
+    display->phase = CATALOG_OPEN_DETAIL;
+    display->texture_load_phase = 0;
+    display->transition_frame = rows_or_frame;
+    display->transition_duration = 0x19;
 }
 

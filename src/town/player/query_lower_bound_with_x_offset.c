@@ -13,18 +13,18 @@ s32 get_probe_min_y_result(ObjectPosition *input_pos) {
     TownPositionQueryScratch probe_pos;
     s16 initial_result;
     s32 result;
-    s32 x_delta;
+    s32 probe_offset;
 
     probe_pos.position.x = input_pos->x.v;
     probe_pos.position.y = input_pos->y.v;
     probe_pos.position.z = input_pos->z.v;
-    initial_result = find_minimum_sampled_position(&probe_pos.position, town_secondary_probe_samples, 6);
-    x_delta = town_secondary_probe_offset;
-    if (abs(x_delta) <= 0x140000) {
+    initial_result = find_smallest_surface_y_over_probes(&probe_pos.position, town_secondary_probe_samples, 6);
+    probe_offset = town_secondary_probe_offset;
+    if (abs(probe_offset) <= 0x140000) {
         return initial_result;
     }
-    probe_pos.position.y = input_pos->y.v - (x_delta / 2);
-    result = find_minimum_sampled_position(&probe_pos.position, town_secondary_probe_samples, 6);
+    probe_pos.position.y = input_pos->y.v - (probe_offset / 2);
+    result = find_smallest_surface_y_over_probes(&probe_pos.position, town_secondary_probe_samples, 6);
     if (result < initial_result) {
         return result;
     }

@@ -4,11 +4,6 @@
 #include "engine/util.h"
 #include "slus/data.h"
 
-/*
- * audio_sequence_slots contains eight twelve-byte entries. Reset updates the selected entry's left
- * gain, right gain and state.
- */
-
 
 /* Resets sound driver state and restores the selected sequence slot to idle defaults. */
 void sound_reset_sequence_slot_to_idle(s16 slot_index)

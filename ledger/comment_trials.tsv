@@ -11,13 +11,6 @@ src/dungeon/actor/effect/render_actor_sprite_parts.c	render_actor_sprite_parts	P
 src/dungeon/actor/effect/render_actor_sprite_parts.c	render_actor_sprite_parts	P20-8b	BYTES: A temporary changes the UV store.
 src/dungeon/actor/effect/render_actor_sprite_parts.c	render_actor_sprite_parts	P20-9b	BYTES: Copying zero changes the color clear.
 src/dungeon/actor/textured_quad_batches_g00338.c	transform_linked_quad_batches	B20-277a	BYTES: Packing the three screen points from their components changes the facing test.
-src/dungeon/effect/mesh/build_textured_sprite_strips.c	build_textured_sprite_strips	B20-18a B20-18b	BYTES: Separate U and V stores change the texture setup.
-src/dungeon/effect/mesh/build_textured_sprite_strips.c	build_textured_sprite_strips	B20-19a	BYTES: Separate U and V stores change the texture setup.
-src/dungeon/effect/mesh/build_textured_sprite_strips.c	build_textured_sprite_strips	B20-20a	BYTES: Separate U and V stores change the texture setup.
-src/dungeon/effect/mesh/build_textured_sprite_strips.c	build_textured_sprite_strips	B20-21a	BYTES: Separate U and V stores change the texture setup.
-src/dungeon/effect/mesh/build_textured_sprite_strips.c	build_textured_sprite_strips	B20-22a B20-22b	BYTES: Separate channels change the quad setup.
-src/dungeon/item/update_return_magic_sacrifice.c	update_return_magic_sacrifice	B20-293a	BYTES: Naming the shared flags changes the removal code.
-src/dungeon/item/update_return_magic_sacrifice.c	update_return_magic_sacrifice	B20-294a	BYTES: Naming the shared flags changes the removal code.
 src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	B20-113a B20-113b	BYTES: Separate U and V stores change the texture setup.
 src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	B20-114a	BYTES: Separate U and V stores change the texture setup.
 src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	B20-115a	BYTES: Separate U and V stores change the texture setup.
@@ -56,7 +49,6 @@ src/engine/scene/init_double_buffered_gpu_environments.c	init_double_buffered_gp
 src/frontend/libcard/card_boot_select_channel_mode.c	card_boot_select_channel_mode	B20-274a	BYTES: Naming the selected channel changes the store sequence.
 src/town/map/update_current_and_saved_coordinates.c	update_current_and_saved_coordinates	bytes-20261221-tf1	BYTES: The x and y halves are read as one word; an assembled pair or per-member compares change the unit.
 src/town/map/update_current_and_saved_coordinates.c	update_current_and_saved_coordinates	bytes-20261221-tf2	BYTES: The saved pair is compared as one word; an assembled pair or per-member compares change the unit.
-src/town/player/draw_entry_overlays.c	draw_entry_overlays	bytes-20261221-tf3	BYTES: The colour and code bytes are stored as one word; four byte stores or setRGB0 change the unit.
 src/town/old_minigame/old_slots_update_payout_object.c	step_falling_town_object	bytes-20261220-654	BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total.
 src/town/old_minigame/old_slots_update_payout_object.c	step_falling_town_object	bytes-20261220-655	BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total.
 src/town/old_minigame/old_slots_update_payout_object.c	step_falling_town_object	bytes-20261220-656	BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total.

@@ -22,7 +22,7 @@ void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosi
     u16 old_scale;
     u16 grown_scale;
     u16 shrunk_scale;
-    ObjectNodeHeader *owner;
+    ObjectNodeHeader *effect_node;
 
     effect->brightness++;
     if (effect->brightness >= 0x41) {
@@ -70,7 +70,7 @@ void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosi
         }
 
         g_dungeon_status.active_actor = effect;
-        effect->action_flags |= 0x80;
+        effect->action_flags |= ACTION_SPELL_RELEASED;
         effect->phase++;
         return;
     }
@@ -81,8 +81,8 @@ void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosi
         }
 
         unlink_entity_node((ActorRecord *)effect);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
-        owner = NODE_HEADER(effect);
-        *(u32 *)&owner->update_callback |= NODE_CALLBACK_RUNS;
+        effect_node = NODE_HEADER(effect);
+        *(u32 *)&effect_node->update_callback |= NODE_CALLBACK_RUNS;
         effect->scale_ticks = 0x10;
         effect->phase++;
         return;

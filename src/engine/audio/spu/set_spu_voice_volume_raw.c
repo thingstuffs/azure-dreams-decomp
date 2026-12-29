@@ -3,14 +3,14 @@
 #include "engine/audio/spu.h"
 
 /* Sets the volumes of one voice. */
-s32 set_spu_voice_volume_raw(s16 flags_index, s16 first_value, s16 second_value)
+s32 set_spu_voice_volume_raw(s16 voice_index, s16 left_volume, s16 right_volume)
 {
     SpuVoiceAttr request;
 
     request.mask = SPU_VOICE_VOLL | SPU_VOICE_VOLR;
-    request.voice = audio_voice_masks[flags_index];
-    request.volume.left = first_value;
-    request.volume.right = second_value;
+    request.voice = audio_voice_masks[voice_index];
+    request.volume.left = left_volume;
+    request.volume.right = right_volume;
     SpuSetVoiceAttr(&request);
     return 0;
 }

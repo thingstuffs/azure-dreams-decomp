@@ -12,6 +12,6 @@ typedef struct ObjectPhaseBody {
     u16 phase;
 } ObjectPhaseBody;
 
-void advance_object_phase_counters(ObjectPhaseBody *body);
+void advance_object_phase_counters(ObjectPhaseBody *obj);
 
 #endif

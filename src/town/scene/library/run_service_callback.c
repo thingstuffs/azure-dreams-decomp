@@ -4,6 +4,6 @@
 #include "town/scene/service.h"
 
 /* Takes the town item away that the player carries. */
-void run_service_callback_0x78(void) {
+void remove_carried_town_item(void) {
     town_scene_root->services->plt_carry_item_del_ext(0);
 }

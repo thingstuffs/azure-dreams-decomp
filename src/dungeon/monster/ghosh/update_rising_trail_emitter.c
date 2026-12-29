@@ -8,7 +8,7 @@
 
 
 
-/* Advance the countdown, update every other tick, and flag completion when it expires. */
+/* Rise each tick, spawn a trail particle every other tick, and mark itself for removal when the countdown ends. */
 #include "dungeon/monster/ghosh.h"
 
 void update_rising_trail_emitter(GhoshTrailEmitterBody *body, ObjectPosition *position) {

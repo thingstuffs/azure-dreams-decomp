@@ -2,6 +2,7 @@
 #include "dungeon/effect/particle/vertex_transform.h"
 #include "dungeon/effect/projected_quad_scratch.h"
 #include "common.h"
+#include "shared/direction.h"
 #include "engine/scene.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_packets.h"
@@ -14,6 +15,25 @@
 #include "shared/object_node.h"
 #include "dungeon/effect/particle.h"
 
+#include "engine/graphics/sprite_packet.h"
+
+static __inline__ void init_ripple_quad(SpriteQuadPacket *poly, u32 colour)
+{
+    poly->color.word = colour;
+    SetPolyFT4((POLY_FT4 *)poly);
+}
+
+#define QUEUE_RIPPLE_COPY(buffer, rect, x, y, order, mask, prio, copy) { \
+    (prio) = (buffer)->packetCursor; \
+    (buffer)->packetCursor = (prio) + 1; \
+    SetPriority((prio), 0, (mask)); \
+    addPrim(&(buffer)->orderTag[GPU_ORDER_DEPTH_BASE] + (order), (prio)); \
+    (copy) = (buffer)->packetCursor; \
+    (buffer)->packetCursor = (copy) + 1; \
+    SetDrawMove((copy), (rect), (x), (y)); \
+    addPrim(&(buffer)->orderTag[GPU_ORDER_DEPTH_BASE] + (order), (copy)); \
+}
+
 /* Draw callback of the patch chain. For every patch it projects a 96-wide quad standing at the patch position,
  * takes the screen box of the four points, has the GPU copy that box to the work page and draws it back over
  * itself as four layers of two-line strips, each shifted sideways by a sine of its row. */
@@ -21,15 +41,15 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *ripple, struct ObjectPositio
     RECT area;
     SVECTOR buffer[4];
     VertexTransformRequest request;
-    s32 screen; /* the projected point as RotTransPers writes it: x in the low half, y in the high half */
+    PackedScreenPoint screen;
     s32 n; /* half width of the quad, then the unused outputs of RotTransPers, then the layer counter */
     GrowingTargetRipple *body;
     s32 depth;
     PackedScreenPoint low, high;
-    POLY_FT4 *poly;
+    SpriteQuadPacket *poly;
     DR_PRIO *priority;
     DR_MOVE *move;
-    int i, top, bottom, limit, phase, colour;
+    int i, delay_or_top, growth_or_bottom, limit, phase, colour;
     int y, frame_y, h;
 
     depth = 0;
@@ -65,16 +85,16 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *ripple, struct ObjectPositio
         low.parts.x = low.parts.y = 30000;
         high.parts.x = high.parts.y = -30000;
         for (i = 3; i >= 0; i--) {
-            depth += RotTransPers(&vertices[i], &screen, &n, &n) - 8;
-            if (high.parts.x < (s16)screen) {
-                high.parts.x = screen;
-            } else if ((s16)screen < low.parts.x) {
-                low.parts.x = screen;
+            depth += RotTransPers(&vertices[i], &screen.word, &n, &n) - 8;
+            if (high.parts.x < screen.parts.x) {
+                high.parts.x = screen.parts.x;
+            } else if (screen.parts.x < low.parts.x) {
+                low.parts.x = screen.parts.x;
             }
-            if (high.parts.y < (s16)((u32)screen >> 16)) {
-                high.parts.y = (u32)screen >> 16;
-            } else if ((s16)((u32)screen >> 16) < low.parts.y) {
-                low.parts.y = (u32)screen >> 16;
+            if (high.parts.y < screen.parts.y) {
+                high.parts.y = screen.parts.y;
+            } else if (screen.parts.y < low.parts.y) {
+                low.parts.y = screen.parts.y;
             }
         }
         y = low.parts.y;
@@ -90,37 +110,37 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *ripple, struct ObjectPositio
         area.y = frame_y;
         area.h = h;
         if (depth >= 0 && depth < GPU_ORDER_DEPTH_COUNT) {
-            /* The box may not run past the bottom of its frame. */
+            /* In the unrotated view, strips of a box that runs past its frame end at the first row after that frame. */
             limit = area.y + area.h;
             if (area.y / 224 != limit / 224) {
                 limit = limit / 224 * 224;
             }
             if (game->view.view_rotation_offset.vz) {
-                bottom = 40 - body->ticks_left;
-                top = area.y;
-                if (bottom > 8) {
-                    bottom = 8;
+                growth_or_bottom = 40 - body->ticks_left;
+                delay_or_top = area.y;
+                if (growth_or_bottom > 8) {
+                    growth_or_bottom = 8;
                 }
-                bottom = area.h * bottom / 8 + top;
+                growth_or_bottom = area.h * growth_or_bottom / 8 + delay_or_top;
             } else {
-                top = body->ticks_left - 32;
-                if (top < 0) {
-                    top = 0;
+                delay_or_top = body->ticks_left - 32;
+                if (delay_or_top < 0) {
+                    delay_or_top = 0;
                 }
-                top = area.h * top / 8 + area.y;
-                bottom = limit;
+                delay_or_top = area.h * delay_or_top / 8 + area.y;
+                growth_or_bottom = limit;
             }
             for (n = 4; n > 0; n--) {
                 phase = (body->ticks_left + n) << 7;
                 if (!(n & 1)) {
-                    phase += 0x800;
+                    phase += ANGLE_HALF_TURN;
                 }
                 if (body->brightness > 0) {
                     colour = (body->brightness << 16) + (body->brightness << 8) + body->brightness;
                 } else {
                     colour = 0;
                 }
-                for (i = top; i <= bottom; i++) {
+                for (i = delay_or_top; i <= growth_or_bottom; i++) {
                     poly = game->draw_buffer->packetCursor;
                     game->draw_buffer->packetCursor = poly + 1;
                     phase += 80 + n * 4;
@@ -130,73 +150,53 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *ripple, struct ObjectPositio
                             colour = 0x484848;
                         }
                     }
-                    /* BYTES: Store the complete color word before SetPolyFT4 writes the command byte. */
-                    *(s32 *)&poly->r0 = colour;
-                    SetPolyFT4(poly);
+                    init_ripple_quad(poly, colour);
                     SetSemiTrans(poly, 1);
-                    poly->tpage = GetTPage(TEXTURE_16BIT, BLEND_RATE_ADD_QUARTER, page_x, page_y);
-                    poly->u0 = poly->u1 = (area.w >> 3) + (area.w >> 4);
-                    poly->u2 = poly->u3 = area.w - poly->u0;
-                    poly->v0 = poly->v2 = i - area.y;
-                    poly->v1 = poly->v3 = poly->v0 + 2;
-                    poly->x0 = poly->x1 = poly->u0 + (area.x + (rsin(phase) >> 10));
-                    poly->x2 = poly->x3 = poly->x0 + area.w - poly->u0;
-                    poly->y0 = poly->y2 = i % 224 - n;
-                    poly->y1 = poly->y3 = poly->y0 + 2;
+                    poly->tex1.halves.attr = GetTPage(TEXTURE_16BIT, BLEND_RATE_ADD_QUARTER, page_x, page_y);
+                    poly->tex0.bytes.u = poly->tex1.bytes.u = (area.w >> 3) + (area.w >> 4);
+                    poly->tex2.bytes.u = poly->tex3.bytes.u = area.w - poly->tex0.bytes.u;
+                    poly->tex0.bytes.v = poly->tex2.bytes.v = i - area.y;
+                    poly->tex1.bytes.v = poly->tex3.bytes.v = poly->tex0.bytes.v + 2;
+                    poly->xy0.parts.x = poly->xy1.parts.x = poly->tex0.bytes.u + (area.x + (rsin(phase) >> 10));
+                    poly->xy2.parts.x = poly->xy3.parts.x = poly->xy0.parts.x + area.w - poly->tex0.bytes.u;
+                    poly->xy0.parts.y = poly->xy2.parts.y = i % 224 - n;
+                    poly->xy1.parts.y = poly->xy3.parts.y = poly->xy0.parts.y + 2;
                     addPrim(&game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, poly);
                 }
             }
-            if (top == 0) {
+            if (delay_or_top == 0) {
                 for (i = 4; i >= 0; i--) {
                     poly = game->draw_buffer->packetCursor;
                     game->draw_buffer->packetCursor = poly + 1;
-                    /* BYTES: Store the complete color word before SetPolyFT4 writes the command byte. */
-                    *(s32 *)&poly->r0 = 0x808080;
-                    SetPolyFT4(poly);
+                    init_ripple_quad(poly, COLOR_NEUTRAL);
                     SetSemiTrans(poly, 1);
-                    poly->tpage = GetTPage(TEXTURE_16BIT, BLEND_RATE_HALF, page_x, page_y);
-                    poly->x0 = poly->x1 = area.x + rand() % 5 - 2;
-                    poly->x2 = poly->x3 = poly->x0 + area.w;
-                    poly->y0 = poly->y2 = area.y % 224 + rand() % 5 - 2;
-                    poly->y1 = poly->y3 = poly->y0 + area.h;
-                    poly->u0 = poly->u1 = 0;
-                    poly->u2 = poly->u3 = area.w;
-                    poly->v0 = poly->v2 = 0;
-                    poly->v1 = poly->v3 = area.h;
+                    poly->tex1.halves.attr = GetTPage(TEXTURE_16BIT, BLEND_RATE_HALF, page_x, page_y);
+                    poly->xy0.parts.x = poly->xy1.parts.x = area.x + rand() % 5 - 2;
+                    poly->xy2.parts.x = poly->xy3.parts.x = poly->xy0.parts.x + area.w;
+                    poly->xy0.parts.y = poly->xy2.parts.y = area.y % 224 + rand() % 5 - 2;
+                    poly->xy1.parts.y = poly->xy3.parts.y = poly->xy0.parts.y + area.h;
+                    poly->tex0.bytes.u = poly->tex1.bytes.u = 0;
+                    poly->tex2.bytes.u = poly->tex3.bytes.u = area.w;
+                    poly->tex0.bytes.v = poly->tex2.bytes.v = 0;
+                    poly->tex1.bytes.v = poly->tex3.bytes.v = area.h;
                     addPrim(&game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, poly);
                 }
             }
-            priority = game->draw_buffer->packetCursor;
-            game->draw_buffer->packetCursor = priority + 1;
-            SetPriority(priority, 0, 0);
-            addPrim(&game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, priority);
-            move = game->draw_buffer->packetCursor;
-            game->draw_buffer->packetCursor = move + 1;
-            SetDrawMove(move, &area, page_x, page_y);
-            addPrim(&game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, move);
+            QUEUE_RIPPLE_COPY(game->draw_buffer, &area, page_x, page_y, depth, 0, priority, move);
             poly = game->draw_buffer->packetCursor;
             game->draw_buffer->packetCursor = poly + 1;
-            /* BYTES: Store the complete color word before SetPolyFT4 writes the command byte. */
-            *(s32 *)&poly->r0 = 0x808080;
-            SetPolyFT4(poly);
-            poly->tpage = GetTPage(TEXTURE_16BIT, BLEND_RATE_HALF, page_x, page_y);
-            poly->x0 = poly->x1 = area.x;
-            poly->x2 = poly->x3 = poly->x0 + area.w;
-            poly->y0 = poly->y2 = area.y % 224;
-            poly->y1 = poly->y3 = poly->y0 + area.h;
-            poly->u0 = poly->u1 = 0;
-            poly->u2 = poly->u3 = area.w;
-            poly->v0 = poly->v2 = 0;
-            poly->v1 = poly->v3 = area.h;
+            init_ripple_quad(poly, COLOR_NEUTRAL);
+            poly->tex1.halves.attr = GetTPage(TEXTURE_16BIT, BLEND_RATE_HALF, page_x, page_y);
+            poly->xy0.parts.x = poly->xy1.parts.x = area.x;
+            poly->xy2.parts.x = poly->xy3.parts.x = poly->xy0.parts.x + area.w;
+            poly->xy0.parts.y = poly->xy2.parts.y = area.y % 224;
+            poly->xy1.parts.y = poly->xy3.parts.y = poly->xy0.parts.y + area.h;
+            poly->tex0.bytes.u = poly->tex1.bytes.u = 0;
+            poly->tex2.bytes.u = poly->tex3.bytes.u = area.w;
+            poly->tex0.bytes.v = poly->tex2.bytes.v = 0;
+            poly->tex1.bytes.v = poly->tex3.bytes.v = area.h;
             addPrim(&game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, poly);
-            priority = game->draw_buffer->packetCursor;
-            game->draw_buffer->packetCursor = priority + 1;
-            SetPriority(priority, 0, 1);
-            addPrim(&game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, priority);
-            move = game->draw_buffer->packetCursor;
-            game->draw_buffer->packetCursor = move + 1;
-            SetDrawMove(move, &area, page_x, page_y);
-            addPrim(&game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, move);
+            QUEUE_RIPPLE_COPY(game->draw_buffer, &area, page_x, page_y, depth, 1, priority, move);
         }
         if (!NODE_HEADER(ripple)->chain_next) {
             break;

@@ -44,12 +44,12 @@ typedef struct Menu {
 typedef struct ColorEffect {
     u16 state;
     u16 timer;
-    s32 text;
+    u8 *text;
     u8 pad_08[4];
     SettingsScreenBody *owner;
     s32 color;
     s16 x;
-    u16 y;
+    s16 y;
     s16 blend_mode;
     s16 clut;
     u16 flags;
@@ -88,10 +88,10 @@ struct ObjectNodeHeader *create_settings_sprite_object(struct SettingsPositionPa
 void handle_settings_menu_input(SettingsScreenBody *menu);
 
 /* create_settings_color_effect.c */
-void create_settings_color_effect(void (*update)(ColorEffect *), const ColorEffect *data);
+void create_settings_color_effect(void (*update)(ColorEffect *), const ColorEffect *template);
 
 /* create_settings_value_entry.c */
-void create_settings_value_entry(void (*update)(MainTitleValueEntry *), const MainTitleValueEntry *data);
+void create_settings_value_entry(void (*update)(MainTitleValueEntry *), const MainTitleValueEntry *template);
 
 /* initialize_settings_screen.c */
 void initialize_settings_screen(void);
@@ -106,7 +106,7 @@ void update_settings_color_cycle(struct ColorEffect *effect);
 void update_volume_slider_entry(struct MainTitleValueEntry *value_entry);
 
 /* update_packed_color_entry.c */
-void update_packed_color_entry(MainTitleValueEntry *dest);
+void update_packed_color_entry(MainTitleValueEntry *destination);
 
 /* remove_value_entry_with_marked_source.c */
 void remove_value_entry_with_marked_source(MainTitleValueEntry *value_entry);
@@ -124,7 +124,7 @@ void update_settings_effect_color(struct ColorEffect *effect);
 void update_title_menu_item(TitleMenuSpriteBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 /* update_settings_menu_animation.c */
-void update_title_menu(TitleMenuBody *obj, ObjectPosition *position);
+void update_title_menu(TitleMenuBody *menu, ObjectPosition *position);
 
 /* update_settings_phase_motion.c */
 void update_title_menu_cursor(TitleMenuSpriteBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
@@ -135,7 +135,8 @@ struct SettingsOwnerLinkedBody;
 void remove_record_with_marked_owner(struct SettingsOwnerLinkedBody *body);
 void remove_effect_with_marked_owner(ColorEffect *body);
 
-/* Volume slider positions: music, effects and voice. */
+/* Volume slider levels, 0 to 0x100: sequence music, sound effects, and sound read from the disc. */
 extern s32 volume_slider_levels[3];
+void update_title_menu_highlight(struct MenuLineBody *body);
 
 #endif

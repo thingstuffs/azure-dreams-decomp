@@ -10,32 +10,23 @@
 #include "engine/graphics.h"
 #include "engine/effect.h"
 
-/* callback/update-function pointers, assigned by address only */
 struct ObjectPosition;
 struct SpriteFrameState;
 
-/* struct Elem / struct Dst mirror the layout used by the already-matched
- * func_8003DB94 (src/code.c), extended with the extra fields (0x1C/0x1E)
- * this function also touches — the real struct is larger than what
- * func_8003DB94 alone accesses. */
 
-
-/* Sub-record living at offset 0x20 of the top-level object: a word value
- * followed by three shorts. */
-/* Top-level object initialized by this function. */
 /* Initializes the object's slot state, callbacks, and default rendering values. */
-void init_orbit_motion_sprite(ObjectNodeHeader *object, struct Controller *slot)
+void init_orbit_motion_sprite(ObjectNodeHeader *object, struct Controller *owner)
 {
-    SineMotionBody *slot_state;
+    SineMotionBody *effect;
     SpriteFrameState *render_state;
     ObjectPosition *render_vector;
 
     object->update_callback = update_sine_motion_effect;
-    slot_state = NODE_BODY(object);
-    slot_state->parent = slot;
-    slot_state->state = 0;
-    slot_state->timer = 0;
-    slot_state->wait = 0;
+    effect = NODE_BODY(object);
+    effect->parent = owner;
+    effect->state = 0;
+    effect->timer = 0;
+    effect->wait = 0;
 
     render_state = object->sprite;
     render_state->color.word = COLOR_NEUTRAL;

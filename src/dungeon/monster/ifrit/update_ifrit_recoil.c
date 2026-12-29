@@ -13,7 +13,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 
-/* Updates directional motion and settles the entity at its grid position. */
+/* The monster takes a hit: applies the HP change, makes it slide and returns it to its tile, or starts its defeat at
+ * zero HP. */
 void update_monster_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s16 timer;

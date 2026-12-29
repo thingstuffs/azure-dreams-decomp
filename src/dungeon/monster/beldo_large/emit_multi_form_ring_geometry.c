@@ -10,12 +10,11 @@
 
 
 
-/* Advances the color fade and creates two rows of animated textured geometry. */
 /* Fades the effect color while creating two textured rows with copied vertices and cycling texture
  * coordinates. */
 void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPosition *origin, SpriteFrameState *sprite)
 {
-    s32 bottom_y;
+    s32 bottom_z;
     u16 tick_count;
     s32 frame_count;
     s32 color_index;
@@ -23,16 +22,17 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
     s32 axis;
     s32 row;
     s32 one;
-    s32 top_y;
+    s32 top_z;
     ObjectNodeHeader *object;
     RibbonSegmentBody *part;
     SpriteFrameState *effect;
     ObjectPosition *position;
     SpritePartTexture *texture;
-    s32 state;
+    s32 phase;
+    s32 sprite_flags;
 
-    state = animation->phase;
-    switch (state) {
+    phase = animation->phase;
+    switch (phase) {
     case 0:
         sprite->color.c.r =
             (animation->base_r * (50 - animation->phase_timer)) / 10;
@@ -83,7 +83,7 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
 
     row = 0;
     one = 1;
-    top_y = -0x20;
+    top_z = -0x20;
     animation->frame_count++;
     for (;;) {
         object = allocate_flagged_object_node(NODE_WITH_SPRITE);
@@ -95,10 +95,10 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
             register_node(object, D_8016E450);
 
             effect = object->sprite;
-            state = effect->flags;
+            sprite_flags = effect->flags;
             effect->tpage_abr = BLEND_ADD;
-            state |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            effect->flags = state;
+            sprite_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            effect->flags = sprite_flags;
 
             position = object->position;
             position->x.v = origin->x.v;
@@ -137,14 +137,14 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPo
                 }
             }
 
-            part->vertices[1][2] = top_y;
-            part->vertices[0][2] = top_y;
-            bottom_y = -(row << 5);
-            part->vertices[3][2] = bottom_y;
-            part->vertices[2][2] = bottom_y;
+            part->vertices[1][2] = top_z;
+            part->vertices[0][2] = top_z;
+            bottom_z = -(row << 5);
+            part->vertices[3][2] = bottom_z;
+            part->vertices[2][2] = bottom_z;
         }
         row++;
-        top_y -= 0x20;
+        top_z -= 0x20;
         if (row < 2) {
             continue;
         }

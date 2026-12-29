@@ -14,7 +14,7 @@
 void advance_damped_motion(RingSparkBody *spark, ObjectPosition *motion) {
     s32 x_velocity;
     s32 y_velocity;
-    s32 speed;
+    s32 velocity_sum;
     s32 y_speed;
     s16 timer;
     u16 counter;
@@ -32,11 +32,11 @@ void advance_damped_motion(RingSparkBody *spark, ObjectPosition *motion) {
     sprite_effect_update_count = counter;
 
     if (timer > 0) {
-        speed = motion->velocity_x.w.i;
+        velocity_sum = motion->velocity_x.w.i;
         y_speed = motion->velocity_y.w.i;
-        speed += y_speed;
-        speed = abs(speed);
-        if (speed >= 4) {
+        velocity_sum += y_speed;
+        velocity_sum = abs(velocity_sum);
+        if (velocity_sum >= 4) {
             return;
         }
     }

@@ -6,7 +6,7 @@
 
 
 /* Updates or clears selected slot outputs, then refreshes the state if any were selected. */
-void card_boot_update_slot_outputs(CardDevSlotMenu *panel, s32 *enabled, s32 *selected) {
+void card_boot_update_slot_outputs(CardDevSlotMenu *panel, s32 *enabled, s32 *changed) {
     s32 slot;
     s32 updated;
     CardMenuDisplayNode *output;
@@ -14,7 +14,7 @@ void card_boot_update_slot_outputs(CardDevSlotMenu *panel, s32 *enabled, s32 *se
     updated = 0;
     slot = 0;
     do {
-        if (selected[slot] != 0) {
+        if (changed[slot] != 0) {
             output = &panel->entry_table[slot + 2]->display;
             updated = 1;
             if (enabled[slot] != 0) {

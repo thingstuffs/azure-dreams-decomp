@@ -12,7 +12,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 
-/* Decays motion, then aligns the actor with its grid position. */
+/* Kewne takes a hit: applies the HP change, knocks it back and returns it to its tile, or starts its defeat at zero
+ * HP. */
 void update_kewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 motion_frames;
     s32 align_frames;

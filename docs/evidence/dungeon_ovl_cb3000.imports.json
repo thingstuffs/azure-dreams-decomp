@@ -428,15 +428,6 @@
       "evidence": "docs/evidence/dungeon_ovl_cb3000.imports.json",
       "declaration": "include/shared/dungeon_status.h"
     },
-    "D_80083462": {
-      "symbol": "D_80083462",
-      "kind": "runtime_data",
-      "vma": 2148021346,
-      "view_bytes": 2,
-      "owner": "resident_runtime:slus",
-      "evidence": "docs/evidence/dungeon_ovl_cb3000.imports.json",
-      "declaration": "include/dungeon/data.h"
-    },
     "D_80083498": {
       "symbol": "D_80083498",
       "kind": "runtime_data",

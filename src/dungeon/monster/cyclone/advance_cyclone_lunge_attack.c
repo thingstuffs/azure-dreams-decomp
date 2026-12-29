@@ -18,7 +18,8 @@ struct SpriteFrameState;
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-/* Updates a timed backward-then-forward movement sequence and handles animation completion. */
+/* Cyclone backs up and lunges to strike, or strikes at once offscreen, then spends MP and returns to its action
+ * dispatch. */
 void advance_cyclone_lunge_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor) {
     switch (body->action_phase) {
     case ACTOR_STAGED_ATTACK_WIND_UP:

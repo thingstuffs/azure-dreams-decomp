@@ -38,7 +38,7 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
 {
     s32 slot_index;
     ActorRecord *slot_object;
-    void *load_status;
+    void *rectangle_node;
     DungeonMenuAction *menu_action;
     ObjectNodeHeader *created_object;
     s16 *type_values;
@@ -104,9 +104,9 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
         player->actor.action_phase++;
         break;
     case FLOOR_EXIT_CLOSE_VIEW:
-        load_status = create_expanding_screen_rectangle();
-        floor_exit_screen_rectangle = load_status;
-        if (load_status == 0) {
+        rectangle_node = create_expanding_screen_rectangle();
+        floor_exit_screen_rectangle = rectangle_node;
+        if (rectangle_node == 0) {
             break;
         }
         player->actor.action_phase++;

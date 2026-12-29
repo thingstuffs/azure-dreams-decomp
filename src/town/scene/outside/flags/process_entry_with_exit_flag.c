@@ -4,7 +4,8 @@
 #include "town/scene/flags.h"
 
 
-/* Apply the entry's flag while exit flag 0x138E is set, then process its values. */
+/* Sets the entry's flag once F_selfy_dungeon_tasukerareta is set, then returns the result of
+ * apply_choice_flag_if_unblocked for the entry. */
 s32 apply_choice_marking_when_selfy_rescued(SceneObjectSet *set, s32 entry_index)
 {
     if (get_script_flag_mask(0x138E) != 0) {

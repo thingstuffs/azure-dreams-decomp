@@ -2,7 +2,7 @@
 #include "frontend/libcard/message.h"
 #include "slus.h"
 
-/* Release the text of the dialog's first five display entries. */
+/* Pass the texts of the dialog's first five entries to noop_release_notification, which does nothing. */
 void card_boot_release_five_message_entries(CardMessageDialogBody *dialog) {
     s32 entry_index;
 

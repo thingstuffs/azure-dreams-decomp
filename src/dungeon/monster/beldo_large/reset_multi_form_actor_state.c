@@ -17,22 +17,22 @@ struct ObjectNodeHeader;
 /* End Beldo's script: clear its pending action and the playback flags, put the familiars back into the actor ring and
  * call restore_actor_script. */
 void end_beldo_script_and_restore_familiars(void) {
-    s32 object_index;
-    ActorRecord *object;
+    s32 familiar_index;
+    ActorRecord *familiar;
     ActorRecord *body;
 
-    object_index = 0;
+    familiar_index = 0;
     body = NODE_BODY(beldo_actor_node);
     body->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     GAME_STATE->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
     restore_action_log_data_pointer();
     body->tail.scratch.beldo_large.script_active = 0;
     do {
-        object = dungeon_player_actor->tail.player.familiars[object_index];
-        if (object != 0) {
-            insert_node_before_primary_actor(NODE_HEADER(object));
+        familiar = dungeon_player_actor->tail.player.familiars[familiar_index];
+        if (familiar != 0) {
+            insert_node_before_primary_actor(NODE_HEADER(familiar));
         }
-        object_index++;
-    } while (object_index < 2);
+        familiar_index++;
+    } while (familiar_index < 2);
     call_script(restore_actor_script);
 }

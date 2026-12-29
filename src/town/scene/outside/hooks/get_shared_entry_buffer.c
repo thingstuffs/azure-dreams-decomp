@@ -2,7 +2,7 @@
 #include "town/scene/hooks/entry_buffer_data.h"
 #include "town/scene/hooks.h"
 
-/* Returns a pointer to scene_shared_entry_buffer. */
-s32 *get_shared_entry_buffer(void) {
-    return &scene_shared_entry_buffer;
+/* Returns scene_shared_entry_buffer, an event script that holds only the end of the message. */
+void *get_shared_entry_buffer(struct SceneObjectSet *unused_set, s32 unused_choice, s32 unused_slot) {
+    return scene_shared_entry_buffer;
 }

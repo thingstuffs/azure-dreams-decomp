@@ -6,6 +6,12 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
+/* Garuda measures clearance upwards from the floor under its current position. */
+#define GARUDA_MIN_CLEARANCE 0x18
+#define GARUDA_MAX_CLEARANCE 0x20
+#define GARUDA_BOB_ANGLE_STEP 0xAA
+#define GARUDA_BOB_SHIFT 5
+
 void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 
 
@@ -13,7 +19,7 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
 void wait_garuda_mp_and_animate(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void dispatch_garuda_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_arg, ActorRecord *actor);
+void dispatch_garuda_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void begin_garuda_abduct(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *part, ActorRecord *actor);
 struct ActorRecord *spawn_garuda(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
@@ -34,9 +40,7 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-/* Linked copy of update_garuda_actor. */
-
-/* dispatch_garuda_actions at 0x8014D058. */
+/* Garuda's walking frames and the text shown when it takes an actor away. */
 
 extern u8 garuda_walk_direction_frames[9];
 extern u8 garuda_took_text[16];
@@ -55,7 +59,7 @@ enum GarudaState {
 enum GarudaAbductPhase {
     GARUDA_ABDUCT_BEGIN = 0, /* save the callback and the flags of the target and start towards it; with both off screen go to CARRY_OFF */
     GARUDA_ABDUCT_APPROACH = 1, /* fly over the target */
-    GARUDA_ABDUCT_CARRY_OFF = 2, /* rise with it, then place both on tiles of another room, if there is one; after 63 failures the target keeps its tile */
+    GARUDA_ABDUCT_CARRY_OFF = 2, /* rise with it, then try 63 times to place both on tiles, outside the reference tile's room when there is more than one; if all tries fail the target gets its old coordinates back */
     GARUDA_ABDUCT_DESCEND = 3, /* come down there with it */
     GARUDA_ABDUCT_RELEASE = 4, /* move apart, give the target its callback back, spend MP; the phase then goes on to 5, which nothing reads */
 };

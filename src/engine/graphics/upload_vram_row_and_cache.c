@@ -7,6 +7,10 @@
 #include "sdk/libgpu_types.h"
 #include "slus.h"
 
+enum { VRAM_CACHE_ROW_MASK = 0x3F };
+enum { VRAM_CACHE_ADDRESS_MASK = 0xFFFFFF };
+enum { VRAM_CACHE_COUNT_SHIFT = 24 };
+
 /* Clears all 128 vram_row_upload_cache words from the last entry to the first. */
 void clear_vram_row_upload_cache(void) {
     s32 index;
@@ -26,13 +30,13 @@ void upload_vram_row_and_cache(void *colors, s32 clut_id, s32 block_count, s32 s
     if (!(flags & PALETTES_NOT_SENT)) {
         RECT rect;
         rect.x = ((slot & 0x40) << 1) + ((clut_id & 0x3F) << 4);
-        rect.y = (slot & 0x3F) + 0x1C0;
+        rect.y = (slot & VRAM_CACHE_ROW_MASK) + 0x1C0;
         rect.w = block_count << 4;
         rect.h = 1;
         LoadImage(&rect, colors);
     }
     if (!(flags & PALETTES_NOT_KEPT)) {
-        vram_row_upload_cache[slot] = ((u32)colors & 0xFFFFFF) | (block_count << 24);
+        vram_row_upload_cache[slot] = ((u32)colors & VRAM_CACHE_ADDRESS_MASK) | (block_count << VRAM_CACHE_COUNT_SHIFT);
     }
     if (slot < 0x40 && block_count > 0x10) {
         s32 *cache = vram_row_upload_cache;

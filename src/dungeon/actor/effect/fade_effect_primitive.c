@@ -26,7 +26,7 @@ void fade_effect_primitive(SourceLinkedFadeEffectBody *effect, ObjectPosition *u
         }
     } else {
         source_actor = NODE_BODY(effect->source_node);
-        sprite->color.word = source_actor->tail.scratch.common.unk_AC.value;
+        sprite->color.word = source_actor->tail.scratch.salaman.color.word;
         source_node = effect->source_node;
         source_primitive = source_node->sprite;
         sprite->scale_x = source_primitive->scale_x;

@@ -8,7 +8,7 @@
 
 
 
-/* Selects a town event from flag checks or invokes the default town callback. */
+/* Sets up the hospital's first nurse event; later returns 1 if the minikita flags pass, else 0. */
 s32 check_hospital_nurse_prerequisites(void) {
     TownResourceContext *town;
 

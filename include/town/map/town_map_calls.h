@@ -10,6 +10,7 @@ struct ObjectNodeHeader;
 struct WindowModel;
 
 /* Town map routines that the town and the dungeon each link a copy of. */
+s32 town_map_set(u8 *entries, s32 entry_count);
 s32 town_map_del(void);
 s32 clear_town_map_status(void);
 void run_map_object_callback(TownMapBody *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);

@@ -2,11 +2,11 @@
 #define SHARED_OBJECT_NODE_H
 
 /* ObjectNodeHeader: the 0x20-byte object-list node header that precedes an object's record. allocate_list_node(flags,
- * head) takes a free node, clears it (0x49 words), links it at *head (node->next =
- * *head; *head = node; node->pprev = head; next->pprev = node), sets +0x1E = flags | 0x4000 and, for the flags that ask
- * for a sprite or a position, points +0x0C or +0x08 into the node's payload. scene_object_list_anchor is a statically
- * allocated node (dungeon, town), mostly passed as `head` (a node's `next` slot is the head of the list linked behind
- * it). Town code reaches the record behind it as town_player_record. */
+ * head) takes a free node, clears it (0x49 words), links it at *head (node->next = *head; *head = node; node->pprev =
+ * head; next->pprev = &node->next), sets +0x1E = flags | 0x4000 and, for the flags that ask for a sprite or a position,
+ * points +0x0C or +0x08 into the node's payload. scene_object_list_anchor is a statically allocated node (dungeon,
+ * town), mostly passed as `head` (a node's `next` slot is the head of the list linked behind it). Town code reaches the
+ * record behind it as town_player_record. */
 /* Object-list header preceding a callback-specific body.
  * reset_node_pool seeds free nodes; allocate_list_node clears and links each allocated node. */
 #include "shared/object_node_flags.h"
@@ -24,7 +24,9 @@ typedef struct ObjectNodeHeader {
                 * word +0x08 is a mesh number (not the part list) and whose halfword +0x20 is the Z scale (not a width). */
     /* 0x10 */ void (*update_callback)(); /* run_active_node_callbacks calls it with (body, position, sprite): the node's own record, ObjectPosition * and SpriteFrameState *.
                 * No parameter list is written because the first argument is a different record for each kind of node. */
-    /* 0x14 */ struct ObjectNodeHeader *draw_prev; /* draw-registration backlink: the previous node registered for the same draw callback, or the registered_draw_objects slot that heads the chain (register_node/unlink_node) */
+    /* 0x14 */ void *draw_prev; /* what points to this node in the chain of its draw callback: the previous node, or for the first
+                * node the address of its slot in registered_draw_objects. unlink_node tells the two apart by the address;
+                * null while the node is not registered. */
     /* 0x18 */ struct ObjectNodeHeader *chain_next; /* next object registered for the same draw callback, or null */
     /* 0x1C */ unsigned short draw_slot; /* registered_draw_objects slot index stored by register_node */
     /* 0x1E */ unsigned short flags; /* allocation/control bits: 0x400 skips update, 0x4000 marks active, 0x8000 requests unlink/removal */

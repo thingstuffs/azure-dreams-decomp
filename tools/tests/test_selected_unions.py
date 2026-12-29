@@ -259,6 +259,13 @@ class ExceptedByName(Excepted):
         for reason in ('ptr_int', 'pointer_pun', 'pointer_pun,ptr_int'):
             self.assertEqual(self.judge(self.ROW, reason=reason), (['another message'], [(self.SITE, 'the exception table (bit 31 of the word selects the arm)', ['put', 'get'])]))
 
+    def test_the_type_spelled_with_union(self):
+        for one in ('union Picture one', 'const union Picture one'):
+            kept, passed = self.judge(self.ROW, store=self.PUT.replace('Picture one', one))
+            self.assertEqual(kept, ['another message'], one)
+            self.assertEqual(len(passed), 1)
+        self.refused('put stores into no arm', self.ROW, store=self.PUT.replace('Picture one', 'union Other one'))
+
     def test_no_row_stays_refused(self):
         self.refused('new bad-label union')
         self.refused('new bad-label union', self.ROW.replace('Picture.Picture', 'Picture.other'))

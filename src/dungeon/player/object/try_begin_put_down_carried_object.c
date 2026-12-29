@@ -20,30 +20,30 @@
 
 
 /* Updates actor state and animation when the position checks succeed. */
-void try_begin_put_down_carried_object(ActorRecord *state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void try_begin_put_down_carried_object(ActorRecord *player_actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u32 can_put_down;
-    s16 probe_a;
-    s16 probe_b;
-    s16 probe_c;
+    s16 place_x;
+    s16 place_y;
+    s16 place_height;
     s32 direction_index;
 
     can_put_down = 0;
     if (held_item_kind_alias == ITEM_KIND_FAMILIAR) {
-        s32 animate_result = check_movement_clearance_and_height(actor->creature.facing, sprite, actor, HEIGHT_STEP);
-        animate_result <<= 0x10;
-        can_put_down = animate_result > 0;
+        s32 clearance = check_movement_clearance_and_height(actor->creature.facing, sprite, actor, HEIGHT_STEP);
+        clearance <<= 0x10;
+        can_put_down = clearance > 0;
     } else if (is_next_tile_blocked_or_without_floor(position->x.w.i, position->y.w.i, actor->creature.ground_height, actor->creature.facing) == 0) {
         direction_index = FACING_DIRECTION(actor->creature.facing);
         if (find_valid_floor_item_position(sprite->tile_x + dir_step_x[direction_index],
             sprite->tile_y + dir_step_y[direction_index], actor->creature.ground_height,
-            &probe_a, &probe_b, &probe_c) != 0) {
+            &place_x, &place_y, &place_height) != 0) {
             can_put_down = 1;
         }
     }
     if (can_put_down != 0) {
-        state->action_id = PLAYER_STATE_PUT_DOWN;
-        state->action_phase = 0;
-        state->action_callback.handler = 0;
+        player_actor->action_id = PLAYER_STATE_PUT_DOWN;
+        player_actor->action_phase = 0;
+        player_actor->action_callback.handler = 0;
         sprite->frameTable = player_put_down_frames;
         set_sprite_animation_frame(sprite, player_put_down_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
         g_dungeon_status.activity_counts.parts.pending_action_count++;

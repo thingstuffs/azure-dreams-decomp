@@ -4,7 +4,8 @@
 #include "frontend/card.h"
 #include "frontend/libcard.h"
 
-/* Refresh the slot menu: highlight the selected command unless the slot row has focus, mark the selected one of the five slots and update the slot details. */
+/* Refresh the slot menu: mark the selected slot, showing its marker only while the slots have focus (else move the
+ * command row), and update the details. */
 void card_boot_refresh_five_slot_selection(CardSlotMenuState *menu) {
     s32 highlight;
     s32 i;

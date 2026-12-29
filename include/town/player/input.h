@@ -12,10 +12,10 @@ struct SpriteFrameState;
 /* update_actor_input_actions.c */
 void update_actor_input_actions(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-/* update_actor_input_and_interaction.c */
-
+/* dispatch_actor_input_actions.c */
 void dispatch_actor_input_actions(struct TownPlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite);
 
+/* update_actor_input_and_interaction.c */
 void update_actor_input_and_interaction(struct TownPlayerRecord *action_state, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 /* Functions and data declared for other files. */

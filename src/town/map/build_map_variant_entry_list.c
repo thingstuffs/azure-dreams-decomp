@@ -6,6 +6,8 @@
 #include "town/map/map_cursor_input_g00641.h"
 #include "town/map/event_entry_data.h"
 
+enum { MAP_FULL_PREFIX_COUNT = 3 };
+
 /* Builds a null-terminated entry list for the current map kind and variant. */
 void build_map_variant_entry_list(void) {
     s32 count;
@@ -13,8 +15,8 @@ void build_map_variant_entry_list(void) {
 
     count = 1;
     town_map_entry_list[0] = &town_map_primary_entry;
-    if (town_map_event_kind < 0x16 || town_map_event_kind > 0x17) {
-        count = 3;
+    if (town_map_event_kind < SCENE_TOWN_RUN || town_map_event_kind > SCENE_PLACE_RUN) {
+        count = MAP_FULL_PREFIX_COUNT;
         town_map_entry_list[1] = &town_map_secondary_entry;
         town_map_entry_list[2] = &town_map_tertiary_entry;
     }

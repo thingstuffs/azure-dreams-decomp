@@ -20,7 +20,6 @@
 
 
 
-/* Updates jump movement, animation, and landing across five states. */
 /* Animates Kewne's backward windup and arcing strike, applies damage at tick 10, then returns to its tile
  * and spends MP. */
 void advance_kewne_uncached_trail_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -28,7 +27,7 @@ void advance_kewne_uncached_trail_attack(ActorRecord *body, ObjectPosition *moti
     u32 step_x;
     s32 step_y;
     u8 state;
-    s32 x_step_or_arc;
+    s32 arc;
     s16 *x_table_2;
     s16 *y_table_2;
     s16 *x_entry_2;
@@ -77,8 +76,8 @@ void advance_kewne_uncached_trail_attack(ActorRecord *body, ObjectPosition *moti
         step_y = dir_step_y[FACING_DIRECTION(actor->creature.facing)] << 16;
         motion->velocity_x.v += step_x;
         motion->velocity_y.v += step_y;
-        x_step_or_arc = -rsin(body->action_timer * (ANGLE_HALF_TURN / 12));
-        body->action_work.height = ((x_step_or_arc * 5) << 8) + 0x300000;
+        arc = -rsin(body->action_timer * (ANGLE_HALF_TURN / 12));
+        body->action_work.height = ((arc * 5) << 8) + 0x300000;
         body->action_timer++;
         if (body->action_timer < 9) {
             return;

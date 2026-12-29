@@ -12,40 +12,38 @@
 #include "sdk/libgpu_packets.h"
 
 
+#define SET_TEXTURE_SPAN(start, extent, origin, size, angle) \
+    {                                                        \
+        (start) = (origin);                                  \
+        (extent) = (size);                                   \
+        if ((start) + (extent) >= 0x100 || (angle) != 0) {   \
+            (extent)--;                                      \
+        }                                                    \
+    }
+
 /* Draws the parts of a sprite as quads, keeping each quad with a corner near the screen, and marks the sprite
  * offscreen if none is. */
 void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
 {
-    s32 translation;
+    s32 translation_z;
     SpritePartCallback callback;
-    s32 x;
-    s16 matrix_yy;
-    s16 matrix_xx;
     SpriteQuadPacket *packet;
     s32 depth;
-    s32 visible_3;
     SpritePartCommand *entry;
     SpriteQuadScratch *scratchpad;
     GpuContext **frame_slot;
     GpuContext *frame;
-    s32 visible_2;
-    s16 sx;
-    s16 sy;
-    s16 ex;
-    s16 ey;
 
     frame_slot = &g_game_work.draw_buffer;
     frame = *frame_slot;
     scratchpad = SPRITE_SCRATCH;
     scratchpad->ordering_table = &frame->orderTag[GPU_ORDER_DEPTH_BASE];
-    translation = position->x.w.i;
-    scratchpad->matrix_D0.t[0] = translation;
-    translation = position->y.w.i;
-    scratchpad->matrix_D0.t[1] = translation;
-    translation = position->z.w.i;
+    scratchpad->matrix_D0.t[0] = position->x.w.i;
+    scratchpad->matrix_D0.t[1] = position->y.w.i;
+    translation_z = position->z.w.i;
     scratchpad->vertices[0].vz = scratchpad->vertices[1].vz = scratchpad->vertices[2].vz =
         scratchpad->vertices[3].vz = 0;
-    scratchpad->matrix_D0.t[2] = translation;
+    scratchpad->matrix_D0.t[2] = translation_z;
     packet = frame->packetCursor;
     sprite->flags |= SPRITE_OFFSCREEN;
     PushMatrix();
@@ -71,40 +69,33 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
 
     for (;;) {
         if (!(entry->flags & SPRITE_PART_CALLBACK)) {
-            scratchpad->uv_u_start = entry->data.texture.u0;
-            scratchpad->uv_u_extent = entry->data.texture.width;
-            if (scratchpad->uv_u_start + scratchpad->uv_u_extent >= 0x100 || sprite->angle_z != 0) {
-                scratchpad->uv_u_extent--;
-            }
-
-            scratchpad->uv_v_start = entry->data.texture.v0;
-            scratchpad->uv_v_extent = entry->data.texture.height;
-            if (scratchpad->uv_v_start + scratchpad->uv_v_extent >= 0x100 || sprite->angle_z != 0) {
-                scratchpad->uv_v_extent--;
-            }
+            SET_TEXTURE_SPAN(scratchpad->uv_u_start, scratchpad->uv_u_extent,
+                             entry->data.texture.u0, entry->data.texture.width, sprite->angle_z);
+            SET_TEXTURE_SPAN(scratchpad->uv_v_start, scratchpad->uv_v_extent,
+                             entry->data.texture.v0, entry->data.texture.height, sprite->angle_z);
 
             if ((entry->flags ^ scratchpad->sprite_flags) & SPRITE_PART_FLIP_X) {
-                sx = -entry->offset_x - scratchpad->extent_x;
-                scratchpad->vertices[0].vx = scratchpad->vertices[2].vx = sx;
-                ex = sx - scratchpad->uv_u_extent;
-                scratchpad->vertices[1].vx = scratchpad->vertices[3].vx = ex;
+                scratchpad->vertices[0].vx = scratchpad->vertices[2].vx =
+                    -entry->offset_x - scratchpad->extent_x;
+                scratchpad->vertices[1].vx = scratchpad->vertices[3].vx =
+                    scratchpad->vertices[0].vx - scratchpad->uv_u_extent;
             } else {
-                sx = entry->offset_x - scratchpad->extent_x;
-                scratchpad->vertices[0].vx = scratchpad->vertices[2].vx = sx;
-                ex = sx + scratchpad->uv_u_extent;
-                scratchpad->vertices[1].vx = scratchpad->vertices[3].vx = ex;
+                scratchpad->vertices[0].vx = scratchpad->vertices[2].vx =
+                    entry->offset_x - scratchpad->extent_x;
+                scratchpad->vertices[1].vx = scratchpad->vertices[3].vx =
+                    scratchpad->vertices[0].vx + scratchpad->uv_u_extent;
             }
 
             if ((entry->flags ^ scratchpad->sprite_flags) & SPRITE_PART_FLIP_Y) {
-                sy = -entry->offset_y - scratchpad->extent_y;
-                scratchpad->vertices[0].vy = scratchpad->vertices[1].vy = sy;
-                ey = sy - scratchpad->uv_v_extent;
-                scratchpad->vertices[2].vy = scratchpad->vertices[3].vy = ey;
+                scratchpad->vertices[0].vy = scratchpad->vertices[1].vy =
+                    -entry->offset_y - scratchpad->extent_y;
+                scratchpad->vertices[2].vy = scratchpad->vertices[3].vy =
+                    scratchpad->vertices[0].vy - scratchpad->uv_v_extent;
             } else {
-                sy = entry->offset_y - scratchpad->extent_y;
-                scratchpad->vertices[0].vy = scratchpad->vertices[1].vy = sy;
-                ey = sy + scratchpad->uv_v_extent;
-                scratchpad->vertices[2].vy = scratchpad->vertices[3].vy = ey;
+                scratchpad->vertices[0].vy = scratchpad->vertices[1].vy =
+                    entry->offset_y - scratchpad->extent_y;
+                scratchpad->vertices[2].vy = scratchpad->vertices[3].vy =
+                    scratchpad->vertices[0].vy + scratchpad->uv_v_extent;
             }
 
             depth = RotAverage4(
@@ -112,10 +103,9 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
                 &scratchpad->vertices[2], &scratchpad->vertices[3],
                 &packet->xy0.word, &packet->xy1.word, &packet->xy2.word, &packet->xy3.word,
                 &scratchpad->depth_cue, &scratchpad->gte_flag);
-            depth = depth - depth_bias - 8;
-            scratchpad->sort_depth = depth;
+            scratchpad->sort_depth = depth - depth_bias - 8;
 
-            if ((u32)depth < GPU_ORDER_DEPTH_LIMIT) {
+            if ((u32)scratchpad->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
                 if (SPRITE_ON_SCREEN(packet->xy0.parts.x, packet->xy0.parts.y) |
                     SPRITE_ON_SCREEN(packet->xy1.parts.x, packet->xy1.parts.y) |
                     SPRITE_ON_SCREEN(packet->xy2.parts.x, packet->xy2.parts.y) |
@@ -140,14 +130,11 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
                         sprite->tpage_abr + (entry->tpage & ~BLEND_MASK) : entry->tpage;
                     packet->tex2.halves.uv = scratchpad->uv_v_extent + scratchpad->uv_u_start;
                     packet->tex3.halves.uv = scratchpad->uv_v_extent + scratchpad->uv_u_extent;
-                    matrix_xx = scratchpad->matrix_50.m[0][0];
-                    if (matrix_xx >= 0x1800) {
+
+                    if (scratchpad->matrix_50.m[0][0] >= 0x1800) {
                         packet->tex1.bytes.u = packet->tex3.bytes.u--;
-                        matrix_yy = scratchpad->matrix_50.m[1][1];
-                    } else {
-                        matrix_yy = scratchpad->matrix_50.m[1][1];
                     }
-                    if (matrix_yy >= 0x1800) {
+                    if (scratchpad->matrix_50.m[1][1] >= 0x1800) {
                         packet->tex2.bytes.v = packet->tex3.bytes.v--;
                     }
                     if (packet->xy0.parts.x > packet->xy3.parts.x) {
@@ -159,16 +146,12 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
                         packet->tex3.bytes.v--;
                     }
 
-                    visible_2 = entry->code;
-                    sprite->color.c.code = visible_2;
-                    visible_3 = scratchpad->sprite_flags;
-                    if (visible_3 & SPRITE_SET_SEMI_TRANS) {
-                        if (visible_3 & SPRITE_SEMI_TRANS) {
-                            x = visible_2 | GPU_CODE_SEMI_TRANS;
-                            sprite->color.c.code = x;
+                    sprite->color.c.code = entry->code;
+                    if (scratchpad->sprite_flags & SPRITE_SET_SEMI_TRANS) {
+                        if (scratchpad->sprite_flags & SPRITE_SEMI_TRANS) {
+                            sprite->color.c.code |= GPU_CODE_SEMI_TRANS;
                         } else {
-                            x = visible_2 & ~GPU_CODE_SEMI_TRANS;
-                            sprite->color.c.code = x;
+                            sprite->color.c.code &= ~GPU_CODE_SEMI_TRANS;
                         }
                     }
                     packet->color = sprite->color;

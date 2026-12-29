@@ -11,15 +11,15 @@
 
 
 // Returns the lookup result or an alternate pointer selected by the current state.
-void *select_response_by_object_active_flag(SceneObjectSet *lookupValue, s32 unused, s32 lookupOption) {
+void *select_response_by_object_active_flag(SceneObjectSet *set, s32 unused, s32 person_id) {
     void *lookupResult;
 
-    lookupResult = update_entry_flags_and_get_response(&town_map_object_active_response_entries, scene_dispatch_required_flags, lookupValue, lookupOption);
+    lookupResult = update_entry_flags_and_get_response(town_map_object_active_response_entries, scene_dispatch_required_flags, set, person_id);
     if (get_total_progress_state() != 0) {
         if (get_script_flag_mask(Ftt_pad34) == 0) {
-            return &town_object_active_pad34_clear_response;
+            return town_object_active_pad34_clear_response;
         }
-        return &town_object_active_pad34_set_response;
+        return town_object_active_pad34_set_response;
     }
     return lookupResult;
 }

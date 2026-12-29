@@ -9,7 +9,7 @@
 #include "town/player/object/entity_record_fields.h"
 
 
-/* Run object setup and assign its next handler. */
+/* Stops the town player; the next update puts the player on the ground and back into the standing animation. */
 void stop_player_before_ground_refresh(TownPlayerRecord *player, ObjectPosition *position) {
     clear_object_velocity((position));
     player->sub_callback = &refresh_object_position_and_initialize;

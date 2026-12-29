@@ -1,178 +1,61 @@
-#include "engine/graphics/select_sprite_entry_api.h"
-#include "dungeon/actor.h"
-#include "shared/audio_commands.h"
-#include "shared/actor_status_flags.h"
-#include "shared/object_node.h"
-#include "common.h"
-#include "dungeon/effect/particle/create_two_row_object_group.h"
-#include "shared/actor_action_flags.h"
-#include "shared/sprite_frame_state.h"
-#include "shared/def_table.h"
-#include "shared/record_ptrs.h"
-#include "shared/game_work.h"
-#include "shared/dungeon_status.h"
-#include "shared/entity.h"
-#include "engine/cd.h"
-#include "dungeon/actor/status.h"
-#include "dungeon/player/object.h"
-#include "sdk/libc.h"
-
-
+#include "dungeon/monster/spell_turn.h"
 #include "dungeon/monster/mandara.h"
-#include "dungeon/item.h"
-#include "dungeon/system.h"
-#include "dungeon/actor/state_ids.h"
+#include "dungeon/effect/particle/create_two_row_object_group.h"
 
-/* Advances an actor action through motion selection, execution, and recovery. */
-void update_mandara_spell_cast(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor) {
-    u16 saved_position[3];
-    ActorAbility *ability;
-    s32 use_global_target;
-    ActorRecord *target;
-    s32 abs_x;
-    s32 abs_y;
-    SpriteFrameState *target_y;
-    u8 *direction_table;
+enum {
+    MANDARA_SPELL_RELEASE_FRAME = 3,
+    MANDARA_SPELL_HOLD_TICKS = 14,
+    MANDARA_SPELL_IMAGE_TICKS = 16
+};
 
-    use_global_target = 0;
+/* Mandara casts with two groups of jittering copies that follow it. */
+void update_mandara_spell_cast(ActorRecord *body, ObjectPosition *position,
+                                     SpriteFrameState *sprite, ActorRecord *actor) {
+    s16 combined_cast = 0;
+
     switch (body->action_phase) {
-    case ACTOR_SPELL_CAST:
-        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
-            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
-            case TURN_ACTION_COMBINED_3:
-                use_global_target = 1;
-                /* fall through */
-            case TURN_ACTION_ABILITY_3:
-                ability = &actor->creature.abilities[2];
-                break;
-            case TURN_ACTION_COMBINED_2:
-                use_global_target = 1;
-                /* fall through */
-            case TURN_ACTION_ABILITY_2:
-                ability = &actor->creature.abilities[1];
-                break;
-            case TURN_ACTION_COMBINED_1:
-                use_global_target = 1;
-                /* fall through */
-            case TURN_ACTION_ABILITY_1:
-                ability = &actor->creature.abilities[0];
-                break;
-            default:
-                ability = 0;
-                break;
-            }
-        } else {
-            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
-            case TURN_ACTION_ABILITY_3:
-                ability = &actor->creature.abilities[2];
-                break;
-            case TURN_ACTION_ABILITY_2:
-                ability = &actor->creature.abilities[1];
-                break;
-            case TURN_ACTION_ABILITY_1:
-                ability = &actor->creature.abilities[0];
-                break;
-            default:
-                ability = 0;
-                break;
-            }
-        }
+    case ACTOR_SPELL_CAST: {
+        ActorAbility *ability;
+
+        SELECT_SPELL_ABILITY(actor, ability, combined_cast);
         if (ability->id != 0) {
-            s16 global_target_flag;
+            aim_spell(body, actor, sprite, ability, combined_cast);
+            copy_unused_spell_origin(position);
 
-            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
-            global_target_flag = use_global_target;
-
-            if (global_target_flag != 0) {
-                target = primary_actor_record;
-                actor->creature.target = target;
-                target_y = NODE_HEADER(target)->sprite;
-                actor->creature.target_tile_x = target_y->tile_x;
-                actor->creature.target_tile_y = target_y->tile_y;
-            } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
-                target = actor->creature.target;
-                if (target != 0) {
-                    target_y = NODE_HEADER(target)->sprite;
-                    actor->creature.target_tile_x = target_y->tile_x;
-                    actor->creature.target_tile_y = target_y->tile_y;
-                }
-            } else {
-                actor->creature.target =
-                    scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y,
-                                  actor->creature.facing, SPELL_CAST_SCAN_TILES);
-                abs_x = abs(actor->creature.target_tile_x);
-                abs_y = abs(actor->creature.target_tile_y);
-                actor->creature.target_tile_x = abs_x;
-                actor->creature.target_tile_y = abs_y;
-            }
-            saved_position[0] = transform->x.w.i;
-            saved_position[1] = transform->y.w.i;
-            saved_position[2] = transform->z.w.i;
-            if (create_actor_spell_effect(actor, ability, use_global_target, &body->action_state_flags) == 0) {
+            if (!try_start_spell_effect(body, actor, ability, combined_cast)) {
                 return;
             }
-            sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            play_sound_if_enabled(AUDIO_SPELL_CAST);
-            create_two_effect_groups(transform, sprite, actor, 0x10);
+            start_pose_with_sound(sprite);
+            create_two_effect_groups(position, sprite, actor, MANDARA_SPELL_IMAGE_TICKS);
             body->action_phase++;
             return;
         }
 
-        transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
-        set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
-        g_dungeon_status.active_actor = 0;
-        primary_actor_record->action_data.halves.high--;
-        advance_status_timers(actor);
-        actor->creature.pending_turn_updates--;
-        body->action_callback.handler = update_mandara_behavior;
-        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
-        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        spend_empty_spell_turn(position, sprite, actor);
+        return_from_empty_spell(body, actor, update_mandara_behavior);
         return;
+    }
 
     case ACTOR_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth() != 0) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        body->action_phase++;
-                                        /* fallthrough */
-    case ACTOR_SPELL_FINISH:
-        if ((sprite->frame_index == 3 && (sprite->flags & SPRITE_ANIM_STEPPED))
-            ||
-            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            sprite->flags |= SPRITE_ANIM_PAUSED;
-            body->action_timer = 0xE;
-            body->action_state_flags |= ACTION_SPELL_RELEASED;
-        }
-        body->action_timer--;
-        if (body->action_timer <= 0) {
-            body->action_timer = 0;
-            sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        }
-        if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
-            return;
-        }
-        transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
-        set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
-        direction_table = mandara_direction_frames;
+        resume_pose_and_advance(body, sprite);
+        /* Fall through so the next phase starts this tick. */
 
-        if (sprite->frameTable != direction_table) {
-            SELECT_VIEW_FRAMES(sprite, direction_table, actor->creature.facing);
-        }
-        if (g_dungeon_status.active_actor != 0) {
+    case ACTOR_SPELL_FINISH:
+        advance_spell_pose(body, sprite, MANDARA_SPELL_RELEASE_FRAME, MANDARA_SPELL_HOLD_TICKS);
+        if (!spell_pose_ended(sprite)) {
             return;
         }
-        g_dungeon_status.activity_counts.parts.pending_action_count--;
-        sprite->flags &= ~SPRITE_ANIM_PAUSED;
-        body->action_callback.handler = update_mandara_behavior;
-        advance_status_timers(actor);
-        if (actor->creature.pending_turn_updates > 0) {
-            actor->creature.pending_turn_updates--;
+        stop_at_tile_center(position, sprite);
+        select_view_frames_if_changed(sprite, actor, mandara_direction_frames);
+
+        if (action_slot_occupied()) {
+            return;
         }
-        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
-        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        play_sound_if_enabled(AUDIO_FADE_CD_FAST);
-        break;
+        finish_turn_spending_if_left(body, sprite, actor, update_mandara_behavior);
+        return;
     }
 }

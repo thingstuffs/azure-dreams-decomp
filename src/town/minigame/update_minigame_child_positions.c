@@ -7,7 +7,8 @@
 #include "sdk/libc.h"
 #include "town/minigame.h"
 
-/* Initialize two child objects, blink their color, and ease their positions toward active or resting targets. */
+/* Create two indicators for a slot pay line and blink them on a win. Ease them toward the line when the bet
+ * qualifies or back to rest otherwise. */
 void update_slot_pay_line_indicators(PairedIndicators *indicators, struct ObjectPosition *unused_position,
                                      struct SpriteFrameState *unused_sprite) {
     s16 second_pos;

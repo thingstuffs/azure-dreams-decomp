@@ -32,7 +32,7 @@ s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, Sprit
     s32 world_x;
     s32 next_world_x;
     s32 world_y;
-    ObjectNodeHeader *copy_dest;
+    ObjectNodeHeader *actor_node;
     s16 next_height;
     u16 direction;
 
@@ -61,8 +61,8 @@ s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, Sprit
     body->tail.scratch.golem.tile_y = tile_y;
 
     do {
-        s32 step_x;
-        u32 step_y;
+        s32 next_tile_x;
+        u32 next_tile_y;
 
         world_x = tile_origin(tile_x);
         world_y = tile_origin(tile_y);
@@ -81,14 +81,14 @@ s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, Sprit
             break;
         }
 
-        step_x = (u16)dir_step_x[dir_index];
-        step_y = (u16)dir_step_y[dir_index];
-        step_x = (u16)(tile_x + step_x);
-        step_y = (u16)(tile_y + step_y);
-        target = find_eligible_entry_at_coordinates(actor, step_x, step_y);
+        next_tile_x = (u16)dir_step_x[dir_index];
+        next_tile_y = (u16)dir_step_y[dir_index];
+        next_tile_x = (u16)(tile_x + next_tile_x);
+        next_tile_y = (u16)(tile_y + next_tile_y);
+        target = find_eligible_entry_at_coordinates(actor, next_tile_x, next_tile_y);
         if (target != 0) {
-            body->tail.scratch.golem.action.parts.effect_state = 2;
-            body->tail.scratch.golem.action.halves.low = step_count + 1;
+            body->tail.scratch.golem.charge_state = 2;
+            body->tail.scratch.golem.punch_distance = step_count + 1;
             actor->creature.target = target;
             break;
         }
@@ -108,12 +108,12 @@ s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, Sprit
     actor->creature.attack_bonus = 8;
     advance_status_timers(actor);
     actor->creature.pending_turn_updates--;
-    copy_dest = NODE_HEADER(actor);
-    if (body->tail.scratch.golem.action.parts.effect_state == 2) {
+    actor_node = NODE_HEADER(actor);
+    if (body->tail.scratch.golem.charge_state == 2) {
         prepare_directional_attack(actor, sprite, actor->creature.facing,
                       (s16)(step_count + 1), actor->creature.target);
     } else {
-        start_camera_tracking_if_near(copy_dest, position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
+        start_camera_tracking_if_near(actor_node, position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     }
     return 0;
 }

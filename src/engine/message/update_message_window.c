@@ -5,14 +5,14 @@
 
 /* Latches the message button and runs script actions until the window handler changes or execution stops. */
 void update_message_window(MessageWindow *window) {
-    GameWork *global = &g_game_work;
+    GameWork *game_work = &g_game_work;
     ScriptController *controller = window->controller;
     MessageWindowHandler handler;
 
     current_message_window_state = window;
 
     if (window->skip_disabled == 0) {
-        if ((global->buttons & PAD_CIRCLE) != 0) {
+        if ((game_work->controller.held & PAD_CIRCLE) != 0) {
             if (window->text_advance_mode == 0) {
                 window->text_advance_mode = 1;
             }

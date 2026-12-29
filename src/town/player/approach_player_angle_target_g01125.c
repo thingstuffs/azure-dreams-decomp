@@ -1,18 +1,18 @@
-/* Approach player angle target. */
+/* Walk the player toward a point offset by the facing angle, then allow 16 ticks to approach the target X and Y. */
 #include "town/player/approach_player_angle_target_g01125.h"
 #include "town/player.h"
 
-/* Move toward an angle-offset target and advance state when the timer expires. */
+/* Walks the player to a point beside the target, offset by the facing; then gives 16 ticks for the target itself. */
 void walk_player_to_offset_point(TownPlayerRecord *player, ObjectPosition *position) {
     s16 target_x;
-    s16 target_z;
+    s16 target_y;
     s16 frames_left;
 
     target_x = player->target_x - (rsin(player->facing - 0x80) / 48);
-    target_z = player->target_y - (rcos(player->facing - 0x80) / 48);
+    target_y = player->target_y - (rcos(player->facing - 0x80) / 48);
     frames_left = --player->timer;
     position->x.w.i = approach_scalar_target(frames_left, position->x.w.i, target_x);
-    position->y.w.i = approach_scalar_target(player->timer, position->y.w.i, target_z);
+    position->y.w.i = approach_scalar_target(player->timer, position->y.w.i, target_y);
     if (player->timer <= 0) {
         player->timer = 0x10;
         player->sub_callback = &walk_player_to_target_point;

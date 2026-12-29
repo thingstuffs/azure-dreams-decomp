@@ -28,16 +28,16 @@ void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition
     SpriteFrameState *source;
     ObjectPosition *source_pos;
     ObjectPosition *target_pos;
-    ActorRecord *scene;
-    void *object;
+    ActorRecord *player;
+    void *node;
     s32 z_offset;
     u16 source_z;
     u8 brightness;
 
     switch (effect->phase) {
     case 0:
-        object = NODE_HEADER(effect);
-        register_node(object, project_sprite_chain);
+        node = NODE_HEADER(effect);
+        register_node(node, project_sprite_chain);
         effect->phase++;
         /* Fall through to follow the source on the initialization frame. */
 
@@ -74,12 +74,12 @@ void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition
         motion->velocity_x.v = target_pos->x.v;
         motion->velocity_y.v = target_pos->y.v;
 
-        scene = primary_actor_record;
+        player = primary_actor_record;
         motion->velocity_z.v =
-            (scene->creature.ground_height - 0x50) << 16;
+            (player->creature.ground_height - 0x50) << 16;
 
         if (get_sprite_attachment_offset(
-                actor_direction_sprites[VIEW_DIRECTION(scene->creature.facing)],
+                actor_direction_sprites[VIEW_DIRECTION(player->creature.facing)],
                 &reference_tile_object,
                 &delta,
                 0) != 0) {

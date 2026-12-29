@@ -12,17 +12,17 @@
 
 
 /* Initialize object state and rendering data from the source and position. */
-void init_fading_particle_from_emitter(ObjectNodeHeader *object, TimedParticleEmitter *emitter, ObjectPosition *position, s32 unused_spawn_context)
+void init_fading_particle_from_emitter(ObjectNodeHeader *object, TimedParticleEmitter *emitter, ObjectPosition *position, s32 unused_sprite)
 {
     SpriteFrameState *render_config;
     SpriteFrameState *render_data;
     ObjectPosition *object_position;
-    FadingMotionParticleBody *state;
-    s32 source_value;
+    FadingMotionParticleBody *body;
+    s32 color;
     u16 flags;
 
-    state = NODE_BODY(object);
-    state->source_emitter = emitter;
+    body = NODE_BODY(object);
+    body->source_emitter = emitter;
     register_node(object, project_sprite_chain);
     render_config = object->sprite;
     render_config->tpage_abr = BLEND_ADD;
@@ -33,12 +33,12 @@ void init_fading_particle_from_emitter(ObjectNodeHeader *object, TimedParticleEm
     object_position->z.w.i = position->z.w.i;
     render_data = object->sprite;
     render_data->scale_x = render_data->scale_y = ONE / 2;
-    state->color.word = emitter->color;
-    source_value = emitter->color;
+    body->color.word = emitter->color;
+    color = emitter->color;
     flags = render_data->flags;
     render_data->clut = CLUT_ID(240, 503);
     flags |= SPRITE_OWN_CLUT;
-    render_data->color.word = source_value;
+    render_data->color.word = color;
     render_data->flags = flags;
     select_record_entry_and_value(render_data, &fading_sprite_entries, 0);
 }

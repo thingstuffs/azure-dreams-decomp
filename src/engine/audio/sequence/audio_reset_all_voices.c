@@ -5,13 +5,6 @@
 #include "slus/data.h"
 #include "slus/jtbl_80057D20.h"
 
-/* D_80085458: 120-byte voice records. [64] below preserves the old addressing
- * view, not a proven allocation extent. Every active walk uses audio_voice_count;
- * the captured active domain is 24. Never enumerate it using sizeof. */
-
-/* 24 voices, one per SPU voice: the .bss records fill 0x80085458..0x80085F97 (24 * 0x78) up to
- * audio_update_guard, the masks are 1 << 0 .. 1 << 23, and set_audio_entry_count rejects counts above 24. */
-
 /* Resets the sequence tracks and channels, every voice and the controls of channel 11, and keys all voices off. */
 void audio_reset_all_voices(void) {
     AudioChannelControl *channel;

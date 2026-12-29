@@ -5,7 +5,7 @@
 #include "town/person.h"
 #include "town/person/object.h"
 
-/* Take the object's node off its registration, clear its index slot, then set it up and update it. */
+/* Take the object's node off the draw list, clear its motion ID and restore its normal setup. */
 void unregister_and_update_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     unlink_node_if_registered(object);
     object_index_slots[object->slot].motion_id = 0;

@@ -4,6 +4,5 @@
 #include "common.h"
 #include "town/shop/storage_page.h"
 
-void position_alternate_storage_cursors(AlternateStorageOwner *object);
 
 #endif

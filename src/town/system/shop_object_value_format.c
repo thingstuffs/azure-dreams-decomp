@@ -11,24 +11,23 @@
 #include "shared/sprite_part_command.h"
 #include "slus/display_commands.h"
 
-/*
- * Builds text glyphs for an item's numeric value and flag marker, returning 0 for unsupported
- * categories.
+/* Builds the glyphs of an equipment bonus and curse mark or a ball's amount; returns 0 for other kinds or if there are
+ * no glyphs.
  */
 static CommandSlot *format_item_value_and_flag_marker(SpritePartTexture *output, DungeonItemEntry *item) {
     u8 text[0x20];
     u8 category;
-    s32 category_kind;
+    s32 name_format;
 
     memset(text, ' ', 0x20);
     text[0x1F] = 0;
     category = item->kind;
-    category_kind = item_category_groups[category].name_format;
-    if (category_kind == ITEM_FORMAT_EQUIPMENT) {
-        s8 value = item->amount;
+    name_format = item_category_groups[category].name_format;
+    if (name_format == ITEM_FORMAT_EQUIPMENT) {
+        s8 amount = item->amount;
 
-        if (value != 0) {
-            text[0xA] = (value > 0) ? GLYPH_SMALL_PLUS : GLYPH_SMALL_MINUS;
+        if (amount != 0) {
+            text[0xA] = (amount > 0) ? GLYPH_SMALL_PLUS : GLYPH_SMALL_MINUS;
             format_int_space_padded((item->amount >= 0) ? item->amount : -item->amount,
                           2, &text[0xB]);
             convert_string_digits_to_small_glyphs(&text[0xB]);

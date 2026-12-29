@@ -9,18 +9,18 @@ void clear_card_server_initialized_flag(void) {
 }
 
 /* Create an object task with mode zero. */
-void *create_resource_transition_for_descriptor_check(struct ObjectNodeHeader *object)
+struct ObjectNodeHeader *create_resource_transition_for_descriptor_check(struct ObjectNodeHeader *object)
 {
     return scene_create_resource_transition(object, 0);
 }
 
 /* Create an object task with mode one. */
-void *create_resource_transition_card(struct ObjectNodeHeader *object) {
+struct ObjectNodeHeader *create_resource_transition_card(struct ObjectNodeHeader *object) {
     return scene_create_resource_transition(object, 1);
 }
 
 /* Create an object task with mode two and return it. */
-void *create_resource_transition_task(struct ObjectNodeHeader *owner)
+struct ObjectNodeHeader *create_resource_transition_task(struct ObjectNodeHeader *owner)
 {
     return scene_create_resource_transition(owner, 2);
 }

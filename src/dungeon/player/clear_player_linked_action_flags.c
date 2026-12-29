@@ -12,7 +12,7 @@
 void clear_player_linked_action_flags(void) {
     ActorRecord *root;
     ActorRecord *linkedObject;
-    s32 savedGlobalValue;
+    s32 held_item_word;
     s32 rootFlags;
 
     root = dungeon_player_actor;
@@ -22,9 +22,9 @@ void clear_player_linked_action_flags(void) {
             linkedObject->creature.state_flags &= ~ACTOR_LIFTED;
         }
         rootFlags = root->creature.state_flags;
-        savedGlobalValue = *(s32 *)&held_item_record;
+        held_item_word = *(s32 *)&held_item_record;
         CLEAR_ITEM_ENTRY(&held_item_record);
         root->creature.state_flags = rootFlags & ~ACTOR_CARRYING;
-        saved_held_item_word = savedGlobalValue;
+        *(s32 *)&saved_held_item = held_item_word;
     }
 }

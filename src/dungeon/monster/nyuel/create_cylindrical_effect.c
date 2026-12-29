@@ -5,6 +5,7 @@
 #include "shared/slus_callbacks.h"
 #include "engine/node.h"
 #include "dungeon/monster/nyuel.h"
+#include "dungeon/monster/flame/strip_piece.h"
 #include "sdk/libgte.h"
 
 
@@ -14,17 +15,17 @@
 void create_cylindrical_effect(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite)
 {
     s16 segment;
-    void (*callback)(NyuelEffectBody *, ObjectPosition *, SpriteFrameState *);
-    s32 base_color;
+    void (*callback)(RingSegmentBody *, ObjectPosition *, SpriteFrameState *);
+    s32 blend_or_color;
 
     segment = 0;
     callback = fade_effect_and_spawn_textured_objects;
-    base_color = 32;
+    blend_or_color = 32;
     for (; segment < 16; segment++) {
         ObjectNodeHeader *entity;
-        NyuelEffectBody *sub;
+        RingSegmentBody *body;
         ObjectPosition *position;
-        SpriteFrameState *prim;
+        SpriteFrameState *sprite;
         s32 angle;
         s32 next_angle;
         s16 radial_offset;
@@ -37,18 +38,18 @@ void create_cylindrical_effect(ActorRecord *actor, ObjectPosition *origin, Sprit
             continue;
         }
 
-        sub = NODE_BODY(entity);
+        body = NODE_BODY(entity);
         lifetime = 50;
         init_entity = entity;
-        sub->lifetime = lifetime;
-        sub->source_action_timer = actor->action_timer;
+        body->remaining_ticks = lifetime;
+        body->source_action_timer = actor->action_timer;
         entity->update_callback = callback;
         register_node(init_entity, project_sprite_chain);
 
-        prim = entity->sprite;
-        prim->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        prim->tpage_abr = base_color;
-        prim->flags |= SPRITE_HIDDEN;
+        sprite = entity->sprite;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        sprite->tpage_abr = blend_or_color;
+        sprite->flags |= SPRITE_HIDDEN;
 
         position = entity->position;
         position->x.v = origin->x.v;
@@ -56,39 +57,39 @@ void create_cylindrical_effect(ActorRecord *actor, ObjectPosition *origin, Sprit
         position->y.v = origin->y.v;
         position->z.v = origin->z.v;
 
-        sub->corners[1][2] = -64;
-        sub->corners[0][2] = -64;
-        sub->corners[3][2] = 0;
-        sub->corners[2][2] = 0;
+        body->vertices[1][2] = -64;
+        body->vertices[0][2] = -64;
+        body->vertices[3][2] = 0;
+        body->vertices[2][2] = 0;
 
         trig_value = rcos(next_angle);
         angle = segment << 8;
         radial_offset = (trig_value * 24) >> 12;
-        sub->corners[2][0] = radial_offset;
-        sub->corners[0][0] = radial_offset;
+        body->vertices[2][0] = radial_offset;
+        body->vertices[0][0] = radial_offset;
 
         trig_value = rcos(angle);
         radial_offset = (trig_value * 24) >> 12;
-        sub->corners[3][0] = radial_offset;
-        sub->corners[1][0] = radial_offset;
+        body->vertices[3][0] = radial_offset;
+        body->vertices[1][0] = radial_offset;
 
         trig_value = rsin(next_angle);
         radial_offset = (trig_value * 24) >> 12;
-        sub->corners[2][1] = radial_offset;
-        sub->corners[0][1] = radial_offset;
+        body->vertices[2][1] = radial_offset;
+        body->vertices[0][1] = radial_offset;
 
         trig_value = rsin(angle);
         radial_offset = (trig_value * 24) >> 12;
-        sub->corners[3][1] = radial_offset;
-        sub->corners[1][1] = radial_offset;
+        body->vertices[3][1] = radial_offset;
+        body->vertices[1][1] = radial_offset;
 
-        prim = entity->sprite;
-        prim->color.c.r = base_color;
-        prim->scale_x = prim->scale_y = ONE;
-        prim->color.c.g = COLOR_NEUTRAL_LEVEL;
-        prim->color.c.b = base_color;
-        sub->red = prim->color.c.r;
-        sub->green = prim->color.c.g;
-        sub->blue = prim->color.c.b;
+        sprite = entity->sprite;
+        sprite->color.c.r = blend_or_color;
+        sprite->scale_x = sprite->scale_y = ONE;
+        sprite->color.c.g = COLOR_NEUTRAL_LEVEL;
+        sprite->color.c.b = blend_or_color;
+        body->red = sprite->color.c.r;
+        body->green = sprite->color.c.g;
+        body->blue = sprite->color.c.b;
     }
 }

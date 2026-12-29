@@ -15,7 +15,7 @@ s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record, struct Ob
     DR_MODE *draw_mode;
     GradientLinePacket *primitive_cursor;
     DR_MODE *mode_cursor;
-    TownCollectionLine *record;
+    TownCollectionLine *line;
     ObjectNodeHeader *next;
     DevkitMinigameDrawBuffer **render_root;
     s32 *screen_coords;
@@ -26,19 +26,24 @@ s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record, struct Ob
     DevkitMinigameDrawBuffer *line_pool;
     DevkitMinigameDrawBuffer *mode_pool;
 
-    record = first_record;
+    line = first_record;
     render_root = &devkit_game_work.draw_buffer;
     screen_coords = POINT_LIST_SCRATCH->screen_xy;
     depths = POINT_LIST_SCRATCH->depths;
     transform_scratch = POINT_LIST_SCRATCH->gte_discard;
     for (;;) {
-        func_8006BFA0(record->points, screen_coords, depths, transform_scratch, transform_scratch, 2);
+        func_8006BFA0(line->points, screen_coords, depths, transform_scratch, transform_scratch, 2);
         primitive_cursor = 0;
         line_pool = *render_root;
         primitive = line_pool->packet_cursor;
         line_buffer = *render_root;
         if (primitive != 0) {
-            primitive_cursor = primitive + 1 <= (GradientLinePacket *)(line_pool + 1) ? primitive + 1 : 0;
+            void *packet_end = primitive + 1;
+            void *storage_end = &line_pool->packets[sizeof(line_pool->packets)];
+
+            if (packet_end <= storage_end) {
+                primitive_cursor = primitive + 1;
+            }
         }
         line_buffer->packet_cursor = primitive_cursor;
 
@@ -47,15 +52,20 @@ s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record, struct Ob
         draw_mode = mode_pool->packet_cursor;
         mode_buffer = *render_root;
         if (draw_mode != 0) {
-            mode_cursor = draw_mode + 1 <= (DR_MODE *)(mode_pool + 1) ? draw_mode + 1 : 0;
+            void *packet_end = draw_mode + 1;
+            void *storage_end = &mode_pool->packets[sizeof(mode_pool->packets)];
+
+            if (packet_end <= storage_end) {
+                mode_cursor = draw_mode + 1;
+            }
         }
         mode_buffer->packet_cursor = mode_cursor;
 
         /* BUG: The cursor is null once the packet storage is full; see DevkitMinigameDrawBuffer. */
         func_8006F49C(draw_mode, 0, 0, func_8006D9DC(0, 0, 0, 0) & 0xFFFF, 0);
         /* BUG: The cursor is null once the packet storage is full; see DevkitMinigameDrawBuffer. */
-        primitive->color0.word = record->colors[0].word;
-        primitive->color1.word = record->colors[1].word;
+        primitive->color0.word = line->colors[0].word;
+        primitive->color1.word = line->colors[1].word;
         func_8006DD4C(primitive);
         func_8006DBBC(primitive, 1);
         primitive->xy0 = screen_coords[0];
@@ -63,11 +73,11 @@ s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record, struct Ob
         ot_slot = depths[0] < depths[1] ? depths[0] >> 3 : depths[1] >> 3;
         addPrim(&(*render_root)->buckets[ot_slot], primitive);
         addPrim(&(*render_root)->buckets[ot_slot], draw_mode);
-        next = NODE_HEADER(record)->chain_next;
+        next = NODE_HEADER(line)->chain_next;
         if (next == 0) {
             break;
         }
-        record = NODE_BODY(next);
+        line = NODE_BODY(next);
     }
     return 0;
 }

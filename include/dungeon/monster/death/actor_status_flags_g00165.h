@@ -18,7 +18,7 @@
 
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/system/random.h"
-extern void func_801743F0(void *, void *, void *, void *);
+void func_801743F0(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 #include "dungeon/monster/death_frames.h"
 extern u8 death_wake_direction_frames[];
 

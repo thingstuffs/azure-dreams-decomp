@@ -25,7 +25,7 @@ typedef struct GrayscaleRampBody {
     /* 0x0A */ s16 intensity; /* gray level of the full-screen quad (all three color channels) */
     /* 0x0C */ s16 order_index; /* ordering table index above GPU_ORDER_DEPTH_BASE, from the creator's argument */
 } GrayscaleRampBody;
-void *create_fullscreen_grayscale_ramp(s16 initialValue);
+void *create_fullscreen_grayscale_ramp(s16 order_index);
 void decrement_bounded_counter(void);
 void display_trap_did_not_work_message(void);
 struct ActorRecord;
@@ -40,7 +40,7 @@ void store_unique_text_record(char *text, s32 type, s32 item_index);
 
 
 /* dungeon/system/util.c */
-s32 play_sound_if_enabled(s32 query_value);
+s32 play_sound_if_enabled(s32 sound_command);
 
 /* dungeon/system/util.c */
 void place_actor_item(struct ActorRecord *actor, struct DungeonItemEntry *item);
@@ -62,7 +62,7 @@ s32 set_music_hold_for_floor_change(void);
 void *create_item_view(struct ObjectNodeHeader *owner, s32 related_context, s32 mode, struct DungeonItemEntry *item, char *item_text);
 s32 find_table_value_index(struct DungeonItemEntry *target_entry);
 s16 player_has_item(s32 item_kind, s32 item_id);
-s32 release_familiar_and_clear_item(struct DungeonItemEntry *handle, s32 extra_cleanup);
+s32 release_familiar_and_clear_item(struct DungeonItemEntry *familiar_item, s32 extra_cleanup);
 void load_indexed_item_module(s32 entry_index);
 
 #include "shared/entity.h"
@@ -72,7 +72,7 @@ struct ItemViewBody;
 void call_indexed_handler_and_clear(struct ItemViewBody *view);
 extern void (*indexed_record_clear_callbacks[])(struct ObjectNodeHeader *child); /* per child index: notified before the parent callback is cleared */
 extern s32 (*release_entity_mode_callbacks[])(struct ObjectNodeHeader *owner, s32 callback_context); /* per view mode: nonzero lets the entity be flagged for removal */
-s16 count_floor_items_at_tile(s16 first_key, s16 second_key);
+s16 count_floor_items_at_tile(s16 tile_x, s16 tile_y);
 s16 find_ability_slot_by_group(struct ActorRecord *actor, s16 ability_id);
 s32 get_random_scaled_value(s16 input_value);
 
@@ -96,7 +96,7 @@ extern char *poison_status_label[];
 extern char *magic_bind_status_label;
 struct SinePulseBody;
 
-void *create_textured_ellipse_effect(ObjectPosition *position, ActorRecord *state_value);
+void *create_textured_ellipse_effect(ObjectPosition *position, ActorRecord *target);
 
 s16 count_carried_items(s32 item_kind, s32 item_id);
 

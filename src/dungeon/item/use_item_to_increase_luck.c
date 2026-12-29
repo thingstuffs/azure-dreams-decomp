@@ -19,30 +19,30 @@
 
 
 /* Uses a luck item: raises luck by 1 up to 255. The player's use is deferred (returns 0); a refused item is dropped. */
-s32 use_item_to_increase_luck(ActorRecord *entity, DungeonItemEntry *event, s16 event_type) {
-    u8 entity_count;
+s32 use_item_to_increase_luck(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
+    u8 luck;
 
     if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = event;
+        ((PlayerRecord *)entity)->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
-    if ((u32)entity < KSEG1_BASE) {
-        show_item_feeding_or_hit_message(entity, event, event_type);
+    if (!ITEM_TARGET_IS_RESUMED(entity)) {
+        show_item_feeding_or_hit_message(entity, item, action_type);
         if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
-            place_actor_item(entity, event);
+            place_actor_item(entity, item);
             return 1;
         }
     }
-    entity_count = entity->creature.luck;
-    if (entity_count < 0xFFU) {
-        entity->creature.luck = entity_count + 1;
+    luck = entity->creature.luck;
+    if (luck < 0xFFU) {
+        entity->creature.luck = luck + 1;
         if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
             display_message_after_actor_name(entity, luck_increase_message);
         }
     }
     create_colored_effect_with_sound(NODE_HEADER(entity), 0x202020, 0x616);
-    clear_item_slot(event);
+    clear_item_slot(item);
 
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;

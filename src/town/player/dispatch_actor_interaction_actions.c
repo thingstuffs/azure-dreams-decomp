@@ -40,10 +40,10 @@ void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition 
     resolve_collision_axis_order(position);
     apply_velocity_friction(position);
     {
-        void *height_record = position;
+        void *position_alias = position;
 
         height_data = &position_query_scratch;
-        height = query_capped_surface_height(height_record, height_data);
+        height = query_capped_surface_height(position_alias, height_data);
     }
     if ((height - position->z.w.i) >= 4) {
         if (town_actor_control.collider.contact_counts[1] == 0) {
@@ -53,11 +53,11 @@ void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition 
     } else if (town_actor_control.collider.contact_counts[1] == 0) {
         set_height_and_slope_velocity((position), height, height_data);
     }
-    if (input_state->pressed_buttons & PAD_TRIANGLE) {
+    if (input_state->controller.pressed & PAD_TRIANGLE) {
         begin_town_player_jump(actor, (position), sprite);
         return;
     }
-    if (input_state->pressed_buttons & PAD_CROSS) {
+    if (input_state->controller.pressed & PAD_CROSS) {
         action_result = select_adjacent_source_entry(actor, &town_actor_control.collider);
         if (action_result != 0) {
             if (action_result == 2) {
@@ -86,7 +86,7 @@ void dispatch_actor_interaction_actions(TownPlayerRecord *actor, ObjectPosition 
         }
 
         /* A held direction starts ordinary movement only when no interaction was selected. */
-        if (input_state->buttons & PAD_DIRECTIONS) {
+        if (input_state->controller.held & PAD_DIRECTIONS) {
             initialize_motion_action(actor, position, sprite);
         }
     }

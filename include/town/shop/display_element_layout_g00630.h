@@ -1,6 +1,7 @@
 #ifndef TOWN_SHOP_DISPLAY_ELEMENT_LAYOUT_G00630_H
 #define TOWN_SHOP_DISPLAY_ELEMENT_LAYOUT_G00630_H
-/* Lay out three display elements and complementary values: shared declarations. */
+/* Position the three status display parts and size the bars for current and maximum HP. Each bar's width and X
+ * offset add up to 64. */
 
 #include "common.h"
 #include "shared/item_menu.h"
@@ -12,6 +13,6 @@ extern s32 status_display_shared_sprite_commands[];
 extern SpritePartCommand hp_bar_sprite_commands[];
 
 void *set_hp_bar_fill_width(SpritePartCommand *command, s16 amount);
-void *layout_status_parts_with_hp_bar(ActorRecord *actor, ItemMenuPart **elements, SpritePartCommand *content);
+void *layout_status_parts_with_hp_bar(ActorRecord *actor, ItemMenuPart **elements, SpritePartCommand *texture);
 
 #endif

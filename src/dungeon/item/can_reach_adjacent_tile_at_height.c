@@ -5,10 +5,10 @@
 
 
 /* Checks distinct neighboring positions for equal values or a successful fallback check. */
-s16 can_reach_adjacent_tile_at_height(s16 x0, s16 y0, s16 check_param, s16 x1, s16 y1, s16 unused) {
+s16 can_reach_adjacent_tile_at_height(s16 x0, s16 y0, s16 ground_height, s16 x1, s16 y1, s16 unused) {
     s32 dx;
     s32 dy;
-    u16 query_aux;
+    u16 facing_flags;
     u16 start_x = x0;
     u16 start_y = y0;
     u16 end_x = x1;
@@ -19,13 +19,13 @@ s16 can_reach_adjacent_tile_at_height(s16 x0, s16 y0, s16 check_param, s16 x1, s
         return 0;
     dy = __builtin_abs(y1 - y0);
     if (!(dy >= 2 || dx + dy == 0)) {
-        s16 start_room = find_active_rect_containing_point(start_x, start_y);
-        s16 end_room = find_active_rect_containing_point(end_x, end_y);
+        s16 start_room = find_active_room_at_tile(start_x, start_y);
+        s16 end_room = find_active_room_at_tile(end_x, end_y);
 
         if (start_room == end_room) {
             return 1;
         }
-        if (check_diagonal_side_height((get_rounded_facing_and_rounding_flag(x0, y0, x1, y1, &query_aux) << 16 >> 25) & 0xFFFF, x0, y0, check_param - 0x20) != 0) {
+        if (check_diagonal_side_height((get_rounded_facing_and_rounding_flag(x0, y0, x1, y1, &facing_flags) << 16 >> 25) & 0xFFFF, x0, y0, ground_height - 0x20) != 0) {
             return 1;
         }
     }

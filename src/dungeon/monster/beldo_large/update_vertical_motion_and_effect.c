@@ -7,11 +7,18 @@
 #include "shared/item_ids.h"
 #include "dungeon/level/movement_limits.h"
 
+enum {
+    HIKEWNE_EGG_HOVER = 0,
+    HIKEWNE_EGG_PREPARE_DROP = 1,
+    HIKEWNE_EGG_DROP = 2
+};
 
 
-/* Updates vertical animation and triggers an effect upon reaching the resting height. */
+
+/* Bobs the object above its resting height, then lowers it there, tries to place a HiKewne egg on the floor and
+ * removes the node. */
 void update_hikewne_egg_and_place_on_landing(LinkedObjectPositionBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
-    DungeonItemEntry effect_args;
+    DungeonItemEntry egg;
     s16 world_y;
     s16 world_x;
     s32 phase;
@@ -22,7 +29,7 @@ void update_hikewne_egg_and_place_on_landing(LinkedObjectPositionBody *motion, O
     s16 elapsed;
 
     switch (motion->phase) {
-    case 0:
+    case HIKEWNE_EGG_HOVER:
         frame = motion->bob_counter++;
         phase = (u32)frame << 0x10;
         phase >>= 4;
@@ -31,7 +38,7 @@ void update_hikewne_egg_and_place_on_landing(LinkedObjectPositionBody *motion, O
         position->z.v = position->velocity_z.v + height_offset;
 
         return;
-    case 1:
+    case HIKEWNE_EGG_PREPARE_DROP:
         frame = motion->bob_counter++;
         phase = (u32)frame << 0x10;
         phase >>= 4;
@@ -46,17 +53,17 @@ void update_hikewne_egg_and_place_on_landing(LinkedObjectPositionBody *motion, O
 
         motion->bob_counter = 0; motion->phase++;
         return;
-    case 2:
+    case HIKEWNE_EGG_DROP:
         position->z.v += WORLD_UNITS(2);
         if (position->z.v < position->velocity_z.v) {
             return;
         }
 
         position->z.v = position->velocity_z.v;
-        effect_args.kind = ITEM_KIND_EGG;
-        effect_args.subtype = MONSTER_HIKEWNE;
-        effect_args.amount = 0x32;
-        effect_args.flags = 0;
+        egg.kind = ITEM_KIND_EGG;
+        egg.subtype = MONSTER_HIKEWNE;
+        egg.amount = 0x32;
+        egg.flags = 0;
 
         world_x = position->x.w.i;
         if (world_x - TILE_SIZE / 2 >= 0) {
@@ -73,7 +80,7 @@ void update_hikewne_egg_and_place_on_landing(LinkedObjectPositionBody *motion, O
         tile_y = centered_y >> TILE_SHIFT;
         motion->tile_y = tile_y;
         place_item_at_valid_floor_position(motion->tile_x, tile_y,
-            position->z.w.i, sprite->source, &effect_args);
+            position->z.w.i, sprite->source, &egg);
 
         NODE_MARK_REMOVE(motion);
     }

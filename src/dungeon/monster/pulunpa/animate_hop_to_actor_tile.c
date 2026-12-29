@@ -26,8 +26,8 @@
 
 /* Animate a hop to the actor's tile and finish the action when its timer expires. */
 void animate_hop_to_actor_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    u16 target_distance;
-    s32 tile_origin_y;
+    u16 facing_flags;
+    s32 current_y;
     s32 hop_frames;
     s32 actor_flags;
 
@@ -57,7 +57,7 @@ void animate_hop_to_actor_tile(ActorRecord *body, ObjectPosition *motion, Sprite
                 hop_frames;
             motion->velocity_y.v =
                 ((tile_origin(sprite->tile_y) -
-                  (tile_origin_y = motion->y.w.i - TILE_SIZE / 2)) <<
+                  (current_y = motion->y.w.i - TILE_SIZE / 2)) <<
                  0x10) /
                 body->action_count;
             body->action_work.height =
@@ -99,17 +99,17 @@ void animate_hop_to_actor_tile(ActorRecord *body, ObjectPosition *motion, Sprite
         }
         actor_flags = actor->creature.state_flags;
         if (actor_flags & ACTOR_PLAYER_SIDE) {
-            u16 status_flags;
+            u16 action_flags;
 
-            status_flags = actor->creature.action_flags;
-            if (status_flags & ACTOR_ACTION_PENDING) {
-                actor->creature.action_flags = status_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
+            action_flags = actor->creature.action_flags;
+            if (action_flags & ACTOR_ACTION_PENDING) {
+                actor->creature.action_flags = action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
             }
         } else if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
             if (actor_flags & ACTOR_PLAYER_AWARE) {
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_x, reference_tile_object.tile_y, &target_distance);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
             }
         }
         apply_poison_damage(actor, motion);

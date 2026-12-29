@@ -9,9 +9,7 @@
 #include "town/data.h"
 #include "town/player/action_initializers.h"
 
-/*
- * Selects extended_record_action_direction_frames, clears town_action_reset_byte and entity motion fields, and installs
- * tick_countdown_and_initialize_object with count 16.
+/* Stops the town player, shows extended_record_action_direction_frames and launches the player after 16 ticks.
  */
 void init_sixteen_tick_diagonal_jump_countdown(TownPlayerRecord *player, ObjectPosition *motion_context, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(extended_record_action_direction_frames, player, sprite);

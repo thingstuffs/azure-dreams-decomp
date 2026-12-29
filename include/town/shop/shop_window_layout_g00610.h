@@ -24,9 +24,6 @@ typedef struct ShopWindowWidgets {
     /* 0x78 */ ItemMenuPart *right_child;
 } ShopWindowWidgets;
 
-/* ShopWindow.page_edge_flags: the arrow of a side fades to grey */
-#define SHOP_PAGE_IS_LAST 1
-#define SHOP_PAGE_IS_FIRST 2
 
 /* Shop window state passed by the setup routine to its positioning and row
  * population helpers. Only fields used by those helpers are described here. */
@@ -42,12 +39,11 @@ typedef struct ShopWindow {
     /* 0x20 */ ObjectNodeHeader *owner;
     /* 0x24 */ DungeonItemEntry *items; /* five four-byte entries per displayed page */
     /* 0x28 */ FrameState cursor_record; /* cursor stream initialize_shop_window_layout starts on the cursor widget */
-    /* 0x34 */ u8 header_record[0x60]; /* the header panel's command list (ShopPanelCommands, build_shop_panel_records) */
-    /* 0x94 */ StorageDisplayBlock display; /* the window's display block (initialize_shop_parts; its ramp opens the window) */
+    /* 0x34 */ ShopPanelCommands header_record; /* the header panel's command list (build_shop_panel_records) */
+    /* 0x94 */ MenuDisplayBlock display; /* the window's display block (initialize_shop_parts; its ramp opens the window) */
     /* 0xA4 */ ItemMenuDisplayPosition position;
     /* 0xB0 */ ItemMenuDisplayPosition vector; /* the parts' shared display vector (allocate_shop_window_widgets) */
     /* 0xBC */ ItemMenuDisplayLinks links; /* the node's sprite part: points at display and position */
-    /* 0xC8 */ ItemMenuPart *chain; /* the part chain link_shop_nodes_in_configured_order builds */
     /* 0xCC */ ShopWindowWidgets *widgets; /* the part table: the pool handle allocate_shop_window_widgets stores */
     /* 0xD0 */ void *part_buffers[6]; /* part table, two buffers in each bank and the terminator */
 } ShopWindow;
@@ -56,9 +52,9 @@ extern SpritePartTexture shop_window_sprite_commands[];
 extern FrameNode shop_cursor_template;
 extern SpritePartTexture shop_row_highlight_commands[];
 extern char shop_price_suffix_text[];
-void initialize_shop_parts(ItemMenuDisplayLinks *owner, StorageDisplayBlock *display, ItemMenuDisplayPosition *position);
+void initialize_shop_parts(ItemMenuDisplayLinks *owner, MenuDisplayBlock *display, ItemMenuDisplayPosition *position);
 
 void initialize_shop_window_layout(ShopWindow *ui);
-void initialize_shop_window_state(ShopWindow *r, ObjectNodeHeader *owner, s32 value_08, s32 value_0c, s32 value_10, s32 value_14, DungeonItemEntry *items, s32 value_18);
+void initialize_shop_window_state(ShopWindow *window, ObjectNodeHeader *owner, s32 selected_entry, s32 entry_count, s32 page, s32 last_page, DungeonItemEntry *items, s32 price_mode);
 
 #endif

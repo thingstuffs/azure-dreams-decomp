@@ -6,8 +6,8 @@
 void script_set_loop_counter(MessageWindow *window)
 {
     u8 *input = window->cursor;
-    u8 current = *input;
+    u8 loop_counter = *input;
 
     window->cursor = input + 1;
-    window->loop_counter = current;
+    window->loop_counter = loop_counter;
 }

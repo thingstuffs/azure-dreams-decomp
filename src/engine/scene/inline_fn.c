@@ -19,7 +19,7 @@ void *initialize_scene_object_in_buffer(s32 flags, void *buffer, s16 word_count)
     s32 *tail;
     ObjectNodeHeader *node;
 
-    flags |= 0x80;
+    flags |= NODE_KEEP_STORAGE;
     node = buffer;
     zero_words(node, word_count);
     old_head = active_node_list_head;
@@ -32,10 +32,10 @@ void *initialize_scene_object_in_buffer(s32 flags, void *buffer, s16 word_count)
     node->flags = inline_fn(flags) | 0x4000;
     tail = buffer;
     tail += word_count;
-    if (flags & 6) {
+    if (flags & NODE_SPRITE_MASK) {
         tail -= 0x24 / 4;
         node->sprite = tail;
-    } else if (flags & 0x41) {
+    } else if (flags & NODE_PLAIN_SPRITE_MASK) {
         tail -= 0x18 / 4;
         node->sprite = tail;
     }

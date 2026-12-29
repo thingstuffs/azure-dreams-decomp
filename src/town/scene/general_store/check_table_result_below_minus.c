@@ -2,7 +2,7 @@
 #include "town/scene/record_queries.h"
 #include "town/scene.h"
 
-/* Returns whether the current record value is less than -0x2F. */
-s32 check_table_result_below_minus_47(void) {
+/* Returns whether the player is above Z -47 (integer Z less than -47). */
+s32 is_scene_anchor_z_below_minus_47(void) {
     return get_scene_anchor_z() < -0x2F;
 }

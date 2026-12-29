@@ -6,11 +6,12 @@
 #include "town/devkit/old_minigame_imports.h"
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
+#include "town/minigame/snowball.h"
 
 
 /* Waits for a delay, passes the eight-entry sum to format_decimal_field_space_padded_80058588, and handles a linked cleanup flag. */
 void old_snowball_update_total_text(TextGlyphBody *text) {
-    s16 *value_ptr;
+    s16 *round_count;
     s32 remaining;
     s32 total;
     s16 countdown;
@@ -20,11 +21,11 @@ void old_snowball_update_total_text(TextGlyphBody *text) {
 
     total = 0;
     remaining = 7;
-    value_ptr = collection_round_item_counts_tail;
+    round_count = collection_round_item_counts_tail;
     sequence = text->owner;
     do {
-        total += *value_ptr;
-        value_ptr -= 1;
+        total += *round_count;
+        round_count -= 1;
         remaining -= 1;
     } while (remaining >= 0);
     switch (text->state) {

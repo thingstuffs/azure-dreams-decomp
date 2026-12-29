@@ -33,7 +33,7 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
     contexts = &g_game_work.draw_buffer;
     prim = context->packetCursor;
     scratch->ordering_table = &context->orderTag[0];
-    scratch->input.vz = 0x1000;
+    scratch->input.vz = ONE;
     scratch->translation.vz = 0;
     scratch->vertices[3].vz = 0;
     scratch->vertices[2].vz = 0;

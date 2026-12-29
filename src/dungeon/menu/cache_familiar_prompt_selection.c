@@ -97,7 +97,7 @@ void initialize_familiar_prompt_request(CachedFamiliarPrompt *prompt, ObjectNode
 {
     s32 count;
 
-    prompt->available_slots = get_familiar_menu_state_mask();
+    prompt->available_slot_mask = get_familiar_menu_state_mask();
     count = collect_familiar_actors(GAME_STATE->item_list, prompt->actors);
     prompt->actor_count = count;
     if (count != 0) {
@@ -111,7 +111,7 @@ void initialize_familiar_prompt_request(CachedFamiliarPrompt *prompt, ObjectNode
     build_familiar_backdrop(&prompt->packets->backdrop);
     set_item_panel_height(prompt->packets, 0);
     prompt->assignment_slot = select_familiar_assignment_slot(prompt->actors[prompt->selected_actor_index],
-                                                                    0, prompt->available_slots);
+                                                                    0, prompt->available_slot_mask);
     prompt->owner = owner;
     NODE_HEADER(prompt)->update_callback = advance_familiar_prompt_opening;
 }
@@ -119,17 +119,14 @@ void initialize_familiar_prompt_request(CachedFamiliarPrompt *prompt, ObjectNode
 void poll_familiar_prompt_input(CachedFamiliarPrompt *prompt)
 {
     GameWork *work = &g_game_work;
-    s32 held = work->buttons;
     s32 direction = 0;
     s32 index;
 
-    if (held != 0 && prompt->input_enabled != 0) {
-        s32 pressed = work->pressed_buttons;
-
-        if (pressed & PAD_CIRCLE) {
+    if (work->controller.held != 0 && prompt->input_enabled != 0) {
+        if (work->controller.pressed & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             schedule_familiar_prompt_close(prompt->owner);
-        } else if (pressed & PAD_CROSS) {
+        } else if (work->controller.pressed & PAD_CROSS) {
             SD_Call(AUDIO_ACCEPT);
             if (prompt->actor_count != 0) {
                 if (begin_familiar_assignment(prompt) == 0) {
@@ -140,29 +137,28 @@ void poll_familiar_prompt_input(CachedFamiliarPrompt *prompt)
                 }
                 disable_familiar_prompt_flow_input(prompt->owner);
             }
-        } else if ((held & PAD_DIRECTIONS) && prompt->actor_count != 0) {
+        } else if ((work->controller.held & PAD_DIRECTIONS) && prompt->actor_count != 0) {
             s32 slot;
 
-            if (pressed & PAD_DIRECTIONS) {
+            if (work->controller.pressed & PAD_DIRECTIONS) {
                 prompt->repeat_delay = 0;
-                pressed = work->pressed_buttons;
-                if (pressed & PAD_LEFT) {
+                if (work->controller.pressed & PAD_LEFT) {
                     direction = -5;
-                } else if (pressed & PAD_RIGHT) {
+                } else if (work->controller.pressed & PAD_RIGHT) {
                     direction = 5;
-                } else if (pressed & PAD_UP) {
+                } else if (work->controller.pressed & PAD_UP) {
                     direction = -1;
-                } else if (pressed & PAD_DOWN) {
+                } else if (work->controller.pressed & PAD_DOWN) {
                     direction = 1;
                 }
             } else if (prompt->repeat_delay >= 9) {
-                if (held & PAD_LEFT) {
+                if (work->controller.held & PAD_LEFT) {
                     direction = -5;
-                } else if (held & PAD_RIGHT) {
+                } else if (work->controller.held & PAD_RIGHT) {
                     direction = 5;
-                } else if (held & PAD_UP) {
+                } else if (work->controller.held & PAD_UP) {
                     direction = -1;
-                } else if (held & PAD_DOWN) {
+                } else if (work->controller.held & PAD_DOWN) {
                     direction = 1;
                 }
                 prompt->repeat_delay--;
@@ -174,26 +170,26 @@ void poll_familiar_prompt_input(CachedFamiliarPrompt *prompt)
                 index = advance_index_with_directional_clamp(prompt->selected_actor_index, direction,
                                                               prompt->actor_count);
                 slot = select_familiar_assignment_slot(prompt->actors[index], prompt->assignment_slot,
-                                                              prompt->available_slots);
+                                                              prompt->available_slot_mask);
                 shade_familiar_assignment_slots(prompt->parts, slot);
                 prompt->assignment_slot = slot;
                 move_familiar_prompt_selection(prompt, index);
             }
-        } else if (work->pressed_buttons & (PAD_L2 | PAD_R2)) {
+        } else if (work->controller.pressed & (PAD_L2 | PAD_R2)) {
             s32 slot;
 
             SD_Call(AUDIO_CURSOR_MOVE);
             slot = prompt->assignment_slot;
-            if (work->pressed_buttons & PAD_L2) {
-                if (prompt->available_slots & 2) {
+            if (work->controller.pressed & PAD_L2) {
+                if (prompt->available_slot_mask & 2) {
                     slot = 1;
                 }
-            } else if (prompt->available_slots & 1) {
+            } else if (prompt->available_slot_mask & 1) {
                 slot = 0;
             }
             index = find_familiar_assignment_actor(slot, prompt->selected_actor_index, prompt->actor_count,
                                                           prompt->actors);
-            slot = select_familiar_assignment_slot(prompt->actors[index], slot, prompt->available_slots);
+            slot = select_familiar_assignment_slot(prompt->actors[index], slot, prompt->available_slot_mask);
             move_familiar_prompt_selection(prompt, index);
             shade_familiar_assignment_slots(prompt->parts, slot);
             prompt->assignment_slot = slot;

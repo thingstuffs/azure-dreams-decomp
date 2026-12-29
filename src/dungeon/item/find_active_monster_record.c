@@ -6,7 +6,7 @@
 
 /* Returns the index of the first active room containing the point, with a margin of one tile, or -1. */
 s16 find_padded_rectangle(s32 pos_x, s32 pos_y) {
-    DungeonRoom *record;
+    DungeonRoom *room;
     s32 index;
     s32 initial_count;
     s32 result;
@@ -21,12 +21,12 @@ s16 find_padded_rectangle(s32 pos_x, s32 pos_y) {
         y = pos_y & 0xFFFF;
         count = initial_count;
         do {
-            record = &dungeon_rooms[index];
-            if (record->active != 0) {
-                u16 left = record->x;
-                if (x >= left - 1 && left + record->w >= x) {
-                    u16 top = record->y;
-                    if (y >= top - 1 && top + record->h >= y) {
+            room = &dungeon_rooms[index];
+            if (room->active != 0) {
+                u16 left = room->x;
+                if (x >= left - 1 && left + room->w >= x) {
+                    u16 top = room->y;
+                    if (y >= top - 1 && top + room->h >= y) {
                         result = (s16)index;
                         return result;
                     }

@@ -22,7 +22,7 @@ void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin
     u16 angle;
     s32 direction_index;
     ObjectPosition *coords;
-    SpriteFrameState *object_data;
+    SpriteFrameState *sprite;
     ObjectNodeHeader *object;
     OffsetMotionObjectBody *motion;
     void *body_storage;
@@ -34,13 +34,13 @@ void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin
         if ((object != NULL) &&
             ((body_storage = NODE_BODY(object),
               motion = body_storage,
-              object_data = object->sprite,
+              sprite = object->sprite,
               coords = object->position,
               object->update_callback = &update_offset_motion_object,
-              object_data->scale_y = 0x400,
-              object_data->scale_x = 0x400,
-              object_data->color.word = COLOR_NEUTRAL,
-              object_data->animation_resource = source_sprite->animation_resource,
+              sprite->scale_y = 0x400,
+              sprite->scale_x = 0x400,
+              sprite->color.word = COLOR_NEUTRAL,
+              sprite->animation_resource = source_sprite->animation_resource,
               coords->x.w.i = origin->x.w.i + position_offset.vx,
               coords->y.w.i = origin->y.w.i + position_offset.vy,
               coords->z.w.i = origin->z.w.i + position_offset.vz,
@@ -49,13 +49,13 @@ void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin
               coords->velocity_y.w.i = dir_step_y[direction_index],
               motion->remaining_ticks = 0x10,
               motion->facing_source = &parent_data->creature.facing,
-              select_sprite_entry(object_data, 0x45, 0),
+              select_sprite_entry(sprite, 0x45, 0),
               register_node(object, &draw_linked_record_chain),
               angle = (VIEW_DIRECTION(*motion->facing_source) + 2) << DIRECTION_SHIFT,
-              object_data->angle_y = angle,
+              sprite->angle_y = angle,
               angle == ANGLE_QUARTER_TURN) ||
              (angle == 3 * ANGLE_QUARTER_TURN))) {
-            object_data->angle_y = angle + ANGLE_STEP / 2;
+            sprite->angle_y = angle + ANGLE_STEP / 2;
         }
     }
 }

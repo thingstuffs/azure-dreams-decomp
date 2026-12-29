@@ -22,7 +22,8 @@ typedef struct Ent Ent;
 
 typedef long long s64;
 
-/* Selects a target in the facing direction and initializes the entity action state. */
+/* Starts the player's attack on the tile ahead, with or without a target; an option keeps a seeing, unconfused
+ * player from hitting a party member. */
 s16 begin_front_tile_attack(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 direction;
     ActorRecord *target;

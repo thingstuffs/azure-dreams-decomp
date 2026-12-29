@@ -6,7 +6,7 @@
 #include "dungeon/system.h"
 
 
-/* Format an entity message or dispatch its alternate message. */
+/* Shows the actor's name followed by Cyclone's alternate message if asked, else by its primary one. */
 void show_entity_message(s32 alternate_message, ActorRecord *entity)
 {
     void *text_ctx;

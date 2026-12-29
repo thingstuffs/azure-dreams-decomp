@@ -17,9 +17,9 @@
 /* ActorRecord.action_phase of the attack. */
 enum HikewneAttackPhase {
     HIKEWNE_ATTACK_PAUSE = 0, /* wait five ticks; off screen go on at once */
-    HIKEWNE_ATTACK_WAIT_LANDING = 1, /* wait for the height to reach 0, then set the attack frames */
+    HIKEWNE_ATTACK_WAIT_BOB_END = 1, /* wait for the bob offset to be 0 (no wait off screen); set the attack frames */
     HIKEWNE_ATTACK_STRIKE = 2, /* do the damage at tick 9, off screen at once */
-    HIKEWNE_ATTACK_STEP_ON = 3, /* only step on to the next phase */
+    HIKEWNE_ATTACK_STEP_ON = 3, /* reset the timer and go on to FINISH in the same tick */
     HIKEWNE_ATTACK_FINISH = 4, /* end the animation, spend MP, give control back */
 };
 
@@ -43,7 +43,7 @@ void update_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         body->action_timer = 0; body->action_phase++;
         return;
 
-    case HIKEWNE_ATTACK_WAIT_LANDING:
+    case HIKEWNE_ATTACK_WAIT_BOB_END:
         if (body->action_work.parts.high != 0 &&
             !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;

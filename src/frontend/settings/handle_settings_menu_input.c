@@ -13,28 +13,45 @@
 #include "slus/saved_volume_scales_data.h"
 #include "shared/pad_state.h"
 
+enum {
+    SETTINGS_ROW_PARTY_ATTACK = 0,
+    SETTINGS_ROW_SEQUENCE = 1,
+    SETTINGS_ROW_EFFECTS = 2,
+    SETTINGS_ROW_CD = 3,
+    SETTINGS_ROW_RED = 4,
+    SETTINGS_ROW_GREEN = 5,
+    SETTINGS_ROW_BLUE = 6
+};
+enum {
+    SETTINGS_BEGIN = 0,
+    SETTINGS_FADE_IN = 1,
+    SETTINGS_EDIT = 2,
+    SETTINGS_BEGIN_EXIT = 3,
+    SETTINGS_FADE_OUT = 4
+};
+
 /* Handles the options menu, adjusting audio levels and applying display settings. */
 void handle_settings_menu_input(SettingsScreenBody *menu)
 {
     GameWork *pad = &g_game_work;
     s32 buttons;
-    s32 step;
-    s32 value;
+    s32 step_or_mode;
+    s32 channel_or_color;
 
     animation_tick_scale = 1;
     switch (menu->state) {
-    case 0:
+    case SETTINGS_BEGIN:
         menu->state++;
         /* fallthrough */
-    case 1:
+    case SETTINGS_FADE_IN:
         if (render_screen_fade_decreasing_intensity(&menu->fade) == 0) {
             return;
         }
         menu->timer = 300;
         menu->state++;
         return;
-    case 2:
-        buttons = pad->pressed_buttons;
+    case SETTINGS_EDIT:
+        buttons = pad->controller.pressed;
         if (buttons & PAD_UP) {
             SD_Call(AUDIO_CURSOR_MOVE);
             menu->row = (menu->row + 6) % 7;
@@ -42,7 +59,7 @@ void handle_settings_menu_input(SettingsScreenBody *menu)
             SD_Call(AUDIO_CURSOR_MOVE);
             menu->row = (menu->row + 1) % 7;
         } else if (buttons & (PAD_RIGHT | PAD_LEFT)) {
-            if (menu->row == 0) {
+            if (menu->row == SETTINGS_ROW_PARTY_ATTACK) {
                 SD_Call(AUDIO_CURSOR_MOVE);
                 if (menu->flags & 2) {
                     menu->flags &= ~2;
@@ -51,24 +68,24 @@ void handle_settings_menu_input(SettingsScreenBody *menu)
                 }
             }
         }
-        buttons = pad->buttons;
-        step = -8;
+        buttons = pad->controller.held;
+        step_or_mode = -8;
         if (!(buttons & PAD_LEFT)) {
-            step = ((buttons & PAD_RIGHT) != 0) * 8;
+            step_or_mode = ((buttons & PAD_RIGHT) != 0) * 8;
         }
-        if (step != 0) {
+        if (step_or_mode != 0) {
             switch (menu->row) {
-            case 1:
-            case 2:
-            case 3:
-                value = menu->row - 1;
-                volume_slider_levels[value] += step;
-                if (volume_slider_levels[value] < 0) {
-                    volume_slider_levels[value] = 0;
-                } else if (volume_slider_levels[value] > 0x100) {
-                    volume_slider_levels[value] = 0x100;
+            case SETTINGS_ROW_SEQUENCE:
+            case SETTINGS_ROW_EFFECTS:
+            case SETTINGS_ROW_CD:
+                channel_or_color = menu->row - 1;
+                volume_slider_levels[channel_or_color] += step_or_mode;
+                if (volume_slider_levels[channel_or_color] < 0) {
+                    volume_slider_levels[channel_or_color] = 0;
+                } else if (volume_slider_levels[channel_or_color] > 0x100) {
+                    volume_slider_levels[channel_or_color] = 0x100;
                 }
-                if (value == 1) {
+                if (channel_or_color == 1) {
                     SD_Call(AUDIO_COINS);
                 }
                 saved_sequence_volume_scale = volume_slider_levels[0] < 0x100 ? volume_slider_levels[0] << 7 : 0x7FFF;
@@ -78,34 +95,34 @@ void handle_settings_menu_input(SettingsScreenBody *menu)
                 sound_set_voice_gain_scale(saved_voice_gain_scale);
                 sound_set_cd_playback_volume_scale(saved_cd_playback_volume_scale);
                 break;
-            case 4:
-            case 5:
-            case 6:
-                value = menu->row - 4;
-                menu->color_channels[value] += step;
-                if (menu->color_channels[value] < 0) {
-                    menu->color_channels[value] = 0;
-                } else if (menu->color_channels[value] > 0x100) {
-                    menu->color_channels[value] = 0x100;
+            case SETTINGS_ROW_RED:
+            case SETTINGS_ROW_GREEN:
+            case SETTINGS_ROW_BLUE:
+                channel_or_color = menu->row - 4;
+                menu->color_channels[channel_or_color] += step_or_mode;
+                if (menu->color_channels[channel_or_color] < 0) {
+                    menu->color_channels[channel_or_color] = 0;
+                } else if (menu->color_channels[channel_or_color] > 0x100) {
+                    menu->color_channels[channel_or_color] = 0x100;
                 }
                 break;
             }
         }
-        if ((pad->buttons & (PAD_L2 | PAD_R1)) == 9 && (pad->pressed_buttons & PAD_R2)) {
+        if ((pad->controller.held & (PAD_L2 | PAD_R1)) == 9 && (pad->controller.pressed & PAD_R2)) {
             menu->blend_mode = (menu->blend_mode + 1) & 3;
         }
-        if (!(pad->pressed_buttons & (PAD_CROSS | PAD_START))) {
+        if (!(pad->controller.pressed & (PAD_CROSS | PAD_START))) {
             return;
         }
-        step = menu->blend_mode << 5;
-        value = GAME_STATE->options.option_color & 0xFF000000;
-        value += (menu->color_channels[0] < 0x100 ? menu->color_channels[0] : 0xFF) +
+        step_or_mode = menu->blend_mode << 5;
+        channel_or_color = GAME_STATE->options.option_color & 0xFF000000;
+        channel_or_color += (menu->color_channels[0] < 0x100 ? menu->color_channels[0] : 0xFF) +
                  (menu->color_channels[1] < 0x100 ? menu->color_channels[1] << 8 : 0xFF00) +
                  (menu->color_channels[2] < 0x100 ? menu->color_channels[2] << 16 : 0xFF0000);
-        if (GAME_STATE->options.draw_mode != step) {
+        if (GAME_STATE->options.draw_mode != step_or_mode) {
             runtime_state_restore_requested = 1;
         }
-        if (GAME_STATE->options.option_color != value) {
+        if (GAME_STATE->options.option_color != channel_or_color) {
             runtime_state_restore_requested = 1;
         }
         if (menu->flags & 2) {
@@ -116,10 +133,10 @@ void handle_settings_menu_input(SettingsScreenBody *menu)
             runtime_state_restore_requested = 1;
         }
         if (runtime_state_restore_requested == 1) {
-            GAME_STATE->options.draw_mode = step;
-            object_flag_block.saved_draw_mode = step;
-            GAME_STATE->options.option_color = value;
-            saved_option_color = value;
+            GAME_STATE->options.draw_mode = step_or_mode;
+            object_flag_block.saved_draw_mode = step_or_mode;
+            GAME_STATE->options.option_color = channel_or_color;
+            saved_option_color = channel_or_color;
             if (menu->flags & 2) {
                 GAME_STATE->options.toggle_flags &= ~1;
             } else {
@@ -130,13 +147,13 @@ void handle_settings_menu_input(SettingsScreenBody *menu)
         menu->flags |= 0x8000;
         menu->state++;
         return;
-    case 3:
+    case SETTINGS_BEGIN_EXIT:
         SD_Call(0x1200);
         menu->fade.elapsed_frames = 0;
         menu->fade.duration = 0x10;
         menu->state++;
         /* fallthrough */
-    case 4:
+    case SETTINGS_FADE_OUT:
         if (render_screen_fade_increasing_intensity(&menu->fade) == 0) {
             return;
         }

@@ -1,9 +1,9 @@
-/* ground input fallback. */
 #include "town/player/ground_input_fallback_g00532.h"
 #include "town/player.h"
 #include "town/player/position.h"
 #include "shared/pad_state.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "town/player/action_initializers.h"
 
 /* Player update: moves over the ground, starting a fall off a drop, starts an action on Triangle and records a held
  * direction. */
@@ -24,11 +24,11 @@ void update_actor_ground_and_input(TownPlayerRecord *controller, ObjectPosition 
             set_height_and_slope_velocity(position, ground_height, &position_query_scratch);
         }
     }
-    if (input_state->pressed_buttons & PAD_TRIANGLE) {
+    if (input_state->controller.pressed & PAD_TRIANGLE) {
         begin_town_player_jump(controller, position, sprite);
         return;
     }
-    if (input_state->buttons & PAD_DIRECTIONS) {
+    if (input_state->controller.held & PAD_DIRECTIONS) {
         store_input_angle(controller);
     }
 }
@@ -37,13 +37,13 @@ void update_actor_ground_and_input(TownPlayerRecord *controller, ObjectPosition 
  * the player is not moving. */
 void update_player_until_circle_release_or_stop(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite) {
     void *previous_action;
-    GameWork *state = &g_game_work;
+    GameWork *game_work = &g_game_work;
 
     previous_action = player->action_callback;
     update_actor_ground_and_input(player, (motion), sprite);
 
     if (previous_action == player->action_callback) {
-        if (!(state->buttons & PAD_CIRCLE)) {
+        if (!(game_work->controller.held & PAD_CIRCLE)) {
             start_player_standing(player, motion, sprite);
             return;
         }
@@ -58,13 +58,13 @@ void update_player_until_circle_release_or_stop(TownPlayerRecord *player, Object
 /* Updates ground and input; if that left the action unchanged and circle is not held, calls
  * start_player_standing. */
 void update_player_until_circle_release(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
-    GameWork *state;
+    GameWork *game_work;
     void *old_action;
 
-    state = &g_game_work;
+    game_work = &g_game_work;
     old_action = player->action_callback;
     update_actor_ground_and_input(player, (position), sprite);
-    if ((old_action == player->action_callback) && !(state->buttons & PAD_CIRCLE)) {
+    if ((old_action == player->action_callback) && !(game_work->controller.held & PAD_CIRCLE)) {
         start_player_standing(player, position, sprite);
     }
 }

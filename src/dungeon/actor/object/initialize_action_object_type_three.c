@@ -11,10 +11,6 @@
 #include "town.h"
 
 
-/*
- * Selects expiring_movement_direction_frames, installs update_movement_and_expire_state, and sets the
- * action count to 3.
- */
 void begin_player_movement_for_three_ticks(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(expiring_movement_direction_frames, player, sprite);
     player->action_callback = update_movement_and_expire_state;
@@ -22,8 +18,8 @@ void begin_player_movement_for_three_ticks(TownPlayerRecord *player, ObjectPosit
 }
 
 /*
- * Dispatches the mode-selected sound, sets the position's height step to 17 units upward, selects action_state_direction_frames, and installs
- * steer_player_jump_to_apex with count zero.
+ * Plays the jump sound (another while overlay_height_in_range is set), sets an upward speed of 17 units,
+ * selects action_state_direction_frames, and installs steer_player_jump_to_apex with count zero.
  */
 void begin_town_player_jump(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     play_sound_by_height_range();
@@ -39,7 +35,6 @@ void begin_player_fall_after_jump(TownPlayerRecord *player, ObjectPosition *unus
     player->timer = 0;
 }
 
-/* Selects landing_direction_frames, installs handle_interactions_until_idle_timeout, and sets the action count to 6. */
 void begin_six_tick_player_landing(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(landing_direction_frames, player, sprite);
     player->action_callback = handle_interactions_until_idle_timeout;
@@ -56,8 +51,8 @@ void initialize_action_object(TownPlayerRecord *player, ObjectPosition *unused_p
 }
 
 /*
- * Stores the shared angle, selects movement_action_direction_frames, and installs update_actor_movement_actions with
- * count 6.
+ * Faces the player the way the pad points (if it does), selects movement_action_direction_frames, and installs
+ * update_actor_movement_actions with count 6.
  */
 void initialize_movement_actions(TownPlayerRecord *player, s32 setup_arg, SpriteFrameState *sprite, s32 setup_extra) {
     store_input_angle(player);
@@ -66,10 +61,8 @@ void initialize_movement_actions(TownPlayerRecord *player, s32 setup_arg, Sprite
     player->timer = 6;
 }
 
-/*
- * Plays sound 0x50B, stores the shared angle, selects input_action_direction_frames, and installs
- * update_actor_input_actions.
- */
+/* Play sound 0x50B and face the input direction relative to the camera if one was given. Start the action with
+ * input_action_direction_frames and update_actor_input_actions. */
 void begin_town_player_input_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     SD_Call(0x50B);
     store_input_angle(player);
@@ -95,16 +88,15 @@ void begin_town_player_pickup(TownPlayerRecord *player, ObjectPosition *unused_p
     player->timer = 6;
 }
 
-/* Selects movement_interaction_direction_frames and installs update_actor_movement_and_interaction. */
+/* Puts the town player into the standing state with a carried object: its pose and
+ * update_actor_movement_and_interaction. */
 void begin_town_player_carry(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(movement_interaction_direction_frames, player, sprite);
     player->action_callback = update_actor_movement_and_interaction;
 }
 
-/*
- * Sets the step sound timer to 6, stores the shared angle, selects position_interaction_direction_frames, and installs
- * update_actor_position_and_interaction.
- */
+/* Sets the step sound timer to six and updates the player's facing if a direction is held. Selects the interaction
+ * frames and starts update_actor_position_and_interaction. */
 void initialize_actor_position_interaction_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     player->step_sound_timer = 6;
     store_input_angle(player);
@@ -112,10 +104,8 @@ void initialize_actor_position_interaction_action(TownPlayerRecord *player, Obje
     player->action_callback = update_actor_position_and_interaction;
 }
 
-/*
- * Dispatches the mode-selected sound, sets the position's height step to 17 units upward, selects input_object_direction_frames, and installs
- * steer_rising_player_and_check_throw.
- */
+/* Play the sound chosen by the height flag and jump upward at 17 units per tick while carrying. Use
+ * input_object_direction_frames and steer_rising_player_and_check_throw. */
 void begin_town_jump_while_carrying(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     play_sound_by_height_range();
     position->velocity_z.v = WORLD_UNITS(-17);
@@ -123,7 +113,7 @@ void begin_town_jump_while_carrying(TownPlayerRecord *player, ObjectPosition *po
     player->action_callback = steer_rising_player_and_check_throw;
 }
 
-/* Selects threshold_interaction_direction_frames and installs update_threshold_object_with_interaction. */
+/* Starts the town player's fall: its direction frames and update_threshold_object_with_interaction. */
 void begin_town_player_fall(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(threshold_interaction_direction_frames, player, sprite);
     player->action_callback = update_threshold_object_with_interaction;
@@ -135,10 +125,8 @@ void init_radial_effects_action(TownPlayerRecord *player, ObjectPosition *unused
     player->action_callback = update_actor_movement_with_radial_effects;
 }
 
-/*
- * Stores the shared angle, selects throw_direction_frames, and installs
- * update_player_slide_until_actions_resume with count 6.
- */
+/* Face the camera-adjusted input direction if given and select throw_direction_frames. Start the player's slide
+ * after the throw with six ticks on the timer. */
 void begin_town_player_throw(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     store_input_angle(player);
     dispatch_selected_entry_if_nonzero(throw_direction_frames, player, sprite);

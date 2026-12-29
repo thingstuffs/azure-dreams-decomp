@@ -117,7 +117,7 @@ typedef struct FloorCarry {
     u8 item_list[CARRIED_ITEM_COUNT];            /* 0x0A4 items[] index of each list entry, 0xFF none */
     u8 familiar_slots[CARRIED_ITEM_COUNT];       /* 0x0B8 familiar_record_storage index, 0xFF none */
     FamiliarRecord familiar_records[FAMILIAR_RECORD_COUNT]; /* 0x0CC copy of familiar_record_storage (0xAF0) */
-    u16 luck_phase;                                /* 0xBBC copy of player +0xF8 */
+    u16 luck_phase;                                /* 0xBBC the player's luck_phase, carried to the next floor */
     u8 familiar_items[2];                         /* 0xBBE items[] index held by each familiar slot */
     u8 unk_BC0[4];
     s32 dungeon_money;                            /* 0xBC4 gold picked up in the tower (player +0xFC); added to town_money on return */
@@ -125,7 +125,7 @@ typedef struct FloorCarry {
 
 typedef struct GameState {
     u8 card_header[0x200];        /* 0x0000 card file header: magic word, title +0x04, CLUT +0x60, 3 icon frames +0x80 */
-    u8 unk_0200[4];
+    u8 slot_header[4];            /* 0x0200 marker word of the save slot's 128-byte header (CardSaveSlot), which runs on from here */
     s32 checksum;                 /* 0x0204 XOR of 0x177E words from +0x208 */
     s16 dungeon_save_marker;      /* 0x0208 1 when the save mode is 2 (card title "D" or "T"); a load clears it in the card file */
     s16 dungeon_exit_pending;        /* 0x020A same (mode == 2) value; when a loaded save enters the town with it set, dispatch_town_transition clears it and calls delete_items_and_reset_state */
@@ -140,7 +140,7 @@ typedef struct GameState {
     char kewne_name[16];          /* 0x0238 default "Kewne" */
     DungeonItemEntry items[CARRIED_ITEM_COUNT];   /* 0x0248 */
     DungeonItemEntry pickup_item; /* 0x0298 */
-    DungeonItemEntry *item_list[CARRIED_ITEM_COUNT + 1]; /* 0x029C town_item_list, up to 20 entries plus a terminator slot */
+    DungeonItemEntry *item_list[CARRIED_ITEM_COUNT + 1]; /* 0x029C up to 20 entries plus a terminator slot */
     TownSlotSnapshot item_monsters[FAMILIAR_RECORD_COUNT]; /* 0x02F0 */
     DungeonItemEntry town_monster_entries[TOWN_MONSTER_COUNT]; /* 0x0980 */
     TownSlotSnapshot town_monsters[TOWN_MONSTER_COUNT]; /* 0x0A80 monster hut records */
@@ -161,7 +161,8 @@ typedef struct GameState {
     u32 deepest_floor;            /* 0x2D60 */
     u8 unk_2D64[4];
     u32 unk_2D68;                 /* an amount the town compares with 10000 and 20000 */
-    u8 familiar_slot_state[2];        /* 0x2D6C copy of player +0xFA..+0xFB */
+    u8 familiar_slot_state[2];        /* 0x2D6C the player's familiar_slot_state, saved with the floor snapshot and
+                                       * read back by floor setup */
     u8 message_speed;             /* 0x2D6E */
     u8 pad_2D6F;
     u32 event_flags[0x104];       /* 0x2D70 resident flag bitmap; script ids reach 5327 (word 166), the rest is an upper bound */

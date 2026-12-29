@@ -53,7 +53,7 @@ void dispatch_selfi_actions(ActorRecord *actor, ObjectPosition *position, Sprite
             return;
         }
     }
-    sprite->room_index = find_active_rect_containing_point(sprite->tile_x,
+    sprite->room_index = find_active_room_at_tile(sprite->tile_x,
         sprite->tile_y);
     if (entity->creature.pending_turn_updates > 0) {
         if (entity->creature.state_flags & ACTOR_PARALYZED) {

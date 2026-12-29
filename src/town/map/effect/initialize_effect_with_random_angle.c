@@ -35,11 +35,11 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
     TownObjectRecord *child_core;
     ObjectNodeHeader **child_list;
     LitMeshSprite *mesh;
-    SpriteFrameState *texture_prim;
+    SpriteFrameState *child_sprite;
     ObjectPosition *child_pos;
 
     NODE_HEADER(effect)->update_callback = spin_object_until_outside_bounds;
-    effect->unk_66 = rand() % 0x1000;
+    effect->work_66 = rand() % ANGLE_FULL_TURN;
 
     effect->work_97 = 0;
     for (child_index = 0; child_index < 4; child_index++) {
@@ -50,7 +50,7 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
             spawn_entry = effect->spawn_entry;
             child_core = NODE_BODY(child_obj);
             child_core->parent = effect;
-            child_core->unk_66 = 0;
+            child_core->work_66 = 0;
             child_core->work_97 = child_index;
             child_core->spawn_entry = spawn_entry;
             mesh = (LitMeshSprite *)child_obj->sprite;
@@ -81,13 +81,13 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
             child_core->parent = effect;
             child_core->work_97 = child_index;
             child_core->spawn_entry = spawn_entry;
-            texture_prim = child_obj->sprite;
-            texture_prim->source = map_particle_first_sprite_entries;
-            texture_prim->color.c.r = texture_prim->color.c.g = texture_prim->color.c.b = COLOR_NEUTRAL_LEVEL;
-            texture_prim->angle_x = 0x370;
-            texture_prim->angle_y = 0;
-            texture_prim->angle_z = effect->unk_66 + (child_index << 10);
-            texture_prim->scale_x = texture_prim->scale_y = ONE;
+            child_sprite = child_obj->sprite;
+            child_sprite->source = map_particle_first_sprite_entries;
+            child_sprite->color.c.r = child_sprite->color.c.g = child_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+            child_sprite->angle_x = 0x370;
+            child_sprite->angle_y = 0;
+            child_sprite->angle_z = effect->work_66 + (child_index << 10);
+            child_sprite->scale_x = child_sprite->scale_y = ONE;
             child_pos = child_obj->position;
             child_pos->x.v = origin->x.v;
             sprite_y = origin->y.v;
@@ -106,13 +106,13 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
         child_core = NODE_BODY(child_obj);
         child_core->parent = effect;
         child_core->spawn_entry = spawn_entry;
-        texture_prim = child_obj->sprite;
-        texture_prim->source = map_particle_second_sprite_entries;
-        texture_prim->color.c.r = texture_prim->color.c.g = texture_prim->color.c.b = COLOR_NEUTRAL_LEVEL;
-        texture_prim->angle_x = 0x370;
-        texture_prim->angle_y = 0;
-        texture_prim->angle_z = effect->unk_66;
-        texture_prim->scale_x = texture_prim->scale_y = ONE;
+        child_sprite = child_obj->sprite;
+        child_sprite->source = map_particle_second_sprite_entries;
+        child_sprite->color.c.r = child_sprite->color.c.g = child_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+        child_sprite->angle_x = 0x370;
+        child_sprite->angle_y = 0;
+        child_sprite->angle_z = effect->work_66;
+        child_sprite->scale_x = child_sprite->scale_y = ONE;
         child_pos = child_obj->position;
         child_pos->x.v = origin->x.v;
         overlay_y = origin->y.v;
@@ -133,7 +133,7 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
         mesh->scale[0] = ONE;
         mesh->scale[1] = ONE;
         mesh->scale[2] = ONE;
-        mesh->rotation[2] = effect->unk_66;
+        mesh->rotation[2] = effect->work_66;
         mesh->color.c.r = g_game_work.view.tint.parts.r;
         mesh->color.c.g = g_game_work.view.tint.parts.g;
         mesh->color.c.b = g_game_work.view.tint.parts.b;

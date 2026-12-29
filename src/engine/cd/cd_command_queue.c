@@ -18,6 +18,12 @@
 #include "engine/cd_commands.h"
 #include "sdk/libetc.h"
 
+enum { CD_RESULT_BYTES = 8 };
+enum { CD_LOCATION_BYTES = 4 };
+enum { CD_COMMAND_MASK = 0xFF };
+enum { CD_TAIL_HIGH_MASK = 0xFFFF0000 };
+enum { CD_RETRY_WINDOW_MASK = 0x7FFF };
+
 u8 cd_command_read_index = 0;
 u8 cd_command_mode_byte = 0;
 u32 *cd_read_tail_word_address = 0;
@@ -35,7 +41,7 @@ void set_byte_one(unsigned char *flag)
     *flag = 1;
 }
 
-/* Reset the global state fields and initialize the status bytes to 2 and 255. */
+/* Empties the CD command queue, clears the driver status and retry counters, and marks no command in progress. */
 void reset_cd_command_retry_state(void) {
     cd_command_status_flags[0] = 2;
     cd_command_phase[0] = CD_PHASE_IDLE;
@@ -55,21 +61,21 @@ void reset_cd_command_retry_state(void) {
 CdQueueEntry *enqueue_cd_command_record(s16 entry_type, void *entry_value, void *payload)
 {
     u8 write_index;
-    u8 *queue_index = &cd_command_write_index;
-    u8 *wait_index;
+    u8 *write_cursor = &cd_command_write_index;
+    u8 *wait_cursor;
 
-    if (((cd_command_write_index + 1) & (CD_QUEUE_LENGTH - 1)) == queue_index[-1]) {
-        wait_index = queue_index;
+    if (((cd_command_write_index + 1) & (CD_QUEUE_LENGTH - 1)) == write_cursor[-1]) {
+        wait_cursor = write_cursor;
         do {
             service_cd_command_queue();
-        } while (((cd_command_write_index + 1) & (CD_QUEUE_LENGTH - 1)) == wait_index[-1]);
+        } while (((cd_command_write_index + 1) & (CD_QUEUE_LENGTH - 1)) == wait_cursor[-1]);
     }
 
     write_index = cd_command_write_index;
     cd_command_records[write_index].command = entry_type;
-    cd_command_records[write_index].argument.sector = (u32)entry_value;
+    cd_command_records[write_index].argument.value = entry_value;
     cd_command_records[write_index].parameters.command.stream_flag = 0;
-    if ((entry_type & 0xFF) == CD_QUEUE_CALLBACK) {
+    if ((entry_type & CD_COMMAND_MASK) == CD_QUEUE_CALLBACK) {
         /* BYTES: the member named directly changes how the address of the entry is computed. */
         void **argument = &cd_command_records[write_index].parameters.callback_argument;
 
@@ -92,7 +98,7 @@ CdQueueEntry *Control_CD(s32 event_code, void *event_data, void *payload)
 {
     CdQueueEntry *result;
 
-    switch (event_code & 0xFF) {
+    switch (event_code & CD_COMMAND_MASK) {
     case CD_QUEUE_DROPPED:
         return enqueue_cd_command_record(CD_QUEUE_DROPPED, 0, 0);
     case CdlSetloc:
@@ -102,8 +108,12 @@ CdQueueEntry *Control_CD(s32 event_code, void *event_data, void *payload)
         return enqueue_cd_command_record(CD_QUEUE_CALLBACK, event_data, payload);
     case CdlReadN:
     case 0xFE:
-        cd_last_requested_location = ((CdReadCommand *)event_data)->location;
+    {
+        const CdReadCommand *command = event_data;
+
+        cd_last_requested_location = command->location;
         return enqueue_cd_command_record((u8)event_code, event_data, payload);
+    }
     case CdlPause:
     case CD_QUEUE_UNSET_RING:
         return enqueue_cd_command_record((u8)event_code, 0, 0);
@@ -154,6 +164,18 @@ void cd_inc_retry_counters(void)
 
 #define CDBUF (cd_command_result.bytes)
 
+/* Queue bytes in address order are read index, write index, status and phase. */
+#define CD_QUEUE_HEAD(phase) ((phase)[-3])
+
+/* Used at the start of a command case in the idle switch. */
+#define CD_POLL_OR_BREAK(result, buffer) { \
+    (result) = CdSync(1, (buffer)); \
+    if ((result) == CdlNoIntr) \
+        break; \
+    if ((result) == CdlDiskError) \
+        cd_inc_retry_counters(); \
+}
+
 /* Processes queued CD commands and advances pending reads and drive operations. */
 void service_cd_command_queue(void)
 {
@@ -164,7 +186,7 @@ void service_cd_command_queue(void)
     u8  status;
     int head_index;
     u8  location[8];
-    u8  sync_status[8];
+    u8  sync_status[CD_RESULT_BYTES];
 
 process_queue:
     driver = &cd_driver_prefix[0];
@@ -187,30 +209,14 @@ process_queue:
                 goto process_queue;
 
             case CdlNop:
-                sync_result = CdSync(1, sync_status);
-                if (sync_result == 0)
-                    break;
-                {
-                    int disk_error;
-                    disk_error = CdlDiskError;
-                    if (sync_result == disk_error)
-                        cd_inc_retry_counters();
-                }
+                CD_POLL_OR_BREAK(sync_result, sync_status);
                 cd_command_status_flags[0] = 2;
                 driver->status = 2;
                 cd_command_read_index++;
                 break;
 
             case CdlSetloc:
-                sync_result = CdSync(1, sync_status);
-                if (sync_result == 0)
-                    break;
-                {
-                    int disk_error;
-                    disk_error = CdlDiskError;
-                    if (sync_result == disk_error)
-                        cd_inc_retry_counters();
-                }
+                CD_POLL_OR_BREAK(sync_result, sync_status);
                 cd_command_status_flags[0] = 0;
                 driver->status = 0;
                 command = &queue[cd_command_read_index];
@@ -225,38 +231,30 @@ process_queue:
                 CdReadCommand *read_info;
                 u32 read_word, sector_count;
                 u32 *read_buffer;
-                sync_result = CdSync(1, sync_status);
-                if (sync_result == 0)
-                    break;
-                {
-                    int disk_error;
-                    disk_error = CdlDiskError;
-                    if (sync_result == disk_error)
-                        cd_inc_retry_counters();
-                }
+                CD_POLL_OR_BREAK(sync_result, sync_status);
                 cd_command_status_flags[0] = 0;
                 driver->status = 0;
                 command = &queue[cd_command_read_index];
                 read_info = command->argument.read;
                 read_word = read_info->sectors_and_destination;
-                read_buffer = (u32 *)(read_word & 0x7FFFFF);
+                read_buffer = (u32 *)(read_word & CD_READ_ADDRESS_MASK);
                 if (read_buffer == 0)
                     read_buffer = gpu_scratch_write_pointer;
                 else
-                    read_buffer = (u32 *)((read_word & 0x7FFFFF) | 0x80000000);
-                sector_count = read_info->sectors_and_destination >> 23;
+                    read_buffer = (u32 *)((read_word & CD_READ_ADDRESS_MASK) | 0x80000000);
+                sector_count = read_info->sectors_and_destination >> CD_READ_SECTOR_SHIFT;
                 if (sector_count == 0) {
-                    u8 *state_ptr = &cd_command_phase[0];
+                    u8 *phase = cd_command_phase;
                     cd_command_phase[0] = CD_PHASE_IDLE;
-                    state_ptr[-3] += 1;
+                    CD_QUEUE_HEAD(phase)++;
                     break;
                 }
                 cd_read_tail_word_address = read_buffer + (sector_count << 9) - 1;
-                cd_command_mode_byte = 0x80;
+                cd_command_mode_byte = CdlModeSpeed;
                 if (CdControl(CdlSetmode, &cd_command_phase[1], 0) == 0)
                     return;
                 sync_result = CdSync(1, sync_status);
-                if (sync_result != 0) {
+                if (sync_result != CdlNoIntr) {
                     int disk_error;
                     disk_error = CdlDiskError;
                     if (sync_result == disk_error) {
@@ -268,7 +266,7 @@ process_queue:
                 if (CdControl(CdlSetloc, location, 0) == 0)
                     return;
                 sync_result = CdSync(1, sync_status);
-                if (sync_result != 0) {
+                if (sync_result != CdlNoIntr) {
                     int disk_error;
                     disk_error = CdlDiskError;
                     if (sync_result == disk_error) {
@@ -276,22 +274,14 @@ process_queue:
                         return;
                     }
                 }
-                if (CdRead(sector_count, read_buffer, 0x80) == 0)
+                if (CdRead(sector_count, read_buffer, CdlModeSpeed) == 0)
                     return;
                 cd_command_phase[0] = CD_PHASE_SENT;
                 break;
             }
 
             case CdlPause:
-                sync_result = CdSync(1, sync_status);
-                if (sync_result == 0)
-                    break;
-                {
-                    int disk_error;
-                    disk_error = CdlDiskError;
-                    if (sync_result == disk_error)
-                        cd_inc_retry_counters();
-                }
+                CD_POLL_OR_BREAK(sync_result, sync_status);
                 cd_command_status_flags[0] = 0;
                 driver->status = 0;
                 if (CdControl(CdlPause, 0, CDBUF) == 0)
@@ -300,15 +290,7 @@ process_queue:
                 break;
 
             case CdlSetfilter:
-                sync_result = CdSync(1, sync_status);
-                if (sync_result == 0)
-                    break;
-                {
-                    int disk_error;
-                    disk_error = CdlDiskError;
-                    if (sync_result == disk_error)
-                        cd_inc_retry_counters();
-                }
+                CD_POLL_OR_BREAK(sync_result, sync_status);
                 cd_command_status_flags[0] = 0;
                 driver->status = 0;
                 if (CdControl(CdlSetfilter, cd_command_records[cd_command_read_index].parameters.command.parameters, CDBUF) == 0)
@@ -318,15 +300,7 @@ process_queue:
                 break;
 
             case CdlSetmode:
-                sync_result = CdSync(1, sync_status);
-                if (sync_result == 0)
-                    break;
-                {
-                    int disk_error;
-                    disk_error = CdlDiskError;
-                    if (sync_result == disk_error)
-                        cd_inc_retry_counters();
-                }
+                CD_POLL_OR_BREAK(sync_result, sync_status);
                 cd_command_status_flags[0] = 0;
                 driver->status = 0;
                 if (CdControl(CdlSetmode, cd_command_records[cd_command_read_index].parameters.command.parameters, CDBUF) == 0)
@@ -336,15 +310,7 @@ process_queue:
                 break;
 
             case CdlSeekL:
-                sync_result = CdSync(1, sync_status);
-                if (sync_result == 0)
-                    break;
-                {
-                    int disk_error;
-                    disk_error = CdlDiskError;
-                    if (sync_result == disk_error)
-                        cd_inc_retry_counters();
-                }
+                CD_POLL_OR_BREAK(sync_result, sync_status);
                 cd_command_status_flags[0] = 0;
                 driver->status = 0;
                 command = &queue[cd_command_read_index];
@@ -355,15 +321,7 @@ process_queue:
                 break;
 
             case CdlReadS:
-                sync_result = CdSync(1, sync_status);
-                if (sync_result == 0)
-                    break;
-                {
-                    int disk_error;
-                    disk_error = CdlDiskError;
-                    if (sync_result == disk_error)
-                        cd_inc_retry_counters();
-                }
+                CD_POLL_OR_BREAK(sync_result, sync_status);
                 cd_command_status_flags[0] = 0;
                 driver->status = 0;
                 command = &queue[cd_command_read_index];
@@ -376,7 +334,7 @@ process_queue:
                     for (;;) {
                         sync_result = CdSync(1, sync_status);
                         retries--;
-                        if (sync_result != 0) {
+                        if (sync_result != CdlNoIntr) {
                             retries = 0x10;
                             if (sync_result != disk_error)
                                 break;
@@ -447,16 +405,16 @@ process_queue:
             switch (opcode) {
             case CD_QUEUE_DROPPED:
                 {
-                    u8 *state_ptr;
+                    u8 *phase;
                     s16 idle_state;
                     int old_head;
                     idle_state = CD_PHASE_IDLE;
                     cd_command_phase[0] = idle_state;
-                    state_ptr = &cd_command_phase[0];
-                    old_head = state_ptr[-3];
+                    phase = cd_command_phase;
+                    old_head = CD_QUEUE_HEAD(phase);
                     cd_driver_prefix[0].status = 0;
                     cd_command_status_flags[0] = 0;
-                    state_ptr[-3] = (old_head + 1) & (CD_QUEUE_LENGTH - 1);
+                    CD_QUEUE_HEAD(phase) = (old_head + 1) & (CD_QUEUE_LENGTH - 1);
                     goto process_queue;
                 }
 
@@ -480,7 +438,7 @@ process_queue:
                     break;
                 if (cd_read_sync_result == 0) {
                     if (cd_verify_read_tail != 0) {
-                        if ((*cd_read_tail_word_address & 0xFFFF0000) == 0x10120000)
+                        if ((*cd_read_tail_word_address & CD_TAIL_HIGH_MASK) == 0x10120000)
                             break;
                         cd_inc_retry_counters();
                         cd_command_status_flags[0] = 0;
@@ -493,25 +451,23 @@ process_queue:
                         break;
                     }
                     {
-                        u8 *state_ptr = &cd_command_phase[0];
+                        u8 *phase = cd_command_phase;
                         SlusCdDriverPrefix *read_driver = &cd_driver_prefix[0];
                         cd_command_phase[0] = CD_PHASE_IDLE;
                         read_driver->status = 2;
-                        state_ptr[-3] += 1;
-                        cd_command_status_flags[0] = cd_command_status_flags[0] | 1;
+                        CD_QUEUE_HEAD(phase)++;
+                        cd_command_status_flags[0] |= 1;
                         read_driver->read_completion_count++;
                         break;
                     }
                 }
-                if (cd_read_sync_result >= 0)
-                    break;
-                {
+                if (cd_read_sync_result < 0) {
                     cd_inc_retry_counters();
                     cd_command_phase[0] = CD_PHASE_IDLE;
                     cd_driver_prefix[0].status = 0;
                     cd_command_status_flags[0] = 0;
-                    break;
                 }
+                break;
 
             case CdlPause:
                 sync_result = CdSync(1, CDBUF);
@@ -579,20 +535,20 @@ process_queue:
                 if (status & 0x40)
                     break;
                 if (status & 0x20) {
-                    u8 *status_ptr = &cd_command_status_flags[0];
-                    CdQueueEntry *stream_queue;
-                    CdQueueEntry *stream_command;
-                    s32 stream_head;
-                    stream_queue = cd_command_records;
+                    /* The write index separates the read index from the status byte. */
+                    enum { READ_INDEX_FROM_STATUS = -2 };
+                    u8 *flags = cd_command_status_flags;
+                    CdQueueEntry *entries = cd_command_records;
+                    s32 head;
+
                     cd_command_status_flags[0] = 0;
                     cd_command_phase[0] = CD_PHASE_IDLE;
-                    stream_head = status_ptr[-2];
-                    stream_command = &stream_queue[stream_head];
-                    if (stream_command->parameters.command.stream_flag != 0xFF) {
+                    head = flags[READ_INDEX_FROM_STATUS];
+                    if (entries[head].parameters.command.stream_flag != 0xFF) {
                         cd_driver_prefix[0].status = 4;
                         cd_stream_status_latch = 1;
                     }
-                    status_ptr[-2] += 1;
+                    flags[READ_INDEX_FROM_STATUS]++;
                     break;
                 }
                 if (status & 0x80)
@@ -603,7 +559,7 @@ process_queue:
         }
     } else {
         if (CdSync(1, 0) == CdlDiskError) {
-            if ((get_previous_cd_command() & 0xFF) == CdlReadS) {
+            if ((get_previous_cd_command() & CD_COMMAND_MASK) == CdlReadS) {
                 cd_command_phase[0] = CD_PHASE_IDLE;
                 if (cd_command_read_index != 0)
                     cd_command_read_index--;
@@ -617,12 +573,12 @@ process_queue:
     }
 
 finish:
-    if ((frame_counter_halfword_alias[0] & 0x7FFF) == 0)
+    if ((frame_counter_halfword_alias[0] & CD_RETRY_WINDOW_MASK) == 0)
         cd_driver_prefix[0].counter1 = 0;
     cd_command_read_index &= CD_QUEUE_LENGTH - 1;
 }
 
-/* Returns the previous history entry byte, wrapping the ring index modulo 32. */
+/* Returns the command in the queue slot before the read index, wrapping at 32. */
 u8 get_previous_cd_command(void) {
     return cd_command_records[(cd_command_read_index + CD_QUEUE_LENGTH - 1) & (CD_QUEUE_LENGTH - 1)].command;
 }
@@ -640,7 +596,7 @@ s32 get_cd_command_queue_depth(void)
     return current_index - index_ptr[-1];
 }
 
-/* Drop an entry of the queue. A read that is already at the head keeps its place and gets its own copy of the
+/* Drop an entry of the queue. A CdlReadN that is already at the head keeps its place and gets its own copy of the
  * descriptor, so that the caller's may go. */
 void cancel_or_buffer_cd_queue_entry(CdQueueEntry *entry) {
     if (entry->command != CdlReadN ||
@@ -653,7 +609,7 @@ void cancel_or_buffer_cd_queue_entry(CdQueueEntry *entry) {
     entry->argument.read = &cd_queue_buffered_read;
 }
 
-/* Repeat the update sequence while get_cd_command_queue_depth reports pending work. */
+/* Keeps the wait animation and sound running while servicing the CD queue until it empties. */
 void drain_cd_command_queue(void)
 {
     while (get_cd_command_queue_depth()) {
@@ -667,8 +623,8 @@ void drain_cd_command_queue(void)
 s32 query_validated_cd_sector_with_retry(void)
 {
     u32 saved_loc;
-    u8 cd_loc[4];
-    u8 sync_result[8]; /* CdSync copies eight result bytes. */
+    u8 cd_loc[CD_LOCATION_BYTES];
+    u8 sync_result[CD_RESULT_BYTES]; /* CdSync copies eight result bytes. */
     s32 retries_left;
     s32 sector_pos;
     u8 index_is_zero;
@@ -702,7 +658,7 @@ L8003F3A4:
             continue;
         }
         cd_inc_retry_counters();
-        if ((get_previous_cd_command() & 0xFF) == CdlReadS) {
+        if ((get_previous_cd_command() & CD_COMMAND_MASK) == CdlReadS) {
             index_is_zero = (recovery_state[-3] == 0);
             cd_command_phase[0] = CD_PHASE_IDLE;
             if (!index_is_zero) {
@@ -758,13 +714,13 @@ int *read_sound_stream_cue_pointer(void) {
 }
 
 /* Copies the four supplied words into cd_cue_parameters in order. */
-void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3)
+void sound_set_cd_cue_parameters(int attenuation_mode, int base_sector, int channel_and_from, int file_and_to)
 {
-    s32 *values = cd_cue_parameters;
-    values[0] = value_0;
-    values[1] = value_1;
-    values[2] = value_2;
-    values[3] = value_3;
+    s32 *cue = cd_cue_parameters;
+    cue[0] = attenuation_mode;
+    cue[1] = base_sector;
+    cue[2] = channel_and_from;
+    cue[3] = file_and_to;
 }
 
 /* Returns the disc position as a sector number; the drive is asked for it only when its last command is complete. */
@@ -775,10 +731,8 @@ int cd_poll_and_get_sector(void) {
     return CdPosToInt(cd_sector_position_result);
 }
 
-/*
- * Returns the stored CD flags with bit 2 set while retries are pending; otherwise masks the flags
- * to eight bits.
- */
+/* Returns the CD status flags, with bit 2 set from the start of a stream read until the next filter change or reset;
+ * without it the stored flags are cut to eight bits. */
 s32 get_cd_status_with_stream_start_bit(void) {
     s32 flags = cd_driver_prefix[0].status;
 
@@ -789,11 +743,6 @@ s32 get_cd_status_with_stream_start_bit(void) {
     }
     return flags;
 }
-
-/*
- * cd_command_mode_byte is stored separately. CdControlB takes the address of that byte through
- * cd_command_phase[1] to preserve the placed address calculation.
- */
 
 /* Wait for 512 vertical synchronization intervals. */
 void wait_512_vertical_syncs(void) {
@@ -809,6 +758,8 @@ void cd_set_mode_with_retry(void) {
 
     cd_command_mode_byte = 0x84;
     for (attempts_left = 0x10; attempts_left != 0; attempts_left--) {
+        /* &cd_command_phase[1] is the address of cd_command_mode_byte; this form keeps the address calculation of the
+         * original. */
         if (CdControlB(CdlSetmode, &cd_command_phase[1], 0) != 0) {
             wait_512_vertical_syncs();
             return;

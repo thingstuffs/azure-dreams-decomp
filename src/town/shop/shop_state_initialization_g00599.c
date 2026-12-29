@@ -24,8 +24,8 @@ void restore_shop_script_state(ShopMenu *shop) {
 }
 
 /* open_shop: Allocate and initialize the shop and its resources, cleaning up if either resource fails. */
-ObjectNodeHeader *open_shop(s32 unused, s32 primary_param, s32 secondary_param, DungeonItemEntry *items) {
-    ObjectNodeHeader *second_resource;
+ObjectNodeHeader *open_shop(s32 unused, s32 price_mode, s32 dispatch_mode, DungeonItemEntry *items) {
+    ObjectNodeHeader *money_widget;
     ShopMenu *shop_state;
     ObjectNodeHeader *shop;
 
@@ -33,16 +33,16 @@ ObjectNodeHeader *open_shop(s32 unused, s32 primary_param, s32 secondary_param, 
     if (shop != 0) {
         shop_state = NODE_BODY(shop);
         shop_state->grid.entry_base = items;
-        shop_state->grid.price_mode = primary_param;
-        shop_state->grid.dispatch_mode = secondary_param;
+        shop_state->grid.price_mode = price_mode;
+        shop_state->grid.dispatch_mode = dispatch_mode;
         shop_state->grid.repeat_ticks = 6;
         refresh_paged_selection_state(&shop_state->grid);
         shop->update_callback = &advance_dispatch_when_countdown_expires;
         shop_state->grid.window_node = allocate_paged_shop_item_list(shop, shop_state->grid.selected_index, shop_state->grid.entry_count, shop_state->grid.page,
-            shop_state->grid.last_page, shop_state->grid.entry_base, primary_param);
-        second_resource = create_floating_number_widget(shop, 0x48, -0xC);
-        shop_state->grid.money_widget = second_resource;
-        if ((shop_state->grid.window_node == 0) || (second_resource == 0)) {
+            shop_state->grid.last_page, shop_state->grid.entry_base, price_mode);
+        money_widget = create_floating_number_widget(shop, 0x48, -0xC);
+        shop_state->grid.money_widget = money_widget;
+        if ((shop_state->grid.window_node == 0) || (money_widget == 0)) {
             close_shop(shop_state);
             shop = 0;
         }
@@ -53,11 +53,11 @@ ObjectNodeHeader *open_shop(s32 unused, s32 primary_param, s32 secondary_param, 
 
 /* Marks the shop record for cleanup, updates its child handlers, and restores shared shop state. */
 void close_shop(ShopMenu *shop) {
-    ObjectNodeHeader *firstUpdateValue;
+    ObjectNodeHeader *list_node;
     NODE_HEADER(shop)->flags |= NODE_REMOVE;
-    firstUpdateValue = shop->grid.window_node;
+    list_node = shop->grid.window_node;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-    set_shop_fade_out_callback(firstUpdateValue);
+    set_shop_fade_out_callback(list_node);
     set_advance_inner_value_callback(shop->grid.money_widget);
     runtime_script_state.variables[13] = shop->grid.selected_index;
     restore_shop_script_state(shop);

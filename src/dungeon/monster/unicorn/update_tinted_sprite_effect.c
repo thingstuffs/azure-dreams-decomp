@@ -1,5 +1,6 @@
 /* Unicorn effect completion, tinted sprite creation, orbiting, and fading. */
 #include "engine/graphics/sprite_animation.h"
+#include "shared/direction.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "dungeon/monster/unicorn/update_tinted_sprite_effect.h"
@@ -81,7 +82,6 @@ void update_orbit_height_and_fade_effect(AngularOffsetEffectBody *effect, Object
     }
 }
 
-/* Creates a yellow effect at an angular offset from the supplied position. */
 /* Creates a yellow Unicorn effect on a circular offset, with supplied height, random texture variant, and
  * orbit callback. */
 void create_orbiting_tinted_sprite(ActorRecord *unused_body, ObjectPosition *origin, SpriteFrameState *unused_sprite, ActorRecord *unused_actor,
@@ -110,7 +110,7 @@ void create_orbiting_tinted_sprite(ActorRecord *unused_body, ObjectPosition *ori
         effect_state->center_y = origin->y.v;
 
         while (wrapped_angle >= 0x1001) {
-            wrapped_angle -= 0x1000;
+            wrapped_angle -= ANGLE_FULL_TURN;
         }
 
         position->x.v = effect_state->center_x + rcos(wrapped_angle) * 0x280;

@@ -9,8 +9,6 @@
 #include "shared/town_scene_image.h"
 #include "town/scene/flags/indexed_flag_data.h"
 
-#define FLAG_TEST_PROGRAM ((FlagTestProgram *)LOADED_IMAGE_BASE)
-
 /* flgtst: dispatches a packet containing the handler arguments and current global state. */
 void flgtst(s32 handler_arg0, s32 handler_arg1, s32 handler_arg2, s32 handler_arg3) {
     SceneFlagTestCall packet;

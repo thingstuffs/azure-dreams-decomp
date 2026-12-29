@@ -10,6 +10,7 @@
 #include "town/scene.h"
 #include "town/player.h"
 #include "town/scene/dialogue/close_dialogue_data.h"
+#include "shared/town_building_ids.h"
 
 
 
@@ -19,8 +20,8 @@ void *select_slot_record_with_flag_override(SceneObjectSet *set, s32 unused, s32
 {
     void *result;
 
-    result = update_entry_flags_and_get_response(&hal_house_slot_override_response_entries, hal_house_entry_required_flags, set, selection);
-    if (query_referenced_flag_for_table_entry(&hal_house_slot_override_response_entries, set, selection) != 0) {
+    result = update_entry_flags_and_get_response(hal_house_slot_override_response_entries, hal_house_entry_required_flags, set, selection);
+    if (query_referenced_flag_for_table_entry(hal_house_slot_override_response_entries, set, selection) != 0) {
         if (get_script_flag_mask(F_sbs36_pad19) != 0) {
             result = hal_house_slot_pad19_override_response;
         } else {
@@ -29,7 +30,7 @@ void *select_slot_record_with_flag_override(SceneObjectSet *set, s32 unused, s32
     } else {
         clear_script_flag_bit(F_sbs36_pad19);
     }
-    if (has_pending_building(7) != 0) {
+    if (has_pending_building(TOWN_BUILDING_LIBRARY) != 0) {
         result = hal_house_record_7_override_response;
     }
     return result;

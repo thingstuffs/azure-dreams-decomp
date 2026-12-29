@@ -13,7 +13,7 @@
 
 /* Applies a bark: Bark Proof blocks it, a familiar not told to stand changes to its next AI mode, others may be
  * paralyzed. */
-u32 apply_bark_to_actor(ActorRecord *actor, s16 action_arg_1, s16 action_arg_2)
+u32 apply_bark_to_actor(ActorRecord *actor, s16 chance, s16 duration)
 {
     s16 effect_result;
     s32 status_mask;
@@ -21,9 +21,10 @@ u32 apply_bark_to_actor(ActorRecord *actor, s16 action_arg_1, s16 action_arg_2)
     ActorRecord *message_target;
     const u8 *message;
     ActorRecord *linked_object;
-    s32 state_index;
+    s32 ai_mode;
+    s32 familiar_slot;
     s32 state_offset;
-    GameState *table_page;
+    GameState *game;
 
     slot = 1;
     if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
@@ -47,22 +48,22 @@ u32 apply_bark_to_actor(ActorRecord *actor, s16 action_arg_1, s16 action_arg_2)
     }
 
     if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
-        state_index = actor->creature.ai_mode;
-        if ((state_index != FAMILIAR_STANDS) && (actor->creature.species != 0)) {
-            actor->creature.ai_mode = state_index + 1;
-            state_index = find_player_familiar_slot(actor);
-            if (state_index >= 0) {
-                table_page = GAME_STATE;
-                state_offset = state_index * 2;
-                table_page->familiar_ai_mode[state_index] = actor->creature.ai_mode;
+        ai_mode = actor->creature.ai_mode;
+        if ((ai_mode != FAMILIAR_STANDS) && (actor->creature.species != 0)) {
+            actor->creature.ai_mode = ai_mode + 1;
+            familiar_slot = find_player_familiar_slot(actor);
+            if (familiar_slot >= 0) {
+                game = GAME_STATE;
+                state_offset = familiar_slot * 2;
+                game->familiar_ai_mode[familiar_slot] = actor->creature.ai_mode;
             }
             display_message_after_actor_name(actor, familiar_ai_mode_advanced_message);
             return 1;
         }
-        try_apply_paralysis_effect(actor, action_arg_1, action_arg_2);
+        try_apply_paralysis_effect(actor, chance, duration);
         return 1;
     }
 
-    effect_result = try_apply_paralysis_effect(actor, action_arg_1, action_arg_2);
+    effect_result = try_apply_paralysis_effect(actor, chance, duration);
     return (u32)~effect_result >> 31;
 }

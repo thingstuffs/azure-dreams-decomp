@@ -25,7 +25,7 @@ enum NyuelAttackPhase {
     NYUEL_ATTACK_LUNGE = 1, /* slow down until the running frames end */
     NYUEL_ATTACK_WIND_UP = 2, /* slow down until the next frames end */
     NYUEL_ATTACK_STRIKE = 3, /* do the damage at frame 2, or at the end of the frames */
-    NYUEL_ATTACK_GLIDE_BACK = 4, /* glide back until the strike frames end */
+    NYUEL_ATTACK_GLIDE_BACK = 4, /* glide back for a few ticks, until the strike frames end */
     NYUEL_ATTACK_SETTLE = 5, /* glide to the tile centre, wait for the end of the frames, spend MP, give control back */
 };
 
@@ -56,7 +56,7 @@ void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, Sprit
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        SELECT_VIEW_FRAMES(sprite, nyuel_frame_set_9, actor->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, nyuel_attack_wind_up_direction_frames, actor->creature.facing);
         body->action_phase++;
         return;
     case NYUEL_ATTACK_WIND_UP:
@@ -94,15 +94,15 @@ void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, Sprit
         if (move_ticks > 0) {
             s32 target_x;
             s32 current_x;
-            s32 target_coord_3;
-            s32 current_coord_3;
+            s32 glide_target_y;
+            s32 glide_current_y;
 
             target_x = tile_origin(sprite->tile_x);
             current_x = motion->x.w.i - TILE_SIZE / 2;
             motion->velocity_x.v = ((target_x - current_x) << 0x10) / move_ticks;
-            target_coord_3 = tile_origin(sprite->tile_y);
-            current_coord_3 = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v = ((target_coord_3 - current_coord_3) << 0x10) / body->action_timer;
+            glide_target_y = tile_origin(sprite->tile_y);
+            glide_current_y = motion->y.w.i - TILE_SIZE / 2;
+            motion->velocity_y.v = ((glide_target_y - glide_current_y) << 0x10) / body->action_timer;
         } else {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         }

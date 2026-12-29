@@ -17,5 +17,5 @@ void begin_player_familiar_fusion(ActorRecord *body, ObjectPosition *unused_posi
 
     g_dungeon_status.active_actor = NODE_HEADER(body);
     start_camera_tracking_if_near(g_dungeon_status.active_actor, NODE_HEADER(body)->position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
-    append_packed_action_record(actor, LOG_ACTION_TARGETED_ACTION, 0, 0);
+    append_packed_action_record(actor, LOG_ACTION_FUSE_FAMILIARS, 0, 0);
 }

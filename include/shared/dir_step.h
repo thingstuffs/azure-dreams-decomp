@@ -3,10 +3,10 @@
 
 #include "shared/direction.h"
 
-/* Map grid step tables for each direction: dir_step_x = { 1, 1, 0, -1, -1, -1, 0, 1 } and dir_step_y = { 0,
- * 1, 1, 1, 0, -1, -1, -1 }. They are indexed by a direction 0..7 (an angle >> 9, with 0x1000 = one turn);
- * direction 0 steps +x and 2 steps +y. X pairs with the map grid x byte of an entity (+0x24), Y with the grid
- * y byte (+0x25) and with the second ground axis of a world position. */
+/* Map grid step tables for each direction: dir_step_x = { 1, 1, 0, -1, -1, -1, 0, 1 } and dir_step_y = { 0, 1, 1, 1,
+ * 0, -1, -1, -1 }. They are indexed by a direction 0..7 (an angle >> 9, with 0x1000 = one turn); direction 0 steps
+ * +x and 2 steps +y. X pairs with tile_x of a sprite, Y with tile_y and with the second ground axis of a world
+ * position. */
 extern short dir_step_x[DIRECTION_COUNT];   /* s16; plain C types so the header needs no include order */
 extern short dir_step_y[DIRECTION_COUNT];
 

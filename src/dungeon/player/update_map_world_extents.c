@@ -24,8 +24,6 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 
-   /* (void *)coordUnsigned in func_800927E4 */
-
 
 
 enum PlayerItemUsePhase {
@@ -38,9 +36,9 @@ enum PlayerItemUsePhase {
 void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_position, SpriteFrameState *sprite, ActorRecord *actor) {
     SVECTOR offset;
     ObjectNodeHeader *effect_obj;
-    ObjectPosition *effect_prim;
+    ObjectPosition *effect_position;
     HeldItemAttachment *effect;
-    DungeonItemEntry *entity;
+    DungeonItemEntry *pending_item;
     void *text;
     void *text_root;
     u8 *text_cursor;
@@ -48,7 +46,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
     s32 base_angle;
     s32 signed_angle;
     s32 angle;
-    s32 tail_value; /* The height of the item is computed in this local because the original does it so. */
+    s32 item_z; /* The height of the item is computed in this local because the original does it so. */
 
     switch (body->actor.action_phase) {
     case PLAYER_ITEM_ALIGN:
@@ -102,19 +100,19 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
             if (effect_obj != 0) {
 
                 effect_obj->update_callback = update_held_item_attachment;
-                effect_prim = effect_obj->position;
-                effect_prim->x.w.i = tile_center(sprite->tile_x);
-                effect_prim->y.w.i = tile_center(sprite->tile_y);
+                effect_position = effect_obj->position;
+                effect_position->x.w.i = tile_center(sprite->tile_x);
+                effect_position->y.w.i = tile_center(sprite->tile_y);
 
                 effect = NODE_BODY(effect_obj);
                 if (sprite->flags & SPRITE_OFFSCREEN) {
-                    effect_prim->z.w.i = actor->creature.ground_height - 0x50;
+                    effect_position->z.w.i = actor->creature.ground_height - 0x50;
                 } else {
-                    effect_prim->x.w.i += offset.vx;
-                    effect_prim->y.w.i += offset.vy;
-                    tail_value = (u16)offset.vz;
-                    tail_value += (u16)actor->creature.ground_height;
-                    effect_prim->z.w.i = tail_value;
+                    effect_position->x.w.i += offset.vx;
+                    effect_position->y.w.i += offset.vy;
+                    item_z = (u16)offset.vz;
+                    item_z += (u16)actor->creature.ground_height;
+                    effect_position->z.w.i = item_z;
                 }
                 effect->lifetime = 0x1E;
                 effect->attachment_mode = 2;
@@ -122,9 +120,9 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
                 effect->target_position = target_position;
                 effect->item = &body->shown_item;
 
-                entity = body->pending_item_action;
-                if (entity != 0 && entity->kind == ITEM_KIND_BALL &&
-                    entity->amount != 0) {
+                pending_item = body->pending_item_action;
+                if (pending_item != 0 && pending_item->kind == ITEM_KIND_BALL &&
+                    pending_item->amount != 0) {
                     effect->pulse = 1;
                     effect->lifetime = 0x3C;
                 }
@@ -135,9 +133,9 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
             text_cursor = expand_text_control_codes(dungeon_map_item_used_infix_message, text_cursor);
             text_cursor = append_item_name_with_value(body->pending_item_action, text_cursor);
             text = expand_text_control_codes(dungeon_map_item_used_period_message, text_cursor);
-            entity = body->pending_item_action;
-            if (entity->kind != ITEM_KIND_BALL) {
-                text = identify_item_and_append_reveal_text(entity, text);
+            pending_item = body->pending_item_action;
+            if (pending_item->kind != ITEM_KIND_BALL) {
+                text = identify_item_and_append_reveal_text(pending_item, text);
             }
             clear_byte_and_advance(text);
             display_text_with_fullwidth_adjustment(text_root);

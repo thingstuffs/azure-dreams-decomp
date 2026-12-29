@@ -3,6 +3,8 @@
 #include "engine/audio.h"
 #include "slus.h"
 
+enum { CD_CUE_SECTOR_MASK = 0xFFFFFF };
+
 /* Return 0x5F for mode one and 0x7F otherwise. */
 int select_audio_mode_attenuation(int mode)
 {
@@ -19,24 +21,24 @@ void audio_dispatch_stream_request(s32 message)
     switch (message_type) {
     case 0:
     {
-        s16 signed_value;
-        int initial_value;
+        s16 signed_mode;
+        int fade_level;
         SoundPlaybackState *status;
-        u16 record_value;
+        u16 attenuation_mode;
         s32 *cue; /* the four words of sound_set_cd_cue_parameters */
         u32 offset_base;
         u32 flags;
         cue = read_sound_stream_cue_pointer();
-        record_value = cue[0];
+        attenuation_mode = cue[0];
         status = &sound_playback_state;
-        status->stream_attenuation_mode = record_value;
+        status->stream_attenuation_mode = attenuation_mode;
         offset_base = cue[1];
         status->pending_start_sector = cue[2];
         status->pending_end_sector = cue[3];
         status->pending_xa_channel = status->pending_start_sector >> 24;
         status->pending_xa_file = status->pending_end_sector >> 24;
-        status->pending_start_sector &= 0xFFFFFF;
-        status->pending_end_sector &= 0xFFFFFF;
+        status->pending_start_sector &= CD_CUE_SECTOR_MASK;
+        status->pending_end_sector &= CD_CUE_SECTOR_MASK;
         status->pending_start_sector -= 0x20;
         status->pending_start_sector += offset_base;
         status->pending_end_sector += 0x20;
@@ -52,10 +54,10 @@ void audio_dispatch_stream_request(s32 message)
             break;
         }
         sound_stream_task.fade_mode = SOUND_FADE_NONE;
-        signed_value = record_value;
-        initial_value = select_audio_mode_attenuation(signed_value);
-        sound_stream_task.fade_level = initial_value;
-        sound_stream_task.fade_target = initial_value;
+        signed_mode = attenuation_mode;
+        fade_level = select_audio_mode_attenuation(signed_mode);
+        sound_stream_task.fade_level = fade_level;
+        sound_stream_task.fade_target = fade_level;
         activate_pending_playback();
         sound_begin_cd_playback_setup();
         break;

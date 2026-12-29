@@ -16,6 +16,7 @@ enum TownBuildingId {
     TOWN_BUILDING_CIRCUIT = 0xa,
     TOWN_BUILDING_THEATER = 0xb,
     TOWN_BUILDING_BOWLING_ALLEY = 0xc,
+    TOWN_BUILDING_CLINIC = 0xf, /* name from the dialogue inside; it stands where the hospital is built later */
     TOWN_BUILDING_HOSPITAL = 0x10,
     TOWN_BUILDING_TEMPLE = 0x12,
     TOWN_BUILDING_MONSTER_HUT = 0x25, /* name from the code: the first size, for 4 familiars; a new game starts with it. The next four hold 9, 16, 36 and 64 */

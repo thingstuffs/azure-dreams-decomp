@@ -15,41 +15,37 @@
 #include "shared/pad_state.h"
 
 
-/* Handle menu input, selection repeat, and transition completion. */
+/* Handle copy destination input; reopen the card chooser when the card status is neither pending nor ready. */
 void card_boot_update_copy_destination_selection(CardSlotMenuState *menu)
 {
     s32 selection_delta;
-    s32 transition_status;
+    s32 card_status;
     s32 repeat_timer;
-    s32 buttons;
 
     selection_delta = 0;
-    if (g_game_work.buttons != 0) {
-        if (g_game_work.pressed_buttons & PAD_CIRCLE) {
+    if (g_game_work.controller.held != 0) {
+        if (g_game_work.controller.pressed & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             (NODE_HEADER(menu))->update_callback = card_boot_resume_menu_after_slot_refresh;
         }
-        buttons = g_game_work.pressed_buttons;
-        if (buttons & PAD_CROSS) {
+        if (g_game_work.controller.pressed & PAD_CROSS) {
             SD_Call(AUDIO_MENU_CONFIRM);
             card_boot_check_copy_destination(menu);
-        } else if (g_game_work.buttons & (PAD_UP | PAD_DOWN)) {
-            if (buttons & (PAD_UP | PAD_DOWN)) {
+        } else if (g_game_work.controller.held & (PAD_UP | PAD_DOWN)) {
+            if (g_game_work.controller.pressed & (PAD_UP | PAD_DOWN)) {
                 menu->repeat_ticks = 0;
-                buttons = g_game_work.pressed_buttons;
-                if (buttons & PAD_UP) {
+                if (g_game_work.controller.pressed & PAD_UP) {
                     selection_delta = -1;
-                } else if (buttons & PAD_DOWN) {
+                } else if (g_game_work.controller.pressed & PAD_DOWN) {
                     selection_delta = 1;
                 }
             } else {
                 repeat_timer = menu->repeat_ticks;
                 if (repeat_timer >= 13) {
                     menu->repeat_ticks = repeat_timer - 2;
-                    buttons = g_game_work.buttons;
-                    if (buttons & PAD_UP) {
+                    if (g_game_work.controller.held & PAD_UP) {
                         selection_delta = -1;
-                    } else if (buttons & PAD_DOWN) {
+                    } else if (g_game_work.controller.held & PAD_DOWN) {
                         selection_delta = 1;
                     }
                 } else {
@@ -66,12 +62,12 @@ void card_boot_update_copy_destination_selection(CardSlotMenuState *menu)
         }
     }
 
-    transition_status = card_boot_debounce_card_status_events();
+    card_status = card_boot_debounce_card_status_events();
     no_op_card_stub();
-    if (transition_status == CARD_STATUS_PENDING) {
+    if (card_status == CARD_STATUS_PENDING) {
         return;
     }
-    if (transition_status == CARD_STATUS_READY) {
+    if (card_status == CARD_STATUS_READY) {
         return;
     }
     card_boot_destroy_slot_selection_menu(NODE_HEADER(menu));

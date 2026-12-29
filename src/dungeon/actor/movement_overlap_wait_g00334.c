@@ -1,5 +1,4 @@
 #include "shared/object_node_flags.h"
-/* Tries to move the actor to a valid position and starts a wait on overlap. */
 #include "dungeon/actor/movement_overlap_wait_g00334.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"

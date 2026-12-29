@@ -33,9 +33,8 @@
  * check_directional_move_and_terrain decides whether a tile is free.
  */
 void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 near_target;
+    s16 near_target = 0;
     s32 attempt;
-    s32 target_nearby = 0;
     u32 state_flags;
     u32 actor_flags;
     s32 direction_offset;
@@ -45,7 +44,6 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
     SpriteFrameState *object;
 
     state_flags = g_dungeon_status.flags;
-    near_target = 0;
 
     if ((state_flags & TURN_ACTORS_DONE) || ((s8)actor->creature.movement_queue_state >= 0)) {
         if ((actor->creature.ai_mode >= FAMILIAR_SUPPORTS) ||
@@ -80,7 +78,7 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
 
             if (!(actor->creature.property_flags & ACTOR_CONFUSION_ROLLED)) {
                 actor->creature.property_flags |= ACTOR_CONFUSION_ROLLED;
-                actor->creature.facing += (generate_random_value() & 7) << 9;
+                actor->creature.facing += (generate_random_value() & DIRECTION_MASK) << DIRECTION_SHIFT;
             }
         } else {
             if (probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing) != NULL) {
@@ -176,13 +174,9 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
             move_angle = base_angle + angle_delta;
         }
         if (check_directional_move_and_terrain(move_angle, sprite, actor, HEIGHT_STEP) > MOVE_BLOCKED) {
-            if (attempt >= 3) {
-                target_nearby = near_target;
-
-                if (target_nearby) {
-                    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
-                    return;
-                }
+            if (attempt >= 3 && near_target) {
+                actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
+                return;
             }
             actor->creature.facing = move_angle;
             actor->creature.path_x[actor->creature.movement_queue_state & PATH_LENGTH_MASK] =
@@ -199,12 +193,10 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
                 (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
             break;
         }
-        if (attempt == 0) {
-            if ((reference_tile_object.tile_x != sprite->tile_x || reference_tile_object.tile_y != sprite->tile_y)
-                &&
-                (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0)) {
-                return;
-            }
+        if (attempt == 0 &&
+            (reference_tile_object.tile_x != sprite->tile_x || reference_tile_object.tile_y != sprite->tile_y) &&
+            move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+            return;
         }
     }
     if (attempt >= DIRECTION_COUNT) {

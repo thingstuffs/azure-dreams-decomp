@@ -103,6 +103,26 @@ typedef struct JitteredPointSequenceBody {
     u16 stage;
 } JitteredPointSequenceBody;
 
+/* Each quadrant starts at the bright centre. Positive z runs down. */
+enum GlowQuadrant {
+    GLOW_LOWER_RIGHT = 0,
+    GLOW_LOWER_LEFT = 1,
+    GLOW_UPPER_RIGHT = 2,
+    GLOW_UPPER_LEFT = 3,
+    GLOW_QUADRANTS = 4
+};
+
+enum {
+    GLOW_PAGE_X = 0x280,
+    GLOW_PAGE_Y = 0x100,
+    GLOW_FRAMES = 4,
+    GLOW_V_SHIFT = 3,
+    GLOW_WINDOW_Y = 0x80,
+    GLOW_TILE_SIZE = 0x40,
+    GLOW_LAST_TEXEL = GLOW_TILE_SIZE - 1,
+    GLOW_FULL_WINDOW = 0xFF
+};
+
 /* Body shared by the ramping-color updater and its four-quad draw callback. */
 typedef struct OffsetColorEffectBody {
     struct FacingTravelSpell *owner;
@@ -143,8 +163,8 @@ typedef struct FacingTravelSpell {
 void *create_timed_spinning_sprite(FacingTravelSpell *owner, ObjectPosition *origin);
 
 /* Body of the phase-coloured orbiting spark create_phase_colored_effect spawns (its update is
- * update_orbital_motion_effect): the travel spell whose child count the update raises each tick, the updates
- * done and its lifetime, its height wave, the orbit's scale and its angle. */
+ * update_orbital_motion_effect): the travel spell whose child count the update raises each tick, the updates done
+ * and its lifetime, the scratch value of its height and radius, the orbit's scale and its angle. */
 typedef struct PhaseColoredOrbitBody {
     FacingTravelSpell *owner;
     s16 elapsed_ticks;
@@ -175,7 +195,7 @@ typedef struct ChannelTintedFlashBody {
     s16 unk_08;
 } ChannelTintedFlashBody;
 
-struct ObjectNodeHeader *create_channel_tinted_effect(ColorCyclingShrinkEffect *source, ObjectPosition *transform, s16 color_index, s32 y_offset);
+struct ObjectNodeHeader *create_channel_tinted_effect(ColorCyclingShrinkEffect *source, ObjectPosition *transform, s16 color_index, s32 z_offset);
 
 /* Owner, phase counters, and lifetime for the tinted sprite updater. */
 typedef struct OwnerTintedEffectBody {
@@ -284,6 +304,28 @@ typedef struct ScaledRotationEffectBody {
 } ScaledRotationEffectBody;
 void update_color_cycling_spinning_sprite(ScaledRotationEffectBody *effect, ObjectPosition *motion_data, SpriteFrameState *sprite);
 
+enum TrailSegmentPhase {
+    SEGMENT_REGISTER = 0,
+    SEGMENT_MOVE = 1,
+    SEGMENT_FADE = 2
+};
+
+enum TrailHeadPhase {
+    TRAIL_STEER = 0,
+    TRAIL_RETURN = 1
+};
+
+enum TrailSegmentSettings {
+    TRAIL_SPEED = 160,
+    TRAIL_TARGET_HEIGHT = 80,
+    TRAIL_RETURN_STEPS = 8,
+    TRAIL_RING_DROP = 16,
+    TRAIL_HEAD_FADE_STEPS = 8,
+    TRAIL_LINK_FADE_STEPS = 2,
+    TRAIL_LIGHT_STEP = 8,
+    TRAIL_RGB_STEP = 0x00080808
+};
+
 /* Callback work after the object header. Angles retain both access signs; a segment with no node to follow steers and
  * then reaches the target coordinates over steps updates; the others close a quarter of the gap to their node each
  * update and, once it is marked for removal, fade out over steps updates. */
@@ -334,6 +376,7 @@ void *create_object_ring_effect(RadialSequenceBody *controller, ObjectPosition *
 struct SpriteQuadPacket;
 struct SpritePartCommand;
 void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *parent, struct SpritePartCommand *placement, struct SpriteQuadPacket *packet);
+#define BLOCK_SPRITE_RAW_TEXTURE 0x10 /* BlockSpriteBody.entries[].flags: the texture is drawn without the colour, the opposite of SPRITE_SHADE_TEXTURE in the same place */
 #define BLOCK_SPRITES_HIDDEN 0x8000 /* BlockSpriteBody.flags: draw_sprite_effect_quads does not put the parts into the ordering table */
 /* Embedded sprite entries selected by the owning actor's animation. */
 typedef struct BlockSpriteBody {
@@ -389,7 +432,7 @@ void update_orbiting_particle_swarm(RotatingEffectBody *controller);
 s32 draw_shaded_textured_cylinder(struct OrbitBurstSpell *spell, struct ObjectPosition *center, struct SpriteFrameState *unused_sprite, s16 rotation, s32 height, s16 radius, u8 blend_mode, u8 brightness);
 
 struct EffectColor;
-void apply_timed_status_to_target(ActorRecord *target, s32 value, ActorRecord *source);
+void apply_timed_status_to_target(ActorRecord *target, s32 variant, ActorRecord *source);
 void create_falling_fading_sprite(s16 x, s16 y, s16 z);
 
 /* Body of the falling, fading sprite: its update counts the lifetime down and retires the node at zero. */
@@ -404,7 +447,7 @@ void update_mesh_fade_color(void *effect, ObjectPosition *unused_position, Sprit
 void update_thunder_wave_spell(struct AttackSequenceController *sequence, ObjectPosition *out_position);
 void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_jittered_effect_points(SpriteTrailBody *effect);
-void pulse_and_fade_fixed_tile_effect(FixedTileEffectIfAvailableBody *state_data, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void pulse_and_fade_fixed_tile_effect(FixedTileEffectIfAvailableBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void update_randomized_intermediate_points(SpriteTrailBody *self);
 
 /* The offset particle creator sets its angle, radius, height and paired-trail slot.
@@ -421,12 +464,12 @@ typedef struct GradientLineParticleBody {
     s16 slot;
 } GradientLineParticleBody;
 
-s32 queue_shaded_line_chain(GradientLineParticleBody *first_owner, ObjectPosition *position, SpriteFrameState *sprite);
+s32 queue_shaded_line_chain(GradientLineParticleBody *first_line, ObjectPosition *position, SpriteFrameState *sprite);
 
 s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState *unused_sprite);
 s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, struct ObjectPosition *first_position, struct SpriteFrameState *unused_sprite);
 struct OrbitRingSpell;
-void randomize_counted_sprite_angle(struct OrbitRingSpell **object_ref, s32 unused, SpriteFrameState *sprite);
+void randomize_counted_sprite_angle(struct OrbitRingSpell **object_ref, s32 unused_position, SpriteFrameState *sprite);
 
 struct ParticleCleanupEffectBody;
 void bob_substitute_sprite_over_target(struct ParticleCleanupEffectBody *body, ObjectPosition *position, SpriteFrameState *visual);
@@ -469,7 +512,7 @@ typedef struct RadiusDirectionalEffectsBody {
     s16 update_count;
 } RadiusDirectionalEffectsBody;
 
-/* Rising sprite plays a second animation before it retires. */
+/* Body of a sprite that grows and fades in place through two animations. */
 typedef struct RisingReplaySpriteBody {
     LinkedTargetEffectBody *owner;
     u8 replayed;
@@ -504,6 +547,9 @@ typedef struct TargetFragmentEmitterBody {
     u16 clut;
 } TargetFragmentEmitterBody;
 
+/* Two effects of the dungeon each link a routine of this name and use. */
+s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *node, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+
 /* Animated child emitted by the target visual. */
 typedef struct FragmentSpawningEffectBody {
     /* PAD: Bytes 0x04-0x4B, 0x4E-0x4F keep the body layout. Nothing uses them after the node is cleared. */
@@ -518,14 +564,14 @@ extern u8 owner_positioned_sprite_ellipse_parameters[12];
 extern u8 owner_positioned_sprite_offset_ellipse_parameters[12];
 
 s16 has_ground_item(s32 item_kind, s32 item_id);
-s16 has_inventory_item(s32 item_kind, s32 item_id);
+s16 has_inventory_item(s32 kind_or_key, s32 item_id);
 
 extern u8 paired_random_effect_sprite_commands[12];
 extern u8 owner_positioned_sprite_ellipse_parameters[12];
 extern u8 owner_positioned_sprite_offset_ellipse_parameters[12];
 
 struct ObjectNodeHeader *create_offset_color_effect(ColorCyclingShrinkEffect *source_effect, ObjectPosition *origin, s16 offset);
-void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPosition *source_coords, s16 phase_index, s32 effect_param);
+void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPosition *source_coords, s16 phase_index, s32 angle);
 void update_ramping_color_effect(struct OffsetColorEffectBody *effect, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 s32 draw_four_shaded_quads(struct OffsetColorEffectBody *effect, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 void update_color_cycling_shrink_effect(struct ColorCyclingShrinkEffect *effect_arg, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
@@ -553,7 +599,7 @@ struct SentinelSpriteEffectBody;
 struct MotionRecord;
 void advance_damped_motion(struct RingSparkBody *spark, ObjectPosition *motion);
 void advance_sprite_removing_on_sentinel(struct SentinelSpriteEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
-void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosition *pos, SpriteFrameState *sprite);
+void update_following_color_blend_effect(FollowingColorEffect *body, ObjectPosition *pos, SpriteFrameState *sprite);
 void update_growing_sprite_effect(GrowingSparkBody *spark, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void update_orbital_motion_effect(PhaseColoredOrbitBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 void update_ring_effect(FollowingColorBlendEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
@@ -563,11 +609,11 @@ void update_speed_damped_effect(struct MotionRecord *motion, ObjectPosition *pos
 void update_triple_flash_effect(ChannelTintedFlashBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 void try_poison_nearby_actors(s16 center_x, s16 center_y, ActorRecord *source, s32 power);
-void build_offset_transform(SVECTOR *source, s32 offset, VECTOR *output);
+void build_offset_transform(SVECTOR *angles, s32 offset, VECTOR *output);
 void create_owner_positioned_sprite(ObjectNodeHeader *owner, s16 angle);
 void build_sprite_frame_matrix(MATRIX *dest, LinkedSpriteFrame *frame);
 void set_sprite_animation_entry(SpriteFrameState *sprite, s16 entry_index);
-void spawn_paired_random_effects(ObjectNodeHeader *parent, s16 effect_param, s32 render_param);
+void spawn_paired_random_effects(ObjectNodeHeader *parent, s16 direction, s32 color);
 
 void update_timed_spinning_sprite(struct OwnerTintedEffectBody *effect, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 #endif

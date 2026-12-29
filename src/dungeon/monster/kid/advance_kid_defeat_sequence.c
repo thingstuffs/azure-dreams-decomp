@@ -23,14 +23,14 @@
 
 /* Advance an entity through directional motion, fading, and removal. */
 void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
-    s32 sound_flags;
+    s32 tile_mask;
     s32 direction_x;
     s32 direction_y;
     s32 direction;
     s32 status_flags;
     u32 phase;
-    u32 sound_x;
-    u32 sound_y;
+    u32 tile_x;
+    u32 tile_y;
     u8 brightness;
 
     phase = body->action_phase;
@@ -78,7 +78,7 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
-        body->action_timer = 0x80;
+        body->action_timer = COLOR_NEUTRAL_LEVEL;
         body->action_phase++;
         return;
     case ACTOR_HOP_DEFEAT_FADE_OUT:
@@ -97,13 +97,13 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
         }
         distribute_experience_and_report_gains(entity);
         detach_record_and_update_slot_state(entity);
-        sound_x = sprite->tile_x;
-        sound_y = sprite->tile_y;
-        sound_flags = TILE_OTHER_SIDE_COUNT_MASK;
+        tile_x = sprite->tile_x;
+        tile_y = sprite->tile_y;
+        tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
         if (entity_view->creature.state_flags & ACTOR_PLAYER_SIDE) {
-            sound_flags = TILE_PLAYER_SIDE_COUNT_MASK;
+            tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
-        update_map_cell_flags_with_item_limit(sound_x, sound_y, sound_flags);
+        update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
         unlink_entity_node(entity);
         NODE_MARK_REMOVE(entity);
         return;

@@ -8,8 +8,8 @@
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
 
-/* Projects linked effect positions and queues their colored pixel and drawing-mode packets by depth. */
-s32 build_projected_tile_packets(PointRecord *item_data, ObjectPosition *coords, struct SpriteFrameState *unused_sprite)
+/* Draws each point of the chain as one pixel with additive blending. */
+s32 build_projected_tile_packets(PointRecord *point, ObjectPosition *coords, struct SpriteFrameState *unused_sprite)
 {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GameWork *globals = &g_game_work;
@@ -39,7 +39,7 @@ s32 build_projected_tile_packets(PointRecord *item_data, ObjectPosition *coords,
             u8 g;
             u8 b;
 
-            packet->color.word = item_data->color;
+            packet->color.word = point->color;
             setlen(packet, GPU_TILE_1_LENGTH);
             r = packet->color.c.r;
             g = packet->color.c.g;
@@ -58,11 +58,11 @@ s32 build_projected_tile_packets(PointRecord *item_data, ObjectPosition *coords,
             addPrim(&scratch->ordering_table[scratch->ot_index], mode_packet);
         }
 
-        next_node = NODE_HEADER(item_data)->chain_next;
+        next_node = NODE_HEADER(point)->chain_next;
 
         if (next_node == 0)
             break;
-        item_data = NODE_BODY(next_node);
+        point = NODE_BODY(next_node);
         coords = next_node->position;
     }
 
@@ -130,10 +130,9 @@ void advance_damped_motion_and_fade_effect(DampedFadeBody *effect, ObjectPositio
     }
 }
 
-/* Creates a timed point effect offset from its owner with motion that converges toward the source
- * position. */
+/* Creates a fading point effect at an offset from a spot 100 units above its parent, flying in toward that spot. */
 void create_parent_return_effect(
-    ObjectNodeHeader *parent_obj, s16 effect_param, s32 initial_value, s16 duration,
+    ObjectNodeHeader *parent_obj, s16 effect_param, s32 color, s16 duration,
     s16 offset_x, s16 offset_y, s16 offset_z)
 {
     ObjectNodeHeader *effect;
@@ -166,42 +165,36 @@ void create_parent_return_effect(
         effect_data->unk_14 = effect_param;
         effect_data->fade_level = duration;
         register_node(effect, build_projected_tile_packets);
-        effect_data->base_color = initial_value;
-        effect_data->output_color = initial_value;
+        effect_data->base_color = color;
+        effect_data->output_color = color;
     }
 
 }
 
 /* Creates a short-lived colored point effect offset from its owner with randomized velocity. */
-void spawn_parent_offset_random_motion_effect(ObjectNodeHeader *parent, register s16 effect_param, register s32 state_value,
-    register s32 unused_arg, register s32 offset_x, register s32 offset_y, register s32 offset_z) {
+void spawn_parent_offset_random_motion_effect(ObjectNodeHeader *parent, s16 angle, s32 color,
+    s32 unused_arg, s16 offset_x, s16 offset_y, s16 offset_z)
+{
     DampedFadeBody *effect_data;
     ObjectNodeHeader *effect;
-    u16 parent_x;
 
     effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (effect != NULL) {
         effect->update_callback = advance_damped_motion_and_fade_effect;
-        /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
-        do {
-            parent_x = parent->position->x.w.i;
-            effect->position->x.w.i = parent_x + offset_x;
-            effect->position->y.w.i =
-                (parent->position->y.w.i + offset_y);
-            effect->position->z.w.i =
-                ((parent->position->z.w.i + offset_z) - 0x64);
-        } while (0);
+        effect->position->x.w.i = parent->position->x.w.i + offset_x;
+        effect->position->y.w.i = parent->position->y.w.i + offset_y;
+        effect->position->z.w.i = parent->position->z.w.i + offset_z - 100;
         effect->sprite->depth_bias = 6;
-        effect->position->velocity_x.v = (((rand() & 0x7FFF) - 0x4000) << 7);
-        effect->position->velocity_y.v = (((rand() & 0x7FFF) - 0x4000) << 7);
+        effect->position->velocity_x.v = ((rand() & 0x7FFF) - 0x4000) << 7;
+        effect->position->velocity_y.v = ((rand() & 0x7FFF) - 0x4000) << 7;
         effect_data = NODE_BODY(effect);
-        effect->position->velocity_z.v = (((rand() & 0x7FFF) - 0x4000) << 7);
-        effect_data->angle = effect_param;
+        effect->position->velocity_z.v = ((rand() & 0x7FFF) - 0x4000) << 7;
+        effect_data->angle = angle;
         effect_data->remaining = 5;
         effect_data->total = 5;
         register_node(effect, build_projected_tile_packets);
-        effect_data->base_color.word = state_value;
-        effect_data->color = state_value;
+        effect_data->base_color.word = color;
+        effect_data->color = color;
     }
 }
 

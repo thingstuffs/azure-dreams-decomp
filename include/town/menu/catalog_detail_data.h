@@ -4,7 +4,7 @@
 #include "common.h"
 
 typedef struct CatalogDetailImageList {
-    void **text_lines;
+    u8 **text_lines;
     u8 count;
     u8 pad[3];
 } CatalogDetailImageList;

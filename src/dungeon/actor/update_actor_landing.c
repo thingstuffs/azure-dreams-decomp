@@ -17,9 +17,10 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Update airborne movement toward a map tile and finish the landing transition. */
+/* Hop to the tile center and restore the facing animation on landing. When time runs out, spend step MP, advance
+ * status timers and check for a trap. */
 void update_actor_hop(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor) {
-    u16 direction_aux[2];
+    u16 facing_flags[2];
     SpriteSourceEntry **animation_table;
     s32 frames_left;
     s32 target_x;
@@ -86,7 +87,7 @@ void update_actor_hop(ActorRecord *body, ObjectPosition *transform, SpriteFrameS
                 if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
                     if (actor_flags & ACTOR_PLAYER_AWARE) {
                         actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
-                            sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux[0]);
+                            sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags[0]);
                     }
                 }
             }

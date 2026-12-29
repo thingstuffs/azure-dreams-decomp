@@ -27,17 +27,17 @@ s32 find_shared_range_group(s32 value) {
 
 /* Returns the height range group of a map cell's model: from the default table outside SCENE_PLACE; there 6 for the
  * models listed for map 13, 7 for those of map 42, else 0. */
-s32 get_cell_height_limit_group(u16 value) {
-    value &= TOWN_CELL_MODEL_MASK;
+s32 get_cell_height_limit_group(u16 map_cell) {
+    map_cell &= TOWN_CELL_MODEL_MASK;
     if (map_runtime_state.scene_selector != SCENE_PLACE) {
-        return find_containing_range_group(value, default_terrain_height_range_groups);
+        return find_containing_range_group(map_cell, default_terrain_height_range_groups);
     }
     if (map_runtime_state.map_index == 0xD) {
-        if (find_containing_range_group(value, town_map_13_height_range_groups) != 0) {
+        if (find_containing_range_group(map_cell, town_map_13_height_range_groups) != 0) {
             return 6;
         }
     } else if (map_runtime_state.map_index == 0x2A) {
-        if (find_containing_range_group(value, town_map_42_height_range_groups) != 0) {
+        if (find_containing_range_group(map_cell, town_map_42_height_range_groups) != 0) {
             return 7;
         }
     }

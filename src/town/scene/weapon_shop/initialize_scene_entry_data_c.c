@@ -4,7 +4,7 @@
 #include "town/scene/data_access.h"
 #include "town.h"
 
-/* Initialize weapon_shop_active_sets to point to scene_entry_c_initial_data. */
+/* Makes the object sets of this scene the active ones. */
 void initialize_scene_entry_data_c(void) {
-    weapon_shop_active_sets = scene_entry_c_initial_data;
+    weapon_shop_active_sets = weapon_shop_object_sets;
 }

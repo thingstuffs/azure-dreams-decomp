@@ -1,4 +1,3 @@
-/* Reset event state and dispatch the next eligible event. */
 #include "town/scene/event_state_dispatch_g00731.h"
 #include "town/scene.h"
 #include "town/player/state.h"
@@ -21,12 +20,12 @@ s32 are_pool_events_clear(void) {
 
 /* Clears the seven pool event flags and F_sbs13_pad21, F_sbs13_pad13 and F_sbs13_pad24. */
 void clear_pool_event_flags(void) {
-    s32 entryCount;
+    s32 rule_index;
 
-    for (entryCount = 0; entryCount < 7; entryCount++) {
-        s32 entryValue = pool_event_dispatch_rules[entryCount].event_flag;
+    for (rule_index = 0; rule_index < 7; rule_index++) {
+        s32 event_flag = pool_event_dispatch_rules[rule_index].event_flag;
 
-        clear_script_flag_bit(entryValue);
+        clear_script_flag_bit(event_flag);
     }
 
     clear_script_flag_bit(F_sbs13_pad21);

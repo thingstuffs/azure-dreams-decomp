@@ -42,17 +42,9 @@ void release_menu_pair_and_queue_message(CachedItemList *body)
 ObjectNodeHeader *release_menu_pair_node(ObjectNodeHeader *node)
 {
     CachedItemList *list = NODE_BODY(node);
-    ObjectNodeHeader *owner;
-    s32 global_flags;
-    u16 flags;
 
     release_menu_pair_and_queue_message(list);
-    flags = node->flags;
-    global_flags = object_flag_block.flags;
-    node->flags = flags | NODE_REMOVE;
-    owner = list->owner;
-    object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
-    return owner;
+    return remove_menu_and_get_owner(node, &list->owner);
 }
 
 void start_menu_pair_close(CachedItemList *list)
@@ -71,7 +63,7 @@ void finish_menu_pair_cleanup(ObjectNodeHeader *node)
     destroy_selection_menu_and_release_owner(list->owner);
 }
 
-/* Release the storage parts and clear the selected panel slot. */
+/* Release the storage panel's resources and parts, mark its node for removal and return 0 for the caller to store. */
 ObjectNodeHeader *release_storage_display(ObjectNodeHeader *node)
 {
     CachedStoragePanel *panel = NODE_BODY(node);

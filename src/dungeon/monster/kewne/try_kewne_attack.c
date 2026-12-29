@@ -19,7 +19,6 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/effect/camera_follow.h"
 
-/* Select and start an actor action based on the target delta. */
 /* Chooses one of three Kewne attacks by target height; returns its mode, 0 for no valid target, or -1
  * while busy. */
 s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *visual_data, ActorRecord *actor) {
@@ -29,13 +28,13 @@ s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     ActorRecord *target;
     s16 target_delta;
     s16 action_mode;
-    u16 pending_amount;
-    u8 status;
-    u16 stored_amount;
+    u16 bob_offset;
+    u8 queue_state;
+    u16 height_offset;
 
-    status = actor->creature.movement_queue_state;
+    queue_state = actor->creature.movement_queue_state;
 
-    actor->creature.movement_queue_state = status & PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state = queue_state & PATH_LENGTH_MASK;
     action_mode = 0;
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
@@ -93,7 +92,7 @@ s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     } else {
         body->action_callback.handler = 0;
         visual_data->frameTable = kewne_frame_set;
-        body->action_id = KEWNE_STATE_LEAP_ATTACK;
+        body->action_id = KEWNE_STATE_LUNGE_ATTACK;
         actor->creature.accuracy = ACCURACY_NORMAL;
         actor->creature.attack_bonus = 0;
         actor->creature.state_flags &= ~ACTOR_HOVERING;
@@ -103,10 +102,10 @@ s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     select_sprite_entry(visual_data, frame_table[VIEW_DIRECTION(actor->creature.facing)], 0);
     actor->creature.pending_turn_updates--;
     prepare_directional_attack(actor, visual_data, actor->creature.facing, 1, 0);
-    stored_amount = body->height_offset.parts.high;
-    pending_amount = body->action_work.parts.high;
+    height_offset = body->height_offset.parts.high;
+    bob_offset = body->action_work.parts.high;
     body->action_work.parts.high = 0;
     body->action_count = 0;
-    body->height_offset.parts.high = stored_amount - pending_amount;
+    body->height_offset.parts.high = height_offset - bob_offset;
     return action_mode;
 }

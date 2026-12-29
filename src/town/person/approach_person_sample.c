@@ -11,7 +11,7 @@ void approach_person_sample(TownObjectRecord *object, ObjectPosition *coords) {
     Fixed1616 sampled_coords[6];
     s32 z_offset;
 
-    if (object->unk_90 < 100) {
+    if (object->work_90 < 100) {
         object->state_callback = move_person_toward_sample;
     }
     load_position_history_entry(sampled_coords, 4);

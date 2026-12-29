@@ -13,17 +13,9 @@ void queue_action_cleanup_message(CachedItemActionMenu *menu)
 ObjectNodeHeader *release_action_node(ObjectNodeHeader *node)
 {
     CachedItemActionMenu *menu = NODE_BODY(node);
-    ObjectNodeHeader *owner;
-    s32 global_flags;
-    u16 flags;
 
     queue_action_cleanup_message(menu);
-    flags = node->flags;
-    global_flags = object_flag_block.flags;
-    node->flags = flags | NODE_REMOVE;
-    owner = menu->owner;
-    object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
-    return owner;
+    return remove_menu_and_get_owner(node, &menu->owner);
 }
 
 /* When the owner's selection menu is ready, mark this menu for removal. */
@@ -56,7 +48,7 @@ void close_item_action_menus(ObjectNodeHeader *node)
 
 void poll_action_notice_cancel(CachedItemActionMenu *body)
 {
-    if (g_game_work.buttons != 0 && (g_game_work.pressed_buttons & PAD_CIRCLE) != 0) {
+    if (g_game_work.controller.held != 0 && (g_game_work.controller.pressed & PAD_CIRCLE) != 0) {
         SD_Call(AUDIO_CANCEL);
         enqueue_script_message_command();
         NODE_MARK_REMOVE(body);

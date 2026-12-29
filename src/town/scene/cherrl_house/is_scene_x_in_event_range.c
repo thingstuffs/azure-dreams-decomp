@@ -10,10 +10,10 @@
 
 /* Calls a scene service, then returns 1 if the scene's X position is within 988 to 996. */
 s32 is_scene_x_in_event_range(void) {
-    s32 stateCode;
+    s32 x;
 
     town_scene_root->services->player_now_pos_get(0);
-    stateCode =
+    x =
         town_scene_root->position->x;
-    return stateCode >= 0x3E0 ? stateCode < 0x3E5 : stateCode >= 0x3DC;
+    return x >= 0x3E0 ? x < 0x3E5 : x >= 0x3DC;
 }

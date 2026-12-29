@@ -4,26 +4,26 @@
 
 /* Initialize 14 objects from table data and override the final two field pairs. */
 void layout_catalog_frame(void) {
-    CatalogFrameEntry *src_entry;
-    ItemMenuPart **object_slot;
+    CatalogPartLayout *src_entry;
+    ItemMenuPart **node_slots;
     s32 entry_index;
-    s16 first_default;
-    s16 second_default;
-    CatalogFrameEntry *source_table;
+    s16 offset_x;
+    s16 offset_y;
+    CatalogPartLayout *source_table;
     ItemMenuPart **object_table;
 
     entry_index = 0;
-    first_default = 0x10;
-    second_default = 0xE0;
+    offset_x = 0x10;
+    offset_y = 0xE0;
 
-    object_slot = catalog_display_node_slots + 0;
+    node_slots = catalog_display_node_slots + 0;
     src_entry = catalog_frame_layout;
     do {
-        object_slot[entry_index]->handler = src_entry[entry_index].draw_commands;
-        object_slot[entry_index]->position->x = src_entry[entry_index].x;
-        object_slot[entry_index]->position->y = src_entry[entry_index].y;
-        object_slot[entry_index]->vector->position.offset_x = first_default;
-        object_slot[entry_index]->vector->position.offset_y = second_default;
+        node_slots[entry_index]->handler = src_entry[entry_index].draw_commands;
+        node_slots[entry_index]->position->x = src_entry[entry_index].x;
+        node_slots[entry_index]->position->y = src_entry[entry_index].y;
+        node_slots[entry_index]->vector->position.offset_x = offset_x;
+        node_slots[entry_index]->vector->position.offset_y = offset_y;
         entry_index++;
     } while (entry_index < 0xE);
 

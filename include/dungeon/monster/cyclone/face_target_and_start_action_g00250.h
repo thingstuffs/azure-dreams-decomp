@@ -5,7 +5,6 @@
 #include "dungeon/level.h"
 
 struct ObjectPosition;
-/* Face target and start action. Shared declarations. */
 /* Faces the target or searches ahead before starting the actor's action. */
 
 #include "common.h"

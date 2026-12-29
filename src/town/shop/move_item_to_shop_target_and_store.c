@@ -18,13 +18,14 @@
 #include "town/shop/target_position_data.h"
 
 
-/* Move toward the target and finalize the object when its countdown expires. */
+/* Move halfway toward the hut slot and resolve collisions. On timeout store the item, remove its scene object and
+ * sync the hut familiar flags. */
 #include "town/shop_callbacks_api.h"
 
 void move_item_into_hut_slot(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion) {
     u16 *flags;
     s32 *global_flags;
-    u16 ticks_or_flags;
+    u16 node_flags;
 
     motion->velocity_x.v = (shop_target_position.x.v - motion->x.v) / 2;
     motion->velocity_y.v = (shop_target_position.y.v - motion->y.v) / 2;
@@ -38,9 +39,9 @@ void move_item_into_hut_slot(TownObjectRecord *object, struct MovingCollider *co
         unlink_scene_list_node(object);
         unlink_node_if_registered(object);
         flags = &NODE_HEADER(object)->flags;
-        ticks_or_flags = *flags;
+        node_flags = *flags;
         global_flags = &object_flag_block.flags;
-        *flags = ticks_or_flags | NODE_REMOVE;
+        *flags = node_flags | NODE_REMOVE;
         *global_flags = *global_flags | OBJECT_REMOVE_PENDING;
         sync_resident_flags_with_hut_familiars();
     }

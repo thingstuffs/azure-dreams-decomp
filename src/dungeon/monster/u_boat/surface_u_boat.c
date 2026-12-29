@@ -48,7 +48,7 @@ void surface_u_boat(ActorRecord *body, ObjectPosition *motion, SpriteFrameState 
                 entity->creature.state_flags |= ACTOR_HOVERING;
                 body->tail.scratch.u_boat.submerged = 0;
                 body->action_state_flags |= ACTION_NO_GRAVITY;
-                SELECT_VIEW_FRAMES(sprite, uboat_default_frames, entity->creature.facing);
+                SELECT_VIEW_FRAMES(sprite, uboat_direction_frames, entity->creature.facing);
                 body->action_timer = 5;
                 body->action_phase++;
                 body->tail.scratch.u_boat.step++;

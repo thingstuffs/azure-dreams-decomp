@@ -39,7 +39,6 @@ enum BaloonTeleportPhase {
     BALOON_TELEPORT_APPEAR = 7, /* choose a new tile, spend MP, give control back */
 };
 
-/* Advances the entity animation sequence and relocates it to a distant tile. */
 /* Animates Baloon's rising effect, tries to relocate at least 33 tile steps from the player, then spends
  * MP and restores idle. */
 void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
@@ -49,14 +48,12 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     s32 burst_x;
     s32 scatter_x;
     s16 random_y;
-    s16 ground_z;
-    s16 tile_result;
-    s32 height_offset;
+    s16 appear_height;
+    s16 ground_height;
     s32 dx;
     s32 dy;
     u8 old_x;
     u8 old_y;
-    u8 *animations;
 
     switch (body->action_phase) {
     case BALOON_TELEPORT_WAIT_HEIGHT:
@@ -66,7 +63,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
             sprite->flags |= SPRITE_ANIM_DONE;
             return;
         }
-        if (body->action_work.height <= 0x6FFFF) {
+        if (body->action_work.height < WORLD_UNITS(7)) {
             return;
         }
         body->action_state_flags |= ACTION_NO_GRAVITY;
@@ -105,17 +102,15 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         if ((body->action_timer++) < 0xB) {
             return;
         }
-        particle_index = 0;
         body->action_timer = 0;
         body->action_phase++;
         position->velocity_z.v = 0;
-        body->tail.scratch.baloon.motion.value = 0;
-        do {
+        body->tail.scratch.baloon.motion.v = 0;
+        for (particle_index = 0; particle_index < 6; particle_index++) {
             burst_x = (s16)(random_below_limit(0x2C) - 0x16);
             random_y = random_below_limit(0x2C) - 0x16;
             create_timed_collision_effect(body, position, sprite, burst_x, random_y, 0x1E);
-            particle_index++;
-        } while (particle_index < 6);
+        }
         create_radial_effect_segments(body, position, sprite, actor);
         return;
 
@@ -123,17 +118,17 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         switch (body->action_timer) {
         case 0:
             position->velocity_z.v = WORLD_UNITS(-20);
-            body->tail.scratch.baloon.motion.value = 0x30000;
+            body->tail.scratch.baloon.motion.v = WORLD_UNITS(3);
             break;
         case 6:
             position->velocity_z.v = WORLD_UNITS(-24);
-            body->tail.scratch.baloon.motion.value = -0x10000;
+            body->tail.scratch.baloon.motion.v = WORLD_UNITS(-1);
             break;
         case 12:
-            body->tail.scratch.baloon.motion.value = -0x20000;
+            body->tail.scratch.baloon.motion.v = WORLD_UNITS(-2);
             break;
         }
-        position->velocity_z.v += body->tail.scratch.baloon.motion.value;
+        position->velocity_z.v += body->tail.scratch.baloon.motion.v;
 
         if (body->action_timer < 2) {
             for (particle_index = 0; particle_index < 4; particle_index++) {
@@ -174,9 +169,9 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         old_x = sprite->tile_x;
         old_y = sprite->tile_y;
         for (;;) {
-            do {
-                tile_result = select_dungeon_spawn_tile(&sprite->tile_x, &sprite->tile_y);
-            } while (tile_result < 0);
+            while (select_dungeon_spawn_tile(&sprite->tile_x, &sprite->tile_y) < 0) {
+                /* Only valid tiles count toward the distance retry limit. */
+            }
 
             dx = abs(reference_tile_object.tile_x - sprite->tile_x);
             dy = abs(reference_tile_object.tile_y - sprite->tile_y);
@@ -192,17 +187,16 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
 
         position->x.w.i = tile_center(sprite->tile_x);
         position->y.w.i = tile_center(sprite->tile_y);
-        ground_z = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
+        appear_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
             -0x200);
-        ground_z -= 0x11;
-        height_offset = HOVER_HEIGHT;
-        position->z.w.i = ground_z;
-        body->height_offset.parts.high = height_offset;
+        appear_height -= 0x11;
+        position->z.w.i = appear_height;
+        body->height_offset.parts.high = HOVER_HEIGHT;
         body->action_work.height = 0;
         actor->creature.ground_height = -0x200;
-        ground_z = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
+        ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
             -0x200);
-        actor->creature.ground_height = ground_z;
+        actor->creature.ground_height = ground_height;
 
         set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
             (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
@@ -213,13 +207,12 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         position->velocity_z.v = 0;
         position->velocity_y.v = 0;
         position->velocity_x.v = 0;
-        body->height_offset.parts.high = height_offset;
+        body->height_offset.parts.high = HOVER_HEIGHT;
         actor->creature.state_flags |= ACTOR_HOVERING;
         body->action_state_flags |= ACTION_NO_GRAVITY;
 
-        animations = baloon_default_frames;
-        if (sprite->frameTable != animations) {
-            SELECT_VIEW_FRAMES(sprite, animations, actor->creature.facing);
+        if (sprite->frameTable != baloon_direction_frames) {
+            SELECT_VIEW_FRAMES(sprite, baloon_direction_frames, actor->creature.facing);
             sprite->frame_ticks = 1;
             body->action_work.parts.high = 0;
             body->action_count = 0;

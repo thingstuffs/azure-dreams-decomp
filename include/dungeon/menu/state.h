@@ -10,7 +10,7 @@ struct DungeonItemEntry;
 typedef struct DungeonMenuAction {
     struct ObjectNodeHeader *(*open)(struct ObjectNodeHeader *owner, s32 argument);
     struct ObjectNodeHeader *owner;
-    s32 argument; /* second argument of open: 2, or the familiar slot index of a familiar command */
+    s32 argument; /* second argument of open: MENU_ACTOR_PLAYER, or the slot index of a familiar command */
 } DungeonMenuAction;
 
 /* DungeonMenuItemSelection.request: what the player chose in a menu, for process_dungeon_menu_selection; 0 when there is nothing to do. Most names are the
@@ -36,6 +36,8 @@ enum DungeonMenuRequest {
     MENU_REQUEST_GIVE = 21 /* to a familiar */
 };
 
+/* argument, and action_param of the actor, when the menu is opened for the player and not for a familiar. */
+enum { MENU_ACTOR_PLAYER = 2 };
 extern DungeonMenuAction dungeon_menu_action_state;
 
 /* Item selection at the tail of the reference tile object. */
@@ -76,7 +78,7 @@ typedef struct ItemViewBody {
     struct AnimatedMenuPanelNode *panels[3];
 } ItemViewBody;
 
-void set_item_data_from_lookup(ItemViewBody *result, struct DungeonItemEntry *descriptor, char *item_text);
+void set_item_data_from_lookup(ItemViewBody *view, struct DungeonItemEntry *descriptor, char *item_text);
 void release_entity_children(ItemViewBody *view);
 void release_entity_and_flag_removal(ItemViewBody *view);
 

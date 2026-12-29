@@ -24,23 +24,23 @@
 /* Keeps Nyuel resting while its MP is zero, handling damage, pushes, lifts and turns; then clears its sleep flag and
  * returns to its behavior. */
 void wait_nyuel_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    u8 *effect_table;
+    u8 *wake_frames;
     s32 direction;
 
     switch (body->action_phase) {
     case ACTOR_REST_BEGIN:
     {
-        u8 *initial_effects;
+        u8 *rest_frames;
 
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
         }
 
-        initial_effects = nyuel_sleep_direction_frames;
+        rest_frames = nyuel_sleep_direction_frames;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        sprite->frameTable = initial_effects;
+        sprite->frameTable = rest_frames;
         direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
-        select_sprite_entry(sprite, initial_effects[direction & DIRECTION_MASK], 0);
+        select_sprite_entry(sprite, rest_frames[direction & DIRECTION_MASK], 0);
         body->action_phase++;
         return;
     }
@@ -75,11 +75,11 @@ void wait_nyuel_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteF
             }
 
             if (has_pending_actor_or_turn_action(actor) != 0) {
-                ActorRecord *owner;
+                ActorRecord *primary_actor;
 
-                owner = primary_actor_record;
+                primary_actor = primary_actor_record;
 
-                if (move_actor_after_in_turn_order(actor, NODE_BODY(owner->creature.previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
@@ -91,10 +91,10 @@ void wait_nyuel_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteF
             }
         }
 
-        effect_table = nyuel_idle_direction_frames;
-        sprite->frameTable = effect_table;
+        wake_frames = nyuel_idle_direction_frames;
+        sprite->frameTable = wake_frames;
         direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
-        select_sprite_entry(sprite, effect_table[direction & DIRECTION_MASK], 0);
+        select_sprite_entry(sprite, wake_frames[direction & DIRECTION_MASK], 0);
         actor->creature.state_flags &= ~ACTOR_ASLEEP;
         body->action_callback.handler = update_nyuel_behavior;
         break;

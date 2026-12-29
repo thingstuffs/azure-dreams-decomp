@@ -44,13 +44,8 @@ typedef struct SpriteQuadPacket {
 /* A priority change and the packet place behind it, for the renderers that queue textured quads. */
 typedef struct PriorityAndQuad {
     DR_PRIO priority;
-    POLY_FT4 quad;
-} PriorityAndQuad;
-
-typedef struct PriorityAndSpriteQuad {
-    DR_PRIO priority;
     SpriteQuadPacket quad;
-} PriorityAndSpriteQuad;
+} PriorityAndQuad;
 
 /* A textured quad with one colour per corner (POLY_GT4). */
 typedef struct ShadedSpriteQuadPacket {
@@ -69,7 +64,7 @@ typedef struct ShadedSpriteQuadPacket {
     PacketTexel tex3;
 } ShadedSpriteQuadPacket;
 
-struct Prim12;
-struct Prim12 *init_tpage_prims(struct Prim12 *prim);
+union CommandSlot;
+union CommandSlot *init_tpage_prims(union CommandSlot *slot);
 
 #endif

@@ -5,7 +5,7 @@
 #include "common.h"
 #include "shared/town_object.h"
 
-extern void **shin_group_animation_lists[];
+extern TownAnimationSource *shin_group_animation_lists[];
 extern PersonDescriptor shin_group_descriptor[];
 extern TownStateHandler shin_group_state_handlers[];
 extern TownIndexedHandler shin_group_script_action_handlers[];

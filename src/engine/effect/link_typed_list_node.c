@@ -19,7 +19,7 @@ void link_typed_list_node(ObjectNodeHeader *anchor, ObjectNodeHeader *node) {
     } else {
         next_node = registered_draw_objects[node->draw_slot];
         node->chain_next = next_node;
-        node->draw_prev = (ObjectNodeHeader *)&registered_draw_objects[node->draw_slot];
+        node->draw_prev = &registered_draw_objects[node->draw_slot];
         registered_draw_objects[node->draw_slot] = node;
         next_node->draw_prev = node;
     }

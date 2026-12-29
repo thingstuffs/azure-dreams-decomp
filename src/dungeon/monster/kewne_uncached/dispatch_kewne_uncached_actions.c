@@ -29,9 +29,16 @@
 #include "dungeon/level/room_flags.h"
 
 
+static __inline__ void reset_kewne_idle(ActorRecord *actor, SpriteFrameState *sprite, ActorRecord *entity) {
+    SELECT_VIEW_FRAMES(sprite, kewne_uncached_idle_direction_frames, entity->creature.facing);
+    sprite->frame_ticks = 1;
+    actor->action_work.parts.high = 0;
+    actor->action_count = 0;
+}
+
 /* Update dungeon actor animation, behavior, and facing. */
 void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
-    u16 distance;
+    u16 facing_flags;
     s8 room_id;
 
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
@@ -40,14 +47,11 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *positio
         return;
     }
     if (entity->creature.mp == 0) {
-        u8 *anim_table;
-
         begin_actor_out_of_mp(actor, position, sprite, entity);
         if (sprite->frameTable == kewne_uncached_sleep_direction_frames) {
             return;
         }
-        anim_table = kewne_uncached_reset_direction_frames;
-        SELECT_VIEW_FRAMES(sprite, anim_table, entity->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, kewne_uncached_reset_direction_frames, entity->creature.facing);
         return;
     }
 
@@ -65,39 +69,22 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *positio
     }
 
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
-        u32 idle_state;
-        void *current_anim;
-        u8 *anim_table;
 
         if (entity->creature.state_flags & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(actor, position, sprite, entity);
             return;
         }
 
-        idle_state = ACTOR_STATE_NO_OP;
-
-        if (actor->action_id != idle_state) {
-            actor->action_id = idle_state;
+        if (actor->action_id != ACTOR_STATE_NO_OP) {
+            actor->action_id = ACTOR_STATE_NO_OP;
             actor->tail.scratch.kewne_uncached.unk_B6 = 0;
         }
-        current_anim = sprite->frameTable;
-        if (current_anim == kewne_uncached_turn_direction_frames) {
+        if (sprite->frameTable == kewne_uncached_turn_direction_frames) {
             if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-                u8 *idle_anim; /* idle_anim is a separate local to match the original. */
-                idle_anim = kewne_uncached_idle_direction_frames;
-                SELECT_VIEW_FRAMES(sprite, idle_anim, entity->creature.facing);
-                sprite->frame_ticks = 1;
-                actor->action_work.parts.high = 0;
-                actor->action_count = 0;
+                reset_kewne_idle(actor, sprite, entity);
             }
-        } else {
-            anim_table = kewne_uncached_idle_direction_frames;
-            if (current_anim != anim_table) {
-                SELECT_VIEW_FRAMES(sprite, anim_table, entity->creature.facing);
-                sprite->frame_ticks = 1;
-                actor->action_work.parts.high = 0;
-                actor->action_count = 0;
-            }
+        } else if (sprite->frameTable != kewne_uncached_idle_direction_frames) {
+            reset_kewne_idle(actor, sprite, entity);
         }
 
         entity->creature.state_flags |= ACTOR_HOVERING;
@@ -110,13 +97,13 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *positio
         }
 
         if (entity->creature.state_flags & ACTOR_LIFTED) {
-            s16 adjusted_angle;
+            s16 height_offset;
 
             begin_carried_actor_state(actor, position, sprite, entity);
-            adjusted_angle = actor->height_offset.parts.high - actor->action_work.parts.high;
+            height_offset = actor->height_offset.parts.high - actor->action_work.parts.high;
             actor->action_work.parts.high = 0;
             actor->action_count = 0;
-            actor->height_offset.parts.high = adjusted_angle;
+            actor->height_offset.parts.high = height_offset;
             update_kewne_uncached_parent_motion(actor, position, sprite, entity);
             return;
         }
@@ -126,7 +113,7 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *positio
         }
     }
 
-    room_id = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
+    room_id = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
     sprite->room_index = room_id;
 
     if (entity->creature.pending_turn_updates > 0) {
@@ -167,16 +154,14 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *positio
             case TURN_ACTION_COMBINED_2:
             case TURN_ACTION_COMBINED_3:
             {
-                ActorRecord *player;
                 s16 heading;
 
                 heading = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
                     reference_tile_object.tile_x, reference_tile_object.tile_y,
-                    &distance);
-                player = primary_actor_record;
+                    &facing_flags);
                 entity->creature.facing = heading;
-                if (player->action_id == ACTOR_STATE_ATTACK) {
+                if (primary_actor_record->action_id == ACTOR_STATE_ATTACK) {
                     begin_actor_spell_action(actor, position, sprite, kewne_uncached_spell_direction_frames,
                                              dispatch_kewne_uncached_actions);
                     return;
@@ -207,10 +192,8 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *positio
     }
 
     if (!(entity->creature.state_flags & ACTOR_PLAYER_SIDE)) {
-        s32 room_index = room_id;
-
-        if ((room_index < 0) ||
-            !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
+        if ((room_id < 0) ||
+            !(dungeon_rooms[room_id].flags & ROOM_HOLY_BEAM)) {
             if (!(entity->creature.state_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
                 if (are_tiles_adjacent_no_cross_room_diagonal(
@@ -219,7 +202,7 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *positio
                     entity->creature.facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y,
-                        &distance);
+                        &facing_flags);
                 }
             }
         }

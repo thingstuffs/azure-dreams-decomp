@@ -4,7 +4,7 @@
 #include "common.h"
 #include "shared/game_state.h"
 
-/* Direction and decaying speed of the backward-moving particle. */
+/* Direction and decaying speed of a particle that moves backward, and of the sprites that Kewne's ellipse spawns. */
 typedef struct ReverseDirectionParticleBody {
     u8 reserved_00[0x14];
     s16 direction;
@@ -37,7 +37,5 @@ extern ActionLogEntry map_boundary_lift_timed_sequence[4];
 struct LinkedParticleEffectBody;
 void advance_linked_particle_effect_state(struct LinkedParticleEffectBody *body);
 
-/* Linked copy of advance_linked_particle_effect_state. */
-void func_801756D4(struct LinkedParticleEffectBody *);
 
 #endif

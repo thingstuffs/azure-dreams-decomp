@@ -8,12 +8,11 @@
 #include "dungeon/level/movement_limits.h"
 
 
-/* Update motion and terrain collisions, then settle at a target or finish falling. */
 /* Moves an item through terrain checks, settles it using four saved item bytes, or shrinks its falling
  * sprite. */
 void update_tossed_item_motion(TossedItemMotionBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    DungeonItemEntry colors;
+    DungeonItemEntry item;
     s32 move_frames;
     s32 fall_height;
     s32 flight_height;
@@ -70,12 +69,12 @@ settle:
             position->z.w.i += (position->velocity_z.w.i - position->z.w.i) / motion->settle_frames;
         }
         if (motion->settle_frames <= 0) {
-            colors.subtype = motion->item.subtype;
-            colors.kind = motion->item.kind;
-            colors.amount = motion->item.amount;
-            colors.flags = motion->item.flags;
+            item.subtype = motion->item.subtype;
+            item.kind = motion->item.kind;
+            item.amount = motion->item.amount;
+            item.flags = motion->item.flags;
             place_item_at_valid_floor_position(position->velocity_x.w.i, position->velocity_y.w.i,
-                          position->velocity_z.w.i, sprite->source, &colors);
+                          position->velocity_z.w.i, sprite->source, &item);
             NODE_MARK_REMOVE(motion);
             return;
         }
@@ -96,9 +95,9 @@ fall:
         height = position->z.w.i;
         fall_height = position->z.w.i;
         if ((sample_terrain_surface_height(tile_origin(fall_cell_x), tile_origin(fall_cell_y),
-                           height - 0x20) - 7) < fall_height) {
+                           height - HEIGHT_STEP) - 7) < fall_height) {
             position->z.w.i = sample_terrain_surface_height(tile_origin(motion->cell_x), tile_origin(motion->cell_y),
-                position->z.w.i - 0x20);
+                position->z.w.i - HEIGHT_STEP);
             position->z.w.frac = 0;
             NODE_MARK_REMOVE(motion);
             return;
@@ -148,9 +147,9 @@ fall:
         height_2 = position->z.w.i;
         flight_height = position->z.w.i;
         if ((sample_terrain_surface_height(tile_origin(motion->cell_x), tile_origin(motion->cell_y),
-                           height_2 - 0x20) - 0x10) < flight_height) {
+                           height_2 - HEIGHT_STEP) - 0x10) < flight_height) {
             position->z.w.i = sample_terrain_surface_height(tile_origin(motion->cell_x), tile_origin(motion->cell_y),
-                position->z.w.i - 0x20);
+                position->z.w.i - HEIGHT_STEP);
             position->z.w.frac = 0;
             motion->acceleration_y = 0;
             motion->velocity_y = 0;
@@ -158,7 +157,7 @@ fall:
             motion->velocity_x = 0;
             motion->phase++;
             if (find_valid_floor_item_position(motion->cell_x, motion->cell_y,
-                               position->z.w.i - 0x20,
+                               position->z.w.i - HEIGHT_STEP,
                                &position->velocity_x.w.i,
                                &position->velocity_y.w.i,
                                &position->velocity_z.w.i) == 0) {

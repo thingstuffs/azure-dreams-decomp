@@ -9,14 +9,14 @@ struct Vec3s;
 struct ViewSlot;
 struct CameraInterpolationBody;
 
-/* The camera slot whose data is body: the body starts right after the slot's callback word. */
-static inline struct ViewSlot *camera_slot_of_body(struct CameraInterpolationBody *body)
+/* The camera slot of its work words, by either member of their union: they start right after the callback word. */
+static inline struct ViewSlot *view_slot_of_work(void *work)
 {
-    return (struct ViewSlot *)((void **)body - 1);
+    return (struct ViewSlot *)((void **)work - 1);
 }
 
 /* advance_three_component_interpolation.c */
-void initialize_three_component_interpolation(struct CameraInterpolationBody *state, s16 *target, s32 duration, s16 *current_values);
+void initialize_three_component_interpolation(struct CameraInterpolationBody *interpolation, s16 *target, s32 duration, s16 *current_values);
 
 /* copy_camera_rotation.c */
 void move_camera_to_reference_entity(void);
@@ -40,10 +40,10 @@ void run_view_callbacks(void);
 void run_view_slot_callback(struct ViewSlot *active, struct ViewSlot *queued, s32 slot_selector);
 
 /* set_camera_targets.c */
-void set_camera_targets(s16 *target_position, struct Vec3s *target_rotation, u16 transition_param);
+void set_camera_targets(s16 *target_position, struct Vec3s *target_rotation, u16 duration);
 
 /* set_camera_targets_packed.c */
-void set_camera_targets_packed(struct FixedPosition3D *position, struct Vec3s *forwarded_ptr, u32 value);
+void set_camera_targets_packed(struct FixedPosition3D *position, struct Vec3s *target_rotation, u32 duration);
 
 /* state_defaults.c */
 void reset_camera_to_default_view(void);

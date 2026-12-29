@@ -14,10 +14,10 @@
 
 /* Creates an object with shared or copied source coordinates and initializes its display state. */
 void *create_source_linked_fading_effect(ObjectNodeHeader *source_node, s16 copy_position) {
-    s32 display_value;
+    s32 source_color;
     SpriteFrameState *display;
     ObjectNodeHeader *object;
-    SourceLinkedFadeEffectBody *state;
+    SourceLinkedFadeEffectBody *fade;
     SpriteFrameState *source_display;
     ObjectPosition *position;
 
@@ -38,16 +38,16 @@ void *create_source_linked_fading_effect(ObjectNodeHeader *source_node, s16 copy
             position->y.w.i = source_node->position->y.w.i;
             position->z.w.i = source_node->position->z.w.i;
             source_display = source_node->sprite;
-            display_value = source_display->color.word;
+            source_color = source_display->color.word;
             display->tpage_abr = BLEND_ADD_QUARTER;
-            display->color.word = display_value;
+            display->color.word = source_color;
         }
 
         display->depth_bias = -1;
-        state = NODE_BODY(object);
-        state->source_node = source_node;
-        state->copy_position = copy_position;
-        state->fade_steps_left = 8;
+        fade = NODE_BODY(object);
+        fade->source_node = source_node;
+        fade->copy_position = copy_position;
+        fade->fade_steps_left = 8;
     }
     return object;
 }

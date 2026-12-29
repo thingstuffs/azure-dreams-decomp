@@ -6,9 +6,9 @@
 #include "engine/scene.h"
 
 /* Registers a sprite bundle and its type in three consecutive slots, then starts loading. */
-void *register_sprite_resource(s32 type_id, SpriteBundle *bundle)
+void *register_and_upload_three_slot_sprite_resource(s32 type_id, SpriteBundle *bundle)
 {
-    s32 load_offset;
+    s32 clut_id;
     s32 slot_index = get_resource_block_index_from_address(bundle);
 
     sprite_resource_slots[slot_index].resource = bundle;
@@ -20,6 +20,6 @@ void *register_sprite_resource(s32 type_id, SpriteBundle *bundle)
     sprite_resource_slots[slot_index + 2].resource = bundle;
     sprite_resource_slots[slot_index + 2].id = type_id;
 
-    load_offset = (slot_index * 3 + 0x1D2) * 64;
-    return upload_image_tiles(bundle, slot_index + 5, load_offset, 0xD, &dungeon_resource_buffer.sheet);
+    clut_id = (slot_index * 3 + 0x1D2) * 64;
+    return upload_image_tiles(bundle, slot_index + 5, clut_id, 0xD, &dungeon_resource_buffer.sheet);
 }

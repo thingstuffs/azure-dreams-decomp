@@ -13,9 +13,9 @@ CommandSlot *decode_fullwidth_text(SpritePartTexture *entries, const char *text,
     SpritePartTexture *entry = entries;
     u8 *cursor = text;
     s32 style = initial_style;
-    s32 length = 0;
-    s32 row = length;
-    s32 spacing = length;
+    s32 column = 0;
+    s32 row = column;
+    s32 spacing = column;
     SpritePartTexture *first_entry = entries;
     u8 ch;
 
@@ -28,13 +28,13 @@ CommandSlot *decode_fullwidth_text(SpritePartTexture *entries, const char *text,
         do {
             if (ch == ' ') {
                 cursor++;
-                length++;
+                column++;
             } else if (ch == 8) {
                 cursor++;
                 style = *cursor++ - 0x30;
             } else if (ch == 0xA) {
                 cursor++;
-                length = 0;
+                column = 0;
                 row++;
             } else if (ch == 9) {
                 cursor++;
@@ -43,7 +43,7 @@ CommandSlot *decode_fullwidth_text(SpritePartTexture *entries, const char *text,
                     cursor++;
                     spacing = *cursor - 0x30;
                 } else {
-                    length += ch - '0';
+                    column += ch - '0';
                 }
                 cursor++;
             } else {
@@ -57,10 +57,10 @@ CommandSlot *decode_fullwidth_text(SpritePartTexture *entries, const char *text,
                 if (glyph != ' ') {
                     initialize_styled_glyph_rectangle(glyph, style, entry);
                     set_glyph_style_index(entry, style);
-                    set_descriptor_grid_byte_coordinates(entry, length, row, spacing, 0);
+                    set_descriptor_grid_byte_coordinates(entry, column, row, spacing, 0);
                     entry++;
                 }
-                length += 2;
+                column += 2;
             }
             ch = *cursor;
         } while (ch != 0);

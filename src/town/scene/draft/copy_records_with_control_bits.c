@@ -4,7 +4,7 @@
 #include "town/scene.h"
 
 /* Copies records through the end marker, patches control fields, and returns the destination end. */
-TownSpawnEntry *copy_records_with_control_bits(TownSpawnEntry *dst, TownSpawnEntry *src, s32 control_bits, s32 byte_value)
+TownSpawnEntry *copy_records_with_control_bits(TownSpawnEntry *dst, TownSpawnEntry *src, s32 control_bits, s32 set_index)
 {
     u32 group_bits;
     u32 callback_id;
@@ -15,7 +15,7 @@ TownSpawnEntry *copy_records_with_control_bits(TownSpawnEntry *dst, TownSpawnEnt
             dst->creation_argument.value = (control_bits & OBJECT_SET_KEY_MASK) | SPAWN_WORD_KEY | 0x10;
         }
         group_bits = SPAWN_KEY_ENTRY((control_bits >> 8) & 0x3F);
-        callback_id = SPAWN_KEY_NUMBER(byte_value & 0xFF);
+        callback_id = SPAWN_KEY_NUMBER(set_index & 0xFF);
         dst->callback.word = group_bits | callback_id | (u16)dst->callback.word;
         dst++;
         src++;

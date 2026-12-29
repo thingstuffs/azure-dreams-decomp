@@ -4,6 +4,8 @@
 #include "sdk/libc.h"
 #include "town/scene/motion.h"
 
+enum { CONTACT_FACE_COUNT = 6 };
+
 /*
  * Walks the collider ring, rejects disabled or separated boxes, and dispatches overlapping boxes to an axis response
  * using the signed face separations. Prefers the Z response when downward motion covers its penetration and the boxes
@@ -16,7 +18,7 @@ void resolve_collider_overlaps(MovingCollider *collider, ObjectPosition *positio
     bounds = collider->head.bounds;
     scratch = (CollisionScratch *)0x1F800000;
     scratch->self_bounds = bounds;
-    for (scratch->face_index = 0; scratch->face_index < 6; scratch->face_index++) {
+    for (scratch->face_index = 0; scratch->face_index < CONTACT_FACE_COUNT; scratch->face_index++) {
         collider->contact_counts[scratch->face_index] = 0;
     }
 
@@ -111,7 +113,7 @@ void resolve_collider_overlaps(MovingCollider *collider, ObjectPosition *positio
         }
     }
 
-    for (scratch->face_index = 0; scratch->face_index < 6; scratch->face_index++) {
+    for (scratch->face_index = 0; scratch->face_index < CONTACT_FACE_COUNT; scratch->face_index++) {
         collider->response_flags[scratch->face_index] = 0;
     }
 }

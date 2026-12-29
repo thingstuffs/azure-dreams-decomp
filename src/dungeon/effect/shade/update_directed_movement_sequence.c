@@ -27,6 +27,19 @@ enum HealSpellPhase {
     HEAL_SPELL_FLY_ASTRAY = 6, /* without a target, fly up to eight tiles ahead */
 };
 
+#define SET_DEOFORTH_DURATION(ticks, delta, axis) { \
+    (ticks) = (delta).vx; \
+    for ((axis) = 1; (axis) < 3; (axis)++) { \
+        if ((&(delta).vx)[(axis)] > (ticks)) { \
+            (ticks) = (&(delta).vx)[(axis)]; \
+        } \
+    } \
+    (ticks) = (ticks) >> 4; \
+    if ((ticks) == 0) { \
+        (ticks) = 1; \
+    } \
+}
+
 /* Updates an owner-directed movement sequence and its timed action states. */
 void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion, SpriteFrameState *aux_sprite)
 {
@@ -38,10 +51,10 @@ void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion
     ObjectPosition destination;
     SVECTOR offset;
     /* Position and direction entries occupy this register at different times. */
-    void *binding;
+    void *owner_position;
+    void *step_entry;
     ObjectPosition *position;
     s16 *step_x;
-    u16 position_z;
     dispatch_state = action->spell.phase;
     owner = action->spell.caster;
     action->timer++;
@@ -60,22 +73,18 @@ void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion
             break;
         }
 
-        binding = owner_node->position;
-        position = binding;
+        owner_position = owner_node->position;
+        position = owner_position;
         motion->x.w.i = position->x.w.i;
         motion->y.w.i = position->y.w.i;
-        position_z = position->z.w.i;
-        motion->z.w.i = position_z;
+        motion->z.w.i = position->z.w.i;
 
         if (!(owner_node->sprite->flags & SPRITE_OFFSCREEN)) {
-            s16 adjusted_z;
             motion->x.w.i += offset.vx;
             motion->y.w.i += offset.vy;
-            adjusted_z = motion->z.w.i;
-            adjusted_z += offset.vz;
-            motion->z.w.i = adjusted_z;
+            motion->z.w.i += offset.vz;
         } else {
-            motion->z.w.i = position_z - 64;
+            motion->z.w.i -= 64;
         }
 
         if (*action->spell.context & ACTION_SPELL_RELEASED) {
@@ -89,16 +98,7 @@ void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion
                 offset.vy = abs(target->y.w.i - motion->y.w.i);
                 offset.vz = abs(owner->creature.target->creature.ground_height - motion->z.w.i);
 
-                action->duration = x_delta;
-                for (index = 1; index < 3; index++) {
-                    if ((&offset.vx)[index] > action->duration) {
-                        action->duration = (&offset.vx)[index];
-                    }
-                }
-                action->duration = action->duration >> 4;
-                if (action->duration == 0) {
-                    action->duration = 1;
-                }
+                SET_DEOFORTH_DURATION(action->duration, offset, index);
 
                 motion->velocity_x.v = (target->x.v - motion->x.v) / action->duration;
                 motion->velocity_y.v = (target->y.v - motion->y.v) / action->duration;
@@ -114,7 +114,6 @@ void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion
                 s16 grid_y;
                 u16 last_x;
                 u16 saved_y;
-                s32 probe_z;
                 s16 floor_height;
                 s32 dest_x;
                 s32 dest_y;
@@ -131,14 +130,10 @@ void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion
                             action->direction << DIRECTION_SHIFT) != 0) {
                         break;
                     }
-                    binding = &dir_step_x[action->direction];
-                    step_x = binding;
-                    probe_z = (u16)owner->creature.ground_height;
-                    probe_z -= 32;
-                    probe_z <<= 16;
-                    probe_z >>= 16;
+                    step_entry = &dir_step_x[action->direction];
+                    step_x = step_entry;
                     floor_height = sample_terrain_surface_height(tile_center(grid_x + *step_x),
-                        tile_center(grid_y + *(&dir_step_y[action->direction])), probe_z);
+                        tile_center(grid_y + *(&dir_step_y[action->direction])), owner->creature.ground_height - HEIGHT_STEP);
                     if (floor_height > TERRAIN_NO_FLOOR || (s16)(floor_height - owner->creature.ground_height) < -63) {
                         break;
                     }
@@ -159,16 +154,7 @@ void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion
                 offset.vy = abs(target->y.w.i - motion->y.w.i);
                 offset.vz = abs(target->z.w.i - motion->z.w.i);
 
-                action->duration = offset.vx;
-                for (index = 1; index < 3; index++) {
-                    if ((&offset.vx)[index] > action->duration) {
-                        action->duration = (&offset.vx)[index];
-                    }
-                }
-                action->duration = action->duration >> 4;
-                if (action->duration == 0) {
-                    action->duration = 1;
-                }
+                SET_DEOFORTH_DURATION(action->duration, offset, index);
 
                 motion->velocity_x.v = (target->x.v - motion->x.v) / action->duration;
                 motion->velocity_y.v = (target->y.v - motion->y.v) / action->duration;

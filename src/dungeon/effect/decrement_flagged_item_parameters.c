@@ -29,7 +29,7 @@ void update_flame_sword_spell(TintedSpriteCopySpell *action, ObjectPosition *sav
     SpriteFrameState *offset_part;
     SpriteFrameState *source_part;
     ObjectPosition *position;
-    ActorRecord *shared_data;
+    ActorRecord *player;
     AttachedSpriteBurst *effect_work;
     DungeonGlobalStatus *shared_state;
     SVECTOR offsets;
@@ -37,8 +37,8 @@ void update_flame_sword_spell(TintedSpriteCopySpell *action, ObjectPosition *sav
     s16 timer;
     u16 action_flags;
     s32 event_code;
-    s32 color_index;
-    u8 *colors;
+    s32 view_direction;
+    u8 *direction_frames;
     timer = action->ticks_left - 1;
     owner_work = action->effect.caster;
     state = action->effect.phase;
@@ -58,10 +58,10 @@ void update_flame_sword_spell(TintedSpriteCopySpell *action, ObjectPosition *sav
             return;
         }
 
-        shared_data = primary_actor_record;
+        player = primary_actor_record;
         action->ticks_left = 10;
-        shared_data->action_data.halves.high--;
-        shared_data->tail.player.attack_spell_id = action->effect.spell_id;
+        player->action_data.halves.high--;
+        player->tail.player.attack_spell_id = action->effect.spell_id;
         effect = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (effect != 0) {
             ObjectPosition *owner_position;
@@ -80,11 +80,11 @@ void update_flame_sword_spell(TintedSpriteCopySpell *action, ObjectPosition *sav
             effect_part = effect->sprite;
             effect_part->animation_resource = source_part->animation_resource;
             effect_part->flags = source_part->flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_PAUSED));
-            colors = source_part->frameTable;
-            effect_part->frameTable = colors;
-            color_index = ((g_game_work.view.camera_rotation.parts.viewAngle + owner_work->creature.facing) + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
-            colors += color_index & DIRECTION_MASK;
-            select_sprite_entry(effect_part, *colors, 0);
+            direction_frames = source_part->frameTable;
+            effect_part->frameTable = direction_frames;
+            view_direction = ((g_game_work.view.camera_rotation.parts.viewAngle + owner_work->creature.facing) + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            direction_frames += view_direction & DIRECTION_MASK;
+            select_sprite_entry(effect_part, *direction_frames, 0);
             effect_part->scale_x = effect_part->scale_y = ONE;
             effect_part->color.word = 0x80FF;
             effect_work = NODE_BODY(effect);

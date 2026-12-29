@@ -177,6 +177,16 @@ def orphan_summary(problems):
             f'`{RETIRE_ABSENT_FIELD}`; first ID: {orphans[0]}')
 
 
+def points(type_tokens):
+    """A star outside square brackets: `s16 v[2 * 4]` is an array."""
+    depth = 0
+    for value in type_tokens:
+        depth += (value == '[') - (value == ']')
+        if value == '*' and not depth:
+            return True
+    return False
+
+
 def union_sites(rel, text, tokens=None, pairs=None):
     """Signedness unions and bad-label sites in one physical C/header file."""
     tokens = c.lex(text) if tokens is None else tokens
@@ -198,7 +208,8 @@ def union_sites(rel, text, tokens=None, pairs=None):
             continue
         typed = [(name, INTEGER_TYPES.get(type_name), type_tokens)
                  for name, type_name, type_tokens in fields]
-        widths = {(kind, width) for _, pair, _ in typed if pair for kind, width in [pair]}
+        # A pointer has no signedness: `char *text` beside `u8 bytes[4]` is no signed and unsigned view of one value.
+        widths = {pair for _, pair, type_tokens in typed if pair and not points(type_tokens)}
         if any(('signed', width) in widths and ('unsigned', width) in widths
                for _, width in widths):
             signedness.append(text.count('\n', 0, token.pos) + 1)

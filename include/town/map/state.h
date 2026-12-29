@@ -28,7 +28,7 @@ void initialize_white_points_effect(TownObjectRecord *object, ObjectPosition *po
 void initialize_town_camera_states(void);
 
 /* initialize_secondary_view_state.c */
-void initialize_secondary_view_state(struct MapSecondaryCallbackState *state);
+void initialize_secondary_view_state(struct MapSecondaryCallbackState *view_state);
 
 /* initialize_randomized_velocity_object.c */
 void init_shaded_ring_prop_and_map_tiles(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite);
@@ -43,16 +43,16 @@ void initialize_midpoint_tracking(struct TownCameraState *camera);
 void run_prop_callback_or_retire(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* retire_record_when_status_clear.c */
-void retire_record_when_status_clear(TownObjectRecord *record);
+void retire_record_when_status_clear(TownObjectRecord *object);
 
 
 /* store_state_and_update_grid_center.c */
-void select_building_and_toggle_scene_flag(s8 state);
+void select_building_and_toggle_scene_flag(s8 building_id);
 
 /* spin_object_until_outside_bounds.c */
 void spin_object_until_outside_bounds(TownObjectRecord *object, ObjectPosition *position);
 
 /* fade_sprite_until_animation_ends.c */
-void fade_sprite_until_animation_ends(void *flags_end, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void fade_sprite_until_animation_ends(void *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 #endif

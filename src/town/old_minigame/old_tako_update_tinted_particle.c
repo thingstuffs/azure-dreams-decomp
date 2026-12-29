@@ -13,12 +13,12 @@
 void old_tako_update_tinted_particle(void *object, ObjectPosition *motion, SpriteFrameState *visual) {
     s32 velocity;
     u8 brightness;
-    __typeof__(motion->z.v) hoisted_1;
+    __typeof__(motion->z.v) previous_z;
 
     velocity = motion->velocity_z.v;
     if (velocity != 0) {
-        hoisted_1 = motion->z.v;
-        motion->z.v = hoisted_1 + velocity;
+        previous_z = motion->z.v;
+        motion->z.v = previous_z + velocity;
         motion->velocity_z.v += WORLD_UNITS(3) / 2;
         brightness = visual->color.c.b - 0x20;
         visual->color.c.r = visual->color.c.g = visual->color.c.b = brightness;

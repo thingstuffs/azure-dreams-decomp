@@ -47,12 +47,12 @@ void write_wrapped_packed_nibble(s32 nibble, s32 index, s32 nibble_count, u8 *pa
     *packed_data = packed_byte;
 }
 
-/* Converts and processes all 128 entries for the given lookup key. */
-void pack_map_row_nibbles(s32 lookup_key, void *context) {
+/* Packs the group numbers of the 128 cells of one map row, two to a byte. */
+void pack_map_row_nibbles(s32 tile_y, u8 *packed_row) {
     s32 entry_index;
 
     for (entry_index = 0; entry_index < 0x80; entry_index++) {
-        write_wrapped_packed_nibble(find_shared_range_group(read_map_cell_at_tile(entry_index, lookup_key) & 0xFFFF), entry_index, 0x80, context);
+        write_wrapped_packed_nibble(find_shared_range_group(read_map_cell_at_tile(entry_index, tile_y) & 0xFFFF), entry_index, 0x80, packed_row);
     }
 }
 
@@ -61,8 +61,7 @@ void pack_map_row_into_table(s32 entry_index) {
     pack_map_row_nibbles(entry_index, (entry_index << 6) + town_map_packed_pixels);
 }
 
-/*
- * Uploads the 32-by-128 pixel block at town_map_packed_pixels to VRAM (0x360, 0x100) only for SCENE_PLACE, map 19.
+/* Uploads town_map_packed_pixels to VRAM (0x360, 0x100), 32 words by 128 lines, only for SCENE_PLACE, map 19.
  */
 void upload_packed_town_map(void) {
     if (map_runtime_state.scene_selector == SCENE_PLACE && map_runtime_state.map_index == 19) {
@@ -70,7 +69,8 @@ void upload_packed_town_map(void) {
     }
 }
 
-/* Processes the current index, advances it, and marks completion at 128. */
+/* Packs one row of 128 town map cells (pack_map_row_into_table); after the last row clears town_map_processor and
+ * removes the task. */
 void pack_next_map_row_and_retire_when_done(TownMapEntryProcessorBody *processor)
 {
     pack_map_row_into_table(processor->row_index);
@@ -82,9 +82,7 @@ void pack_next_map_row_and_retire_when_done(TownMapEntryProcessorBody *processor
     }
 }
 
-/*
- * Allocates an object node, selects pack_next_map_row_and_retire_when_done as its handler, and saves its cleared data area in
- * town_map_processor.
+/* Starts the task that packs the town map, one row per update, from row 0.
  */
 void create_map_row_packing_task(void) {
     ObjectNodeHeader *node = allocate_flagged_object_node(0);

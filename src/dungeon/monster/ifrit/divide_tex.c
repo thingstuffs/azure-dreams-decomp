@@ -12,14 +12,16 @@
 #include "sdk/libgpu_packets.h"
 #include "dungeon/data.h"
 
+enum { IFRIT_STRIP_COUNT = 23 };
+
 /* The width of one of the 23 strips. */
-static __inline__ s16 divide_tex(s16 n) { return n / 23; }
+static __inline__ s16 divide_tex(s16 n) { return n / IFRIT_STRIP_COUNT; }
 
 /*
  * Draws each linked effect as 23 shaded texture strips with a mirrored height profile and center
  * displacement.
  */
-s32 render_linked_textured_strips(IfritStripEffectBody *item_data, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
+s32 render_linked_textured_strips(IfritStripEffectBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
 {
     RECT texture;
     SVECTOR corners[4];
@@ -27,13 +29,14 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data, struct Object
     s16 strip_heights[24];
     s32 screen; /* the projected point as RotTransPers writes it: x in the low half, y in the high half */
     s32 n; /* half width of the quad, then the unused outputs of RotTransPers, then the shade and the strip offset */
-    IfritStripEffectBody *item;
+    IfritStripEffectBody *strip;
     s32 depth;
     PackedScreenPoint low, high;
     POLY_FT4 *prim;
     ObjectNodeHeader *next_node;
     s32 i, width, shade, bias;
     u8 u, h;
+    u8 bottom_v;
 
     texture = ifrit_strip_texture_rect_alias;
     depth = 0;
@@ -42,7 +45,7 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data, struct Object
         SVECTOR *vertices = corners;
 
         n = 64;
-        item = item_data;
+        strip = body;
         for (i = 3; i >= 0; i--) {
             vertices[i].vx = n;
             if (i < 2) {
@@ -59,7 +62,7 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data, struct Object
         request.source = vertices;
         request.destination = vertices;
         request.rotation.vz = -game->view.camera_rotation.parts.viewAngle;
-        request.translation = item->origin;
+        request.translation = strip->origin;
         request.count = 4;
         request.rotation_mode = 0;
         transform_rotated_vertices(&request);
@@ -79,60 +82,60 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data, struct Object
             }
         }
         depth >>= 2;
-        strip_heights[11] = item->profile_peak.w.i;
+        strip_heights[11] = strip->profile_peak.w.i;
         for (i = 1; i < 12; i++) {
             strip_heights[11 - i] = strip_heights[11 + i] = strip_heights[12 - i] >> 1;
         }
 
         if (depth >= 0 && depth < GPU_ORDER_DEPTH_COUNT) {
-            for (i = 0; i < 23; i++) {
+            for (i = 0; i < IFRIT_STRIP_COUNT; i++) {
                 prim = game->draw_buffer->packetCursor;
                 game->draw_buffer->packetCursor = prim + 1;
                 shade = (strip_heights[i] - __builtin_abs(11 - i)) * 2;
-                bias = item->remaining_ticks * 4 + 92;
+                bias = strip->remaining_ticks * 4 + 92;
                 shade += bias;
                 n = shade;
                 if (n < 0) {
                     n = 0;
                 }
-                prim->r0 = prim->g0 = prim->b0 = n;
+                prim->color.c.r = prim->color.c.g = prim->color.c.b = n;
                 SetPolyFT4(prim);
                 SetSemiTrans(prim, 1);
                 prim->tpage = GetTPage(TEXTURE_16BIT, BLEND_RATE_ADD, 0x340, 0x100);
-                u = i * texture.w / 23;
+                u = i * texture.w / IFRIT_STRIP_COUNT;
                 prim->u0 = prim->u1 = u;
                 u += divide_tex(texture.w);
                 prim->v0 = prim->v2 = 0;
                 prim->u2 = prim->u3 = u;
                 h = texture.h;
                 prim->v3 = h;
-                u = prim->v0 + (h >= 2 ? prim->v3 : 2);
-                prim->v1 = prim->v3 = u;
+                bottom_v = prim->v0 + (h >= 2 ? prim->v3 : 2);
+                prim->v1 = prim->v3 = bottom_v;
                 width = high.parts.x - low.parts.x;
-                n = width * i / 23;
+                n = width * i / IFRIT_STRIP_COUNT;
                 if (i < 11) {
-                    n += item->pinch_offset.w.i;
+                    n += strip->pinch_offset.w.i;
                     if (n > width >> 1) {
                         n = width >> 1;
                     }
                 } else if (i > 11) {
-                    n -= item->pinch_offset.w.i;
+                    n -= strip->pinch_offset.w.i;
                     if (n < width >> 1) {
                         n = width >> 1;
                     }
                 }
                 prim->x0 = prim->x1 = low.parts.x + n;
-                prim->x2 = prim->x3 = prim->x0 + width / 23;
+                prim->x2 = prim->x3 = prim->x0 + width / IFRIT_STRIP_COUNT;
                 prim->y0 = prim->y2 = low.parts.y + strip_heights[i];
                 prim->y1 = prim->y3 = high.parts.y + strip_heights[i];
                 addPrim(&game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, prim);
             }
         }
-        next_node = NODE_HEADER(item_data)->chain_next;
+        next_node = NODE_HEADER(body)->chain_next;
         if (next_node == 0) {
             break;
         }
-        item_data = NODE_BODY(next_node);
+        body = NODE_BODY(next_node);
     }
     return 0;
 }

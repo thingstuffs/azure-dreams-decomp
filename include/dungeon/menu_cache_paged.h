@@ -14,7 +14,7 @@ typedef struct CachedPagedMenu {
     u8 pad_38[4];
     s32 owner_action;
     s32 source_mode;
-    s32 item_index;
+    s32 list_position;
     s16 actor_index;
     s16 familiar_slot;
     u8 pad_4C[4];
@@ -24,11 +24,10 @@ typedef struct CachedPagedMenu {
     ObjectNodeHeader *owner;
     struct DungeonItemEntry *item;
     struct OutlinedGradientCommands *panel_packets;
-    StorageDisplayBlock display;
+    MenuDisplayBlock display;
     ItemMenuDisplayPosition display_position;
     ItemMenuDisplayPosition part_vectors;
     ItemMenuDisplayLinks links;
-    struct ItemMenuPart *draw_chain;
     ItemMenuPart **parts;
     void *resources[8];
 } CachedPagedMenu;
@@ -46,24 +45,24 @@ struct CachedStoragePanelPacket;
 void initialize_cached_compact_panel_rectangle(struct CachedStoragePanelPacket *packet);
 void initialize_paged_panel_packets(struct OutlinedGradientCommands *packets);
 void initialize_paged_rows(CachedPagedMenu *menu);
-void initialize_paged_request(CachedPagedMenu *menu, s32 item_index, s32 selected_row,
+void initialize_paged_request(CachedPagedMenu *menu, s32 list_index, s32 selected_row,
                                      ObjectNodeHeader *owner, struct DungeonItemEntry *item,
                                      s32 owner_action, s32 source_mode);
-void setup_paged_menu(CachedPagedMenu *menu, s32 item_index, s32 selected_row,
+void setup_paged_menu(CachedPagedMenu *menu, s32 list_index, s32 selected_row,
                              ObjectNodeHeader *owner, s32 x, s32 y, struct DungeonItemEntry *item,
                              s32 owner_action, s32 source_mode);
 s32 prepare_paged_parts(CachedPagedMenu *menu, s32 count);
-ObjectNodeHeader *create_paged_menu_node(ObjectNodeHeader *owner, s32 item_index,
+ObjectNodeHeader *create_paged_menu_node(ObjectNodeHeader *owner, s32 list_index,
                                                s32 selected_row, s32 x, s32 y,
                                                struct DungeonItemEntry *item, s32 owner_action,
                                                s32 source_mode);
-ObjectNodeHeader *open_paged_item_menu(ObjectNodeHeader *owner, s32 item_index,
+ObjectNodeHeader *open_paged_item_menu(ObjectNodeHeader *owner, s32 list_index,
                                              s32 selected_row, s32 x, s32 y,
                                              struct DungeonItemEntry *item);
-ObjectNodeHeader *open_paged_action_item_menu(ObjectNodeHeader *owner, s32 item_index,
+ObjectNodeHeader *open_paged_action_item_menu(ObjectNodeHeader *owner, s32 list_index,
                                                     s32 selected_row, s32 x, s32 y,
                                                     struct DungeonItemEntry *item, s32 source_mode);
-ObjectNodeHeader *open_paged_item_menu_with_source(ObjectNodeHeader *owner, s32 item_index,
+ObjectNodeHeader *open_paged_item_menu_with_source(ObjectNodeHeader *owner, s32 list_index,
                                                          s32 selected_row, s32 x, s32 y,
                                                          struct DungeonItemEntry *item, s32 source_mode);
 
@@ -82,7 +81,7 @@ s32 menu_has_familiar(void);
 void build_item_action_options(CachedPagedMenu *menu);
 
 struct ActorRecord;
-/* The item resolver returns the primary actor or a familiar record. */
+/* Resumes the owner of the paged menu, for the choice of a second item or for the familiar's input. */
 void dispatch_paged_owner_resume(CachedPagedMenu *menu);
 void close_paged_menu_owner(CachedPagedMenu *menu);
 void resume_paged_menu_owner(CachedPagedMenu *menu);

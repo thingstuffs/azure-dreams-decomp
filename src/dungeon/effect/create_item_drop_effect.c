@@ -20,7 +20,7 @@ void *create_item_drop_effect(u32 x, u32 y, s32 z, DungeonItemEntry *item) {
     SpriteFrameState *appearance;
     ObjectNodeHeader *effect;
     ObjectPosition *position;
-    ItemDropEffectBody *grid_position;
+    ItemDropEffectBody *drop;
 
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (effect != NULL) {
@@ -35,10 +35,10 @@ void *create_item_drop_effect(u32 x, u32 y, s32 z, DungeonItemEntry *item) {
         appearance->color.word = COLOR_NEUTRAL;
         appearance->scale_x = appearance->scale_y = 0xC90;
         appearance->source = get_item_sprite_source(item);
-        grid_position = NODE_BODY(effect);
-        grid_position->grid_x = x >> TILE_SHIFT;
-        grid_position->grid_y = y >> TILE_SHIFT;
-        grid_position->item = *item;
+        drop = NODE_BODY(effect);
+        drop->grid_x = x >> TILE_SHIFT;
+        drop->grid_y = y >> TILE_SHIFT;
+        drop->item = *item;
         create_tracked_effect(effect, 0, 0, 0);
         play_sound_if_enabled(0x51C);
     } else {

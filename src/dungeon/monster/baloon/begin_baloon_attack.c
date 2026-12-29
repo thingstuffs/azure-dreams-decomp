@@ -16,9 +16,8 @@
 
 typedef struct Ent Ent;
 
-/*
- * Claims an action slot for Baloon, selects directional attack frames, consumes a pending turn,
- * and prepares damage.
+/* Claims an action slot, takes one pending turn, stops Baloon hovering and starts its attack with the target and damage
+ * prepared.
  */
 void begin_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     entity->creature.movement_queue_state &= PATH_LENGTH_MASK;

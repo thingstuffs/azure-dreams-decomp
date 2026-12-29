@@ -11,7 +11,6 @@
 #include "shared/entity.h"
 #include "engine/scene.h"
 
-/* Advance a timed action, spawn its effect, and update completion flags. */
 #include "engine/node/allocation.h"
 #include "slus.h"
 #include "dungeon/effect/attached_sprite_burst.h"

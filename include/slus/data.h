@@ -20,6 +20,7 @@ struct ResourceTransitionBody;
 #include "engine/scene/command_words.h"
 #include "engine/effect/cd_sequence.h"
 
+struct AudioSelectionBlock;
 struct InputRecord;
 struct WindowModel;
 struct RECT;
@@ -47,7 +48,6 @@ extern int global_cd_command_six_payload;
 extern CdReadCommand secondary_optional_resource_descriptor[2];
 extern CdReadCommand primary_optional_resource_descriptor[2];
 extern CdReadCommand map_change_optional_resource_descriptor;
-extern s32 D_800814A0_abs;
 extern s32 object_flag_block_loop_alias;
 extern u32 object_flag_block_scalar_alias;
 extern s32 object_flag_block_store_alias;
@@ -234,8 +234,8 @@ extern u32 resource_read_descriptors[2];
 extern s8 movie_overlay_loaded;
 extern CdCueSequenceFrame sixteen_sprite_sequence_source[];
 extern s32 sound_ram_reserved_sizes[ 9 ];
-extern s32 sound_stream_primary_marker_address[ 4 ];
-extern s32 sound_stream_secondary_marker_address[ 4 ];
+extern struct AudioSelectionBlock sound_stream_primary_marker_address; /* the loaded bank of stream buffer 0 */
+extern struct AudioSelectionBlock sound_stream_secondary_marker_address; /* of stream buffer 1 */
 extern s16 sprite_copy_offset_amplitudes[ ];
 extern MATRIX sprite_fixed_transform_matrix;
 extern CdReadCommand sprite_image_read_descriptor;
@@ -262,7 +262,7 @@ extern s16 town_saved_sequence_command;
 extern s16 town_saved_stream_index;
 extern CdReadCommand town_scene_resource;
 extern CdReadCommand town_scene_setup_resource;
-extern u8 town_transition_map_descriptor[ 12 ];
+extern struct InputRecord town_transition_map_descriptor;
 extern CdReadCommand transition_data_resource;
 extern CdReadCommand transition_texture_resource;
 extern ObjectNodeHeader triggered_cursor_node_storage[]; /* WINDOW_NODE_STORAGE */

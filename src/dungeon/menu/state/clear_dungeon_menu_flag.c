@@ -5,8 +5,8 @@
 
 /* Clears bit 0 of the flags in the current state record. */
 void clear_dungeon_menu_flag(void) {
-    DungeonMenuSetupBody *state;
+    DungeonMenuSetupBody *menu;
 
-    state = NODE_BODY(dungeon_menu_object);
-    state->target_display_flags &= ~1;
+    menu = NODE_BODY(dungeon_menu_object);
+    menu->target_display_flags &= ~1;
 }

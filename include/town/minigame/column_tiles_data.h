@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-/* Four slot-machine columns, each with twelve tile indices. */
+/* Slot machine tile indices, twelve for each column; the game uses the first three columns, one for each reel. */
 extern u8 slot_machine_column_tiles[4][12];
 
 #endif

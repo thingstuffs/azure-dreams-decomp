@@ -65,13 +65,13 @@ void update_spin_vertical_motion_and_bounces(TownObjectRecord *entity, ObjectPos
 void update_turning_motion_and_timer(struct TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 
 
-extern void *halfway_motion_heading_entries[];
+extern TownAnimationSource halfway_motion_heading_entries[];
 extern s32 bounce_launch_z_velocities[];
 
 /* Linked copy of update_jump_motion. */
 void func_800CD158(TownObjectRecord *actor, struct ObjectPosition *motion, struct SpriteFrameState *sprite, s16 jump_velocity);
 
-/* Linked copy of advance_bounded_motion. */
+/* Walks a person on within its roaming range; at the edge it stops and starts a random wait. */
 void advance_bounded_motion(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
 /* advance_reaction_rise.c */

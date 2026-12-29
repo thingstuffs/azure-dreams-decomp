@@ -17,7 +17,7 @@ typedef struct PayloadObjectBody {
     u16 frames_left;
 } PayloadObjectBody;
 #include "shared/object_node.h"
-void create_oriented_offset_effect(ObjectNodeHeader *owner, struct SpritePartCommand *trail_source, s16 payloadShortValue);
+void create_oriented_offset_effect(ObjectNodeHeader *owner, struct SpritePartCommand *trail_source, s16 frames_left);
 
 /* Functions and data declared for other files. */
 struct DungeonItemEntry;

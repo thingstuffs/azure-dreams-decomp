@@ -28,7 +28,7 @@ ItemMenuPart *link_familiar_prompt_parts(ItemMenuPart **parts)
     return build_reverse_indexed_chain(parts, cached_familiar_prompt_draw_order, 27);
 }
 
-/* Clear the five action labels before releasing the remaining part storage. */
+/* Mark the five familiar name labels for removal, before a page is filled again or the prompt is closed. */
 void release_familiar_prompt_labels(ItemMenuPart **parts)
 {
     s32 index;
@@ -156,17 +156,10 @@ void schedule_familiar_prompt_cleanup(ObjectNodeHeader *node)
 
 ObjectNodeHeader *release_familiar_prompt_owner(ObjectNodeHeader *header)
 {
-    s32 pending;
-    u16 flags;
-    ObjectNodeHeader *owner;
-    release_familiar_prompt_flow_children(NODE_BODY(header));
-    flags = header->flags;
-    pending = object_flag_block.flags;
-    header->flags = flags | NODE_REMOVE;
-    /* BYTES: a typed local for the flow body, used at the call and here, changes the compiled unit. */
-    owner = ((CachedFamiliarPromptFlow *)NODE_BODY(header))->owner_link.owner;
-    object_flag_block.flags = pending | OBJECT_REMOVE_PENDING;
-    return owner;
+    CachedFamiliarPromptFlow *flow = NODE_BODY(header);
+
+    release_familiar_prompt_flow_children(flow);
+    return remove_menu_and_get_owner(header, &flow->owner_link.owner);
 }
 
 void finish_familiar_prompt_close(CachedFamiliarPromptFlow *flow)
@@ -180,7 +173,7 @@ void finish_familiar_prompt_close(CachedFamiliarPromptFlow *flow)
     }
 }
 
-AnimatedSelectionEntry *get_familiar_prompt_actor_status(ObjectNodeHeader *node)
+ObjectNodeHeader *get_familiar_prompt_actor_status(ObjectNodeHeader *node)
 {
     CachedFamiliarPromptFlow *flow = NODE_BODY(node);
     return flow->actor_status;
@@ -233,22 +226,22 @@ s32 prepare_familiar_prompt(CachedFamiliarPrompt *prompt, s32 count)
 }
 
 void configure_familiar_prompt_links(CachedFamiliarPrompt *prompt, ItemMenuDisplayLinks *links,
-                                           StorageDisplayBlock *block, ItemMenuDisplayPosition *vector, CachedFamiliarPromptCoordinate x, CachedFamiliarPromptCoordinate y)
+                                           MenuDisplayBlock *block, ItemMenuDisplayPosition *vector, CachedFamiliarPromptCoordinate x, CachedFamiliarPromptCoordinate y)
 {
     s32 *words = display_block_defaults.words;
     DisplayPositionWords *defaults = &display_vector_defaults;
-    s32 coordinate;
+    s32 rotation_xy;
 
     block->words[0] = display_block_defaults.words[0];
     block->words[1] = words[1];
     block->words[2] = words[2];
-    coordinate = display_vector_defaults.rotation_xy;
+    rotation_xy = display_vector_defaults.rotation_xy;
     block->words[3] = words[3];
-    vector->words.rotation_xy = coordinate;
+    vector->words.rotation_xy = rotation_xy;
     vector->words.rotation_z_offset_x = defaults->rotation_z_offset_x;
     vector->words.offset_yz = defaults->offset_yz;
 
-    links->display = &block->display;
+    links->display = &block->fields;
     links->position = vector;
     links->draw_commands = 0;
     links->display->x = x.coordinate;

@@ -19,14 +19,14 @@ s32 prepend_scene_list_node(SceneCollider *collider) {
 
 /* Insert a non-null node before the global list sentinel. */
 s32 append_scene_list_node(TownSceneListNode *node) {
-    TownSceneListNode *head;
+    TownSceneListNode *last_node;
     TownSceneListNode *sentinel;
 
     if (node != NULL) {
         sentinel = &town_actor_control.collider.head;
-        head = sentinel->prev;
+        last_node = sentinel->prev;
         node->next = sentinel;
-        node->prev = head;
+        node->prev = last_node;
         sentinel->prev->next = node;
         sentinel->prev = node;
         return 1;

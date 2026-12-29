@@ -9,43 +9,32 @@
 #include "engine/node.h"
 
 
-
-typedef struct InterpolatedRibbonBody {
-    u8 pad_00[0x12];
-    s16 started;
-    u8 pad_14[4];
-    s16 ticks_left;
-    u8 pad_1A[2];
-    s16 ribbon_index;
-} InterpolatedRibbonBody;
-
-
 /* Spawn seven colored segments from interpolated vertices and advance the effect lifetime. */
-void update_interpolated_ribbon(InterpolatedRibbonBody *state, ObjectPosition *position, SpriteFrameState *source_sprite)
+void update_interpolated_ribbon(TargetedRibbonBody *ribbon, ObjectPosition *position, SpriteFrameState *source_sprite)
 {
     s32 step;
     s32 vertex_index;
     s32 axis;
     s32 segment_index;
     ObjectNodeHeader *object;
-    RibbonSegmentBody *payload;
+    RibbonSegmentBody *segment;
     SpriteFrameState *sprite;
     ObjectPosition *object_position;
     SpriteColor *vertex_color;
 
-    if ((state->started == 0) &&
-        (state->ticks_left < 12)) {
-        state->started++;
+    if ((ribbon->phase == 0) &&
+        (ribbon->ticks_left < 12)) {
+        ribbon->phase++;
     }
 
     for (step = 1; step < 7; step++) {
         for (vertex_index = 0; vertex_index < 2; vertex_index++) {
             axis = 0;
             do {
-                ribbon_vertices[state->ribbon_index][step][vertex_index][axis] =
-                    ribbon_vertices[state->ribbon_index][0][vertex_index][axis] +
-                    (ribbon_vertices[state->ribbon_index][7][vertex_index][axis] -
-                     ribbon_vertices[state->ribbon_index][0][vertex_index][axis]) *
+                ribbon_vertices[ribbon->ribbon_index][step][vertex_index][axis] =
+                    ribbon_vertices[ribbon->ribbon_index][0][vertex_index][axis] +
+                    (ribbon_vertices[ribbon->ribbon_index][7][vertex_index][axis] -
+                     ribbon_vertices[ribbon->ribbon_index][0][vertex_index][axis]) *
                     step / 7;
                 axis++;
             } while (axis < 3);
@@ -55,9 +44,9 @@ void update_interpolated_ribbon(InterpolatedRibbonBody *state, ObjectPosition *p
     for (segment_index = 0; segment_index < 7; segment_index++) {
         object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (object != 0) {
-            payload = NODE_BODY(object);
-            payload->ticks_left = 1;
-            payload->unk_1A = 1;
+            segment = NODE_BODY(object);
+            segment->ticks_left = 1;
+            segment->unk_1A = 1;
             object->update_callback = expire_ribbon_segment;
             register_node(object, D_80166914);
 
@@ -68,7 +57,7 @@ void update_interpolated_ribbon(InterpolatedRibbonBody *state, ObjectPosition *p
             object_position = object->position;
             object_position->x.v = position->x.v;
             object_position->y.v = position->y.v;
-            vertex_color = payload->colors;
+            vertex_color = segment->colors;
             object_position->z.v = position->z.v;
 
             sprite = object->sprite;
@@ -82,12 +71,12 @@ void update_interpolated_ribbon(InterpolatedRibbonBody *state, ObjectPosition *p
             }
 
             if (segment_index == 0) {
-                payload->colors[0].c.r = payload->colors[0].c.g = payload->colors[0].c.b =
-                    payload->colors[1].c.r = payload->colors[1].c.g = payload->colors[1].c.b = 0;
+                segment->colors[0].c.r = segment->colors[0].c.g = segment->colors[0].c.b =
+                    segment->colors[1].c.r = segment->colors[1].c.g = segment->colors[1].c.b = 0;
             }
             if (segment_index == 6) {
-                payload->colors[2].c.r = payload->colors[2].c.g = payload->colors[2].c.b =
-                    payload->colors[3].c.r = payload->colors[3].c.g = payload->colors[3].c.b = 0;
+                segment->colors[2].c.r = segment->colors[2].c.g = segment->colors[2].c.b =
+                    segment->colors[3].c.r = segment->colors[3].c.g = segment->colors[3].c.b = 0;
             }
 
             sprite->depth_bias = 0;
@@ -96,18 +85,18 @@ void update_interpolated_ribbon(InterpolatedRibbonBody *state, ObjectPosition *p
             for (vertex_index = 0; vertex_index < 2; vertex_index++) {
                 axis = 0;
                 do {
-                    payload->vertices[vertex_index][axis] =
-                        ribbon_vertices[state->ribbon_index][segment_index][vertex_index][axis];
-                    payload->vertices[vertex_index + 2][axis] =
-                        ribbon_vertices[state->ribbon_index][segment_index + 1][vertex_index][axis];
+                    segment->vertices[vertex_index][axis] =
+                        ribbon_vertices[ribbon->ribbon_index][segment_index][vertex_index][axis];
+                    segment->vertices[vertex_index + 2][axis] =
+                        ribbon_vertices[ribbon->ribbon_index][segment_index + 1][vertex_index][axis];
                     axis++;
                 } while (axis < 3);
             }
         }
     }
 
-    state->ticks_left--;
-    if (state->ticks_left <= 0) {
-        NODE_MARK_REMOVE(state);
+    ribbon->ticks_left--;
+    if (ribbon->ticks_left <= 0) {
+        NODE_MARK_REMOVE(ribbon);
     }
 }

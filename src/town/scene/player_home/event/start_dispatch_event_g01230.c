@@ -3,10 +3,11 @@
 #include "town/scene/event.h"
 #include "town/player/state.h"
 #include "shared/town_root.h"
+#include "shared/audio_commands.h"
 
 /* In dispatch state 0 picks the next town event, reserves its sequence and returns 1; else returns 0. */
 s32 start_dispatch_event(struct SceneObjectSet *unused_set) {
-    s16 *event;
+    TownEventArgumentPair16 *event;
     s32 started;
 
     if (town_event_state->dispatchState == 0) {
@@ -14,7 +15,7 @@ s32 start_dispatch_event(struct SceneObjectSet *unused_set) {
         town_event_state->dispatchState++;
         started = 1;
         event = select_event_data_table(town_event_state->dispatchState, town_event_state->selection_mode);
-        town_scene_root->services->town_seq_reserve(event[0], event[1]);
+        town_scene_root->services->town_seq_reserve(event->stream_index, event->sequence_command);
     } else {
         started = 0;
     }
@@ -31,7 +32,7 @@ s32 continue_town_event_dispatch(void) {
                               town_event_state->selection_mode);
         if (event->stream_index == 0x27) {
             if (event->sequence_command == 0x200) {
-                town_scene_root->services->town_seq_reserve(0x27, 0x200);
+                town_scene_root->services->town_seq_reserve(0x27, AUDIO_PLAY_SEQUENCE);
             }
         }
         return 1;
@@ -39,16 +40,16 @@ s32 continue_town_event_dispatch(void) {
     return 0;
 }
 
-/* Returns whether the current record's unk_01 field is 2. */
+/* Returns whether the dispatchState of town_event_state is 2. */
 s32 is_dispatch_state_two(void) {
     return town_event_state->dispatchState == 2;
 }
 
 /* Chooses the next town event and entry from progress flags, updating one-time event flags. */
 void select_next_event_state(void) {
-    u8 value;
-    s32 result;
-    TownEventState *state;
+    u8 saved_entry;
+    s32 entry_id;
+    TownEventState *event_state;
 
     if ((get_script_flag_mask(F_sero_end) != 0) && (get_script_flag_mask(F_niko_selro_asa) == 0)) {
         set_script_flag_bit(F_niko_selro_asa);
@@ -67,46 +68,46 @@ void select_next_event_state(void) {
             town_event_state->saved_entry = find_first_enabled_entry_id();
         }
         if ((get_script_flag_mask(F_sbs01_pad09) != 0) && (get_script_flag_mask(sn_return_successful) == 0)) {
-            state = town_event_state;
-            value = state->saved_entry;
-            if (value != 0) {
-                state->selected_entry = value;
+            event_state = town_event_state;
+            saved_entry = event_state->saved_entry;
+            if (saved_entry != 0) {
+                event_state->selected_entry = saved_entry;
                 town_event_state->selection_mode = 7;
             } else {
-                state->selection_mode = 8;
+                event_state->selection_mode = 8;
             }
             return;
         }
         if (get_script_flag_mask(F_sbs01_pad09) != 0) {
-            state = town_event_state;
-            value = state->saved_entry;
-            if (value != 0) {
-                state->selected_entry = value;
+            event_state = town_event_state;
+            saved_entry = event_state->saved_entry;
+            if (saved_entry != 0) {
+                event_state->selected_entry = saved_entry;
                 town_event_state->selection_mode = 5;
             } else {
-                state->selection_mode = 6;
+                event_state->selection_mode = 6;
             }
             return;
         }
         if ((get_script_flag_mask(F_veldil_dungeon_deatta) != 0) && (get_script_flag_mask(F_sbs01_pad09) == 0)) {
             set_script_flag_bit(F_sbs01_pad09);
-            state = town_event_state;
-            value = state->saved_entry;
-            if (value != 0) {
-                state->selected_entry = value;
+            event_state = town_event_state;
+            saved_entry = event_state->saved_entry;
+            if (saved_entry != 0) {
+                event_state->selected_entry = saved_entry;
                 town_event_state->selection_mode = 3;
             } else {
-                state->selection_mode = 4;
+                event_state->selection_mode = 4;
             }
             return;
         }
     }
     if (count_enabled_town_entries() != 0) {
-        result = find_first_enabled_paired_entry();
-        if (result == 0) {
-            result = advance_to_next_enabled_entry();
+        entry_id = find_first_enabled_paired_entry();
+        if (entry_id == 0) {
+            entry_id = advance_to_next_enabled_entry();
         }
-        town_event_state->selected_entry = result;
+        town_event_state->selected_entry = entry_id;
         town_event_state->selection_mode = 2;
         return;
     }
@@ -114,6 +115,6 @@ void select_next_event_state(void) {
         town_event_state->selection_mode = 0;
         return;
     }
-    state = town_event_state;
-    state->selection_mode = 1;
+    event_state = town_event_state;
+    event_state->selection_mode = 1;
 }

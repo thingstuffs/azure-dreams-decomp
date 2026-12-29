@@ -33,11 +33,11 @@ enum WeadogThrowPhase {
 /* Runs Weadog's throw: winds up, throws a projectile in an arc and, once it has landed, spends 32 MP and returns to
  * its action dispatch. */
 void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    SignedPair16 direction_vectors[8];
+    SignedPair16 direction_vectors[DIRECTION_COUNT];
     s32 state;
     u8 *animations;
     s32 direction_index;
-    ObjectNodeHeader * spawned_actor;
+    ObjectNodeHeader * projectile_node;
     SpriteFrameState *spawned_sprite;
     WeadogFlightBody *spawned_work;
     ObjectPosition *spawned_pos;
@@ -62,15 +62,15 @@ void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 play_sound_if_enabled(0x707);
             }
-            spawned_actor = allocate_flagged_object_node(NODE_WITH_SPRITE);
-            if (spawned_actor != 0) {
-                spawned_actor->update_callback = weadog_object_callback;
-                spawned_work = NODE_BODY(spawned_actor);
-                register_node(spawned_actor, project_sprite_chain);
-                spawned_sprite = spawned_actor->sprite;
+            projectile_node = allocate_flagged_object_node(NODE_WITH_SPRITE);
+            if (projectile_node != 0) {
+                projectile_node->update_callback = weadog_object_callback;
+                spawned_work = NODE_BODY(projectile_node);
+                register_node(projectile_node, project_sprite_chain);
+                spawned_sprite = projectile_node->sprite;
                 spawned_sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
                 spawned_work->owner = body;
-                spawned_pos = spawned_actor->position;
+                spawned_pos = projectile_node->position;
                 spawned_pos->x.w.i = position->x.w.i;
                 spawned_pos->y.w.i = position->y.w.i;
                 spawned_pos->z.w.i = position->z.w.i - 0x20;
@@ -79,7 +79,7 @@ void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position
                 spawned_work->velocity_z = -0xE0000;
                 spawned_work->gravity = 0x14900;
                 spawned_work->direction = FACING_DIRECTION(actor->creature.facing);
-                spawned_sprite = spawned_actor->sprite;
+                spawned_sprite = projectile_node->sprite;
                 spawned_sprite->scale_x = spawned_sprite->scale_y = ONE;
                 spawned_sprite->depth_bias = direction_vectors[FACING_DIRECTION(actor->creature.facing)].y * 6;
                 body->action_data.halves.low = 0x4D;

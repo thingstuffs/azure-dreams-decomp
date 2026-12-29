@@ -14,8 +14,6 @@ typedef void (*ScriptOpcodeHandler)();
 
 /* Defined with its interpreter in src/engine/script/vm/script_interpreter.c. */
 extern ScriptOpcodeHandler script_opcode_handlers[SCRIPT_OP_COUNT];
-/* The result occupies the final word of the resident script value queue. */
-extern int script_status[];
 
 struct MessageWindow;
 
@@ -118,7 +116,7 @@ void set_flag_if_list_nonempty(struct ScriptController *controller);
 void set_script_address(u8 *script);
 
 /* set_script_record_buffer.c */
-void set_script_record_buffer(s32 *command_words);
+void set_script_record_buffer(u8 *commands);
 
 /* set_script_record_byte.c */
 void set_script_record_byte(s32 value);

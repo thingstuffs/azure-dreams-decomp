@@ -10,22 +10,22 @@
 #include "engine/graphics/arc_motion_sprite_data.h"
 
 /* Initializes the object callbacks, sub-object state, linked record, and fixed vector. */
-void init_arc_motion_sprite(ObjectNodeHeader *object, struct Controller *sub_object)
+void init_arc_motion_sprite(ObjectNodeHeader *object, struct Controller *owner)
 {
-    SpriteFrameState *record;
+    SpriteFrameState *sprite;
     ObjectPosition *vector;
-    CdCueEffectBody *sub_fields = NODE_BODY(object);
+    CdCueEffectBody *effect = NODE_BODY(object);
 
     object->update_callback = update_staged_motion_effect;
-    sub_fields->owner = sub_object;
-    sub_fields->state = 0;
-    sub_fields->timer = 0;
+    effect->owner = owner;
+    effect->state = 0;
+    effect->timer = 0;
 
-    record = object->sprite;
-    record->color.word = COLOR_NEUTRAL;
-    select_record_entry_and_value(record, arc_motion_sprite_source, 0);
+    sprite = object->sprite;
+    sprite->color.word = COLOR_NEUTRAL;
+    select_record_entry_and_value(sprite, arc_motion_sprite_source, 0);
 
-    record->scale_x = record->scale_y = ONE;
+    sprite->scale_x = sprite->scale_y = ONE;
     register_node(object, draw_linked_sprites);
 
     vector = object->position;

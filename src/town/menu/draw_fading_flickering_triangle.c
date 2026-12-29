@@ -79,7 +79,7 @@ void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect)
 
         intensity = (intensity * wave_sum) / 36864;
         intensity =
-            (intensity * effect->parameters->intensity_scale) / 4096;
+            (intensity * effect->parameters->intensity_scale) / ONE;
         intensity /= 4;
 
         triangle->b1 = intensity;
@@ -97,9 +97,9 @@ void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect)
         triangle->x1 = center_x + effect->triangle_length / 32;
         triangle->y1 = 0;
         triangle->x2 =
-            center_x - (effect->triangle_length * rsin(angle)) / 4096;
+            center_x - (effect->triangle_length * rsin(angle)) / ONE;
         triangle->y2 =
-            (effect->triangle_length * rcos(angle)) / 4096;
+            (effect->triangle_length * rcos(angle)) / ONE;
 
         render_state = g_game_work.draw_buffer;
         draw_packet = render_state->packetCursor;

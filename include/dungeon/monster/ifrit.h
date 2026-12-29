@@ -29,7 +29,7 @@ typedef struct IfritStripEffectBody {
     s16 remaining_ticks;
 } IfritStripEffectBody;
 
-void update_ifrit_strip_peak_and_pinch(IfritStripEffectBody *body);
+void update_ifrit_strip_peak_and_pinch(IfritStripEffectBody *motion);
 
 /* Monster-owned imports; preserve their registered declaration contracts. */
 /* The texture rectangles of the defeat picture and of the flame strips. */
@@ -41,10 +41,10 @@ extern u8 ifrit_direction_frames[];
 void update_ifrit_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Callback entry points. */
-s32 render_linked_textured_strips(IfritStripEffectBody *item_data, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-void tick_object_motion_and_expire(struct ActorImpactEffectBody *object_data, ObjectPosition *motion, SpriteFrameState *sprite);
+s32 render_linked_textured_strips(IfritStripEffectBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void tick_object_motion_and_expire(struct ActorImpactEffectBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
 
-void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFrameState *in_sprite, ActorRecord *in_actor);
+void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 

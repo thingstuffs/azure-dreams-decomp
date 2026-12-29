@@ -3,7 +3,7 @@
 #include "town/scene/event.h"
 
 
-/* Check whether the first entry's state byte is 2. */
+/* Returns 1 if the selected entry is 2, else 0. */
 s32 is_selected_entry_two(void) {
     return town_event_state->selected_entry == 2;
 }

@@ -86,9 +86,11 @@ enum ScriptOpcode {
     SCRIPT_OP_CALL_VARIABLE = 0x4B,         /* script_call_variable: var */
     SCRIPT_OP_CALL_NATIVE = 0x4C,           /* script_call_native: func32; v0..v3 in, v15 out */
     SCRIPT_OP_LOAD_INDIRECT = 0x4D,         /* script_load_indirect: var, u8 index, addr32 of a pointer table */
-    SCRIPT_OP_STORE_INDIRECT = 0x4E,        /* script_store_indirect: as 0x4D, but stores through one byte (see source) */
+    SCRIPT_OP_STORE_INDIRECT = 0x4E,        /* script_store_indirect: as 0x4D, but stores the word to an address
+                                             * taken from only the first byte of the table entry */
     SCRIPT_OP_LOAD_INDIRECT_BY_VARIABLE = 0x4F, /* script_load_indirect_by_variable: var, index var, addr32 */
-    SCRIPT_OP_STORE_INDIRECT_BY_VARIABLE = 0x50, /* script_store_indirect_by_variable: as 0x4F, one byte (see source) */
+    SCRIPT_OP_STORE_INDIRECT_BY_VARIABLE = 0x50, /* script_store_indirect_by_variable: as 0x4F, the address is only
+                                                  * the first byte of the table entry */
     SCRIPT_OP_NOP_51 = 0x51,                /* script_nop */
     SCRIPT_OP_NOP_52 = 0x52,                /* script_nop */
     SCRIPT_OP_SET_SOUND_ENTRY_BYTES = 0x53, /* script_set_speaker_resource_and_fallback: u8 key, u8 value */
@@ -96,7 +98,7 @@ enum ScriptOpcode {
     SCRIPT_OP_WAIT_LOOP_COUNTER = 0x55,     /* script_wait_loop_counter */
     SCRIPT_OP_WAIT_SOUND_IDLE = 0x56,       /* script_wait_sound_idle */
     SCRIPT_OP_PAGE_BREAK = 0x57,            /* script_page_break: u8 wait mode, which picks the wait handler */
-    SCRIPT_OP_TOWN_TRANSITION = 0x58,       /* dispatch_town_transition: also called directly; likely the word after the real table */
+    SCRIPT_OP_TOWN_TRANSITION = 0x58,       /* dispatch_town_transition */
     SCRIPT_OP_COUNT                         /* 89 table slots */
 };
 

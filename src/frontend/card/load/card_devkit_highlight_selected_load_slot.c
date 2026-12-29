@@ -3,8 +3,9 @@
 #include "frontend/card/load.h"
 
 
-/* Highlights one of five load-slot windows and updates the object displaying its index. */
-void card_devkit_highlight_save_destination(CardDevLoadSlotScreen *screen) {
+/* Highlight the selected save destination, reset the tint of the other four windows and refresh the information
+ * panel for that slot. */
+void card_devkit_highlight_save_destination(CardDevSaveDestinationScreen *screen) {
     s32 i;
 
     i = 0;

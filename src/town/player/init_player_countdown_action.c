@@ -9,9 +9,8 @@
 
 
 
-/*
- * Selects the linked handler table, clears the indexed object slot, and installs D_80099AC4 with
- * count 0x20.
+/* Selects direction frame set 7, clears the motion of the player's object slot and sets launch_player_after_countdown
+ * with the timer at 0x20.
  */
 #include "town/player/action_initializers.h"
 

@@ -13,7 +13,7 @@
  */
 s32 queue_offset_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vertex_color2)
 {
-    GpuContext *state;
+    GpuContext *draw_buffer;
     POLY_GT3 *packet;
     RadialBandQuadScratch *scratch = RADIAL_BAND_SCRATCH;
     FixedVector3 *vertex_offset;
@@ -22,10 +22,10 @@ s32 queue_offset_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vert
     void *depth_cue;
     void *transform_flags;
 
-    state = g_game_work.draw_buffer;
-    scratch->ordering_table = &state->orderTag[GPU_ORDER_DEPTH_BASE];
-    packet = state->packetCursor;
-    state->packetCursor = packet + 1;
+    draw_buffer = g_game_work.draw_buffer;
+    scratch->ordering_table = &draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
+    packet = draw_buffer->packetCursor;
+    draw_buffer->packetCursor = packet + 1;
 
     setlen(packet, GPU_POLY_GT3_LENGTH);
     packet->code = GPU_POLY_GT3 | GPU_CODE_SEMI_TRANS;

@@ -18,14 +18,15 @@
 #include "dungeon/effect/shade.h"
 #include "dungeon/level/floor_flags.h"
 
-/* Handles item use for an entity, updating its state and consuming the item. */
+/* Uses a level-up item: the player's use is deferred; another actor is fed it, and if refused it is put down, else
+ * it is used up for a level below 99. */
 s32 use_level_gain_item(ActorRecord *entity, DungeonItemEntry *item, s16 action_id) {
     if (entity == dungeon_player_actor) {
         ((PlayerRecord *)entity)->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
-    if ((u32)entity < KSEG1_BASE) {
+    if (!ITEM_TARGET_IS_RESUMED(entity)) {
         show_item_feeding_or_hit_message(entity, item, action_id);
         if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(entity, item);

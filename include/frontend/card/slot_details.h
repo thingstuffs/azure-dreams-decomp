@@ -6,8 +6,8 @@
 #include "frontend/card/server_menu.h"
 #include "shared/object_node.h"
 
-/* The card information constructor clears this 0xDFC-byte body. Four border
- * rows, seven text rows and ten icon rows share its 21-entry display table. */
+/* The card information constructor clears this 0xDFC-byte body. Its display table has 21 entries: four for the
+ * frame, seven texts and ten icons. */
 typedef struct CardDevSlotDetails {
     ObjectNodeHeader *owner;
     CardShadedPanelPackets border_packets;
@@ -36,7 +36,7 @@ extern CardDevInfoNode card_dev_info_object;
 
 void initialize_menu_primitive_entries(CardDevSlotDetails *panel, s32 count);
 void initialize_menu_item_positions(CardDevSlotDetails *panel);
-void initialize_menu_primitive_settings(MenuDisplayNode *node, MenuDisplayBlock *block, StorageVector *position);
+void initialize_menu_primitive_settings(MenuDisplayNode *node, MenuDisplayBlock *primitive, StorageVector *settings);
 MenuDisplayNode *link_card_info_panel_entries(CardDevMenuEntry **entries);
 
 typedef struct { s32 word; s8 byte; } CardSaveCountPrompt;
@@ -52,5 +52,7 @@ extern u8 card_dev_slot_details_piece_0_parts[];
 extern u8 card_dev_slot_details_piece_1_parts[];
 
 extern u8 card_dev_slot_details_piece_2_parts[];
+void card_dev_initialize_slot_details(struct CardDevSlotDetails *panel, struct ObjectNodeHeader *owner);
+void write_value_through_pointer(struct CardDevSlotDetails *panel, struct ObjectNodeHeader *owner);
 
 #endif

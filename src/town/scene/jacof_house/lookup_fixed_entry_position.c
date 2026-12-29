@@ -3,7 +3,7 @@
 
 #include "town/scene.h"
 
-/* Applies the Jacof house position table and checks its required flags. */
+/* Returns the Jacof house response for the selection, using its required flags. */
 void *get_jacof_house_response(struct SceneObjectSet *set, s32 unused, s32 selection)
 {
     (void)unused;

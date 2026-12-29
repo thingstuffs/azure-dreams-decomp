@@ -1,4 +1,3 @@
-/* Paired actor motion. */
 #include "engine/graphics/sprite_animation.h"
 #include "town/map/paired_actor_motion_g00645.h"
 #include "shared/object_flags.h"
@@ -11,6 +10,14 @@
 #include "engine/script.h"
 #include "shared/object_node.h"/* Updates randomized movement, animation, and landing states for a town actor. */
 #include "town/person/position.h"
+
+enum {
+    TORI_ROLL_STAND = 0,
+    TORI_ROLL_HOP = 1,
+    TORI_ROLL_TAKE_OFF = 2,
+    TORI_ROLL_UNREACHABLE_PAUSE = 4
+};
+
 /* TownObjectRecord.phase of the bird that update_randomized_actor_movement runs. */
 enum ToriPhase {
     TORI_CHOOSE = 0, /* look for the ground and choose what to do next */
@@ -18,7 +25,7 @@ enum ToriPhase {
     TORI_HOP = 0x20, /* two or three hops to one side */
     TORI_TAKE_OFF = 0x30,
     TORI_CLIMB = 0x31,
-    TORI_CLIMB_SLOWLY = 0x32, /* half as fast, then turn round */
+    TORI_CLIMB_SLOWLY = 0x32, /* climb with half the sideways speed, then turn round */
     TORI_DESCEND = 0x33, /* eight ticks, to 16 units above the ground */
     TORI_LAND = 0x34,
     TORI_PAUSE = 0x40, /* never entered, see the choice */
@@ -28,7 +35,7 @@ enum ToriPhase {
 void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, s32 update_mode)
 {
     s32 *sequence;
-    s32 home_dx;
+    s32 home_dx_or_ground_height;
 
     sequence = 0;
     if ((is_runtime_script_or_map_change_pending() != 0) && (check_town_target_and_callback(actor) != 0)) {
@@ -48,26 +55,26 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
             break;
         }
         switch (rand() % 4) {
-        case 0:
+        case TORI_ROLL_STAND:
             sequence = tori_standing_sprite_entries;
             actor->phase = TORI_STAND;
             actor->timer = (rand() % 2) + 2;
             break;
 
-        case 1:
+        case TORI_ROLL_HOP:
         {
             actor->phase = TORI_HOP;
             sprite->flags |= SPRITE_ANIM_PAUSED;
             actor->timer = (rand() & 1) + 2;
             motion->velocity_z.v = WORLD_UNITS(-3);
-            home_dx = motion->x.v - actor->tail.bird.home_x;
-            if (__builtin_abs(home_dx) < 0x200000) {
+            home_dx_or_ground_height = motion->x.v - actor->tail.bird.home_x;
+            if (__builtin_abs(home_dx_or_ground_height) < WORLD_UNITS(32)) {
                 motion->velocity_x.v = WORLD_UNITS(1);
                 if (rand() & 1) {
                     motion->velocity_x.v = -motion->velocity_x.v;
                 }
             } else {
-                motion->velocity_x.v = home_dx < 0 ? 0x10000 : -0x10000;
+                motion->velocity_x.v = home_dx_or_ground_height < 0 ? WORLD_UNITS(1) : WORLD_UNITS(-1);
             }
             if (motion->velocity_x.v > 0) {
                 sprite->flags |= SPRITE_FLIP_X;
@@ -77,15 +84,15 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
             break;
         }
 
-        case 2:
+        case TORI_ROLL_TAKE_OFF:
         {
             sequence = tori_takeoff_sprite_entries;
             actor->phase = TORI_TAKE_OFF;
             motion->velocity_x.v = (rand() & 0x1FF) << 8;
-            home_dx = motion->x.v - actor->tail.bird.home_x;
-            if (__builtin_abs(home_dx) < 0x100000) {
+            home_dx_or_ground_height = motion->x.v - actor->tail.bird.home_x;
+            if (__builtin_abs(home_dx_or_ground_height) < WORLD_UNITS(16)) {
                 motion->velocity_x.v = (rand() & 1) ? motion->velocity_x.v : -motion->velocity_x.v;
-            } else if (home_dx > 0) {
+            } else if (home_dx_or_ground_height > 0) {
                 motion->velocity_x.v = -motion->velocity_x.v;
             }
             if (motion->velocity_x.v > 0) {
@@ -99,7 +106,7 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
 
         /* BUG: the choice is a remainder of 4, so it is never 4: this arm and TORI_PAUSE are never used, and a
          * choice of 3 does nothing. */
-        case 4:
+        case TORI_ROLL_UNREACHABLE_PAUSE:
             actor->phase = TORI_PAUSE;
             actor->timer = 0x14;
             sprite->flags |= SPRITE_ANIM_PAUSED;
@@ -124,9 +131,9 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
         motion->x.v += motion->velocity_x.v;
         motion->z.v += motion->velocity_z.v;
         motion->velocity_z.v += WORLD_UNITS(1);
-        home_dx = query_ground_height(motion);
-        if (home_dx < motion->z.w.i) {
-            motion->z.w.i = home_dx;
+        home_dx_or_ground_height = query_ground_height(motion);
+        if (home_dx_or_ground_height < motion->z.w.i) {
+            motion->z.w.i = home_dx_or_ground_height;
             actor->timer--;
             if (actor->timer <= 0) {
                 motion->velocity_x.v = motion->velocity_z.v = 0;
@@ -189,7 +196,7 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
                 }
                 floor = query_ground_height(motion);
                 floor_fixed = floor << 16;
-                height = motion->z.v + 0x100000;
+                height = motion->z.v + WORLD_UNITS(16);
                 motion->velocity_z.v =
                     (floor_fixed - height) /
                     actor->timer;
@@ -241,8 +248,7 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
     case TORI_REMOVE:
         unlink_scene_list_node(actor);
         unlink_node_if_registered(actor);
-        (NODE_HEADER(actor)->flags) |= NODE_REMOVE;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+        NODE_MARK_REMOVE(actor);
 
     }
 
@@ -252,7 +258,8 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
     }
 }
 
-/* Initialize the object and dispatch setup according to its state. */
+/* Sets up a bird by its item slot: slots 0 and 1 start by choosing a move; only slot 0 gets a collider and an
+ * interaction script. */
 void init_wandering_tori(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     NODE_HEADER(object)->update_callback = update_randomized_actor_movement;
     object->state_callback = 0;
@@ -279,10 +286,11 @@ void init_wandering_tori(TownObjectRecord *object, ObjectPosition *position, Spr
     }
 }
 
-/* Randomize paired object motion until both pass the stop position, then set completion flags. */
+/* Changes the two birds' motion at random; once both are over 320 units below the pair's x, stops their x motion and
+ * removes the pair node on the next update. */
 void update_tori_pair_motion(EventToriInBody *pair) {
     s32 state;
-    s32 random_value;
+    s32 gap_or_roll;
     s32 stop_x;
     s32 speed_limit;
     s32 speed_bias;
@@ -308,15 +316,15 @@ void update_tori_pair_motion(EventToriInBody *pair) {
             x_gap -= pair->child_positions[1]->x.v;
             x_gap = abs(x_gap);
 
-            random_value = x_gap + (-0x200000);
-            if (random_value > 0x200000U) {
+            gap_or_roll = x_gap + (-0x200000);
+            if (gap_or_roll > 0x200000U) {
                 member_index = 1;
                 speed_limit = 0x7FFFF;
                 speed_bias = -0x80000;
                 while (member_index >= 0) {
-                    random_value = rand();
+                    gap_or_roll = rand();
                     member_motion = pair->child_positions[member_index];
-                    x_speed = (random_value & 0x1FF) << 8;
+                    x_speed = (gap_or_roll & 0x1FF) << 8;
                     if (member_motion->velocity_x.v > speed_limit) {
                         x_speed = 0 - x_speed;
                     }
@@ -328,10 +336,10 @@ void update_tori_pair_motion(EventToriInBody *pair) {
             }
             member_index = 1;
             while (member_index >= 0) {
-                random_value = rand();
+                gap_or_roll = rand();
                 y_motion = pair->child_positions[member_index];
                 member_index -= 1;
-                y_motion->velocity_y.v = (((random_value & 0x1FF) - 0x100) << 9);
+                y_motion->velocity_y.v = (((gap_or_roll & 0x1FF) - 0x100) << 9);
             }
             pair->child_positions[0]->velocity_z.v = (((rand() & 0x1FF) - 0x100) << 8);
             pair->child_positions[1]->velocity_z.v = ((rand() & 0x1FF) << 7);

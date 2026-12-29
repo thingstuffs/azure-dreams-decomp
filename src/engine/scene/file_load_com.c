@@ -13,25 +13,25 @@
  * commands. */
 void file_load_com(CdReadCommand *descriptor)
 {
-    s32 id_or_base;
+    s32 destination;
     void *scratch;
     void *offset_base;
-    void *id_base;
+    void *scratch_base;
 
     DrawSync(0);
-    id_or_base = descriptor->sectors_and_destination & 0x7FFFFF;
-    if (id_or_base == 0) {
+    destination = descriptor->sectors_and_destination & CD_READ_ADDRESS_MASK;
+    if (destination == 0) {
         offset_base = gpu_scratch_buffer_base;
         gpu_scratch_write_pointer = offset_base;
-        id_or_base = (s32)offset_base;
+        destination = (s32)offset_base;
         scratch = offset_base + ((descriptor->sectors_and_destination & 0xFF800000) >> 12);
     } else {
-        id_base = gpu_scratch_buffer_base;
-        id_or_base |= 0x80000000;
-        gpu_scratch_write_pointer = id_base;
-        scratch = id_base;
+        scratch_base = gpu_scratch_buffer_base;
+        destination |= 0x80000000;
+        gpu_scratch_write_pointer = scratch_base;
+        scratch = scratch_base;
     }
     Control_CD(CdlReadN, descriptor, 0);
     drain_cd_command_queue();
-    run_image_load_commands((u8 *)id_or_base, scratch);
+    run_image_load_commands((CdImageStreamCommand *)destination, scratch);
 }

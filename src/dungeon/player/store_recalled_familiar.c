@@ -21,9 +21,9 @@ void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_positi
     DungeonItemEntry *slot_entry;
     void **source_table;
     u8 index_byte;
-    s32 effect_mask;
-    u8 effect_x;
-    u8 effect_y;
+    s32 tile_mask;
+    u8 tile_x;
+    u8 tile_y;
     s32 record_index;
     s16 saved_index;
     void **record_table;
@@ -31,8 +31,8 @@ void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_positi
     FamiliarRecord *stored_record;
     ActorRecord *source_record;
     FamiliarRecord *record_storage;
-    ActorRecord *owner_record;
-    SpriteFrameState *position;
+    ActorRecord *familiar;
+    SpriteFrameState *familiar_sprite;
 
     slot_entry = player->familiar_items[owner->creature.action_param];
     flags_index = slot_entry->flags;
@@ -46,7 +46,7 @@ void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_positi
     record_slot = source_table + record_index;
     source_record = *record_slot;
     if (get_entity_effect_value(&source_record->creature, STATUS_FROG) != 0) {
-        source_record->creature.species = source_record->tail.scratch.common.unk_A8;
+        source_record->creature.species = source_record->tail.scratch.frog.saved_species;
     }
     record_storage = &familiar_record_storage[record_index];
     *record_slot = record_storage;
@@ -56,13 +56,13 @@ void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_positi
     stored_record->property_flags &= ~ACTOR_PARTY_MEMBER;
     player->familiar_items[owner->creature.action_param] = 0;
     owner->creature.target->creature.state_flags |= ACTOR_LEAVE_PENDING;
-    owner_record = owner->creature.target;
-    position = NODE_HEADER(owner_record)->sprite;
-    effect_x = position->tile_x;
-    effect_y = position->tile_y;
-    effect_mask = TILE_OTHER_SIDE_COUNT_MASK;
-    if (owner_record->creature.state_flags & ACTOR_PLAYER_SIDE) {
-        effect_mask = TILE_PLAYER_SIDE_COUNT_MASK;
+    familiar = owner->creature.target;
+    familiar_sprite = NODE_HEADER(familiar)->sprite;
+    tile_x = familiar_sprite->tile_x;
+    tile_y = familiar_sprite->tile_y;
+    tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
+    if (familiar->creature.state_flags & ACTOR_PLAYER_SIDE) {
+        tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     /*
      * BUG: a lifted familiar shares Koh's tile. Recalling it clears that tile's occupancy too; skip this clear
@@ -70,6 +70,6 @@ void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_positi
      * Found and documented by the Azure Dreams community
      * (adrando.com/guide/bugs.html).
      */
-    update_map_cell_flags_with_item_limit(effect_x, effect_y, effect_mask);
+    update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
     play_sound_if_enabled(AUDIO_FAMILIAR_MAGIC);
 }

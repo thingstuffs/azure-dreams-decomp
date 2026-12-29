@@ -24,27 +24,27 @@ struct DroppedObjectMotionBody;
 
 /* Uses the familiar call item: brings the familiars near the player. A monster eats or drops it instead, and thrown
  * it attacks. */
-s32 apply_familiar_call_item(ActorRecord *target, DungeonItemEntry *action, s16 action_type,
-    struct DroppedObjectMotionBody *action_arg) {
+s32 apply_familiar_call_item(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
+    struct DroppedObjectMotionBody *thrown) {
     s32 slot;
     void *message_end;
     void *message_start;
     ActorRecord *slot_entry;
 
     if (action_type == 0xD) {
-        return resolve_item_attack(action, action_arg);
+        return resolve_item_attack(item, thrown);
     }
 
     if (target == dungeon_player_actor) {
-        ((PlayerRecord *)target)->pending_item_action = action;
+        ((PlayerRecord *)target)->pending_item_action = item;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
 
-    if ((u32)target < KSEG1_BASE) {
-        display_actor_item_status_message(target, action);
-        if (feed_actor_restore_mp(target, species_feed_gains[target->creature.species] & FEED_GAIN_MASK, action) == 0) {
-            place_actor_item(target, action);
+    if (!ITEM_TARGET_IS_RESUMED(target)) {
+        display_actor_item_status_message(target, item);
+        if (feed_actor_restore_mp(target, species_feed_gains[target->creature.species] & FEED_GAIN_MASK, item) == 0) {
+            place_actor_item(target, item);
             return 1;
         }
     } else {
@@ -71,6 +71,6 @@ s32 apply_familiar_call_item(ActorRecord *target, DungeonItemEntry *action, s16 
     }
 
     g_dungeon_status.activity_counts.parts.pending_action_count--;
-    clear_item_slot(action);
+    clear_item_slot(item);
     return 1;
 }

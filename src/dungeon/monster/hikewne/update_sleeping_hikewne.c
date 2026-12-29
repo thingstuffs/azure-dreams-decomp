@@ -111,10 +111,10 @@ void update_sleeping_hovering_monster_with_landing(ActorRecord *body, ObjectPosi
             }
 
             if (has_pending_actor_or_turn_action(actor) != 0) {
-                ActorRecord *owner = primary_actor_record;
+                ActorRecord *primary_actor = primary_actor_record;
 
                 if (move_actor_after_in_turn_order(actor,
-                        NODE_BODY(owner->creature.previous_actor_header)) != 0) {
+                        NODE_BODY(primary_actor->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
@@ -122,10 +122,10 @@ void update_sleeping_hovering_monster_with_landing(ActorRecord *body, ObjectPosi
             update_actor_status_and_mp(actor);
             on_actor_status_updated(actor);
             if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
-                SpriteFrameState *room_base = &reference_tile_object;
+                SpriteFrameState *reference_tile = &reference_tile_object;
                 s8 room_id = sprite->room_index;
 
-                if ((room_id == room_base->room_index && room_id >= 0) || get_tile_chebyshev_distance(room_base, sprite) < 2) {
+                if ((room_id == reference_tile->room_index && room_id >= 0) || get_tile_chebyshev_distance(reference_tile, sprite) < 2) {
                     if ((generate_random_value() & 7) == 0) {
                         end_actor_status_effects(actor, STATUS_SLEEP);
                     }

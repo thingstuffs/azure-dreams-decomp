@@ -19,6 +19,8 @@
 #include "shared/audio_commands.h"
 #include "shared/direction.h"
 
+enum { DEAHEAL_ORB_COUNT = 10 };
+
 /* SpellEffectHeader.phase of update_deaheal_spell. */
 enum OrbitRingPhase {
     ORBIT_RING_BEGIN = 0,
@@ -31,6 +33,30 @@ enum OrbitRingPhase {
     ORBIT_RING_FLY_ASTRAY = 7, /* without a target, fly ahead */
 };
 
+/* The longest axis determines flight time at 16 units per tick. */
+#define SET_RING_FLIGHT_DURATION(duration, delta, axis) { \
+    (duration) = (delta).vx; \
+    for ((axis) = 1; (axis) < 3; (axis)++) { \
+        if ((&(delta).vx)[axis] > (duration)) { \
+            (duration) = (&(delta).vx)[axis]; \
+        } \
+    } \
+    (duration) >>= 4; \
+    if ((duration) == 0) { \
+        (duration) = 1; \
+    } \
+}
+
+static __inline__ void advance_ring_trail(OrbitRingSpell *spell, ObjectPosition *motion)
+{
+    motion->x.w.i += motion->velocity_x.w.i;
+    motion->y.w.i += motion->velocity_y.w.i;
+    motion->z.w.i += motion->velocity_z.w.i;
+    if (spell->trail) {
+        *spell->trail->position = *motion;
+    }
+}
+
 void update_deaheal_spell(OrbitRingSpell *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     ObjectPosition destination;
@@ -40,21 +66,21 @@ void update_deaheal_spell(OrbitRingSpell *spell, ObjectPosition *motion, SpriteF
     int i;
     ObjectPosition *caster_position;
     u16 tile_x, tile_y;
-    u16 end_tile_x, end_tile_y;
+    s16 end_tile_x, end_tile_y;
     s16 grid_x, grid_y;
     s16 height;
     int end_x, end_y;
 
     spell->timer++;
-    spell->spin = (spell->spin + 64) % 4096;
-    spell->orbit = (spell->orbit + 128) % 4096;
+    spell->spin = (spell->spin + 64) % ANGLE_FULL_TURN;
+    spell->orbit = (spell->orbit + 128) % ANGLE_FULL_TURN;
     switch (spell->effect.phase) {
     case ORBIT_RING_BEGIN:
         spell->timer = 0;
         spell->effect.phase++;
         spell->direction = FACING_DIRECTION(caster->creature.facing);
         spell->ring = 0;
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < DEAHEAL_ORB_COUNT; i++) {
             spell->orbs[i] = 0;
         }
         sprite->color.word = COLOR_NEUTRAL;
@@ -85,16 +111,7 @@ void update_deaheal_spell(OrbitRingSpell *spell, ObjectPosition *motion, SpriteF
             delta.vx = abs(target_position->x.w.i - motion->x.w.i);
             delta.vy = abs(target_position->y.w.i - motion->y.w.i);
             delta.vz = abs(target_position->z.w.i - (entity_height_offsets[caster->creature.target->creature.species] >> 1) - motion->z.w.i);
-            spell->duration = delta.vx;
-            for (i = 1; i < 3; i++) {
-                if ((&delta.vx)[i] > spell->duration) {
-                    spell->duration = (&delta.vx)[i];
-                }
-            }
-            spell->duration >>= 4;
-            if (spell->duration == 0) {
-                spell->duration = 1;
-            }
+            SET_RING_FLIGHT_DURATION(spell->duration, delta, i);
             motion->velocity_x.w.i = (target_position->x.w.i - motion->x.w.i) / spell->duration;
             motion->velocity_y.w.i = (target_position->y.w.i - motion->y.w.i) / spell->duration;
             motion->velocity_z.w.i = (target_position->z.w.i - (entity_height_offsets[caster->creature.target->creature.species] >> 1) -
@@ -126,24 +143,15 @@ void update_deaheal_spell(OrbitRingSpell *spell, ObjectPosition *motion, SpriteF
                 end_tile_x = tile_x;
             }
             target_position = &destination;
-            end_x = ((end_tile_x << 16) >> 10) + ((dir_step_x[spell->direction] + 1) << 5);
+            end_x = tile_origin(end_tile_x) + (dir_step_x[spell->direction] + 1) * (TILE_SIZE / 2);
             target_position->x.w.i = end_x;
-            end_y = ((end_tile_y << 16) >> 10) + ((dir_step_y[spell->direction] + 1) << 5);
+            end_y = tile_origin(end_tile_y) + (dir_step_y[spell->direction] + 1) * (TILE_SIZE / 2);
             target_position->y.w.i = end_y;
             target_position->z.w.i = motion->z.w.i;
             delta.vx = abs(target_position->x.w.i - motion->x.w.i);
             delta.vy = abs(target_position->y.w.i - motion->y.w.i);
             delta.vz = abs(target_position->z.w.i - motion->z.w.i);
-            spell->duration = delta.vx;
-            for (i = 1; i < 3; i++) {
-                if ((&delta.vx)[i] > spell->duration) {
-                    spell->duration = (&delta.vx)[i];
-                }
-            }
-            spell->duration >>= 4;
-            if (spell->duration == 0) {
-                spell->duration = 1;
-            }
+            SET_RING_FLIGHT_DURATION(spell->duration, delta, i);
             motion->velocity_x.v = (target_position->x.v - motion->x.v) / spell->duration;
             motion->velocity_y.v = (target_position->y.v - motion->y.v) / spell->duration;
             motion->velocity_z.v = (target_position->z.v - motion->z.v) / spell->duration;
@@ -153,16 +161,11 @@ void update_deaheal_spell(OrbitRingSpell *spell, ObjectPosition *motion, SpriteF
         spell->timer = 0;
         break;
     case ORBIT_RING_FLY:
-        motion->x.w.i += motion->velocity_x.w.i;
-        motion->y.w.i += motion->velocity_y.w.i;
-        motion->z.w.i += motion->velocity_z.w.i;
-        if (spell->trail) {
-            *spell->trail->position = *motion;
-        }
+        advance_ring_trail(spell, motion);
         if (spell->timer >= spell->duration) {
             spell->timer = 0;
             spell->spin = 0;
-            spell->orbit = 0x800;
+            spell->orbit = ANGLE_HALF_TURN;
             spell->effect.phase++;
             target_position = NODE_HEADER(caster->creature.target)->position;
             motion->x.w.i = target_position->x.w.i;
@@ -219,12 +222,7 @@ void update_deaheal_spell(OrbitRingSpell *spell, ObjectPosition *motion, SpriteF
         }
         break;
     case ORBIT_RING_FLY_ASTRAY:
-        motion->x.w.i += motion->velocity_x.w.i;
-        motion->y.w.i += motion->velocity_y.w.i;
-        motion->z.w.i += motion->velocity_z.w.i;
-        if (spell->trail) {
-            *spell->trail->position = *motion;
-        }
+        advance_ring_trail(spell, motion);
         if (spell->timer > spell->duration) {
             if (spell->trail) {
                 spell->trail->flags |= NODE_REMOVE;

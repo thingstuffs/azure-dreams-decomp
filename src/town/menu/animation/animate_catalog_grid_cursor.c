@@ -11,18 +11,18 @@ void animate_catalog_grid_cursor(CatalogDisplay *display)
     s32 slot_base;
     s32 entry_id;
     s32 slot_index;
-    s32 row_offset;
-    s32 column;
+    s32 column_offset;
+    s32 previous_row;
     ItemMenuPartPosition *source_sprite;
     ItemMenuPartPosition *hidden_sprite;
 
     switch (display->transition_frame) {
     case CATALOG_CURSOR_NUMBER:
-        column = display->previous_row_index;
-        row_offset = display->column_index << 3;
-        slot_base = (row_offset + column) * 3;
+        previous_row = display->previous_row_index;
+        column_offset = display->column_index << 3;
+        slot_base = (column_offset + previous_row) * 3;
         slot_index = slot_base + 33;
-        entry_id = (display->page_index << 4) + row_offset + column;
+        entry_id = (display->page_index << 4) + column_offset + previous_row;
         if (is_catalog_entry_available(entry_id) != 0) {
             display->parts[slot_index]->handler = catalog_number_marker;
             slot_index = slot_base + 34;

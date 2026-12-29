@@ -6,18 +6,15 @@ struct ObjectPosition;
 #include "shared/object_node.h"
 #include "dungeon/effect/shade.h"
 
-/* The registered three-word callback traverses the registry's +0x18 link.
- * register_node writes that link; dispatch_registered_draw_callbacks supplies payload and +8/+C. */
-
 /* Projects depth-sliced quads for each linked node using its position and rendering state. */
-s32 draw_linked_effect_quads(struct RadialEffectSegmentBody *payload, struct ObjectPosition *position, struct SpriteFrameState *render_state)
+s32 draw_linked_effect_quads(struct RadialEffectSegmentBody *segment, struct ObjectPosition *position, struct SpriteFrameState *render_state)
 {
     ObjectNodeHeader *next;
     do {
-        project_depth_sliced_quads(payload, position, render_state, 0);
-        next = NODE_HEADER(payload)->chain_next;
+        project_depth_sliced_quads(segment, position, render_state, 0);
+        next = NODE_HEADER(segment)->chain_next;
         if (next == 0) break;
-        payload = NODE_BODY(next);
+        segment = NODE_BODY(next);
         position = next->position;
         render_state = next->sprite;
     } while (1);

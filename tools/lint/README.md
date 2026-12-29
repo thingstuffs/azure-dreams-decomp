@@ -18,6 +18,7 @@ These have no section; their `--help` or first lines say more:
 | `closure_detect.py`, `closure_asm.py`, `closure_v6.py`, `closure_bootstrap.py` | Parts of the [ownership check](../../docs/CLOSURE.md) |
 | `comment_words.py` | Words in comments that only make sense beside a listing or a tool |
 | `evidence_values.py` | Evidence text that quotes values from the disc |
+| `names_paths.py` | That every source file that `config/names.tsv` cites exists, and that the records, routines and data that ledger rows name stand in the files they give |
 | `clone_sources.py`, `clone_maps.py` | Several copies of one function that are kept as one source, and their symbol tables |
 | `placed_copies.py` | That one function placed at several addresses has one name |
 | `name_scope_check.py` | The `scope` column of `config/names.tsv` |
@@ -176,6 +177,13 @@ The file is a ratchet, not a mute:
   sites. Per-site messages come from lint_build's `site_messages` column; against a BASE census written
   before that column, BASE's other-message sites are bounded by its site count less its SDK message kinds
   (a note is printed).
+- `-Wreturn-type` is accepted only by a row written by hand, for a routine whose original sets no result on one path: no
+  spelling in C is free of the warning there. The row accepts one site and gives its reason in a sixth column (leave
+  `callees` empty); a `--write-accepted` run then stamps it and never makes one itself. It is honoured only when the
+  message is `control reaches end of non-void function`, the routine says it in a `BUG:` comment, and no C reads
+  the result: every other mention of the routine in `src` and `include` is a declaration or a call that stands as a
+  statement of its own (a macro, an address taken or a call inside an expression refuses it). The reason names the
+  callers that have no C.
 - Rows BASE already has, or that a change lowers, honour nothing: they record an earlier landing, and
   every later landing compares against a census that already has those sites.
 

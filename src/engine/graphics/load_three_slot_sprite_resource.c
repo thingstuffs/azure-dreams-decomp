@@ -13,6 +13,6 @@ void load_and_register_sprite_resource(s16 entity_id) {
     bundle = prepare_uncached_sprite_resource(entity_id);
     if (bundle != 0) {
         drain_cd_command_queue();
-        register_sprite_resource(entity_id, bundle);
+        register_and_upload_three_slot_sprite_resource(entity_id, bundle);
     }
 }

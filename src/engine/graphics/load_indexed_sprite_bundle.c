@@ -30,19 +30,19 @@ SpriteBundle **load_indexed_sprite_bundle(s32 resource_id) {
     return resource_slot;
 }
 
-/* Return the result of query zero. */
+/* Load dungeon sprite bundle 0, upload its palettes and return the slot that points to it. */
 SpriteBundle **load_dungeon_sprite_bundle(void)
 {
     return load_indexed_sprite_bundle(0);
 }
 
-/* Return the result of query one. */
+/* Load town sprite bundle 1, upload its palettes and return the slot that points to it. */
 SpriteBundle **load_town_sprite_bundle(void)
 {
     return load_indexed_sprite_bundle(1);
 }
 
-/* Return the result of query two. */
+/* Load the alternate town sprite bundle 2, upload its palettes and return the slot that points to it. */
 SpriteBundle **load_alternate_town_sprite_bundle(void)
 {
     return load_indexed_sprite_bundle(2);

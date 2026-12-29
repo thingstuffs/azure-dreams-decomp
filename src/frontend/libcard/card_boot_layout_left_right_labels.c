@@ -8,14 +8,14 @@
 
 /* Places the left and the right label of a card choice and gives them their sprite parts. */
 void card_boot_layout_left_right_labels(CardChoiceOwner *choice) {
-    CardChoiceDisplayNode *left_entry;
+    CardChoiceDisplayNode *label_display;
 
-    left_entry = choice->pointers[0];
-    left_entry->block->fields.x = 0x40;
-    left_entry->block->fields.y = 0x20;
-    left_entry->draw_commands = card_choice_left_label_payload;
-    left_entry = (choice->pointers[1]);
-    left_entry->block->fields.x = 0xC0;
-    left_entry->block->fields.y = 0x20;
-    left_entry->draw_commands = card_choice_right_label_payload;
+    label_display = choice->pointers[0];
+    label_display->block->fields.x = 0x40;
+    label_display->block->fields.y = 0x20;
+    label_display->draw_commands = card_choice_left_label_payload;
+    label_display = (choice->pointers[1]);
+    label_display->block->fields.x = 0xC0;
+    label_display->block->fields.y = 0x20;
+    label_display->draw_commands = card_choice_right_label_payload;
 }

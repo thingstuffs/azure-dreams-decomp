@@ -15,11 +15,12 @@ struct ObjectNodeHeader;
 
 
 
-/* Leave the map screen and release the two attached objects. */
+/* End Ghosh's scripted playback and clear the player's protection from death. Put each present familiar back before
+ * the player in turn order. */
 void end_ghosh_scene_and_relink_familiars(void)
 {
     s32 i;
-    ActorRecord *object;
+    ActorRecord *familiar;
     ActorRecord *actor;
 
     actor = NODE_BODY(ghosh_actor_node);
@@ -30,9 +31,9 @@ void end_ghosh_scene_and_relink_familiars(void)
     func_8016E264();
 
     for (i = 0; i < 2; i++) {
-        object = dungeon_player_actor->tail.player.familiars[i];
-        if (object != 0) {
-            insert_node_before_primary_actor(NODE_HEADER(object));
+        familiar = dungeon_player_actor->tail.player.familiars[i];
+        if (familiar != 0) {
+            insert_node_before_primary_actor(NODE_HEADER(familiar));
         }
     }
 }

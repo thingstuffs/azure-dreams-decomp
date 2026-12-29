@@ -18,41 +18,40 @@
 
 #include "dungeon/monster/baloon.h"
 
-/* Creates an object from a template, selects its direction, and positions it at the anchor. */
 /* Copies a sprite template into a timed Baloon effect, selects anchored directional frames, and links it
  * to the origin. */
 void create_anchored_directional_object(ActorRecord *unused_actor, ObjectPosition *source_motion, SpriteFrameState *source_sprite,
-                   ActorRecord *facing_source, s32 initial_value)
+                   ActorRecord *facing_source, s32 duration)
 {
     ObjectNodeHeader *object;
-    SpriteFrameState *object_data;
+    SpriteFrameState *sprite;
     ObjectPosition *position;
-    AnchoredDirectionalObjectBody *object_work;
+    AnchoredDirectionalObjectBody *body;
 
     (void)unused_actor;
     object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != NULL) {
         u8 *direction_table;
 
-        object_work = NODE_BODY(object);
-        object_work->remaining = initial_value;
-        object_work->duration = initial_value;
+        body = NODE_BODY(object);
+        body->remaining = duration;
+        body->duration = duration;
         object->update_callback = follow_source_and_animate_timed_effect;
-        object_work->source_position = source_motion;
-        object_data = object->sprite;
-        *object_data = *source_sprite;
+        body->source_position = source_motion;
+        sprite = object->sprite;
+        *sprite = *source_sprite;
 
-        object_data->scale_x = object_data->scale_y = ONE;
-        object_data->color.c.r = object_data->color.c.g = object_data->color.c.b = COLOR_NEUTRAL_LEVEL;
-        object_data->tpage_abr = BLEND_ADD;
-        object_data->clut = -CLUT_ROWS(2);
-        object_data->depth_bias = -6;
-        object_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        sprite->scale_x = sprite->scale_y = ONE;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+        sprite->tpage_abr = BLEND_ADD;
+        sprite->clut = -CLUT_ROWS(2);
+        sprite->depth_bias = -6;
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         register_node(object, project_sprite_chain);
 
         direction_table = baloon_anchored_frames;
 
-        SELECT_VIEW_FRAMES(object_data, direction_table, facing_source->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, direction_table, facing_source->creature.facing);
 
         position = object->position;
         position->x.w.i = source_motion->x.w.i;

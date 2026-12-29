@@ -10,7 +10,7 @@
 void choose_random_movement_direction(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 attempt;
     s32 direction;
-    void **entries;
+    TownAnimationSource *entries;
 
     motion->velocity_x.v = 0;
     motion->velocity_y.v = 0;

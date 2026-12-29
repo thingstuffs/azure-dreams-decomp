@@ -9,7 +9,7 @@ void *card_background_build_border_packets(CommandSlot *slot, s32 width, s32 hei
     s32 packet_index;
 
     slot->mode.opcode = DISPLAY_DRAW_MODE;
-    slot->mode.tpage = 0x20;
+    slot->mode.tpage = BLEND_ADD;
     slot->mode.dither = 0;
     slot++;
     packet_index = 0;
@@ -26,7 +26,7 @@ void *card_background_build_border_packets(CommandSlot *slot, s32 width, s32 hei
         slot += 2;
     }
     slot->mode.opcode = DISPLAY_DRAW_MODE;
-    slot->mode.tpage = 0x20;
+    slot->mode.tpage = BLEND_ADD;
     slot->mode.dither = 1;
     slot->mode.flags = DISPLAY_LAST;
     return slot + 1;

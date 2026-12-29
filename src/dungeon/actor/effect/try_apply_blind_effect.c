@@ -9,8 +9,8 @@
 
 /* Tries to blind the target and shows the result; returns 1 on success. An already blind target gets no failure
  * message. */
-s32 try_apply_blind_effect(ActorRecord *entity, s16 chance, s16 effect_value) {
-    if (roll_blind_effect(entity, chance, effect_value) != 0) {
+s32 try_apply_blind_effect(ActorRecord *entity, s16 chance, s16 duration) {
+    if (roll_blind_effect(entity, chance, duration) != 0) {
         display_message_after_actor_name(entity, blinded_message);
         if (entity->creature.species == 0) {
             show_hud_status_label(blind_status_label);

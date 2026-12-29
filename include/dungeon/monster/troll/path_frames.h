@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-extern u8 troll_stored_path_frames[];
+extern u8 troll_sword_move_direction_frames[];
 extern u8 troll_hammer_move_direction_frames[];
 extern u8 troll_bow_gun_move_direction_frames[];
 

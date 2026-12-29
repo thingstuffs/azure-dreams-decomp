@@ -1,3 +1,4 @@
+#include "dungeon/effect/flight_line.h"
 #include "dungeon/level/tile_flags.h"
 #include "engine/scene.h"
 #include "shared/sprite_frame_state.h"
@@ -14,8 +15,6 @@
 #include "dungeon/effect/sprite/node_update_callbacks.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
-
-/* The first word of object_flag_block, as a scalar of its own. */
 
 /* spell.phase of the spiral spell. */
 enum SpiralSpellPhase {
@@ -36,13 +35,13 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
     SpriteFrameState *target_sprite;
     SpriteFrameState *root_sprite;
     ObjectPosition *root_motion;
-    ActorRecord *linked_root;
+    ActorRecord *target_actor;
     SVECTOR delta;
     u16 target_cell_x;
     u16 target_cell_y[1];
     long index;
-    void *destination;
-    s32 diff;
+    void *position_or_coords;
+    s32 ground_height;
     void (*child_update)(struct ExpandingSpiralBody *, ObjectPosition *, SpriteFrameState *);
     s32 origin_coord;
     s16 floor_height;
@@ -89,37 +88,37 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
         }
 
         ctrl->saved = *motion;
-        linked_root = root->creature.target;
-        if (linked_root != 0) {
+        target_actor = root->creature.target;
+        if (target_actor != 0) {
             ObjectPosition *target_motion;
 
-            destination = NODE_HEADER(linked_root)->position;
-            target_motion = destination;
+            position_or_coords = NODE_HEADER(target_actor)->position;
+            target_motion = position_or_coords;
 
             origin_coord = motion->x.w.i;
             delta.vx = __builtin_abs(target_motion->x.w.i - origin_coord);
 
             delta.vy = __builtin_abs(target_motion->y.w.i - motion->y.w.i);
 
-            linked_root = root->creature.target;
+            target_actor = root->creature.target;
             origin_coord = motion->z.w.i;
-            delta.vz = __builtin_abs(linked_root->creature.ground_height - origin_coord);
+            delta.vz = __builtin_abs(target_actor->creature.ground_height - origin_coord);
 
-            linked_root = root->creature.target;
-            target_sprite = NODE_HEADER(linked_root)->sprite;
+            target_actor = root->creature.target;
+            target_sprite = NODE_HEADER(target_actor)->sprite;
             ctrl->cell_x = target_sprite->tile_x;
             ctrl->cell_y = target_sprite->tile_y;
 
             ctrl->target[0].v = target_motion->x.v;
             ctrl->target[1].v = target_motion->y.v;
-            linked_root = root->creature.target;
-            diff = (u16)linked_root->creature.ground_height;
+            target_actor = root->creature.target;
+            ground_height = (u16)target_actor->creature.ground_height;
             ctrl->target[2].w.frac = 0;
-            ctrl->target[2].w.i = diff;
+            ctrl->target[2].w.i = ground_height;
 
-            motion->velocity_x.v = (ctrl->target[0].v - motion->x.v) / 15;
-            motion->velocity_y.v = (ctrl->target[1].v - motion->y.v) / 15;
-            motion->velocity_z.v = (ctrl->target[2].v - motion->z.v) / 15;
+            motion->velocity_x.v = (ctrl->target[0].v - motion->x.v) / FLIGHT_LINE_TICKS;
+            motion->velocity_y.v = (ctrl->target[1].v - motion->y.v) / FLIGHT_LINE_TICKS;
+            motion->velocity_z.v = (ctrl->target[2].v - motion->z.v) / FLIGHT_LINE_TICKS;
         } else {
             Fixed1616 *target_2;
 
@@ -136,7 +135,7 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
 
                 if (is_next_tile_blocked_or_without_floor(tile_origin(cell_x), tile_origin(cell_y),
                                        root->creature.ground_height,
-                                       ctrl->direction << 9) != 0) {
+                                       ctrl->direction << DIRECTION_SHIFT) != 0) {
                     break;
                 }
 
@@ -159,22 +158,23 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
                 target_cell_y[0] = cell_y;
             } while (index < 8);
 
-            destination = ctrl->target;
-            target_2 = destination;
+            position_or_coords = ctrl->target;
+            target_2 = position_or_coords;
             target_2[2].v = 0;
             target_2[1].v = 0;
             ctrl->target[0].v = 0;
             target_2[0].w.i = ((target_cell_x << 16) >> 10) + TILE_SIZE / 2;
             target_2[1].w.i = ((target_cell_y[0] << 16) >> 10) + TILE_SIZE / 2;
-            target_2[2].w.i = -1024;
-            target_2[2].w.i = sample_terrain_surface_height(target_2[0].w.i, target_2[1].w.i, TERRAIN_FROM_TOP);
-            if (target_2[2].w.i >= 513) {
+            target_2[2].w.i = TERRAIN_FROM_TOP;
+            target_2[2].w.i = sample_terrain_surface_height(
+                target_2[0].w.i, target_2[1].w.i, TERRAIN_FROM_TOP);
+            if (target_2[2].w.i > TERRAIN_NO_FLOOR) {
                 target_2[2].w.i = motion->z.w.i + 32;
             }
 
-            motion->velocity_x.v = (ctrl->target[0].v - motion->x.v) / 15;
-            motion->velocity_y.v = (ctrl->target[1].v - motion->y.v) / 15;
-            motion->velocity_z.v = (ctrl->target[2].v - motion->z.v) / 15;
+            motion->velocity_x.v = (ctrl->target[0].v - motion->x.v) / FLIGHT_LINE_TICKS;
+            motion->velocity_y.v = (ctrl->target[1].v - motion->y.v) / FLIGHT_LINE_TICKS;
+            motion->velocity_z.v = (ctrl->target[2].v - motion->z.v) / FLIGHT_LINE_TICKS;
             ctrl->cell_x = target_cell_x;
             ctrl->cell_y = target_cell_y[0];
         }
@@ -187,7 +187,7 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
         draw_animated_shaded_lines(ctrl, sprite);
-        if (ctrl->timer < 15) {
+        if (ctrl->timer < FLIGHT_LINE_TICKS) {
             break;
         }
         ctrl->timer = 0;
@@ -206,12 +206,11 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
         child_update = update_expanding_spiral_sprite;
         ctrl->timer = 0;
         ctrl->spell.phase++;
-        do {
+        for (; index >= 0; index--) {
             if (ctrl->children[index] != 0) {
                 ctrl->children[index]->update_callback = child_update;
             }
-            index--;
-        } while (index >= 0);
+        }
         break;
 
     case SPIRAL_SPELL_FADE:
@@ -222,15 +221,13 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, S
         ctrl->timer = 0;
         ctrl->spell.phase++;
 
-        index = 7;
-        do {
+        for (index = 7; index >= 0; index--) {
             if (ctrl->children[index] != 0) {
                 ctrl->children[index]->flags |= NODE_REMOVE;
-                object_removal_flags |= OBJECT_REMOVE_PENDING;
+                object_removal_flags |= OBJECT_REMOVE_PENDING; /* the first word of object_flag_block, see object_flags.h */
                 ctrl->children[index] = 0;
             }
-            index--;
-        } while (index >= 0);
+        }
         break;
 
     case SPIRAL_SPELL_WAIT_PARTS:

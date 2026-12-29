@@ -4,6 +4,5 @@
 #include "common.h"
 
 struct CardDevSlotDetails;
-void card_build_slot_or_empty_text(struct CardDevSlotDetails *panel);
 
 #endif

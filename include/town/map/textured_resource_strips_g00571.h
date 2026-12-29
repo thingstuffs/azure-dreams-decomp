@@ -20,7 +20,7 @@
 
 extern struct SpritePartCommand *town_strip_display_sources[];
 
-extern u16 town_display_offset_y;
+extern u16 town_strip_display_offset_x;
 
 struct MenuAnimationPhaseObject;
 struct ObjectPosition;

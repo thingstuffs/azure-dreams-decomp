@@ -3,7 +3,7 @@
 #include "shared/sprite_frame_state.h"
 #include "town/person.h"
 
-/* Configure the actor with mode 13 and its associated tables, then set its state flag. */
+/* Sets up Cherrl with the in-bed tables and selects collision bounds 1. */
 #include "town/person/object_slots.h"
 #include "town/person/object.h"
 #include "town/person/object_slot_context_g00665.h"

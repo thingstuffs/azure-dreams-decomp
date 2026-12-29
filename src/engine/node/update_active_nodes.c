@@ -15,10 +15,10 @@
 /* Runs node callbacks, removes flagged nodes, and updates movement and drawing state. */
 void update_nodes_and_render_frame(void)
 {
-    GameWork *state = &g_game_work;
+    GameWork *game_work = &g_game_work;
     s32 mode;
-    if ((node_update_mode == 0) && (state->map.cells != 0)) {
-        build_screen_outline(&state->view, state->view.outline, 0);
+    if ((node_update_mode == 0) && (game_work->map.cells != 0)) {
+        build_screen_outline(&game_work->view, game_work->view.outline, 0);
         copy_and_scale_screen_outline_points();
     }
     run_active_node_callbacks();
@@ -30,7 +30,7 @@ void update_nodes_and_render_frame(void)
     if (mode == 0) {
         integrate_active_node_vectors();
         run_view_callbacks();
-        if (state->map.cells != 0) {
+        if (game_work->map.cells != 0) {
             refresh_see_through_tiles_from_camera();
             render_shaded_map_tiles();
         }

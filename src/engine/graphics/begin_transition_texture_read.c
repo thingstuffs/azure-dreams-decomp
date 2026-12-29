@@ -4,10 +4,7 @@
 #include "slus/data.h"
 #include "engine/cd_commands.h"
 
-/*
- * Clears the task state and registers task 6 and its follow-up callback.
- * transition_texture_resource is a global buffer of unknown size, registered as the task's entry. Its
- * declared size matters for matching.
+/* Clears the ready byte, queues the CD read of the transition texture, then queues a callback that sets the byte.
  */
 void begin_transition_texture_read(unsigned char *task_state)
 {

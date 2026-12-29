@@ -1,5 +1,6 @@
 #ifndef MODULE_DUNGEON_OVL_CD7000_H
 #define MODULE_DUNGEON_OVL_CD7000_H
+#include "engine/scene/command_words.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "shared/dungeon_height_query.h"
 #include "engine/node.h"
@@ -167,8 +168,6 @@ struct SpriteFrameState;
 
 
 
-/* Update an effect's color phases, burst, movement, and remaining lifetime. */
-
 
 
 
@@ -225,7 +224,7 @@ extern u8 block_slot_a_spell_direction_frames[8];
 extern u8 block_slot_a_reset_direction_frames[8];
 extern u8 block_slot_a_sleep_direction_frames[];
 extern u8 cd7000_status_frames[];
-extern s32 block_slot_a_image_commands;
+extern CdReadCommand block_slot_a_image_commands;
 extern s16 block_slot_a_linked_effect_initial_state;
 extern s32 block_slot_a_replacement_effect_offsets[];
 extern SpritePartTexture block_slot_a_gray_sprite_source;
@@ -252,8 +251,6 @@ struct ObjectNodeHeader;
 
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 #include "dungeon/actor/state.h"
-/* Retail banks use the signed-halfword height-query return view; this
- * is the existing certified fa7000 contract, not a per-function flag. */
 
 void func_8014C87C(ObjectNodeHeader *object, ActorRecord *owner, struct ObjectPosition *source_coords);
 void update_growing_rotating_fade_slot_a(ExpandShrinkEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *visual);
@@ -262,7 +259,7 @@ void dispatch_block_turn_actions_slot_a(ActorRecord *body, ObjectPosition *motio
 void advance_block_path_slot_a(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s16 try_begin_block_attack_slot_a(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_block_attack_slot_a(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
-s16 resolve_block_turn_choice_slot_a(struct ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
+s16 resolve_block_turn_choice_slot_a(struct ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);
 void finish_block_tile_move_slot_a(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void update_block_hop_slot_a(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_block_linked_motion_slot_a(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -273,7 +270,7 @@ void update_block_hop_shrink_slot_a(ActorRecord *body,ObjectPosition *position,S
 void update_block_removal_slot_a(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void finish_block_hop_grow_slot_a(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void update_sleeping_grounded_monster_slot_a(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void wait_block_mp_recovery_slot_a(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity_in);
+void wait_block_mp_recovery_slot_a(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 void update_block_parent_motion_slot_a(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_block_thrown_travel_slot_a(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_block_terrain_move_slot_a(ActorRecord *body,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);

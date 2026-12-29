@@ -5,8 +5,8 @@
 #include "engine/runtime.h"
 
 /* Selects which runtime call receives 1000 and which receives 10. */
-void set_dungeon_exit_flags(s32 mode) {
-    if (mode != 0) {
+void set_dungeon_exit_flags(s32 successful) {
+    if (successful != 0) {
         set_resident_bitmap_bit(sn_return_successful);
         clear_resident_bitmap_bit(sn_dungeon_exit_dead);
         return;

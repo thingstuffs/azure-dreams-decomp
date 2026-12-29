@@ -5,7 +5,7 @@
 #include "common.h"
 
 extern u8 picket_direction_frames[ ];
-extern u8 picket_frame_set_4[ ];
+extern u8 picket_hurt_direction_frames[ ];
 
 extern u8 picket_sleep_direction_frames[];
 extern u8 picket_attack_direction_frames[];

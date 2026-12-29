@@ -3,7 +3,7 @@
 #include "frontend/libcard/message.h"
 #include "slus.h"
 
-/* Releases the text of the command panel's first three label nodes. */
+/* Passes the three command labels' texts to noop_release_notification, which does nothing. */
 void card_boot_release_command_panel_text(CardCommandPanelBody *panel) {
     s32 entry_index;
 

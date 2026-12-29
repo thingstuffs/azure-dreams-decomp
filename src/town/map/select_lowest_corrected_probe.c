@@ -8,44 +8,45 @@ typedef struct { IntVector3 work; s32 unused[3]; SVECTOR *item; } WorkArea;
 
 #include "town/map.h"
 
-/* Selects the item with the smallest corrected probe value across the offsets. */
-s16 find_smallest_corrected_probe_z(IntVector3 *origin, TownProbeSample *items, s32 count, SVECTOR **best_item,
-                  s32 best_value, SVECTOR *initial_item)
+/* Returns the smallest corrected surface Z over the probe offsets that pass the first plane's direction test, or
+ * best_value if none is smaller, and stores that Z's plane. */
+s16 find_smallest_corrected_probe_z(IntVector3 *origin, TownProbeSample *offsets, s32 count, SVECTOR **best_plane,
+                  s32 best_value, SVECTOR *initial_plane)
 {
     WorkArea probe;
     s32 item_index;
     s32 radius;
-    s16 value;
+    s16 probe_height;
     s32 correction;
     s16 min_value;
 
     min_value = best_value;
-    *best_item = initial_item;
+    *best_plane = initial_plane;
     for (item_index = 0; item_index < count; item_index++) {
-        if (sign_of_q12_dot_product(items, item_index, initial_item) >= 0) {
-            probe.work.x = origin->x + items[item_index].x;
-            probe.work.y = origin->y + items[item_index].y;
-            radius = abs(items[item_index].x);
-            if (radius < abs(items[item_index].y)) {
-                radius = abs(items[item_index].y);
+        if (sign_of_q12_dot_product(offsets, item_index, initial_plane) >= 0) {
+            probe.work.x = origin->x + offsets[item_index].x;
+            probe.work.y = origin->y + offsets[item_index].y;
+            radius = abs(offsets[item_index].x);
+            if (radius < abs(offsets[item_index].y)) {
+                radius = abs(offsets[item_index].y);
             }
             probe.work.z = origin->z - (radius * 2);
             find_min_qualifying_plane_height_at(&probe.work, &probe.item);
-            if (sign_of_q12_dot_product(items, item_index, probe.item) < 0) {
-                correction = (probe.item->vx * (-items[item_index].x / 0x10000) +
-                              probe.item->vy * (-items[item_index].y / 0x10000)) /
+            if (sign_of_q12_dot_product(offsets, item_index, probe.item) < 0) {
+                correction = (probe.item->vx * (-offsets[item_index].x / 0x10000) +
+                              probe.item->vy * (-offsets[item_index].y / 0x10000)) /
                              probe.item->vz;
             } else {
                 correction = 0;
             }
-            probe.work.z = origin->z + items[item_index].z + (correction << 16);
-            value = find_min_qualifying_plane_height_at(&probe.work, &probe.item);
-            if (value != 0x7FFF) {
-                value -= items[item_index].z / 0x10000 + correction;
+            probe.work.z = origin->z + offsets[item_index].z + (correction << 16);
+            probe_height = find_min_qualifying_plane_height_at(&probe.work, &probe.item);
+            if (probe_height != 0x7FFF) {
+                probe_height -= offsets[item_index].z / 0x10000 + correction;
             }
-            if (value < min_value) {
-                min_value = value;
-                *best_item = probe.item;
+            if (probe_height < min_value) {
+                min_value = probe_height;
+                *best_plane = probe.item;
             }
         }
     }

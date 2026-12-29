@@ -8,9 +8,9 @@
 
 /* Updates actor height, emits periodic effects, and handles the active state. */
 void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite) {
-    GameWork *state = &g_game_work;
+    GameWork *game_work = &g_game_work;
     s16 surface_height;
-    s16 action_timer;
+    s16 step_sound_timer;
     ObjectPosition *effect_pos;
     s32 state_flags;
     s16 effect_timer;
@@ -33,14 +33,14 @@ void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *
         periodic_effect_position.x.v = position->x.v;
         effect_pos = &periodic_effect_position;
         effect_pos->y.v = position->y.v;
-        effect_pos->z.v = position->z.v + (-0x500000);
+        effect_pos->z.v = position->z.v - WORLD_UNITS(80);
         spawn_radial_effect_objects(effect_pos, &periodic_radial_effect_spread,
                       (scale_random_by_limit(2) & 0xFFFF) + 2);
     }
-    state_flags = state->buttons;
+    state_flags = game_work->controller.held;
     if ((state_flags & PAD_DIRECTIONS) && (state_flags & PAD_CIRCLE)) {
-        action_timer = --actor->step_sound_timer;
-        play_periodic_sound(action_timer, 8);
+        step_sound_timer = --actor->step_sound_timer;
+        play_periodic_sound(step_sound_timer, 8);
         store_input_angle(actor);
         accelerate_toward_input_angle(position);
         return;
@@ -48,11 +48,12 @@ void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *
     init_flagged_action_fallback(actor, position, sprite);
 }
 
-/* Resets the handler when state flags are set, then invokes the base handler. */
-void update_player_periodic_effect_and_check_anim_done(TownPlayerRecord *handler_slot, ObjectPosition *position, struct SpriteFrameState *sprite) {
+/* When the animation finishes, select the periodic action frames and restore update_actor_with_periodic_effect. Run
+ * that update on every call. */
+void update_player_periodic_effect_and_check_anim_done(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        dispatch_selected_entry_if_nonzero(periodic_action_direction_frames, handler_slot, sprite);
-        handler_slot->action_callback = &update_actor_with_periodic_effect;
+        dispatch_selected_entry_if_nonzero(periodic_action_direction_frames, player, sprite);
+        player->action_callback = &update_actor_with_periodic_effect;
     }
-    update_actor_with_periodic_effect(handler_slot, position, sprite);
+    update_actor_with_periodic_effect(player, position, sprite);
 }

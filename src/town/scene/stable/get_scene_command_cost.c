@@ -1,4 +1,4 @@
-/* Submits a two-byte scene command and compares a stored value with the returned threshold. */
+/* Look up the Circuit building's purchase price and check whether the town has at least that much money. */
 #include "shared/item_ids.h"
 #include "shared/town_building_ids.h"
 #include "town/scene/get_scene_command_cost.h"

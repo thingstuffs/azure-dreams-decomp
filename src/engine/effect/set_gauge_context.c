@@ -3,7 +3,7 @@
 #include "engine/graphics.h"
 #include "engine/effect.h"
 
-/* Set the initial selection, initialize the secondary commands and start the gauge ramp. */
+/* Set the initial menu selection, initialize the secondary drawing commands and schedule the opening animation. */
 void set_selection_menu_context(MenuSelectionBody *menu, s32 selection)
 {
     menu->selected_entry = selection;

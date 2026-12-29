@@ -2,7 +2,6 @@
 #include "town/scene.h"
 #include "town/scene/service/price_threshold_data.h"
 
-/* Private declarations retained from the member sources. */
 /* Threshold counter test and subtraction */
 
 #include "common.h"

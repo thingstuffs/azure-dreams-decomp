@@ -6,6 +6,4 @@ struct ObjectPosition;
 #include "sdk/libgpu.h"
 struct SpriteTrailBody;
 s32 draw_chained_trail_quads(struct SpriteTrailBody *, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-/* Texture-page and palette identifiers are 16-bit values; both signed and
- * unsigned caller views preserve the same low halfword stored by retail. */
 #endif

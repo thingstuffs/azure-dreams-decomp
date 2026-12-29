@@ -10,10 +10,10 @@
  * level and less luck help. */
 void try_halve_actor_attack(ActorRecord *target, s32 level, ActorRecord *source) {
     s32 random;
-    void *value;
-    void *aux;
+    void *text_cursor;
+    void *message_start;
     s32 half;
-    s32 counter;
+    s32 roll;
     s32 level_low;
 
     if (try_reflect_spell_with_mirror(target, ACTOR_ELEMENT_FIRE, source) != 0) {
@@ -21,22 +21,22 @@ void try_halve_actor_attack(ActorRecord *target, s32 level, ActorRecord *source)
     }
     random = generate_random_value() & 0xFFFF;
     if (target->creature.luck != 0) {
-        counter = random % target->creature.luck;
+        roll = random % target->creature.luck;
     } else {
-        counter = 0;
+        roll = 0;
     }
     level_low = level & 0xFF;
-    if (counter < (level_low << 5) || level_low == 0xFF) {
+    if (roll < (level_low << 5) || level_low == 0xFF) {
         if (target->creature.current_attack >= 2) {
             half = (target->creature.current_attack + 1) >> 1;
             target->creature.current_attack -= half;
-            value = get_unused_text_buffer();
-            aux = value;
-            value = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, aux);
-            value = append_entity_display_text(target, value);
-            value = expand_text_control_codes(attack_halved_message, value);
-            clear_byte_and_advance(value);
-            display_text_with_fullwidth_adjustment(aux);
+            text_cursor = get_unused_text_buffer();
+            message_start = text_cursor;
+            text_cursor = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start);
+            text_cursor = append_entity_display_text(target, text_cursor);
+            text_cursor = expand_text_control_codes(attack_halved_message, text_cursor);
+            clear_byte_and_advance(text_cursor);
+            display_text_with_fullwidth_adjustment(message_start);
             create_actor_value_popup(POPUP_STAT_HALVED | 3, target, half, 1);
             return;
         }

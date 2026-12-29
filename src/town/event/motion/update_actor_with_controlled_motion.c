@@ -32,7 +32,7 @@ void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingC
     TownCallback actor_callback;
     s16 surface_height;
     s32 control_index;
-    HeightBandValues *actor_value;
+    HeightBandValues *bands;
 
     if ((control->head.selected != &subject->head) || ((control_index = control->selected_face), control->contact_counts[control_index] != 1)
         || ((player = NODE_BODY(&scene_object_list_anchor)),
@@ -63,9 +63,9 @@ void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingC
     if ((actor_callback != update_actor_surface_motion) &&
         (actor_callback != handle_stopped_actor_collisions) &&
         (actor_callback != update_actor_with_controlled_motion)) {
-        actor_value = actor->animation_tables.bands;
-        if (actor_value != 0) {
-            sprite->source = actor_value->sources[0];
+        bands = actor->animation_tables.bands;
+        if (bands != 0) {
+            sprite->source = bands->sources[0];
         }
     }
 }

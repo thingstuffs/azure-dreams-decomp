@@ -12,7 +12,6 @@
 #include "dungeon/effect/sprite/rising_entries.h"
 #include "dungeon/effect/motion.h"
 
-/* Creates a node at an offset from the origin and configures its display variant. */
 /* Creates an additive sprite at the offset from origin, 5/4 size, from effect_sprite_sources if variant is 0, else
  * from rising_sprite_entries. */
 void create_offset_sprite_by_variant(ObjectPosition *origin, s16 x_offset, s16 y_offset, s16 z_offset, s16 variant) {

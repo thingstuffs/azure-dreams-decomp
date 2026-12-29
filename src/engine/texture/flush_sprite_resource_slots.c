@@ -11,9 +11,9 @@ void flush_sprite_resource_slots(void)
     s32 slots_left;
 
     for (slots_left = 4; slots_left > 0; slots_left--, slot++) {
-        SpriteFrameState *object = *slot;
-        if (object != 0) {
-            assign_and_upload_sprite_tiles(object->source, object->animation_resource, 1);
+        SpriteFrameState *sprite = *slot;
+        if (sprite != 0) {
+            assign_and_upload_sprite_tiles(sprite->source, sprite->animation_resource, 1);
             *slot = 0;
         }
     }

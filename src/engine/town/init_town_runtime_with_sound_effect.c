@@ -5,7 +5,7 @@
 #include "town/map/resource.h"
 
 
-/* Invoke operation 0xD with -1, then run the two runtime routines. */
+/* Set sound bank 0xD as pending, then load the town sprite bundle and set up the town objects. */
 void init_town_runtime_with_sound_effect(void) {
     town_se_reserve(0xD, -1);
     load_town_sprite_bundle_and_clear_alternates();

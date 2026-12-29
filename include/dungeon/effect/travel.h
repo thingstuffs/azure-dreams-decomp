@@ -49,7 +49,7 @@ typedef struct FollowBrightenEffect {
     u8 pad_13;
     u16 tiles_left; /* tiles left to cross before the effect fades */
     s16 direction; /* actor facing as a direction index 0..7 */
-    s16 frame_count; /* updates since creation; its sine lifts the effect */
+    s16 frame_count; /* updates since creation; its sine swings the effect up and down */
     u8 pad_1A[2];
     u8 pad_1C[2];
     TrackingTilePair current_tile;
@@ -96,7 +96,7 @@ void advance_falling_fading_emitter(RisingFadingEmitterBody *effect, ObjectPosit
 
 /* Functions and data declared for other files. */
 #include "shared/dungeon_moving_views.h"
-void *create_tinted_travel_sprite(ObjectPosition *source_pos, s16 effect_param, s16 size);
+void *create_tinted_travel_sprite(ObjectPosition *source_pos, s16 height_limit, s16 direction_index);
 
 extern u8 dungeon_wind_reflect_gained_tail_message[9];
 extern u16 warp_effect_palette_row[];
@@ -153,6 +153,6 @@ typedef struct TravelSpriteEffectBody {
     s16 direction_index;
 } TravelSpriteEffectBody;
 
-void apply_random_hp_gain(ActorRecord *target, s32 gain_param, ActorRecord *owner);
+void apply_random_hp_gain(ActorRecord *target, s32 variant, ActorRecord *owner);
 
 #endif

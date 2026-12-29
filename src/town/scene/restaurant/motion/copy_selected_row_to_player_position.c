@@ -4,7 +4,7 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 
-/* Copy the selected entry value to the current object's destination field. */
+/* Put the selected restaurant dish's number in script variable 0. */
 void store_selected_dish_in_script_var(void) {
     TownPositionState *position = town_scene_root->position;
     position->script_var_0 = restaurant_dishes[selected_dish_index].dish_number;

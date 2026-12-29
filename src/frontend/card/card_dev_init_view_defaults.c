@@ -4,18 +4,18 @@
 #include "frontend/card.h"
 
 /* Initialize the state with default configuration blocks and fixed main settings. */
-void card_dev_init_view_defaults(MenuDisplayNode *node, MenuDisplayBlock *main_config, StorageVector *aux_config) {
-    s32 aux_default;
-    main_config->words[0] = menu_primitive_defaults[0];
-    aux_default = menu_settings_defaults[0];
-    main_config->words[1] = menu_primitive_defaults[1];
-    main_config->words[2] = menu_primitive_defaults[2];
-    main_config->words[3] = menu_primitive_defaults[3];
-    aux_config->words.rotation_xy = aux_default;
-    aux_config->words.rotation_z_offset_x = menu_settings_defaults[1];
-    aux_config->words.offset_yz = menu_settings_defaults[2];
-    node->block = main_config;
-    node->vector = aux_config;
+void card_dev_init_view_defaults(MenuDisplayNode *node, MenuDisplayBlock *block, StorageVector *vector) {
+    s32 rotation_xy;
+    block->words[0] = menu_primitive_defaults[0];
+    rotation_xy = menu_settings_defaults[0];
+    block->words[1] = menu_primitive_defaults[1];
+    block->words[2] = menu_primitive_defaults[2];
+    block->words[3] = menu_primitive_defaults[3];
+    vector->words.rotation_xy = rotation_xy;
+    vector->words.rotation_z_offset_x = menu_settings_defaults[1];
+    vector->words.offset_yz = menu_settings_defaults[2];
+    node->block = block;
+    node->vector = vector;
     node->draw_commands = 0;
     node->block->fields.x = -0xA0;
     node->block->fields.y = -0x48;

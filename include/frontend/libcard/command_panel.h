@@ -1,6 +1,7 @@
 #ifndef FRONTEND_LIBCARD_COMMAND_PANEL_H
 #define FRONTEND_LIBCARD_COMMAND_PANEL_H
 #include "shared/sprite_part_command.h"
+#include "shared/object_node.h"
 #include "slus/display_commands.h"
 #include "frontend/libcard/paired_choice.h"
 
@@ -30,14 +31,19 @@ typedef struct CardCommandPanelBody {
     MenuDisplayBlock display_block;
     DisplayPositionWords display_vector;
     DisplayPositionWords node_vector;
-    u8 sprite[0xC];
-    struct ItemMenuPart *chain;
+    CardChoiceDisplayNode display;
     CardChoiceDisplayNode *entries[CARD_COMMAND_ENTRIES];
     CardChoiceDisplayNode nodes[CARD_COMMAND_ENTRIES];
     MenuDisplayBlock blocks[CARD_COMMAND_ENTRIES];
 } CardCommandPanelBody;
 
-/* Linked copies of card_boot_destroy_command_panel. */
+typedef struct CardCommandPanelNode {
+    ObjectNodeHeader header;
+    CardCommandPanelBody body;
+} CardCommandPanelNode;
+extern CardCommandPanelNode card_command_panel_object;
+
+/* The routines that release the slot details, a slot window and the heading. */
 void func_80024EEC(struct ObjectNodeHeader *);
 void func_80024184(struct ObjectNodeHeader *);
 void func_80027458(struct ObjectNodeHeader *);

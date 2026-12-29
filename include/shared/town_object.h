@@ -7,6 +7,16 @@
 #include "shared/dungeon_item_entries.h"
 #include "town/map/variant_data.h"
 
+struct SpriteSourceEntry;
+
+/* What one direction of a town object shows. A zero word ends a list of them.
+ * UNION: shared_animation of the object selects the arm. When it is set, the word is 0x10000 plus the number of a sprite
+ * group, and select_sprite_entry takes the low half; when it is clear, the word is the address of the frames. */
+typedef union TownAnimationSource {
+    s32 group;
+    struct SpriteSourceEntry *frames;
+} TownAnimationSource;
+
 /* TownObjectRecord: the body of a pooled TOWN scene object (the 0x20-byte ObjectNodeHeader of shared/object_node.h is
  * in front of it). spawn_town_entry_object allocates these nodes with allocate_list_node(0x136), installs its update
  * routine (for a callback_id with both top bits set one of town_object_callbacks[]: persons, doors, shop and map
@@ -20,14 +30,13 @@
 /* Descriptor table a town script object reaches through TownObjectRecord.descriptor (+0x80): pointers to its
  * data entries (callbacks read entries[1] at +0x04, entries[5] at +0x14, entries[6] at +0x18, entries[8] at +0x20). */
 typedef struct PersonDescriptor {
-    void **entries[10];
+    TownAnimationSource *entries[10];
 } PersonDescriptor;
 
 struct TownObjectRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 struct SpriteSourceEntry;
-struct FallingSceneController;
 typedef void (*TownIndexedHandler)(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
 /* A state routine. Movable objects (MovableHandlerIndex) pass the object, its collider, position and sprite, and
@@ -67,7 +76,7 @@ typedef struct TownObjectRecord {
     /* 0x5C */ TownIndexedHandler *indexed_handlers; /* run_person_script_motion indexes this table for IDs starting at 0x16. */
     /* 0x60 */ s32 slot;
     /* 0x64 */ u16 direction_count;
-    /* 0x66 */ s16 unk_66; /* the handler decides: particle angle, spin speed, decay count or brightness */
+    /* 0x66 */ s16 work_66; /* Per-kind work: the angle of a spinning effect and the size of the swing of its children (30, 3 less each tick); the spin speed of a mesh the player turns; the height of the rings of white points. */
     /* 0x68 */ s16 phase;
     /* 0x6A */ u16 sequence_step;
     /* 0x6C */ s16 timer;
@@ -77,9 +86,9 @@ typedef struct TownObjectRecord {
     /* 0x72 */ s16 heading; /* current facing angle; anyone_now_ang_get reports it to scripts */
     /* 0x74 */ s16 direction_index;
     /* 0x76 */ u8 pad_76[0x2];
-    /* 0x78 */ void **direction_animations; /* the zero-ended animation list in use, one entry for each heading sector */
+    /* 0x78 */ TownAnimationSource *direction_animations; /* the zero-ended animation list in use, one entry for each heading sector */
     /* UNION: a person has a table of animation lists, an event object the three sprite sources of its height bands. */
-    /* 0x7C */ union { void ***lists; struct HeightBandValues *bands; } animation_tables;
+    /* 0x7C */ union { TownAnimationSource **lists; struct HeightBandValues *bands; } animation_tables;
     /* 0x80 */ PersonDescriptor *descriptor; /* descriptor table of the object script (TownObjectRecord spelling) */
     /* 0x84 */ s16 origin_x; /* per-kind work: original X for position queries; orbit radius for the orbiting object kind */
     /* 0x86 */ s16 origin_y; /* per-kind work: original Y for position queries; orbit angle for the orbiting object kind */
@@ -87,7 +96,7 @@ typedef struct TownObjectRecord {
     /* 0x8A */ s16 target_y;
     /* 0x8C */ s16 roam_range_x;
     /* 0x8E */ s16 roam_range_y;
-    /* 0x90 */ s16 unk_90;
+    /* 0x90 */ s16 work_90; /* Per-kind work: ticks a person has been on the way, up to 100; bounces left of a falling or thrown object; ticks until an effect shows or goes; index of the launch speed of an emote; the step of a door's opening, 0 when it is done. */
     /* 0x92 */ u8 animation_hold;
     /* 0x93 */ u8 shared_animation;
     /* 0x94 */ s8 state_index;
@@ -135,14 +144,6 @@ typedef struct TownObjectRecord {
             /* 0xA8 */ u8 pad_A8[4];
             /* 0xAC */ s32 sound_played; /* bit 0: the interaction sound was started */
         } wander;
-        struct {
-            /* 0xA0 */ s16 path;
-            /* 0xA2 */ u16 timer;
-            /* 0xA4 */ u16 flags;
-            /* 0xA6 */ u16 step_duration;
-            /* 0xA8 */ u8 pad_A8[4];
-            /* 0xAC */ struct FallingSceneController *owner;
-        } falling;
     } tail;
     /* 0xB0 */ u8 pad_B0[0xC];
 } TownObjectRecord;                               /* 0xBC: ObjectPosition follows at +0xBC, SpriteFrameState at +0xD4 */

@@ -1,26 +1,18 @@
 #include "common.h"
-#include "shared/vector.h"
+#include "shared/entity.h"
 #include "town/person/position.h"
-
 #include "town/map.h"
+#include "town/scene/motion/offset_queries.h"
 
-typedef struct {
-    IntVector3 coordinates;
-    s32 reserved[3];
-} HeightProbe;
+/* Probe for ground eight units above the position by subtracting 0x80000 from Z. Return the smallest qualifying Z or
+ * 0x400 if none qualifies. */
+s16 query_ground_height(const ObjectPosition *position) {
+    TownPositionQueryScratch probe;
+    SVECTOR plane_storage;
+    SVECTOR *plane = &plane_storage;
 
-/* Queries the position after lowering its third coordinate by eight fixed-point units. */
-s16 query_ground_height(void *position) {
-    const IntVector3 *coordinates = position;
-    HeightProbe adjusted_position;
-    SVECTOR result_storage;
-    SVECTOR *result_ptr;
-
-    adjusted_position.coordinates.x = coordinates->x;
-    adjusted_position.coordinates.y = coordinates->y;
-    result_ptr = &result_storage;
-    adjusted_position.coordinates.z = coordinates->z + (-0x80000);
-    return find_min_qualifying_plane_height_at(&adjusted_position.coordinates, &result_ptr);
+    probe.position.x = position->x.v;
+    probe.position.y = position->y.v;
+    probe.position.z = position->z.v - WORLD_UNITS(8);
+    return find_min_qualifying_plane_height_at(&probe.position, &plane);
 }
-
-/* result_ptr is set after x and y are copied and before z, to match the original. */

@@ -29,69 +29,69 @@
 
 
 /* Creates an object at the entity position, updates its state, and decrements the global count. */
-s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *object_data, s16 action_type) {
-    SpriteFrameState *entity;
+s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *item, s16 action_type) {
+    SpriteFrameState *sprite;
     CentralChildEffectState *placed_effect;
     DungeonFloorObjectPosition *entries;
     ObjectNodeHeader *node;
     u8 *text;
-    void *handle;
+    void *message_start;
     s16 entry_index;
 
     if (body == dungeon_player_actor) {
-        ((PlayerRecord *)body)->pending_item_action = object_data;
+        ((PlayerRecord *)body)->pending_item_action = item;
         begin_mode_selected_item_action(body, &view_reference_entity, &reference_tile_object, body);
         return 0;
     }
 
-    entity = NODE_HEADER(body)->sprite;
-    node = create_central_and_child_effects(entity->tile_x,
-                           entity->tile_y,
-                           body->creature.ground_height, 7, object_data->subtype);
+    sprite = NODE_HEADER(body)->sprite;
+    node = create_central_and_child_effects(sprite->tile_x,
+                           sprite->tile_y,
+                           body->creature.ground_height, 7, item->subtype);
     if (node == 0) {
         return 0;
     }
 
     play_sound_if_enabled(0x816);
     placed_effect = NODE_BODY(node);
-    entry_index = place_floor_trap_at_tile(entity->tile_x,
-                          entity->tile_y,
+    entry_index = place_floor_trap_at_tile(sprite->tile_x,
+                          sprite->tile_y,
                           body->creature.ground_height, TRAP_ID_HOLY_LIGHT, node);
     entries = dungeon_floor_object_positions;
     placed_effect->slot_index = entry_index;
     entries[entry_index].sprite_source = 0;
 
-    handle = get_unused_text_buffer();
-    text = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, handle);
+    message_start = get_unused_text_buffer();
+    text = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start);
 
     if (action_type == 13) {
         text = append_sixteen_frame_wait(expand_text_control_codes(holy_beam_period,
                     append_entity_display_text(body, expand_text_control_codes(holy_beam_after_item_name_text,
-                        append_item_name_with_value(object_data, text)))));
+                        append_item_name_with_value(item, text)))));
 
         if (!(body->creature.state_flags & ACTOR_PLAYER_SIDE) &&
             body->creature.species < MONSTER_GHOSH) {
-            update_map_cell_flags_with_item_limit(entity->tile_x,
-                          entity->tile_y, TILE_OTHER_SIDE_COUNT_MASK);
+            update_map_cell_flags_with_item_limit(sprite->tile_x,
+                          sprite->tile_y, TILE_OTHER_SIDE_COUNT_MASK);
             body->creature.state_flags |= ACTOR_PLAYER_SIDE;
-            set_tile_flags_or_count_occupant(entity->tile_x,
-                          entity->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
+            set_tile_flags_or_count_occupant(sprite->tile_x,
+                          sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         }
 
         clear_byte_and_advance(text);
-        display_text_with_fullwidth_adjustment(handle);
+        display_text_with_fullwidth_adjustment(message_start);
     }
 
-    handle = get_unused_text_buffer();
-    clear_byte_and_advance(expand_text_control_codes(holy_beam_follow_up_message, handle));
-    display_text_with_fullwidth_adjustment(handle);
+    message_start = get_unused_text_buffer();
+    clear_byte_and_advance(expand_text_control_codes(holy_beam_follow_up_message, message_start));
+    display_text_with_fullwidth_adjustment(message_start);
 
     if (get_entity_effect_value(&body->creature, STATUS_CONFUSION) != 0) {
         end_actor_status_effects(body, STATUS_CONFUSION);
     }
 
-    set_tile_flags_or_count_occupant(entity->tile_x, entity->tile_y, TILE_HOLY_BEAM);
-    clear_item_slot(object_data);
+    set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, TILE_HOLY_BEAM);
+    clear_item_slot(item);
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }

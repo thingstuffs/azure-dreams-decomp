@@ -6,7 +6,7 @@
 /* Add 0x20 to the linked object's 32-bit field at offset 8. */
 void advance_scene_position_y(void)
 {
-    TownPositionState *object_data;
-    object_data = town_scene_root->position;
-    object_data->y += 0x20;
+    TownPositionState *position;
+    position = town_scene_root->position;
+    position->y += 0x20;
 }

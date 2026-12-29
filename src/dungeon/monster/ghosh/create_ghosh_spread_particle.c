@@ -10,10 +10,9 @@
 #include "shared/direction.h"
 struct ObjectNodeHeader;
 
-/* Creates an effect with direction-based position offsets and randomized velocity. */
 /* Creates a directional Ghosh particle with forward-biased velocity and wide or narrow random spread
  * selected by mode. */
-void create_ghosh_spread_particle(ObjectNodeHeader *parent, s16 angle, s32 initial_value, s32 unused, s16 spread_mode)
+void create_ghosh_spread_particle(ObjectNodeHeader *parent, s16 angle, s32 color, s32 unused, s16 spread_mode)
 {
     PackedDirectionOffsets direction_table = ghosh_effect_direction_vectors;
     ObjectNodeHeader *effect;
@@ -44,7 +43,7 @@ void create_ghosh_spread_particle(ObjectNodeHeader *parent, s16 angle, s32 initi
         fade->steps = 7;
         fade->divisor = 7;
         register_node(effect, ghosh_object_callback_2);
-        fade->initial_color.word = initial_value;
-        fade->color = initial_value;
+        fade->initial_color.word = color;
+        fade->color = color;
     }
 }

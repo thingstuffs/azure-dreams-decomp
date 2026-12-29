@@ -7,6 +7,7 @@
 #define ANGLE_QUARTER_TURN 0x400
 #define ANGLE_HALF_TURN 0x800
 #define ANGLE_MASK (ANGLE_FULL_TURN - 1) /* keeps an angle within one turn */
+#define FACING_SIGN_BITS 0xF800 /* the half-turn bit and all higher bits of a halfword: set, they make a heading of half a turn or more negative */
 #define DIRECTION_SHIFT 9 /* a heading shifted right by it is a direction, a direction shifted left is its heading: ANGLE_STEP is 1 << DIRECTION_SHIFT */
 #define DIRECTION_COUNT 8
 #define DIRECTION_MASK 7 /* keeps a direction within the eight */

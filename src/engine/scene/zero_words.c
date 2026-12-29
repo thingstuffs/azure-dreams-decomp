@@ -7,10 +7,6 @@
 #include "slus.h"
 #include "shared/action_log_codes.h"
 
-/* Freelist/active-list node. next at 0x00, prev at 0x04, a slot pointer at
- * 0x08, another slot pointer at 0x0C, flags at 0x1E. Total size 0x124
- * bytes (zeroed via zero_words(node, 0x49) on allocation). */
-
 
 
 /* Allocates and initializes an active node, reclaiming an eligible active node if needed and allowed. */

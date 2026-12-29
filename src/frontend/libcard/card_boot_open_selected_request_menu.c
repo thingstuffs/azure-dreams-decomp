@@ -3,7 +3,8 @@
 
 #include "frontend/libcard.h"
 #include "frontend/libcard/interfaces.h"
-/* Updates the record using its current mode and stored value. */
+/* Destroys the card chooser and opens the slot selection menu for mode 0, else the save slot menu, with the same
+ * request. */
 void card_boot_open_selected_request_menu(CardChooserBody *chooser) {
     s32 mode;
 

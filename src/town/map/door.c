@@ -30,7 +30,7 @@ void initialize_door_variant(TownObjectRecord *record_data, ObjectPosition *posi
     state_index = ((u8)(record_data->state_index));
     NODE_HEADER(record_data)->update_callback = update_door_object;
     if (state_index == 1) {
-        record_data->unk_90 = 2;
+        record_data->work_90 = 2;
         record_data->origin_heading = 0;
         record_data->state_callback = create_door_transition_objects;
     } else if (state_index == 0) {
@@ -68,12 +68,12 @@ void update_door_object(TownObjectRecord *object, ObjectPosition *position, Spri
     }
 }
 
-/* Install the next object handler when the update call succeeds. */
+/* Creates the door's display object, then starts checking for the player to enter. */
 void create_door_shared_object(TownObjectRecord *object, TownObjectRecord *unused_context, ObjectPosition *origin, SpriteFrameState *unused_sprite) {
     TownSpawnEntry *spawn_entry = object->spawn_entry;
-    u8 status_byte = object->state_index;
+    u8 part_index = object->state_index;
 
-    if (create_default_display_object(object, spawn_entry, origin, status_byte) != 0) {
+    if (create_default_display_object(object, spawn_entry, origin, part_index) != 0) {
         object->state_callback = &check_door_entry_and_open;
     }
 }
@@ -94,7 +94,7 @@ void check_door_entry_and_open(TownObjectRecord *entity, TownObjectRecord *colli
     }
 }
 
-// Increase the object's ramp value, then finalize and change state at the limit.
+// Turns the door further open; at a quarter turn, changes to the door's map.
 void open_door_to_target(TownObjectRecord *object, TownObjectRecord *collision_body) {
     object->origin_heading += 0x40;
     if ((s16) object->origin_heading >= ANGLE_QUARTER_TURN) {
@@ -163,7 +163,7 @@ void *find_door_keyed_node(struct InputRecord *map_change)
 }
 
 /* door_open_demo_set_sub: Open the door; the value is the number of updates it stays open before it closes. */
-void door_open_demo_set_sub(struct InputRecord *map_change, s16 demo_angle) {
+void door_open_demo_set_sub(struct InputRecord *map_change, s16 open_ticks) {
     void *door_object;
     TownObjectRecord *door;
 
@@ -171,11 +171,11 @@ void door_open_demo_set_sub(struct InputRecord *map_change, s16 demo_angle) {
     door = NODE_BODY(door_object);
     if (door_object != 0) {
         door->state_callback = &advance_door_open_angle;
-        door->timer = demo_angle;
+        door->timer = open_ticks;
     }
 }
 
-/* door_open_demo_set: Run the shared town script handler with argument 8. */
+/* door_open_demo_set: Open the door for a demo and hold it open for 8 updates. */
 void door_open_demo_set(struct InputRecord *map_change) {
     door_open_demo_set_sub(map_change, 8);
 }
@@ -193,7 +193,7 @@ void door_atari_on_off(struct InputRecord *map_change, s16 collision_enabled) {
     }
 }
 
-/* into_dn_door_demo_set: Initialize the dungeon entrance door demo state and handler. */
+/* into_dn_door_demo_set: Start the transition effect of the dungeon entrance door, if the door is present. */
 void into_dn_door_demo_set(void) {
     void *door_object;
     TownObjectRecord *door;
@@ -201,7 +201,7 @@ void into_dn_door_demo_set(void) {
     door_object = find_door_keyed_node(&dungeon_entrance_map_change);
     door = NODE_BODY(door_object);
     if (door_object != 0) {
-        door->unk_90 = 6;
+        door->work_90 = 6;
         door->state_callback = &start_door_transition_effect;
     }
 }
@@ -245,26 +245,27 @@ void change_door_map(TownObjectRecord *door, union TownObjectArgument argument) 
 /* Creates the door's display objects, keeping the number still to make; once all exist, hands over to
  * start_door_entry_or_wait. */
 void create_door_transition_objects(TownObjectRecord *entity, TownObjectRecord *unused_context, ObjectPosition *origin, SpriteFrameState *unused_sprite) {
-    s16 step_result;
+    s16 remaining_parts;
 
-    step_result = create_display_object_series(entity, entity->spawn_entry, origin, entity->unk_90);
-    entity->unk_90 = step_result;
-    if (step_result == 0) {
+    remaining_parts = create_display_object_series(entity, entity->spawn_entry, origin, entity->work_90);
+    entity->work_90 = remaining_parts;
+    if (remaining_parts == 0) {
         entity->state_callback = &start_door_entry_or_wait;
     }
 }
 
-/* Selects the door's entrance or waiting handler according to whether the entry count is below six. */
-void start_door_entry_or_wait(TownObjectRecord *script_state, TownObjectRecord *collision_body, ObjectPosition *position) {
-    if (can_player_use_door(script_state, collision_body) != 0) {
+/* Once the player may enter: with fewer than six item slots used, starts the door transition; else runs a script
+ * and waits for it to finish. */
+void start_door_entry_or_wait(TownObjectRecord *door, TownObjectRecord *collision_body, ObjectPosition *position) {
+    if (can_player_use_door(door, collision_body) != 0) {
         if (count_used_item_slots() < 6) {
-            script_state->unk_90 = 6;
-            script_state->state_callback = &start_door_transition_effect;
-            start_timed_player_walk_to_xy(script_state->heading, position->x.w.i, position->y.w.i);
+            door->work_90 = 6;
+            door->state_callback = &start_door_transition_effect;
+            start_timed_player_walk_to_xy(door->heading, position->x.w.i, position->y.w.i);
             return;
         }
-        script_state->state_callback = &resume_door_entry_when_script_idle;
-        face_player_heading_and_run_script(script_state->heading);
+        door->state_callback = &resume_door_entry_when_script_idle;
+        face_player_heading_and_run_script(door->heading);
     }
 }
 
@@ -278,11 +279,11 @@ void resume_door_entry_when_script_idle(TownObjectRecord *object, TownObjectReco
 /* Creates the pieces of the door transition over several calls, then starts the spin, loads resource package 0 and
  * plays the door sound cue. */
 void start_door_transition_effect(TownObjectRecord *door, TownObjectRecord *unused_context, ObjectPosition *position, SpriteFrameState *sprite) {
-    s16 state;
+    s16 remaining_parts;
 
-    state = initialize_door_transition_parts(&door_transition_state, position, door->unk_90);
-    door->unk_90 = state;
-    if (state == 0) {
+    remaining_parts = initialize_door_transition_parts(&door_transition_state, position, door->work_90);
+    door->work_90 = remaining_parts;
+    if (remaining_parts == 0) {
         no_op_callback_a(&door_transition_state, position, sprite);
         door->state_callback = update_door_transition_spin;
         load_indexed_resource_package(0);
@@ -329,10 +330,10 @@ void into_dn_door_jobs(void) {
 s32 can_player_use_door(TownObjectRecord *object, TownObjectRecord *collision_body) {
     if (get_box_overlap_axis(&collision_body->collider.head, &town_actor_control.collider) != 0) {
         TownPlayerRecord *player = &town_player_record;
-        s32 global_angle = player->facing & ANGLE_MASK;
+        s32 player_facing = player->facing & ANGLE_MASK;
         s32 object_angle = object->heading & ANGLE_MASK;
 
-        if (object_angle - global_angle >= -0x3FF && object_angle - global_angle <= 0x3FF) {
+        if (object_angle - player_facing >= -0x3FF && object_angle - player_facing <= 0x3FF) {
             if ((town_player_record.action_callback == dispatch_actor_input_actions) || (town_player_record.action_callback == update_actor_input_and_interaction)) {
                 return 1;
             }

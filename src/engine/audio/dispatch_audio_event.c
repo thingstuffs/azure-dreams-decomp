@@ -4,11 +4,10 @@
 #include "engine/audio/sequence.h"
 #include "shared/audio_commands.h"
 
-/*
- * Routes a sound event by its high nibble. 0x1x assigns a sequence payload, 0x2x selects a marker table.
- * 0x7x stops, 0xEx pauses and 0xFx resumes: bit 0 stands for the sequence, bit 2 for the CD stream; bit 1 of
- * 0x7x stops the flagged voices. 0xBx to 0xDx fade out the sequence or the stream while it plays and is not
- * paused. Every other value goes to the mix actions.
+/* Routes a sound event by its high nibble. 0x1x assigns a bank payload, 0x2x selects a marker table. 0x7x stops, 0xEx
+ * pauses and 0xFx resumes: bit 0 stands for the sequence, bit 2 for the CD stream; bit 1 of 0x7x stops the effect
+ * voices. 0xBx to 0xDx fade out the sequence or the stream while it plays and is not paused. Every other value goes to
+ * the mix actions.
  */
 void dispatch_audio_event(s32 event) {
     s32 event_bits = event;

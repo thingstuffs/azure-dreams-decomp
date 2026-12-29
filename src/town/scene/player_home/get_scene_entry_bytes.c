@@ -4,6 +4,6 @@
 
 
 /* Returns the address of home_return_entry_bytes. */
-u8 *get_scene_entry_bytes(void) {
+u8 *get_home_return_entry_bytes(void) {
     return &home_return_entry_bytes;
 }

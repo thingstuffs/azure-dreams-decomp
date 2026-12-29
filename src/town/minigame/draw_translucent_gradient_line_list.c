@@ -14,13 +14,13 @@ s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry, struct 
     ObjectNodeHeader *next;
     s32 texture_page;
     TownCollectionLine *entry;
-    GameWork *arena_ptr;
+    GameWork *game_work;
     s16 *depths;
     u16 *transform_work;
     s32 *screen_xy;
 
     entry = first_entry;
-    arena_ptr = &g_game_work;
+    game_work = &g_game_work;
     screen_xy = POINT_LIST_SCRATCH->screen_xy;
     depths = POINT_LIST_SCRATCH->depths;
     transform_work = POINT_LIST_SCRATCH->gte_discard;
@@ -30,10 +30,10 @@ s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry, struct 
 
         RotTransPersN(entry->points, (DVECTOR *)screen_xy, (u16 *)depths, transform_work,
                       transform_work, 2);
-        arena = arena_ptr->draw_buffer;
+        arena = game_work->draw_buffer;
         line_packet = arena->packetCursor;
         arena->packetCursor += sizeof(*line_packet);
-        arena = arena_ptr->draw_buffer;
+        arena = game_work->draw_buffer;
         mode_packet = arena->packetCursor;
         arena->packetCursor = mode_packet + 1;
         texture_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0, 0);
@@ -46,8 +46,8 @@ s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry, struct 
         line_packet->xy1 = screen_xy[1];
 
         min_depth = depths[0] < depths[1] ? depths[0] >> 3 : depths[1] >> 3;
-        addPrim(&arena_ptr->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + min_depth], line_packet);
-        addPrim(&arena_ptr->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + min_depth], mode_packet);
+        addPrim(&game_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + min_depth], line_packet);
+        addPrim(&game_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + min_depth], mode_packet);
         next = NODE_HEADER(entry)->chain_next;
         if (next == 0) {
             break;

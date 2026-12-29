@@ -35,7 +35,7 @@ s16 *get_cached_catalog_glyph(u16 char_code)
     entry = last_entry;
     if (entry != 0) {
         do {
-            if ((u16)entry->char_code == glyph_id) {
+            if (entry->char_code == glyph_id) {
                 glyph_data = &catalog_glyph_pixels[entry->pixel_offset];
                 cache_head = catalog_cache_head;
                 if (entry == cache_head) {

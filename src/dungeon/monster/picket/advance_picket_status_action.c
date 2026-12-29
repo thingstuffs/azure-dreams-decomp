@@ -32,7 +32,7 @@
  * near, then hands back to its behavior. */
 void update_sleeping_picket(ActorRecord *body, ObjectPosition *position, SpriteFrameState *in_sprite, ActorRecord *in_actor) {
     ActorRecord *actor = in_actor;
-    DungeonGlobalStatus *input_state;
+    DungeonGlobalStatus *dungeon_status;
     s32 actor_flags;
     u8 *anim_table_2;
 
@@ -73,8 +73,8 @@ void update_sleeping_picket(ActorRecord *body, ObjectPosition *position, SpriteF
             return;
         }
 
-        input_state = &g_dungeon_status;
-        if (input_state->flags & TURN_ACTORS_MOVE) {
+        dungeon_status = &g_dungeon_status;
+        if (dungeon_status->flags & TURN_ACTORS_MOVE) {
             return;
         }
 
@@ -85,7 +85,7 @@ void update_sleeping_picket(ActorRecord *body, ObjectPosition *position, SpriteF
         }
 
         if (actor->creature.mp == 0) {
-            if (input_state->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
+            if (dungeon_status->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                 return;
             }
             begin_actor_out_of_mp(body, position, in_sprite, actor);
@@ -124,12 +124,12 @@ void update_sleeping_picket(ActorRecord *body, ObjectPosition *position, SpriteF
 
         if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
             SpriteFrameState *origin;
-            s8 coordinate;
+            s8 room_index;
 
             origin = &reference_tile_object;
-            coordinate = in_sprite->room_index;
-            if ((((coordinate == origin->room_index) &&
-                        (coordinate >= 0)) ||
+            room_index = in_sprite->room_index;
+            if ((((room_index == origin->room_index) &&
+                        (room_index >= 0)) ||
                  (get_tile_chebyshev_distance(origin, in_sprite) < 2)) &&
                 ((generate_random_value() & 7) == 0)) {
                 end_actor_status_effects(actor, STATUS_SLEEP);

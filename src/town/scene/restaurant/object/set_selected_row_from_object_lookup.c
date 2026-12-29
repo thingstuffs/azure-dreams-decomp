@@ -7,7 +7,7 @@
 
 #include "town/data.h"
 
-/* Set the selected record index from the current object's lookup entry. */
+/* Set selected_dish_index from the subtype of the record at the script root's current row. */
 /* The shop restores this script before control returns to the calling event. */
 void set_selected_row_from_object_lookup(void) {
     selected_dish_index = scene_command_records[town_scene_root->position->row_index].subtype;

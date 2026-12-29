@@ -5,6 +5,6 @@
 
 struct InputRecord;
 extern struct InputRecord pool_map_change_destination;
-extern s32 pool_mizugi_toggle_map_change_input;
+extern struct InputRecord pool_mizugi_toggle_map_change_input;
 
 #endif

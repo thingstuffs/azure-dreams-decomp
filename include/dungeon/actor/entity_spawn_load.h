@@ -1,7 +1,7 @@
 #ifndef DUNGEON_ACTOR_ENTITY_SPAWN_LOAD_H
 #define DUNGEON_ACTOR_ENTITY_SPAWN_LOAD_H
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
-/* Select dungeon spawn tiles and advance staged entity loading. */
+/* Picks a dungeon spawn tile, and loads the actor that replaces another and gives it the other's familiar slot. */
 
 #include "common.h"
 #include "dungeon/actor/sprite_resource_completion_data.h"

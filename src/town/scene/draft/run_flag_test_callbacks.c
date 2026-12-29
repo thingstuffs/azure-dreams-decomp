@@ -6,7 +6,8 @@
 #include "town/scene/flags/bitmap_test.h"
 #include "town/data.h"
 
-/* Run callbacks until one returns zero, then return its index. */
+/* Clear the listed flag pairs when the bank bit is set or the repeat flag is clear. Test choices in order and return
+ * the index of the first predicate that returns zero. */
 s32 find_first_zero_choice_predicate(FlagPairObjectSet *set) {
     s32 choice_index;
 

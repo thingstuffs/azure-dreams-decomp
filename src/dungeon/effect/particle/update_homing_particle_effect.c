@@ -50,9 +50,11 @@ void (*const dungeon_1852800_entry)(DistortionStrikeSpellBody *, ObjectPosition 
 
 /* SpellEffectHeader.phase of update_noasled_spell. */
 enum DistortionStrikePhase {
-    DISTORTION_STRIKE_WAIT_RELEASE = 0, /* wait until the caster lets the spell go, then aim at the first actor ahead */
+    DISTORTION_STRIKE_WAIT_RELEASE = 0, /* wait for the release, then aim at the first actor ahead; if it and the
+                                         * spell are both off screen, skip the flight and the hit */
     DISTORTION_STRIKE_FLY = 1, /* to the target tile */
-    DISTORTION_STRIKE_ARRIVE = 2, /* six ticks, then the target is held */
+    DISTORTION_STRIKE_ARRIVE = 2, /* six ticks, then hold the target; without a target go to
+                                   * DISTORTION_STRIKE_WAIT_PARTS */
     DISTORTION_STRIKE_DISTORT = 3, /* press the target into the ground, wider and flatter at random, then hit it */
     DISTORTION_STRIKE_RECOVER = 0xF0, /* the target gets its size back */
     DISTORTION_STRIKE_WAIT_PARTS = 0xFF, /* wait until no part is left, then remove */
@@ -66,14 +68,10 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
     s32 step_y;
     s32 ground_height;
     s32 color;
-    s32 height_delta;
-    s32 height_step;
     s32 scale_random;
     s32 jitter_count;
-    s32 count;
-    u16 scale_y;
+    s32 facing_count_or_distance;
     u16 spawn_state;
-    u16 scale_x;
     ActorRecord *target;
     ObjectPosition *target_position;
     SpriteFrameState *source_sprite;
@@ -81,57 +79,46 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
     HomingParticleInit *particle_data;
     ActorRecord *source;
     ObjectNodeHeader *object;
-    ObjectPosition *particle_position;
     ActorRecord *found_target;
-    ObjectPosition *height_position;
     u32 sprite_flags;
     void *texture_source;
-    void *particle_callback;
     SpriteSourceEntry *particle_texture;
 
     source = strike->timed.effect.caster;
     source_sprite = NODE_HEADER(source)->sprite;
-    count = FACING_DIRECTION(source->creature.facing);
-    step_x = dir_step_x[count];
-    step_y = dir_step_y[count];
+    facing_count_or_distance = FACING_DIRECTION(source->creature.facing);
+    step_x = dir_step_x[facing_count_or_distance];
+    step_y = dir_step_y[facing_count_or_distance];
     spawn_state = strike->timed.effect.phase;
     strike->timed.ticks_left--;
     source_object = NODE_HEADER(source);
     if (spawn_state >= DISTORTION_STRIKE_FLY && spawn_state <= DISTORTION_STRIKE_DISTORT) {
-        count = 3;
+        facing_count_or_distance = 3;
         if ((s16) spawn_state < DISTORTION_STRIKE_DISTORT) {
-            count = 5;
+            facing_count_or_distance = 5;
         }
-        particle_callback = &update_shrinking_effect_sprite;
         particle_texture = &secondary_sprite;
-        while (count >= 0) {
+        while (facing_count_or_distance >= 0) {
             object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (object != NULL) {
                 s32 scale;
-                void *callback;
-                ObjectPosition *spawn_position;
                 register_node(object, project_sprite_chain);
                 sprite = object->sprite;
-                spawn_position = object->position;
-                callback = particle_callback;
-                object->update_callback = callback;
-                spawn_position->x.v = position->x.v;
+                object->update_callback = update_shrinking_effect_sprite;
+                object->position->x.v = position->x.v;
                 particle_data = NODE_BODY(object);
                 object->position->y.v = position->y.v;
                 for (jitter_count = 1; jitter_count >= 0; jitter_count--) {
                     object->position->x.w.i += rand() % 32 - 0x10;
                     object->position->y.w.i += rand() % 32 - 0x10;
                 }
-                particle_position = object->position;
                 object->position->z.w.i =
-                    sample_terrain_surface_height(particle_position->x.w.i, particle_position->y.w.i,
+                    sample_terrain_surface_height(object->position->x.w.i, object->position->y.w.i,
                         position->z.w.i - 0x30);
-                height_position = object->position;
-                if (height_position->z.w.i >= 0x200) {
-                    height_position->z.w.i = position->z.w.i;
+                if (object->position->z.w.i >= TERRAIN_NO_FLOOR) {
+                    object->position->z.w.i = position->z.w.i;
                 }
-                position->z.w.i =
-                    object->position->z.w.i;
+                position->z.w.i = object->position->z.w.i;
                 color = 0xC0C0C0;
                 scale = 0x1400;
                 sprite_flags = sprite->flags;
@@ -148,7 +135,7 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
                 particle_data->spell = &strike->timed;
                 particle_data->unk_4C = 0;
             }
-            count -= 1;
+            facing_count_or_distance -= 1;
         }
     }
     switch (strike->timed.effect.phase) {
@@ -173,12 +160,12 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
             position->x.v = source_object->position->x.v;
             position->y.v = source_object->position->y.v;
             position->z.v = source_object->position->z.v;
-            count = abs(source->creature.target_tile_x - source_sprite->tile_x);
+            facing_count_or_distance = abs(source->creature.target_tile_x - source_sprite->tile_x);
             jitter_count = abs(source->creature.target_tile_y - source_sprite->tile_y);
-            if (count < jitter_count) {
-                count = jitter_count;
+            if (facing_count_or_distance < jitter_count) {
+                facing_count_or_distance = jitter_count;
             }
-            strike->timed.ticks_left = count * 4;
+            strike->timed.ticks_left = facing_count_or_distance * 4;
             position->velocity_x.v = step_x << 0x14;
             position->velocity_y.v = step_y << 0x14;
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
@@ -199,13 +186,12 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
 
     case DISTORTION_STRIKE_ARRIVE:
         if (strike->timed.ticks_left <= 0) {
-            sprite_flags = ACTOR_MOTION_HELD;
             target = source->creature.target;
             if (target == NULL) {
                 strike->timed.effect.phase = DISTORTION_STRIKE_WAIT_PARTS;
                 return;
             }
-            target->creature.property_flags |= sprite_flags;
+            target->creature.property_flags |= ACTOR_MOTION_HELD;
             strike->timed.ticks_left = 0x14;
             strike->timed.effect.phase += 1;
             return;
@@ -215,15 +201,13 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
     case DISTORTION_STRIKE_DISTORT:
         ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
             position->z.w.i - 0x30);
-        for (count = 3; count >= 0; count--) {
+        for (facing_count_or_distance = 3; facing_count_or_distance >= 0; facing_count_or_distance--) {
             object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (object != NULL) {
-                void *callback;
                 register_node(object, project_sprite_chain);
                 particle_data = NODE_BODY(object);
                 sprite = object->sprite;
-                callback = &update_homing_brightening_effect;
-                object->update_callback = callback;
+                object->update_callback = update_homing_brightening_effect;
                 object->position->x.w.i = (particle_data->target_x = position->x.w.i) + rand() % 128 - 0x40;
                 object->position->y.w.i = (particle_data->target_y = position->y.w.i) + rand() % 128 - 0x40;
                 object->position->z.w.i = (particle_data->target_z = ground_height) + rand() % 64 - 0x80;
@@ -246,10 +230,7 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
         /* Reuse the object header view to preserve the target register through the height update. */
         object = NODE_HEADER(source->creature.target);
         target_position = object->position;
-        height_delta = target_position->z.w.i - 0x18;
-        height_delta = ground_height - height_delta;
-        height_step = height_delta / 10;
-        target_position->z.w.i += height_step;
+        target_position->z.w.i += (ground_height + 0x18 - target_position->z.w.i) / 10;
         sprite = object->sprite;
         if (sprite->scale_x >= 0x21C1) {
             sprite->scale_x = ONE * 2;
@@ -274,10 +255,8 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
 
     case DISTORTION_STRIKE_RECOVER:
         sprite = NODE_HEADER(source->creature.target)->sprite;
-        scale_x = sprite->scale_x;
-        scale_y = sprite->scale_y;
-        sprite->scale_x = scale_x + ((ONE - scale_x) >> 2);
-        sprite->scale_y = scale_y + ((ONE - scale_y) >> 2);
+        sprite->scale_x += (ONE - sprite->scale_x) >> 2;
+        sprite->scale_y += (ONE - sprite->scale_y) >> 2;
         if (strike->timed.ticks_left <= 0) {
             sprite->scale_x = sprite->scale_y = ONE;
             strike->timed.effect.phase = DISTORTION_STRIKE_WAIT_PARTS;
@@ -296,32 +275,32 @@ void update_noasled_spell(DistortionStrikeSpellBody *strike, ObjectPosition *pos
     }
 }
 
-/* Set flag 0x20 and apply a randomized effect to an eligible attached object. */
+/* Paralyses the caster's target for a random time if it is of the fire element and can be paralysed. */
 void try_paralyze_fire_element_target(ActorRecord *owner) {
     u32 flags;
-    ActorRecord *object;
+    ActorRecord *target;
 
-    object = owner->creature.target;
-    if (object != NULL) {
-        flags = object->creature.property_flags;
+    target = owner->creature.target;
+    if (target != NULL) {
+        flags = target->creature.property_flags;
         if (flags & ACTOR_RESIST_PARALYSIS) return;
         if (flags & ACTOR_ELEMENT_FIRE) {
-            object->creature.state_flags |= ACTOR_PARALYZED;
+            target->creature.state_flags |= ACTOR_PARALYZED;
             set_or_clear_actor_status_slot(owner->creature.target, STATUS_PARALYSIS, (rand() & 0x3F) | 0x20);
         }
     }
 }
 
-/* Decreases paired state values by 0x80, invokes the state handler, and sets flags. */
-void update_shrinking_effect_sprite(HomingShrinkParticle *owner, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    u16 adjusted_value;
+/* Shrinks the trail sprite, marks a spell part alive and removes the sprite when its animation ends. */
+void update_shrinking_effect_sprite(HomingShrinkParticle *particle, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+    u16 scale;
 
-    adjusted_value = sprite->scale_y - 0x80;
-    sprite->scale_x = sprite->scale_y = adjusted_value;
-    owner->spell->particle_flags |= SPELL_PART_ALIVE;
+    scale = sprite->scale_y - 0x80;
+    sprite->scale_x = sprite->scale_y = scale;
+    particle->spell->particle_flags |= SPELL_PART_ALIVE;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        NODE_MARK_REMOVE(owner);
+        NODE_MARK_REMOVE(particle);
     }
 }
 

@@ -50,7 +50,7 @@ typedef struct AudioChannelControl {
     /* 0x40 */ s16 vibrato_limit;
     u8 pad42[2];
     /* 0x44 */ s32 vibrato_divisor;
-    /* 0x48 */ s32 vibrato_mode;
+    /* 0x48 */ u32 vibrato_mode;
     /* 0x4C */ u8 tone_operation; /* enum ToneOperation */
     /* 0x4D */ u8 nrpn_high;
     /* 0x4E */ u8 tone_value;
@@ -142,7 +142,7 @@ typedef struct SoundVoiceRecord {
     /* 0x38 */ s32 vibrato_depth_step;
     /* 0x3C */ s32 vibrato_offset;
     /* 0x40 */ u8 tremolo_configured; /* copied from the channel, not read */
-    /* 0x41 */ u8 unk_41;
+    /* 0x41 */ u8 tremolo_restart; /* cleared when the delay has passed, not read */
     /* 0x42 */ u8 tremolo_delay_ticks;
     /* 0x43 */ s8 tremolo_phase;
     /* 0x44 */ u8 tremolo_ramp_ticks;
@@ -205,14 +205,14 @@ extern SequenceTrack audio_sequence_tracks[SEQUENCE_TRACK_COUNT];
 /* The 0x4B format starts its first track at +0x50, after the length table. */
 typedef struct PackedSequenceHeader {
     u8 format;
-    u8 unk_01[3];
+    u8 magic_tail[3]; /* "DT " after the K of format: SEQUENCE_MAGIC_KDT */
     s32 stream_limit;
     s32 timing_division;
     s32 track_count;
     u16 track_lengths[32];
 } PackedSequenceHeader;
 
-s32 audio_compute_pitch_bend_offset(SoundVoiceRecord *scales, u32 level);
+s32 audio_compute_pitch_bend_offset(SoundVoiceRecord *voice, u32 level);
 void audio_dispatch_midi_event(SequenceTrack *track, s32 status, s32 first_data, s32 second_data);
 s32 play_compact_sequence_event(SequenceTrack *track);
 s32 dispatch_sequence_event(SequenceTrack *stream);
@@ -230,6 +230,16 @@ typedef union SequenceData {
     u8 bytes[4]; /* the first of all bytes of the sequence */
     PackedSequenceHeader packed;
 } SequenceData;
+
+/* One record of an AudioSelectionBlock: a head and the sequence after it. build_record_pointer_table reads the size and keeps
+ * the address of the sequence. The other members are as in all 57 records of the files on the disc. */
+typedef struct AudioSelectionRecord {
+    u32 tag; /* "KDT2" */
+    u32 payload_size;
+    u32 number; /* place in the block, from 1 */
+    u32 zero_0C; /* 0 in every record */
+    SequenceData payload[0];
+} AudioSelectionRecord;
 
 /* audio_sequence_slots: claim_free_sequence_slot registers a recognized sequence header, and
  * sound_activate_loaded_sequence_slot copies that pointer into audio_sequence_data_base. All table walks use 0x0C-byte
@@ -256,7 +266,7 @@ void activate_sequence_slot(s16 slot_index);
 void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 value);
 
 /* audio_configure_explicit_voice.c */
-s16 audio_configure_explicit_voice(s16 sound_id, s32 voice_id, s16 note, unsigned short note_offset, u16 pitch, u16 left_volume, u16 right_volume);
+s16 audio_configure_explicit_voice(s16 bank_id, s32 voice_id, s16 center_note, unsigned short center_fine, u16 pitch, u16 left_volume, u16 right_volume);
 
 /* audio_get_current_bank_tone_record.c */
 struct VagAtr;
@@ -281,7 +291,7 @@ void audio_reset_sequence_subsystem(void);
 void audio_reset_sequence_tracks_and_channels(void);
 
 /* audio_sequence_note_off.c */
-void audio_sequence_note_off(s32 first_key, s32 second_key, s32 unused_velocity);
+void audio_sequence_note_off(s32 channel, s32 note, s32 unused_velocity);
 
 /* audio_stop_effect_voice.c */
 s32 audio_stop_effect_voice(s16 slot_id);
@@ -337,16 +347,16 @@ s32 initialize_audio_sequence_tracks(void);
 s32 find_sequence_entry_marker(s32 offset);
 
 /* set_playback_note.c */
-void set_sequence_volume_and_target(s32 note);
+void set_sequence_volume_and_target(s32 level);
 
 /* set_sequence_slot_gains.c */
-void set_sequence_slot_gains(s16 index, s32 value_8, s32 value_a);
+void set_sequence_slot_gains(s16 index, s32 left_gain, s32 right_gain);
 
 /* skip_vlq_payload_until_f.c */
 void skip_sequence_vlq_payload(SequenceTrack *stream);
 
 /* sound_activate_loaded_sequence_slot.c */
-void sound_activate_loaded_sequence_slot(s16 slot_index, u8 mode, s16 sub_id);
+void sound_activate_loaded_sequence_slot(s16 slot_index, u8 start_playing, s16 sub_id);
 
 /* sound_apply_changed_voice_volume_offsets.c */
 void sound_apply_changed_voice_volume_offsets(void);
@@ -358,16 +368,16 @@ void assign_sound_payload_and_release_channel(u16 event);
 void sound_free_sequence_slot(s32 slot_id);
 
 /* sound_reset_indexed_voice_envelope.c */
-void sound_reset_indexed_voice_envelope(s32 request_index);
+void sound_reset_indexed_voice_envelope(s32 voice_index);
 
 /* sound_reset_indexed_voice_envelope_second.c */
-void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 left_gain, u16 right_gain, s32 force_effect);
+void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 left_gain, u16 right_gain, s32 force_reverb);
 
 /* sound_reset_sequence_slot_to_idle.c */
 void sound_reset_sequence_slot_to_idle(s16 slot_index);
 
 /* set_channel_control_and_notify.c */
-void set_channel_control_and_notify(u8 index, s32 unused, s32 value);
+void set_channel_control_and_notify(u8 index, s32 unused, s32 pitch_bend);
 
 /* sound_step_bipolar_oscillation.c */
 void sound_step_bipolar_oscillation(AudioChannelControl *channel);
@@ -403,5 +413,5 @@ typedef struct {
 
 extern AudioMaintenanceCounter audio_maintenance_ticks;
 
-void audio_update_voice_vibrato(SoundVoiceRecord *envelope);
+void audio_update_voice_vibrato(SoundVoiceRecord *voice);
 #endif

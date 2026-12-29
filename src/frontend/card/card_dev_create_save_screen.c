@@ -11,18 +11,18 @@
  * to build its slot windows next. */
 CardSaveScreenState *card_dev_create_load_and_manage_screen(ObjectNodeHeader *request) {
     CardSaveOperationBody *body;
-    CardSaveScreenState *state;
+    CardSaveScreenState *save_screen;
 
-    state = initialize_scene_object_in_buffer_8003C714(0, card_save_screen_storage, 0x1C);
-    body = &state->body;
+    save_screen = initialize_scene_object_in_buffer_8003C714(0, card_save_screen_storage, 0x1C);
+    body = &save_screen->body;
     card_dev_run_init_hook(body, request);
-    run_slot_operation_code_five();
+    card_dev_erase_temp_slot_file();
     card_dev_cache_slot_summary();
     body->slot_mode = 1;
-    body->background = init_card_background_object(&state->node, &body->slot_mode);
-    body->options = init_card_options_object(&state->node);
-    body->information = init_card_info_object(&state->node, body->entry_index);
-    state->body.window_index = 0;
-    state->node.update_callback = card_devkit_build_save_slot_windows;
-    return state;
+    body->background = init_card_background_object(&save_screen->node, &body->slot_mode);
+    body->options = init_card_options_object(&save_screen->node);
+    body->information = init_card_info_object(&save_screen->node, body->entry_index);
+    save_screen->body.window_index = 0;
+    save_screen->node.update_callback = card_devkit_build_save_slot_windows;
+    return save_screen;
 }

@@ -8,13 +8,13 @@
 #include "town/player/state.h"
 #include "town/scene/cherrl_outing_scene_data.h"
 
-/* Set F_sbs48_pad15, or clear it when event_fountain_chk gives 5, then switch sbs48_active_object_sets to the next
- * data. */
+/* Set F_sbs48_pad15, or clear it when event_fountain_chk gives 5, then make the object sets of the outing the
+ * active ones. */
 void update_sbs48_pad15_flag(void) {
     if (town_scene_root->services->event_fountain_chk(0) != 5) {
         set_script_flag_bit(F_sbs48_pad15);
     } else {
         clear_script_flag_bit(F_sbs48_pad15);
     }
-    sbs48_active_object_sets = &sbs48_pad15_next_data;
+    cherrl_outing_active_sets = cherrl_outing_object_sets;
 }

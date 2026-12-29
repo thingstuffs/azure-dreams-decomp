@@ -6,8 +6,8 @@
 #include "modules/main_server_ship.h"
 #include "sdk/libetc.h"
 
-extern s32 firstfile2(void *, void *);
-extern void *nextfile(void *);
+extern s32 firstfile2(char *, MainCardDirectoryEntry *);
+extern MainCardDirectoryEntry *nextfile(MainCardDirectoryEntry *);
 extern void format(const char *device);
 
 #endif

@@ -31,16 +31,9 @@ enum CatalogPhase {
 
 #include "common.h"
 
+#include "shared/item_menu.h"
 #include "shared/menu_display.h"
 #include "town/menu/catalog_parts.h"
-
-/* Head of the catalog draw chain. The next part is the last_node field
- * immediately after these three words in CatalogDisplay. */
-typedef struct CatalogViewLinks {
-    s32 draw_commands;
-    MenuDisplayBlock *block;
-    ItemMenuDisplayPosition *vector;
-} CatalogViewLinks;
 
 typedef struct CatalogDisplay {
     struct ObjectNodeHeader *owner;
@@ -66,28 +59,27 @@ typedef struct CatalogDisplay {
     /* 0x20 */ MenuDisplayBlock block;
     /* 0x30 */ ItemMenuDisplayPosition vector;
     u8 pad_3C[0xC];
-    /* 0x48 */ CatalogViewLinks links;
-    struct ItemMenuPart *last_node;
+    /* 0x48 */ ItemMenuDisplayLinks links; /* node->sprite; the chain starts at the cursor, the last part */
     struct ItemMenuPart **parts; /* the 98-pointer part table (catalog_display_node_slots) */
     /* 0x5C */ void *allocations[1]; /* first slot of the null-terminated release list */
 } CatalogDisplay;
 
-void initialize_catalog_view_records(CatalogViewLinks *header, MenuDisplayBlock *primary_record,
+void initialize_catalog_view_records(ItemMenuDisplayLinks *header, MenuDisplayBlock *primary_record,
                                      ItemMenuDisplayPosition *secondary_record);
 void handle_catalog_grid_input(CatalogDisplay *display);
-void finish_catalog_grid_transition(CatalogDisplay *display);
+void finish_catalog_grid_transition(CatalogDisplay *controller);
 void close_catalog_and_restore_textures(CatalogDisplay *display);
-void interpolate_catalog_grid_cursor(CatalogDisplay *display);
+void interpolate_catalog_grid_cursor(CatalogDisplay *obj);
 void draw_catalog_entry_page(CatalogDisplay *display);
-void enter_catalog_grid(CatalogDisplay *display);
+void enter_catalog_grid(CatalogDisplay *controller);
 void animate_catalog_grid_to_detail(CatalogDisplay *display);
 void animate_catalog_detail_to_grid(CatalogDisplay *display);
-void animate_catalog_next_detail(CatalogDisplay *display);
+void animate_catalog_next_detail(CatalogDisplay *obj);
 void animate_catalog_previous_detail(CatalogDisplay *display);
 void refresh_catalog_entry_grid(CatalogDisplay *menu);
-void refresh_catalog_primary_detail(CatalogDisplay *display);
+void refresh_catalog_primary_detail(CatalogDisplay *obj);
 void refresh_catalog_secondary_detail(CatalogDisplay *display);
-void draw_catalog_primary_detail(CatalogDisplay *display);
+void draw_catalog_primary_detail(CatalogDisplay *entry_state);
 void draw_catalog_secondary_detail(CatalogDisplay *display);
 void swap_catalog_paired_entries(CatalogDisplay *display);
 
@@ -98,21 +90,24 @@ s16 *build_filtered_catalog_glyph(s32 char_code, s16 *destination);
 
 void load_catalog_adjacent_detail_texture(CatalogDisplay *display);
 void load_catalog_detail_texture(CatalogDisplay *display);
-void finish_catalog_return_to_grid(CatalogDisplay *display);
+void finish_catalog_return_to_grid(CatalogDisplay *controller);
 void reset_catalog_grid_input(CatalogDisplay *display);
-void scroll_catalog_text_up(CatalogDisplay *display);
+void scroll_catalog_text_up(CatalogDisplay *controller);
 void update_catalog(CatalogDisplay *display);
 void update_catalog_scroll_indicators(CatalogDisplay *display);
 void refresh_catalog_scroll_indicators(CatalogDisplay *display);
 void enter_catalog_detail_input(CatalogDisplay *display);
-void finish_catalog_detail_opening(CatalogDisplay *display);
+void finish_catalog_detail_opening(CatalogDisplay *controller);
 void finish_catalog_detail_transition(CatalogDisplay *display);
 void handle_catalog_detail_input(CatalogDisplay *display);
-void reset_catalog_scroll_indicators(CatalogDisplay *display);
+void reset_catalog_scroll_indicators(CatalogDisplay *controller);
 
 extern void (*catalog_initial_state_callbacks[])(CatalogDisplay *);
 extern void (*catalog_callbacks[])(CatalogDisplay *);
 
-extern u8 catalog_page_footer_text;
+extern u8 catalog_page_footer_text[];
+
+/* increase_shared_byte_four_enter_state_eight.c */
+void scroll_catalog_text_down(struct CatalogDisplay *controller);
 
 #endif

@@ -52,19 +52,19 @@ void tick_countdown_toward_target(TownObjectRecord *object, ObjectPosition *posi
 void call_owner_callback(TownObjectRecord *owner, ObjectPosition *motion, SpriteFrameState *sprite);
 
 
-/* Zero-terminated entry list shared by the quarter-turn and timed-countdown
- * initializers (contents not yet established). */
-extern void *moving_reaction_entries[];
+/* Zero-terminated list of directional animations, shared by Weedy's exit, the countdown toward a target and the
+ * orbiting object. */
+extern TownAnimationSource moving_reaction_entries[];
 
 /* Tables of Bunny and Barten, and the script handlers common to all persons. */
 extern TownStateHandler bunny_state_handlers[];
 extern TownIndexedHandler common_script_handlers[];
 extern TownIndexedHandler bunny_script_action_handlers[];
-extern void **bunny_animation_lists[];
+extern TownAnimationSource *bunny_animation_lists[];
 extern PersonDescriptor bunny_descriptor[];
 extern TownStateHandler barten_state_handlers[];
 extern TownIndexedHandler barten_script_action_handlers[];
-extern void **barten_animation_lists[];
+extern TownAnimationSource *barten_animation_lists[];
 extern PersonDescriptor barten_descriptor[];
 
 void reset_person_heading_three_quarter_turn(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
@@ -125,7 +125,7 @@ void hover_kewne_follower_in_place(TownObjectRecord *object, ObjectPosition *coo
 
 void install_actor_response_tables(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 struct PersonOffsetEffectBody;
-void update_person_effect_fade(struct PersonOffsetEffectBody *effect_record, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_person_effect_fade(struct PersonOffsetEffectBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
 
 void clear_mother_event_record_field(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 
@@ -141,7 +141,7 @@ void choose_random_movement_direction(TownObjectRecord *entity, ObjectPosition *
 
 void animate_scale_and_restore(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-extern void **bunny2_animation_lists[];
+extern TownAnimationSource *bunny2_animation_lists[];
 
 extern PersonDescriptor bunny2_descriptor[];
 

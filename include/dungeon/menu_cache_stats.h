@@ -7,8 +7,8 @@
 
 extern const char health_label[12];
 extern const char tamer_label[12];
-/* BYTES: the three prefixes declared with word alignment are copied whole; with the alignment known the copy
- * uses aligned word loads, and without it build_actor_status_line grows by eight bytes of unaligned loads. */
+/* BYTES: five bytes of each of the three prefixes declared with word alignment are copied; with the alignment known the
+ * copy uses aligned word loads, and without it build_actor_status_line grows by eight bytes of unaligned loads. */
 extern const char cached_status_prefix[8] __attribute__((aligned(4)));
 extern const char cached_status_break[];
 extern const char *cached_status_label[2];
@@ -42,20 +42,19 @@ void draw_cached_actor_stats(ActorRecord *actor, ItemMenuPart **panels);
 struct ShopFirstCallbackObject;
 
 void forward_display_entry_update(ActorRecord *actor, ItemMenuPart **value);
-ItemMenuPart *link_cached_monster_display_entries(ItemMenuPart **parts);
-void initialize_actor_status_display(ActorRecord *actor, ItemMenuPart **parts, SpritePartCommand *content);
+ItemMenuPart *link_cached_monster_display_entries(ItemMenuPart **entries);
+void initialize_actor_status_display(ActorRecord *actor, ItemMenuPart **entries, SpritePartCommand *content);
 
 void layout_status_icons(ActorRecord *actor, ItemMenuPart **entries, SpritePartCommand *content);
 void draw_party_actor_stats(ActorRecord *actor, ItemMenuPart **panels);
 void initialize_party_display(ActorRecord *actor, ItemMenuPart **entries, SpritePartCommand *content);
-ItemMenuPart *join_status_display_entries(ItemMenuPart **entries, struct ShopFirstCallbackObject *state);
-void build_status_display(struct ShopFirstCallbackObject *state);
-void reset_status_parts(struct ShopFirstCallbackObject *state);
-void advance_status_opening(struct ShopFirstCallbackObject *state);
+ItemMenuPart *join_status_display_entries(ItemMenuPart **entries, struct ShopFirstCallbackObject *status);
+void build_status_display(struct ShopFirstCallbackObject *status);
+void reset_status_parts(struct ShopFirstCallbackObject *status);
+void advance_status_opening(struct ShopFirstCallbackObject *status);
 void layout_cached_opening_icons(ItemMenuPart **parts, s32 display_mode);
 void release_status_entries(ItemMenuPart **entries);
-void initialize_status_state(struct ShopFirstCallbackObject *state, ActorRecord *actor, s32 slot_index);
-struct AnimatedSelectionEntry;
-void change_status_display_target(struct AnimatedSelectionEntry *entry, ActorRecord *actor, s16 slot_index);
+void initialize_status_state(struct ShopFirstCallbackObject *status, ActorRecord *actor, s32 slot_index);
+void change_status_display_target(ObjectNodeHeader *entry, ActorRecord *actor, s16 slot_index);
 
 #endif

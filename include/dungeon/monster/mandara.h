@@ -8,7 +8,7 @@
 
 /* Monster-owned imports; preserve their registered declaration contracts. */
 /* The rectangle of the picture that the spin draws turned about its middle. */
-extern const RECT mandara_texture_rect;
+extern const RECT mandara_clip_rect;
 extern u8 mandara_direction_frames[];
 
 /* Texture size record. No routine uses it. */
@@ -50,7 +50,7 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
 void fade_out_timed_effect(MandaraWavyStripBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* Body of the node that blend_animation_palette_and_complete runs to blend one palette into another: ticks passed and
- * wanted (frame, duration), the direction (mode) and the video memory row that StoreImage reads. */
+ * wanted (frame, duration), the direction (reverse_blend) and the video memory row that StoreImage reads. */
 typedef struct MandaraEntryEffectBody {
     /* PAD: Bytes 0x00-0x95, 0x98-0x9D keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x96];
@@ -63,7 +63,7 @@ typedef struct MandaraEntryEffectBody {
 
 void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect);
 
-void update_mandara_spell_cast(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor);
+void update_mandara_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 struct ActorRecord *spawn_mandara_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 struct ActorRecord *spawn_mandara_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 struct ActorRecord *spawn_mandara_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
@@ -89,8 +89,6 @@ void begin_mandara_attack_or_spin(ActorRecord *body, ObjectPosition *position, S
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
-
-/* update_mandara_behavior at 0x8014CF6C. */
 
 /* ActorRecord.action_state_flags of this monster. */
 #define MANDARA_SPIN_CHOSEN 0x8000 /* the next attack is MANDARA_STATE_SPIN */

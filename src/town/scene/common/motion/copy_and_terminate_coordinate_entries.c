@@ -6,22 +6,23 @@
 #include "shared/record_ptrs.h"
 
 
-/* Copy the header and active items, flag zero secondary values and terminate the list. */
+/* Copy the sell list header and inventory items, flag items with zero base sell price as unavailable and append a
+ * zero terminator. */
 DungeonItemEntry *copy_item_list_and_mark_unavailable(DungeonItemEntry *buffer)
 {
     ItemCategory *categories;
     DungeonItemEntry **entry_ptr;
     DungeonItemEntry *write_ptr;
-    GameState *entry_list;
-    TownResourceContext *state;
+    GameState *game;
+    TownResourceContext *root;
 
-    state = town_scene_root;
-    categories = state->links->item_categories;
+    root = town_scene_root;
+    categories = root->links->item_categories;
     *buffer = sell_list_header;
 
-    state = town_scene_root;
-    entry_list = state->town_state;
-    entry_ptr = entry_list->item_list;
+    root = town_scene_root;
+    game = root->town_state;
+    entry_ptr = game->item_list;
     write_ptr = buffer + 1;
     if (*entry_ptr != 0) {
         do {

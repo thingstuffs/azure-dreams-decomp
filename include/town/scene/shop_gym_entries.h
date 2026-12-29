@@ -3,6 +3,6 @@
 
 #include "town/scene/position_entry.h"
 
-extern ScenePositionEntry weapon_shop_gym_build_response_entries;
+extern ScenePositionEntry weapon_shop_gym_build_response_entries[];
 
 #endif

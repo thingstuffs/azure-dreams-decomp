@@ -5,7 +5,7 @@
 #include "town/player.h"
 
 
-/* Return the indexed table value, using entry 40 for indices of 41 or greater. */
+/* Look up the value for the deepest floor reached, using entry 40 for floor 41 and above. */
 s32 get_value_for_capped_deepest_floor(void) {
     s32 index = get_deepest_floor();
     s32 *value_table = town_count_clamped_values;

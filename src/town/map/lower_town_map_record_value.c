@@ -2,19 +2,20 @@
 
 #include "town/map/body.h"
 
-/* Decrease the record value by 0x200, clamp at -0x800, and handle the lower limit. */
+/* Decreases the town map model's X rotation by 0x200. If it goes below -0x800, clamps it there and releases the map
+ * record. */
 #include "town/map.h"
 #include "shared/direction.h"
 
 void decrease_town_map_x_angle_then_release(TownMapBody *body) {
-    WindowModel *record;
-    WindowModel *first_record;
+    WindowModel *model;
+    WindowModel *rotated_model;
 
-    first_record = body->model;
-    first_record->rotation.vx -= 0x200;
-    record = body->model;
-    if (record->rotation.vx < -ANGLE_HALF_TURN) {
-        record->rotation.vx = -ANGLE_HALF_TURN;
+    rotated_model = body->draw.render.model;
+    rotated_model->rotation.vx -= 0x200;
+    model = body->draw.render.model;
+    if (model->rotation.vx < -ANGLE_HALF_TURN) {
+        model->rotation.vx = -ANGLE_HALF_TURN;
         release_town_map_record(body);
     }
 }

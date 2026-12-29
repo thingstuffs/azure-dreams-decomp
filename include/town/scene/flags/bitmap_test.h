@@ -3,6 +3,6 @@
 
 #include "common.h"
 
-s32 test_event_flag_bit(s32 flag_index);
+s32 test_event_flag_bit(s32 flagIndex);
 
 #endif

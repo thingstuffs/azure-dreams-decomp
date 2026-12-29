@@ -24,7 +24,8 @@ typedef struct LingeringBallisticSpriteBody {
     s32 accel_z;
 } LingeringBallisticSpriteBody;
 
-/* Timed rectangle body: slot state, packed sprite seed, and source pointer. */
+/* The timed rectangle holds its own sprite command. The blue player afterimage spawner also keeps the source spell
+ * and tracks eight texture slots here. */
 typedef struct StagedRectangleSpriteBody {
     u8 pad_00[0x2C];
     s16 ticks_left;
@@ -68,7 +69,8 @@ typedef struct TimedRectangleChildBody {
     s16 ticks_left;
     s16 total_ticks;
     u8 pad_30[0x8];
-    SpritePartTexture part; /* the sprite's one part command (the sprite source points here); its texture corner is the slot's rectangle */
+    SpritePartTexture part; /* the sprite's one part command (the sprite source points here); its texture corner is
+                             * that of the slot's rectangle, 0x40 less in X */
     u8 pad_44[0xC];
     s16 slot_index;
     u8 pad_52[0x2A];
@@ -107,7 +109,7 @@ void fade_out_point(PointRecord *point);
 void advance_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 void create_blue_player_afterimage_spawner(StagedParticleSpell *spell, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void spawn_blue_player_afterimage(StagedRectangleSpriteBody *owner);
-void update_ice_finger_spell(StagedParticleSpell *work, ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_ice_finger_spell(StagedParticleSpell *spell, ObjectPosition *position, struct SpriteFrameState *sprite);
 void create_brief_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, s16 x, s16 y, s16 z);
 void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, struct ObjectPosition *position, SpriteFrameState *sprite);
 void fade_staged_rectangle_sprite(StagedRectangleSpriteBody *effect, s32 unused, SpriteFrameState *sprite);

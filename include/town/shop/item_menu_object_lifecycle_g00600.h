@@ -10,7 +10,6 @@
 
 #include "engine/node/allocation.h"
 #include "slus.h"
-extern s32 func_800B0718(void);
 #include "town/player/selection_object_action_g00534.h"
 
 #include "town/shop.h"

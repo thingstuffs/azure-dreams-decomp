@@ -5,6 +5,11 @@ struct ObjectPosition;
 struct KeimaPathActorNode;
 struct MinigameProgressPair16;
 
+/* KeimaState.flags */
+enum KeimaRaceFlag {
+    KEIMA_CLOSE_DISPLAYS = 0x8000
+};
+
 /* KeimaState.stage */
 enum KeimaRaceStage {
     KEIMA_RACE_LINE_UP = 0,
@@ -35,7 +40,7 @@ enum KeimaPlayerState {
 typedef struct KeimaState {
     struct ObjectPosition *runner_positions[4];              /* 0x00 */
     short *angle[4];                  /* 0x10: angle[0] = base record + 0x10, angle[i] = the node record's facing */
-    struct KeimaPathActorNode *node[3];    /* 0x20: the node of ball i+1 (runner_positions[i + 1]); angle[3] ends at 0x20 */
+    struct KeimaPathActorNode *node[3];    /* 0x20: the node of runner i+1 (runner_positions[i + 1]); angle[3] ends at 0x20 */
     unsigned short stage;   /* 0x2C: enum KeimaRaceStage */
     unsigned short timer;  /* 0x2E: stage timer: the initializer sets 0x2D and the stages reload and count it; the player's camera swings from it in race stages 2 and 3 */
     short times[5];                   /* 0x30: [0..3] the lap times, [4] the best time. Stage 0 clears the four lap
@@ -50,7 +55,7 @@ typedef struct KeimaState {
     unsigned short result_scale;
 } KeimaState;
 void advance_path_waypoint(struct ObjectPosition *position, struct MinigameProgressPair16 *progress);
-void record_race_track_finisher_after_four_laps(KeimaState *record, struct MinigameProgressPair16 *progress, short new_value);
+void record_race_track_finisher_after_four_laps(KeimaState *course, struct MinigameProgressPair16 *progress, short lane);
 
 typedef struct WaypointBounds {
     short x;

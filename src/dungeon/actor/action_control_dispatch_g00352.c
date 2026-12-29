@@ -11,13 +11,13 @@
 /* On floor 40 of the story dungeon, while the ending flag is clear, asks once for the last floor movie; otherwise reads
  * level module A. */
 void request_scene_or_reload_level_module_a(void) {
-    GameState *state;
+    GameState *game;
 
     if (current_scene == SCENE_DUNGEON_FLOOR) {
-        state = GAME_STATE;
-        if (state->dungeon_mode_state == DUNGEON_MODE_STORY && current_dungeon_floor == DUNGEON_TOP_FLOOR &&
-            test_resident_bit(F_end_ending) == 0 && state->ending_requested == 0) {
-            state->ending_requested = 1;
+        game = GAME_STATE;
+        if (game->dungeon_mode_state == DUNGEON_MODE_STORY && current_dungeon_floor == DUNGEON_TOP_FLOOR &&
+            test_resident_bit(F_end_ending) == 0 && game->ending_requested == 0) {
+            game->ending_requested = 1;
             request_scene_dispatch_state(SCENE_LAST_FLOOR_MOVIE);
             (&sprite_bundle_loaded)[0] = 0;
             return;
@@ -41,6 +41,6 @@ void request_ending_scene_or_load_floor_module_b(void) {
             return;
         }
     }
-    func_8003E4FC(6, level_module_read_descriptor_b, 0);
+    func_8003E4FC(CdlReadN, level_module_read_descriptor_b, 0);
     drain_cd_command_queue();
 }

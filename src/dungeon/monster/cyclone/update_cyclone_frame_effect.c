@@ -10,29 +10,30 @@
  */
 void advance_cyclone_frame_effect(DirectionalClutEffectBody *anim_state, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 step_bits;
-    s32 frame;
-    s32 rounded_frame;
+    s32 tick;
+    s32 clut_index;
+    s32 clut_index_copy;
 
     step_bits = anim_state->step + 1;
     anim_state->step = step_bits;
     step_bits = step_bits << 16;
-    frame = step_bits >> 16;
-    if (frame >= 8) {
+    tick = step_bits >> 16;
+    if (tick >= 8) {
         NODE_MARK_REMOVE(anim_state);
         return;
     }
-    if (frame >= 6) {
+    if (tick >= 6) {
         s32 frame_offset;
-        frame_offset = frame + 6;
-        frame = anim_state->direction_index + frame_offset;
-        rounded_frame = frame;
-        sprite->clut = anim_state->base_clut + (frame % 8) + 8;
+        frame_offset = tick + 6;
+        clut_index = anim_state->direction_index + frame_offset;
+        clut_index_copy = clut_index;
+        sprite->clut = anim_state->base_clut + (clut_index % 8) + 8;
     } else {
         s32 frame_offset;
-        frame_offset = frame + 6;
-        frame = anim_state->direction_index + frame_offset;
-        rounded_frame = frame;
-        sprite->clut = anim_state->base_clut + (frame % 8);
+        frame_offset = tick + 6;
+        clut_index = anim_state->direction_index + frame_offset;
+        clut_index_copy = clut_index;
+        sprite->clut = anim_state->base_clut + (clut_index % 8);
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
     }

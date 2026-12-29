@@ -22,7 +22,7 @@
 /* The random warp of an actor: it spins and rises. An actor outside the party is then removed; a party member lands
  * on its new tile. Returns 1 when a party member has landed. */
 s32 update_actor_random_warp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 force;
+    s32 tile_mask;
     u8 tile_x;
     u8 tile_y;
     s32 finished;
@@ -71,11 +71,11 @@ s32 update_actor_random_warp(ActorRecord *body, ObjectPosition *position, Sprite
         tile_x = sprite->tile_x;
         tile_y = sprite->tile_y;
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
-            force = TILE_PLAYER_SIDE_COUNT_MASK;
+            tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         } else {
-            force = TILE_OTHER_SIDE_COUNT_MASK;
+            tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
         }
-        set_tile_flags_or_count_occupant(tile_x, tile_y, force);
+        set_tile_flags_or_count_occupant(tile_x, tile_y, tile_mask);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
 
         finished = 1;

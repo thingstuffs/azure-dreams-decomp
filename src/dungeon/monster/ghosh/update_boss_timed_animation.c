@@ -13,7 +13,7 @@
 
 
 
-/* Updates a timed animation offset and restores the actor's directional animation. */
+/* Hops the actor in place along a sine arc, lands it at its tile center and restores its directional frames. */
 void update_selfi_hop(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *animation, ActorRecord *actor)
 {
     s32 timer;
@@ -57,8 +57,8 @@ void update_selfi_hop(ActorRecord *body, ObjectPosition *transform, SpriteFrameS
         body->action_phase++;
         return;
     case ACTOR_HOP_RECOVER:
-        if (animation->frameTable != ghosh_frame_set_8 - 0x50) {
-            SELECT_VIEW_FRAMES(animation, ghosh_frame_set_8 - 0x50, actor->creature.facing);
+        if (animation->frameTable != ghosh_selfi_hop_direction_frames - 0x50) {
+            SELECT_VIEW_FRAMES(animation, ghosh_selfi_hop_direction_frames - 0x50, actor->creature.facing);
         }
     }
 }

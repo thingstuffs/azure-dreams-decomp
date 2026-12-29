@@ -98,7 +98,7 @@ s32 advance_devkit_entry_step_152(s32 index);
 s32 advance_devkit_entry_step_278(s32 index);
 
 /* handle_devkit_page_2_clear.c */
-s32 set_stage_bit_five_and_dispatch_page_two(s32 value);
+s32 set_stage_bit_five_and_dispatch_page_two(s32 fallback_result);
 
 /* propagate_devkit_page_flag_pair.c */
 void propagate_devkit_page_flag_pair(s32 index);
@@ -136,17 +136,17 @@ void clear_stored_id_bits(void);
 
 
 /* copy_overlay_work_record_trace.c */
-void copy_overlay_work_record_trace(struct OvWork *p);
+void copy_overlay_work_record_trace(struct OvWork *source);
 
 /* copy_scene_buffer_data.c */
 void copy_scene_buffer_data(OvWork *source);
 
 
 /* copy_trace_overlay_work_record.c */
-void copy_and_trace_overlay_work_record(struct OvWork *p);
+void copy_and_trace_overlay_work_record(struct OvWork *source);
 
 /* dev_copy_overlay_work_and_trace.c */
-void dev_copy_overlay_work_and_trace_47(OvWork *p);
+void dev_copy_overlay_work_and_trace_47(OvWork *source);
 
 
 /* dev_dispatch_flag_test_and_get_result_alt.c */
@@ -202,7 +202,7 @@ s32 propagate_shop_flag_pair_and_get_dispatch_value(s32 table_index);
 s32 propagate_shop_flag_pair_and_get_based_offset(s32 table_index);
 
 /* handle_devkit_page_value.c */
-s32 set_stage_bit_four_and_dispatch_page_two(s32 carry_value);
+s32 set_stage_bit_four_and_dispatch_page_two(s32 fallback_result);
 
 /* invoke_runtime_callback.c */
 s32 invoke_runtime_callback(void);
@@ -238,17 +238,17 @@ void clear_table_flag_pair(void);
 s32 propagate_flag_pair_and_get_cursor_entry_value(void);
 
 /* redraw_busy_entry_list.c */
-void mark_devkit_list_busy_and_remap_callbacks(s32 unused_list_length, s32 unused_row_value);
+void mark_devkit_list_busy_and_remap_callbacks(s32 unused_cursor_index, s32 unused_row_value);
 
 
 /* dispatch_scene_stage_at_count_two.c */
-s32 dispatch_page_one_from_stage_two(s32 entry);
+s32 dispatch_page_one_from_stage_two(s32 fallback_result);
 
 /* refresh_status_when_gate_and_counter_pass.c */
 s32 dispatch_scene_stage_if_counter_positive(s32 fallback_result);
 
 /* dispatch_scene_stage_at_count_three.c */
-s32 dispatch_page_one_from_stage_three(s32 entry);
+s32 dispatch_page_one_from_stage_three(s32 fallback_result);
 
 /* mark_card_dev_object_handles_dirty.c */
 void card_dev_remove_chooser_and_children(struct ObjectNodeHeader *node);
@@ -257,10 +257,10 @@ void card_dev_remove_chooser_and_children(struct ObjectNodeHeader *node);
 void set_flag_107_if_entry_bit_0(s32 group, s32 slot);
 
 /* advance_devkit_entry_step_107.c */
-s32 advance_devkit_entry_step_107(s32 id);
+s32 advance_devkit_entry_step_107(s32 index);
 
 /* setup_data_and_resolve_record_indices.c */
-void bind_setup_scene_rows_and_remap_ids(s32 unused_list_length, s32 unused_record_value);
+void bind_setup_scene_rows_and_remap_ids(s32 unused_cursor_index, s32 unused_record_value);
 
 /* reset_cursor_and_redraw_list.c */
 s32 reset_devkit_cursor_and_prepare_list(void);
@@ -329,13 +329,13 @@ void store_callback_result_for_key(void);
 s32 store_state_byte_and_return(s32 value);
 
 /* trace_work_record_kinds.c */
-void trace_work_record_kinds(struct OvWork *p);
+void trace_work_record_kinds(struct OvWork *source);
 
 /* set_flag_278_if_entry_bit_0.c */
 void set_flag_278_if_entry_bit_0(s32 row, s32 column);
 
 /* update_flag_page_2_value.c */
-s32 dispatch_page_two_if_test_passes(s32 carry_value);
+s32 dispatch_page_two_if_test_passes(s32 fallback_result);
 
 /* update_indexed_flag_and_selection.c */
 s32 update_flagged_selection_index(s32 initial_index);

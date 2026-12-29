@@ -25,11 +25,12 @@ typedef struct CdCommandParameters {
  * argument. */
 typedef struct CdQueueEntry {
     u8 command;
-    /* UNION: enqueue_cd_command_record stores every argument through sector; command selects the member that is read:
-     * service_cd_command_queue passes sector to CdIntToPos for CdlSetloc, CdlSeekL and CdlReadS and unpacks read for
-     * CdlReadN, and cancel_or_buffer_cd_queue_entry copies read when command is CdlReadN. For CD_QUEUE_CALLBACK the service
-     * calls callback with the pointer that the parameters hold. */
+    /* UNION: enqueue_cd_command_record stores every argument through value, as it gets it; command selects the member that
+     * is read: service_cd_command_queue passes sector to CdIntToPos for CdlSetloc, CdlSeekL and CdlReadS and unpacks read
+     * for CdlReadN, and cancel_or_buffer_cd_queue_entry copies read when command is CdlReadN. For CD_QUEUE_CALLBACK the
+     * service calls callback with the pointer that the parameters hold. */
     union {
+        void *value;
         u32 sector;
         CdReadCommand *read;
         void (*callback)(void *);

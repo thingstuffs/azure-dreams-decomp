@@ -9,12 +9,13 @@
 
 #include "dungeon/actor.h"
 
-/* Process an entity and clear its high flag when relinking it into the active list. */
-s16 choose_creature_action_unless_blocked(ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity,
-                  s16 near_range, s16 far_range, s8 *state_out_addr) {
+/* Choose the actor's turn action. An action other than a move may be put off: the actor is moved in the turn order
+ * and TURN_CHOICE_BLOCKED returned. */
+s16 choose_creature_action_unless_blocked(ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity,
+                  s16 near_range, s16 far_range, s8 *route_room) {
 
     u16 entity_flags;
-    s16 result = select_creature_action_and_target(context, sprite, entity, near_range, far_range, state_out_addr);
+    s16 result = select_creature_action_and_target(position, sprite, entity, near_range, far_range, route_room);
 
     if (result && (result != TURN_CHOICE_MOVE) && (result != TURN_CHOICE_COMBINED) &&
         ((g_dungeon_status.activity_counts.parts.pending_movement_count != 0) ||

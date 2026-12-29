@@ -10,9 +10,8 @@
 #include "town/player/action_initializers.h"
 #include "town/player.h"
 
-/*
- * Selects sixty_tick_target_action_direction_frames, clears town_action_reset_byte and the
- * velocity, and installs resume_player_dispatch_on_timeout with count 60.
+/* Stops the town player for 60 ticks in the pose of sixty_tick_target_action_direction_frames, then goes on with the
+ * handler of the current mode.
  */
 void start_sixty_tick_player_wait(TownPlayerRecord *player, ObjectPosition *motion_context, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(sixty_tick_target_action_direction_frames, player, sprite);

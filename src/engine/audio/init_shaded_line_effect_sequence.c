@@ -7,10 +7,6 @@
 #include "engine/node.h"
 #include "slus/data.h"
 
-/* Sub-object embedded at offset 0x20 of the entity (same family as
- * init_color_fade_effect / init_fade_in_out_effect): owner backpointer, four zeroed shorts,
- * a table pointer, then a walked slot array of s32 (16 entries, +4/step). */
-
 /* Initializes the entity state and sub-object, creates up to 16 slots, and initializes the global table. */
 void init_shaded_line_effect_sequence(ObjectNodeHeader *node, Controller *owner)
 {

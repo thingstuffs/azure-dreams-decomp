@@ -12,12 +12,16 @@
 #include "slus.h"
 #include "frontend/card.h"
 
+enum { TITLE_PART_NEW_GAME = 20 };
+enum { TITLE_PART_SETTINGS = 22 };
+enum { TITLE_PART_TRANSITION = 21 };
+
 /* Makes the title screen: picture, three menu items, the bar behind the chosen one, two cursors, the lens flare. */
 void create_title_menu(void) {
     TitleLensFlareBody *visual;
     TitleMenuBody *parent_state = NULL;
     SpritePartCommand *sources[3] = {
-        &title_screen_sprite_parts[21], &title_screen_sprite_parts[20], &title_screen_sprite_parts[22]
+        &title_screen_sprite_parts[TITLE_PART_TRANSITION], &title_screen_sprite_parts[TITLE_PART_NEW_GAME], &title_screen_sprite_parts[TITLE_PART_SETTINGS]
     };
     s32 child_index;
     s32 sprite_y;
@@ -27,7 +31,7 @@ void create_title_menu(void) {
     TitleMenuSpriteBody *child_state;
     SpriteFrameState *sprite;
     ObjectNodeHeader *object;
-    MenuLineBody *effect_state;
+    MenuLineBody *selection_bar;
 
     animation_tick_scale = 1;
     object = allocate_flagged_object_node(NODE_WITH_PLAIN_SPRITE);
@@ -46,8 +50,8 @@ void create_title_menu(void) {
     unit_scale = ONE;
     do {
         object = allocate_flagged_object_node(NODE_WITH_PLAIN_SPRITE | NODE_ANIMATION);
-        /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null parent pointer
-         * here; the low 64 KB is mapped on the console, so the store does not fault. */
+        /* BUG: Nothing here asks whether the parent was allocated. With the node pool exhausted, retail stores
+         * through the null parent pointer here; the low 64 KB is mapped on the console, so the store does not fault. */
         parent_state->items[child_index] = object;
         if (object != NULL) {
             child_state = NODE_BODY(object);
@@ -75,16 +79,16 @@ void create_title_menu(void) {
     if (object != NULL) {
         object->update_callback = update_title_menu_highlight;
         register_node(object, build_menu_line_tile_packets);
-        effect_state = NODE_BODY(object);
-        effect_state->panel.x = 0x60;
-        effect_state->panel.y = -0x100;
-        effect_state->panel.width = 0x80;
-        effect_state->panel.height = 0x10;
-        effect_state->panel.blend_mode = BLEND_RATE_HALF;
-        effect_state->panel.flags = MENU_LINE_SEMI_TRANS | MENU_LINE_HIDDEN;
-        effect_state->panel.color = 0x606060;
-        effect_state->state = 0;
-        effect_state->owner = parent_state;
+        selection_bar = NODE_BODY(object);
+        selection_bar->panel.x = 0x60;
+        selection_bar->panel.y = -0x100;
+        selection_bar->panel.width = 0x80;
+        selection_bar->panel.height = 0x10;
+        selection_bar->panel.blend_mode = BLEND_RATE_HALF;
+        selection_bar->panel.flags = MENU_LINE_SEMI_TRANS | MENU_LINE_HIDDEN;
+        selection_bar->panel.color = 0x606060;
+        selection_bar->state = 0;
+        selection_bar->owner = parent_state;
     }
     for (child_index = 1; child_index >= 0; child_index--) {
         object = allocate_flagged_object_node(NODE_WITH_PLAIN_SPRITE | NODE_ANIMATION);

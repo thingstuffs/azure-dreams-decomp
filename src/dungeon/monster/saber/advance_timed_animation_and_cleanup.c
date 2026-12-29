@@ -23,7 +23,7 @@ enum SaberAttackPhase {
     SABER_ATTACK_WIND_UP = 1, /* wait four ticks, then set the attack frames; off screen go on at once */
     SABER_ATTACK_STRIKE = 2, /* do the damage at tick 9, off screen at once */
     SABER_ATTACK_HOLD = 3, /* hold a frame until tick 15; off screen go on at once */
-    SABER_ATTACK_FINISH = 4, /* end the animation, spend MP, give control back */
+    SABER_ATTACK_FINISH = 4, /* wait for the end of the frames, then spend MP, give control back */
 };
 
 /* Runs Saber's attack: winds up, strikes (at once off screen) and holds the pose, then spends 1 MP and returns to its

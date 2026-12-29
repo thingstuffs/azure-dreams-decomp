@@ -16,7 +16,8 @@
 #include "dungeon/actor/state_ids.h"
 
 
-/* Advance the actor animation action and restore actor state when it finishes. */
+/* Resolve Ifrit's attack on frame 4 or immediately off screen. Recenter Ifrit, spend 1 MP and resume action
+ * selection. */
 void update_ifrit_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 state;
 

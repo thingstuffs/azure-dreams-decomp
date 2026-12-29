@@ -1,18 +1,18 @@
-/* Saves camera lock values and restores them through the town script state. */
+/* Saves and clears the town camera's target selection and tracking functions, and puts them back. */
 #include "town/map/camera_lock_return_g00575.h"
 #include "town/map.h"
 
 /* tcame_lock: Save and clear the two camera lock values. */
 void tcame_lock(void) {
-    TownCameraCallback lock_value_0;
-    TownCameraCallback lock_value_1;
+    TownCameraCallback select_target;
+    TownCameraCallback track_target;
 
-    lock_value_0 = town_camera_chase_state.select_target;
-    lock_value_1 = town_camera_chase_state.track_target;
+    select_target = town_camera_chase_state.select_target;
+    track_target = town_camera_chase_state.track_target;
     town_camera_chase_state.select_target = 0;
     town_camera_chase_state.track_target = 0;
-    saved_camera_callbacks[0] = lock_value_0;
-    saved_camera_callbacks[1] = lock_value_1;
+    saved_camera_callbacks[0] = select_target;
+    saved_camera_callbacks[1] = track_target;
 }
 
 /* tcame_return: gives the town camera back its saved target selection and tracking functions. */

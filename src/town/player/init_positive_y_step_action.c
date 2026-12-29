@@ -8,9 +8,8 @@
 
 
 
-/*
- * Selects the linked handler table, clears the indexed object slot, and installs D_80099920 with
- * count 0x20.
+/* Selects direction frame set 6, clears the motion of the player's object slot and sets step_actor_plus_y_for_timer for
+ * 0x20 updates.
  */
 #include "town/player/action_initializers.h"
 

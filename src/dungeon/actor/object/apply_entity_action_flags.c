@@ -29,7 +29,7 @@
 
 /* Applies what a status does at once: its actor flag, a change of tile occupancy or the frog reset, then recalculates
  * the stats. */
-void apply_actor_status_effect(ActorRecord *actor, s32 action) {
+void apply_actor_status_effect(ActorRecord *actor, s32 status_type) {
     s32 clear_mask;
     s32 enable_clear_mask;
     s32 set_mask;
@@ -37,12 +37,12 @@ void apply_actor_status_effect(ActorRecord *actor, s32 action) {
     SpriteFrameState **reset_slot;
     s32 updated_flags;
     s32 reset_index;
-    SpriteFrameState *update_state;
+    SpriteFrameState *player_sprite;
     u8 tile_x;
     u8 tile_y;
     SpriteFrameState *target_sprite;
 
-    switch ((s16)action) {
+    switch ((s16)status_type) {
     case STATUS_SLEEP:
         actor->creature.state_flags |= ACTOR_ASLEEP;
         break;
@@ -123,10 +123,10 @@ void apply_actor_status_effect(ActorRecord *actor, s32 action) {
             break;
         }
         restore_player_control_callback(actor, actor);
-        update_state = &reference_tile_object;
-        update_state->frameTable = actor_default_frames;
-        select_record_entry_and_value(update_state,
-            actor_default_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
+        player_sprite = &reference_tile_object;
+        player_sprite->frameTable = player_frog_direction_frames;
+        select_record_entry_and_value(player_sprite,
+            player_frog_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
         reset_index = 3;
         reset_slot = sprite_resource_pointer_slots;
         reset_slot += 3;

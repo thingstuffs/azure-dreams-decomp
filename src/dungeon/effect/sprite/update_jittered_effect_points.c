@@ -29,6 +29,27 @@
 #include "shared/audio_commands.h"
 #include "shared/actor_property_flags.h"
 #include "shared/game_work.h"
+
+enum {
+    TRAIL_EMITTER_START = 0,
+    TRAIL_EMITTER_FOLLOW_AND_EMIT = 1,
+    TRAIL_EMITTER_CATCH_UP = 2
+};
+enum {
+    THUNDER_BOLT_HALF_REACH = 0,
+    THUNDER_BOLT_EXTENDED = 1,
+    THUNDER_BOLT_FINAL_PASS = 2
+};
+enum {
+    THUNDER_SPARK_REGISTER = 0,
+    THUNDER_SPARK_RESHUFFLE = 1,
+    THUNDER_SPARK_REMOVE = 2
+};
+enum { TRAIL_COLUMN_MASK = 3 };
+enum { TRAIL_PROJECTION_SLOTS = 6 };
+enum { THUNDER_SEGMENTS = 4 };
+enum { THUNDER_PALETTE_MASK = 0xF };
+
 /* Timed target effects, jittered intermediate points, and linked trail quad rendering. */
 
 
@@ -59,7 +80,7 @@ void update_thunder_wave_spell(AttackSequenceController *sequence, ObjectPositio
 {
     ActorRecord *owner = sequence->spell.caster;
     SpriteFrameState *owner_sprite = NODE_HEADER(owner)->sprite;
-    ObjectNodeHeader *record;
+    ObjectNodeHeader *node;
     ObjectNodeHeader *owner_object = NODE_HEADER(owner);
     s32 state;
     ActorRecord *target_body;
@@ -67,7 +88,8 @@ void update_thunder_wave_spell(AttackSequenceController *sequence, ObjectPositio
     SVECTOR position_offset;
     JitteredPointSequenceBody *effect_data;
     SpriteFrameState *sprite;
-    s32 mode;
+    s32 sound_status;
+    s32 sound;
     u16 ticks;
     s16 timer_left;
     u16 cleanup_delay;
@@ -110,27 +132,27 @@ void update_thunder_wave_spell(AttackSequenceController *sequence, ObjectPositio
         sequence->phase_timer = 10;
         counter_object->action_data.halves.high--;
         counter_object->tail.player.attack_spell_id = sequence->spell.spell_id;
-        record = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-        if (record != 0) {
+        node = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+        if (node != 0) {
             if (get_sprite_attachment_offset(owner_object->sprite->source,
                               owner_object->sprite, &position_offset, 0) == 0) {
                 position_offset.vx = position_offset.vy = position_offset.vz = 0;
             }
-            record->update_callback = advance_player_attachment_emitter;
-            register_node(record, project_sprite_chain);
-            sprite = record->sprite;
+            node->update_callback = advance_player_attachment_emitter;
+            register_node(node, project_sprite_chain);
+            sprite = node->sprite;
 
-            record->position->x.v =
+            node->position->x.v =
                 owner_object->position->x.v + (position_offset.vx << 16);
-            record->position->y.v =
+            node->position->y.v =
                 owner_object->position->y.v + (position_offset.vy << 16);
-            record->position->z.v =
+            node->position->z.v =
                 owner_object->position->z.v + (position_offset.vz << 16);
 
-            effect_data = NODE_BODY(record);
-            effect_data->origin.vx = record->position->x.w.i;
-            effect_data->origin.vy = record->position->y.w.i;
-            effect_data->origin.vz = record->position->z.w.i;
+            effect_data = NODE_BODY(node);
+            effect_data->origin.vx = node->position->x.w.i;
+            effect_data->origin.vy = node->position->y.w.i;
+            effect_data->origin.vz = node->position->z.w.i;
 
             sprite->scale_x = sprite->scale_y = ONE;
             sprite->tpage_abr = BLEND_ADD;
@@ -150,13 +172,13 @@ void update_thunder_wave_spell(AttackSequenceController *sequence, ObjectPositio
         if (sequence->phase_timer > 0) {
             return;
         }
-        mode = read_sound_mode_blocking_status(SOUND_KIND_STREAM);
-        if (mode != SOUND_STATUS_PAUSED) {
-            mode = AUDIO_PLAY_CD_CUE;
+        sound_status = read_sound_mode_blocking_status(SOUND_KIND_STREAM);
+        if (sound_status != SOUND_STATUS_PAUSED) {
+            sound = AUDIO_PLAY_CD_CUE;
         } else {
-            mode = AUDIO_RESUME_CD;
+            sound = AUDIO_RESUME_CD;
         }
-        play_sound_if_enabled(mode);
+        play_sound_if_enabled(sound);
         ticks = 10;
         sequence->phase_timer = ticks; sequence->spell.phase++;
         return;
@@ -165,14 +187,14 @@ void update_thunder_wave_spell(AttackSequenceController *sequence, ObjectPositio
         timer_left = sequence->phase_timer;
         if (timer_left == 7) {
             if (owner->creature.target != 0) {
-                record = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
-                if (record != 0) {
-                    SpriteTrailBody *child_data = NODE_BODY(record);
+                node = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
+                if (node != 0) {
+                    SpriteTrailBody *child_data = NODE_BODY(node);
                     ActorRecord *target_object;
-                    record->update_callback = update_jittered_effect_points;
-                    register_node(record, draw_chained_trail_quads);
+                    node->update_callback = update_jittered_effect_points;
+                    register_node(node, draw_chained_trail_quads);
                     target_object = owner->creature.target;
-                    child_data->phase = 0;
+                    child_data->phase = THUNDER_BOLT_HALF_REACH;
                     child_data->anim_frame = 0;
                     child_data->tex_width = child_data->tex_height = 0x1F;
                     child_data->target = target_object;
@@ -237,9 +259,9 @@ void update_thunder_wave_spell(AttackSequenceController *sequence, ObjectPositio
 /* Flies an emitter to the player, trailing streaks on the way, then removes it; keeps the spell marked as having live
  * parts. */
 void advance_player_attachment_emitter(JitteredPointSequenceBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
-    SVECTOR target_pos;
+    SVECTOR attachment_offset;
     s16 phase;
-    s32 effects_left;
+    s32 spawn_index;
     SpriteTrailBody *effect_data;
     ObjectNodeHeader *effect;
     AttackSequenceController *owner;
@@ -249,20 +271,20 @@ void advance_player_attachment_emitter(JitteredPointSequenceBody *body, ObjectPo
     owner->child_activity |= SPELL_PART_ALIVE;
     phase = body->stage;
     switch (phase) {
-    case 0:
+    case TRAIL_EMITTER_START:
         body->stage_ticks = 0xA;
         body->stage++;
                         /* fall through */
-    case 1:
-        if (get_sprite_attachment_offset(reference_tile_object.source, &reference_tile_object, &target_pos, 0) != 0) {
+    case TRAIL_EMITTER_FOLLOW_AND_EMIT:
+        if (get_sprite_attachment_offset(reference_tile_object.source, &reference_tile_object, &attachment_offset, 0) != 0) {
             advance_sprite_animation_and_textures(sprite);
             position->x.v +=
-                ((target_pos.vx + view_reference_entity.x.w.i) - position->x.w.i) << 0xE;
+                ((attachment_offset.vx + view_reference_entity.x.w.i) - position->x.w.i) << 0xE;
             position->y.v +=
-                ((target_pos.vy + view_reference_entity.y.w.i) - position->y.w.i) << 0xE;
+                ((attachment_offset.vy + view_reference_entity.y.w.i) - position->y.w.i) << 0xE;
             position->z.v +=
-                ((target_pos.vz + view_reference_entity.z.w.i) - position->z.w.i) << 0xE;
-            effects_left = 0;
+                ((attachment_offset.vz + view_reference_entity.z.w.i) - position->z.w.i) << 0xE;
+            spawn_index = 0;
             position->z.v -= rsin((body->stage_ticks << 0xB) / 10) << 9;
             do {
                 effect = allocate_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
@@ -284,23 +306,23 @@ void advance_player_attachment_emitter(JitteredPointSequenceBody *body, ObjectPo
                     effect_data->points[4].vz = position->z.w.i;
                     effect_data->owner = body->owner;
                 }
-                effects_left -= 1;
-            } while (effects_left >= 0);
+                spawn_index -= 1;
+            } while (spawn_index >= 0);
         }
         if (body->stage_ticks <= 0) {
             body->stage_ticks = 8;
             body->stage++;
         }
         break;
-    case 2:
-        if (get_sprite_attachment_offset(reference_tile_object.source, &reference_tile_object, &target_pos, 0) != 0) {
+    case TRAIL_EMITTER_CATCH_UP:
+        if (get_sprite_attachment_offset(reference_tile_object.source, &reference_tile_object, &attachment_offset, 0) != 0) {
             advance_sprite_animation_and_textures(sprite);
             position->x.v +=
-                ((target_pos.vx + view_reference_entity.x.w.i) - position->x.w.i) << 0xF;
+                ((attachment_offset.vx + view_reference_entity.x.w.i) - position->x.w.i) << 0xF;
             position->y.v +=
-                ((target_pos.vy + view_reference_entity.y.w.i) - position->y.w.i) << 0xF;
+                ((attachment_offset.vy + view_reference_entity.y.w.i) - position->y.w.i) << 0xF;
             position->z.v +=
-                ((target_pos.vz + view_reference_entity.z.w.i) - position->z.w.i) << 0xF;
+                ((attachment_offset.vz + view_reference_entity.z.w.i) - position->z.w.i) << 0xF;
         }
         if (body->stage_ticks <= 0) {
             NODE_MARK_REMOVE(body);
@@ -311,8 +333,6 @@ void advance_player_attachment_emitter(JitteredPointSequenceBody *body, ObjectPo
 
 
 
-
-/* true base 0x80024810 (delta 0x7E65D800) */
 
 /* Update the effect's jittered points between endpoints and advance its animation. */
 void update_jittered_effect_points(SpriteTrailBody *effect) {
@@ -349,10 +369,10 @@ void update_jittered_effect_points(SpriteTrailBody *effect) {
         effect->points[point_index].vz = ((effect->points[0].vz
             + (coord_delta.vz * point_index)) - (rand() & 0x3F));
     }
-    effect->tex_u = ((effect->anim_frame & 3) << 5) + 0x80;
+    effect->tex_u = ((effect->anim_frame & TRAIL_COLUMN_MASK) << 5) + 0x80;
     effect->tex_v = (effect->anim_frame >> 2) << 5;
     switch (effect->phase) {
-    case 0:
+    case THUNDER_BOLT_HALF_REACH:
         effect->points[4].vx = effect->points[0].vx
             + ((effect->points[4].vx - effect->points[0].vx) >> 1);
         effect->points[4].vy = effect->points[0].vy
@@ -361,13 +381,13 @@ void update_jittered_effect_points(SpriteTrailBody *effect) {
             + ((effect->points[4].vz - effect->points[0].vz) >> 1);
         effect->phase++;
                         /* fallthrough */
-    case 1:
+    case THUNDER_BOLT_EXTENDED:
         if (effect->anim_frame >= 6) {
             effect->anim_frame = 2;
             effect->phase++;
         }
         break;
-    case 2:
+    case THUNDER_BOLT_FINAL_PASS:
         if (effect->anim_frame >= 8) {
             NODE_MARK_REMOVE(effect);
         }
@@ -380,36 +400,36 @@ void update_jittered_effect_points(SpriteTrailBody *effect) {
 /* Emit each chain node's four trail quads into the display list, depth-sorted into the OT. */
 s32 draw_chained_trail_quads(SpriteTrailBody *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite)
 {
-    SVECTOR scratch;
-    s32 otz[6];
-    DVECTOR sxy[6] __attribute__((aligned(4))); /* RotTransPers writes whole words. */
+    SVECTOR probe_or_half_width;
+    s32 otz[TRAIL_PROJECTION_SLOTS];
+    DVECTOR sxy[TRAIL_PROJECTION_SLOTS] __attribute__((aligned(4))); /* RotTransPers writes whole words. */
     VertexTransformRequest transform;
     s32 p;
     s32 i;
     s32 mid_otz;
-    GameWork *base;
+    GameWork *game_work;
     POLY_FT4 *poly;
     ObjectNodeHeader *next;
     SpriteTrailBody *obj;
     int dy;
-    u8 colour_a;
-    u8 colour_b;
-    u8 colour_c;
-    u8 colour_d;
-    base = &g_game_work;
+    u8 start_u;
+    u8 end_u;
+    u8 start_v;
+    u8 end_v;
+    game_work = &g_game_work;
     do {
         obj = body;
         for (i = 4; i >= 0; i--) {
             otz[i] = RotTransPers(&obj->points[i], (s32 *)&sxy[i], &p, &p) - 8;
         }
-        scratch.vx = obj->points[0].vx;
-        scratch.vy = obj->points[0].vy;
-        scratch.vz = obj->points[0].vz + 0x30;
-        RotTransPers(&scratch, (s32 *)&sxy[5], &p, &p);
-        scratch.vx = 0;
-        scratch.vz = 0;
-        transform.destination = &scratch;
-        transform.source = &scratch;
+        probe_or_half_width.vx = obj->points[0].vx;
+        probe_or_half_width.vy = obj->points[0].vy;
+        probe_or_half_width.vz = obj->points[0].vz + 0x30;
+        RotTransPers(&probe_or_half_width, (s32 *)&sxy[5], &p, &p);
+        probe_or_half_width.vx = 0;
+        probe_or_half_width.vz = 0;
+        transform.destination = &probe_or_half_width;
+        transform.source = &probe_or_half_width;
         transform.rotation.vy = 0;
         transform.rotation.vx = 0;
         transform.translation.vz = 0;
@@ -418,37 +438,37 @@ s32 draw_chained_trail_quads(SpriteTrailBody *body, ObjectPosition *unused_posit
         transform.rotation_mode = 0;
         transform.count = 1;
         dy = sxy[0].vy - sxy[5].vy;
-        scratch.vy = abs(dy);
-        transform.rotation.vz = base->view.camera_rotation.parts.viewAngle;
+        probe_or_half_width.vy = abs(dy);
+        transform.rotation.vz = game_work->view.camera_rotation.parts.viewAngle;
         transform_rotated_vertices(&transform);
-        for (i = 0; i < 4; i++) {
-            poly = base->draw_buffer->packetCursor;
-            base->draw_buffer->packetCursor = poly + 1;
-            memcpy(&poly->r0, &obj->color, sizeof(obj->color));
+        for (i = 0; i < THUNDER_SEGMENTS; i++) {
+            poly = game_work->draw_buffer->packetCursor;
+            game_work->draw_buffer->packetCursor = poly + 1;
+            poly->color.word = obj->color;
             SetPolyFT4(poly);
             SetSemiTrans(poly, 1);
             poly->tpage = obj->tpage;
             poly->clut = obj->clut;
-            poly->x0 = sxy[i].vx - scratch.vx;
-            poly->x1 = sxy[i + 1].vx - scratch.vx;
-            poly->x2 = sxy[i].vx + scratch.vx;
-            poly->x3 = sxy[i + 1].vx + scratch.vx;
-            poly->y0 = sxy[i].vy - scratch.vy;
-            poly->y2 = sxy[i].vy + scratch.vy;
-            poly->y1 = sxy[i + 1].vy - scratch.vy;
-            poly->y3 = sxy[i + 1].vy + scratch.vy;
-            colour_a = obj->tex_u;
-            poly->u0 = poly->u2 = colour_a;
-            colour_b = colour_a + obj->tex_width;
-            poly->u1 = poly->u3 = colour_b;
-            colour_c = obj->tex_v;
-            poly->v2 = poly->v3 = colour_c;
-            colour_d = colour_c + obj->tex_height;
-            poly->v0 = poly->v1 = colour_d;
+            poly->x0 = sxy[i].vx - probe_or_half_width.vx;
+            poly->x1 = sxy[i + 1].vx - probe_or_half_width.vx;
+            poly->x2 = sxy[i].vx + probe_or_half_width.vx;
+            poly->x3 = sxy[i + 1].vx + probe_or_half_width.vx;
+            poly->y0 = sxy[i].vy - probe_or_half_width.vy;
+            poly->y2 = sxy[i].vy + probe_or_half_width.vy;
+            poly->y1 = sxy[i + 1].vy - probe_or_half_width.vy;
+            poly->y3 = sxy[i + 1].vy + probe_or_half_width.vy;
+            start_u = obj->tex_u;
+            poly->u0 = poly->u2 = start_u;
+            end_u = start_u + obj->tex_width;
+            poly->u1 = poly->u3 = end_u;
+            start_v = obj->tex_v;
+            poly->v2 = poly->v3 = start_v;
+            end_v = start_v + obj->tex_height;
+            poly->v0 = poly->v1 = end_v;
             mid_otz = (otz[i] + otz[i + 1]) >> 1;
             p = mid_otz;
             if ((u32) mid_otz < GPU_ORDER_DEPTH_LIMIT) {
-                addPrim(&(base->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE)[mid_otz], poly);
+                addPrim(&(game_work->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE)[mid_otz], poly);
             }
         }
 
@@ -477,12 +497,12 @@ void update_randomized_intermediate_points(SpriteTrailBody *self)
     s16 point_step[3];
     s32 state;
     s32 point_index;
-    void *object_base;
-    AttackSequenceController *linked_object;
-    void *message;
+    void *node;
+    AttackSequenceController *owner;
+    void *draw_callback;
 
-    linked_object = self->owner;
-    linked_object->child_activity |= SPELL_PART_ALIVE;
+    owner = self->owner;
+    owner->child_activity |= SPELL_PART_ALIVE;
 
     point_step[0] = (self->points[4].vx - self->points[0].vx) >> 2;
     point_step[1] = (self->points[4].vy - self->points[0].vy) >> 2;
@@ -497,24 +517,24 @@ void update_randomized_intermediate_points(SpriteTrailBody *self)
         - (rand() & 0x3F);
     }
 
-    self->tex_u = ((self->anim_frame & 3) << 5) + 0x80;
+    self->tex_u = ((self->anim_frame & TRAIL_COLUMN_MASK) << 5) + 0x80;
     state = self->phase;
     self->tex_v = (self->anim_frame >> 2) << 5;
 
     switch (state) {
-    case 0:
-        object_base = NODE_HEADER(self);
-        message = draw_chained_trail_quads;
+    case THUNDER_SPARK_REGISTER:
+        node = NODE_HEADER(self);
+        draw_callback = draw_chained_trail_quads;
 
-        register_node(object_base, message);
+        register_node(node, draw_callback);
     /* fallthrough */
-    case 1:
+    case THUNDER_SPARK_RESHUFFLE:
         self->anim_frame = (rand() & 3) + 2;
         self->color += 0xFFF7F7F8;
-        self->clut = GetClut((rand() & 0xF) << 4, 0x1F8);
+        self->clut = GetClut((rand() & THUNDER_PALETTE_MASK) << 4, 0x1F8);
         self->phase++;
         return;
-    case 2:
+    case THUNDER_SPARK_REMOVE:
         NODE_MARK_REMOVE(self);
         break;
     }

@@ -16,11 +16,11 @@ void trget_psn_ang_set(s32 object_slot, s32 angle_index)
 {
     ObjectIndexSlot *table;
     s32 object_index;
-    void *object_kind;
+    void (*update_callback)();
     u16 angle;
     void *object;
     ObjectNodeHeader *entry;
-    PersonDescriptor *child;
+    PersonDescriptor *descriptor;
     TownObjectRecord *object_data;
 
     table = object_index_slots;
@@ -32,19 +32,19 @@ void trget_psn_ang_set(s32 object_slot, s32 angle_index)
         object_data = NODE_BODY(object);
         if (object_index == object_data->slot) {
             if (object_index == 1) {
-                object_kind = entry->update_callback;
-                if (object_kind != update_object_position_or_cleanup && object_kind != update_person_state_and_facing_sprite) {
+                update_callback = entry->update_callback;
+                if (update_callback != update_object_position_or_cleanup && update_callback != update_person_state_and_facing_sprite) {
                     TownPlayerRecord *player = NODE_BODY(object);
 
                     player->facing = angle;
                     return;
                 }
             }
-            child = object_data->descriptor;
+            descriptor = object_data->descriptor;
             object_data->origin_heading = angle;
             object_data->heading = angle;
             set_direction_animations(object_data, entry->sprite,
-                          child->entries[1]);
+                          descriptor->entries[1]);
         }
     }
 }

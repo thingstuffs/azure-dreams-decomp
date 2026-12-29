@@ -11,8 +11,8 @@
 #include "dungeon/actor_callbacks_api.h"
 
 /* Launch the item: turn the collider on, throw the item upward and set update_falling_motion to run. */
-void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *state, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
-    state->collider.head.active = 1;
+void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *collider_owner, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
+    collider_owner->collider.head.active = 1;
     position->velocity_x.v = 0;
     position->velocity_y.v = 0;
     position->velocity_z.v = WORLD_UNITS(-14);
@@ -24,7 +24,7 @@ void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *state,
  * it, or 0. */
 ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition *position) {
     u8 type;
-    TownObjectRecord *state;
+    TownObjectRecord *item_object;
     SpriteFrameState *render;
     ObjectPosition *coords;
     ObjectNodeHeader *object;
@@ -37,40 +37,40 @@ ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition
     render = object->sprite;
     coords->x.w.i = position->x.w.i;
     coords->y.w.i = position->y.w.i;
-    state = NODE_BODY(object);
+    item_object = NODE_BODY(object);
     coords->z.w.i = position->z.w.i;
     render->scale_x = render->scale_y = ONE;
     render->color.word = COLOR_NEUTRAL;
-    state->creation_argument.value = 0;
-    state->spawn_entry = 0;
-    state->shared_animation = 0;
-    state->item.subtype = config->subtype;
-    state->item.kind = config->kind;
-    state->item.amount = config->amount;
-    state->item.flags = config->flags;
-    init_scene_node_mode_4(&state->collider.head, coords, &item_object_bounds);
-    initialize_optional_object_state(state, coords, render, item_object_state_handlers);
-    type = state->item.kind;
+    item_object->creation_argument.value = 0;
+    item_object->spawn_entry = 0;
+    item_object->shared_animation = 0;
+    item_object->item.subtype = config->subtype;
+    item_object->item.kind = config->kind;
+    item_object->item.amount = config->amount;
+    item_object->item.flags = config->flags;
+    init_scene_node_mode_4(&item_object->collider.head, coords, &item_object_bounds);
+    initialize_optional_object_state(item_object, coords, render, item_object_state_handlers);
+    type = item_object->item.kind;
     if (type == ITEM_KIND_EGG) {
-        state->collider.head.bounds = &tall_item_object_bounds;
+        item_object->collider.head.bounds = &tall_item_object_bounds;
     }
-    if (type == ITEM_KIND_EGG && type == state->item.kind) {
+    if (type == ITEM_KIND_EGG && type == item_object->item.kind) {
         render->source = item_effect_descriptor;
     } else {
-        render->source = lookup_item_category_mapped_value(state->item.kind, state->item.subtype);
+        render->source = lookup_item_category_mapped_value(item_object->item.kind, item_object->item.subtype);
     }
     object->update_callback = &update_item_or_suspend_offscreen_collider;
-    start_item_object_motion(state, state, coords, render);
+    start_item_object_motion(item_object, item_object, coords, render);
 
     return object;
 }
 
-/* Clears all 20 shop_record_queue words in reverse order. */
+/* Clears all 20 town_item_respawn_queue words in reverse order. */
 void clear_town_item_respawn_queue(void) {
     s32 index;
 
     for (index = 19; index >= 0; index--) {
-        shop_record_queue[index].word = 0;
+        town_item_respawn_queue[index].word = 0;
     }
 }
 
@@ -80,7 +80,7 @@ void enqueue_town_item_for_respawn(DungeonItemEntry *item) {
 
     slot = 0;
     while (slot < 20) {
-        if (shop_record_queue[slot].item.kind == 0) {
+        if (town_item_respawn_queue[slot].item.kind == ITEM_KIND_NONE) {
             break;
         }
         slot++;
@@ -88,35 +88,33 @@ void enqueue_town_item_for_respawn(DungeonItemEntry *item) {
 
     if (slot == 20) {
         for (slot = 0; slot < 19; slot++) {
-            shop_record_queue[slot] = shop_record_queue[slot + 1];
+            town_item_respawn_queue[slot] = town_item_respawn_queue[slot + 1];
         }
     }
 
-    shop_record_queue[slot].item.subtype = item->subtype;
-    shop_record_queue[slot].item.kind = item->kind;
-    shop_record_queue[slot].item.amount = item->amount;
-    shop_record_queue[slot].item.flags = item->flags;
+    town_item_respawn_queue[slot].item.subtype = item->subtype;
+    town_item_respawn_queue[slot].item.kind = item->kind;
+    town_item_respawn_queue[slot].item.amount = item->amount;
+    town_item_respawn_queue[slot].item.flags = item->flags;
 }
 
-/* Returns the address of shop_record_queue. */
+/* Return a pointer to the first respawn item's storage in town_item_respawn_queue, even when the queue is empty. */
 DungeonItemEntry *get_first_town_respawn_item(void) {
-    return &shop_record_queue[0].item;
+    return &town_item_respawn_queue[0].item;
 }
 
-/*
- * Shifts shop_record_queue words left while the current word second byte is nonzero, stopping
- * after at most 19 moves and clearing the vacated word.
+/* Drops the front item of town_item_respawn_queue and moves the others up.
  */
 void dequeue_town_respawn_item(void) {
     s32 entry_index;
 
     for (entry_index = 0; entry_index < 19; entry_index++) {
-        if (shop_record_queue[entry_index].item.kind == 0) {
+        if (town_item_respawn_queue[entry_index].item.kind == ITEM_KIND_NONE) {
             break;
         }
-        shop_record_queue[entry_index] = shop_record_queue[entry_index + 1];
+        town_item_respawn_queue[entry_index] = town_item_respawn_queue[entry_index + 1];
     }
-    shop_record_queue[entry_index].word = 0;
+    town_item_respawn_queue[entry_index].word = 0;
 }
 
 /* Spawn the head item of the shop queue at the position unless it is empty or a familiar, and dequeue it only if the
@@ -132,7 +130,8 @@ void spawn_queued_item_object(ObjectPosition *position) {
     }
 }
 
-/* Process active type-4 town links that have no associated object. */
+/* Outside the monster hut, queues for respawn the item of each mode-4 object that has no spawn entry and whose
+ * state_index is not -1. */
 void enqueue_unlinked_item_entries(void)
 {
     SceneCollider *link = town_actor_control.collider.head.next;

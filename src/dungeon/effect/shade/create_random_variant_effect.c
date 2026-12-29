@@ -16,19 +16,19 @@ ObjectNodeHeader *create_random_variant_effect(DirectedMovementSpell *owner, Obj
     s32 variant_random;
     s32 angle_random;
     SpriteFrameState *render_data;
-    ColorCyclingBurstEffect *state;
+    ColorCyclingBurstEffect *burst;
     ObjectNodeHeader *object;
 
     object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != 0) {
-        state = NODE_BODY(object);
+        burst = NODE_BODY(object);
         object->update_callback = animate_color_cycling_sprite_burst;
-        state->owner = owner;
-        state->phase = 0;
-        state->elapsed_ticks = 0;
+        burst->owner = owner;
+        burst->phase = 0;
+        burst->elapsed_ticks = 0;
         variant_random = rand();
-        state->color_step = variant_random % 7;
-        state->duration = owner->duration;
+        burst->color_step = variant_random % 7;
+        burst->duration = owner->duration;
         render_data = object->sprite;
         render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = COLOR_NEUTRAL_LEVEL;
         render_data->clut = CLUT_ID(240, 503);
@@ -38,7 +38,7 @@ ObjectNodeHeader *create_random_variant_effect(DirectedMovementSpell *owner, Obj
         select_record_entry_and_value(render_data, &random_variant_sprite_entries, 0);
         angle_random = rand();
         render_data->angle_z = angle_random % 0x1000;
-        scale = 0x1400 / state->duration;
+        scale = 0x1400 / burst->duration;
         render_data->scale_x = render_data->scale_y = scale;
         register_node(object, draw_linked_sprites_clipped);
         *object->position = *origin;

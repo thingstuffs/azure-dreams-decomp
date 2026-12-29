@@ -23,10 +23,10 @@ void fade_out_and_remove_actor(ActorRecord *actor_data, s32 unused, SpriteFrameS
 {
     s32 actor_status;
     s32 actor_flags;
-    s32 effect_size;
+    s32 tile_mask;
     u8 brightness;
-    u8 effect_x;
-    u8 effect_y;
+    u8 tile_x;
+    u8 tile_y;
     ObjectNodeHeader *draw_node;
 
     switch (actor_data->action_phase) {
@@ -57,13 +57,13 @@ void fade_out_and_remove_actor(ActorRecord *actor_data, s32 unused, SpriteFrameS
     }
     detach_record_and_update_slot_state(current_actor);
     actor_status = current_actor->creature.state_flags;
-    effect_x = visual->tile_x;
-    effect_y = visual->tile_y;
-    effect_size = TILE_OTHER_SIDE_COUNT_MASK;
+    tile_x = visual->tile_x;
+    tile_y = visual->tile_y;
+    tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
     if (actor_status & ACTOR_PLAYER_SIDE) {
-        effect_size = TILE_PLAYER_SIDE_COUNT_MASK;
+        tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
-    update_map_cell_flags_with_item_limit(effect_x, effect_y, effect_size);
+    update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
     actor_flags = current_actor->creature.property_flags;
     if (actor_flags & ACTOR_LEAVE_AFTER_FADE) {
         current_actor->creature.property_flags = actor_flags & ~ACTOR_LEAVE_AFTER_FADE;

@@ -20,16 +20,16 @@ static __inline__ s16 scene_below(s32 scene, s32 bound)
 
 /* Initialize town asset state and load graphics for the current scene. */
 void initialize_building_scene_assets(void) {
-    s32 special_scene;
-    s32 scene_offset;
+    s32 special_kind;
+    s32 below_kind_38;
     s32 single_row;
     s32 kind;
-    s32 seven;
-    u16 *asset_data;
+    s32 shift_y;
+    u16 *cells;
     TownBuildingRecord *scene_table;
     TownBuildingRecord *kind_table;
     GameWork *state_base;
-    MapGrid *asset_state;
+    MapGrid *map;
     RuntimeDispatchState *shared_state;
     RECT *upload_rect;
     u32 *image_data;
@@ -37,31 +37,31 @@ void initialize_building_scene_assets(void) {
     upload_rect = &building_upload_rect;
     image_data = building_texture_frame_zero;
     state_base = &g_game_work;
-    asset_state = &state_base->map;
-    asset_state->shiftX = 7;
-    asset_state->maskX = 0x7F;
-    asset_state->spanX = 0x2000;
-    seven = 7;
-    asset_state->shiftY = seven;
-    asset_state->maskY = 0x7F;
-    asset_state->spanY = 0x2000;
+    map = &state_base->map;
+    map->shiftX = 7;
+    map->maskX = 0x7F;
+    map->spanX = 0x2000;
+    shift_y = 7;
+    map->shiftY = shift_y;
+    map->maskY = 0x7F;
+    map->spanY = 0x2000;
     shared_state = &runtime_dispatch_state;
     building_upload_rect.x = 0x328;
     upload_rect->y = 0x80;
     upload_rect->w = 8;
     upload_rect->h = 0x80;
     shared_state->entry_flags |= 1;
-    asset_data = building_map_grid_cells;
+    cells = building_map_grid_cells;
     StoreImage(upload_rect, image_data);
 
     single_row = 1;
     kind_table = town_map_variants;
     kind = kind_table[town_map_variant].tile_entry;
-    special_scene = 0x21;
-    if (kind != special_scene) {
+    special_kind = 0x21;
+    if (kind != special_kind) {
         if (!scene_below(kind, 0x21) && kind < 0x29) {
-            scene_offset = kind < 0x26;
-            if (!scene_offset) {
+            below_kind_38 = kind < 0x26;
+            if (!below_kind_38) {
                 building_upload_rect.x = 0x330;
                 upload_rect->y = 0x80;
                 upload_rect->w = 8;
@@ -83,8 +83,8 @@ void initialize_building_scene_assets(void) {
     }
 
     DrawSync(0);
-    asset_state->cells = asset_data;
-    clear_and_initialize_building_grid(asset_data);
+    map->cells = cells;
+    clear_and_initialize_building_grid(cells);
     scene_table = town_map_variants;
     if (scene_table[town_map_variant].tile_entry != 0x29) {
         runtime_load_packed_resource_chunks(scene_table[town_map_variant].tile_entry, town_map_resource_buffer);

@@ -12,22 +12,22 @@
 ObjectNodeHeader *create_save_heading(ObjectNodeHeader *owner)
 {
     ObjectNodeHeader *object;
-    CardHeadingDrawState *work_state;
+    CardHeadingDrawState *heading;
 
-    object = card_save_heading_object;
-    work_state = NODE_BODY(card_save_heading_object);
+    object = &card_save_heading_object.header;
+    heading = NODE_BODY(object);
     if (find_active_list_node(object) == 0) {
         object = initialize_scene_object_in_buffer(0, object, 0x68);
         register_node(object, card_boot_render_panel_hierarchy);
     } else {
         card_boot_destroy_command_panel(object);
         object->flags &= ~NODE_REMOVE;
-        bzero(work_state, 0x180);
+        bzero(heading, 0x180);
     }
 
-    initialize_save_heading_draw_state(work_state, SAVE_HEADING_COUNT);
-    object->sprite = &work_state->display;
-    work_state->display.next = link_save_heading_draw_nodes(work_state->links);
-    prepare_save_heading_layout(work_state, owner);
+    initialize_save_heading_draw_state(heading, SAVE_HEADING_COUNT);
+    object->sprite = (struct SpriteFrameState *)&heading->display;
+    heading->display.next = link_save_heading_draw_nodes(heading->links);
+    prepare_save_heading_layout(heading, owner);
     return object;
 }

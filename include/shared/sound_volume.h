@@ -50,16 +50,15 @@ enum SoundPendingFlags {
     SOUND_BANK_LOAD_PENDING = 0x01000000 /* of bank slot 0; the bit of slot n is SOUND_BANK_LOAD_PENDING << n */
 };
 
-/* Playback state at D_800847D0: the CD request/activation routines move the
- * pending words +10/+14 into +08/+0C and test/set the two leading flag words.
- * The byte tail has both signed and unsigned readers; minority reads retain
- * their explicit cast. Extent 0x34 is the observed layout, not a boundary. */
+/* The CD request and activation routines move the pending words +0x10 and +0x14 into +0x08 and +0x0C and test or set
+ * the two leading flag words. The XA file and channel bytes are copied unchanged. Extent 0x34 is the observed
+ * layout, not a boundary. */
 /* Resident sound playback request/status block.
  * reset_audio_status clears flags and request words before playback service resumes. */
 typedef struct SoundPlaybackState {
     /* 0x00 */ unsigned int flags00; /* enum SoundPlaybackFlags; reset_audio_status leaves SOUND_STEREO alone set */
     /* 0x04 */ unsigned int flags04; /* enum SoundPendingFlags; reset_audio_status clears it */
-    /* 0x08 */ int stream_start_sector;
+    /* 0x08 */ unsigned int stream_start_sector;
     /* 0x0C */ unsigned int stream_end_sector;
     /* 0x10 */ unsigned int pending_start_sector;
     /* 0x14 */ unsigned int pending_end_sector;
@@ -75,9 +74,9 @@ typedef struct SoundPlaybackState {
     /* 0x2C */ unsigned char cd_filter_file;
     /* 0x2D */ unsigned char cd_filter_channel;
     /* 0x2E */ unsigned char pad_2E[2];
-    /* 0x30 */ signed char stream_xa_channel;
+    /* 0x30 */ unsigned char stream_xa_channel;
     /* 0x31 */ unsigned char pending_xa_channel;
-    /* 0x32 */ signed char stream_xa_file;
+    /* 0x32 */ unsigned char stream_xa_file;
     /* 0x33 */ unsigned char pending_xa_file;
 } SoundPlaybackState;
 
@@ -86,7 +85,7 @@ typedef struct SoundPlaybackState {
  * +08 is scaled by volumeScale before playback; its other role differs by
  * instance, so no universal volume/note name is asserted. */
 /* Audio parameter update called with no arguments and no return value.
- * Active fade/ramp updates invoke it after changing the task values. */
+ * Active fade/ramp updates invoke it after changing the task values, except on the last step of a fade-out. */
 typedef void (*sound_task_callback_fn)(void);
 
 /* Callbacks of the SoundTask records, which apply the volume after a step of a fade or ramp; both take no arguments. */
@@ -98,13 +97,13 @@ enum SoundFadeMode {
     SOUND_FADE_NONE = 0,
     SOUND_FADE_UP = 1,   /* a step up at each update */
     SOUND_FADE_DOWN = 2, /* a step down at each update */
-    SOUND_FADE_DONE = 3  /* the target is reached */
+    SOUND_FADE_DONE = 3  /* no further step to take, also just after a reset */
 };
 
 /* Audio fade and parameter-ramp state for the sequence and CD stream tasks.
  * reset_audio_status calls initialize_audio_ramp_defaults, installs callbacks and sets task-specific limits. */
 typedef struct SoundTask {
-    /* 0x00 */ sound_task_callback_fn callback; /* applies changed audio values; invoked after each active fade/ramp update */
+    /* 0x00 */ sound_task_callback_fn callback; /* applies changed audio values; called after each step of a fade or ramp, except the last step of a fade-out */
     /* 0x04 */ int fade_mode; /* primary fade: enum SoundFadeMode */
     /* 0x08 */ short fade_level; /* current primary fade value */
     /* 0x0A */ short fade_target; /* upper target for the increasing primary fade */

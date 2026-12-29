@@ -2,11 +2,11 @@
 #include "shared/game_work.h"
 #include "engine/util.h"
 
-/* Copies the position that the view slot's data word points to into the camera position. The sibling
+/* View slot callback: copies the position that the work's vector points to into the camera position. The sibling
  * copy_camera_position_from_object reads an ObjectPosition. */
-void copy_view_source_position(struct Vec3s **source)
+void copy_view_source_position(ViewSlotWork *work)
 {
-    struct Vec3s *position = *source;
+    struct Vec3s *position = work->vector;
 
     g_game_work.view.camera_position.vx = position->x;
     g_game_work.view.camera_position.vy = position->y;

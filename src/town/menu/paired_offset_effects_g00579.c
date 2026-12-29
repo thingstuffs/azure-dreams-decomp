@@ -8,9 +8,9 @@
 #include "town/scene/collision.h"
 
 /* Tips the sprite about X, faster each call; on reaching a quarter turn it creates the paired effects. */
-void advance_effect_ramp_and_spawn_pair(TownObjectRecord *object, ObjectPosition *position, IntVector3 *origin, SpriteFrameState *sprite) {
-    object->unk_90 += 4;
-    sprite->angle_x += object->unk_90;
+void advance_effect_ramp_and_spawn_pair(TownObjectRecord *object, ObjectPosition *unused_object, IntVector3 *origin, SpriteFrameState *sprite) {
+    object->work_90 += 4;
+    sprite->angle_x += object->work_90;
     if (sprite->angle_x >= ANGLE_QUARTER_TURN) {
         sprite->angle_x = ANGLE_QUARTER_TURN;
     }
@@ -28,7 +28,7 @@ void create_paired_offset_effects(TownObjectRecord *owner, TownObjectRecord *eff
     s32 y_component;
     s32 z_component;
     u32 offset_sum;
-    ObjectNodeHeader *first_object;
+    ObjectNodeHeader *object;
     TownObjectRecord *object_body;
     ObjectPosition *first_y_data;
     ObjectPosition *first_z_data;
@@ -40,26 +40,26 @@ void create_paired_offset_effects(TownObjectRecord *owner, TownObjectRecord *eff
     bounds = effect->collider.head.bounds;
     position.y.v = origin->y + bounds->offset_y + bounds->size_y;
     position.z.v = origin->z;
-    first_object = create_preset_sprite_object(&position);
-    first_object->position->velocity_x.v = WORLD_UNITS(1);
-    first_y_data = first_object->position;
+    object = create_preset_sprite_object(&position);
+    object->position->velocity_x.v = WORLD_UNITS(1);
+    first_y_data = object->position;
     y_component = first_y_data->velocity_y.v;
     first_y_data->velocity_y.v = (y_component / 4);
-    first_z_data = first_object->position;
+    first_z_data = object->position;
     z_component = first_z_data->velocity_z.v;
     first_z_data->velocity_z.v = (z_component / 4);
-    object_body = NODE_BODY(first_object);
-    object_body->unk_90 = 0;
+    object_body = NODE_BODY(object);
+    object_body->work_90 = 0;
     spawn_person_radial_effects(&position);
     second_bounds = effect->collider.head.bounds;
     position.x.v = origin->x - ((second_bounds->offset_y
         + second_bounds->size_y) / 3);
-    first_object = create_preset_sprite_object(&position);
-    first_object->position->velocity_x.v = WORLD_UNITS(-1) / 2;
-    second_y_data = first_object->position;
+    object = create_preset_sprite_object(&position);
+    object->position->velocity_x.v = WORLD_UNITS(-1) / 2;
+    second_y_data = object->position;
     second_y_data->velocity_y.v = (second_y_data->velocity_y.v / 3);
-    object_body = NODE_BODY(first_object);
-    object_body->unk_90 = 0;
+    object_body = NODE_BODY(object);
+    object_body->work_90 = 0;
     spawn_person_radial_effects(&position);
     owner->state_callback = update_three_axis_scale_effect;
     owner->timer = 0xA;

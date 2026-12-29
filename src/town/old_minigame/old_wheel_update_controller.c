@@ -13,16 +13,17 @@
 #include "town/scene/value_total_data.h"
 #include "shared/direction.h"
 #include "shared/pad_state.h"
-/* Updates the betting game, its animations, and payout or refund coins. */
+
+enum { WHEEL_COIN_KIND_COUNT = 3 };
+
+/* Runs the older casino wheel game: the bet and the spin, coins thrown out on a win, and a cancelled bet credited
+ * back. */
 void old_wheel_update_controller(BettingGame *game) {
     BettingPayout payout;
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
     s16 hundreds;
     s16 tens;
     s16 ones;
-    s32 next_kind;
-    s32 next_coin;
-    s32 state_or_buttons;
     void **sprite_entry;
     s32 column_offset;
     ObjectNodeHeader *round_handle;
@@ -34,39 +35,28 @@ void old_wheel_update_controller(BettingGame *game) {
     s32 payout_or_index;
     u16 rotation;
     u16 initial_flags;
-    s16 payout_delay;
-    s16 finish_delay;
-    s16 repeat_delay;
-    s16 spin_delay;
-    s16 move_delay;
-    u16 result_delay;
-    s32 flags_or_z;
-    s32 state_or_x;
     DevkitGameWork *input;
     TownPlayerRecord *player;
     SpriteFrameState *sprite_data;
     BettingWheel *wheel;
-    ObjectNodeHeader *sprite;
+    ObjectNodeHeader *sign_node;
     BettingSign *sign;
 
     input = &devkit_game_work;
     player = &devkit_player_record;
-    state_or_buttons = game->state;
     wheel = NODE_BODY(game->center);
     switch (game->state) {
     case WHEEL_RESET:
         initial_flags = game->flags;
-        D_802BC5C8[0] = 1;
+        devkit_camera_height_mode[0] = 1;
         game->selection = WHEEL_NO_FIELD;
         game->bet_units = 0;
         game->bet = 0;
         game->flags = initial_flags & (0xFFFF & ~WHEEL_ROUND_OVER);
         initialize_town_context_action_802441A4();
         SD_Call_80058F88(0x700);
-        flags_or_z = game->flags;
-        state_or_x = WHEEL_CHOOSE;
-        game->state = state_or_x;
-        game->flags = flags_or_z & (0xFFFF & ~WHEEL_BET_COUNTED);
+        game->state = WHEEL_CHOOSE;
+        game->flags &= (0xFFFF & ~WHEEL_BET_COUNTED);
         payout.coin.state = WHEEL_COIN_SHOW_COUNT;
         payout.coin.game = game;
         payout.coin.kind = 2;
@@ -77,27 +67,23 @@ void old_wheel_update_controller(BettingGame *game) {
                 payout.position.velocity_x.v = payout.position.velocity_y.v
                     = payout.position.velocity_z.v = 0;
                 column_offset = payout.coin.kind << 0x16;
-                state_or_x = 0x05200000 - column_offset;
-                payout.position.x.v = state_or_x;
-                flags_or_z = 0 - (payout.coin.stack_index << 0x13);
-                payout.position.z.v = flags_or_z;
+                payout.position.x.v = WORLD_UNITS(0x520) - column_offset;
+                payout.position.z.v = -(payout.coin.stack_index << 0x13);
                 old_wheel_create_bouncing_pickup(&payout.coin, &payout.position);
-                next_coin = --payout.coin.stack_index;
-            } while (next_coin >= 0);
-            next_kind = --payout.coin.kind;
-        } while (next_kind >= 0);
+            } while (--payout.coin.stack_index >= 0);
+        } while (--payout.coin.kind >= 0);
         sprite_index = 2;
         sprite_scale = ONE;
         sprite_entry = betting_game_score_sprite_sources_end;
         do {
-            sprite = allocate_list_node_800374FC(0x112, &old_minigame_node_list);
-            if (sprite != NULL) {
-                sprite_data = sprite->sprite;
-                sprite->update_callback = old_wheel_update_hovering_sprite;
-                register_node_8003BC18(sprite, project_sprite_chain_8003C558);
-                sprite->position->x.v = (sprite_index << 0x17) + 0x04600000;
-                sprite->position->y.v = WORLD_UNITS(0x360);
-                sprite->position->z.v = WORLD_UNITS(-0x200);
+            sign_node = allocate_list_node_800374FC(NODE_WITH_ANIMATION, &old_minigame_node_list);
+            if (sign_node != NULL) {
+                sprite_data = sign_node->sprite;
+                sign_node->update_callback = old_wheel_update_hovering_sprite;
+                register_node_8003BC18(sign_node, project_sprite_chain_8003C558);
+                sign_node->position->x.v = (sprite_index << 0x17) + 0x04600000;
+                sign_node->position->y.v = WORLD_UNITS(0x360);
+                sign_node->position->z.v = WORLD_UNITS(-0x200);
                 sprite_data->scale_y = sprite_scale;
                 sprite_data->scale_x = sprite_scale;
                 sprite_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -105,7 +91,7 @@ void old_wheel_update_controller(BettingGame *game) {
                 sprite_data->frame_index = 0;
                 sprite_data->frame_ticks = 0;
                 sprite_data->color.word = COLOR_NEUTRAL;
-                sign = NODE_BODY(sprite);
+                sign = NODE_BODY(sign_node);
                 sign->game = game;
             }
             sprite_index--;
@@ -134,8 +120,7 @@ void old_wheel_update_controller(BettingGame *game) {
         break;
     case WHEEL_BET:
         if (input->buttons & (PAD_UP | PAD_DOWN)) {
-            repeat_delay = game->timer--;
-            if (repeat_delay < 0) {
+            if (game->timer-- < 0) {
                 game->timer = 0;
             }
         } else {
@@ -151,8 +136,7 @@ void old_wheel_update_controller(BettingGame *game) {
             game->bet -= 1000;
         }
         game->bet_units = game->bet / 1000;
-        state_or_buttons = input->pressed_buttons;
-        if (state_or_buttons & PAD_CIRCLE) {
+        if (input->pressed_buttons & PAD_CIRCLE) {
             if (game->bet > 0) {
                 game->state = WHEEL_TWIRL;
                 game->timer = 9;
@@ -168,18 +152,16 @@ void old_wheel_update_controller(BettingGame *game) {
         break;
     case WHEEL_TWIRL:
         player->facing = (player->facing + ANGLE_STEP) & ANGLE_MASK;
-        spin_delay = --game->timer;
-        if (spin_delay <= 0) {
+        if (--game->timer <= 0) {
             game->timer = 0xA;
-            town_motion_state.velocity_x.v = (0x03600000 - town_motion_state.x.v) / game->timer;
-            town_motion_state.velocity_y.v = (0x02A00000 - town_motion_state.y.v) / game->timer;
+            town_motion_state.velocity_x.v = (WORLD_UNITS(0x360) - town_motion_state.x.v) / game->timer;
+            town_motion_state.velocity_y.v = (WORLD_UNITS(0x2A0) - town_motion_state.y.v) / game->timer;
             game->state = WHEEL_TWIRL_ACROSS;
         }
         break;
     case WHEEL_TWIRL_ACROSS:
         player->facing = (player->facing + ANGLE_STEP) & ANGLE_MASK;
-        move_delay = --game->timer;
-        if (move_delay <= 0) {
+        if (--game->timer <= 0) {
             town_motion_state.x.v = WORLD_UNITS(0x360);
             town_motion_state.y.v = WORLD_UNITS(0x2A0);
             town_motion_state.velocity_z.v = WORLD_UNITS(24);
@@ -297,10 +279,9 @@ void old_wheel_update_controller(BettingGame *game) {
         }
         break;
     case WHEEL_RIDE:
-        town_motion_state.x.v = (rsin_8006A3A4(0x1000 - game->timer) * 0xA00) + 0x03600000;
-        town_motion_state.y.v = (rcos_8006A470(0x1000 - game->timer) * 0xA00) + 0x03600000;
-        result_delay = --game->frame;
-        if ((result_delay << 0x10) == 0) {
+        town_motion_state.x.v = (rsin_8006A3A4(ANGLE_FULL_TURN - game->timer) * 0xA00) + WORLD_UNITS(0x360);
+        town_motion_state.y.v = (rcos_8006A470(ANGLE_FULL_TURN - game->timer) * 0xA00) + WORLD_UNITS(0x360);
+        if (--game->frame == 0) {
             apply_global_scene_value_802445FC(devkit_button_transition_direction_frames);
         }
         if (wheel->phase == WHEEL_SPIN_STANDS) {
@@ -322,8 +303,7 @@ void old_wheel_update_controller(BettingGame *game) {
             game->bet_units = 0;
             game->flags |= WHEEL_BET_COUNTED;
         }
-        payout_delay = --game->timer;
-        if ((payout_delay <= 0) && (game->flags & WHEEL_BET_COUNTED)) {
+        if ((--game->timer <= 0) && (game->flags & WHEEL_BET_COUNTED)) {
             game->timer = 0xF0;
             payout_or_index = game->bet * game->odds / 1000;
             ones = payout_or_index % 10;
@@ -355,14 +335,14 @@ void old_wheel_update_controller(BettingGame *game) {
             if (coin_count > 0) {
                 do {
                     for (;;) {
-                        payout.coin.kind = rand_80071494() % 3;
+                        payout.coin.kind = rand_80071494() % WHEEL_COIN_KIND_COUNT;
                         if (payout.remaining[payout.coin.kind] > 0) {
                             payout.remaining[payout.coin.kind]--;
                             break;
                         }
                     }
                     payout.position.x.v = WORLD_UNITS(0x360);
-                    coin_angle = (payout_or_index << 0xC) / coin_count;
+                    coin_angle = (payout_or_index * ANGLE_FULL_TURN) / coin_count;
                     payout_or_index++;
                     payout.position.y.v = WORLD_UNITS(0x360);
                     payout.position.z.v = WORLD_UNITS(-128);
@@ -377,8 +357,7 @@ void old_wheel_update_controller(BettingGame *game) {
         break;
     }
     case WHEEL_PAY_OUT:
-        finish_delay = --game->timer;
-        if (finish_delay <= 0) {
+        if (--game->timer <= 0) {
             set_advance_inner_value_callback_80232A08(betting_round_handle[0]);
             game->state = WHEEL_RESET;
             game->flags |= WHEEL_ROUND_OVER;

@@ -8,22 +8,23 @@
 #include "town/scene/motion.h"
 #include "town.h"
 #include "town/data.h"
+#include "shared/town_building_ids.h"
 
 
 /* Return the weapon shop response; once the entry's flag is set, the gym response, which also sets F_gym_build, or
  * another one if a building slot already holds 8. */
-s32 *select_weapon_shop_response_and_flag_gym(SceneObjectSet *set, s32 unused, s32 selection) {
-    s32 *record;
-    s32 *result;
+u8 *select_weapon_shop_response_and_flag_gym(SceneObjectSet *set, s32 unused, s32 selection) {
+    u8 *response;
+    u8 *result;
 
-    record = update_entry_flags_and_get_response(&weapon_shop_gym_build_response_entries, weapon_shop_required_entry_flags, set, selection);
-    result = record;
-    if (resolve_entry_flag(&weapon_shop_gym_build_response_entries, set, selection) != 0) {
-        if (is_building_in_slot_first_byte(8) != 0) {
-            result = &weapon_shop_gym_build_skipped_response;
+    response = update_entry_flags_and_get_response(weapon_shop_gym_build_response_entries, weapon_shop_required_entry_flags, set, selection);
+    result = response;
+    if (resolve_entry_flag(weapon_shop_gym_build_response_entries, set, selection) != 0) {
+        if (is_building_in_slot_first_byte(TOWN_BUILDING_GYM) != 0) {
+            result = weapon_shop_gym_build_skipped_response;
         } else {
             set_script_flag_bit(F_gym_build);
-            result = &weapon_shop_gym_build_response;
+            result = weapon_shop_gym_build_response;
         }
     }
     return result;

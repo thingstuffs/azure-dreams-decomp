@@ -43,7 +43,8 @@ typedef struct MeshEffectObjectBody {
     u8 y;
     u16 height;
 } MeshEffectObjectBody;
-/* Owner link stored by the vertically-offset sprite effect's updater. */
+/* Body of the sprite that create_owner_offset_sprite_effect makes: the spell whose child_updates it counts up each
+ * tick. */
 typedef struct OwnerLinkedSpriteEffectBody {
     PlacedEffectSpellBody *owner;
 } OwnerLinkedSpriteEffectBody;
@@ -109,7 +110,7 @@ typedef struct RandomRadialVectorEffectBody {
 
 void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
-void create_random_radial_vector_effect(s32 radius, s32 initial_value, s16 extent, s16 x, s16 y, s16 z);
+void create_random_radial_vector_effect(s32 radius, s32 color, s16 intensity, s16 x, s16 y, s16 z);
 void clear_listed_tile_flags(void);
 s32 mark_fading_tiles_along_direction(s16 scan_direction, s32 start_x, s32 start_y);
 
@@ -167,9 +168,10 @@ void update_thunder_blade_spell(TargetTintWork *body);
 s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y);
 void mark_tiles_in_view_direction(void);
 
-/* Wave body built by the projectile impact (allocate_flagged_object_node(0x212)): its 0x60 levels are the
- * per-row displacement amplitudes, rotation_angle the starting sine phase and phase_step the phase step per
- * strip. Allocating the node clears the body, so a zero wave_axis displaces rows and a nonzero one columns. */
+/* Wave body built by the projectile impact (allocate_flagged_object_node(0x212)): its 0x60 levels are the per-row
+ * displacement amplitudes, rotation_angle the starting sine phase and phase_step the phase step from edge to edge,
+ * two of them to a strip. Allocating the node clears the body, so a zero wave_axis displaces rows and a nonzero one
+ * columns. */
 /* View of the wave particle body used by this overlay's update callbacks. */
 typedef struct ParticleState {
     s16 phase;
@@ -196,9 +198,9 @@ typedef struct ParticleState {
 struct CentralChildEffectState;
 s32 draw_linked_sprite_parts_as_quads(struct CentralChildEffectState *payload, ObjectPosition *position, SpriteFrameState *render_state);
 struct PointRecord;
-s32 queue_projected_points_with_additive_blend(struct PointRecord *item_data, struct ObjectPosition *coords, struct SpriteFrameState *unused_sprite);
+s32 queue_projected_points_with_additive_blend(struct PointRecord *point, struct ObjectPosition *coords, struct SpriteFrameState *unused_sprite);
 void build_visible_tile_quads(MeshEffectObjectBody *tiles, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-void update_owner_linked_sprite_effect(OwnerLinkedSpriteEffectBody *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void update_owner_linked_sprite_effect(OwnerLinkedSpriteEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* Functions and data declared for other files. */
 void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
@@ -207,11 +209,11 @@ void render_map_cell_mesh(void);
 #include "shared/dungeon_effect_views.h"
 void lower_and_fade_effect_point(PointRecord *point, ObjectPosition *position);
 
-void try_apply_wind_protection(ActorRecord *target, s32 effect_arg, ActorRecord *caster);
+void try_apply_wind_protection(ActorRecord *target, s32 variant, ActorRecord *caster);
 
 void create_interpolated_line_effect(PlacedEffectSpellBody *spell, ObjectPosition *start_pos, ObjectPosition *end_pos);
 
-void append_coordinate_record(s32 x, s32 y, s32 value, s32 store_value);
+void append_coordinate_record(s32 x, s32 y, s32 height, s32 fade_with_height);
 s16 round_sampled_height_to_cell_boundary(s32 grid_x, s32 grid_y);
 
 /* Spell state for movement toward a target and its delayed attack. */
@@ -319,12 +321,12 @@ void func_800257B8(void);
 struct ObjectNodeHeader;
 void create_radial_spell_vertex_strip(struct ObjectNodeHeader *line);
 s32 draw_shaded_rotating_vertex_strip(ShadedVertexStripRecord *strip);
-void update_timed_movement_sequence(InterpolatedLineBody *entity);
+void update_timed_movement_sequence(InterpolatedLineBody *line);
 
 void create_expand_fade_sprite_effect(void);
 s32 queue_gouraud_textured_quad(s32 color0, s32 color1, s32 color2, s32 color3);
 s32 queue_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vertex_color2);
 
 #include "shared/object_node.h"
-void create_random_angle_sprite_effect(ObjectNodeHeader *object_value, u16 *spell_context);
+void create_random_angle_sprite_effect(ObjectNodeHeader *source_node, u16 *spell_context);
 #endif

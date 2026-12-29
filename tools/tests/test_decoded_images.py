@@ -157,6 +157,18 @@ class BindingIdentityTests(unittest.TestCase):
         source = 'live(); /* stale */ // old\n "quoted"; \'x\'; continuously_\\\nspelled();'
         self.assertEqual(bindings.source_identifiers(source), {'live', 'continuously_spelled'})
 
+    def test_names_of_called_header_inlines_count_as_spelled(self):
+        files = {
+            'src/menu.c': '#include "menu.h"\nvoid close_menu(Node *node)\n{\n    remove_node(node);\n}\n',
+            'include/menu.h': 'static inline void mark_pending(void)\n{\n    if (1) {\n        pending_flags |= 1;\n    }\n}\n\n'
+                              'static inline void remove_node(Node *node)\n{\n    mark_pending();\n}\n\n'
+                              'static inline void not_called(void)\n{\n    stale_name = 0;\n}\n\n'
+                              'extern int only_declared;\n',
+        }
+        names = bindings.called_names('src/menu.c', files.get)
+        self.assertLessEqual({'close_menu', 'remove_node', 'mark_pending', 'pending_flags'}, names)
+        self.assertTrue(names.isdisjoint({'not_called', 'stale_name', 'only_declared'}))
+
     def test_aliases_cannot_bind_the_same_emitted_symbol_to_different_targets(self):
         with self.assertRaisesRegex(ValueError, 'conflicting decoded binding spellings'):
             bindings.emitted_keys({'source_name': 4, 'emitted_name': 8}, {'source_name': 'emitted_name'})

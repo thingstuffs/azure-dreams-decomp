@@ -7,11 +7,11 @@
 /* Clear the display flag after the delay and remove the text when the linked sequence finishes. */
 void retire_delayed_scene_text_on_completion(TextGlyphBody *text) {
     s16 state;
-    TownCollectionSequence *status_data;
+    TownCollectionSequence *sequence;
     u16 flags;
 
     state = text->state;
-    status_data = text->owner;
+    sequence = text->owner;
     switch (state) {
     case 0:
         text->timer--;
@@ -23,7 +23,7 @@ void retire_delayed_scene_text_on_completion(TextGlyphBody *text) {
         text->flags = flags; text->state++;
         break;
     case 1:
-        if (status_data->flags & TOWN_COLLECTION_FINISHED) {
+        if (sequence->flags & TOWN_COLLECTION_FINISHED) {
             NODE_MARK_REMOVE(text);
         }
         break;

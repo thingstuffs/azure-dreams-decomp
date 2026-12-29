@@ -5,7 +5,7 @@
 /* Initializes four pairs of records from card_dialog_frame_flags and marks the final pair. */
 ColorCommand *init_frame_primitive_pairs(ColorCommand *buffer, struct CardDevDialogDisplay *dialog)
 {
-    u8 values[4];
+    u8 corner_flags[4];
     s32 i;
     u32 width;
     u32 height;
@@ -14,7 +14,7 @@ ColorCommand *init_frame_primitive_pairs(ColorCommand *buffer, struct CardDevDia
     ColorCommand *record;
 
     record = buffer;
-    __builtin_memcpy(values, card_dialog_frame_flags, sizeof(values));
+    __builtin_memcpy(corner_flags, card_dialog_frame_flags, sizeof(corner_flags));
     width = 2;
     height = 2;
     outer_width = width + 10;
@@ -23,7 +23,7 @@ ColorCommand *init_frame_primitive_pairs(ColorCommand *buffer, struct CardDevDia
         record->height = (height + 8) >> 1;
         record->code = GPU_LINE_F3;
         record->color = 0x101010;
-        record->flags = values[i];
+        record->flags = corner_flags[i];
         record++;
 
         record->width = outer_width / 2;
@@ -32,7 +32,7 @@ ColorCommand *init_frame_primitive_pairs(ColorCommand *buffer, struct CardDevDia
         record->height = outer_height >> 1;
         record->code = GPU_LINE_F3;
         record->color = 0x101010;
-        record->flags = values[i];
+        record->flags = corner_flags[i];
         record++;
     }
     record[-2].flags |= DISPLAY_LAST;

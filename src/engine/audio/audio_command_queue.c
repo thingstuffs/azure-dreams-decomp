@@ -3,10 +3,10 @@
 #include "engine/entity.h"
 #include "slus.h"
 
-/* Pass the low 16 flag bits to the event handler and return its signed halfword result. */
-short SD_Call(int flags)
+/* Queue the low 16 bits of command as an audio command; return 0, or -1 if the queue is full. */
+short SD_Call(int command)
 {
-    return enqueue_audio_command(flags);
+    return enqueue_audio_command(command);
 }
 
 /* Append a value to the counted array; return -1 if its 32 slots are full, otherwise 0. */

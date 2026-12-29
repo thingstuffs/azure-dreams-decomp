@@ -11,15 +11,15 @@
  * effects and talents. */
 void apply_entity_effects(FamiliarRecord *creature)
 {
-    s32 effect_flags;
-    s32 boosted_stat;
+    s32 appearance_talents;
+    s32 effect_or_stat;
 
     {
         s32 scale_flags;
 
         creature->turn_speed = 0x100;
         scale_flags = creature->talent_flags;
-        creature->unk_87 = 0x10;
+        creature->speed_scale = 0x10;
         if (scale_flags & TALENT_QUICK) {
             s32 base_scale;
             u8 read_scale;
@@ -29,58 +29,58 @@ void apply_entity_effects(FamiliarRecord *creature)
             read_scale = (u32)(*(s32 *)&creature->accuracy) >> 24;
             creature->turn_speed = base_scale * 2;
             read_scale *= 2;
-            creature->unk_87 = read_scale;
+            creature->speed_scale = read_scale;
         }
     }
 
     {
 
-        boosted_stat = get_entity_effect_value(creature, STATUS_SPEED);
-        if (boosted_stat > 0) {
+        effect_or_stat = get_entity_effect_value(creature, STATUS_SPEED);
+        if (effect_or_stat > 0) {
             creature->turn_speed = (u16)creature->turn_speed * 2;
-            creature->unk_87 = creature->unk_87 * 2;
-        } else if (boosted_stat < 0) {
+            creature->speed_scale = creature->speed_scale * 2;
+        } else if (effect_or_stat < 0) {
             creature->turn_speed >>= 1;
-            creature->unk_87 = creature->unk_87 >> 1;
+            creature->speed_scale = creature->speed_scale >> 1;
         }
     }
 
     if (creature->talent_flags & TALENT_HP_INCREASED) {
-        boosted_stat = creature->level_max_hp * 2;
-        if (boosted_stat >= 0x100) {
-            boosted_stat = 0xFF;
+        effect_or_stat = creature->level_max_hp * 2;
+        if (effect_or_stat >= 0x100) {
+            effect_or_stat = 0xFF;
         }
-        creature->max_hp = boosted_stat;
+        creature->max_hp = effect_or_stat;
     } else {
         creature->max_hp = creature->level_max_hp;
     }
 
     if (creature->talent_flags & TALENT_MP_INCREASED) {
-        boosted_stat = creature->level_max_mp * 2;
-        if (boosted_stat >= 0x100) {
-            boosted_stat = 0xFF;
+        effect_or_stat = creature->level_max_mp * 2;
+        if (effect_or_stat >= 0x100) {
+            effect_or_stat = 0xFF;
         }
-        creature->max_mp = boosted_stat;
+        creature->max_mp = effect_or_stat;
     } else {
         creature->max_mp = creature->level_max_mp;
     }
 
     if (creature->talent_flags & TALENT_STRENGTH_INCREASED) {
-        boosted_stat = creature->attack * 2;
-        if (boosted_stat >= 0x100) {
-            boosted_stat = 0xFF;
+        effect_or_stat = creature->attack * 2;
+        if (effect_or_stat >= 0x100) {
+            effect_or_stat = 0xFF;
         }
-        creature->base_attack = boosted_stat;
+        creature->base_attack = effect_or_stat;
     } else {
         creature->base_attack = creature->attack;
     }
 
     if (creature->talent_flags & TALENT_HARD) {
-        boosted_stat = creature->defense * 2;
-        if (boosted_stat >= 0x100) {
-            boosted_stat = 0xFF;
+        effect_or_stat = creature->defense * 2;
+        if (effect_or_stat >= 0x100) {
+            effect_or_stat = 0xFF;
         }
-        creature->base_defense = boosted_stat;
+        creature->base_defense = effect_or_stat;
     } else {
         creature->base_defense = creature->defense;
     }
@@ -91,11 +91,11 @@ void apply_entity_effects(FamiliarRecord *creature)
         for (slot_index = 2; slot_index >= 0; slot_index--) {
             if (creature->abilities[slot_index].id != 0) {
                 if (creature->talent_flags & TALENT_MAGIC_ATTACK_INCREASED) {
-                    boosted_stat = creature->abilities[slot_index].stored_level * 2;
-                    if (boosted_stat >= 0x64) {
-                        boosted_stat = 0x63;
+                    effect_or_stat = creature->abilities[slot_index].stored_level * 2;
+                    if (effect_or_stat >= 0x64) {
+                        effect_or_stat = 0x63;
                     }
-                    creature->abilities[slot_index].effective_level = boosted_stat;
+                    creature->abilities[slot_index].effective_level = effect_or_stat;
                 } else {
                     creature->abilities[slot_index].effective_level = creature->abilities[slot_index].stored_level;
                 }
@@ -148,9 +148,9 @@ void apply_entity_effects(FamiliarRecord *creature)
         creature->property_flags &= ~0x1000;
     }
 
-    effect_flags = creature->talent_flags;
-    if ((effect_flags & TALENT_KEEPS_APPEARANCE) && (creature->species >= MONSTER_DRAGON && creature->species <= MONSTER_MAXIMUM) &&
+    appearance_talents = creature->talent_flags;
+    if ((appearance_talents & TALENT_KEEPS_APPEARANCE) && (creature->species >= MONSTER_DRAGON && creature->species <= MONSTER_MAXIMUM) &&
         (creature->carried_item.subtype != ITEM_LEVA_FRUIT)) {
-        creature->talent_flags = effect_flags & ~TALENT_KEEPS_APPEARANCE;
+        creature->talent_flags = appearance_talents & ~TALENT_KEEPS_APPEARANCE;
     }
 }

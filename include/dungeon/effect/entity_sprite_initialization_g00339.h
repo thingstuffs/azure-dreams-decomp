@@ -7,7 +7,7 @@
 
 struct ObjectNodeHeader;
 struct SpriteFrameState;
-/* Entity sprite initialization shared declarations. */
+/* Place Manoeva at the center of its tile, initialize its sprite and count it on the tile for its side. */
 
 #include "common.h"
 #include "shared/entity.h"

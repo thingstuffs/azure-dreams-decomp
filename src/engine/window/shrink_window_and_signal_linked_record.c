@@ -7,9 +7,10 @@
 
 typedef void (*AttachedWindowHandler)(AttachedMessageWindowBody *, ObjectPosition *, SpriteFrameState *);
 
-/* Each attached-window update forwards the node position and sprite to its current handler. */
+/* Unless removed, starts fading and shrinking on a close request, then runs the window's handler and updates its
+ * extents. */
 void dispatch_window_fade_and_update_extents(AttachedMessageWindowBody *window, ObjectPosition *position, SpriteFrameState *sprite) {
-    if (unlink_cursor_when_finished(&window->head) == 0) {
+    if (unlink_window_part_when_asked(&window->head) == 0) {
         if (window->head.active != 0) {
             if (window->head.parent->child_state[window->head.index] == WINDOW_PART_CLOSE) {
                 begin_fade_to_black();

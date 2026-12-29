@@ -10,7 +10,7 @@ typedef struct CardSaveSlot {
      * screens (layout_slot_window_entries, card_build_selected_slot_details) test the word whole. */
     union {
         s32 word; /* nonzero when the save was made in the dungeon */
-        struct { s16 dungeon_save_marker; s16 resume_in_dungeon; } parts;
+        struct { s16 dungeon_save_marker; s16 dungeon_exit_pending; } parts;
     } saved_mode;
     char title[0x10]; /* the player's name */
     u32 play_frames;
@@ -23,19 +23,9 @@ typedef struct CardSaveSlot {
     u8 pad_38[0x48];
 } CardSaveSlot;
 
-/* Slot title and numeric detail as the devkit screens read them through a symbol 12 bytes into each cached
- * header, with the same 128-byte stride; the full table bound is unknown. */
-typedef struct CardDevSlotDetail {
-    u8 title[0x20];
-    s32 tower_entry_count;
-    u8 pad_24[0x5C];
-} CardDevSlotDetail;
-
 /* The devkit card server clears 0x280 bytes and scans five 0x80-byte headers. */
 extern CardSaveSlot card_slot_header_cache[5];
 
 extern CardSaveSlot card_save_slot_metadata[];
-
-extern CardDevSlotDetail card_slot_detail_records[];
 
 #endif

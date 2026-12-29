@@ -4,11 +4,13 @@
 #include "town/map/variant_data.h"
 #include "shared/game_state.h"
 
+enum { BUILDING_PAIR_COUNT = 5 };
+
 /* Stores a normalized code in its designated slot, avoiding duplicate code 9 entries. */
 void store_normalized_building_code(s32 code) {
     s8 stored_code;
     TownFiveWords slot_ids;
-    s32 scan_count;
+    s32 list_index;
 
     stored_code = code;
     slot_ids = building_pair_indices;
@@ -21,15 +23,15 @@ void store_normalized_building_code(s32 code) {
     case 42:
     case 43:
         stored_code = TOWN_BUILDING_ARCADE;
-        scan_count = 0;
+        list_index = 0;
         do {
-            if (GAME_STATE->building_slots[slot_ids.lot_indices[scan_count]][0] == TOWN_BUILDING_ARCADE) return;
-            if (GAME_STATE->building_slots[slot_ids.lot_indices[scan_count]][1] == TOWN_BUILDING_ARCADE) return;
-            scan_count += 1;
-        } while (scan_count < 5);
-        for (scan_count = 0; scan_count < 5; scan_count++) {
-            if (GAME_STATE->building_slots[slot_ids.lot_indices[scan_count]][1] == 0) {
-                GAME_STATE->building_slots[slot_ids.lot_indices[scan_count]][1] = stored_code;
+            if (GAME_STATE->building_slots[slot_ids.lot_indices[list_index]][0] == TOWN_BUILDING_ARCADE) return;
+            if (GAME_STATE->building_slots[slot_ids.lot_indices[list_index]][1] == TOWN_BUILDING_ARCADE) return;
+            list_index += 1;
+        } while (list_index < BUILDING_PAIR_COUNT);
+        for (list_index = 0; list_index < BUILDING_PAIR_COUNT; list_index++) {
+            if (GAME_STATE->building_slots[slot_ids.lot_indices[list_index]][1] == 0) {
+                GAME_STATE->building_slots[slot_ids.lot_indices[list_index]][1] = stored_code;
                 return;
             }
         }
@@ -72,7 +74,7 @@ void store_normalized_building_code(s32 code) {
     case TOWN_BUILDING_FOUNTAIN:
         GAME_STATE->building_slots[TOWN_LOT_FOUNTAIN][1] = stored_code;
         return;
-    case 15:
+    case TOWN_BUILDING_CLINIC:
     case TOWN_BUILDING_HOSPITAL:
         GAME_STATE->building_slots[TOWN_LOT_HOSPITAL][1] = stored_code;
         return;

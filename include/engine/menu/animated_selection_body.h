@@ -2,26 +2,23 @@
 #define ENGINE_MENU_ANIMATED_SELECTION_BODY_H
 
 #include "common.h"
+#include "shared/menu_display.h"
+#include "shared/object_node.h"
 
-struct ObjectNodeHeader;
-struct ObjectPosition;
-struct MenuDisplayNode;
 struct ActorRecord;
 
-/* The menu sorts and relinks these pool nodes. Their sprite slots refer to
- * display records whose blocks supply X, Y, depth and shade. */
-typedef struct AnimatedSelectionEntry {
-    struct ObjectNodeHeader *next;
-    struct ObjectNodeHeader **pprev;
-    struct ObjectPosition *position;
-    struct MenuDisplayNode *display;
-} AnimatedSelectionEntry;
+/* The display chain of a menu entry. allocate_menu_entry_object stores the head of the chain in the sprite slot of the node
+ * and registers the drawer that walks it, so the slot holds no frame state here. */
+static inline MenuDisplayNode *menu_entry_display_head(ObjectNodeHeader *entry)
+{
+    return (MenuDisplayNode *)entry->sprite;
+}
 
 /* The destructor releases three entries. The constructor lists the actors at
  * +0x10 and fills the node slots according to the selected three-byte row. */
 typedef struct AnimatedSelectionMenuBody {
     void (*animate)(struct AnimatedSelectionMenuBody *);
-    AnimatedSelectionEntry *entries[3];
+    struct ObjectNodeHeader *entries[3]; /* status panels: the sprite slot of each node holds the head of its display chain */
     struct ActorRecord *actors[3];
     u8 pad_1C[4];
     s32 spacing;

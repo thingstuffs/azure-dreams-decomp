@@ -10,7 +10,7 @@ struct SpritePartTexture;
 struct RECT;
 
 /* alloc_parsed_string.c */
-void *alloc_parsed_string(char *text, int parse_arg);
+void *alloc_parsed_string(char *text, int style);
 void *func_8004E928(char *text, int parse_arg);
 
 /* build_positioned_text_glyphs.c */
@@ -20,7 +20,7 @@ union CommandSlot *build_positioned_text_glyphs(struct SpritePartTexture *glyphs
 struct SpritePartTexture *decode_glyph_fields(struct SpritePartTexture *glyph, s32 code);
 
 /* initialize_styled_glyph_rectangle.c */
-void initialize_styled_glyph_rectangle(s32 data_id, s32 style_flags, struct SpritePartTexture *glyph);
+void initialize_styled_glyph_rectangle(s32 glyph_id, s32 style_flags, struct SpritePartTexture *glyph);
 
 /* draw_double_byte_text.c */
 void draw_double_byte_text(u8 *text, s16 start_x, s16 start_y);
@@ -50,7 +50,7 @@ s32 is_sound_mode_unblocked(void);
 char *convert_string_digits_to_small_glyphs(char *string);
 
 /* set_glyph_style_index.c */
-void set_style_for_tagged_glyph_entries(struct SpritePartTexture *entries, s32 process_arg);
+void set_style_for_tagged_glyph_entries(struct SpritePartTexture *entries, s32 style_index);
 
 /* set_object_and_global_removal_flag.c */
 void set_object_and_global_removal_flag(struct ObjectNodeHeader *node);
@@ -67,7 +67,7 @@ char *write_char_pair(char *buffer, char *code, s32 slot_index);
 /* Functions and data declared for other files. */
 #include "shared/gpu_packets.h"
 #include "shared/menu_display.h"
-void init_menu_display_node_from_defaults(MenuDisplayNode *entity, MenuDisplayBlock *main_data, StorageVector *aux_data);
+void init_menu_display_node_from_defaults(MenuDisplayNode *entity, MenuDisplayBlock *block, StorageVector *vector);
 
 /* Flags per byte value: bits 0x10 and 0x20 select range A, 0x40 range B, 0x80 range C. */
 /* glyph_code_flags: where the picture of a character lies */

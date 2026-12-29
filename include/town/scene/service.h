@@ -7,26 +7,26 @@ void save_selected_lot_and_close_town_map(void);
 void build_land_building_from_saved_values(void);
 
 /* The script invokes these services for building, sound and camera changes. */
-void build_fixed_land_building(void);
-void call_scene_service_280_with_flag_1000(s32 code);
+void build_hospital_on_hospital_lot(void);
+void play_sound_with_bit_1000(s32 code);
 void start_slow_event08_and_09_sequence_fade(void);
 void play_town_sound_1704(void);
 void start_slow_town_sequence_fade(void);
-void call_scene_service_zero(void);
+void set_camera_chase(void);
 void reset_tcame_chase_fix_services(void);
 void reset_town_camera_chase(void);
-void run_scene_service_2dc_zero(void);
-void run_service_callback_zero(void);
-void run_scene_service_2d8_with_3(void);
+void change_map_to_second_house_from_home(void);
+void change_map_to_second_house_from_bar(void);
+void set_event09_camera_brightness_3(void);
 
-s32 call_scene_service_54_2(void);
-s32 call_scene_service_238_f_201(void);
-s32 run_scene_service_26c_with_state(void);
+s32 get_random_zero_or_one(void);
+s32 load_bar_sound_sequence_f_201(void);
+s32 compare_player_name_with_default(void);
 
 /* Functions and data declared for other files. */
-void run_service_callback_1(void);
+void reserve_town_character_1(void);
 
-void call_scene_service_2f4_fixed(void);
+void reserve_no_town_sound_command(void);
 
 struct InputRecord;
 extern struct InputRecord sbs11_pad29_map_change;

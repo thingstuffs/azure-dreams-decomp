@@ -5,12 +5,12 @@
 #include "town/minigame/keima.h"
 #include "town/minigame/object.h"
 
-/* Propagate bit 15 from the linked record when the record status is zero. */
-void remove_race_track_menu_text_on_close(TextGlyphBody *record) {
-    KeimaSelectionMenu *menu = record->owner;
+/* Mark the race betting text for removal when the menu closes if the text is in state zero. */
+void remove_race_track_menu_text_on_close(TextGlyphBody *label) {
+    KeimaSelectionMenu *menu = label->owner;
 
-    if (record->state == 0 &&
+    if (label->state == 0 &&
         (menu->flags & 0x8000) != 0) {
-        NODE_MARK_REMOVE(record);
+        NODE_MARK_REMOVE(label);
     }
 }

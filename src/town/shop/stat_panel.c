@@ -53,7 +53,7 @@ void complete_display_transfer(ShopFirstCallbackObject *status) {
 }
 
 /* Initializes three entries with offsets and fixed, supplied, and computed values. */
-void initialize_three_display_entries(ActorRecord *actor, ItemMenuPart **entries, SpritePartCommand *entry_value) {
+void initialize_three_display_entries(ActorRecord *actor, ItemMenuPart **entries, SpritePartCommand *texture) {
     s32 entry_offset = 8;
 
     entries[0]->position->x = -0x38;
@@ -62,7 +62,7 @@ void initialize_three_display_entries(ActorRecord *actor, ItemMenuPart **entries
 
     entries[1]->position->x = -0x38;
     entries[1]->position->y = entry_offset;
-    entries[1]->handler = entry_value;
+    entries[1]->handler = texture;
 
     entries[2]->position->x = -0x10;
     entries[2]->position->y = 0x16;
@@ -104,7 +104,7 @@ s32 normalize_monster_status_species_code(s32 species) {
 void draw_entity_stats_panel(ActorRecord *entity, ItemMenuPart **panel) {
     char number_text[0x40];
     char text[0x40];
-    const char *display_value;
+    const char *species_name;
     s32 text_style;
 
     memcpy(text, level_line_indent, 5);
@@ -130,12 +130,12 @@ void draw_entity_stats_panel(ActorRecord *entity, ItemMenuPart **panel) {
     strcat(text, number_text);
 
     set_menu_part_text_at(panel[5], text, 0, 0x6C, 0x98);
-    display_value = monster_get_species_name_text(normalize_monster_status_species_code(entity->creature.species));
+    species_name = monster_get_species_name_text(normalize_monster_status_species_code(entity->creature.species));
     text_style = 0;
     if (entity->creature.town_monster_slot >= 0x41) {
         text_style = 3;
     }
-    set_display_entry_text_and_position(panel[6], display_value, text_style, 0x68, 0x98);
+    set_display_entry_text_and_position(panel[6], species_name, text_style, 0x68, 0x98);
     set_menu_part_text_at(panel[19], attack_defense_labels, 0, 0x48, 0xB8);
     set_menu_part_text_at(panel[7], format_gauge_text(text, entity), 0, 0x48, 0xC8);
     set_menu_part_text_at(panel[18], format_compared_stat_pairs(text, entity), 0, 0x48, 0xB8);

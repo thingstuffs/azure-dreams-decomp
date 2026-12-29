@@ -1,6 +1,7 @@
 #ifndef TOWN_PERSON_TRANSFORM_STATE_G00657_H
 #define TOWN_PERSON_TRANSFORM_STATE_G00657_H
-/* Transform state. */
+/* Set the object's height for the map and face its collider opposite its heading. Choose between two collision
+ * bounds by angle. */
 
 #include "common.h"
 #include "slus/town_map_selection_data.h"

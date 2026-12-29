@@ -10,7 +10,7 @@
 /* While its state is 0, rewrites the counter's number into its text, and marks the label for removal once the mole
  * game is over. */
 void old_mole_update_counter_text(TextGlyphBody *label) {
-    FallingSceneController *owner;
+    MoleGameController *owner;
 
     owner = label->owner;
     if (label->state == 0) {

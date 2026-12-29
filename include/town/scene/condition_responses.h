@@ -3,12 +3,12 @@
 
 #include "common.h"
 
-extern u8 town_response_no_record_match[];
-extern u8 town_response_record_match[];
+extern u8 town_response_without_chappie[];
+extern u8 town_response_holding_chappie[];
 extern u8 town_response_pad89_override[];
 
-extern s32 town_object_active_pad34_clear_response;
-extern s32 town_object_active_pad34_set_response;
+extern u8 town_object_active_pad34_clear_response[];
+extern u8 town_object_active_pad34_set_response[];
 extern u8 town_pad82_query_clear_response[];
 extern u8 town_pad82_query_set_response[];
 extern u8 town_pad82_action_clear_response[];

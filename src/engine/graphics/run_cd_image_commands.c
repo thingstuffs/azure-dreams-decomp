@@ -8,8 +8,9 @@
 #include "slus.h"
 #include "engine/graphics/image_scratch.h"
 
-/* Processes a command stream for VRAM uploads, tile caching, memory copies, and pointer relocation. */
-void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
+/* With execute 0, queues the CD read of an image command stream and clears *load_done until it is in; else runs the
+ * loaded commands. */
+void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute)
 {
     CdImageStreamCommand *cmd;
     u8 *base;
@@ -17,25 +18,25 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
     CdImageRelocation *reloc;
     u16 *color;
     CdImageStreamCommand *command;
-    s32 item_idx;
+    s32 index_or_flags;
     s32 color_idx;
 
-    s32 item_count;
+    s32 count_or_flags;
     u8 *src_addr;
-    s32 vram_offset;
-    s32 tile_count;
+    s32 clut_id;
+    s32 palette_count;
     u32 *buffer_base;
-    void *tile_src;
-    u32 address;
+    void *palettes;
+    u32 offset_or_base;
 
     if (execute == 0) {
-        Control_CD(CdlReadN, stream_ref, 0);
-        *state = 0;
-        Control_CD(CD_QUEUE_CALLBACK, set_byte_one, state);
+        Control_CD(CdlReadN, read, 0);
+        *load_done = 0;
+        Control_CD(CD_QUEUE_CALLBACK, set_byte_one, load_done);
         return;
     }
 
-    base = (u8 *)(*stream_ref & 0x7FFFFF);
+    base = (u8 *)(read->sectors_and_destination & CD_READ_ADDRESS_MASK);
     cmd = (CdImageStreamCommand *)((u32)base | 0x80000000);
     base = (u8 *)cmd;
     DrawSync(0);
@@ -66,31 +67,31 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
             break;
 
         case IMAGE_PALETTES_NOT_KEPT:
-            item_count = cmd->args.upload.flags;
-            vram_offset = cmd->args.upload.clut_id;
-            tile_count = cmd->args.upload.palette_count;
-            item_count |= PALETTES_NOT_KEPT;
-            address = command->header.source;
-            src_addr = base + address;
+            count_or_flags = cmd->args.upload.flags;
+            clut_id = cmd->args.upload.clut_id;
+            palette_count = cmd->args.upload.palette_count;
+            count_or_flags |= PALETTES_NOT_KEPT;
+            offset_or_base = command->header.source;
+            src_addr = base + offset_or_base;
             goto convert_flags;
 
         case IMAGE_PALETTES_BLEND_ALL:
-            tile_src = base + command->header.source;
-            src_addr = tile_src;
-            item_count = cmd->args.upload.palette_count << 4;
-            color = tile_src;
+            palettes = base + command->header.source;
+            src_addr = palettes;
+            count_or_flags = cmd->args.upload.palette_count << 4;
+            color = palettes;
             color++;
-            for (item_idx = 1; item_idx < item_count; item_idx++) {
+            for (index_or_flags = 1; index_or_flags < count_or_flags; index_or_flags++) {
                 *color++ |= 0x8000;
             }
             goto masked_tile;
 
         case IMAGE_PALETTES_BLEND:
-            tile_src = base + command->header.source;
-            src_addr = tile_src;
-            item_count = cmd->args.upload.palette_count;
-            color = tile_src;
-            for (item_idx = 0; item_idx < item_count; item_idx++) {
+            palettes = base + command->header.source;
+            src_addr = palettes;
+            count_or_flags = cmd->args.upload.palette_count;
+            color = palettes;
+            for (index_or_flags = 0; index_or_flags < count_or_flags; index_or_flags++) {
                 color++;
                 for (color_idx = 1; color_idx < 16; color_idx++, color++) {
                     *color |= 0x8000;
@@ -98,14 +99,14 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
             }
 
     masked_tile:
-            item_count = cmd->args.upload.flags;
-            vram_offset = cmd->args.upload.clut_id;
-            tile_count = cmd->args.upload.palette_count;
-            item_count |= PALETTES_NOT_KEPT;
+            count_or_flags = cmd->args.upload.flags;
+            clut_id = cmd->args.upload.clut_id;
+            palette_count = cmd->args.upload.palette_count;
+            count_or_flags |= PALETTES_NOT_KEPT;
     convert_flags:
-            item_idx = item_count << 16;
+            index_or_flags = count_or_flags << 16;
 
-            upload_vram_row_and_cache(src_addr, vram_offset, tile_count, item_idx >> 16);
+            upload_vram_row_and_cache(src_addr, clut_id, palette_count, index_or_flags >> 16);
             DrawSync(0);
             break;
 
@@ -119,15 +120,15 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
             break;
 
         case IMAGE_RELOCATE:
-            item_idx = cmd->args.upload.clut_id;
+            index_or_flags = cmd->args.upload.clut_id;
             reloc = (CdImageRelocation *)(base + command->header.source);
-            if (item_idx > 0) {
-                address = (u32)base | 0x80000000;
+            if (index_or_flags > 0) {
+                offset_or_base = (u32)base | 0x80000000;
                 do {
-                    reloc->address += address;
-                    item_idx--;
+                    reloc->data.offset += offset_or_base;
+                    index_or_flags--;
                     reloc++;
-                } while (item_idx > 0);
+                } while (index_or_flags > 0);
             }
         }
         if (cmd->header.next == 0) {

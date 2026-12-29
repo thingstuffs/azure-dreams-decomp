@@ -8,20 +8,20 @@
 /* Starts town minigames, runs their resource setup, and dispatches table-selected map operations. */
 
 
-/* Initialize minigame_module_read_descriptor with selector 6 and run the follow-up setup. */
+/* Load the minigame module from CD. */
 void load_minigame_module(void) {
     Control_CD(CdlReadN, &minigame_module_read_descriptor, 0);
     drain_cd_command_queue();
 }
 
-/* start_mogura_func: initialize the mogura activity and reset its four control values. */
+/* start_mogura_func: load the minigame module and start the mole game. */
 s32 start_mogura_func(void) {
     load_minigame_module();
     return initialize_mole_minigame(0, 0, 0, 0);
 }
 
 
-/* Run start_tako_func initialization and reset the four control values. */
+/* start_tako_func: load the minigame module and set up the Tako game. */
 s32 start_tako_func(void) {
     load_minigame_module();
     return initialize_tako_minigame(0, 0, 0, 0);
@@ -61,7 +61,7 @@ void start_keima2_func(void) {
     start_race_track_minigame(0, 0, 0, 0);
 }
 
-/* Pass the town resource to handler 6 and finalize the operation. */
+/* Reads the casino module from CD and waits until it is there. */
 void load_casino_module(void) {
     Control_CD(CdlReadN, &casino_module_read_descriptor, 0);
     drain_cd_command_queue();
@@ -74,7 +74,7 @@ void scr_func_sn_casino(void) {
 }
 
 
-/* Loads the town resource and creates the slot machine display objects. */
+/* Load the casino module from CD and create the slot machine display objects. */
 void scr_func_sn_casino_slot(void) {
     load_casino_module();
     create_slot_machine_objects();

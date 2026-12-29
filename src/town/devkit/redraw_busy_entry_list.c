@@ -6,7 +6,7 @@
 #include "town/data.h"
 
 /* Raise the busy flag, install the rows in the list and replace the key of every row by the one the lookup gives. */
-void mark_devkit_list_busy_and_remap_callbacks(s32 unused_list_length, s32 unused_row_value) {
+void mark_devkit_list_busy_and_remap_callbacks(s32 unused_cursor_index, s32 unused_row_value) {
     TownSpawnEntry *row;
 
     if (devkit_entry_list_busy_flag != 0) {

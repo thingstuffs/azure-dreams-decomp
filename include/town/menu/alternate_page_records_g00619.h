@@ -1,7 +1,8 @@
 #ifndef TOWN_MENU_ALTERNATE_PAGE_RECORDS_G00619_H
 #define TOWN_MENU_ALTERNATE_PAGE_RECORDS_G00619_H
 
-/* Update alternate menu page bounds. */
+/* Show the alternate storage menu's left and right markers when there is a page in that direction. Set the
+ * corresponding end flags when there isn't. */
 #include "common.h"
 #include "town/shop/storage_menu.h"
 #include "slus/card_selection_display_data.h"

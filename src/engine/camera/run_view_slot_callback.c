@@ -6,12 +6,12 @@
  * empty. */
 void run_view_slot_callback(ViewSlot *active, ViewSlot *queued, s32 slot_selector)
 {
-    void (*callback)();
+    void (*callback)(ViewSlotWork *work);
 
     while (1) {
         callback = active->callback;
         if (callback != 0) {
-            callback(&active->work);
+            callback(&active->work.tracking);
             return;
         }
         if (queued->callback == 0) {

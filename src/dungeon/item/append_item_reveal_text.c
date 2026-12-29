@@ -14,8 +14,8 @@
 
 /* For an item not yet revealed, appends its name, identifies it and appends the name again. Does nothing while the
  * player is blind. */
-u8 *identify_item_and_append_reveal_text(DungeonItemEntry *item, u8 *input_value) {
-    u8 *result = input_value;
+u8 *identify_item_and_append_reveal_text(DungeonItemEntry *item, u8 *text_cursor) {
+    u8 *result = text_cursor;
 
     if (!(dungeon_player_actor->creature.state_flags & ACTOR_BLIND)) {
         if ((item->flags & ITEM_UNIDENTIFIED) || get_dungeon_item_identification_flags(item)) {

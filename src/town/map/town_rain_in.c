@@ -8,21 +8,21 @@
 
 
 /* town_rain_in: creates a rain object with its callback, preset values, and position. */
-void town_rain_in(s16 x, s16 y) {
-    u16 preset_value;
-    TownMapSpawnState *state;
+void town_rain_in(s16 base_y, s16 span_y) {
+    u16 origin_z;
+    TownMapSpawnState *spawner;
     ObjectNodeHeader *object;
 
     object = allocate_list_node(NODE_SPRITE, &scene_object_list_anchor.next);
     if (object != 0) {
         object->update_callback = spawn_rain_streaks;
-        state = NODE_BODY(object);
-        state->origin_x = view_reference_entity.x.w.i;
-        state->origin_y = view_reference_entity.y.w.i;
-        preset_value = view_reference_entity.z.w.i;
-        state->base_y = x;
-        state->span_y = y;
-        state->rain_intensity = 6;
-        state->origin_z = preset_value;
+        spawner = NODE_BODY(object);
+        spawner->origin_x = view_reference_entity.x.w.i;
+        spawner->origin_y = view_reference_entity.y.w.i;
+        origin_z = view_reference_entity.z.w.i;
+        spawner->base_y = base_y;
+        spawner->span_y = span_y;
+        spawner->rain_intensity = 6;
+        spawner->origin_z = origin_z;
     }
 }

@@ -1,6 +1,5 @@
 #include "dungeon/level/tile_flags.h"
 #include "shared/entity.h"
-/* Faces the target or searches ahead before starting the actor's action. */
 #include "dungeon/monster/cyclone/face_target_and_start_action_g00250.h"
 #include "dungeon/monster/cyclone.h"
 #include "shared/actor_action_flags.h"
@@ -12,11 +11,12 @@
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect.h"
-#include "shared/sprite_frame_state.h"/* Face the target and initialize the actor action when status checks allow it. */
+#include "shared/sprite_frame_state.h"/* Faces Cyclone's target and starts the appetite change if it can claim the
+                                       * action slot, outside turn choice and the player's step. */
 void face_target_and_begin_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    u16 distance;
+    u16 facing_flags;
     void *actor_base;
-    SpriteFrameState *target;
+    SpriteFrameState *target_sprite;
     u8 *direction_frames;
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -25,13 +25,13 @@ void face_target_and_begin_cyclone_appetite_change(ActorRecord *body, ObjectPosi
             actor_base = NODE_HEADER(actor);
             apply_camera_offset_and_select_target(actor_base, position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
             if (try_claim_dungeon_action_slot(actor) == 0) {
-                target = NODE_HEADER(actor->creature.target)->sprite;
+                target_sprite = NODE_HEADER(actor->creature.target)->sprite;
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x,
                     sprite->tile_y,
-                    target->tile_x,
-                    target->tile_y,
-                    &distance);
+                    target_sprite->tile_x,
+                    target_sprite->tile_y,
+                    &facing_flags);
                 direction_frames = cyclone_appetite_direction_frames;
                 body->action_id = CYCLONE_STATE_CHANGE_APPETITE;
                 body->action_phase = 0;
@@ -46,7 +46,8 @@ void face_target_and_begin_cyclone_appetite_change(ActorRecord *body, ObjectPosi
     }
 }
 
-/* Searches up to four tiles ahead for a target and starts the actor's action. */
+/* Search up to four tiles ahead for Cyclone's appetite spell. Start it on a compatible target when allowed, or
+ * report why it did not start. */
 s16 try_begin_cyclone_appetite_change_ahead(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 attempt;
     s32 tile_x;
@@ -155,8 +156,8 @@ void begin_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position, 
     }
 }
 
-/* Start Cyclone's appetite gesture for the case where a wall stops it before any target, once it gets the action
- * slot. */
+/* When Cyclone gets the action slot, start the blocked appetite gesture for a path cut short by a blocked tile or
+ * missing floor. */
 void begin_cyclone_appetite_change_blocked(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor) {
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {

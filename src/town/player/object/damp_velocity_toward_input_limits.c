@@ -6,6 +6,7 @@
 #include "sdk/libgte.h"
 #include "shared/entity.h"
 #include "town/player/object.h"
+#include "town/system.h"
 
 /*
  * For held input, reduces an oversized X or Y velocity that has the sign of the input: sine/cosine steps scaled by
@@ -21,7 +22,8 @@ void damp_velocity_toward_input_limits(ObjectPosition *motion) {
     s32 current_abs_x;
     s32 current_x;
     s32 step_x;
-    s32 clamp_work_x;
+    s32 below_limit;
+    s32 shifted_angle;
     s32 clamp_abs_x;
     s32 clamp_cur;
     s32 component_y;
@@ -33,7 +35,7 @@ void damp_velocity_toward_input_limits(ObjectPosition *motion) {
     s32 clamp_work_y;
     s32 clamp_abs_y;
 
-    angle = input_angle_with_offset(g_game_work.buttons, g_game_work.view.camera_rotation.parts.viewAngle);
+    angle = input_angle_with_offset(g_game_work.controller.held, g_game_work.view.camera_rotation.parts.viewAngle);
     direction = angle;
     if (direction != -1) {
         component_x = rsin(direction);
@@ -54,16 +56,16 @@ void damp_velocity_toward_input_limits(ObjectPosition *motion) {
             clamp_abs_x = limit_x;
             clamp_abs_x = abs(clamp_abs_x);
             clamp_cur = abs(clamp_cur);
-            clamp_work_x = clamp_cur < clamp_abs_x;
-            if (clamp_work_x) {
+            below_limit = clamp_cur < clamp_abs_x;
+            if (below_limit) {
                 motion->velocity_x.v = limit_x;
             }
-            clamp_work_x = angle << 16;
+            shifted_angle = angle << 16;
         } else {
-            clamp_work_x = (u32)(u16)angle << 16;
+            shifted_angle = (u32)(u16)angle << 16;
         }
 
-        y_direction = clamp_work_x >> 16;
+        y_direction = shifted_angle >> 16;
         component_y = rcos(y_direction);
         current_abs_y = motion->velocity_y.v;
         limit_y = component_y << 7;

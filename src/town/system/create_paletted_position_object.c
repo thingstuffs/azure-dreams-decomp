@@ -12,9 +12,9 @@
 
 /* Creates a race result sprite at X = the magnitude of signed_position, turned the other way for a negative value;
  * palette_index picks its source. */
-void create_keima_result_sprite(s32 signed_position, s32 palette_index, KeimaState *settings, s32 scale_enabled)
+void create_keima_result_sprite(s32 signed_position, s32 source_index, KeimaState *settings, s32 scale_enabled)
 {
-    Palette palette = race_track_result_sprite_sources;
+    KeimaResultSpriteSources result_sources = race_track_result_sprite_sources;
     s32 angle;
     ObjectNodeHeader *object;
     EffectScaleState *effect;
@@ -41,7 +41,7 @@ void create_keima_result_sprite(s32 signed_position, s32 palette_index, KeimaSta
         effect->scale_enabled = scale_enabled;
 
         primitive->scale_x = primitive->scale_y = settings->result_scale;
-        primitive->source = palette.source[palette_index];
+        primitive->source = result_sources.source[source_index];
         primitive->frame_index = 0;
         primitive->frame_ticks = 0;
         primitive->color.word = 0xC0C0C0;

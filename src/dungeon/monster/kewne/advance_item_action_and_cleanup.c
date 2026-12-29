@@ -33,49 +33,52 @@ enum KewneSpellPhase {
     KEWNE_SPELL_PLAY_CUE = 1, /* go on to WAIT_CD; the CD cue for a spell of two casters is never played, see below */
     KEWNE_SPELL_WAIT_CUE = 2, /* never reached: wait for the length of the cue, then set the next one */
     KEWNE_SPELL_WAIT_CD = 3, /* wait until the CD queue is empty */
-    KEWNE_SPELL_FINISH = 4, /* let the spell go at frame 4; when it has ended, end the pose and give control back */
+    KEWNE_SPELL_FINISH = 4, /* let the spell go at frame 4; when the frames end or off screen, end the pose, and give
+                             * control back once no actor is active */
 };
 
 /* Casts the spell of Kewne's chosen ability, alone or combined, and when the cast ends advances status timers, uses
  * up the turn and hands back to Kewne's behavior. */
 void update_kewne_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     SpriteFrameState *target_sprite;
-    s32 state;
-    s32 action_value;
-    u8 has_item;
-    s16 sound_id;
+    s32 phase;
+    s32 spell_and_flag;
+    s32 action_state_flags;
+    u8 is_combined;
+    s16 stop_cd_command;
     ActorAbility *ability;
-    s32 item_or_audio_base;
-    s32 item_id;
+    s32 combined_cast;
+    s32 spell_id;
     s32 *audio_base;
     s32 direction;
     s32 audio_index;
-    void *resource;
+    void *scanned_actor;
+    void *direction_frames;
     ActorRecord *target;
     u8 *facing_frames;
 
-    state = body->action_phase;
-    item_or_audio_base = 0;
-    if ((u32)state > KEWNE_SPELL_FINISH) {
+    phase = body->action_phase;
+    combined_cast = 0;
+    if ((u32)phase > KEWNE_SPELL_FINISH) {
         return;
     }
-    switch (state) {
+    switch (phase) {
     case KEWNE_SPELL_CAST:
         switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
         case TURN_ACTION_COMBINED_3:
-            item_or_audio_base = 1;
+            combined_cast = 1;
             /* fallthrough */
         case TURN_ACTION_ABILITY_3:
             ability = &actor->creature.abilities[2];
             break;
         case TURN_ACTION_COMBINED_2:
-            item_or_audio_base = 1;
+            combined_cast = 1;
             /* fallthrough */
         case TURN_ACTION_ABILITY_2:
             ability = &actor->creature.abilities[1];
             break;
         case TURN_ACTION_COMBINED_1:
-            item_or_audio_base = 1;
+            combined_cast = 1;
             /* fallthrough */
         case TURN_ACTION_ABILITY_1:
             ability = &actor->creature.abilities[0];
@@ -84,15 +87,15 @@ void update_kewne_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
             ability = 0;
             break;
         }
-        action_value = body->action_state_flags;
-        has_item = item_or_audio_base;
-        body->action_state_flags = action_value & ~ACTION_SPELL_RELEASED;
-        state = ability->id;
-        if (has_item != 0) {
-            state |= 0x80;
+        action_state_flags = body->action_state_flags;
+        is_combined = combined_cast;
+        body->action_state_flags = action_state_flags & ~ACTION_SPELL_RELEASED;
+        spell_and_flag = ability->id;
+        if (is_combined != 0) {
+            spell_and_flag |= 0x80;
         }
-        kewne_spell_id_and_combined_flag = state;
-        if (has_item != 0) {
+        kewne_spell_id_and_combined_flag = spell_and_flag;
+        if (is_combined != 0) {
             target = primary_actor_record;
             actor->creature.target = target;
             target_sprite = NODE_HEADER(target)->sprite;
@@ -106,17 +109,17 @@ void update_kewne_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
                 actor->creature.target_tile_y = target_sprite->tile_y;
             }
         } else {
-            resource = scan_actor_along_heading(actor, sprite->tile_x,
+            scanned_actor = scan_actor_along_heading(actor, sprite->tile_x,
                                 sprite->tile_y, actor->creature.facing, SPELL_CAST_SCAN_TILES);
-            actor->creature.target = resource;
+            actor->creature.target = scanned_actor;
             actor->creature.target_tile_x = abs(actor->creature.target_tile_x);
             actor->creature.target_tile_y = abs(actor->creature.target_tile_y);
         }
 
-        if (create_actor_spell_effect(actor, ability, item_or_audio_base, &body->action_state_flags) == 0) {
+        if (create_actor_spell_effect(actor, ability, combined_cast, &body->action_state_flags) == 0) {
             return;
         }
-        if (item_or_audio_base != 0) {
+        if (combined_cast != 0) {
             kewne_combined_spell_id = ability->id;
             actor->creature.species |= 0x80;
         }
@@ -125,7 +128,7 @@ void update_kewne_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
         select_sprite_entry(sprite, facing_frames[direction], 2);
         sprite->flags |= SPRITE_ANIM_PAUSED;
         /* Never true: the mark 0x80 was set just above. So the CD cue for a spell of two casters is never played. */
-        if (item_or_audio_base != 0 && !(actor->creature.species & 0x80)) {
+        if (combined_cast != 0 && !(actor->creature.species & 0x80)) {
             create_linked_source_object(actor);
             create_linked_child_object(actor);
             body->action_phase++;
@@ -161,11 +164,11 @@ void update_kewne_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
         if (body->action_timer > 0) {
             return;
         }
-        item_id = kewne_spell_id_and_combined_flag & 0x7F;
+        spell_id = kewne_spell_id_and_combined_flag & 0x7F;
         audio_base = alternate_spell_audio_cues;
-        audio_index = get_weapon_spell_id(item_id);
-        sound_id = 0x1300;
-        play_sound_if_enabled(sound_id);
+        audio_index = get_weapon_spell_id(spell_id);
+        stop_cd_command = 0x1300;
+        play_sound_if_enabled(stop_cd_command);
         sound_set_cd_cue_parameters(0, cd_cue_base,
                       (audio_base + ((audio_index << 17) >> 16))[0],
                       (audio_base + ((audio_index << 17) >> 16))[1]);
@@ -197,9 +200,9 @@ void update_kewne_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFr
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        resource = kewne_direction_frames;
-        if (sprite->frameTable != resource) {
-            sprite->frameTable = resource;
+        direction_frames = kewne_direction_frames;
+        if (sprite->frameTable != direction_frames) {
+            sprite->frameTable = direction_frames;
             direction = VIEW_DIRECTION(actor->creature.facing);
             select_sprite_entry(sprite, kewne_direction_frames[direction], 0);
         }

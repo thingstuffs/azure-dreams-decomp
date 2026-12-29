@@ -17,12 +17,12 @@
  * Draws the effect initialization ellipse and starts a 64-tick particle emitter at the source
  * position.
  */
-void create_timed_paired_particle_emitter(ObjectPosition *origin, s32 effect_param, ActorRecord *actor)
+void create_timed_paired_particle_emitter(ObjectPosition *origin, s32 center_color, ActorRecord *actor)
 {
     GpuRectBuffer effect_init;
     ObjectNodeHeader *object;
-    ObjectPosition *components;
-    PairedParticleEmitterState *state;
+    ObjectPosition *position;
+    PairedParticleEmitterState *emitter;
     s32 *color;
     u16 component_x;
     u16 component_y;
@@ -34,26 +34,26 @@ void create_timed_paired_particle_emitter(ObjectPosition *origin, s32 effect_par
     }
 
     color = &dungeon_ellipse_parameters.center_color.word;
-    *color = effect_param;
+    *color = center_color;
     effect_init.words[0] = RECT_WORD(0x340, 0x100);
     effect_init.words[1] = RECT_WORD(0x20, 0x20);
     draw_textured_ellipse(&dungeon_ellipse_parameters, &effect_init, 1, 0);
 
-    state = NODE_BODY(object);
-    state->ticks_left = 0x40;
+    emitter = NODE_BODY(object);
+    emitter->ticks_left = 0x40;
     object->update_callback = tick_paired_particle_emitter;
-    components = object->position;
+    position = object->position;
     component_x = origin->x.w.i;
-    components->x.w.i = component_x;
-    state->source_x = component_x;
+    position->x.w.i = component_x;
+    emitter->source_x = component_x;
     component_y = origin->y.w.i;
-    components->y.w.i = component_y;
-    state->source_y = component_y;
+    position->y.w.i = component_y;
+    emitter->source_y = component_y;
     component_z = origin->z.w.i;
-    components->z.w.i = component_z;
-    state->source_z = component_z;
-    state->origin = origin;
-    state->source_actor = actor;
+    position->z.w.i = component_z;
+    emitter->source_z = component_z;
+    emitter->origin = origin;
+    emitter->source_actor = actor;
     play_sound_if_enabled(0x702);
     (&g_dungeon_status)->activity_counts.parts.pending_action_count++;
 }

@@ -3,6 +3,8 @@
 #include "shared/menu_display.h"
 #include "engine/menu.h"
 
+enum { PANEL_LABEL = 3 };
+
 /*
  * Positions the first menu block relative to screen center (160, 128) and links and places the next three, the
  * background half of the given size across.
@@ -31,8 +33,8 @@ void init_menu_panel_blocks(AnimatedMenuPanelBody *panel, s32 x, s32 y, s16 exte
     block->fields.x = extent / 2;
     block->fields.y = 8;
 
-    block = &panel->elements[3].block;
-    panel->elements[3].link.draw_commands = panel->label;
+    block = &panel->elements[PANEL_LABEL].block;
+    panel->elements[PANEL_LABEL].link.draw_commands = panel->label;
     block->fields.x = 0x94;
     block->fields.y = 0x81;
 }

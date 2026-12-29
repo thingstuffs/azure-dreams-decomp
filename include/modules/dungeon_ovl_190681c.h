@@ -16,7 +16,6 @@
 #include "sdk/libgte.h"
 
 
-/* Queues a textured quad at the supplied world position. */
 #include "engine/node/registration.h"
 #include "engine/scene.h"
 #include "dungeon/effect/sprite/offset_parent.h"

@@ -14,14 +14,14 @@
 #include "engine/util.h"
 
 /* Creates and positions a text object showing a formatted value or preset message. */
-void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 callback_mode) {
+void *create_actor_value_popup(s32 flags_or_letter, ActorRecord *actor, s16 value, u16 callback_mode) {
     char text_buffer[16];
     void *callback;
     s16 glyph_or_index;
     s16 callback_bits;
     s32 callback_kind;
-    s32 number;
-    s32 format;
+    s32 amount_or_digits;
+    s32 kind_or_percent;
     s16 text_style;
     u16 saved_flags;
     s16 saved_value;
@@ -32,56 +32,56 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
     u16 anchor_z;
     ObjectPosition *position;
     SpriteFrameState *text_link;
-    SpritePartTexture *text_metrics;
-    void *text_position;
+    SpritePartTexture *last_glyph_record;
+    void *glyphs;
     SpritePartTexture *text;
-    ActorValuePopup *state;
+    ActorValuePopup *popup;
     void *new_object;
     ObjectNodeHeader *source_object;
     ObjectPosition *source_position;
     ObjectPosition *anchor;
 
     new_object = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
-    saved_flags = flags;
+    saved_flags = flags_or_letter;
     object = new_object;
     saved_value = value;
     if (object != NULL) {
         position = object->position;
         text_link = object->sprite;
         source_object = NODE_HEADER(actor);
-        state = NODE_BODY(object);
-        state->fade.owner = source_object;
+        popup = NODE_BODY(object);
+        popup->fade.owner = source_object;
         source_position = source_object->position;
-        state->fade.anchor_position = source_position;
+        popup->fade.anchor_position = source_position;
         anchor_x = source_position->x.w.i;
         position->x.w.i = anchor_x;
-        anchor = state->fade.anchor_position;
-        state->fade.anchor_x = anchor_x;
+        anchor = popup->fade.anchor_position;
+        popup->fade.anchor_x = anchor_x;
         anchor_y = anchor->y.w.i;
         position->y.w.i = anchor_y;
-        text_style = flags & 0xF;
-        state->fade.anchor_y = anchor_y;
-        anchor_z = state->fade.anchor_position->z.w.i;
+        text_style = flags_or_letter & 0xF;
+        popup->fade.anchor_y = anchor_y;
+        anchor_z = popup->fade.anchor_position->z.w.i;
         position->z.w.i = anchor_z;
-        state->fade.anchor_z = anchor_z;
-        text_link->source = state->glyphs;
+        popup->fade.anchor_z = anchor_z;
+        text_link->source = popup->glyphs;
         text = text_link->source;
         text_link->depth_bias = 0x20;
-        if (flags & POPUP_FLASHING) {
-            state->fade.flashing = 1;
+        if (flags_or_letter & POPUP_FLASHING) {
+            popup->fade.flashing = 1;
         }
-        format = flags & 0xF0;
+        kind_or_percent = flags_or_letter & 0xF0;
         /*
          * BUG: large EXP becomes a negative s16 and indexes message pointers, causing the reported EXP crash
          * or MISS!! text. Format EXP as unsigned first.
          * Found and documented by the Azure Dreams community
          * (adrando.com/guide/bugs.html).
          */
-        number = value;
-        if (number >= 0) {
-            flags = 'P';
+        amount_or_digits = value;
+        if (amount_or_digits >= 0) {
+            flags_or_letter = 'P';
             text_cursor = text_buffer;
-            switch (format) {
+            switch (kind_or_percent) {
             case POPUP_HP_RESTORED:
                 glyph_or_index = 0x7F;
                 text_buffer[0] = glyph_or_index;
@@ -112,27 +112,27 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
                 text_cursor = text_buffer + 1;
                 break;
             case POPUP_EXPERIENCE:
-                uint_to_dec_str(number, text_cursor);
+                uint_to_dec_str(amount_or_digits, text_cursor);
                 text_cursor += strlen(text_cursor);
                 *text_cursor++ = 'E';
                 *text_cursor++ = 'X';
-                *text_cursor++ = flags;
+                *text_cursor++ = flags_or_letter;
                 *text_cursor++ = 0;
                 build_positioned_text_glyphs(text, text_buffer, text_style);
                 break;
             case POPUP_PERCENT:
                 text_buffer[0] = ' ';
-                format = number;
-                number = (s32)(text_buffer + 1);
+                kind_or_percent = amount_or_digits;
+                amount_or_digits = (s32)(text_buffer + 1);
                 /* BYTES: A text pointer of its own changes the registers of the whole routine. */
-                format_int_space_padded(format, 3, (u8 *)number);
+                format_int_space_padded(kind_or_percent, 3, (u8 *)amount_or_digits);
                 text_cursor = text_buffer + 6;
                 text_buffer[4] = '%';
                 text_buffer[5] = 0;
                 build_positioned_text_glyphs(text, text_buffer, text_style);
                 break;
             case POPUP_GOLD:
-                format_int_space_padded(number, 4, text_cursor);
+                format_int_space_padded(amount_or_digits, 4, text_cursor);
                 text_cursor = text_buffer + 6;
                 text_buffer[4] = 'G';
                 text_buffer[5] = 0;
@@ -148,7 +148,7 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
         } else {
             glyph_or_index = ~value;
             if (glyph_or_index > 0) {
-                state->fade.start_delay = 0x18;
+                popup->fade.start_delay = 0x18;
             }
             build_positioned_text_glyphs(text, value_popup_label_texts[glyph_or_index], text_style);
         }
@@ -157,17 +157,17 @@ void *create_actor_value_popup(s32 flags, ActorRecord *actor, s16 value, u16 cal
         if (callback_kind == 1) {
             callback = &update_value_popup_shrinking_out;
             (object->update_callback) = callback;
-            text_metrics = find_record_list_end(text);
-            text_position = state->glyphs;
+            last_glyph_record = find_record_list_end(text);
+            glyphs = popup->glyphs;
         } else {
             callback = &update_value_popup_fading_out;
             (object->update_callback) = callback;
-            text_metrics = find_record_list_end(text);
-            text_position = state->glyphs;
+            last_glyph_record = find_record_list_end(text);
+            glyphs = popup->glyphs;
         }
-        offset_record_coordinates(text_position, 0x80 - ((text_metrics->offset_x + 0x88) / 2),
-            (s16) ((0 - state->glyphs[0].offset_y) - 4));
-        or_record_list_halfword_flags(text_position, 0x20);
+        offset_record_coordinates(glyphs, 0x80 - ((last_glyph_record->offset_x + 0x88) / 2),
+            (s16) ((0 - popup->glyphs[0].offset_y) - 4));
+        or_record_list_halfword_flags(glyphs, BLEND_ADD);
     }
     return object;
 }

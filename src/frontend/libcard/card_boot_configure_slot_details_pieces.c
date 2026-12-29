@@ -4,30 +4,30 @@
 #include "main/data.h"
 
 /* Initialize window data and configure the four window objects. */
-void card_boot_configure_slot_details_pieces(CardBootSlotDetails *window_state) {
-    CommandSlot *window_data;
-    CardBootSlotDetailsEntry *window;
+void card_boot_configure_slot_details_pieces(CardBootSlotDetails *panel) {
+    CommandSlot *panel_packets;
+    CardBootSlotDetailsEntry *piece;
 
-    window_data = window_state->panel_packets.slots;
-    card_boot_build_shaded_panel_packets(window_data, 0xF8, 0x48);
+    panel_packets = panel->panel_packets.slots;
+    card_boot_build_shaded_panel_packets(panel_packets, 0xF8, 0x48);
 
-    window = window_state->pointers[3];
-    window->display.block->fields.x = 0xA0;
-    window->display.block->fields.y = 0xB0;
-    window->display.draw_commands = window_data;
+    piece = panel->pointers[3];
+    piece->display.block->fields.x = 0xA0;
+    piece->display.block->fields.y = 0xB0;
+    piece->display.draw_commands = panel_packets;
 
-    window = window_state->pointers[0];
-    window->display.block->fields.x = 0x60;
-    window->display.block->fields.y = 0x88;
-    window->display.draw_commands = &card_boot_slot_details_piece_0_parts;
+    piece = panel->pointers[0];
+    piece->display.block->fields.x = 0x60;
+    piece->display.block->fields.y = 0x88;
+    piece->display.draw_commands = &card_boot_slot_details_piece_0_parts;
 
-    window = window_state->pointers[1];
-    window->display.block->fields.x = 0xD0;
-    window->display.block->fields.y = 0x88;
-    window->display.draw_commands = &card_boot_slot_details_piece_1_parts;
+    piece = panel->pointers[1];
+    piece->display.block->fields.x = 0xD0;
+    piece->display.block->fields.y = 0x88;
+    piece->display.draw_commands = &card_boot_slot_details_piece_1_parts;
 
-    window = window_state->pointers[2];
-    window->display.block->fields.x = 0x20;
-    window->display.block->fields.y = 0x88;
-    window->display.draw_commands = &card_boot_slot_details_piece_2_parts;
+    piece = panel->pointers[2];
+    piece->display.block->fields.x = 0x20;
+    piece->display.block->fields.y = 0x88;
+    piece->display.draw_commands = &card_boot_slot_details_piece_2_parts;
 }

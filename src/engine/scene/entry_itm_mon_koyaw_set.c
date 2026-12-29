@@ -7,7 +7,8 @@
 #include "shared/item_ids.h"
 
 
-/* Process ITEM_KIND_FAMILIAR entries with nonnegative codes in their indexed records. */
+/* Stores the carried familiar items and their monster records in the town's monster hut, each in its recorded slot,
+ * if it has one. */
 void store_familiar_items_to_town_monsters(void) {
     s32 repeat;
     DungeonItemEntry **cursor;

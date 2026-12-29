@@ -6,7 +6,8 @@
 #include "town/minigame/position.h"
 #include "town/minigame/keima.h"
 
-/* Waits for the linked object flag, then dims the color and sets completion flags. */
+/* Waits for the Keima menu's close flag, then dims the panel by eight per color channel each tick and removes it
+ * when nearly black. */
 void fade_keima_panel_when_menu_closes(MenuLineBody *fade) {
     KeimaSelectionMenu *menu;
 

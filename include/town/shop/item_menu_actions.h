@@ -9,7 +9,7 @@
 typedef struct ItemMenuInput {
     u8 entry_ids[4]; /* entry ids set when the controller is created */
     ObjectNodeHeader *list_node; /* child display object from create_item_menu_child_at_position */
-    ItemMenuStateNode *owner;
+    ObjectNodeHeader *owner; /* the node of the item menu; its body is an ItemMenuState */
     struct DungeonItemEntry *callback_arg; /* the selected item passed to the entry callback */
     s32 repeat_ticks; /* held-direction repeat counter */
     s32 display_config;
@@ -19,7 +19,7 @@ typedef struct ItemMenuInput {
 void release_item_menu_object(ItemMenuState *menu_state);
 
 
-ItemMenuObjectNode *create_item_menu_child_object(ItemMenuStateNode *owner);
-ItemMenuObjectNode *func_800B3924(ItemMenuStateNode *owner);
+ItemMenuObjectNode *create_item_menu_child_object(ObjectNodeHeader *owner);
+ItemMenuObjectNode *func_800B3924(ObjectNodeHeader *owner);
 
 #endif

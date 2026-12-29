@@ -11,34 +11,33 @@
 
 #include "dungeon/data.h"
 
-/* Creates an object at a randomized offset from its parent and initializes its mode and state. */
 /* Creates a parent-linked trail particle with mode-specific callbacks and jitter ranges, copying the
  * supplied state values. */
-void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 state_value, s16 tail_value_in, s16 mode_in)
+void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 color, s16 fade_steps, s16 mode_in)
 {
     ObjectNodeHeader *object;
-    SpriteFrameState *header;
+    SpriteFrameState *sprite;
     void *call_object;
-    void *init_data;
+    void *draw_callback;
     GhoshTrailFade *fade;
-    s32 resource_addr;
+    s32 shifted_mode;
     void (*callback)(GhoshTrailFade *, ObjectPosition *);
     s32 mode_index;
-    s16 tail_value;
+    s16 steps;
     s16 mode_value;
     ObjectPosition *position;
     s32 jitter;
     s32 coord;
 
     mode_value = mode_in;
-    tail_value = tail_value_in;
+    steps = fade_steps;
     object = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (object == 0) {
         return;
     }
 
-    resource_addr = mode_value << 16;
-    mode_index = resource_addr >> 16;
+    shifted_mode = mode_value << 16;
+    mode_index = shifted_mode >> 16;
     if (mode_index == 0) {
         callback = tick_scaled_rgb_fade;
     } else {
@@ -81,13 +80,13 @@ void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 state_value, s1
     }
 
     call_object = object;
-    init_data = ghosh_object_callback_2;
-    header = object->sprite;
+    draw_callback = ghosh_object_callback_2;
+    sprite = object->sprite;
     fade = NODE_BODY(object);
-    header->depth_bias = 0;
-    fade->steps = tail_value;
-    fade->divisor = tail_value;
-    register_node(call_object, init_data);
-    fade->initial_color.word = state_value;
-    fade->color = state_value;
+    sprite->depth_bias = 0;
+    fade->steps = steps;
+    fade->divisor = steps;
+    register_node(call_object, draw_callback);
+    fade->initial_color.word = color;
+    fade->color = color;
 }

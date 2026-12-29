@@ -43,21 +43,21 @@ enum DungeonItemMenuPhase {
     ITEM_MENU_WAIT = 2,
 };
 
-/* Wait for the menu to close, then dispatch the selected item or companion action. */
+/* Open the dungeon menu, wait for it to close, then carry out the chosen item, familiar or floor exit request. */
 void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 tile_x;
     s16 tile_y;
     u8 *anim_table;
-    s32 item_text_id;
-    s16 action_index;
+    s32 item_slot;
+    s16 familiar_slot;
     s32 ui_flags;
     s32 item_result;
     s32 direction;
     void *text_buffer;
     void *text_end;
-    s32 state_allowed;
+    s32 skip_command_selection;
     u8 companion_flags;
-    s32 companion_value;
+    s32 action_code;
     DungeonMenuAction *menu_action;
     ObjectNodeHeader *menu;
     ActorRecord *companion;
@@ -70,9 +70,9 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
         menu_action = &dungeon_menu_action_state;
         if (menu_action->open != create_animated_selection_menu_owner) {
             if (get_entity_effect_value(&actor->creature, STATUS_FROG) != 0) {
-                sprite->frameTable = actor_default_frames;
+                sprite->frameTable = player_frog_direction_frames;
                 select_record_entry_and_value(sprite,
-                    actor_default_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
+                    player_frog_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
             } else {
                 if (actor->creature.state_flags & ACTOR_CARRYING) {
                     anim_table = player_carry_frames;
@@ -80,7 +80,7 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
                     anim_table = player_wait_frames;
                 }
                 sprite->frameTable = anim_table;
-                set_sprite_animation_frame(sprite, *(anim_table + VIEW_DIRECTION(actor->creature.facing)),
+                set_sprite_animation_frame(sprite, anim_table[VIEW_DIRECTION(actor->creature.facing)],
                     0, 1);
             }
         }
@@ -156,16 +156,16 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
     case MENU_REQUEST_USE:
     case MENU_REQUEST_USE_4:
     case MENU_REQUEST_USE_ON_ITEM:
-        item_result = dispatch_dungeon_category_action(actor, selected_item_record_alias.subject.item, 3, 0);
+        item_result = dispatch_dungeon_category_action(actor, selected_item_record_alias.subject.item, ITEM_ACTION_FROM_MENU, 0);
         if (item_result >= 0) {
-            item_text_id = get_item_slot_number(selected_item_record_alias.subject.item);
-            append_packed_action_record(actor, LOG_ACTION_USE_ITEM, item_text_id, get_item_slot_number(selected_item_record_alias.secondary_item));
+            item_slot = get_item_slot_number(selected_item_record_alias.subject.item);
+            append_packed_action_record(actor, LOG_ACTION_USE_ITEM, item_slot, get_item_slot_number(selected_item_record_alias.secondary_item));
             if (item_result > 0) {
                 goto block_64;
             }
-            if (item_result >= 0) {
-                return;
-            }
+        }
+        if (item_result >= 0) {
+            return;
         }
         if (selected_item_record_alias.subject.item->kind != ITEM_KIND_TRAP) {
             return;
@@ -179,7 +179,7 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
         break;
     case MENU_REQUEST_RETURN:
     case MENU_REQUEST_FREE:
-        append_packed_action_record(actor, LOG_ACTION_SUMMON, 0, get_item_slot_number(selected_item_record_alias.subject.item));
+        append_packed_action_record(actor, LOG_ACTION_FREE_OR_RETURN, 0, get_item_slot_number(selected_item_record_alias.subject.item));
         if (selected_item_record_alias.subject.item->flags & ITEM_IN_USE) {
             try_begin_familiar_removal(player, position, sprite, selected_item_record_alias.subject.item);
             selected_item_action_alias = 0;
@@ -224,19 +224,19 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
             break;
         }
         companion = player->actor.tail.player.familiars[selected_item_record_alias.subject.familiar_slot];
-        companion_value = companion->creature.action_flags & ACTOR_ACTION_CODE_MASK;
-        if (companion_value >= 5 && companion_value <= 7) {
+        action_code = companion->creature.action_flags & ACTOR_ACTION_CODE_MASK;
+        if (action_code >= TURN_ACTION_COMBINED_1 && action_code <= TURN_ACTION_COMBINED_3) {
             selected_item_action_alias = 0;
             break;
         }
-        if (companion_value >= 9 && companion_value <= 10) {
+        if (action_code >= TURN_ACTION_SPECIAL && action_code <= TURN_ACTION_SPECIAL_2) {
             companion_flags = species_growth_table[companion->creature.species].flags;
-            if (companion_value != 9) {
-                state_allowed = companion_flags & 2;
+            if (action_code != TURN_ACTION_SPECIAL) {
+                skip_command_selection = companion_flags & 2;
             } else {
-                state_allowed = companion_flags & 1;
+                skip_command_selection = companion_flags & 1;
             }
-            if (state_allowed != 0) {
+            if (skip_command_selection != 0) {
                 selected_item_action_alias = 0;
                 break;
             }
@@ -247,7 +247,7 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
         selected_item_action_alias = 0;
         break;
     case MENU_REQUEST_HEAT_UP:
-        player->held_item = selected_item_record_alias.subject.item;
+        player->action_item = selected_item_record_alias.subject.item;
         if (begin_player_egg_hatch(player, position, sprite, actor) != 0) {
             return;
         }
@@ -256,9 +256,9 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
     case MENU_REQUEST_COLLAR_FIRST:
     case MENU_REQUEST_COLLAR_SECOND:
     {
-        action_index = selected_item_record_alias.request - MENU_REQUEST_COLLAR_FIRST;
-        actor->creature.action_param = action_index;
-        if (request_familiar_deployment_change(player, position, sprite, selected_item_record_alias.subject.item, action_index) == 0) {
+        familiar_slot = selected_item_record_alias.request - MENU_REQUEST_COLLAR_FIRST;
+        actor->creature.action_param = familiar_slot;
+        if (request_familiar_deployment_change(player, position, sprite, selected_item_record_alias.subject.item, familiar_slot) == 0) {
             return;
         }
         selected_item_action_alias = 0;

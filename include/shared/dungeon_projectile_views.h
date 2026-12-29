@@ -6,15 +6,6 @@
 #include "shared/sprite_source.h"
 /* Partial game-object views jointly observed by projectile producers and callbacks.
  * Offsets and signed/unsigned access forms are retail constraints; sizes are views. */
-/* A view of an object header: spawn_minigame_player gives the player's object in town its position, sprite and
- * update callback through it. */
-typedef struct ProjectileObject {
-    u8 pad_00[8];
-    void *position; /* position/motion part pointer, set when the node is allocated */
-    void *sprite; /* sprite/frame part pointer, set when the node is allocated */
-    void (*update_callback)(); /* object update callback installed by the actor or effect constructor */
-} ProjectileObject;
-
 /* Particle work at node +0x20, initialized by update_brid_spell after allocate_list_node.
  * move_and_fade_projectile_particle handles its registration delay, fade and final animation. */
 typedef struct ProjectileParticle {
@@ -27,9 +18,6 @@ typedef struct ProjectileParticle {
     s16 fade_step; /* red fade step/threshold; green and blue use one quarter of this step */
     s16 phase; /* particle phase: 0 delay, 1 fade/shrink, 2 wait for animation completion */
 } ProjectileParticle;
-
-/* Completion-flag view of an object header initialized by allocate_list_node.
- * Projectile cleanup sets bit 0x8000 at node +0x1E. */
 
 /* Stack target-position scratch in update_brid_spell; filled from the selected tile and terrain height. */
 typedef struct {

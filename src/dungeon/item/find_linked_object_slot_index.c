@@ -4,13 +4,13 @@
 #include "dungeon/item.h"
 
 /* Returns the slot (0 to 3) that holds the actor among the player's familiars, or -1 if none does. */
-s16 find_player_familiar_slot(ActorRecord *target_value) {
+s16 find_player_familiar_slot(ActorRecord *actor) {
     s32 slot;
     s16 match_index;
 
     slot = 0;
     do {
-        if (dungeon_player_actor->tail.player.familiars[slot] != target_value) {
+        if (dungeon_player_actor->tail.player.familiars[slot] != actor) {
             slot++;
             continue;
         }

@@ -15,14 +15,15 @@ struct ObjectNodeHeader;
 struct SpriteFrameState;
 extern struct ObjectNodeHeader *old_minigame_node_list;
 
-/* The two score sprites follow the actor's position until their timer expires. */
-typedef struct CollectionScoreFollower {
-    u8 pad_00[2];
-    u16 remaining;
-    ObjectPosition *motion;
-} CollectionScoreFollower;
+/* Body of the two sprites that follow the figure of the snowball game after a round that ends with 8, until the timer
+ * expires. */
+typedef struct SceneEffectCopyObject {
+    /* 0x00 */ u8 pad_00[0x2];
+    /* 0x02 */ s16 timer;
+    /* 0x04 */ ObjectPosition *source;
+} SceneEffectCopyObject;
 
-void old_snowball_update_follower(CollectionScoreFollower *follower, ObjectPosition *position,
+void old_snowball_update_follower(SceneEffectCopyObject *follower, ObjectPosition *position,
                                        struct SpriteFrameState *sprite);
 
 /* Position and velocity of the player in the older build, set and moved by the snowball and wheel round controllers. */
@@ -114,7 +115,7 @@ typedef struct TownCollectionLine {
 typedef void (*TownCollectionLineUpdate)(TownCollectionLine *);
 void old_snowball_retire_last_line(TownCollectionLine *line);
 void old_snowball_retire_transient_line(TownCollectionLine *line);
-s32 old_snowball_draw_gradient_lines(TownCollectionLine *line, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 /* TownCollectionSequence.flags. */
 enum TownCollectionFlags {
@@ -148,7 +149,7 @@ void old_snowball_create_panel_tile(TownCollectionPanelUpdate callback, const st
 void old_snowball_update_controller(TownCollectionSequence *sequence);
 
 typedef void (*TownCollectionTextUpdate)(TextGlyphBody *);
-void old_minigame_create_text(TownCollectionTextUpdate callback, const TextGlyphBody *data_blocks);
+void old_minigame_create_text(TownCollectionTextUpdate callback, const TextGlyphBody *text_template);
 struct SnowballTargetBody;
 void old_snowball_update_target(struct SnowballTargetBody *obj, ObjectPosition *motion, struct SpriteFrameState *part);
 void old_snowball_create_targets(TownCollectionSequence *owner);
@@ -164,17 +165,16 @@ extern u8 *devkit_expiring_movement_direction_frames[2];
 extern u8 *devkit_target_move_direction_frames[2];
 extern u8 *devkit_action_object_direction_frames[2];
 extern u8 *devkit_movement_interaction_direction_frames[2];
-extern s32 D_802BC5C8[3];
+extern s32 devkit_camera_height_mode[3];
 extern void *betting_game_score_sprite_sources_end[];
 extern s16 slot_machine_payout_multipliers[];
 extern s16 slot_machine_payout_digits[];
 extern RECT old_wheel_light_rect;
 
 struct BettingSign;
-void old_wheel_update_hovering_sprite(struct BettingSign *, ObjectPosition *);
 struct SlotPayoutBody;
 struct ObjectPosition;
-void old_slots_update_payout_object(struct SlotPayoutBody *obj, struct ObjectPosition *motion, struct SpriteFrameState *part);
 struct MinigameImageAnimationObject;
+void old_snowball_update_actor(struct TownCollectionActor *actor, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 #endif

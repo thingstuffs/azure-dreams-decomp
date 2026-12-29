@@ -8,6 +8,7 @@
 #include "sdk/abs.h"
 #include "shared/item_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "shared/direction.h"
 
 
 /* Flies a thrown item from tile to tile, homes it on its landing tile and places it there, or shrinks it
@@ -15,8 +16,8 @@
 void update_weadog_thrown_meat(WeadogFlightBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 first_pass;
-    DungeonItemEntry command;
-    SignedPair16 tile_steps[8] = {
+    DungeonItemEntry meat;
+    SignedPair16 tile_steps[DIRECTION_COUNT] = {
         { 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 1 }, { -1, 0 }, { -1, -1 }, { 0, -1 }, { 1, -1 }
     };
     s32 fall_height;
@@ -54,17 +55,17 @@ interpolate:
         }
 
         if (--motion->travel_frames != 0) {
-            position->x.w.i += (position->velocity_x.w.i * 64 + 32 - position->x.w.i) / motion->travel_frames;
-            position->y.w.i += (position->velocity_y.w.i * 64 + 32 - position->y.w.i) / motion->travel_frames;
+            position->x.w.i += (position->velocity_x.w.i * TILE_SIZE + 32 - position->x.w.i) / motion->travel_frames;
+            position->y.w.i += (position->velocity_y.w.i * TILE_SIZE + 32 - position->y.w.i) / motion->travel_frames;
             position->z.w.i += (position->velocity_z.w.i - position->z.w.i) / motion->travel_frames;
         }
         if (motion->travel_frames <= 0) {
-            command.subtype = ITEM_MEAT;
-            command.kind = ITEM_KIND_GOODS;
-            command.amount = 0;
-            command.flags = 0;
+            meat.subtype = ITEM_MEAT;
+            meat.kind = ITEM_KIND_GOODS;
+            meat.amount = 0;
+            meat.flags = 0;
             place_item_at_valid_floor_position(position->velocity_x.w.i, position->velocity_y.w.i,
-                          position->velocity_z.w.i, sprite->source, &command);
+                          position->velocity_z.w.i, sprite->source, &meat);
             motion->owner->action_data.halves.low = 0;
             NODE_MARK_REMOVE(motion);
             return;
@@ -79,11 +80,11 @@ fall:
         sprite->scale_x = sprite->scale_y -= 0xC8;
         fall_height = position->z.w.i;
         if (sample_terrain_surface_height(tile_origin(motion->tile_x), tile_origin(motion->tile_y),
-                          position->z.w.i - 0x20) - 7 <
+                          position->z.w.i - HEIGHT_STEP) - 7 <
             fall_height) {
             position->z.w.i = sample_terrain_surface_height(tile_origin(motion->tile_x),
                 tile_origin(motion->tile_y),
-                position->z.w.i - 0x20);
+                position->z.w.i - HEIGHT_STEP);
             position->z.w.frac = 0;
             motion->owner->action_data.halves.low = 0;
             NODE_MARK_REMOVE(motion);
@@ -121,10 +122,10 @@ fall:
         motion->velocity_z += motion->gravity;
         move_height = position->z.w.i;
         if (sample_terrain_surface_height(tile_origin(motion->tile_x), tile_origin(motion->tile_y),
-            position->z.w.i - 0x20) - 0x10 < move_height) {
+            position->z.w.i - HEIGHT_STEP) - 0x10 < move_height) {
             position->z.w.i = sample_terrain_surface_height(tile_origin(motion->tile_x),
                 tile_origin(motion->tile_y),
-                position->z.w.i - 0x20);
+                position->z.w.i - HEIGHT_STEP);
             position->z.w.frac = 0;
             motion->acceleration_y = 0;
             motion->velocity_y = 0;

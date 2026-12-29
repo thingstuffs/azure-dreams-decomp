@@ -38,7 +38,7 @@ void step_perpendicular_to_input(ObjectPosition *position_data);
 s32 step_y_toward_fixed_target(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* start_random_radial_spawns.c */
-void start_random_radial_spawns(TownObjectRecord *record_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+void start_random_radial_spawns(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 void step_actor_plus_y_for_timer(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
@@ -46,13 +46,13 @@ void step_actor_minus_x_for_timer(struct TownPlayerRecord *player, ObjectPositio
 
 void step_actor_plus_x_for_timer(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-void forward_player_motion_state(TownPlayerRecord *player, ObjectPosition *value, struct SpriteFrameState *sprite);
+void forward_player_motion_state(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-void forward_player_motion_update(struct TownPlayerRecord *player, ObjectPosition *value_1, struct SpriteFrameState *sprite);
+void forward_player_motion_update(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-void move_player_toward_target_with_timer(struct TownPlayerRecord *motion, ObjectPosition *position, struct SpriteFrameState *sprite);
+void move_player_toward_target_with_timer(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-void restore_player_drawing_and_stand(TownPlayerRecord *player, ObjectPosition *forwardedArg1, struct SpriteFrameState *sprite);
+void restore_player_drawing_and_stand(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void initialize_player_motion_parameters(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
@@ -60,5 +60,8 @@ void initialize_motion_action(struct TownPlayerRecord *entity, struct ObjectPosi
 
 extern u8 *motion_interpolation_direction_frames[];
 extern IntVector3 player_halfway_target;
+
+/* noop_at_ffc.c */
+void no_op_town_player_update(void);
 
 #endif

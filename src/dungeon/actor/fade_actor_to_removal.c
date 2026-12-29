@@ -20,7 +20,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/audio_commands.h"
 
-/* Fade the entity to dark gray, then remove it and update its tile flags. */
+/* Once no action is pending, fade the actor to dark gray and remove it. Return 1 when removed, else 0. */
 s32 fade_actor_to_removal(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *visual, ActorRecord *entity) {
 
     s16 fade_frames;

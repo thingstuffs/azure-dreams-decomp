@@ -11,7 +11,7 @@
 void old_slots_update_bet_label(SlotValueLabel *label) {
     u16 *flags;
     s16 state;
-    u16 threshold_value;
+    u16 shifted_y;
     SlotMachineBody *machine;
 
     state = label->state;
@@ -32,8 +32,8 @@ void old_slots_update_bet_label(SlotValueLabel *label) {
     case 1:
         label->y += label->step_y;
         label->y += label->step_y >> 2;
-        threshold_value = (label->y + 8) & 0xFFFF;
-        if (threshold_value >= 0xF9U) {
+        shifted_y = (label->y + 8) & 0xFFFF;
+        if (shifted_y >= 0xF9U) {
             flags = &NODE_HEADER(label)->flags;
             *flags |= NODE_REMOVE;
             scene_object_flags |= OBJECT_REMOVE_PENDING;

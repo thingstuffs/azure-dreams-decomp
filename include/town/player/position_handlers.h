@@ -10,18 +10,19 @@ struct Struct_func_8009BDDC_arg0;
 struct TownObjectRecord;
 
 void update_actor_and_select_ground_handler(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+/* One source stands three times in the town: the wind-up under this name, the attack itself (update_town_attack) and
+ * update_movement_and_expire_state. */
 void update_timed_ground_action(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-/* One source stands three times in the town: the wind-up under this name, the attack itself (update_town_attack) and update_movement_and_expire_state. */
 void invoke_handler_when_countdown_expires(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void accelerate_toward_input_with_speed_cap(struct ObjectPosition *motion);
-void set_player_y_and_sync_collision(struct ObjectPosition *motion, int initial_value);
-void set_player_x_and_sync_collision(struct ObjectPosition *motion, int initial_value);
+void set_player_y_and_sync_collision(struct ObjectPosition *motion, int y);
+void set_player_x_and_sync_collision(struct ObjectPosition *motion, int x);
 void init_player_halfway_move_action(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void advance_coordinates_toward_target(struct TownPlayerRecord *player, struct ObjectPosition *position);
 void stop_player_before_mode_dispatch(struct TownPlayerRecord *player, struct ObjectPosition *position);
 void stop_player_before_ground_refresh(struct TownPlayerRecord *player, struct ObjectPosition *position);
-void begin_player_wait_then_jump(struct TownPlayerRecord *player, struct ObjectPosition *preparationValue, struct SpriteFrameState *sprite);
-void dispatch_player_setup_on_script_or_timeout(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite, int check_arg);
+void begin_player_wait_then_jump(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void dispatch_player_setup_on_script_or_timeout(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite, int unused_arg);
 void step_player_x_then_start_y_approach(struct TownPlayerRecord *countdown_state, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 int get_probe_min_y_result(struct ObjectPosition *input_pos);
 int get_probe_min_result(struct ObjectPosition *input_pos);

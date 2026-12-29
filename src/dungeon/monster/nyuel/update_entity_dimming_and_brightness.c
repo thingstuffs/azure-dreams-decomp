@@ -99,9 +99,9 @@ void update_sleeping_nyuel(ActorRecord *body, ObjectPosition *position, SpriteFr
             if (has_pending_actor_or_turn_action(entity) != 0) {
                 ObjectNodeHeader *previous_node;
                 ActorRecord *previous_actor;
-                ActorRecord *owner = primary_actor_record;
+                ActorRecord *primary_actor = primary_actor_record;
 
-                previous_node = owner->creature.previous_actor_header;
+                previous_node = primary_actor->creature.previous_actor_header;
                 previous_actor = NODE_BODY(previous_node);
                 if (move_actor_after_in_turn_order(entity,
                         previous_actor) != 0) {
@@ -112,9 +112,9 @@ void update_sleeping_nyuel(ActorRecord *body, ObjectPosition *position, SpriteFr
             on_actor_status_updated(entity);
             if (get_entity_effect_value(&entity->creature, STATUS_SLEEP) != 0) {
                 SpriteFrameState *origin = &reference_tile_object;
-                s8 tile = sprite->room_index;
+                s8 room_index = sprite->room_index;
 
-                if (((tile == origin->room_index) && (tile >= 0)) ||
+                if (((room_index == origin->room_index) && (room_index >= 0)) ||
                     (get_tile_chebyshev_distance(origin, sprite) < 2)) {
                     if (!(generate_random_value() & 7)) {
                         end_actor_status_effects(entity, STATUS_SLEEP);

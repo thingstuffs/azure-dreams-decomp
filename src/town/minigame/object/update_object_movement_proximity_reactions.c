@@ -15,10 +15,11 @@
 #include "town/minigame/tako_child_body.h"
 
 
-/* Updates object movement, proximity reactions, and particle effects through each phase. */
+/* Launch and move a Tako shot, using player distance and button timing to score hits and deflections. Handle the
+ * burst effects and remove the shot. */
 void update_tako_shot(TakoProjectileBody *projectile, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    TakoChildBody *object;
+    TakoChildBody *target;
     TakoMinigameState *owner;
     s32 remaining;
     s32 next_x;
@@ -27,20 +28,20 @@ void update_tako_shot(TakoProjectileBody *projectile, ObjectPosition *position, 
     s32 burst_x;
     s32 y_distance;
     s32 x_jitter;
-    s32 burst_velocity;
-    u16 type_index;
+    s32 burst_z;
+    u16 press_age;
     ObjectNodeHeader *effect;
     TakoHitSparkBody *effect_state;
     ObjectPosition *effect_position;
     SpriteFrameState *effect_sprite;
     SpriteFrameState *color_state;
 
-    object = projectile->target;
-    object->flags |= TAKO_TARGET_SHOT_ALIVE;
-    owner = object->parent;
+    target = projectile->target;
+    target->flags |= TAKO_TARGET_SHOT_ALIVE;
+    owner = target->parent;
 
-    if (object->deflect_count == 9 && projectile->phase == TAKO_SHOT_FLIGHT && position->x.v <= 0x4DFFFFF) {
-        switch (object->throw_index) {
+    if (target->deflect_count == 9 && projectile->phase == TAKO_SHOT_FLIGHT && position->x.v <= 0x4DFFFFF) {
+        switch (target->throw_index) {
         case 0:
             sprite->color.c.r = 0xFF;
             remaining = 3;
@@ -66,16 +67,16 @@ loop_0:
     switch (projectile->phase) {
     case TAKO_SHOT_WIND_UP:
         if (projectile->timer == 0x10) {
-            object->flags |= TAKO_TARGET_THROWING;
+            target->flags |= TAKO_TARGET_THROWING;
         } else {
-            object->flags &= 0xFFFF & ~TAKO_TARGET_THROWING;
+            target->flags &= 0xFFFF & ~TAKO_TARGET_THROWING;
         }
         projectile->timer--;
         if (projectile->timer > 0) {
             break;
         }
         SD_Call(0x518);
-        object->parent->shots_launched++;
+        target->parent->shots_launched++;
         projectile->phase = TAKO_SHOT_FLIGHT;
         sprite->flags &= ~SPRITE_HIDDEN;
         break;
@@ -100,27 +101,27 @@ loop_0:
         if (y_distance > 0x200000 || next_x > 0x43FFFFF || (projectile->flags & TAKO_SHOT_ANSWERED)) {
             break;
         }
-        type_index = owner->press_ticks - 3;
-        if (type_index < 3) {
+        press_age = owner->press_ticks - 3;
+        if (press_age < 3) {
             SD_Call(0x513);
             projectile->velocity_x = 0x180000;
             projectile->phase = TAKO_SHOT_DEFLECTED;
             projectile->flags |= TAKO_SHOT_ANSWERED;
-            object->deflect_count++;
-            object->parent->score += 2;
-            if (object->deflect_count == 10) {
-                object->parent->score += 10;
+            target->deflect_count++;
+            target->parent->score += 2;
+            if (target->deflect_count == 10) {
+                target->parent->score += 10;
             }
             break;
         }
-        if (type_index >= 7) {
+        if (press_age >= 7) {
             break;
         }
 
         SD_Call(0x510);
         remaining = 1;
         projectile->flags |= TAKO_SHOT_ANSWERED;
-        object->parent->score++;
+        target->parent->score++;
         do {
             effect = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
             if (effect != 0) {
@@ -133,7 +134,7 @@ loop_0:
                 effect_position->y.v = position->y.v;
                 effect_position->z.v = position->z.v;
                 effect_state->drift_x = projectile->velocity_x;
-                effect_state->target = object;
+                effect_state->target = target;
                 effect_sprite->scale_x = effect_sprite->scale_y = ONE;
                 if (remaining != 0) {
                     effect_sprite->source = proximity_reaction_positive_y_sprite_source;
@@ -161,7 +162,7 @@ loop_0:
         goto common_countdown;
 
     case TAKO_SHOT_DEFLECTED:
-        object->flags |= TAKO_TARGET_DARKEN;
+        target->flags |= TAKO_TARGET_DARKEN;
         rebound_x = position->x.v + projectile->velocity_x;
         position->x.v = rebound_x;
         if (rebound_x > 0x55FFFFF) {
@@ -172,11 +173,11 @@ loop_0:
         break;
 
     case TAKO_SHOT_DEFLECTED_BURST:
-        object->flags |= TAKO_TARGET_DARKEN;
+        target->flags |= TAKO_TARGET_DARKEN;
         for (remaining = 7; remaining >= 0; remaining--) {
             burst_x = (((rand() & 0xFF) - 0x80) << 14) + 0x5600000;
-            burst_velocity = ((rand() & 0x3F) << 16) - (64 << 16);
-            create_tinted_animated_particle(0, burst_x, position->y.v + 0x80000, burst_velocity);
+            burst_z = ((rand() & 0x3F) << 16) - (64 << 16);
+            create_tinted_animated_particle(0, burst_x, position->y.v + 0x80000, burst_z);
         }
 common_countdown:
         projectile->timer--;
@@ -186,7 +187,7 @@ common_countdown:
         break;
 
     case TAKO_SHOT_REMOVE:
-        object->flags &= 0xFFFF & ~TAKO_TARGET_SHOT_ALIVE;
+        target->flags &= 0xFFFF & ~TAKO_TARGET_SHOT_ALIVE;
         NODE_MARK_REMOVE(projectile);
         break;
     }

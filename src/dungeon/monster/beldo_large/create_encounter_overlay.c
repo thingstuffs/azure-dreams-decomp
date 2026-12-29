@@ -12,16 +12,16 @@
 void create_encounter_overlay(s32 variant)
 {
     ObjectNodeHeader *obj;
-    EncounterOverlayBody *part;
+    EncounterOverlayBody *overlay;
     SpriteFrameState *sprite;
     SpritePartTexture *copy_src;
     ObjectPosition *coords;
 
     obj = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (obj != NULL) {
-        part = NODE_BODY(obj);
-        part->slide_timer = 0;
-        part->variant = variant;
+        overlay = NODE_BODY(obj);
+        overlay->slide_timer = 0;
+        overlay->variant = variant;
         obj->update_callback = animate_encounter_overlay_slide;
         register_node(obj, draw_linked_sprites);
 
@@ -40,14 +40,14 @@ void create_encounter_overlay(s32 variant)
         if (variant == 0) {
 
             copy_src = &encounter_overlay_part_command;
-            part->command = *copy_src;
+            overlay->command = *copy_src;
             encounter_object_slots[0] = obj;
         } else {
 
             copy_src = &beldo_overlay_texture_command;
-            part->command = *copy_src;
+            overlay->command = *copy_src;
             encounter_object_slots[1] = obj;
         }
-        sprite->source = &part->command;
+        sprite->source = &overlay->command;
     }
 }

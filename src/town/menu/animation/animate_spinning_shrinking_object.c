@@ -5,6 +5,7 @@
 #include "sdk/libgte_matrix.h"
 #include "town/menu.h"
 #include "town/menu/animation.h"
+#include "shared/direction.h"
 
 
 
@@ -33,7 +34,7 @@ s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *effect, const
     if (animation_time < 0xC1)
         wave_value = rsin(animation_time * 5);
     else
-        wave_value = rsin((animation_time * 0x10) - 0x400);
+        wave_value = rsin((animation_time * 0x10) - ANGLE_QUARTER_TURN);
     if (wave_value < 0) {
         wave_value += 0xF;
         effect->intensity = wave_value >> 4;

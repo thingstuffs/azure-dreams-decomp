@@ -17,10 +17,10 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
 {
     u32 depth;
     u32 sort_depth;
-    u32 biased_depth;
+    u32 base_sort_depth;
     GameWork *render_globals = &g_game_work;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
-    GpuContext *state;
+    GpuContext *draw_buffer;
     MATRIX *matrix;
     POLY_FT4 *packet;
     SpritePartTexture *texture;
@@ -32,23 +32,24 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
         return;
     }
 
-    state = render_globals->draw_buffer;
+    draw_buffer = render_globals->draw_buffer;
     scratch->matrix_D0.t[2] = 0;
     scratch->vertices[3].vz = 0;
     scratch->vertices[2].vz = 0;
     scratch->vertices[1].vz = 0;
     scratch->vertices[0].vz = 0;
-    scratch->ordering_table = &state->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->ordering_table = &draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->position.vx = position->x.w.i;
     scratch->position.vy = position->y.w.i;
     scratch->position.vz = position->z.w.i;
-    packet = state->packetCursor;
+    packet = draw_buffer->packetCursor;
     scratch->sort_depth = RotTransPers(
         &scratch->position, &scratch->screen_origin.word, &scratch->depth_cue, &scratch->gte_flag);
 
     sprite->flags |= SPRITE_OFFSCREEN;
     depth = scratch->sort_depth;
-    sort_depth = (biased_depth = depth - 6, biased_depth - depth_bias);
+    base_sort_depth = depth - 6;
+    sort_depth = base_sort_depth - depth_bias;
     matrix = &sprite_projection_matrix;
     matrix->t[2] = depth * 4;
     scratch->sort_depth = sort_depth;
@@ -65,8 +66,8 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
         scratch->angles.vz =
             render_globals->view.view_rotation_offset.vz +
             (sprite->angle_z - scratch->input.vy);
-        view_angle = ((u16)scratch->input.vz + 0x100) & 0x1FF;
-        angle_offset = sprite->angle_y - 0x100;
+        view_angle = ((u16)scratch->input.vz + ANGLE_STEP / 2) & (ANGLE_STEP - 1);
+        angle_offset = sprite->angle_y - ANGLE_STEP / 2;
         scratch->angles.vy = view_angle + angle_offset;
 
         scratch->extent_x = scratch->matrix_D0.t[0] =
@@ -77,7 +78,7 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
 
         scratch->input.vx = sprite->scale_x;
         scratch->input.vy = sprite->scale_y;
-        scratch->input.vz = 0x1000;
+        scratch->input.vz = ONE;
         ScaleMatrix(&scratch->matrix_D0, &scratch->input);
         CompMatrix(matrix, &scratch->matrix_D0, &scratch->matrix_50);
         SetTransMatrix(&scratch->matrix_50);
@@ -87,9 +88,6 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
         scratch->sprite_flags = sprite->flags;
 
         for (;;) {
-            SVECTOR *vertex_1;
-            SVECTOR *vertex_2;
-            SVECTOR *vertex_3;
             s32 bottom_y;
 
             scratch->uv_u_start = texture->u0;
@@ -126,16 +124,13 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
                      scratch->uv_v_extent) *
                     effect->corner2_scale_y;
             scratch->vertices[2].vy = scaled_coord >> 12;
-            vertex_1 = &scratch->vertices[1];
-            vertex_2 = &scratch->vertices[2];
-            vertex_3 = &scratch->vertices[3];
 
             bottom_y = scratch->vertices[0].vy +
                             scratch->uv_v_extent;
             scratch->vertices[3].vy = (bottom_y * effect->corner3_scale_xy) >> 12;
 
-            RotTransPers4(&scratch->vertices[0], vertex_1,
-                          vertex_2, vertex_3,
+            RotTransPers4(&scratch->vertices[0], &scratch->vertices[1],
+                          &scratch->vertices[2], &scratch->vertices[3],
                           &scratch->projected_vertices[0].word, &scratch->projected_vertices[1].word,
                           &scratch->projected_vertices[2].word, &scratch->projected_vertices[3].word,
                           &scratch->depth_cue, &scratch->gte_flag);
@@ -176,7 +171,7 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
                 if (sprite->tpage_abr != 0) {
                     packet->tpage =
                         sprite->tpage_abr +
-                        (texture->tpage & (0xFFFF & ~BLEND_MASK));
+                        (texture->tpage & ~BLEND_MASK);
                 } else {
                     packet->tpage = texture->tpage;
                 }
@@ -194,11 +189,10 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
                     packet->v3--;
                 }
 
-                /* BYTES: The sprite color and command are written together. Separate members generate four byte stores. */
-                *(u32 *)&packet->r0 = sprite->color.word;
+                packet->color.word = sprite->color.word;
                 SetPolyFT4(packet);
                 if (scratch->sprite_flags & SPRITE_SET_SEMI_TRANS) {
-                    packet->code |= GPU_CODE_SEMI_TRANS;
+                    packet->color.c.code |= GPU_CODE_SEMI_TRANS;
                 }
 
                 AddPrim(scratch->ordering_table + scratch->sort_depth,

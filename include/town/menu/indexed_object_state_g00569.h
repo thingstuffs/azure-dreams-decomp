@@ -7,6 +7,6 @@
 
 #include "engine/node/allocation.h"
 
-void *create_scattered_motion_object(ObjectPosition *origin, s32 initial_value);
+void *create_scattered_motion_object(ObjectPosition *origin, s32 variant);
 
 #endif

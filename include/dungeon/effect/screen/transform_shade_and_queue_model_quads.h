@@ -24,8 +24,8 @@ typedef struct MotionRecord {
     s16 direction;      /* 0x36 */
 } MotionRecord;
 
-/* Body of a ring spark (spawn_screen_copy_ring): the copy rectangle the drawer queues, and the updates left before
- * its damped motion removes it. */
+/* Body of a ring spark (spawn_screen_copy_ring): the copy rectangle the drawer queues, and the updates left; the
+ * spark is removed earlier when its damped motion has nearly stopped. */
 typedef struct RingSparkBody {
     /* PAD: Bytes 0x08-0x2F keep the body layout. Nothing uses them after the node is cleared. */
     RectangleCopy copy;
@@ -87,7 +87,7 @@ typedef struct LauncherAnimationSlot {
 
 struct ObjectPosition;
 struct SpriteFrameState;
-void transform_shade_and_queue_model_quads(MATRIX *parent_matrix, struct ObjectPosition *position,
+void transform_shade_and_queue_model_quads(MATRIX *piece_matrix, struct ObjectPosition *position,
                                            struct SpriteFrameState *sprite, s16 depth_bias);
 
 #endif

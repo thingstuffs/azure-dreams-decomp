@@ -13,7 +13,8 @@
 
 
 
-/* Refresh the directional sprite and advance the actor state when sprite flags are set. */
+/* Apply the pending HP change; when the animation ends (or off screen), give control back, or at 0 HP end the frog
+ * form instead. */
 void finish_frog_status_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     ObjectNodeHeader *owner_node;
@@ -24,10 +25,10 @@ void finish_frog_status_action(ActorRecord *body, ObjectPosition *motion, Sprite
     }
 
     if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-        sprite->frameTable = actor_default_frames;
+        sprite->frameTable = player_frog_direction_frames;
         select_record_entry_and_value(
             sprite,
-            actor_default_frames[
+            player_frog_direction_frames[
                 VIEW_DIRECTION(actor->creature.facing)],
             0);
 

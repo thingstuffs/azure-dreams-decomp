@@ -55,8 +55,8 @@
 
 
 
-extern u8 troll_form_13_reset_direction_frames[];
-extern u8 troll_form_14_reset_direction_frames[];
-extern u8 troll_ranged_form_reset_direction_frames[];
+extern u8 troll_sword_hop_start_direction_frames[];
+extern u8 troll_hammer_hop_start_direction_frames[];
+extern u8 troll_bow_gun_hop_start_direction_frames[];
 void begin_troll_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *display, ActorRecord *entity);
 #endif

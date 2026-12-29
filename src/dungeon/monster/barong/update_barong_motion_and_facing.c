@@ -25,12 +25,13 @@ struct SpriteFrameState;
 void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     ActorRecord *actor = body;
-    u16 direction;
+    u16 previous_turn_updates;
+    u16 view_direction;
     u32 direction_copy;
     ActorActionHandler callback;
-    u16 monster_flags;
+    u16 sprite_flags;
     s16 floor_height;
-    s16 actor_height;
+    s16 ground_height;
     s16 direction_index;
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
@@ -45,7 +46,7 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, 
         return;
     }
 
-    direction = body->creature.pending_turn_updates;
+    previous_turn_updates = body->creature.pending_turn_updates;
     if (refresh_actor_facing_and_lifecycle(body, motion, sprite, body) != 0) {
         return;
     }
@@ -64,27 +65,27 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, 
 
     barong_callbacks[body->action_id](body, motion, sprite, actor);
 
-    if ((s16)direction != actor->creature.pending_turn_updates) {
+    if ((s16)previous_turn_updates != actor->creature.pending_turn_updates) {
         try_move_actor_to_valid_position(body, motion, sprite, actor);
     }
 
-    monster_flags = sprite->flags;
-    if (!(monster_flags & SPRITE_OFFSCREEN)) {
+    sprite_flags = sprite->flags;
+    if (!(sprite_flags & SPRITE_OFFSCREEN)) {
         s32 angle_sector;
 
         angle_sector =
             (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
-        direction = angle_sector & DIRECTION_MASK;
-        direction_index = direction;
-        direction_copy = direction;
+        view_direction = angle_sector & DIRECTION_MASK;
+        direction_index = view_direction;
+        direction_copy = view_direction;
 
         if (body->sprite_direction != direction_index) {
-            u8 *tile_map = sprite->frameTable;
-            if (tile_map != 0) {
-                set_sprite_group_frame(sprite, tile_map[direction_index],
+            u8 *direction_frames = sprite->frameTable;
+            if (direction_frames != 0) {
+                set_sprite_group_frame(sprite, direction_frames[direction_index],
                               sprite->frame_index);
             }
-            body->sprite_direction = direction;
+            body->sprite_direction = view_direction;
         }
 
         if (dir_sprite_flag[direction_copy] != 0) {
@@ -104,7 +105,7 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, 
         apply_actor_status_tint(actor->creature.state_flags, &sprite->color);
     } else {
         sprite->flags =
-            (monster_flags & SPRITE_ANIM_PAUSED) ? (monster_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (monster_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
+            (sprite_flags & SPRITE_ANIM_PAUSED) ? (sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
     }
 
     motion->x.v += motion->velocity_x.v;
@@ -121,10 +122,10 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, 
 
     if (!(body->action_state_flags & ACTION_NO_LANDING) && (floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                               actor->creature.ground_height - HEIGHT_STEP)) < TERRAIN_NO_FLOOR) {
-        actor_height = actor->creature.ground_height;
-        if (body->height_offset.parts.high + actor_height < floor_height) {
+        ground_height = actor->creature.ground_height;
+        if (body->height_offset.parts.high + ground_height < floor_height) {
             actor->creature.state_flags &= ~ACTOR_GROUNDED;
-        } else if (floor_height >= actor_height) {
+        } else if (floor_height >= ground_height) {
             body->height_offset.value = 0;
             motion->velocity_z.v = 0;
             actor->creature.state_flags |= ACTOR_GROUNDED;

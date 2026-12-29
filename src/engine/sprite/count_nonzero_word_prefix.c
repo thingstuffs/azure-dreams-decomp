@@ -21,10 +21,10 @@ s32 count_nonzero_word_prefix(void **entries, s32 limit)
 }
 
 /* Allocates a 0x104-byte block, stores its address at the looked-up array index, and returns it. */
-void *append_allocated_node_body(void **buffers, s32 lookup_key)
+void *append_allocated_node_body(void **buffers, s32 scan_limit)
 {
-    s32 index = count_nonzero_word_prefix(buffers, lookup_key);
-    void *value = allocate_node_body(0x104);
-    buffers[index] = value;
-    return value;
+    s32 index = count_nonzero_word_prefix(buffers, scan_limit);
+    void *node_body = allocate_node_body(0x104);
+    buffers[index] = node_body;
+    return node_body;
 }

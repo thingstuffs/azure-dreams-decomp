@@ -4,7 +4,7 @@
 #include "shared/object_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/dungeon_floor.h"
-/* Select dungeon spawn tiles and advance staged entity loading. */
+/* Picks a dungeon spawn tile, and loads the actor that replaces another and gives it the other's familiar slot. */
 #include "dungeon/actor/entity_spawn_load.h"
 #include "sdk/memory.h"
 #include "dungeon/item.h"
@@ -16,6 +16,7 @@
 #include "engine/util.h"
 #include "engine/cd_commands.h"
 #include "dungeon/player/familiar_record.h"
+#include "engine/entity.h"
 
 /* Tries random free room tiles, then scans the floor, falling back to valid input coordinates or (1, 1). */
 s16 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
@@ -74,14 +75,23 @@ s16 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
     return result;
 }
 
-/* Advances staged entity loading and replaces the entity while transferring its state. */
+static __inline__ void copy_actor_element_flags(ActorRecord *dest, ActorRecord *source)
+{
+    dest->creature.property_flags &= ~ACTOR_ELEMENT_MASK;
+    dest->creature.state_flags &= ~ACTOR_ELEMENT_MASK;
+    dest->creature.property_flags |= source->creature.property_flags & ACTOR_ELEMENT_MASK;
+    dest->creature.state_flags |= source->creature.state_flags & ACTOR_ELEMENT_MASK;
+}
+
+/* Replaces a familiar in stages: loads the new monster, carries the state over through a temporary actor and updates
+ * the player's familiar, item and town records. Always returns 0. */
 ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord *entity)
 {
     DungeonGlobalStatus *status = &g_dungeon_status;
     s32 count = (s16)status->activity_counts.parts.pending_action_count;
     ActorRecord *base;
-    s16 offset;
-    void *load_result;
+    s16 familiar_slot;
+    s16 view_direction;
     MonsterResourceSlot *resource_slot;
     ObjectNodeHeader *saved_next_header;
     ObjectNodeHeader *saved_previous_header;
@@ -92,9 +102,9 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
     ActorRecord *spawned;
     ActorRecord *replacement;
     ObjectNodeHeader *spawned_node;
-    SpriteFrameState *entity_data;
+    SpriteFrameState *actor_sprite;
     ActorRecord *player;
-    DungeonItemEntry *record_data;
+    DungeonItemEntry *familiar_item;
     ActorRecord *tail_dst;
     SpawnFunc spawn;
     u8 *frames;
@@ -116,8 +126,7 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
             if (resource_slot == NULL) {
                 return 0;
             }
-            load_result = queue_cd_resource(entity->creature.species);
-            loaded_entity_sprite_resource = load_result;
+            loaded_entity_sprite_resource = queue_cd_resource(entity->creature.species);
             load_monster_code_module(entity->creature.species, resource_slot, 0);
             entity_resource_read_complete = 0;
             Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &entity_resource_read_complete);
@@ -137,9 +146,9 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
             if (resource_slot == NULL) {
                 return 0;
             }
-            entity_data = NODE_HEADER(entity)->sprite;
+            actor_sprite = NODE_HEADER(entity)->sprite;
             spawn = load_monster_code_module(entity->creature.species, resource_slot, 1);
-            spawned = spawn(MONSTER_SPAWN_HELPER | MONSTER_SPAWN_READY, entity_data->tile_x, entity_data->tile_y,
+            spawned = spawn(MONSTER_SPAWN_HELPER | MONSTER_SPAWN_READY, actor_sprite->tile_x, actor_sprite->tile_y,
                             entity->creature.ground_height - 0x20);
             if (spawned == NULL) {
                 return 0;
@@ -153,15 +162,12 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
             spawned->creature.shield = 0;
             spawned->creature.next_actor_header = saved_next_header;
             spawned->creature.previous_actor_header = saved_previous_header;
-            func_80042640(spawned, spawned->creature.species);
+            init_monster_from_stats(spawned, spawned->creature.species);
 
             copy_call_entity = spawned;
-            entity_data = NODE_HEADER(spawned)->sprite;
-            entity_data->scale_x = entity_data->scale_y = ONE;
-            spawned->creature.property_flags &= ~ACTOR_ELEMENT_MASK;
-            spawned->creature.state_flags &= ~ACTOR_ELEMENT_MASK;
-            spawned->creature.property_flags |= entity->creature.property_flags & ACTOR_ELEMENT_MASK;
-            spawned->creature.state_flags |= entity->creature.state_flags & ACTOR_ELEMENT_MASK;
+            actor_sprite = NODE_HEADER(spawned)->sprite;
+            actor_sprite->scale_x = actor_sprite->scale_y = ONE;
+            copy_actor_element_flags(spawned, entity);
             apply_actor_template_and_class(copy_call_entity, spawned->creature.species, 0);
             copy_entity_record(spawned, &entity->creature);
             spawned->creature.property_flags &= ~ACTOR_PARTY_MEMBER;
@@ -173,10 +179,10 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
             tail_dst->action_id = base->action_id;
             tail_dst->action_phase = base->action_phase;
 
-            offset = find_player_familiar_slot(entity);
+            familiar_slot = find_player_familiar_slot(entity);
             player = primary_actor_record;
-            player->tail.player.familiars[offset] = spawned;
-            update_map_cell_flags_with_item_limit(entity_data->tile_x, entity_data->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
+            player->tail.player.familiars[familiar_slot] = spawned;
+            update_map_cell_flags_with_item_limit(actor_sprite->tile_x, actor_sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
             unlink_entity_node(spawned);
             spawned_node = NODE_HEADER(spawned);
             unlink_node(spawned_node);
@@ -198,9 +204,8 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
                 entity->creature.species--;
                 set_packed_2bit_flag(entity->creature.species, 0);
                 sprite_resource_image_buffer = &resource_queue_image_buffer;
-                load_result = begin_sprite_resource_load(entity->creature.species, &sprite_resource_completion_flag);
-
-                loaded_entity_sprite_resource = load_result;
+                loaded_entity_sprite_resource = begin_sprite_resource_load(
+                    entity->creature.species, &sprite_resource_completion_flag);
                 load_monster_code_module(entity->creature.species, resource_slot, 0);
                 entity_resource_read_complete = 0;
                 Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &entity_resource_read_complete);
@@ -224,45 +229,42 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
             if (resource_slot == NULL) {
                 return 0;
             }
-            entity_data = NODE_HEADER(entity)->sprite;
+            actor_sprite = NODE_HEADER(entity)->sprite;
             spawn = load_monster_code_module(entity->creature.species, resource_slot, 1);
-            replacement = spawn(MONSTER_SPAWN_FAMILIAR, entity_data->tile_x, entity_data->tile_y,
+            replacement = spawn(MONSTER_SPAWN_FAMILIAR, actor_sprite->tile_x, actor_sprite->tile_y,
                             entity->creature.ground_height - 0x20);
             if (replacement != NULL) {
                 replacement->creature.property_flags |= ACTOR_PARTY_MEMBER;
-                offset = find_player_familiar_slot(entity);
+                familiar_slot = find_player_familiar_slot(entity);
                 player = primary_actor_record;
-                record_data = ((PlayerRecord *)player)->familiar_items[offset];
-                player->tail.player.familiars[offset] = replacement;
-                record_data->subtype = entity->creature.species;
-                familiar_record_slots[record_data->flags & FAMILIAR_RECORD_MASK] = replacement;
+                familiar_item = ((PlayerRecord *)player)->familiar_items[familiar_slot];
+                player->tail.player.familiars[familiar_slot] = replacement;
+                familiar_item->subtype = entity->creature.species;
+                familiar_record_slots[familiar_item->flags & FAMILIAR_RECORD_MASK] = replacement;
 
-                entity_data = NODE_HEADER(replacement)->sprite;
-                entity_data->scale_x = entity_data->scale_y = ONE;
-                func_80042640(replacement, replacement->creature.species);
+                actor_sprite = NODE_HEADER(replacement)->sprite;
+                actor_sprite->scale_x = actor_sprite->scale_y = ONE;
+                init_monster_from_stats(replacement, replacement->creature.species);
                 copy_call_entity = replacement;
-                replacement->creature.property_flags &= ~ACTOR_ELEMENT_MASK;
-                replacement->creature.state_flags &= ~ACTOR_ELEMENT_MASK;
-                replacement->creature.property_flags |= entity->creature.property_flags & ACTOR_ELEMENT_MASK;
-                replacement->creature.state_flags |= entity->creature.state_flags & ACTOR_ELEMENT_MASK;
+                copy_actor_element_flags(replacement, entity);
                 apply_actor_template_and_class(copy_call_entity, replacement->creature.species, 0);
                 copy_entity_record(replacement, &entity->creature);
 
                 if (replacement->creature.town_monster_slot < TOWN_MONSTER_COUNT) {
                     s32 table_index = replacement->creature.town_monster_slot;
-                    u8 table_value = replacement->creature.species;
-                    GAME_STATE->town_monsters[table_index].species = table_value;
-                    GAME_STATE->town_monster_entries[table_index].subtype = table_value;
+                    u8 species = replacement->creature.species;
+                    GAME_STATE->town_monsters[table_index].species = species;
+                    GAME_STATE->town_monster_entries[table_index].subtype = species;
                 }
                 retain_spawn_resource(replacement->creature.species, MONSTER_SLOT_FAMILIAR);
                 replay_actor_status_slots(replacement);
                 replacement->creature.facing = entity->creature.facing;
-                offset = VIEW_DIRECTION(replacement->creature.facing);
-                frames = entity_data->frameTable;
-                set_sprite_group_frame(entity_data, frames[offset],
-                              entity_data->frame_index);
+                view_direction = VIEW_DIRECTION(replacement->creature.facing);
+                frames = actor_sprite->frameTable;
+                set_sprite_group_frame(actor_sprite, frames[view_direction],
+                              actor_sprite->frame_index);
                 sprite_resource_image_buffer = &dungeon_resource_buffer.sheet;
-                entity_data->flags &= ~SPRITE_FLIP_X;
+                actor_sprite->flags &= ~SPRITE_FLIP_X;
                 monster_replacement_complete = count;
                 status->activity_counts.parts.pending_action_count--;
                 node_flags = &NODE_HEADER(entity)->flags;

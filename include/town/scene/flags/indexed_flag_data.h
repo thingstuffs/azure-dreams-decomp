@@ -4,6 +4,7 @@
 #include "common.h"
 #include "engine/message/controller.h"
 #include "engine/scene/command_words.h"
+#include "shared/town_scene_image.h"
 
 struct SceneFlagTestCall;
 struct TownObjectRecord;
@@ -20,6 +21,9 @@ struct SpriteFrameState;
 typedef struct FlagTestProgram {
     void (*run)(struct SceneFlagTestCall *call);
 } FlagTestProgram;
+
+/* The draft scene program that the CD queue read last. */
+#define FLAG_TEST_PROGRAM ((FlagTestProgram *)LOADED_IMAGE_BASE)
 
 typedef struct SceneFlagTestCall {
     FlagTestProgram *program;

@@ -7,7 +7,7 @@
 #include "town/minigame/effect.h"
 
 /* Moves the particle by its velocity, animates it and marks it for removal when the animation ends. */
-void move_particle_until_animation_ends(void *object_data, ObjectPosition *motion, SpriteFrameState *sprite)
+void move_particle_until_animation_ends(void *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     s32 delta_y;
     s32 delta_z;
@@ -19,6 +19,6 @@ void move_particle_until_animation_ends(void *object_data, ObjectPosition *motio
     motion->z.v += delta_z;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        NODE_MARK_REMOVE(object_data);
+        NODE_MARK_REMOVE(body);
     }
 }

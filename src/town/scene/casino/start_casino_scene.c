@@ -1,8 +1,8 @@
 #include "town/scene/casino_scene_data.h"
 #include "town/scene/start_casino_scene.h"
 
-/* Selects casino_initial_scene_data and starts the casino minigame. */
+/* Selects casino_object_sets and starts the casino minigame. */
 void start_casino_scene(void) {
-    casino_current_scene_data = casino_initial_scene_data;
+    casino_active_sets = casino_object_sets;
     town_scene_root->services->scr_func_sn_casino(0);
 }

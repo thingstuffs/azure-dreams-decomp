@@ -26,13 +26,12 @@
 
 /* Keeps Kid down while its MP is zero, handling damage, pushes, lifts and turns, then lets it hover, clears the
  * MP-empty flag and resumes. */
-void wait_for_hovering_monster_mp_and_restart_bob(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {
-    ObjectPosition *saved_context;
+void wait_for_hovering_monster_mp_and_restart_bob(ActorRecord *action, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
+    ObjectPosition *saved_position;
     DungeonGlobalStatus *dungeon_state;
     s32 direction;
 
-    saved_context = context;
-#define context saved_context
+    saved_position = position;
 
     switch (action->action_phase) {
     case ACTOR_REST_BEGIN:
@@ -72,7 +71,7 @@ void wait_for_hovering_monster_mp_and_restart_bob(ActorRecord *action, ObjectPos
         }
 
         if ((entity->creature.hp_delta != 0) &&
-            apply_healing_or_begin_recoil(action, context, sprite, 0)) {
+            apply_healing_or_begin_recoil(action, saved_position, sprite, 0)) {
             return;
         }
 
@@ -81,14 +80,14 @@ void wait_for_hovering_monster_mp_and_restart_bob(ActorRecord *action, ObjectPos
         }
 
         if (entity->creature.state_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(action, context, sprite, entity);
+            begin_pushed_actor_move(action, saved_position, sprite, entity);
             return;
         }
 
         if (entity->creature.state_flags & ACTOR_LIFTED) {
-            begin_carried_actor_state(action, context, sprite, entity);
+            begin_carried_actor_state(action, saved_position, sprite, entity);
             action->tail.scratch.kid.bob_frame = 0;
-            func_80174218(action, context, sprite, entity);
+            func_80174218(action, saved_position, sprite, entity);
             return;
         }
 

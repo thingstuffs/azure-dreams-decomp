@@ -401,7 +401,8 @@ def _bootstrap():
     split_script = view/'build/slus_006.14.ld'
     # By content: a checkout or a copy can bring another split with an older time than the script made from the last one.
     split_of = view/'build/slus_006.14.split_sha256'
-    wanted = sha((ROOT/'config/slus_006.14.yaml').read_bytes())
+    # The symbol list too: splat reads it for the names in the pieces and in the lists of undefined symbols.
+    wanted = sha(b'\0'.join((ROOT/'config'/n).read_bytes() for n in ('slus_006.14.yaml', 'slus_006.14.symbols.txt')))
     if not split_script.exists() or not split_of.exists() or split_of.read_text() != wanted:
         split_of.unlink(missing_ok=True)
         for made in ('asm', 'assets'):          # splat leaves the pieces of the last split, configure.py links every piece it finds

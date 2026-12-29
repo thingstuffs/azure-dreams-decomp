@@ -69,7 +69,7 @@ typedef struct ConditionalSourceEffectBody {
     s16 direction;
     s16 phase_timer;
     u8 pad_1C[0x8];
-    void *owner;
+    ActorRecord *owner;
     u8 pad_28[0x1C];
     u8 item_subtype;
     u8 item_kind;
@@ -96,6 +96,9 @@ extern ObjectNodeHeader *ghosh_side_sprite_node;
 
 extern ObjectNodeHeader *ghosh_boss_node;
 
+/* Where the approach to the player limits the turns, only the first three headings of the search are accepted. */
+#define GHOSH_NEAR_TURN_TRIES 3
+
 /* The script selector sets this halfword and the end command clears it. */
 #define GHOSH_COMMAND_ACTIVE(boss) ((boss)->tail.scratch.ghosh_boss.script_active)
 
@@ -104,7 +107,7 @@ extern u8 ghosh_selfi_direction_frames[];
 extern u8 ghosh_hurt_direction_frames[];
 
 void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *source_pos, SpriteFrameState *sprite_template);
-void create_ghosh_spread_particle(ObjectNodeHeader *parent, s16 angle, s32 initial_value, s32 unused, s16 spread_mode);
+void create_ghosh_spread_particle(ObjectNodeHeader *parent, s16 angle, s32 color, s32 unused, s16 spread_mode);
 void release_scripted_actor(void);
 
 
@@ -141,14 +144,14 @@ void fade_scene_for_message(struct GhoshFadeMessageBody *effect, ObjectPosition 
 void select_player_frame_for_facing(void *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 void update_object_motion_and_landing(ConditionalSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* begin_ghosh_front_attack.c and its imports. */
+/* install_boss_action_handler.c and its imports. */
 void install_selfi_action_handler(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *flag_owner);
 
 void choose_selfi_move(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 void create_scene_brighten_effect(void);
 void spawn_rising_trail_emitter(void);
 struct GhoshTrailEmitterBody;
-void update_rising_trail_emitter(struct GhoshTrailEmitterBody *record_data, ObjectPosition *position);
+void update_rising_trail_emitter(struct GhoshTrailEmitterBody *body, ObjectPosition *position);
 
 void begin_ghosh_directional_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void clear_actor_pending_update_markers(ActorRecord *actor);
@@ -156,17 +159,17 @@ void clear_actor_action_markers(ActorRecord *actor);
 void update_selfi_hop(struct ActorRecord *body, ObjectPosition *transform, SpriteFrameState *animation, struct ActorRecord *actor);
 
 void create_fade_message_effect(void);
-struct ActorRecord *create_selfi_actor(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *create_selfi_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void create_burst_above_selfi(void);
 void create_ghosh_pulunpa_actor(u16 x, u16 y, s32 z);
 struct GhoshTrailEmitterBody;
-void update_cascading_trail_emitter(struct GhoshTrailEmitterBody *record_data);
+void update_cascading_trail_emitter(struct GhoshTrailEmitterBody *body);
 
-s32 execute_actor_script_command(ActorRecord *actor_arg, ObjectPosition *position, SpriteFrameState *sprite_arg);
+s32 execute_actor_script_command(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 
 void advance_entity_along_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-s16 resolve_ghosh_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_action);
+s16 resolve_ghosh_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);
 
 void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 
@@ -227,12 +230,13 @@ extern ActorActionHandler ghosh_selfi_action_handlers[];
 void create_offset_sprite_by_variant(ObjectPosition *origin, s16 x_offset, s16 y_offset, s16 z_offset, s16 variant);
 void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32 y_offset, s32 z_offset);
 
-void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 state_value, s16 tail_value_in, s16 mode_in);
-s16 resolve_selfi_turn_choice(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s16 force_action);
+void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 color, s16 fade_steps, s16 mode_in);
+s16 resolve_selfi_turn_choice(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s16 force_move);
 s32 advance_selfi_command_stream(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 void func_80170D60(void *destination, s32 unused, SpriteFrameState *source);
 void func_801718E4(u8 *effect, s32 *motion);
 void func_80173ED0(void);
 void func_80170CE0(void);
+void tick_scaled_rgb_fade(struct GhoshTrailFade *fade, struct ObjectPosition *position);
 
 #endif

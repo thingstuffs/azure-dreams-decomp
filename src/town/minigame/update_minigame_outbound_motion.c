@@ -4,6 +4,9 @@
 #include "town/minigame.h"
 #include "shared/object_node.h"
 
+enum { SLOT_LABEL_DIGITS = 5 };
+enum { SLOTS_BET_UNIT = 100 };
+
 /* Updates the display value and retires the label once it leaves the screen.
  * The second increment adds a quarter of the signed step. */
 void update_slot_value_label(SlotValueLabel *label)
@@ -16,7 +19,7 @@ void update_slot_value_label(SlotValueLabel *label)
 
     switch (state) {
     case 0:
-        format_decimal_field_space_padded((*label->units) * 100, 5, label->text + 4);
+        format_decimal_field_space_padded((*label->units) * SLOTS_BET_UNIT, SLOT_LABEL_DIGITS, label->text + 4);
 
         if (machine->state != SLOTS_CLOSE) {
             return;

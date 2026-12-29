@@ -7,7 +7,7 @@
 #include "shared/sprite_frame_state.h"
 void update_troll_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s16 try_begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_input);
+void begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void choose_troll_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 
@@ -36,11 +36,11 @@ void spawn_random_color_burst_particle(ActorRecord *body, ObjectPosition *positi
 s32 draw_linked_segmented_motion_lines(struct FlashLineBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 s32 draw_segmented_motion_line_chain(struct FlashLineBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
-extern u8 troll_ranged_form_attack_direction_frames[8];
-extern u8 troll_ranged_form_spell_direction_frames[];
+extern u8 troll_bow_gun_attack_direction_frames[8];
+extern u8 troll_bow_gun_spell_direction_frames[];
 
-extern u8 troll_form_13_spell_direction_frames[];
-extern u8 troll_form_14_spell_direction_frames[];
+extern u8 troll_sword_spell_direction_frames[];
+extern u8 troll_hammer_spell_direction_frames[];
 
 void advance_troll_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -59,9 +59,10 @@ enum TrollAttackPhase {
     TROLL_ATTACK_BEGIN = 0, /* start the count; off screen go on to the next phase in the same update */
     TROLL_ATTACK_WIND_UP = 1, /* after four ticks set the frames that go with the held item; off screen go on at once */
     TROLL_ATTACK_STRIKE = 2, /* do the damage at tick 5, off screen at once */
-    TROLL_ATTACK_FINISH = 3, /* end the animation, spend MP, give control back */
+    TROLL_ATTACK_FINISH = 3, /* on the end of the animation or off screen, spend 1 MP and give control back */
     TROLL_ATTACK_UNUSED = 4, /* nothing stores this value */
     TROLL_ATTACK_SHOOT = 5, /* create the shot at tick 10, do the damage at tick 12, go on at tick 20; off screen all at once */
 };
+ActorRecord *spawn_troll(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 #endif

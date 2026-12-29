@@ -9,7 +9,7 @@
 #include "town/menu/object.h"
 
 /* Creates a positioned object and initializes its state and sprite. */
-ObjectNodeHeader *create_emote_sprite_object(ObjectPosition *position, EmoteObjectCallback on_ground, SpriteSourceEntry *graphic_id) {
+ObjectNodeHeader *create_emote_sprite_object(ObjectPosition *position, EmoteObjectCallback on_ground, SpriteSourceEntry *sprite_entries) {
     ObjectNodeHeader *object;
     TownObjectRecord *object_state;
     ObjectPosition *transform;
@@ -33,18 +33,18 @@ ObjectNodeHeader *create_emote_sprite_object(ObjectPosition *position, EmoteObje
     transform->velocity_y.v = emote_initial_xy_velocity[1];
     object->update_callback = &invoke_emote_object_callback;
     object_state->handler = on_ground;
-    object_state->unk_90 = 2;
+    object_state->work_90 = 2;
     load_emote_launch_velocity(object_state, transform, sprite);
     sprite->scale_x = sprite->scale_y = ONE;
     sprite->color.word = COLOR_NEUTRAL;
-    select_record_entry_and_value(sprite, graphic_id, 0);
+    select_record_entry_and_value(sprite, sprite_entries, 0);
     register_node_if_unregistered(object_state, project_sprite_chain);
     return object;
 }
 
 /* Copy the indexed table value to the output and advance the object state. */
 void load_emote_launch_velocity(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *unused_sprite) {
-    motion->velocity_z.v = emote_launch_z_velocities[object->unk_90];
+    motion->velocity_z.v = emote_launch_z_velocities[object->work_90];
     object->state_callback = &advance_emote_motion;
 }
 
@@ -85,8 +85,8 @@ void advance_position_and_handle_ground_contact(TownObjectRecord *object, Object
     motion->z.v += velocity_z;
     if (query_ground_height(motion) < motion->z.w.i) {
         motion->z.w.i = query_ground_height(motion);
-        object->unk_90--;
-        if (object->unk_90 < 0) {
+        object->work_90--;
+        if (object->work_90 < 0) {
             unlink_node_if_registered(object);
             callback = object->handler;
             callback(object, motion, sprite);

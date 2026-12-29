@@ -9,7 +9,8 @@
 
 
 
-/* Runs the follow-up handler and assigns the shared record data when the check succeeds. */
+/* When the linked motion ends, runs the floor trap check and restores the main action handler, whatever the check
+ * says. */
 void finish_linked_actor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if (update_linked_actor_motion(body, position, sprite, actor) != 0) {
         check_actor_floor_trap(sprite, actor);

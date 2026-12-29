@@ -29,7 +29,10 @@
 #include "shared/pad_state.h"
 #include "shared/action_log_codes.h"
 
-/* Fade both linked actor entries using the two selection states. */
+enum { BEHAVIOR_BACKDROP_PART = 0 };
+
+/* Gives the selected familiar key 0 and the other key 1. These keys set brightness, vertical position and depth as
+ * the selection changes. */
 const u8 cached_actor_shade_keys[2][2] = {{0, 1}, {1, 0}};
 const SpriteColor cached_actor_shade_colors[2] = {{COLOR_NEUTRAL}, {0x00282828}};
 
@@ -38,16 +41,16 @@ void shade_actor_choices(CachedActorChoice *choice)
     s32 index;
 
     for (index = 0; index < choice->actor_count; index++) {
-        AnimatedSelectionEntry *entry = choice->entries[index];
+        ObjectNodeHeader *entry = choice->entries[index];
         const u8 *row = cached_actor_shade_keys[index];
         s32 start = cached_actor_shade_colors[row[choice->previous_index]].c.r;
         s32 end = cached_actor_shade_colors[row[choice->selected_index]].c.r;
         s32 delta = (end - start) * choice->transition_tick / choice->transition_frames;
-        MenuDisplayNode *node = entry->display;
+        MenuDisplayNode *node = menu_entry_display_head(entry);
 
-        node->block->color.c.r = start + delta;
-        node->block->color.c.g = node->block->color.c.r;
-        node->block->color.c.b = node->block->color.c.r;
+        node->block->fields.color.c.r = start + delta;
+        node->block->fields.color.c.g = node->block->fields.color.c.r;
+        node->block->fields.color.c.b = node->block->fields.color.c.r;
     }
 }
 
@@ -57,7 +60,7 @@ void position_cached_actor_choice_entries(CachedActorChoice *choice)
     s32 index;
 
     for (index = 0; index < choice->actor_count; index++) {
-        MenuDisplayNode *node = choice->entries[index]->display;
+        MenuDisplayNode *node = menu_entry_display_head(choice->entries[index]);
         const u8 *row = cached_actor_shade_keys[index];
 
         {
@@ -103,7 +106,7 @@ s32 find_actor_choice(CachedActorChoice *choice, s32 actor_index)
 }
 
 
-/* Open and advance the selectors using their own callback bindings. */
+/* Sorts, positions and shades the choices, and switches to idle_actor_choice once the transition's frames are over. */
 void advance_actor_choice_transition(CachedActorChoice *choice)
 {
     reorder_actor_choices(choice);
@@ -121,14 +124,14 @@ void spread_actor_choices(CachedActorChoice *choice)
         choice->animate = idle_actor_choice;
     }
     for (index = 0; index < choice->actor_count; index++) {
-        MenuDisplayNode *node = choice->entries[index]->display;
+        MenuDisplayNode *node = menu_entry_display_head(choice->entries[index]);
         node->block->fields.x = choice->spacing * index - 92;
     }
     choice->spacing += (40 - choice->spacing) >> 3;
 }
 
 
-/* Reset the transition, wrap the selected index and refresh the preview. */
+/* Reset the transition, wrap the selected index and, outside fusion, refresh the preview. */
 void begin_actor_choice_change(CachedActorChoice *choice, s32 delta)
 {
     choice->transition_tick = 0;
@@ -153,7 +156,7 @@ void poll_actor_choice_input(CachedActorChoice *choice)
 
     input = &g_game_work;
     delta = 0;
-    if (input->buttons != 0 && choice->actor_count >= 2) {
+    if (input->controller.held != 0 && choice->actor_count >= 2) {
         READ_CACHED_CHOICE_DIRECTION(choice, input, delta);
         if (delta != 0) {
             SD_Call(AUDIO_PANEL_TURN);
@@ -232,7 +235,7 @@ void poll_cached_actor_message_cancel(CachedActorMessage *message)
 {
     GameWork *input = &g_game_work;
 
-    if (input->buttons != 0 && (input->pressed_buttons & PAD_CIRCLE)) {
+    if (input->controller.held != 0 && (input->controller.pressed & PAD_CIRCLE)) {
         SD_Call(AUDIO_CANCEL);
         NODE_HEADER(message)->update_callback = mark_node_for_removal;
         enqueue_script_message_command();
@@ -282,6 +285,11 @@ ObjectNodeHeader *create_floor_exit_message(ObjectNodeHeader *owner, s32 unused_
     return node;
 }
 
+static __inline__ s32 brighten_familiar_row(u32 shade)
+{
+    return shade + (shade < 8);
+}
+
 void style_familiar_behavior_row(ItemMenuPart *part, ItemMenuPart *label, s32 index, s32 highlight)
 {
     s32 row_saturation = index * 127;
@@ -316,24 +324,16 @@ void update_familiar_behavior_motion(CachedFamiliarBehaviorPanel *panel)
     scaled_tick *= 20;
     slide = difference * scaled_tick / panel->transition_frames;
     base_x = 39 - slide;
-    row = 0;
     panel->parts[12]->position->x = base_x - previous * 20;
-    do {
-        /* BYTES: shade slot highlight[row] as byte address + row + member offset 0x34; indexing the member, or adding the offset before the row, grows the function by a word. */
-        u8 *highlight_slot = (u8 *)panel + row + 0x34;
+    for (row = 0; row < 5; row++) {
         u32 shade = panel->highlight[row];
-        s32 next_shade;
 
-        if (row > panel->selected_index) {
-            next_shade = fade_cached_menu_highlight(shade);
-        } else {
-            next_shade = shade + (shade < 8);
-        }
-        *highlight_slot = next_shade;
+        panel->highlight[row] = row > panel->selected_index
+            ? fade_cached_menu_highlight(shade)
+            : brighten_familiar_row(shade);
         style_familiar_behavior_row(panel->parts[row + 7], panel->parts[row + 2],
                                     row, panel->highlight[row]);
-        row++;
-    } while (row < 5);
+    }
     if (panel->transition_tick < panel->transition_frames) {
         panel->transition_tick++;
     }
@@ -356,9 +356,9 @@ void advance_familiar_behavior_opening(CachedFamiliarBehaviorPanel *panel)
 {
     ItemMenuDisplayBlock *display = panel->links.display;
 
-    display->scale_y += (0x1003 - display->scale_y) >> 1;
-    if (panel->links.display->scale_y >= 0x1000) {
-        panel->links.display->scale_y = 0x1000;
+    display->scale_y += (ONE + 3 - display->scale_y) >> 1;
+    if (panel->links.display->scale_y >= ONE) {
+        panel->links.display->scale_y = ONE;
         NODE_HEADER(panel)->update_callback = poll_familiar_behavior_panel;
     }
     poll_familiar_behavior_panel(panel);
@@ -370,7 +370,7 @@ void populate_familiar_behavior_labels(CachedFamiliarBehaviorPanel *panel)
     SpritePartCommand *graphic = cached_behavior_row_graphic;
 
     panel->parts[1]->handler = cached_behavior_header_graphic;
-    panel->parts[0]->handler = panel->packets;
+    panel->parts[BEHAVIOR_BACKDROP_PART]->handler = panel->packets;
     do {
         s32 number = row + 1;
         char buffer[16];
@@ -386,7 +386,7 @@ void populate_familiar_behavior_labels(CachedFamiliarBehaviorPanel *panel)
 
 void initialize_familiar_behavior_display(CachedFamiliarBehaviorPanel *panel,
                                                   ItemMenuDisplayLinks *links,
-                                                  StorageDisplayBlock *display,
+                                                  MenuDisplayBlock *display,
                                                   ItemMenuDisplayPosition *position)
 {
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
@@ -400,7 +400,7 @@ void initialize_familiar_behavior_display(CachedFamiliarBehaviorPanel *panel,
     position->words.rotation_xy = first_position_word;
     position->words.rotation_z_offset_x = vector_defaults->rotation_z_offset_x;
     position->words.offset_yz = vector_defaults->offset_yz;
-    links->display = &display->display;
+    links->display = &display->fields;
     links->position = position;
     links->draw_commands = 0;
     links->display->x = 72;
@@ -428,7 +428,7 @@ void initialize_familiar_behavior_parts(CachedFamiliarBehaviorPanel *panel)
     plate_y = 40;
     label_y = 136;
     shade = 95;
-    panel->parts[0]->position->y = 38;
+    panel->parts[BEHAVIOR_BACKDROP_PART]->position->y = 38;
     do {
         ItemMenuPartPosition *label;
 
@@ -499,7 +499,7 @@ void reorder_actor_choices(CachedActorChoice *choice)
     s32 index;
 
     for (index = 0; index < choice->actor_count; index++) {
-        ordered[index] = (ObjectNodeHeader *)choice->entries[index];
+        ordered[index] = choice->entries[index];
     }
     sort_with_comparator(ordered, choice->actor_count, sizeof(ordered[0]),
                             compare_selection_menu_entry_order);
@@ -521,7 +521,7 @@ ObjectNodeHeader *create_familiar_behavior_panel(ObjectNodeHeader *owner, ActorR
             set_message_mode(2);
             call_message_mode_handler();
             node->sprite = (SpriteFrameState *)&panel->links;
-            panel->draw_chain = link_familiar_behavior_parts(panel->parts);
+            panel->links.next = link_familiar_behavior_parts(panel->parts);
             configure_familiar_behavior_panel(panel, owner, actor);
             submit_script_with_registered_context(cached_familiar_behavior_descriptions[panel->selected_index]);
             NODE_HEADER(panel)->update_callback = advance_familiar_behavior_opening;
@@ -564,7 +564,7 @@ void bind_familiar_behavior_vectors(ItemMenuPart **parts, ItemMenuDisplayPositio
     const u32 vectors_per_bank = 21;
     s32 index;
 
-    parts[0]->vector = common;
+    parts[BEHAVIOR_BACKDROP_PART]->vector = common;
     parts[1]->vector = common;
     parts[12]->vector = common;
     for (index = 0; index < 5; index++) {
@@ -577,8 +577,8 @@ void poll_familiar_behavior_panel(CachedFamiliarBehaviorPanel *panel)
 {
     GameWork *input = &g_game_work;
 
-    if (input->buttons != 0) {
-        if (input->pressed_buttons & PAD_CROSS) {
+    if (input->controller.held != 0) {
+        if (input->controller.pressed & PAD_CROSS) {
             ObjectNodeHeader *node;
 
             SD_Call(AUDIO_ACCEPT);
@@ -586,25 +586,25 @@ void poll_familiar_behavior_panel(CachedFamiliarBehaviorPanel *panel)
             queue_menu_message(node);
             schedule_party_menu_resume(panel->owner);
             confirm_familiar_behavior(node);
-        } else if (input->pressed_buttons & PAD_CIRCLE) {
+        } else if (input->controller.pressed & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             queue_menu_message(NODE_HEADER(panel));
             schedule_party_menu_resume(panel->owner);
-        } else if (input->buttons & (PAD_RIGHT | PAD_LEFT)) {
+        } else if (input->controller.held & (PAD_RIGHT | PAD_LEFT)) {
             s32 movement = 0;
             s32 start_delay;
 
             /* A fresh press starts the same delay in either direction. */
-            if (((input->pressed_buttons & PAD_LEFT) && (start_delay = (movement = 1))) ||
-                ((input->pressed_buttons & PAD_RIGHT) && (start_delay = 1, movement = -1))) {
+            if (((input->controller.pressed & PAD_LEFT) && (start_delay = (movement = 1))) ||
+                ((input->controller.pressed & PAD_RIGHT) && (start_delay = 1, movement = -1))) {
                 panel->repeat_delay = start_delay;
                 panel->transition_frames = 4;
             } else if (panel->repeat_delay >= 4) {
                 panel->repeat_delay -= 2;
-                if (input->buttons & PAD_LEFT) {
+                if (input->controller.held & PAD_LEFT) {
                     movement = 1;
                     panel->transition_frames = 3;
-                } else if (input->buttons & PAD_RIGHT) {
+                } else if (input->controller.held & PAD_RIGHT) {
                     movement = -1;
                     panel->transition_frames = 3;
                 }

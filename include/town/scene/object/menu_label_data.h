@@ -3,11 +3,11 @@
 
 #include "common.h"
 
-typedef struct FallingSceneLabelTexts {
+typedef struct OldMoleLabelTexts {
     char *text[3];
-} FallingSceneLabelTexts;
+} OldMoleLabelTexts;
 
-extern FallingSceneLabelTexts falling_scene_header_label_texts;
-extern FallingSceneLabelTexts falling_scene_counter_label_texts;
+extern OldMoleLabelTexts old_mole_header_label_texts;
+extern OldMoleLabelTexts old_mole_counter_label_texts;
 
 #endif

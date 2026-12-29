@@ -48,13 +48,13 @@ void destroy_monster_status_object(ObjectNodeHeader *object)
 
 /* Points a monster status display at another actor and slot: releases the old entries, rebuilds it and queues a
  * reload. */
-void change_monster_status_display_target(s32 objectAddress, struct ActorRecord *actor, s16 field08Value) {
+void change_monster_status_display_target(s32 objectAddress, struct ActorRecord *actor, s16 slot_index) {
     ShopFirstCallbackObject *objectState;
 
     if (objectAddress != 0) {
         objectState = NODE_BODY((unsigned long)objectAddress);
         release_monster_status_entries(objectState->parts);
-        objectState->slot_index = field08Value;
+        objectState->slot_index = slot_index;
         objectState->actor = actor;
         build_monster_status_display(objectState);
         queue_monster_status_reload(objectState);

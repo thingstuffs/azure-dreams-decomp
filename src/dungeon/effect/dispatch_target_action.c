@@ -20,18 +20,18 @@
  * beside a foe. */
 void update_manoeva_item_disguise_and_fade(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    DungeonGlobalStatus *flags = &g_dungeon_status;
+    DungeonGlobalStatus *dungeon_status = &g_dungeon_status;
 
 
-    if (!(flags->flags & TURN_ACTORS_MOVE)) {
+    if (!(dungeon_status->flags & TURN_ACTORS_MOVE)) {
         if (actor->creature.mp == 0) {
-            body->tail.scratch.common.unk_AC.parts.action_marker = 0;
+            body->tail.scratch.manoeva.disguised = 0;
             begin_actor_fade_out(body, position, sprite, actor);
             return;
         }
 
         if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) == 0) {
-            if (!(flags->flags & TURN_ACTORS_CHOOSE)) {
+            if (!(dungeon_status->flags & TURN_ACTORS_CHOOSE)) {
                 if (actor->creature.state_flags & ACTOR_PUSH_PENDING) {
                     begin_pushed_actor_move(body, position, sprite, actor);
                     return;
@@ -54,13 +54,13 @@ void update_manoeva_item_disguise_and_fade(ActorRecord *body, ObjectPosition *po
                 }
 
                 if (can_entity_gain_level(actor) != 0) {
-                    body->tail.scratch.common.unk_AC.parts.action_marker = 0;
+                    body->tail.scratch.manoeva.disguised = 0;
                     begin_actor_fade_out(body, position, sprite, actor);
                     return;
                 }
             }
 
-            sprite->room_index = find_active_rect_containing_point(sprite->tile_x,
+            sprite->room_index = find_active_room_at_tile(sprite->tile_x,
                                                      sprite->tile_y);
             if (actor->creature.pending_turn_updates <= 0) {
                 return;
@@ -73,12 +73,12 @@ void update_manoeva_item_disguise_and_fade(ActorRecord *body, ObjectPosition *po
             }
             if (find_compatible_adjacent_actor(actor, sprite->tile_x,
                               sprite->tile_y) != 0) {
-                body->tail.scratch.common.unk_AC.parts.action_marker = 0;
+                body->tail.scratch.manoeva.disguised = 0;
                 begin_actor_fade_out(body, position, sprite, actor);
                 return;
             }
         } else {
-            body->tail.scratch.common.unk_AC.parts.action_marker = 0;
+            body->tail.scratch.manoeva.disguised = 0;
             begin_actor_fade_out(body, position, sprite, actor);
             return;
         }

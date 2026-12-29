@@ -10,28 +10,10 @@
 #include "shared/dungeon_moving_views.h"
 #include "engine/node.h"
 
-/* The two radial spawners fill the same coordinate and launch velocity fields. */
-typedef struct ReverseMotionSource {
-    s16 unk0;
-    u16 x;
-    s16 unk4;
-    u16 y;
-    s16 unk8;
-    u16 z;
-    s32 velocity_x;
-    s32 velocity_y;
-    s16 unk14;
-    s16 field16;
-} ReverseMotionSource;
-
-
-
-
-
 #include "town/map/motion.h"
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
 
-ObjectNodeHeader *create_reverse_motion_effect(ReverseMotionSource *source_motion, u32 flags);
+ObjectNodeHeader *create_reverse_motion_effect(ObjectPosition *source_motion, u32 angle);
 
 #endif

@@ -5,11 +5,11 @@
 
 /* End a waiting step of the U-Boat in Ghosh's scene: clear its timer and move on to the next step. */
 void advance_ghosh_script_step(void) {
-    ActorRecord *object;
+    ActorRecord *actor;
     void *body;
 
     body = ghosh_scripted_actor + 1;
-    object = body;
-    object->action_timer = 0;
-    object->action_id++;
+    actor = body;
+    actor->action_timer = 0;
+    actor->action_id++;
 }

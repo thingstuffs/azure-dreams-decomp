@@ -4,8 +4,8 @@
 #include "town/scene.h"
 
 
-/* Looks up the record code response entry for the key and sets its flag. */
+/* Returns the theater's record code response for the key and sets the entry flag of the set. */
 void *apply_theater_record_code_response(SceneObjectSet *set, s32 unused, s32 lookup_key)
 {
-    return lookup_entry_value_and_set_flag(&theater_record_code_response_entries, set, lookup_key);
+    return lookup_entry_value_and_set_flag(theater_record_code_response_entries, set, lookup_key);
 }

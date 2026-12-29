@@ -5,7 +5,7 @@
 #include "town/minigame/state.h"
 #include "town/minigame/keima.h"
 
-/* Propagate bit 15 from the linked record to the record and global flags. */
+/* Removes the race betting menu's tile once the menu closes. */
 void remove_race_track_menu_tile_on_close(MenuLineBody *tile) {
     KeimaSelectionMenu *menu = tile->owner;
 

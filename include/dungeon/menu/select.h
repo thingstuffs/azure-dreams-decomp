@@ -107,8 +107,6 @@ typedef struct SelectionController {
     s16 selected;
 } SelectionController;
 
-/* Initializes an available object with the supplied value and sets up shared state. */
-
 
 typedef struct {
     u16 face_list_index;
@@ -142,13 +140,11 @@ typedef struct {
     s32 vertex_y_offset;
 } DungeonMenuTerrainScratch;
 
-/* Queues four shaded quadrants and a draw-mode packet for each linked rectangle. */
-
 ObjectNodeHeader *create_selection_blink_sprite(Objects *owner);
-void update_familiar_formation_menu(Objects *menu_in, ObjectPosition *position, SpriteFrameState *sprite);
-void update_directional_object_fade(DirectionalPreview *state_arg, ObjectPosition *motion, SpriteFrameState *sprite);
-void update_preview_monster_fade(SelectionPreview *object_arg, ObjectPosition *position_arg, SpriteFrameState *sprite_arg);
-void update_selection_menu_controller(SelectionController *owner);
+void update_familiar_formation_menu(Objects *menu, ObjectPosition *position, SpriteFrameState *sprite);
+void update_directional_object_fade(DirectionalPreview *preview_arg, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_preview_monster_fade(SelectionPreview *preview_arg, ObjectPosition *position_arg, SpriteFrameState *sprite_arg);
+void update_selection_menu_controller(SelectionController *controller);
 /* Work shared by the fade controller and its four-quadrant draw callback. */
 typedef struct MenuFadeRect {
     s16 x;
@@ -162,8 +158,8 @@ typedef struct MenuFadeRect {
 
 void update_selection_menu_shade(MenuFadeRect *effect, ObjectPosition *position);
 s32 render_three_by_three_terrain_grid(Objects *objects, struct ObjectPosition *position, struct LitMeshSprite *mesh);
-void render_camera_facing_sprite(ObjectPosition *position, SpriteFrameState *sprite, s16 call_mode, s32 call_extra);
-s32 queue_four_shaded_quadrants(MenuFadeRect *rect_arg, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+void render_camera_facing_sprite(ObjectPosition *position, SpriteFrameState *sprite, s16 world_z, s32 depth_bias);
+s32 queue_four_shaded_quadrants(MenuFadeRect *rect, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 #include "engine/graphics/sprite_animation.h"
 #include "shared/sprite_source.h"
@@ -175,7 +171,6 @@ struct ObjectNodeHeader;
 extern s16 selection_menu_closing;
 extern u8 player_idle_direction_frames[];
 #include "engine/cd.h"
-extern void func_80042640(void *, s16);
 struct ActorRecord;
 
 #include "dungeon/level/unlink_entity_node_api.h"

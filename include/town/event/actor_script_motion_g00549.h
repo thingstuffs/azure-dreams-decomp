@@ -17,9 +17,8 @@ struct Motion;
 struct Subject;
 
 extern s32 selected_face_owner_flag_indices[];
-extern void actor_surface_callback_address(TownObjectRecord *actor, MovingCollider *subject, ObjectPosition *motion, struct SpriteFrameState *context);
 
 
-s32 dispatch_town_object_contact_actions(TownObjectRecord *object, MovingCollider *owner, ObjectPosition *position, struct SpriteFrameState *sprite);
+s32 dispatch_town_object_contact_actions(TownObjectRecord *object, MovingCollider *collider, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

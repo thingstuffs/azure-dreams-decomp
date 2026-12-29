@@ -4,7 +4,8 @@
 #include "sdk/libetc.h"
 
 
-/* Erase a memory card file, wait for completion, and clear its cached entry. */
+/* Erase a card file and wait; for indices below 5 also clear the marker and refresh the directory, even on failure.
+ * Return 1 on success. */
 s32 card_boot_erase_slot_file(s32 file_index) {
     char file_path[32];
     s32 erase_status;

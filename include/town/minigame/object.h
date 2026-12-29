@@ -57,8 +57,9 @@ typedef struct MoleActorBody {
     MoleGameController *controller;
 } MoleActorBody;
 
-/* Body for the minigame target routine's phase, countdown and interaction script. */
-typedef struct ObjectStatePositionObject {
+/* Body of a mesh that one interaction turns and the next turns back: update_turning_mesh_and_move_player and
+ * update_turning_mesh_and_swap_picture count the phases. */
+typedef struct TurningMeshBody {
     /* 0x00 */ SceneCollider scene;
     /* 0x18 */ u8 pad_18[0x30];
     /* 0x48 */ const u8 *interaction_script;
@@ -66,7 +67,7 @@ typedef struct ObjectStatePositionObject {
     /* 0x68 */ s16 phase;
     /* 0x6A */ u8 pad_6A[2];
     /* 0x6C */ s16 countdown;
-} ObjectStatePositionObject;
+} TurningMeshBody;
 
 /* Body of the object advanced through bounded horizontal and vertical phases. */
 typedef struct BoundedMovementObject {
@@ -74,7 +75,7 @@ typedef struct BoundedMovementObject {
     /* 0x00 */ u8 pad_00[0x68];
     /* 0x68 */ s16 movement_state;
     /* 0x6A */ u8 pad_6A[0x36];
-    /* 0xA0 */ void *linked_object;
+    /* 0xA0 */ struct TownObjectRecord *linked_object;
 } BoundedMovementObject;
 
 /* advance_object_bounded_movement_phases.c */
@@ -82,6 +83,9 @@ void advance_object_bounded_movement_phases(BoundedMovementObject *object, Objec
 
 /* update_spawn_controller.c */
 void update_mole_game_controller(MoleGameController *controller);
+
+struct MenuLineBody;
+void raise_object_flag_when_timer_expires(struct MenuLineBody *line);
 
 /* apply_minigame_object_tint.c */
 void update_slot_pay_line_indicator_sprite(struct IndicatorChild *indicator, ObjectPosition *position, SpriteFrameState *render_state);

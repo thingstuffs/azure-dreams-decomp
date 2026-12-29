@@ -22,88 +22,89 @@
 #include "dungeon/actor/state_ids.h"
 
 
-/* Spawn this overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
+/* Low flag bits: 1 makes a party member, 2 or 3 a player-side actor; with no flags set it starts asleep half the
+ * time unless it resists sleep. */
 /* Creates Cyclone with frames at cyclone_move_direction_frames, loads a palette row from cyclone_palette_row, and attempts tile
  * placement. */
 ActorRecord *spawn_cyclone(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ObjectNodeHeader *obj;
-    ActorRecord *work = 0;
-    ObjectPosition *part_a;
-    SpriteFrameState *part_b;
+    ActorRecord *spawned_actor = 0;
+    ObjectPosition *position;
+    SpriteFrameState *sprite;
     ActorRecord *actor;
-    s32 kind;
-    s32 left;
-    s32 right;
+    s32 spawn_side;
+    s32 property_flags;
+    s32 state_flags;
     s8 saved_tile_x = tile_x;
     s8 saved_tile_y = tile_y;
 
     obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (obj != 0) {
         SpritePartCommand *cursor;
-        s32 count;
+        s32 part_index;
         RECT palette_row;
-        s16 value;
+        s16 palette_y;
 
-        work = NODE_BODY(obj);
+        spawned_actor = NODE_BODY(obj);
         obj->update_callback = update_cyclone_actor;
-        work->creature.species = MONSTER_CYCLONE;
+        spawned_actor->creature.species = MONSTER_CYCLONE;
         register_node(obj, project_sprite_chain);
 
-        part_a = obj->position;
-        part_a->z.w.i = spawn_height;
-        part_b = obj->sprite;
-        kind = flags & MONSTER_SPAWN_SIDE_MASK;
-        part_b->tile_y = saved_tile_y;
-        part_b->tile_x = saved_tile_x;
-        actor = work;
-        part_b->frameTable = cyclone_move_direction_frames;
+        position = obj->position;
+        position->z.w.i = spawn_height;
+        sprite = obj->sprite;
+        spawn_side = flags & MONSTER_SPAWN_SIDE_MASK;
+        sprite->tile_y = saved_tile_y;
+        sprite->tile_x = saved_tile_x;
+        actor = spawned_actor;
+        sprite->frameTable = cyclone_move_direction_frames;
 
-        if (kind == MONSTER_SPAWN_FAMILIAR) {
-            left = work->creature.property_flags | (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-            right = work->creature.state_flags | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-            work->creature.property_flags = left;
-            work->creature.state_flags = right;
-        } else if (kind >= MONSTER_SPAWN_HELPER) {
-            work->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
-            work->creature.state_flags |= ACTOR_PLAYER_SIDE;
+        if (spawn_side == MONSTER_SPAWN_FAMILIAR) {
+            property_flags = spawned_actor->creature.property_flags | (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            state_flags = spawned_actor->creature.state_flags | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            spawned_actor->creature.property_flags = property_flags;
+            spawned_actor->creature.state_flags = state_flags;
+        } else if (spawn_side >= MONSTER_SPAWN_HELPER) {
+            spawned_actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
+            spawned_actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
         } else {
             if ((flags & ~MONSTER_SPAWN_SIDE_MASK) == 0) {
-                if (!(work->creature.property_flags & ACTOR_RESIST_SLEEP)) {
+                if (!(spawned_actor->creature.property_flags & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
-                        set_or_clear_actor_status_slot(work, STATUS_SLEEP,
+                        set_or_clear_actor_status_slot(spawned_actor, STATUS_SLEEP,
                                       NEW_MONSTER_SLEEP_TIME());
-                        part_b->frameTable = cyclone_sleep_direction_frames;
+                        sprite->frameTable = cyclone_sleep_direction_frames;
                     }
                 }
             }
         }
 
-        initialize_actor_sprite_and_animation(obj, part_a, part_b, flags);
+        initialize_actor_sprite_and_animation(obj, position, sprite, flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
         actor->action_callback.handler = dispatch_cyclone_actions;
-        work->creature.state_flags |= ACTOR_HOVERING;
+        spawned_actor->creature.state_flags |= ACTOR_HOVERING;
         actor->height_offset.parts.high = HOVER_HEIGHT;
 
-        count = 0;
+        part_index = 0;
 
-        cursor = part_b->source;
+        cursor = sprite->source;
         while (1) {
-            if (!(cursor[count].flags & SPRITE_PART_CALLBACK)) {
-                cursor = part_b->source;
-                value = (cursor[count].clut >> 6) - 1;
+            if (!(cursor[part_index].flags & SPRITE_PART_CALLBACK)) {
+                cursor = sprite->source;
+                palette_y = (cursor[part_index].clut >> 6) - 1;
                 break;
             }
-            count++;
+            part_index++;
         }
-        palette_row.y = value;
-        actor->tail.scratch.cyclone.base_clut = value << 6;
+        palette_row.y = palette_y;
+        actor->tail.scratch.cyclone.base_clut = palette_y << 6;
         palette_row.w = 256;
         palette_row.x = 0;
         palette_row.h = 1;
         LoadImage(&palette_row, cyclone_palette_row);
-        try_move_actor_to_valid_position(actor, part_a, part_b, work);
+        try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
     }
-    return work;
+    return spawned_actor;
 }

@@ -15,12 +15,12 @@
 void spawn_directional_random_velocity_effect(ObjectNodeHeader *source, s32 angle)
 {
     ObjectNodeHeader *node;
-    DirectionalRandomVelocityEffectBody *sprite;
+    DirectionalRandomVelocityEffectBody *effect_body;
     ActorDirectionStep *direction_step;
 
     node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (node != 0) {
-        SpriteFrameState *part;
+        SpriteFrameState *sprite;
 
         node->update_callback = advance_damped_fading_effect;
 
@@ -48,22 +48,22 @@ void spawn_directional_random_velocity_effect(ObjectNodeHeader *source, s32 angl
         node->position->velocity_y.v +=
             direction_step->y * 0x1C0000;
 
-        sprite = NODE_BODY(node);
-        sprite->angle = angle;
-        sprite->lifetime = 0xC;
-        sprite->lifetime_divisor = 0xC;
+        effect_body = NODE_BODY(node);
+        effect_body->angle = angle;
+        effect_body->lifetime = 0xC;
+        effect_body->lifetime_divisor = 0xC;
         register_node(node, project_sprite_chain);
 
-        part = node->sprite;
+        sprite = node->sprite;
 
-        part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        part->tpage_abr = BLEND_ADD_QUARTER;
-        part->flags |= SPRITE_FLIP_Y;
-        part->scale_x = ONE / 2;
-        part->scale_y = ONE / 2;
-        part->color.c.r = part->color.c.g = part->color.c.b = COLOR_NEUTRAL_LEVEL;
-        part->flags |= SPRITE_OWN_CLUT;
-        part->clut = CLUT_ID(240, 503);
-        select_record_entry_and_value(part, effect_sprite_sources, 0);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+        sprite->tpage_abr = BLEND_ADD_QUARTER;
+        sprite->flags |= SPRITE_FLIP_Y;
+        sprite->scale_x = ONE / 2;
+        sprite->scale_y = ONE / 2;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+        sprite->flags |= SPRITE_OWN_CLUT;
+        sprite->clut = CLUT_ID(240, 503);
+        select_record_entry_and_value(sprite, effect_sprite_sources, 0);
     }
 }

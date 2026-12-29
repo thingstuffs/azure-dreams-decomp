@@ -11,7 +11,6 @@
 
 
 
-/* Creates an effect at randomized offsets from the source object's position. */
 #include "engine/node/allocation.h"
 
 

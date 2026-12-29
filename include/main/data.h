@@ -13,7 +13,6 @@
 #include "frontend/settings.h"
 
 /* Data declarations. */
-extern s16 D_80011F48;
 
 
 
@@ -40,12 +39,7 @@ extern void *card_boot_empty_slot_messages[ 3 ];
 extern u8 card_boot_save_heading_message[ ];
 extern SpritePartTexture card_choice_left_label_payload[];
 extern SpritePartTexture card_choice_right_label_payload[];
-extern u8 card_command_panel_object[ ];
-extern u8 card_boot_slot_window_nodes[ ];
-extern u8 card_boot_slot_details_object[ ];
 extern ObjectNodeHeader card_boot_slot_selection_menu_node;
-extern u8 card_boot_choice_panel_node[ ];
-extern u8 card_save_heading_object[ ];
 extern SpritePartCommand settings_screen_panel_sprite_source[];
 extern s32 card_boot_slot_details_piece_0_parts;
 extern s32 card_boot_slot_details_piece_1_parts;
@@ -65,14 +59,14 @@ extern SpritePartCommand title_screen_sprite_parts[23];
 
 extern SpriteSourceEntry title_cursor_right_frames[];
 extern SpriteSourceEntry title_cursor_left_frames[];
-extern s32 settings_screen_title_text_pointer;
-extern s32 settings_top_section_label_pointers;
-extern s32 settings_top_choice_label_pointers;
-extern s32 settings_volume_section_label_pointers[4];
-extern s32 settings_volume_heading_label_pointers[2];
-extern s32 settings_color_section_label_pointers;
-extern s32 settings_color_channel_label_pointers[3];
-extern s32 settings_footer_label_pointers[27];
+extern u8 *settings_screen_title_text_pointer;
+extern u8 *settings_top_section_label_pointers[2];
+extern u8 *settings_top_choice_label_pointers[2];
+extern u8 *settings_volume_section_label_pointers[4];
+extern u8 *settings_volume_heading_label_pointers[2];
+extern u8 *settings_color_section_label_pointers[2];
+extern u8 *settings_color_channel_label_pointers[3];
+extern u8 *settings_footer_label_pointers[27];
 extern u16 settings_cursor_default_x[ ];
 extern u16 settings_cursor_toggled_x[ ];
 extern u16 settings_cursor_y_by_row[ ];
@@ -124,8 +118,8 @@ extern u8 card_background_border_packet_tag_bytes[ ];
 extern const char *card_slot_extra_detail_prefix_strings[ ];
 extern void *card_slot_status_icon_payloads[ ]; /* ten active icon command lists, then one list drawn for every clear bit */
 extern u8 card_dev_slot_pair_row_mapping[ ] [ 2 ];
-extern u8 card_dev_initial_slot_enabled_flags[ ];
-extern u8 card_dev_initial_slot_update_flags[ ];
+extern s32 card_dev_initial_slot_enabled_flags[2];
+extern s32 card_dev_initial_slot_update_flags[2];
 /* First packed word of the slot row link indices. The panel linker takes a separate entry limit. */
 extern u32 card_dev_slot_rows_template;
 extern s32 card_dev_slot_panel_label_message;

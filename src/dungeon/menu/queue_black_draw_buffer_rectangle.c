@@ -8,8 +8,9 @@
 #include "sdk/libgpu_types.h"
 #include "shared/gpu_packets.h"
 
-/* Queues drawing commands and a black 64-by-64 rectangle in the active draw buffer. */
-void queue_map_markers_with_black_background(InactiveTypeTwelveObjectBody *transition) {
+/* Draws the nearby map markers over a black 64 by 64 square in VRAM, limited to that square, and restores the clip
+ * area. */
+void queue_map_markers_with_black_background(MapViewportTransition *transition) {
     GpuRectBuffer draw_rect;
     s32 rect_y;
     s32 second_buffer;

@@ -7,28 +7,29 @@
 #include "slus/display_commands.h"
 
 
-/* Emit GPU packets, link them into the ordering table, and optionally clear the anchor. */
-void *emit_gpu_packets(u32 *ot, SpriteFrameState *sprite, CommandSlot **anchor, GpuLinkTag *packet) {
+/* Emit GPU packets, link them into the ordering table, and clear the command cursor after the last command. */
+void *emit_gpu_packets(u32 *ot, SpriteFrameState *sprite, CommandSlot **command_cursor, POLY_FT4 *quad) {
+    u32 *packet = &quad->tag;
     CommandSlot descriptor;
     s32 packets_left;
-    CommandSlot *anchor_value;
+    CommandSlot *command_or_null;
 
     packets_left = 1;
     /* Only the common frame is copied, not the whole slot. */
-    descriptor.common = (*anchor)->common;
-    *anchor = build_tinted_command_packet(&sprite->color, &shared_primitive_color, packet, *anchor, &descriptor, &packets_left);
+    descriptor.common = (*command_cursor)->common;
+    *command_cursor = build_tinted_command_packet(&sprite->color, &shared_primitive_color, packet, *command_cursor, &descriptor, &packets_left);
 
     while (--packets_left != -1) {
         addPrim(ot, packet);
-        packet = packet + packet->len + 1;
+        packet = packet + getlen(packet) + 1;
     }
 
     if (descriptor.common.flags & DISPLAY_LAST) {
-        anchor_value = 0;
+        command_or_null = 0;
     } else {
-        anchor_value = *anchor;
-        *anchor = anchor_value + 1;
+        command_or_null = *command_cursor;
+        *command_cursor = command_or_null + 1;
     }
-    *anchor = anchor_value;
+    *command_cursor = command_or_null;
     return packet;
 }

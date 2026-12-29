@@ -14,7 +14,7 @@
 #include "dungeon/monster/picket_frames.h"
 
 
-/* ActorRecord.action_phase of the action with which Picket shows the stolen item. */
+/* ActorRecord.action_phase of the action with which Picket throws its carried item out. */
 enum PicketThrowUpPhase {
     PICKET_THROW_UP_BEGIN = 0, /* play the sound and create the item sprite */
     PICKET_THROW_UP_HOLD = 1, /* wait eleven ticks (off screen go on at once), then spend MP and give control back */

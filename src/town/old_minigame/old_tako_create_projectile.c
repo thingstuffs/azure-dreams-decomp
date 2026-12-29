@@ -11,11 +11,11 @@
 
 
 /* Creates an object and initializes its position and sprite data. */
-void old_tako_create_projectile(const RisingEffectObject *init_data, s32 y_position, s32 unused)
+void old_tako_create_projectile(const TakoProjectileBody *init_data, s32 y_position, s32 unused)
 {
     ObjectPosition *position;
     ObjectNodeHeader *object;
-    RisingEffectObject *body;
+    TakoProjectileBody *body;
     SpriteFrameState *sprite;
 
     object = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);

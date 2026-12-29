@@ -9,11 +9,11 @@ typedef struct ReactionState ReactionState;
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
 /* Decrement the counter when the check returns zero and enter state 3 when it expires. */
-void tick_counter_and_enter_state_three(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 check_arg) {
+void tick_counter_and_enter_state_three(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 unused_arg) {
     if (select_object_setup_path(object, position, sprite) == 0) {
         object->timer--;
         if (object->timer <= 0) {
-            object->unk_90 = 3;
+            object->work_90 = 3;
             start_actor_reaction_jump(object, position, sprite);
         }
     }

@@ -8,9 +8,9 @@
 /* Draw a shaded horizontal line with dimmer translucent lines above and below. */
 void draw_shaded_horizontal_line(s16 x, s16 y, s16 width, s16 shade_step)
 {
-    ShadedLinePacket *center_line;
-    ShadedLinePacket *upper_line;
-    ShadedLinePacket *lower_line;
+    FlatLineXYPacket *center_line;
+    FlatLineXYPacket *upper_line;
+    FlatLineXYPacket *lower_line;
     s16 red_green;
     s16 blue;
 

@@ -24,16 +24,17 @@ struct DungeonItemEntry;
 
 struct DroppedObjectMotionBody;
 /* Arms a Troll with the item, dropping its old one, also on half of the throws at it. Other monsters eat it. */
-s32 use_item_to_arm_troll(ActorRecord *entity, DungeonItemEntry *item, s16 action,
+s32 use_item_to_arm_troll(ActorRecord *entity, DungeonItemEntry *item, s16 action_type,
     struct DroppedObjectMotionBody *thrown) {
-    u8 *entity_value;
-    u8 *event_value;
-    u8 *external_entity_value;
-    u8 *external_event_value;
-    void *script;
+    u8 *text_end;
+    u8 *name_start;
+    u8 *article_start;
+    u8 *text_cursor;
+    u8 *other_article_start;
+    void *message_start;
     ObjectPosition *position;
 
-    if (action == 0xD) {
+    if (action_type == 0xD) {
         if ((entity->creature.species != MONSTER_TROLL) || ((generate_random_value() & 1) != 0)) {
             return resolve_item_attack(item, thrown);
         }
@@ -43,8 +44,8 @@ s32 use_item_to_arm_troll(ActorRecord *entity, DungeonItemEntry *item, s16 actio
         begin_mode_selected_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
-    if ((u32)entity < KSEG1_BASE) {
-        u8 *node_offset;
+    if (!ITEM_TARGET_IS_RESUMED(entity)) {
+        u8 *article_end;
         u8 *result;
 
         if (entity->creature.species != MONSTER_TROLL) {
@@ -65,41 +66,41 @@ s32 use_item_to_arm_troll(ActorRecord *entity, DungeonItemEntry *item, s16 actio
             entity->creature.carried_item.subtype), &entity->creature.carried_item);
         entity->creature.carried_item.subtype = item->subtype;
         entity->creature.carried_item.flags |= ITEM_IN_USE;
-        script = get_unused_text_buffer();
-        entity_value = append_entity_display_text(entity, script);
-        event_value = expand_text_control_codes(monster_equipment_lead_text, entity_value);
+        message_start = get_unused_text_buffer();
+        text_end = append_entity_display_text(entity, message_start);
+        article_start = expand_text_control_codes(monster_equipment_lead_text, text_end);
 
-        external_entity_value = append_article_a_and_two_sevens(event_value);
-        result = expand_text_control_codes(monster_equipment_space_text, external_entity_value);
-        node_offset = external_entity_value - 2;
-        external_entity_value = result;
-        result = append_item_name_with_value(item, external_entity_value);
+        text_cursor = append_article_a_and_two_sevens(article_start);
+        result = expand_text_control_codes(monster_equipment_space_text, text_cursor);
+        article_end = text_cursor - 2;
+        text_cursor = result;
+        result = append_item_name_with_value(item, text_cursor);
 
-        entity_value = external_entity_value;
-        external_entity_value = result;
-        append_article_n_before_fullwidth_vowel(node_offset, entity_value);
-        clear_byte_and_advance(expand_text_control_codes(monster_equipment_period, external_entity_value));
-        display_text_with_fullwidth_adjustment(script);
+        name_start = text_cursor;
+        text_cursor = result;
+        append_article_n_before_fullwidth_vowel(article_end, name_start);
+        clear_byte_and_advance(expand_text_control_codes(monster_equipment_period, text_cursor));
+        display_text_with_fullwidth_adjustment(message_start);
         clear_item_slot(item);
     } else {
-        u8 *node_offset;
+        u8 *article_end;
         u8 *result;
 
-        script = get_unused_text_buffer();
-        external_entity_value = append_entity_display_text(entity, script);
-        external_event_value = expand_text_control_codes(monster_equipment_other_target_lead_text, external_entity_value);
+        message_start = get_unused_text_buffer();
+        text_cursor = append_entity_display_text(entity, message_start);
+        other_article_start = expand_text_control_codes(monster_equipment_other_target_lead_text, text_cursor);
 
-        external_entity_value = append_article_a_and_two_sevens(external_event_value);
-        result = expand_text_control_codes(monster_equipment_space_text, external_entity_value);
-        node_offset = external_entity_value - 2;
-        external_entity_value = result;
-        result = append_item_name_with_value(item, external_entity_value);
+        text_cursor = append_article_a_and_two_sevens(other_article_start);
+        result = expand_text_control_codes(monster_equipment_space_text, text_cursor);
+        article_end = text_cursor - 2;
+        text_cursor = result;
+        result = append_item_name_with_value(item, text_cursor);
 
-        entity_value = external_entity_value;
-        external_entity_value = result;
-        append_article_n_before_fullwidth_vowel(node_offset, entity_value);
-        clear_byte_and_advance(expand_text_control_codes(monster_equipment_period, external_entity_value));
-        display_text_with_fullwidth_adjustment(script);
+        name_start = text_cursor;
+        text_cursor = result;
+        append_article_n_before_fullwidth_vowel(article_end, name_start);
+        clear_byte_and_advance(expand_text_control_codes(monster_equipment_period, text_cursor));
+        display_text_with_fullwidth_adjustment(message_start);
     }
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;

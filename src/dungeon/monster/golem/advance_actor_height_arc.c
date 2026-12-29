@@ -26,15 +26,18 @@
 enum GolemJumpAttackPhase {
     GOLEM_JUMP_ATTACK_BEGIN = 0, /* without a target test whether the tile ahead can be entered; off screen do the damage at once and go to RETURN */
     GOLEM_JUMP_ATTACK_WIND_UP = 1, /* wait six ticks, then take off */
-    GOLEM_JUMP_ATTACK_JUMP = 2, /* fly in an arc to the target */
+    GOLEM_JUMP_ATTACK_JUMP = 2, /* arc to the target; without one, to the tile ahead, or in place if that is barred */
     GOLEM_JUMP_ATTACK_STRIKE = 3, /* do the damage, then start back */
     GOLEM_JUMP_ATTACK_RETURN = 4, /* fly back, spend MP, give control back */
 };
 
-/* Advances the actor's movement state, height arc, and return to its tile. */
-/* Checks terrain ahead, arcs Golem toward a target or tile, resolves damage, then returns to its tile and
- * spends MP. */
+/* Runs Golem's jump attack: it jumps a tile ahead, or in place if that tile cannot be entered, strikes, jumps back
+ * and spends 2 MP. */
 void update_golem_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    enum {
+        FIXED_TILE_SHIFT = TILE_SHIFT + 16,
+        JUMP_TRAVEL_TICKS = 8
+    };
     s16 terrain_height;
 
     switch (body->action_phase) {
@@ -49,19 +52,15 @@ void update_golem_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteF
             return;
         }
 
-        body->tail.scratch.golem.action.parts.motion_flag = 0;
+        body->tail.scratch.golem.jumps_in_place = 0;
         if (actor->creature.target == 0) {
             direction = FACING_DIRECTION(actor->creature.facing);
             if (is_next_tile_blocked_or_without_floor(tile_origin(sprite->tile_x), tile_origin(sprite->tile_y),
-                                   actor->creature.ground_height,
-                                   direction << DIRECTION_SHIFT) == 0) {
-                if ((u16)((sample_terrain_surface_height(tile_center(sprite->tile_x + dir_step_x[direction]),
+                    actor->creature.ground_height, direction << DIRECTION_SHIFT) != 0 ||
+                (u16)(sample_terrain_surface_height(tile_center(sprite->tile_x + dir_step_x[direction]),
                     tile_center(sprite->tile_y + dir_step_y[direction]),
-                    actor->creature.ground_height - HEIGHT_STEP)) - actor->creature.ground_height + 0x3F) >= 0x7F) {
-                    body->tail.scratch.golem.action.parts.motion_flag = 1;
-                }
-            } else {
-                body->tail.scratch.golem.action.parts.motion_flag = 1;
+                    actor->creature.ground_height - HEIGHT_STEP) - actor->creature.ground_height + 0x3F) >= 0x7F) {
+                body->tail.scratch.golem.jumps_in_place = 1;
             }
         }
 
@@ -80,12 +79,12 @@ void update_golem_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteF
             return;
         }
 
-        if (body->tail.scratch.golem.action.parts.motion_flag == 0) {
+        if (body->tail.scratch.golem.jumps_in_place == 0) {
             direction = FACING_DIRECTION(actor->creature.facing);
             motion->velocity_x.v =
-                (dir_step_x[direction] << 22) / 8;
+                (dir_step_x[direction] << FIXED_TILE_SHIFT) / JUMP_TRAVEL_TICKS;
             motion->velocity_y.v =
-                (dir_step_y[direction] << 22) / 8;
+                (dir_step_y[direction] << FIXED_TILE_SHIFT) / JUMP_TRAVEL_TICKS;
         }
         body->action_state_flags |= ACTION_NO_GRAVITY | ACTION_NO_LANDING;
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
@@ -107,7 +106,7 @@ void update_golem_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteF
                     - body->action_timer)
                     - (((rsin(body->action_timer << 7) >> 4) * (entity_height_offsets[actor->creature.target->creature.species]
                         + 0x20)) << 8);
-            } else if (body->tail.scratch.golem.action.parts.motion_flag != 0) {
+            } else if (body->tail.scratch.golem.jumps_in_place != 0) {
 
                 body->action_work.height = -(((rsin(body->action_timer << 7) >> 4) * 3) << 13);
             } else {
@@ -125,7 +124,7 @@ void update_golem_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteF
             }
         } else {
             motion->velocity_x.v = motion->velocity_y.v = 0;
-            body->action_work.height += 0x40000;
+            body->action_work.height += WORLD_UNITS(4);
         }
 
         body->height_offset.value += body->action_work.height;
@@ -154,14 +153,14 @@ void update_golem_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (((sprite->frame_index == 0x14) &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-            if (body->tail.scratch.golem.action.parts.motion_flag == 0) {
+            if (body->tail.scratch.golem.jumps_in_place == 0) {
                 direction = FACING_DIRECTION(actor->creature.facing);
                 motion->velocity_x.v =
-                    -((dir_step_x[direction] << 22) / 8);
+                    -((dir_step_x[direction] << FIXED_TILE_SHIFT) / JUMP_TRAVEL_TICKS);
                 motion->velocity_y.v =
-                    -((dir_step_y[direction] << 22) / 8);
+                    -((dir_step_y[direction] << FIXED_TILE_SHIFT) / JUMP_TRAVEL_TICKS);
             }
-            body->action_timer = 8;
+            body->action_timer = JUMP_TRAVEL_TICKS;
             body->action_phase++;
         }
         return;
@@ -182,7 +181,7 @@ void update_golem_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteF
                 height_delta = target_position->z.w.i - entity_height_offsets[actor->creature.target->creature.species]
                     - actor->creature.ground_height;
                 body->action_work.height = (height_delta << 13) * body->action_timer - ((arc_sample >> 4) << 13);
-            } else if (body->tail.scratch.golem.action.parts.motion_flag != 0) {
+            } else if (body->tail.scratch.golem.jumps_in_place != 0) {
                 s32 arc_sample;
 
                 arc_sample = rsin(body->action_timer << 8) >> 4;

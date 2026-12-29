@@ -6,56 +6,64 @@
 #include "dungeon/effect/mesh.h"
 #include "shared/direction.h"
 
+enum {
+    LINE_SPIN_PLAYER = 0,
+    LINE_ADVANCE_ORIGIN = 1,
+    LINE_HOLD_AT_END = 2,
+    LINE_WAIT_REMOVAL = 3,
+    LINE_REMOVE = 4
+};
+
 
 
 /* Runs a spell line: turns the player for 8 updates, moves the line's origin for 12, then removes it shortly after. */
-void update_timed_movement_sequence(InterpolatedLineBody *entity)
+void update_timed_movement_sequence(InterpolatedLineBody *line)
 {
     s32 state;
 
-    entity->spell->child_updates++;
-    state = entity->phase; entity->elapsed_ticks++;
+    line->spell->child_updates++;
+    state = line->phase; line->elapsed_ticks++;
     switch (state) {
-    case 0:
+    case LINE_SPIN_PLAYER:
         func_800257B8();
         func_800257B8();
         primary_actor_record->creature.facing -= ANGLE_STEP;
-        if (entity->elapsed_ticks < 8) {
+        if (line->elapsed_ticks < 8) {
             break;
         }
-        entity->elapsed_ticks = 0; entity->phase++;
+        line->elapsed_ticks = 0; line->phase++;
         break;
 
-    case 1:
+    case LINE_ADVANCE_ORIGIN:
         func_800257B8();
         func_800257B8();
-        entity->origin.x.v += entity->step_x;
-        entity->origin.y.v += entity->step_y;
-        entity->origin.z.v += entity->step_z;
-        if (entity->elapsed_ticks < 12) {
+        line->origin.x.v += line->step_x;
+        line->origin.y.v += line->step_y;
+        line->origin.z.v += line->step_z;
+        if (line->elapsed_ticks < 12) {
             break;
         }
-        entity->elapsed_ticks = 0; entity->phase++;
+        line->elapsed_ticks = 0; line->phase++;
         break;
 
-    case 2:
+    case LINE_HOLD_AT_END:
         func_800257B8();
         func_800257B8();
-        if (entity->elapsed_ticks < 4) {
+        if (line->elapsed_ticks < 4) {
             break;
         }
-        entity->elapsed_ticks = 0; entity->phase++;
+        line->elapsed_ticks = 0; line->phase++;
         break;
 
-    case 3:
-        if (entity->elapsed_ticks < 8) {
+    case LINE_WAIT_REMOVAL:
+        if (line->elapsed_ticks < 8) {
             break;
         }
-        entity->elapsed_ticks = 0; entity->phase++;
+        line->elapsed_ticks = 0; line->phase++;
         break;
 
-    case 4:
-        NODE_MARK_REMOVE(entity);
+    case LINE_REMOVE:
+        NODE_MARK_REMOVE(line);
         break;
     }
 }

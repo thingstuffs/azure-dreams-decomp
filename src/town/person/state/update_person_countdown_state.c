@@ -6,7 +6,7 @@
 
 /* Updates the state from the value and countdown, resetting an expired timer to ten. */
 void update_person_countdown_state(TownObjectRecord *object) {
-    if (object->unk_90 < 100) {
+    if (object->work_90 < 100) {
         object->state_callback = move_person_toward_sample;
     }
     object->timer--;

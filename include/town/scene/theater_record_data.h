@@ -3,8 +3,8 @@
 
 #include "town/scene/position_entry.h"
 
-extern ScenePositionEntry theater_record_value_response_entries;
+extern ScenePositionEntry theater_record_value_response_entries[];
 
-extern ScenePositionEntry theater_record_code_response_entries;
+extern ScenePositionEntry theater_record_code_response_entries[];
 
 #endif

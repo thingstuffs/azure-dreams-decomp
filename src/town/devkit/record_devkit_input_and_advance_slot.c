@@ -8,14 +8,14 @@
  * flag and return the next slot to use. */
 s32 record_devkit_input_and_advance_slot(s32 slot) {
     if (find_devkit_callback_value_index() > 0) {
-        s16 value;
+        s16 flag_id;
         s32 *word;
         s32 old_value;
 
-        value = devkit_flag_ids[4 + slot];
-        word = &devkit_flag_state->flag_words[value / 32];
+        flag_id = devkit_flag_ids[4 + slot];
+        word = &devkit_flag_state->flag_words[flag_id / 32];
         old_value = *word;
-        *word = (1 << (value % 32)) | old_value;
+        *word = (1 << (flag_id % 32)) | old_value;
         return dispatch_devkit_callback_by_run_length();
     }
 

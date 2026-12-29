@@ -5,7 +5,8 @@
 
 #include "town/shop/shop_window_layout_g00610.h"
 
-/* Set a color slot's layer and end colors from the indexed flags and object palette. */
+/* Colour selected shop entries green and show the price mode's selection marker. Otherwise hide the marker and use
+ * grey for unavailable items or the shared colour for the rest. */
 void set_shop_slot_colors(ShopWindow *window, s32 index)
 {
     s32 slot = index % 5;

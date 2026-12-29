@@ -23,9 +23,9 @@
 
 
 
-/* Updates a jump toward the target tile and restores the actor when it finishes. */
+/* Updates Picket's hop to its tile; at the end it spends MP and resumes its behavior unless a floor trap goes off. */
 void update_picket_jump_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    u16 distance;
+    u16 facing_flags;
     s32 frames_left;
     s32 actor_flags;
 
@@ -89,7 +89,7 @@ void update_picket_jump_to_tile(ActorRecord *body, ObjectPosition *motion, Sprit
 
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
             }
         }
 

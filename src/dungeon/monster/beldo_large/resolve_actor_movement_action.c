@@ -16,6 +16,7 @@ s16 resolve_beldo_turn_choice(ActorRecord *entity, ObjectPosition *position, Spr
 {
     ActorRecord *actor = entity;
     s16 action_result;
+    s32 action_id;
     s32 result;
     u8 delay;
 
@@ -37,8 +38,8 @@ s16 resolve_beldo_turn_choice(ActorRecord *entity, ObjectPosition *position, Spr
 
     switch (action_result) {
     case TURN_CHOICE_WAIT:
-        result = ACTOR_STATE_NO_OP;
-        entity->action_id = result;
+        action_id = ACTOR_STATE_NO_OP;
+        entity->action_id = action_id;
         update_actor_status_and_mp(actor);
         return 0;
     case TURN_CHOICE_MOVE:

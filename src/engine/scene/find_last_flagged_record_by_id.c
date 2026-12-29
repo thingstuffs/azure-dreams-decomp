@@ -5,7 +5,7 @@
 
 /* Return the last callback part whose clut is the wanted value, or NULL; store its index, or 0, less half the number
  * of parts. */
-SpritePartCommand *find_last_flagged_record_by_id(SpritePartCommand *entry, s32 want, u16 *idx_out)
+SpritePartCommand *find_last_flagged_record_by_id(SpritePartCommand *entry, s32 target_id, u16 *idx_out)
 {
     u32 entry_count;
     SpritePartCommand *match_address;
@@ -17,7 +17,7 @@ SpritePartCommand *find_last_flagged_record_by_id(SpritePartCommand *entry, s32 
 
     do {
         if (entry->flags & SPRITE_PART_CALLBACK) {
-            if (entry->clut == want) {
+            if (entry->clut == target_id) {
                 match_address = entry;
                 *idx_out = entry_count;
             }

@@ -15,7 +15,8 @@
 
 
 
-/* Creates and initializes an object offset in its owner's facing direction. */
+/* Create the hidden sword sprite for the scripted equip sequence. Offset it from Kewne by six times the step in his
+ * facing direction. */
 void create_scripted_sword_equip_sprite(void) {
     s32 owner_x;
     s32 owner_y;
@@ -25,9 +26,9 @@ void create_scripted_sword_equip_sprite(void) {
     ActorRecord *owner_state;
     ObjectPosition *owner_pos;
     s16 *direction_table;
-    ActionOffsetObjectBody *object_state;
+    ActionOffsetObjectBody *offset_body;
     ObjectNodeHeader *object;
-    SpriteFrameState *render_flags;
+    SpriteFrameState *sprite_alias;
     SpriteFrameState *sprite;
 
     owner_pos = beldo_script_node->position;
@@ -35,11 +36,11 @@ void create_scripted_sword_equip_sprite(void) {
     object = allocate_list_node(NODE_WITH_SPRITE, &beldo_script_node->next);
     if (object != NULL) {
         object->update_callback = &update_scripted_sword_and_equip_player;
-        object_state = NODE_BODY(object);
+        offset_body = NODE_BODY(object);
         register_node(object, project_sprite_chain);
-        render_flags = object->sprite;
-        render_flags->flags = (render_flags->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS))) | SPRITE_HIDDEN;
-        object_state->owner = owner_state;
+        sprite_alias = object->sprite;
+        sprite_alias->flags = (sprite_alias->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS))) | SPRITE_HIDDEN;
+        offset_body->owner = owner_state;
         object_pos = object->position;
         object_pos->x.w.i = owner_pos->x.w.i;
         object_pos->y.w.i = owner_pos->y.w.i;
@@ -56,18 +57,18 @@ void create_scripted_sword_equip_sprite(void) {
         } else {
             tile_x >>= TILE_SHIFT;
         }
-        object_state->tile_x = tile_x;
+        offset_body->tile_x = tile_x;
         owner_y = owner_pos->y.w.i;
         tile_y = owner_y - TILE_SIZE / 2;
         if (tile_y < 0) {
             tile_y = (owner_y + 0x1F) >> TILE_SHIFT;
-            object_state->tile_y = tile_y;
+            offset_body->tile_y = tile_y;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sprite->source = beldo_action_offset_sprite_source;
             encounter_offset_object = object;
         } else {
             tile_y >>= TILE_SHIFT;
-            object_state->tile_y = tile_y;
+            offset_body->tile_y = tile_y;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sprite->source = beldo_action_offset_sprite_source;
             encounter_offset_object = object;

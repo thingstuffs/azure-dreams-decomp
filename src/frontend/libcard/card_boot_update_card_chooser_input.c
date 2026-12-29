@@ -30,28 +30,28 @@
 void card_boot_update_card_chooser_input(CardChooserBody *menu)
 {
     s32 state_changed[2];
-    CardChooserPresence *state;
+    CardChooserPresence *card_presence;
     s32 buttons;
     s32 button_flags;
     s32 selection_changed;
     s32 selection;
 
-    buttons = g_game_work.buttons;
+    buttons = g_game_work.controller.held;
     selection_changed = 0;
     if (buttons != 0) {
-        button_flags = g_game_work.pressed_buttons;
+        button_flags = g_game_work.controller.pressed;
         if (button_flags & PAD_CIRCLE) {
-            ObjectNodeHeader *object;
+            ObjectNodeHeader *request;
 
             SD_Call(AUDIO_CANCEL);
             card_boot_destroy_card_chooser(NODE_HEADER(menu));
             card_boot_close_events_and_resume_timer();
             if (current_scene == SCENE_TITLE) {
-                request_scene_dispatch_state(3);
+                request_scene_dispatch_state(SCENE_TITLE);
             } else {
                 create_deferred_resource_transition_task(0, 0, 0, 0);
-                object = menu->request;
-                object->flags |= NODE_TASK_DONE;
+                request = menu->request;
+                request->flags |= NODE_TASK_DONE;
                 if (menu->mode == 2) {
                     restore_actor_blind_flag();
                 }
@@ -84,11 +84,11 @@ void card_boot_update_card_chooser_input(CardChooserBody *menu)
         }
     }
 
-    state = card_boot_debounce_card_presence();
-    state_changed[0] = state->first != menu->card_presence.first;
-    state_changed[1] = state->second != menu->card_presence.second;
-    menu->card_presence = *state;
-    card_boot_update_paired_choice_animations(menu->choices, state, state_changed);
+    card_presence = card_boot_debounce_card_presence();
+    state_changed[0] = card_presence->first != menu->card_presence.first;
+    state_changed[1] = card_presence->second != menu->card_presence.second;
+    menu->card_presence = *card_presence;
+    card_boot_update_paired_choice_animations(menu->choices, card_presence, state_changed);
     no_op_card_stub();
 
 }

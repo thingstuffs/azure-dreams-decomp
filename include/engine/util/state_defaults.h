@@ -9,8 +9,6 @@
 #include "slus.h"
 
 
-/* Initialize state fields from globals and clear associated state. */
-
 #include "engine/camera.h"
 #include "sdk/memory.h"
 

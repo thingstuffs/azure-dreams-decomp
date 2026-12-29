@@ -14,23 +14,39 @@
 #include "dungeon/effect/sprite/beldo_pulse_data.h"
 #include "shared/actor_action_flags.h"
 
+enum {
+    BELDO_CHANGE_START = 0,
+    BELDO_CHANGE_WAIT = 1,
+    BELDO_CHANGE_FACE_PLAYER = 2
+};
+enum {
+    BELDO_CMD_MOVE = 0x8,
+    BELDO_CMD_IDLE_FRAMES = 0x10,
+    BELDO_CMD_TO_FIRST = 0xC8,
+    BELDO_CMD_JUMP_RELATIVE = 0xD0,
+    BELDO_CMD_SHAKE = 0xD8,
+    BELDO_CMD_TO_THIRD = 0xE0,
+    BELDO_CMD_TARGET_RIBBONS = 0xE8,
+    BELDO_CMD_RIBBON_KNOCK_BACK = 0xF0,
+    BELDO_CMD_TO_SECOND = 0xF8
+};
+enum { BELDO_CMD_OPCODE_MASK = 0xF8 };
 
 
-/* Interprets timed direction commands, relative script jumps, and form changes while updating actor status
- * and MP. */
+
+/* Runs one step of Beldo's scripted scene from timed commands: turns, moves, actions, script jumps and changes of
+ * form. */
 s32 run_beldo_large_action_script(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    s32 angle_out[2];
+    s32 facing_flags[2];
     ActorRecord *actor;
     EncounterScriptStep *script;
     u8 command;
     s32 command_byte;
-    s32 next_phase;
     s32 opcode;
     EncounterScriptStep *jump_script;
     u8 duration;
     s32 state;
-    s16 timer;
     s32 event_state;
     u16 old_flags;
 
@@ -47,39 +63,38 @@ top:
         entity->tail.scratch.beldo_large.script_active = 0;
     } else {
         duration = script->ticks;
-        timer = beldo_script_timer + 1;
-        beldo_script_timer = timer;
-        if (duration < timer) {
+        beldo_script_timer++;
+        if (duration < beldo_script_timer) {
             encounter_script_cursor = script + 1;
             beldo_script_timer = 0;
         }
         old_flags = actor->creature.action_flags;
-        actor->creature.facing = (command & 7) << 9;
+        actor->creature.facing = (command & DIRECTION_MASK) << DIRECTION_SHIFT;
         actor->creature.action_flags = old_flags | ACTOR_ACTION_PENDING;
-        opcode = command_byte & 0xF8;
+        opcode = command_byte & BELDO_CMD_OPCODE_MASK;
         switch (opcode) {
-        case 0xD0:
+        case BELDO_CMD_JUMP_RELATIVE:
             jump_script = encounter_script_cursor;
             beldo_script_timer = 0;
             jump_script += jump_script->ticks;
             encounter_script_cursor = jump_script;
             goto top;
 
-        case 0x08:
+        case BELDO_CMD_MOVE:
             advance_actor_movement_step(entity, position, sprite, actor);
             return 0;
 
-        case 0xF0:
+        case BELDO_CMD_RIBBON_KNOCK_BACK:
             begin_large_beldo_ribbon_knockback(entity, position, sprite, actor);
             return 0;
 
-        case 0xE8:
+        case BELDO_CMD_TARGET_RIBBONS:
             actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_x, reference_tile_object.tile_y, angle_out);
+                reference_tile_object.tile_x, reference_tile_object.tile_y, facing_flags);
             begin_large_beldo_targeted_ribbons(entity, position, sprite, actor);
             return 0;
 
-        case 0x10:
+        case BELDO_CMD_IDLE_FRAMES:
             switch (entity->tail.scratch.beldo_large.pose) {
             case BELDO_FORM_FIRST:
                 if (sprite->frameTable != beldo_initial_form_direction_frames) {
@@ -107,10 +122,10 @@ top:
             }
             break;
 
-        case 0xF8:
+        case BELDO_CMD_TO_SECOND:
             state = entity->action_phase;
             switch (state) {
-            case 0:
+            case BELDO_CHANGE_START:
             {
                 if (entity->tail.scratch.beldo_large.pose != BELDO_FORM_FIRST) {
                     break;
@@ -124,7 +139,7 @@ top:
                 entity->action_timer = 0;
                 break;
             }
-            case 1:
+            case BELDO_CHANGE_WAIT:
             {
                 entity->action_timer++;
                 if (entity->action_timer < 0x28) {
@@ -138,10 +153,10 @@ top:
             }
             break;
 
-        case 0xE0:
+        case BELDO_CMD_TO_THIRD:
             event_state = entity->action_phase;
             switch (event_state) {
-            case 0:
+            case BELDO_CHANGE_START:
             {
                 if (entity->tail.scratch.beldo_large.pose != BELDO_FORM_SECOND) {
                     break;
@@ -155,7 +170,7 @@ top:
                 entity->action_timer = 0;
                 break;
             }
-            case 1:
+            case BELDO_CHANGE_WAIT:
             {
                 entity->action_timer++;
                 if (entity->action_timer == 0x1A) {
@@ -178,18 +193,17 @@ top:
             }
             break;
 
-        case 0xD8:
+        case BELDO_CMD_SHAKE:
             state = entity->action_phase;
-            next_phase = 1;
             switch (state) {
             case 0:
-                entity->action_phase = next_phase;
+                entity->action_phase++;
                 entity->action_timer = 0;
                 entity->tail.scratch.beldo_large.shake_step = 0;
             /* fallthrough */
             case 1:
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_x, reference_tile_object.tile_y, angle_out);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, facing_flags);
                 entity->action_timer++;
                 if (entity->action_timer & 1) {
                     entity->tail.scratch.beldo_large.shake_step = -1;
@@ -200,34 +214,34 @@ top:
             }
             break;
 
-        case 0xC8:
+        case BELDO_CMD_TO_FIRST:
             state = entity->action_phase;
             switch (state) {
-            case 0:
+            case BELDO_CHANGE_START:
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_x, reference_tile_object.tile_y, angle_out);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, facing_flags);
                 entity->action_phase++;
                 entity->action_timer = 0;
                 entity->tail.scratch.beldo_large.shake_step = 0;
                 /* The encounter goes to state 2. */
                 entity->tail.scratch.beldo_large.state = 2;
                 break;
-            case 1:
+            case BELDO_CHANGE_WAIT:
             {
                 entity->action_timer++;
                 if (entity->action_timer >= 4) {
                     entity->action_timer = 0;
                     entity->action_phase++;
                     actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_x, reference_tile_object.tile_y, angle_out);
+                        reference_tile_object.tile_x, reference_tile_object.tile_y, facing_flags);
                     entity->tail.scratch.beldo_large.pose = BELDO_FORM_FIRST;
                     SELECT_VIEW_FRAMES(sprite, beldo_initial_form_direction_frames, actor->creature.facing);
                 }
             }
             /* fallthrough */
-            case 2:
+            case BELDO_CHANGE_FACE_PLAYER:
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_x, reference_tile_object.tile_y, angle_out);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, facing_flags);
                 break;
             }
             break;

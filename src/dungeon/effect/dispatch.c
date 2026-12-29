@@ -64,6 +64,7 @@ struct ObjectPosition;
 #include "shared/monster_ids.h"
 #include "dungeon/item/category.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "dungeon/monster/path_choice.h"
 
 
    /* The mesh renderer gets its draw buffer from g_game_work. */
@@ -87,9 +88,9 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
     PackedQuadVertex *vertices;
     TeleportMeshFace *face;
     ProjectedShadedTriangle *prim;
-    DrawModeAndTriangle *step;
-    s32 result;
-    s32 shade_arg;
+    DrawModeAndTriangle *draw_pair;
+    s32 origin_depth;
+    s32 saturation_or_offset;
     GameWork *global_base;
 
     global_base = &g_game_work;
@@ -113,9 +114,9 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
     scratch->origin.vy = scratch->local_matrix.t[1] = position->y.w.i;
     scratch->origin.vz = scratch->local_matrix.t[2] = position->z.w.i;
 
-    result = RotTransPers(&scratch->origin, &scratch->origin_screen,
+    origin_depth = RotTransPers(&scratch->origin, &scratch->origin_screen,
                            &PACKED_SHADED_QUAD_SCRATCH->depth_cue, &PACKED_SHADED_QUAD_SCRATCH->gte_flag);
-    scratch->origin_depth = result - depth_bias;
+    scratch->origin_depth = origin_depth - depth_bias;
     ReadRotMatrix(&saved_matrix);
     RotMatrix((SVECTOR *)&sprite->angle_x, &scratch->local_matrix);
     ScaleMatrix(&scratch->local_matrix, &scratch->scale);
@@ -147,62 +148,62 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
             if ((u32)scratch->vertex0_depth < GPU_ORDER_DEPTH_COUNT) {
                 s32 second_delta;
                 s32 third_delta;
-                s32 shade;
+                s32 depth_or_saturation;
 
-                shade = 0x100;
+                depth_or_saturation = 0x100;
                 shade_base = body->shade_offset;
-                shade -= shade_base;
-                shade -= (scratch->origin_depth - scratch->vertex0_depth) << 5;
-                if (shade < 0x20) {
-                    shade = 0x20;
-                } else if (shade >= 0x100) {
-                    shade = 0xFF;
+                depth_or_saturation -= shade_base;
+                depth_or_saturation -= (scratch->origin_depth - scratch->vertex0_depth) << 5;
+                if (depth_or_saturation < 0x20) {
+                    depth_or_saturation = 0x20;
+                } else if (depth_or_saturation >= 0x100) {
+                    depth_or_saturation = 0xFF;
                 }
-                shade_arg = shade << 16;
-                shade_arg >>= 16;
-                convert_hsv_to_rgb(body->hue, shade_arg, 0xFF, &prim->color0);
+                saturation_or_offset = depth_or_saturation << 16;
+                saturation_or_offset >>= 16;
+                convert_hsv_to_rgb(body->hue, saturation_or_offset, 0xFF, &prim->color0);
 
                 shade_base = 0x100;
-                shade_arg = body->shade_offset;
+                saturation_or_offset = body->shade_offset;
                 second_delta = scratch->origin_depth;
-                shade = scratch->vertex1_depth;
-                shade_base -= shade_arg;
-                second_delta -= shade;
+                depth_or_saturation = scratch->vertex1_depth;
+                shade_base -= saturation_or_offset;
+                second_delta -= depth_or_saturation;
                 second_delta <<= 5;
-                shade = shade_base - second_delta;
-                if (shade < 0x20) {
-                    shade = 0x20;
-                } else if (shade >= 0x100) {
-                    shade = 0xFF;
+                depth_or_saturation = shade_base - second_delta;
+                if (depth_or_saturation < 0x20) {
+                    depth_or_saturation = 0x20;
+                } else if (depth_or_saturation >= 0x100) {
+                    depth_or_saturation = 0xFF;
                 }
-                shade_arg = (s16)shade;
-                convert_hsv_to_rgb(body->hue, shade_arg, 0xFF, &prim->color1);
+                saturation_or_offset = (s16)depth_or_saturation;
+                convert_hsv_to_rgb(body->hue, saturation_or_offset, 0xFF, &prim->color1);
 
                 shade_base = 0x100;
-                shade_arg = body->shade_offset;
+                saturation_or_offset = body->shade_offset;
                 third_delta = scratch->origin_depth;
-                shade = scratch->vertex2_depth;
-                shade_base -= shade_arg;
-                third_delta -= shade;
+                depth_or_saturation = scratch->vertex2_depth;
+                shade_base -= saturation_or_offset;
+                third_delta -= depth_or_saturation;
                 third_delta <<= 5;
-                shade = shade_base - third_delta;
-                if (shade < 0x20) {
-                    shade = 0x20;
-                } else if (shade >= 0x100) {
-                    shade = 0xFF;
+                depth_or_saturation = shade_base - third_delta;
+                if (depth_or_saturation < 0x20) {
+                    depth_or_saturation = 0x20;
+                } else if (depth_or_saturation >= 0x100) {
+                    depth_or_saturation = 0xFF;
                 }
-                shade_arg = (s16)shade;
-                convert_hsv_to_rgb(body->hue, shade_arg, 0xFF, &prim->color2);
+                saturation_or_offset = (s16)depth_or_saturation;
+                convert_hsv_to_rgb(body->hue, saturation_or_offset, 0xFF, &prim->color2);
 
                 SetPolyG3(prim);
                 prim->color0.c.code |= GPU_CODE_SEMI_TRANS;
                 AddPrim(scratch->ordering_table + scratch->vertex0_depth, prim);
                 prim++;
                 sprite->flags &= ~SPRITE_OFFSCREEN;
-                step = (DrawModeAndTriangle *)prim;
-                SetDrawMode(&step->mode, 0, 0, 0, 0);
-                AddPrim(scratch->ordering_table + scratch->vertex0_depth, &step->mode);
-                prim = &step->triangle;
+                draw_pair = (DrawModeAndTriangle *)prim;
+                SetDrawMode(&draw_pair->mode, 0, 0, 0, 0);
+                AddPrim(scratch->ordering_table + scratch->vertex0_depth, &draw_pair->mode);
+                prim = &draw_pair->triangle;
             }
         }
 
@@ -333,10 +334,10 @@ void advance_effect_motion_and_fade(VerticalParticleBurstBody *effect_data, Obje
 void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, struct SpriteSourceEntry *sprite_source, s16 play_sound) {
     s32 alloc_flags;
     s32 effect_index;
-    s32 effect_offset;
-    s32 size;
+    s32 initial_velocity_z;
+    s32 blend_and_ticks;
     SpriteFrameState *sprite;
-    DungeonGlobalStatus *counter;
+    DungeonGlobalStatus *dungeon_status;
     ObjectNodeHeader *effect;
     ObjectPosition *transform;
     VerticalParticleBurstBody *effect_state;
@@ -346,9 +347,9 @@ void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, struct SpriteSourceEntry
         play_sound_if_enabled(0x816);
     }
     effect_index = 0xB;
-    size = 0x20;
-    counter = &g_dungeon_status;
-    effect_offset = -0x60000;
+    blend_and_ticks = BLEND_ADD;
+    dungeon_status = &g_dungeon_status;
+    initial_velocity_z = -0x60000;
     while (effect_index >= 0) {
         alloc_flags = NODE_WITH_SPRITE;
         if (effect_index != 0) {
@@ -367,7 +368,7 @@ void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, struct SpriteSourceEntry
             transform->x.w.i = x;
             transform->y.w.i = y;
             transform->z.w.i = z;
-            transform->velocity_z.v = effect_offset;
+            transform->velocity_z.v = initial_velocity_z;
             sprite = effect->sprite;
             select_record_entry_and_value(sprite, sprite_source, 0);
             sprite_flags = sprite->flags;
@@ -376,16 +377,16 @@ void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, struct SpriteSourceEntry
             scale = ONE;
             sprite->scale_x = sprite->scale_y = scale;
             effect_state = NODE_BODY(effect);
-            sprite->tpage_abr = size;
+            sprite->tpage_abr = blend_and_ticks;
             sprite_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             sprite->flags = sprite_flags;
-            effect_state->remaining_ticks = size;
+            effect_state->remaining_ticks = blend_and_ticks;
             effect_state->effect_index = effect_index;
             if (effect_index == 0) {
-                counter->activity_counts.parts.pending_action_count++;
+                dungeon_status->activity_counts.parts.pending_action_count++;
             }
         }
-        effect_offset += 0x8000;
+        initial_velocity_z += 0x8000;
         effect_index -= 1;
     }
 }
@@ -393,700 +394,661 @@ void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, struct SpriteSourceEntry
 
 
 
-#define CELL(xx, yy) (cells[(xx) + ((yy) << fld->shiftX)])
+enum {
+    COLLAPSE_WARN = 0,
+    COLLAPSE_LOWER = 1,
+    COLLAPSE_LEAVE = 2
+};
 
-/* Displays timed messages, clears and lowers a selected room, and handles the player's floor transition. */
-void update_floor_collapse(FloorCollapseWork *w) {
-    u8 code;
-    GameWork *ctx;
+enum {
+    COLLAPSE_SHAKE_TICKS = 32,
+    COLLAPSE_SHAKE_AMPLITUDE = 8,
+    COLLAPSE_FIRST_WARNING = 1,
+    COLLAPSE_SECOND_WARNING = 2,
+    COLLAPSE_FIRST_DELAY = 128,
+    COLLAPSE_SECOND_DELAY = 64,
+    COLLAPSE_WHOLE_FLOOR = -1,
+    COLLAPSE_INTERIOR_START = 1,
+    COLLAPSE_INTERIOR_END = 63,
+    COLLAPSE_EXTRA_PASSES = 16
+};
+
+/* The warning that starts a collapse leaves no delay for the next room. */
+static __inline__ void display_collapse_warning(GameState *state, u8 *message, const u8 *text,
+                                                FloorCollapseWork *collapse, s32 starts_collapse) {
+    u8 *cursor = expand_text_control_codes(text, message);
+
+    if (starts_collapse) {
+        collapse->message_delay = 0;
+    }
+    if (!(state->log.head.flags & LOG_PLAYBACK)) {
+        cursor = write_text_byte_and_advance(SCRIPT_OP_WAIT_BUTTON, cursor);
+        cursor = write_text_byte_and_advance(SCRIPT_OP_CALL_NATIVE, cursor);
+        cursor = copy_four_text_bytes(clear_counted_action_address, cursor);
+    }
+    clear_byte_and_advance(cursor);
+    display_text_with_fullwidth_adjustment(message);
+}
+
+static __inline__ void clear_collapse_tile(TerrainMapCell *cells, MapGrid *map, s32 x, s32 y) {
+    /* BYTES: With a pointer to the cell the code differs. */
+    cells[x + (y << map->shiftX)].flags |= TILE_BLOCKED;
+    cells[x + (y << map->shiftX)].flags &= ~TILE_FADE_MASK;
+    remove_floor_objects_at_tile(x, y);
+    remove_floor_items_at_tile(x, y);
+}
+
+/* Multiply a fresh draw of 1 to 8 by the number of earlier passes over this column. */
+static __inline__ void lower_collapse_tile(TerrainMapCell *cells, MapGrid *map, s32 x, s32 y,
+                                           FloorCollapseWork *collapse, s32 column) {
+    s32 drop = 8 - (generate_random_value() & 7);
+    s32 pass_index = collapse->lower_passes - 1;
+
+    /* BYTES: With a pointer to the cell the code differs. */
+    cells[x + (y << map->shiftX)].height_offset -= drop * (pass_index - column);
+    cells[x + (y << map->shiftX)].flags &= ~TILE_FADE_MASK;
+    cells[x + (y << map->shiftX)].flags |= TILE_BLOCKED;
+}
+
+/* slot is that of a familiar, 0 for the player; the start angle depends on it. */
+static __inline__ void start_collapse_teleport(ActorRecord *actor, s16 slot) {
+    create_orbiting_teleport_effect(actor, teleport_hue_by_class[get_entity_class(actor)], slot, 0);
+}
+
+static __inline__ ActorRecord *collapse_familiar(s32 slot) {
+    return dungeon_player_actor->tail.player.familiars[slot];
+}
+
+static __inline__ void start_familiar_teleport(ActorRecord *familiar, s16 slot) {
+    if (familiar != 0) {
+        start_collapse_teleport(familiar, slot);
+    }
+}
+
+/* After the turn or log limit, warn the player and collapse one room at a time.
+ * When no active room remains, the next collapse covers the floor interior. */
+void update_floor_collapse(FloorCollapseWork *collapse) {
+    GameWork *game;
     TerrainMapCell *cells;
-    MapGrid *fld;
-    DungeonGlobalStatus *status;
-    GameState *sys;
-    DungeonRoom *room;
-    DungeonFloorGenerationState *floor_state;
-    DungeonFloorGenerationState *cnt2;
-    DungeonRoom *rooms;
-    DungeonRoom *rbase;
-    DungeonRoom *rm;
-    ActorRecord *e;
-    SpriteFrameState *ep;
-    ActorRecord *q;
-    ActorRecord *p;
-    s16 *tbl;
-    s32 phase0;
-    s32 phase;
-    void *hnd;
-    void *r;
-    s32 v;
-    s32 x, y, x1, y1, loop_count;
-    s32 mode;
-    s16 t;
-    s32 rv;
-    s32 cc;
-    s32 ea;
-    s32 eb;
-    s32 ch;
-    u16 f;
-    u16 a;
+    MapGrid *map;
+    s32 x, y;
+    s32 x1, y1;
+    s32 i; /* BYTES: Separate room and column counters compile to other code. */
 
-    ctx = &g_game_work;
-    phase0 = w->phase;
-    cells = ctx->map.cells;
-    fld = &ctx->map;
-    if (phase0 == 0) {
+    game = &g_game_work;
+    cells = game->map.cells;
+    map = &game->map;
+
+    /* Remember the player action until the turn is quiet enough to count it. */
+    if (collapse->phase == COLLAPSE_WARN) {
+        DungeonGlobalStatus *status;
+        GameState *state;
+        ActorRecord *actor;
+        s32 room_index;
+        u8 *message;
+        s32 roll;
+
         status = &g_dungeon_status;
-        f = status->flags;
-        if (f & TURN_PLAYER_ACTED) {
-            status->flags = f | TURN_TIMED_EFFECT_DUE;
+        if (status->flags & TURN_PLAYER_ACTED) {
+            status->flags |= TURN_TIMED_EFFECT_DUE;
         }
-        a = status->flags;
-        if (!(a & TURN_TIMED_EFFECT_DUE)) {
+        if (!(status->flags & TURN_TIMED_EFFECT_DUE)) {
             return;
         }
-        if ((ctx->buttons & PAD_START) && !(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) {
+        if ((game->controller.held & PAD_START) && !(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) {
             return;
         }
-        if (status->active_actor != 0) {
+        if (status->active_actor != 0 ||
+            status->pending_display_owner != 0 ||
+            (status->flags & TURN_PLAYER_STEP) ||
+            status->activity_counts.parts.pending_movement_count != 0 ||
+            status->trap_counts.pending_trap_count != 0 ||
+            (dungeon_floor_flags & FLOOR_LEVEL_UP_PENDING) ||
+            (s16)status->activity_counts.parts.pending_action_count != 0 ||
+            (status->flags & (TURN_ACTORS_CHOOSE | TURN_ACTORS_DUE | TURN_PLAYER_ATTACK | TURN_PASS_BUSY))) {
             return;
         }
-        if (status->pending_display_owner != 0) {
+        status->flags &= ~TURN_TIMED_EFFECT_DUE;
+        if (collapse->message_delay != 0) {
+            collapse->message_delay--;
             return;
         }
-        if (a & TURN_PLAYER_STEP) {
-            return;
-        }
-        if (status->activity_counts.parts.pending_movement_count != 0) {
-            return;
-        }
-        if (status->trap_counts.pending_trap_count != 0) {
-            return;
-        }
-        if (dungeon_floor_flags & FLOOR_LEVEL_UP_PENDING) {
-            return;
-        }
-        if ((s16)status->activity_counts.parts.pending_action_count != 0) {
-            return;
-        }
-        if (a & (TURN_ACTORS_CHOOSE | TURN_ACTORS_DUE | TURN_PLAYER_ATTACK | TURN_PASS_BUSY)) {
-            return;
-        }
-        status->flags = a & ~TURN_TIMED_EFFECT_DUE;
-        if (w->message_delay != 0) {
-            w->message_delay--;
-            return;
-        }
+
+        /* Outside playback the warning holds one action until the button script calls clear_counted_action. */
         play_sound_if_enabled(AUDIO_VIEW_SHAKE);
-        start_camera_shake(0x20, 8);
-        w->message_step++;
-        sys = GAME_STATE;
-        if (!(sys->log.head.flags & LOG_PLAYBACK)) {
-            dungeon_event_pending_flag = 1; status->activity_counts.parts.pending_action_count++;
+        start_camera_shake(COLLAPSE_SHAKE_TICKS, COLLAPSE_SHAKE_AMPLITUDE);
+        collapse->message_step++;
+        state = GAME_STATE;
+        if (!(state->log.head.flags & LOG_PLAYBACK)) {
+            dungeon_event_pending_flag = 1;
+            status->activity_counts.parts.pending_action_count++;
         }
-        phase = 1;
-        hnd = get_unused_text_buffer();
-        v = w->message_step;
-        if (v == phase) {
-            r = expand_text_control_codes(floor_collapse_first_warning_text, hnd);
-            if (!(sys->log.head.flags & LOG_PLAYBACK)) {
-                r = write_text_byte_and_advance(SCRIPT_OP_WAIT_BUTTON, r);
-                r = write_text_byte_and_advance(SCRIPT_OP_CALL_NATIVE, r);
-                r = copy_four_text_bytes(clear_counted_action_address, r);
-            }
-            clear_byte_and_advance(r);
-            display_text_with_fullwidth_adjustment(hnd);
-            w->message_delay = 0x80;
+
+        message = get_unused_text_buffer();
+        if (collapse->message_step == COLLAPSE_FIRST_WARNING) {
+            display_collapse_warning(state, message, floor_collapse_first_warning_text, collapse, 0);
+            collapse->message_delay = COLLAPSE_FIRST_DELAY;
             return;
         }
-        if (v != 2) {
-            goto L_third;
+        if (collapse->message_step == COLLAPSE_SECOND_WARNING) {
+            display_collapse_warning(state, message, floor_collapse_second_warning_text, collapse, 0);
+            collapse->message_delay = COLLAPSE_SECOND_DELAY;
+            return;
         }
-        r = expand_text_control_codes(floor_collapse_second_warning_text, hnd);
-        if (!(sys->log.head.flags & LOG_PLAYBACK)) {
-            r = write_text_byte_and_advance(SCRIPT_OP_WAIT_BUTTON, r);
-            r = write_text_byte_and_advance(SCRIPT_OP_CALL_NATIVE, r);
-            r = copy_four_text_bytes(clear_counted_action_address, r);
-        }
-        clear_byte_and_advance(r);
-        display_text_with_fullwidth_adjustment(hnd);
-        w->message_delay = 0x40;
-        return;
-L_found:
-        w->room_index = phase;
-        t = room->x;
-        t--;
-        w->x0 = t;
-        w->x1 = t + room->w + 2;
-        t = room->y;
-        t--;
-        w->y0 = t;
-        w->y1 = t + room->h + 2;
-        goto L_zero;
-L_third:
-        r = expand_text_control_codes(floor_collapse_third_warning_text, hnd);
-        w->message_delay = 0;
-        if (!(sys->log.head.flags & LOG_PLAYBACK)) {
-            r = write_text_byte_and_advance(SCRIPT_OP_WAIT_BUTTON, r);
-            r = write_text_byte_and_advance(SCRIPT_OP_CALL_NATIVE, r);
-            r = copy_four_text_bytes(clear_counted_action_address, r);
-        }
-        clear_byte_and_advance(r);
-        display_text_with_fullwidth_adjustment(hnd);
-        w->phase = phase;
+        display_collapse_warning(state, message, floor_collapse_third_warning_text, collapse, 1);
+
+        /* The collapse holds a separate action even during playback. */
+        collapse->phase = COLLAPSE_LOWER;
         status->activity_counts.parts.pending_action_count++;
-        w->lower_passes++;
-        rv = generate_random_value() & 0xFFFF;
-        floor_state = &floor_generation_state;
-        cc = floor_state->room_count;
-        phase = rv % cc;
-        loop_count = cc;
-        if (loop_count > 0) {
-            rbase = dungeon_rooms;
-            cnt2 = floor_state;
-            do {
-                if (rbase[phase].active != 0) {
-                    room = &rbase[phase];
-                    goto L_found;
+
+        /* BYTES: Removing the increment changes the code even though pass 1 replaces it below. */
+        collapse->lower_passes++;
+
+        /* Start at a random slot and wrap once. Include a one-tile border on all four sides. */
+        roll = generate_random_value() & 0xFFFF;
+        room_index = roll % floor_generation_state.room_count;
+        for (i = floor_generation_state.room_count; i > 0; i--) {
+            if (dungeon_rooms[room_index].active != 0) {
+                DungeonRoom *room = &dungeon_rooms[room_index];
+
+                collapse->room_index = room_index;
+                collapse->x0 = room->x - 1;
+                collapse->x1 = collapse->x0 + room->w + 2;
+                collapse->y0 = room->y - 1;
+                collapse->y1 = collapse->y0 + room->h + 2;
+                break;
+            }
+            room_index = (room_index + 1) % floor_generation_state.room_count;
+        }
+        if (i == 0) {
+            collapse->room_index = COLLAPSE_WHOLE_FLOOR;
+        }
+
+        collapse->unk_02 = 0x20; /* Purpose unknown. No reader found. */
+        collapse->lower_delay = 1;
+        collapse->lower_passes = 1;
+
+        /* Block the padded room, or the floor interior if no active room remains. */
+        if (collapse->room_index >= 0) {
+            x = collapse->x0;
+            x1 = collapse->x1;
+            y1 = collapse->y1;
+            for (; x < x1; x++) {
+                for (y = collapse->y0; y < y1; y++) {
+                    clear_collapse_tile(cells, map, x, y);
                 }
-                loop_count--;
-                phase = (phase + 1) % cnt2->room_count;
-            } while (loop_count > 0);
-        }
-L_zero:
-        if (loop_count == 0) {
-            w->room_index = -1;
-        }
-        v = w->room_index;
-        w->unk_02 = 0x20;
-        w->lower_delay = 1;
-        w->lower_passes = 1;
-        if (v >= 0) {
-            x = w->x0;
-            x1 = w->x1;
-            y1 = w->y1;
-            if (x < x1) {
-                do {
-                    y = w->y0;
-                    if (y < y1) {
-                        do {
-                            CELL(x, y).flags |= TILE_BLOCKED;
-                            CELL(x, y).flags &= ~TILE_FADE_MASK;
-                            remove_floor_objects_at_tile(x, y);
-                            remove_floor_items_at_tile(x, y);
-                            y++;
-                        } while (y < y1);
-                    }
-                    x++;
-                } while (x < x1);
             }
         } else {
-            x = 1;
-            y1 = x1 = 63;
-            while (x < x1) {
-                y = 1;
-                if (y < y1) {
-                    do {
-                        CELL(x, y).flags |= TILE_BLOCKED;
-                        CELL(x, y).flags &= ~TILE_FADE_MASK;
-                        remove_floor_objects_at_tile(x, y);
-                        remove_floor_items_at_tile(x, y);
-                        y++;
-                    } while (y < y1);
+            x = COLLAPSE_INTERIOR_START;
+            y1 = x1 = COLLAPSE_INTERIOR_END;
+            for (; x < x1; x++) {
+                for (y = COLLAPSE_INTERIOR_START; y < y1; y++) {
+                    clear_collapse_tile(cells, map, x, y);
                 }
-                x++;
             }
         }
-        tbl = teleport_hue_by_class;
-        phase = w->room_index;
-        e = dungeon_player_actor;
-        w->player_in_room = 0;
-        do {
-            ep = NODE_HEADER(e)->sprite;
-            if (phase == find_padded_rectangle(ep->tile_x, ep->tile_y)) {
-                if (e->creature.species == 0) {
-                    ActorRecord *p2;
 
+        /* Check the player first. Only try to move a familiar near the player if the player is safe.
+         * Keep the room active for find_padded_rectangle. It returns -1 outside all active padded rooms. */
+        room_index = collapse->room_index;
+        actor = dungeon_player_actor;
+        collapse->player_in_room = 0;
+        do {
+            SpriteFrameState *sprite = NODE_HEADER(actor)->sprite;
+
+            if (room_index == find_padded_rectangle(sprite->tile_x, sprite->tile_y)) {
+                ActorRecord *target; /* BYTES: Separate familiar and removal locals compile to other code. */
+
+                if (actor->creature.species == 0) {
                     dungeon_floor_flags |= FLOOR_MAP_VIEW_HIDDEN;
-                    create_orbiting_teleport_effect(e, tbl[get_entity_class(e)], 0, 0);
-                    p = dungeon_player_actor;
-                    q = p->tail.player.familiars[0];
-                    if (q != 0) {
-                        create_orbiting_teleport_effect(q, tbl[get_entity_class(q)], 0, 0);
-                    }
-                    p2 = dungeon_player_actor;
-                    q = p2->tail.player.familiars[1];
-                    if (q != 0) {
-                        create_orbiting_teleport_effect(q, tbl[get_entity_class(q)], 1, 0);
-                    }
-                    w->player_in_room = 1;
-                } else if (e->creature.property_flags & ACTOR_PARTY_MEMBER) {
-                    if (w->player_in_room == 0) {
-                        teleport_familiar_near_player(e, dungeon_player_actor->tail.player.familiars[0] != e);
+                    start_collapse_teleport(actor, 0);
+                    target = collapse_familiar(0);
+                    start_familiar_teleport(target, 0);
+                    target = collapse_familiar(1);
+                    start_familiar_teleport(target, 1);
+                    collapse->player_in_room = 1;
+                } else if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
+                    if (collapse->player_in_room == 0) {
+                        teleport_familiar_near_player(actor, collapse_familiar(0) != actor);
                     }
                 } else {
-                    if (w->player_in_room != 0) {
-                        /* BYTES: Both adjacent action bytes are cleared with one halfword store. Separate members produce two byte stores. */
-                        *(s16 *)&e->creature.turn_fraction = 0;
+                    if (collapse->player_in_room != 0) {
+                        /* BYTES: Clearing turn_fraction and pending_turn_updates separately gives two byte stores. */
+                        *(s16 *)&actor->creature.turn_fraction = 0;
                     }
-                    q = e;
-                    ea = ep->tile_x;
-                    eb = ep->tile_y;
-                    mode = TILE_OTHER_SIDE_COUNT_MASK;
-                    e = NODE_BODY(e->creature.previous_actor_header);
-                    if (q->creature.state_flags & ACTOR_PLAYER_SIDE) {
-                        mode = TILE_PLAYER_SIDE_COUNT_MASK;
-                    }
-                    update_map_cell_flags_with_item_limit(ea, eb, mode);
-                    if ((q->creature.property_flags & ACTOR_STAND_IN) && q->creature.species == MONSTER_MANOEVA) {
+
+                    /* Resume at the predecessor because unlink_entity_node clears both links. */
+                    target = actor;
+                    actor = NODE_BODY(actor->creature.previous_actor_header);
+                    release_path_tile(target, sprite->tile_x, sprite->tile_y);
+                    if ((target->creature.property_flags & ACTOR_STAND_IN) &&
+                        target->creature.species == MONSTER_MANOEVA) {
                         g_dungeon_status.activity_counts.parts.pending_action_count++;
                     }
-                    detach_record_and_update_slot_state(q);
-                    unlink_entity_node(q);
-                    NODE_MARK_REMOVE(q);
+                    detach_record_and_update_slot_state(target);
+                    unlink_entity_node(target);
+                    NODE_MARK_REMOVE(target);
                 }
             }
-            e = NODE_BODY(e->creature.next_actor_header);
-        } while (e != dungeon_player_actor);
-        if (phase < 0) {
+            actor = NODE_BODY(actor->creature.next_actor_header);
+        } while (actor != dungeon_player_actor);
+        if (room_index < 0) {
             return;
         }
-        rooms = dungeon_rooms;
-        rm = &rooms[phase];
-        rm->active = 0;
+        dungeon_rooms[room_index].active = 0;
         return;
     }
-    if (phase0 == 1) {
-        if (w->room_index >= 0) {
-            x = w->x0;
-            x1 = w->x1;
-            y1 = w->y1;
-            loop_count = 0;
-            if (w->lower_passes > 0) {
-                do {
-                    y = w->y0;
-                    if (y < y1) {
-                        do {
-                            s32 mul8 = 8 - (generate_random_value() & 7);
-                            s32 dec = w->lower_passes - 1;
-                            CELL(x, y).height_offset -= mul8 * (dec - loop_count);
-                            CELL(x, y).flags &= ~TILE_FADE_MASK;
-                            CELL(x, y).flags |= TILE_BLOCKED;
-                            y++;
-                        } while (y < y1);
-                    }
-                    x++;
-                    if (x >= x1) {
-                        break;
-                    }
-                    loop_count++;
-                } while (loop_count < w->lower_passes);
+
+    /* Widen the sweep from the left. Each newly reached column draws random steps but drops by zero. */
+    if (collapse->phase == COLLAPSE_LOWER) {
+        if (collapse->room_index >= 0) {
+            x = collapse->x0;
+            x1 = collapse->x1;
+            y1 = collapse->y1;
+            for (i = 0; i < collapse->lower_passes; i++) {
+                for (y = collapse->y0; y < y1; y++) {
+                    lower_collapse_tile(cells, map, x, y, collapse, i);
+                }
+                if (++x >= x1) {
+                    break;
+                }
             }
         } else {
-            x = 1;
-            y1 = x1 = 63;
-            loop_count = 0;
-            if (w->lower_passes > 0) {
-                do {
-                    y = 1;
-                    if (y < y1) {
-                        do {
-                            s32 mul8 = 8 - (generate_random_value() & 7);
-                            s32 dec = w->lower_passes - 1;
-                            CELL(x, y).height_offset -= mul8 * (dec - loop_count);
-                            CELL(x, y).flags &= ~TILE_FADE_MASK;
-                            CELL(x, y).flags |= TILE_BLOCKED;
-                            y++;
-                        } while (y < y1);
-                    }
-                    x++;
-                    if (x >= x1) {
-                        break;
-                    }
-                    loop_count++;
-                } while (loop_count < w->lower_passes);
+            x = COLLAPSE_INTERIOR_START;
+            y1 = x1 = COLLAPSE_INTERIOR_END;
+            for (i = 0; i < collapse->lower_passes; i++) {
+                for (y = COLLAPSE_INTERIOR_START; y < y1; y++) {
+                    lower_collapse_tile(cells, map, x, y, collapse, i);
+                }
+                if (++x >= x1) {
+                    break;
+                }
             }
         }
-        w->lower_delay--;
-        if (w->lower_delay > 0) {
+
+        collapse->lower_delay--;
+        if (collapse->lower_delay > 0) {
             return;
         }
-        w->lower_delay = 1;
-        w->lower_passes++;
+        collapse->lower_delay = 1;
+        collapse->lower_passes++;
         refresh_packed_grid_nibbles();
-        if (!((x1 + 16) < w->lower_passes)) {
+
+        /* The cutoff uses the absolute right edge, even for a narrow room. */
+        if (collapse->lower_passes <= x1 + COLLAPSE_EXTRA_PASSES) {
             return;
         }
-        if (w->player_in_room == 0) {
-            w->phase = 0;
+
+        /* Keep message_step so the next eligible turn repeats the final warning. */
+        if (collapse->player_in_room == 0) {
+            collapse->phase = COLLAPSE_WARN;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             return;
         }
-        ctx->view.slot[0].callback = 0;
-        ctx->view.slot[2].callback = 0;
-        w->phase++;
+
+        /* Stop the active position and rotation callbacks before leaving. */
+        game->view.slot[VIEW_SLOT_POSITION].callback = 0;
+        game->view.slot[VIEW_SLOT_ROTATION].callback = 0;
+        collapse->phase++; /* COLLAPSE_LEAVE */
         return;
     }
+
+    /* Leave the floor. Demos request the title instead of carrying the party forward. */
     if (GAME_STATE->log.head.flags & LOG_DEMO_FLOOR) {
         request_scene_dispatch_state(SCENE_TITLE);
         return;
     }
-    snapshot_inventory_and_familiars((dungeon_player_actor));
+    snapshot_inventory_and_familiars(dungeon_player_actor);
     snapshot_inventory_familiar_records();
     set_music_hold_for_floor_change();
 
-    ch = GAME_STATE->dungeon_floor;
-    code = current_scene;
-    ch++;
-    GAME_STATE->dungeon_floor = ch;
-    ch = code;
+    GAME_STATE->dungeon_floor++;
     current_dungeon_floor = GAME_STATE->dungeon_floor;
-    request_scene_dispatch_state(ch);
+    request_scene_dispatch_state(current_scene);
     mark_sprite_resources_for_purge();
-    NODE_MARK_REMOVE(w);
+    NODE_MARK_REMOVE(collapse);
 }
 
 
-/* Install the effect opcode dispatcher on a node in caller-owned storage. */
+/* Create the floor collapse node, whose update routine runs the collapse. */
 void create_record_with_effect_callback(void) {
     ObjectNodeHeader *node = initialize_runtime_node_storage(0, &floor_collapse_node.header, 0x10, &scene_object_list_anchor.next);
 
     node->update_callback = update_floor_collapse;
 }
 
-/* Process each linked state with draw_sprite_parts_as_quad_grid in mode zero. */
+/* Follow chain_next and draw each sprite's parts as a quad grid with zero depth bias. */
 s32 draw_linked_sprites_with_zero_depth_adjustment(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
-    ActorRecord *state = actor;
+    ActorRecord *chain_body = actor;
     ObjectNodeHeader *next_node;
 
     for (;;) {
-        draw_sprite_parts_as_quad_grid(state, position, sprite, 0);
-        next_node = NODE_HEADER(state)->chain_next;
+        draw_sprite_parts_as_quad_grid(chain_body, position, sprite, 0);
+        next_node = NODE_HEADER(chain_body)->chain_next;
         if (next_node == 0) {
             return 0;
         }
-        state = NODE_BODY(next_node);
+        chain_body = NODE_BODY(next_node);
         position = next_node->position;
         sprite = next_node->sprite;
     }
 }
 
 
-/* Draws sprite parts as a 4-by-4 grid of textured quads, invoking custom part callbacks. */
-void draw_sprite_parts_as_quad_grid(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
-    SpriteQuadScratch *scratch = SPRITE_SCRATCH;
-    GpuContext *state;
-    GameWork *render_globals;
-    POLY_FT4 *packet_next;
-    s16 local_y;
-    s16 local_x;
-    SpritePartCallback draw_callback;
-    s32 top_visible;
-    s32 three_visible;
-    s32 top_dx;
-    s32 left_dy;
-    s32 bottom_dx;
-    s32 right_dy;
-    s32 height;
-    s32 left_dy_fixed;
-    s32 right_dy_fixed;
-    s32 bottom_left_visible;
-    s32 top_dx_fixed;
-    s32 bottom_dx_fixed;
-    s32 top_left_visible;
-    s32 next_right_y;
-    s32 right_y;
-    s32 column;
-    s32 texture_u;
-    s32 texture_v;
-    s32 bottom_x;
-    s32 top_x;
-    s32 left_y;
-    s32 bottom_y;
-    s32 row;
-    s32 bottom_x_step;
-    s32 top_x_step;
-    s32 left_y_step;
-    s32 u_step;
-    s32 v_step;
-    s32 right_y_step;
-    s32 width;
-    s32 top_right_visible;
-    POLY_FT4 *result;
-    s32 saved_right_y;
-    s32 part_flags;
-    s32 bottom_right_visible;
+enum {
+    GRID_SIDE = 4,
+    GRID_FRACTION_BITS = 16,
+    GRID_DEPTH_BIAS = 8,
+    GRID_UV_MAX = 255
+};
+
+static __inline__ void set_grid_transform(SpriteQuadScratch *scratch, const SpriteFrameState *sprite,
+                                          const GameWork *work)
+{
+    /* Corner projection adds the geometry offset again. */
+    scratch->screen_origin.point.x -= SPRITE_GEOM_OFFSET_X;
+    scratch->screen_origin.point.y -= SPRITE_GEOM_OFFSET_Y;
+
+    scratch->input.vx = work->view.camera_rotation.parts.camera_rotation_x;
+    scratch->input.vy = work->view.camera_rotation.parts.camera_rotation_y;
+    scratch->input.vz = work->view.camera_rotation.parts.viewAngle;
+    scratch->angles.vx = sprite->angle_x;
+    scratch->angles.vz = sprite->angle_z - scratch->input.vy;
+
+    /* Add the deviation of the view angle from the nearest of eight directions. */
+    scratch->angles.vy = ((scratch->input.vz + ANGLE_STEP / 2) & (ANGLE_STEP - 1))
+        - ANGLE_STEP / 2 + sprite->angle_y;
+
+    /* Translate back by the pivot subtracted from each part. */
+    scratch->extent_x = scratch->matrix_D0.t[0] = sprite->offset_x;
+    scratch->extent_y = scratch->matrix_D0.t[1] = sprite->offset_y;
+    RotMatrix(&scratch->angles, &scratch->matrix_D0);
+
+    /* Reuse the camera slots for the sprite scale. */
+    scratch->input.vx = sprite->scale_x;
+    scratch->input.vy = sprite->scale_y;
+    scratch->input.vz = 0;
+    ScaleMatrix(&scratch->matrix_D0, &scratch->input);
+    CompMatrix(&sprite_projection_matrix, &scratch->matrix_D0, &scratch->matrix_50);
+    SetTransMatrix(&scratch->matrix_50);
+    SetRotMatrix(&scratch->matrix_50);
+}
+
+static __inline__ void set_grid_columns(SpriteQuadScratch *scratch, s16 first, s16 second)
+{
+    scratch->vertices[0].vx = scratch->vertices[2].vx = first;
+    scratch->vertices[1].vx = scratch->vertices[3].vx = second;
+}
+
+static __inline__ void set_grid_rows(SpriteQuadScratch *scratch, s16 first, s16 second)
+{
+    scratch->vertices[0].vy = scratch->vertices[1].vy = first;
+    scratch->vertices[2].vy = scratch->vertices[3].vy = second;
+}
+
+static __inline__ void project_grid_part(SpriteQuadScratch *scratch, const SpritePartCommand *part)
+{
+    s16 first_x;
+    s16 first_y;
+
+    scratch->uv_u_start = part->data.texture.u0;
+    scratch->uv_v_start = part->data.texture.v0;
+    scratch->uv_u_extent = part->data.texture.width;
+    scratch->uv_v_extent = part->data.texture.height;
+
+    /* Part and sprite flips on the same axis cancel. */
+    if ((part->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_X) {
+        first_x = -part->offset_x - scratch->extent_x;
+        set_grid_columns(scratch, first_x, first_x - scratch->uv_u_extent);
+    } else {
+        first_x = part->offset_x - scratch->extent_x;
+        set_grid_columns(scratch, first_x, first_x + scratch->uv_u_extent);
+    }
+
+    if ((part->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_Y) {
+        first_y = -part->offset_y - scratch->extent_y;
+        set_grid_rows(scratch, first_y, first_y - scratch->uv_v_extent);
+    } else {
+        first_y = part->offset_y - scratch->extent_y;
+        set_grid_rows(scratch, first_y, first_y + scratch->uv_v_extent);
+    }
+
+    RotTransPers4(&scratch->vertices[0], &scratch->vertices[1],
+                  &scratch->vertices[2], &scratch->vertices[3],
+                  &scratch->projected_vertices[0].word, &scratch->projected_vertices[1].word,
+                  &scratch->projected_vertices[2].word, &scratch->projected_vertices[3].word,
+                  &scratch->depth_cue, &scratch->gte_flag);
+}
+
+static __inline__ s32 grid_edge_start(s32 origin, s32 offset)
+{
+    return (origin + offset) << GRID_FRACTION_BITS;
+}
+
+/* Screen edges retain 16 fractional bits between cells. */
+static __inline__ s32 grid_edge_step(s32 span)
+{
+    return (span << GRID_FRACTION_BITS) / GRID_SIDE;
+}
+
+/* Only corners count. A cell can cover the screen and still fail all four tests. */
+static __inline__ s32 grid_cell_has_visible_corner(const POLY_FT4 *packet)
+{
+    return SPRITE_ON_SCREEN(packet->x0, packet->y0) |
+           SPRITE_ON_SCREEN(packet->x1, packet->y1) |
+           SPRITE_ON_SCREEN(packet->x2, packet->y2) |
+           SPRITE_ON_SCREEN(packet->x3, packet->y3);
+}
+
+static __inline__ s32 ensure_one_texel(s32 start, s32 end)
+{
+    if (start >= end) {
+        return start + 1;
+    }
+    return end;
+}
+
+static __inline__ s32 cap_grid_uv(s32 end)
+{
+    if (end > GRID_UV_MAX) {
+        return GRID_UV_MAX;
+    }
+    return end;
+}
+
+static __inline__ void fill_grid_packet(POLY_FT4 *packet, const SpriteQuadScratch *scratch,
+                                        SpriteFrameState *sprite, const SpritePartCommand *part,
+                                        s32 texture_u, s32 texture_v, s32 u_step, s32 v_step)
+{
+    u8 uv_inset;
     s32 u_end;
     s32 v_end;
-    u16 center_x;
-    u16 projected_left_x;
-    u16 center_y;
-    u16 tpage;
-    u32 clut;
-    u32 flipped_width;
-    u32 normal_width;
-    u32 clip_y;
-    u32 flipped_height;
-    u32 normal_height;
-    u32 sprite_flags;
-    s32 angle_offset;
-    u32 origin_x;
-    u32 origin_y;
-    u16 projected_left_y;
-    u16 projected_right_y;
-    u16 draw_flags;
-    s8 command;
-    u32 depth;
-    u32 sort_depth;
-    u32 bottom_clip_y;
-    u8 uv_inset;
-    SpritePartCommand *part;
 
-    render_globals = &g_game_work;
-    state = g_game_work.draw_buffer;
+    /* Actor fades use the code byte as an inset on both far edges.
+     * Allow at least one texel before capping the endpoints at the page boundary. */
+    uv_inset = sprite->color.c.code;
+    u_end = texture_u + u_step - uv_inset;
+    u_end = ensure_one_texel(texture_u, u_end);
+    v_end = texture_v + v_step - uv_inset;
+    v_end = ensure_one_texel(texture_v, v_end);
+    u_end = cap_grid_uv(u_end);
+    v_end = cap_grid_uv(v_end);
+
+    packet->u0 = texture_u;
+    packet->v0 = texture_v;
+    packet->u1 = u_end;
+    packet->v1 = texture_v;
+    packet->u2 = texture_u;
+    packet->v2 = v_end;
+    packet->u3 = u_end;
+    packet->v3 = v_end;
+
+    setlen(packet, GPU_POLY_FT4_LENGTH);
+    sprite->flags &= ~SPRITE_OFFSCREEN;
+    packet->clut = sprite->clut + part->clut;
+    if (sprite->tpage_abr != 0) {
+        packet->tpage = sprite->tpage_abr + (part->tpage & ~BLEND_MASK);
+    } else {
+        packet->tpage = part->tpage;
+    }
+
+    /* Keep the sprite RGB. Only the two flags together enable semi-transparency. */
+    packet->color.word = sprite->color.word;
+    packet->color.c.code = GPU_POLY_FT4;
+    if (scratch->sprite_flags & SPRITE_SET_SEMI_TRANS) {
+        if (scratch->sprite_flags & SPRITE_SEMI_TRANS) {
+            packet->color.c.code |= GPU_CODE_SEMI_TRANS;
+        } else {
+            packet->color.c.code &= ~GPU_CODE_SEMI_TRANS;
+        }
+    }
+}
+
+/* Project the sprite once and split each textured part into a 4 by 4 grid.
+ * Attachment commands can pass the free packet slot to a callback instead. */
+void draw_sprite_parts_as_quad_grid(ActorRecord *actor, ObjectPosition *position,
+                                    SpriteFrameState *sprite, s16 depth_bias)
+{
+    SpriteQuadScratch *scratch = SPRITE_SCRATCH;
+    GameWork *work = &g_game_work;
+    GpuContext *draw_buffer = work->draw_buffer;
+    POLY_FT4 *packet;
+
+    /* Start all four texture corners in the local Z = 0 plane. */
     scratch->matrix_D0.t[2] = 0;
-    scratch->vertices[3].vz = 0;
-    scratch->vertices[2].vz = 0;
-    scratch->vertices[1].vz = 0;
-    scratch->vertices[0].vz = 0;
-    scratch->ordering_table = &state->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->vertices[0].vz = scratch->vertices[1].vz =
+        scratch->vertices[2].vz = scratch->vertices[3].vz = 0;
+    scratch->ordering_table = &draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
+
     scratch->position.vx = position->x.w.i;
     scratch->position.vy = position->y.w.i;
     scratch->position.vz = position->z.w.i;
-    packet_next = state->packetCursor;
-    scratch->sort_depth = RotTransPers(&scratch->position, &scratch->screen_origin.word, &scratch->depth_cue, &scratch->gte_flag);
+    packet = draw_buffer->packetCursor;
+    scratch->sort_depth = RotTransPers(&scratch->position, &scratch->screen_origin.word,
+                                       &scratch->depth_cue, &scratch->gte_flag);
+
+    /* A visible cell clears this flag. Apply the bias only to the ordering bucket. */
     sprite->flags |= SPRITE_OFFSCREEN;
-    sprite_projection_matrix.t[2] = scratch->sort_depth * 4;
-    depth = scratch->sort_depth - 8;
-    sort_depth = depth - depth_bias;
-    scratch->sort_depth = sort_depth;
-    if (sort_depth < GPU_ORDER_DEPTH_LIMIT) {
+    sprite_projection_matrix.t[2] = scratch->sort_depth * SPRITE_Z_PER_OTZ;
+    scratch->sort_depth -= GRID_DEPTH_BIAS + depth_bias;
+
+    /* The unsigned limit rejects negative buckets too. */
+    if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
+        SpritePartCommand *part;
+
         PushMatrix();
-        scratch->screen_origin.point.x -= 0xA0;
-        scratch->screen_origin.point.y -= 0x78;
-        scratch->input.vx = render_globals->view.camera_rotation.parts.camera_rotation_x;
-        scratch->input.vy = render_globals->view.camera_rotation.parts.camera_rotation_y;
-        scratch->input.vz = render_globals->view.camera_rotation.parts.viewAngle;
-        scratch->angles.vx = sprite->angle_x;
-        scratch->angles.vz = sprite->angle_z - scratch->input.vy;
-        scratch->angles.vy = ((scratch->input.vz + 0x100) & 0x1FF)
-            + (angle_offset = sprite->angle_y - 0x100);
-        origin_x = sprite->offset_x;
-        scratch->matrix_D0.t[0] = origin_x;
-        scratch->extent_x = origin_x;
-    /* Written this way to match the original; the simpler form does not. */
-        origin_y = sprite->offset_y;
-        scratch->matrix_D0.t[1] = origin_y;
-        scratch->extent_y = origin_y;
-        RotMatrix(&scratch->angles, &scratch->matrix_D0);
-    /* Written this way to match the original; the simpler form does not. */
-        scratch->input.vx = sprite->scale_x;
-        scratch->input.vy = sprite->scale_y;
-        scratch->input.vz = 0;
-        ScaleMatrix(&scratch->matrix_D0, &scratch->input);
-        CompMatrix(&sprite_projection_matrix, &scratch->matrix_D0, &scratch->matrix_50);
-        SetTransMatrix(&scratch->matrix_50);
-        SetRotMatrix(&scratch->matrix_50);
-        sprite_flags = sprite->flags;
+        set_grid_transform(scratch, sprite, work);
+
         part = sprite->source;
-        scratch->sprite_flags = sprite_flags;
-        do {
+        scratch->sprite_flags = sprite->flags;
+        for (;; part++) {
             if (!(part->flags & SPRITE_PART_CALLBACK)) {
-                scratch->uv_u_start = part->data.texture.u0;
-                scratch->uv_v_start = part->data.texture.v0;
-                scratch->uv_u_extent = part->data.texture.width;
-                scratch->uv_v_extent = part->data.texture.height;
-                if ((part->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_X) {
-                    local_x = (0 - part->offset_x) - scratch->extent_x;
-                    flipped_width = (u16)scratch->uv_u_extent;
-                    scratch->vertices[0].vx = scratch->vertices[2].vx = local_x;
-                    local_x -= flipped_width;
-                    scratch->vertices[1].vx = scratch->vertices[3].vx = local_x;
-                } else {
-                    local_x = part->offset_x - scratch->extent_x;
-                    normal_width = (u16)scratch->uv_u_extent;
-                    scratch->vertices[0].vx = scratch->vertices[2].vx = local_x;
-                    local_x += normal_width;
-                    scratch->vertices[1].vx = scratch->vertices[3].vx = local_x;
-                }
-                if ((part->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_Y) {
-                    local_y = (0 - part->offset_y) - scratch->extent_y;
-                    flipped_height = (u16)scratch->uv_v_extent;
-                    scratch->vertices[0].vy = scratch->vertices[1].vy = local_y;
-                    local_y -= flipped_height;
-                    scratch->vertices[2].vy = scratch->vertices[3].vy = local_y;
-                } else {
-                    local_y = part->offset_y - scratch->extent_y;
-                    normal_height = (u16)scratch->uv_v_extent;
-                    scratch->vertices[0].vy = scratch->vertices[1].vy = local_y;
-                    local_y += normal_height;
-                    scratch->vertices[2].vy = scratch->vertices[3].vy = local_y;
-                }
-                RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
-                    &scratch->projected_vertices[0].word, &scratch->projected_vertices[1].word,
-                    &scratch->projected_vertices[2].word, &scratch->projected_vertices[3].word,
-                    &scratch->depth_cue, &scratch->gte_flag);
-                width = scratch->uv_u_extent;
-                if (width < 0) {
-                    width += 3;
-                }
-                height = scratch->uv_v_extent;
-                u_step = width >> 2;
-                if (height < 0) {
-                    height += 3;
-                }
-                top_dx = (s16)scratch->projected_vertices[1].point.x - (s16)scratch->projected_vertices[0].point.x;
-                top_dx_fixed = top_dx << 0x10;
-                v_step = height >> 2;
-                if (top_dx_fixed < 0) {
-                    top_dx_fixed += 3;
-                }
-                projected_left_y = scratch->projected_vertices[0].point.y;
-                left_dy = (s16)scratch->projected_vertices[2].point.y - (s16)projected_left_y;
-                left_dy_fixed = left_dy << 0x10;
-                top_x_step = top_dx_fixed >> 2;
-                if (left_dy_fixed < 0) {
-                    left_dy_fixed += 3;
-                }
-                bottom_dx = (s16)scratch->projected_vertices[3].point.x - (s16)scratch->projected_vertices[2].point.x;
-                bottom_dx_fixed = bottom_dx << 0x10;
-                left_y_step = left_dy_fixed >> 2;
-                if (bottom_dx_fixed < 0) {
-                    bottom_dx_fixed += 3;
-                }
-                projected_right_y = scratch->projected_vertices[1].point.y;
-                right_dy = (s16)scratch->projected_vertices[3].point.y - (s16)projected_right_y;
-                right_dy_fixed = right_dy << 0x10;
-                bottom_x_step = bottom_dx_fixed >> 2;
-                if (right_dy_fixed < 0) {
-                    right_dy_fixed += 3;
-                }
-                row = 0;
-                right_y_step = right_dy_fixed >> 2;
-                center_y = scratch->screen_origin.point.y;
+                s32 u_step;
+                s32 v_step;
+                s32 top_x_step;
+                s32 bottom_x_step;
+                s32 left_y_step;
+                s32 right_y_step;
+                s32 left_y;
+                s32 right_y;
+                s32 next_right_y;
+                s32 texture_v;
+                s32 row;
+
+                project_grid_part(scratch, part);
+
+                /* UV steps are whole texels. Screen steps are 16.16.
+                 * Across columns, X follows edges 0-1 and 2-3. Down rows, Y follows 0-2 and 1-3. */
+                u_step = scratch->uv_u_extent / GRID_SIDE;
+                v_step = scratch->uv_v_extent / GRID_SIDE;
+                top_x_step = grid_edge_step((s16)scratch->projected_vertices[1].point.x
+                                          - (s16)scratch->projected_vertices[0].point.x);
+                left_y_step = grid_edge_step((s16)scratch->projected_vertices[2].point.y
+                                           - (s16)scratch->projected_vertices[0].point.y);
+                bottom_x_step = grid_edge_step((s16)scratch->projected_vertices[3].point.x
+                                             - (s16)scratch->projected_vertices[2].point.x);
+                right_y_step = grid_edge_step((s16)scratch->projected_vertices[3].point.y
+                                            - (s16)scratch->projected_vertices[1].point.y);
+
+                /* The bottom of one row becomes the top of the next on each side. */
                 texture_v = scratch->uv_v_start;
-                left_y = ((s16)center_y + (s16)projected_left_y) << 0x10;
-                right_y = ((s16)center_y + (s16)projected_right_y) << 0x10;
+                left_y = grid_edge_start((s16)scratch->screen_origin.point.y,
+                                         (s16)scratch->projected_vertices[0].point.y);
+                right_y = grid_edge_start((s16)scratch->screen_origin.point.y,
+                                          (s16)scratch->projected_vertices[1].point.y);
                 next_right_y = right_y + right_y_step;
-                do {
-                    column = 0;
-                    bottom_y = next_right_y >> 0x10;
-                    bottom_clip_y = (bottom_y + 0x20) & 0xFFFF;
-                    center_x = scratch->screen_origin.point.x;
+
+                for (row = 0; row < GRID_SIDE;) {
+                    s32 column;
+                    s32 texture_u;
+                    s32 top_x;
+                    s32 bottom_x;
+                    s32 shared_right_y;
+
+                    /* Restart both X edges and U at the first column. */
                     texture_u = scratch->uv_u_start;
-                    projected_left_x = scratch->projected_vertices[0].point.x;
-                    top_x = ((s16)center_x + (s16)projected_left_x) << 0x10;
-                    bottom_x = ((s16)center_x + (s16)scratch->projected_vertices[2].point.x) << 0x10;
-                    do {
-                        top_left_visible = 0;
-                        packet_next->x0 = top_x >> 0x10;
-                        packet_next->x1 = (top_x + top_x_step) >> 0x10;
-                        packet_next->x2 = bottom_x >> 0x10;
-                        packet_next->x3 = (bottom_x + bottom_x_step) >> 0x10;
-                        packet_next->y0 = left_y >> 0x10;
-                        packet_next->y1 = right_y >> 0x10;
-                        packet_next->y2 = (left_y + left_y_step) >> 0x10;
-                        packet_next->y3 = bottom_y;
-                        if (packet_next->x0 >= -0x20 && packet_next->x0 <= 0x160) {
-                            clip_y = (u16)(packet_next->y0 + 0x20);
-                            top_left_visible = clip_y < 0x121U;
+                    top_x = grid_edge_start((s16)scratch->screen_origin.point.x,
+                                            (s16)scratch->projected_vertices[0].point.x);
+                    bottom_x = grid_edge_start((s16)scratch->screen_origin.point.x,
+                                               (s16)scratch->projected_vertices[2].point.x);
+
+                    for (column = 0; column < GRID_SIDE;) {
+                        packet->x0 = top_x >> GRID_FRACTION_BITS;
+                        packet->x1 = (top_x + top_x_step) >> GRID_FRACTION_BITS;
+                        packet->x2 = bottom_x >> GRID_FRACTION_BITS;
+                        packet->x3 = (bottom_x + bottom_x_step) >> GRID_FRACTION_BITS;
+                        packet->y0 = left_y >> GRID_FRACTION_BITS;
+                        packet->y1 = right_y >> GRID_FRACTION_BITS;
+                        packet->y2 = (left_y + left_y_step) >> GRID_FRACTION_BITS;
+                        packet->y3 = next_right_y >> GRID_FRACTION_BITS;
+
+                        /* A rejected cell leaves the packet slot free for the next one. */
+                        if (grid_cell_has_visible_corner(packet)) {
+                            fill_grid_packet(packet, scratch, sprite, part,
+                                             texture_u, texture_v, u_step, v_step);
+                            AddPrim(scratch->ordering_table + scratch->sort_depth, packet);
+                            packet++;
                         }
-                        top_right_visible = 0;
-                        if (packet_next->x1 >= -0x20 && packet_next->x1 <= 0x160) {
-                            clip_y = (u16)(packet_next->y1 + 0x20);
-                            top_right_visible = clip_y < 0x121U;
-                        }
-                        bottom_left_visible = 0;
-                        top_visible = top_left_visible | top_right_visible;
-                        if (packet_next->x2 >= -0x20 && packet_next->x2 <= 0x160) {
-                            clip_y = (u16)(packet_next->y2 + 0x20);
-                            bottom_left_visible = clip_y < 0x121U;
-                        }
-                        bottom_right_visible = 0;
-                        three_visible = top_visible | bottom_left_visible;
-                        if (packet_next->x3 >= -0x20 && packet_next->x3 <= 0x160) {
-                            bottom_right_visible = bottom_clip_y < 0x121U;
-                        }
-                        if ((three_visible | bottom_right_visible) != 0) {
-                            uv_inset = sprite->color.c.code;
-                            u_end = (texture_u + u_step) - uv_inset;
-                            if (texture_u >= u_end) {
-                                u_end = texture_u + 1;
-                            }
-                            v_end = (texture_v + v_step) - uv_inset;
-                            if (texture_v >= v_end) {
-                                v_end = texture_v + 1;
-                            }
-                            if (u_end >= 0x100) {
-                                u_end = 0xFF;
-                            }
-                            if (v_end >= 0x100) {
-                                v_end = 0xFF;
-                            }
-                            packet_next->u0 = texture_u;
-                            packet_next->v0 = texture_v;
-                            packet_next->u1 = u_end;
-                            packet_next->v1 = texture_v;
-                            packet_next->u2 = texture_u;
-                            packet_next->v2 = v_end;
-                            packet_next->u3 = u_end;
-                            packet_next->v3 = v_end;
-                            setlen(packet_next, GPU_POLY_FT4_LENGTH);
-                            clut = sprite->clut;
-                            sprite->flags &= ~SPRITE_OFFSCREEN;
-                            clut += part->clut;
-                            packet_next->clut = clut;
-                            if (sprite->tpage_abr != 0) {
-                                tpage = sprite->tpage_abr + (part->tpage & ~BLEND_MASK);
-                            } else {
-                                tpage = part->tpage;
-                            }
-                            packet_next->tpage = tpage;
-                            /* BYTES: The sprite color and command are written together. Separate members generate four byte stores. */
-                            *(s32 *)&packet_next->r0 = sprite->color.word;
-                            packet_next->code = GPU_POLY_FT4;
-                            draw_flags = scratch->sprite_flags;
-                            if (draw_flags & SPRITE_SET_SEMI_TRANS) {
-                                if (!(draw_flags & SPRITE_SEMI_TRANS)) {
-                                    command = GPU_POLY_FT4;
-                                    packet_next->code = command;
-                                } else {
-                                    command = 0x2E;
-                                    packet_next->code = command;
-                                }
-                            }
-                            AddPrim(scratch->ordering_table + scratch->sort_depth, packet_next);
-                            packet_next++;
-                        }
-                        column += 1;
+
+                        column++;
                         texture_u += u_step;
                         top_x += top_x_step;
                         bottom_x += bottom_x_step;
-                    } while (column < 4);
-                    row += 1;
+                    }
+
+                    row++;
                     texture_v += v_step;
                     left_y += left_y_step;
-                    saved_right_y = next_right_y;
+
+                    /* BYTES: Advancing directly gives the same Y but compiles to other code. */
+                    shared_right_y = next_right_y;
                     next_right_y += right_y_step;
-                    right_y = saved_right_y;
-                } while (row < 4);
+                    right_y = shared_right_y;
+                }
             } else {
-                draw_callback = part->data.callback;
+                SpritePartCallback draw_callback = part->data.callback;
+
                 if (draw_callback != NULL) {
-                    result = draw_callback(actor, position, sprite, part, packet_next);
-                    /* A positive result is the physical address of a command. */
-                    if ((s32)result > 0) {
-                        part = (SpritePartCommand *)((s32)result | 0x80000000);
+                    POLY_FT4 *callback_result = draw_callback(actor, position, sprite, part, packet);
+
+                    /* The target of a jump is tested for SPRITE_PART_LAST before the advance. */
+                    if (SPRITE_PART_IS_JUMP(callback_result)) {
+                        part = SPRITE_PART_JUMP_TARGET(callback_result);
                     } else {
-                        packet_next = result;
+                        packet = callback_result;
                     }
                 }
             }
-            part_flags = (s8)part->flags;
-            part++;
-        } while (part_flags >= 0);
+
+            /* SPRITE_PART_LAST is the sign bit, including on a redirected command. */
+            if ((s8)part->flags < 0) {
+                break;
+            }
+        }
         PopMatrix();
     }
-    render_globals->draw_buffer->packetCursor = packet_next;
+
+    work->draw_buffer->packetCursor = packet;
 }
 
 
@@ -1096,11 +1058,11 @@ ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z
     s32 color;
     ObjectNodeHeader *parent;
     ObjectNodeHeader *child;
-    CentralChildEffectState *state;
+    CentralChildEffectState *body;
     ObjectPosition * center;
     ObjectPosition *child_coord;
     SpriteFrameState *render;
-    s16 shade;
+    s16 child_angle_y;
     s32 remaining;
     s32 angle;
 
@@ -1110,9 +1072,9 @@ ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z
         parent->update_callback = update_timed_tile_effect;
         register_node(parent, draw_linked_sprites_clipped);
         color = 0x404040;
-        state = NODE_BODY(parent);
+        body = NODE_BODY(parent);
         remaining = 0xB;
-        shade = -0xAA7;
+        child_angle_y = -0xAA7;
         center = parent->position;
         center->x.w.i = tile_center(tile_x);
         angle = 0xEA7;
@@ -1127,11 +1089,11 @@ ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z
         render->offset_x = -0x1;
         render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         frame = 0x37;
-        state->tile_x = tile_x;
-        state->tile_y = tile_y;
-        state->channels = channels;
-        state->ticks_left = 0x14;
-        state->tile_flag_mode = tile_flag_mode;
+        body->tile_x = tile_x;
+        body->tile_y = tile_y;
+        body->channels = channels;
+        body->ticks_left = 0x14;
+        body->tile_flag_mode = tile_flag_mode;
         for (; remaining > 0; remaining--) {
             child = allocate_list_node(NODE_WITH_SPRITE, &parent->next);
             if (child != NULL) {
@@ -1143,21 +1105,21 @@ ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z
                 child_coord->z.w.i = center->z.w.i;
                 render = child->sprite;
                 render->angle_x = 0xFC00;
-                render->angle_y = shade;
+                render->angle_y = child_angle_y;
                 render->scale_x = 0x410;
-                if (state->channels < 0) {
+                if (body->channels < 0) {
                     render->tpage_abr = BLEND_SUBTRACT;
                 }
-                state = NODE_BODY(child);
-                state->channels = channels;
-                image_data = &state->part;
+                body = NODE_BODY(child);
+                body->channels = channels;
+                image_data = &body->part;
                 render->source = image_data;
                 copy_words_forward(image_data, central_effect_child_image_template, 3);
-                state->part.v0 = frame & 0xBF;
-                state->phase = frame;
-                state->parent = parent;
+                body->part.v0 = frame & 0xBF;
+                body->phase = frame;
+                body->parent = parent;
             }
-            shade += 0x155;
+            child_angle_y += 0x155;
             angle -= 0x155;
             frame -= 5;
         }
@@ -1168,7 +1130,7 @@ ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z
 
 /* Update target tracking and smoothly approach its position and transition value. */
 void update_target_tracking_and_transition(ViewSlotWork *tracker) {
-    GameView *state = &g_game_work.view;
+    GameView *view = &g_game_work.view;
     s16 frames_left;
     s16 target_height;
     ObjectPosition *target_pos;
@@ -1185,8 +1147,8 @@ void update_target_tracking_and_transition(ViewSlotWork *tracker) {
     }
     frames_left = tracker->transition_frames_left;
     if (frames_left > 0) {
-        state->view_offset.parts.vz +=
-            (tracker->target_view_offset_z - state->view_offset.parts.vz) / frames_left;
+        view->view_offset.parts.vz +=
+            (tracker->target_view_offset_z - view->view_offset.parts.vz) / frames_left;
     } else {
         camera_transition_timer = 0;
     }
@@ -1194,44 +1156,45 @@ void update_target_tracking_and_transition(ViewSlotWork *tracker) {
     if (tracker->transition_frames_left < -0x80) {
         tracker->transition_frames_left = -0x80;
     }
-    tracker->target_x = tracker->target->x.w.i;
-    tracker->target_y = tracker->target->y.w.i;
+    tracker->target_point.x = tracker->target->x.w.i;
+    tracker->target_point.y = tracker->target->y.w.i;
     target_pos = tracker->target;
-    target_height = sample_terrain_surface_height(target_pos->x.w.i, target_pos->y.w.i, target_pos->z.w.i - 0x20);
-    tracker->target_z = target_height;
+    target_height = sample_terrain_surface_height(target_pos->x.w.i, target_pos->y.w.i, target_pos->z.w.i - HEIGHT_STEP);
+    tracker->target_point.z = target_height;
     if (target_height > TERRAIN_NO_FLOOR) {
-        tracker->target_z = tracker->target->z.w.i;
+        tracker->target_point.z = tracker->target->z.w.i;
     }
-    state->camera_position.vx +=
-        (tracker->target_x - state->camera_position.vx) >> 2;
-    state->camera_position.vy +=
-        (tracker->target_y - state->camera_position.vy) >> 2;
+    view->camera_position.vx +=
+        (tracker->target_point.x - view->camera_position.vx) >> 2;
+    view->camera_position.vy +=
+        (tracker->target_point.y - view->camera_position.vy) >> 2;
     if (camera_height_tracking[0] != 0) {
-        state->camera_position.vz +=
-            (tracker->target_z - state->camera_position.vz) >> 2;
+        view->camera_position.vz +=
+            (tracker->target_point.z - view->camera_position.vz) >> 2;
     }
-    camera_height_tracking[0] = state->camera_position.vz != tracker->target_z;
-    state->view_offset.parts.vx >>= 2;
-    state->view_offset.parts.vy >>= 2;
+    camera_height_tracking[0] = view->camera_position.vz != tracker->target_point.z;
+    view->view_offset.parts.vx >>= 2;
+    view->view_offset.parts.vy >>= 2;
 }
 
 
-/* Selects a nearby target, initializes its state slot, and returns change flags. */
-s16 start_camera_tracking_if_near(ObjectNodeHeader *tracked_object, ObjectPosition *target, s32 target_id, s32 slot_value) {
+/* If the target is within 192 units of the player on x and y, makes the camera track it and returns change flags;
+ * else returns 0. */
+s16 start_camera_tracking_if_near(ObjectNodeHeader *tracked_object, ObjectPosition *target, s32 transition_frames, s32 view_offset_z) {
     s32 distance;
     s32 target_coord;
     s32 change_flags;
     ObjectPosition *previous_target;
-    GameView *state;
+    GameView *view;
     ViewSlotWork *tracker;
-    s16 new_target_id;
+    s16 timer_frames;
 
     distance = view_reference_entity.x.w.i;
     target_coord = target->x.w.i;
     distance -= target_coord;
     if (distance < 0)
         distance = -distance;
-    new_target_id = target_id;
+    timer_frames = transition_frames;
     if (distance >= 0xC1) {
         return 0;
     }
@@ -1244,56 +1207,57 @@ s16 start_camera_tracking_if_near(ObjectNodeHeader *tracked_object, ObjectPositi
         return 0;
     }
 
-    state = &g_game_work.view;
-    tracker = &state->slot[0].work.tracking;
+    view = &g_game_work.view;
+    tracker = &view->slot[0].work.tracking;
     previous_target = tracker->target;
     tracker->tracked_node = tracked_object;
     tracker->target = target;
     tracker->unk_28 = 0;
-    tracker->vector = &tracker->target_x;
+    tracker->vector = &tracker->target_point;
     change_flags = previous_target != target;
     if (tracker->mode != 9)
         change_flags |= 2;
     tracker->mode = 9;
     tracker->phase = 0;
-    tracker->target_view_offset_z = slot_value;
-    state->slot[0].callback = update_target_tracking_and_transition;
+    tracker->target_view_offset_z = view_offset_z;
+    view->slot[0].callback = update_target_tracking_and_transition;
     if (change_flags & 1)
-        camera_transition_timer = new_target_id;
-    tracker->transition_frames_left = target_id;
+        camera_transition_timer = timer_frames;
+    tracker->transition_frames_left = transition_frames;
     return change_flags;
 }
 
-/* Sets up the object at the supplied position if both planar distances are at most 192. */
-void start_camera_tracking_of_point_if_near(ObjectNodeHeader *object, s32 x, s32 y, s32 height, s32 mode, s32 settings)
+/* If the point is within 192 units on each horizontal axis, save its coordinates and start camera tracking there. */
+void start_camera_tracking_of_point_if_near(ObjectNodeHeader *object, s32 x, s32 y, s32 height, s32 frames_or_distance, s32 view_offset_z)
 {
-    s32 saved_mode;
+    s32 saved_frames;
 
-    saved_mode = mode;
-    mode = view_reference_entity.x.w.i - x;
-    if (mode < 0) {
-        mode = -mode;
+    saved_frames = frames_or_distance;
+    frames_or_distance = view_reference_entity.x.w.i - x;
+    if (frames_or_distance < 0) {
+        frames_or_distance = -frames_or_distance;
     }
-    if (mode < 193) {
-        mode = view_reference_entity.y.w.i - y;
-        if (mode < 0) {
-            mode = -mode;
+    if (frames_or_distance < 193) {
+        frames_or_distance = view_reference_entity.y.w.i - y;
+        if (frames_or_distance < 0) {
+            frames_or_distance = -frames_or_distance;
         }
-        if (mode < 193) {
+        if (frames_or_distance < 193) {
             ObjectPosition *position = &effect_saved_position;
 
             position->x.w.i = x;
             position->y.w.i = y;
             position->z.w.i = height;
-            start_camera_tracking_if_near(object, position, (s16)saved_mode, settings);
+            start_camera_tracking_if_near(object, position, (s16)saved_frames, view_offset_z);
         }
     }
 }
 
 
 
-/* Apply table offsets to a position near the camera and pass it to start_camera_tracking_if_near. */
-s32 apply_camera_offset_and_select_target(ObjectNodeHeader *object, struct ObjectPosition *source_pos, s32 helper_arg, s32 slot_value)
+/* For an object near the player, point the camera half a direction offset ahead of source_pos along its facing.
+ * Return 0. */
+s32 apply_camera_offset_and_select_target(ObjectNodeHeader *object, struct ObjectPosition *source_pos, s32 transition_frames, s32 view_offset_z)
 {
     s32 delta;
     s32 source_coord;
@@ -1301,13 +1265,13 @@ s32 apply_camera_offset_and_select_target(ObjectNodeHeader *object, struct Objec
     s32 y_offset_index;
     s32 adjusted_x;
     u16 source_x;
-    ActorRecord *work;
-    ObjectPosition *camera;
+    ActorRecord *actor;
+    ObjectPosition *reference_position;
     ObjectPosition *destination;
 
-    camera = &view_reference_entity;
+    reference_position = &view_reference_entity;
 
-    delta = camera->x.w.i;
+    delta = reference_position->x.w.i;
     source_coord = source_pos->x.w.i;
     source_x = source_pos->x.w.i;
     delta -= source_coord;
@@ -1315,22 +1279,22 @@ s32 apply_camera_offset_and_select_target(ObjectNodeHeader *object, struct Objec
         delta = -delta;
     }
     if (delta < 0xC1) {
-        delta = camera->y.w.i;
+        delta = reference_position->y.w.i;
         source_coord = source_pos->y.w.i;
         delta -= source_coord;
         if (delta < 0) {
             delta = -delta;
         }
         if (delta < 0xC1) {
-            work = NODE_BODY(object);
+            actor = NODE_BODY(object);
             destination = &effect_saved_position;
-            x_offset_index = FACING_DIRECTION(work->creature.facing);
+            x_offset_index = FACING_DIRECTION(actor->creature.facing);
             adjusted_x = (s16)direction_x_offsets[x_offset_index] / 2;
             destination->x.w.i = source_x - -adjusted_x;
-            y_offset_index = FACING_DIRECTION(work->creature.facing);
+            y_offset_index = FACING_DIRECTION(actor->creature.facing);
             destination->y.w.i = source_pos->y.w.i + (s16)direction_y_offsets[y_offset_index] / 2;
             destination->z.w.i = source_pos->z.w.i;
-            start_camera_tracking_if_near(object, destination, (s16)helper_arg, slot_value);
+            start_camera_tracking_if_near(object, destination, (s16)transition_frames, view_offset_z);
         }
     }
     return 0;
@@ -1338,12 +1302,13 @@ s32 apply_camera_offset_and_select_target(ObjectNodeHeader *object, struct Objec
 
 /* Process the midpoint of two objects when it is near the reference position. */
 void process_nearby_object_midpoint(SpriteFrameState *start_sprite, SpriteFrameState *end_sprite,
-    s16 start_height, s16 end_height, s16 call_param, s32 call_arg) {
+    s16 start_height, s16 end_height, s16 transition_frames, s32 view_offset_z) {
     s32 frame_pad[2];
     s32 coord;
     s32 mid_coord;
     s32 x_distance;
-    s32 y_adjust;
+    s32 sign_bit;
+    s32 y_distance;
     ObjectPosition *midpoint;
 
     coord = tile_center(start_sprite->tile_x);
@@ -1362,24 +1327,25 @@ void process_nearby_object_midpoint(SpriteFrameState *start_sprite, SpriteFrameS
         coord = tile_center(start_sprite->tile_y);
         mid_coord = tile_center(end_sprite->tile_y);
         mid_coord -= coord;
-        y_adjust = (u32)mid_coord >> 31;
-        mid_coord += y_adjust;
+        sign_bit = (u32)mid_coord >> 31;
+        mid_coord += sign_bit;
         mid_coord = mid_coord >> 1;
         coord += mid_coord;
         mid_coord = coord;
-        y_adjust = view_reference_entity.y.w.i - mid_coord;
-        if (y_adjust < 0) {
-            y_adjust = -y_adjust;
+        y_distance = view_reference_entity.y.w.i - mid_coord;
+        if (y_distance < 0) {
+            y_distance = -y_distance;
         }
-        if (y_adjust < 0xC1) {
+        if (y_distance < 0xC1) {
             midpoint->y.w.i = mid_coord;
             midpoint->z.w.i = start_height + ((end_height - start_height) / 2);
-            start_camera_tracking_if_near(0, midpoint, call_param, call_arg);
+            start_camera_tracking_if_near(0, midpoint, transition_frames, view_offset_z);
         }
     }
 }
 
-/* Move the camera toward its target, then dispatch the next state. */
+/* Eases the camera to its target, the preset pitch and zero yaw, then lets it follow the player and releases one
+ * pending action. */
 void ease_camera_to_target_then_follow_player(ViewSlotWork *camera) {
     GameView *blend = &g_game_work.view;
     s32 state = camera->phase;
@@ -1437,11 +1403,12 @@ void run_indexed_callback_list(s16 list_index) {
     }
 }
 
-/* Apply a mode-adjusted quarter-value change when the source and target item flags permit it. */
+/* Electric Shock: queue a quarter of the struck actor's damage on the attacker (less with some shields), unless it
+ * would kill or the attacker's gear blocks it. */
 s32 prepare_quarter_damage_return(ActorRecord *target, ActorRecord *source) {
     DungeonItemEntry *target_item;
-    s16 total_value;
-    u8 mode;
+    s16 pending_hp;
+    u8 shield_subtype;
     s16 adjustment;
 
     if (source->creature.talent_flags & TALENT_ELECTRIC_SHOCK) {
@@ -1455,22 +1422,22 @@ s32 prepare_quarter_damage_return(ActorRecord *target, ActorRecord *source) {
                 return 0;
             }
         }
-        total_value = target->creature.hp + target->creature.hp_delta;
-        if (total_value <= 0) {
+        pending_hp = target->creature.hp + target->creature.hp_delta;
+        if (pending_hp <= 0) {
             return 0;
         }
         adjustment = source->creature.hp_delta >> 2;
         if (adjustment == 0) {
             adjustment = -1;
         }
-        if (-total_value >= adjustment) {
+        if (-pending_hp >= adjustment) {
             return 0;
         }
         if (target->creature.shield != 0) {
-            mode = target->creature.shield->subtype;
-            if (mode >= ITEM_WOOD_SHIELD && mode <= ITEM_LEATHER_SHIELD) {
+            shield_subtype = target->creature.shield->subtype;
+            if (shield_subtype >= ITEM_WOOD_SHIELD && shield_subtype <= ITEM_LEATHER_SHIELD) {
                 adjustment = (adjustment - 1) / 2;
-            } else if (mode == ITEM_EARTH_SHIELD) {
+            } else if (shield_subtype == ITEM_EARTH_SHIELD) {
                 return 0;
             }
         }

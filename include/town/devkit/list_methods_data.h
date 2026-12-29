@@ -10,8 +10,8 @@
 extern DevkitFlagPair devkit_flag_id_pairs[];
 extern TownSpawnEntry *devkit_grid_scene_row_tables[];
 extern s32 devkit_grid_list_busy_flag;
-extern u8 devkit_grid_assert_format[];
-extern u8 devkit_grid_assert_filename[];
+extern char devkit_grid_assert_format[];
+extern char devkit_grid_assert_filename[];
 extern s32 *devkit_grid_row_index_lookup[];
 extern TownSceneListOwner *devkit_list_owner_ptr[3];
 

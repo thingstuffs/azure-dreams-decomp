@@ -21,11 +21,10 @@ typedef struct CachedSelectionPanel {
     s32 enabled;
     u8 row_highlight[2];
     u8 pad_2a[2];
-    StorageDisplayBlock display;
+    MenuDisplayBlock display;
     ItemMenuDisplayPosition position;
     ItemMenuDisplayPosition part_vector;
     ItemMenuDisplayLinks links;
-    ItemMenuPart *chain;
     ItemMenuPart **parts;
     void *resources[1];
 } CachedSelectionPanel;
@@ -34,13 +33,8 @@ extern char *cached_selection_row_indicator_texts[2];
 
 #include "slus.h"
 struct CachedFamiliarBehaviorPanel;
-void remove_familiar_behavior_panel(struct CachedFamiliarBehaviorPanel *panel);
 void queue_menu_message(ObjectNodeHeader *node);
 struct CachedPartyMenu;
-void poll_party_menu_cancel(struct CachedPartyMenu *menu);
-void schedule_party_menu_close(ObjectNodeHeader *node);
-void schedule_party_behavior_panel(ObjectNodeHeader *node);
-void schedule_menu_preview(ObjectNodeHeader *node);
 void animate_selection_rows(CachedSelectionPanel *panel);
 void process_selection_input(CachedSelectionPanel *panel);
 void update_selection_panel(CachedSelectionPanel *panel);
@@ -51,7 +45,7 @@ void initialize_selection_panel_packets(struct OutlinedGradientCommands *packets
 void populate_selection_parts(CachedSelectionPanel *panel);
 void style_selection_rows(CachedSelectionPanel *panel);
 void initialize_selection_display(CachedSelectionPanel *panel, ItemMenuDisplayLinks *links,
-                                         StorageDisplayBlock *display, ItemMenuDisplayPosition *position);
+                                         MenuDisplayBlock *display, ItemMenuDisplayPosition *position);
 void prepare_selection_rows(CachedSelectionPanel *panel, ObjectNodeHeader *owner);
 void configure_selection_panel(CachedSelectionPanel *panel, ObjectNodeHeader *owner);
 void release_selection_indicators(CachedSelectionPanel *panel);

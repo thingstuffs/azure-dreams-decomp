@@ -11,8 +11,8 @@ struct SpriteFrameState;
 #include "shared/sprite_source.h"
 #include "sdk/rand.h"
 
-/* The callback body installed by create_actor_spell_effect for resource 24.
- * ObjectNodeHeader precedes it; position and sprite remain separate records. */
+/* TransformSpellState: the body installed by create_actor_spell_effect for resource 24. ObjectNodeHeader precedes
+ * it; position and sprite remain separate records. */
 typedef s16 TransformHalf;
 
 typedef struct TransformSpellState {

@@ -6,5 +6,5 @@
 
 /* The default script that install_entry_tables_and_next_step gives the scene. */
 
-extern s32 birth_default_script[3];
+extern u8 birth_default_script[12];
 #endif

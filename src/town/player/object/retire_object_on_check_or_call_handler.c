@@ -7,7 +7,7 @@
 
 /* If the bounds check fails, deactivates the object's spawn entry, unlinks the object and marks it for removal; else
  * runs its state callback. */
-void retire_object_on_check_or_call_handler(TownObjectRecord *object, ObjectPosition *position, s32 callback_data) {
+void retire_object_on_check_or_call_handler(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     TownSpawnEntry *spawn_entry;
     TownStateHandler callback;
 
@@ -23,6 +23,6 @@ void retire_object_on_check_or_call_handler(TownObjectRecord *object, ObjectPosi
 
     callback = object->state_callback;
     if (callback != 0) {
-        callback(object, position, callback_data);
+        callback(object, position, sprite);
     }
 }

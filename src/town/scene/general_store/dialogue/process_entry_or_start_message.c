@@ -8,6 +8,6 @@ s32 apply_flagged_choice_or_reserve_sequence(SceneObjectSet *set, s32 entry_inde
     if (apply_choice_flag_if_entry_flagged(set, entry_index) != 0) {
         return 1;
     }
-    invoke_callback_event_11();
+    reserve_town_stream_11();
     return 0;
 }

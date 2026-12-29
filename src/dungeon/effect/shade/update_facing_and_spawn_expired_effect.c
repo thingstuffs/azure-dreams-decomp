@@ -18,12 +18,12 @@
 
 
 /* Update sprite facing and animation, then spawn an effect when the countdown expires. */
-void update_facing_and_spawn_sprite_on_expiry(ActorItemActionEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_facing_and_spawn_sprite_on_expiry(UBoatSpellEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR delta;
     s16 facing;
     u8 *direction_frames;
     SpriteFrameState *effect_render;
-    SpriteFrameState *owner;
+    SpriteFrameState *source_sprite;
     ObjectPosition *effect_pos;
     ObjectNodeHeader *effect;
 
@@ -53,8 +53,8 @@ void update_facing_and_spawn_sprite_on_expiry(ActorItemActionEffectBody *body, O
             effect_render->color.c.r = effect_render->color.c.g = effect_render->color.c.b = COLOR_NEUTRAL_LEVEL;
             effect_render->depth_bias = sprite->depth_bias;
             effect->update_callback = update_effect_until_animation_ends;
-            owner = NODE_HEADER(body)->sprite;
-            if (get_sprite_attachment_offset(owner->source, owner, &delta, 0) != 0) {
+            source_sprite = NODE_HEADER(body)->sprite;
+            if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &delta, 0) != 0) {
                 effect_pos->x.w.i += delta.vx;
                 effect_pos->y.w.i += delta.vy;
                 effect_pos->z.w.i += delta.vz;

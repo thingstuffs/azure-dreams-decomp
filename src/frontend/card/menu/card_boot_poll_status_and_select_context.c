@@ -13,7 +13,7 @@ void card_boot_format_card_and_show_result(CardChooserBody *chooser) {
     s32 retry_status;
     s32 status;
     s32 retries;
-    ObjectNodeHeader *context;
+    ObjectNodeHeader *node;
 
     retries = 0;
     retry_status = CARD_STATUS_FAILED;
@@ -27,19 +27,19 @@ void card_boot_format_card_and_show_result(CardChooserBody *chooser) {
     chooser->wait_notice_state = 0;
     card_dev_recheck_selected_channel();
     if (status == CARD_STATUS_READY) {
-        context = NODE_HEADER(chooser);
+        node = NODE_HEADER(chooser);
         chooser->resume_input = card_boot_handle_menu_selection_input;
-        card_dev_show_format_success_notice(context);
-        context->update_callback = card_boot_poll_status_and_dismiss_dialog;
+        card_dev_show_format_success_notice(node);
+        node->update_callback = card_boot_poll_status_and_dismiss_dialog;
     } else if (status == CARD_STATUS_NO_CARD) {
-        context = NODE_HEADER(chooser);
+        node = NODE_HEADER(chooser);
         chooser->resume_input = card_boot_handle_menu_selection_input;
-        card_dev_show_no_memory_card_notice(context);
-        context->update_callback = card_sme_resume_input_when_task_done;
+        card_dev_show_no_memory_card_notice(node);
+        node->update_callback = card_sme_resume_input_when_task_done;
     } else {
-        context = NODE_HEADER(chooser);
+        node = NODE_HEADER(chooser);
         chooser->resume_input = card_boot_handle_menu_selection_input;
-        card_dev_show_format_failure_notice(context);
-        context->update_callback = card_boot_poll_status_and_dismiss_dialog;
+        card_dev_show_format_failure_notice(node);
+        node->update_callback = card_boot_poll_status_and_dismiss_dialog;
     }
 }

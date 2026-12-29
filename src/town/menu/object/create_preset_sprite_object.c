@@ -4,7 +4,7 @@
 #include "town/menu/object.h"
 #include "town/data.h"
 
-/* Creates an object at the given position with preset state and sprite data. */
+/* Creates a preset emote sprite 36 units above the given position and returns it, or 0. */
 ObjectNodeHeader *create_preset_sprite_object(ObjectPosition *position) {
     return create_emote_sprite_object(position, initialize_emote_sprite_and_scene, emote_sprite_entries);
 }

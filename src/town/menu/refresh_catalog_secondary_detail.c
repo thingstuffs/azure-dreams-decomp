@@ -8,19 +8,20 @@
 
 #include "town/menu/catalog_scroll_data.h"
 
-/* Select the town object's image and update its sprite field from the image entry. */
-void refresh_catalog_secondary_detail(CatalogDisplay *town_obj)
+/* Redraws the previous entry's detail, copies the scroll offset, picks its page handler and places part 22 by its
+ * detail value. */
+void refresh_catalog_secondary_detail(CatalogDisplay *display)
 {
-    draw_catalog_secondary_detail(town_obj);
+    draw_catalog_secondary_detail(display);
     catalog_secondary_scroll_offset[0] = catalog_scroll_offset;
 
-    if (town_obj->previous_entry == 0x31) {
-        town_obj->parts[21]->handler = catalog_detail_fallback;
+    if (display->previous_entry == 0x31) {
+        display->parts[21]->handler = catalog_detail_fallback;
     } else {
-        u32 t = town_obj->previous_entry;
-        town_obj->parts[21]->handler = catalog_detail_pages[t >> 4];
+        u32 previous_entry = display->previous_entry;
+        display->parts[21]->handler = catalog_detail_pages[previous_entry >> 4];
     }
 
     catalog_display_node_slots[22]->position->x =
-        (((5 - catalog_glyphs[town_obj->previous_entry].detail_x_steps) * 6) + 0xD2);
+        (((5 - catalog_glyphs[display->previous_entry].detail_x_steps) * 6) + 0xD2);
 }

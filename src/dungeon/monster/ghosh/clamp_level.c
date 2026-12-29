@@ -44,7 +44,7 @@ static __inline__ u16 clamp_level(u32 level)
  */
 void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
     ActorActionHandler update_callback;
-    ActorActionHandler paused_callback;
+    ActorActionHandler choice_callback;
     s16 base_height;
     s32 view_direction;
     s16 direction_index;
@@ -55,12 +55,12 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
     u8 * direction_animations;
     s32 actor_index;
 
-    s16 prior_state;
+    s16 previous_turn_updates;
     u16 sprite_flags;
     u32 scaled_level;
-    ActorRecord *linked_entry;
+    ActorRecord *familiar;
     ObjectNodeHeader *actor_header;
-    ObjectNodeHeader *status_record;
+    ObjectNodeHeader *fade_node;
 
 
     ActorRecord *actor;
@@ -81,17 +81,17 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             raise_entity_level(actor, 0);
         }
     }
-    if (entity->tail.scratch.ghosh.progress.parts.mode != 0) {
+    if (entity->tail.scratch.ghosh.mode != 0) {
         if ((g_dungeon_status.active_actor != 0) || ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 1)) {
             return;
         }
-        if (entity->tail.scratch.ghosh.progress.parts.mode == (s16)g_dungeon_status.activity_counts.parts.pending_action_count) {
+        if (entity->tail.scratch.ghosh.mode == (s16)g_dungeon_status.activity_counts.parts.pending_action_count) {
             GAME_STATE->log.head.flags |= LOG_SCRIPTED_SCENE;
 
             queue_pool_service_script(ghosh_encounter_end_script);
             actor->creature.pending_turn_updates = 0;
             entity->action_phase = 0;
-            entity->tail.scratch.ghosh.progress.parts.mode = 0;
+            entity->tail.scratch.ghosh.mode = 0;
             for (actor_index = 0; actor_index < 2; actor_index++) {
                 linked_actor = dungeon_player_actor->tail.player.familiars[actor_index];
                 if (linked_actor != NULL) {
@@ -105,9 +105,9 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
 
     if (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) {
         for (actor_index = 1; actor_index >= 0; actor_index--) {
-            linked_entry = dungeon_player_actor->tail.player.familiars[actor_index];
-            if (linked_entry != NULL) {
-                NODE_HEADER(linked_entry)->sprite->flags &= ~SPRITE_UPDATED_THIS_FRAME;
+            familiar = dungeon_player_actor->tail.player.familiars[actor_index];
+            if (familiar != NULL) {
+                NODE_HEADER(familiar)->sprite->flags &= ~SPRITE_UPDATED_THIS_FRAME;
             }
         }
     }
@@ -116,28 +116,28 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             actor->creature.property_flags &= ~ACTOR_MOTION_HELD;
             entity->tail.scratch.ghosh.state = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            status_record = entity->action_data.nodes[0];
-            status_record->flags |= NODE_REMOVE;
+            fade_node = entity->action_data.nodes[0];
+            fade_node->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-        paused_callback = entity->action_callback.handler;
-        if (paused_callback == &update_main_actor_action_and_facing) {
-            paused_callback(entity, motion, sprite, actor);
+        choice_callback = entity->action_callback.handler;
+        if (choice_callback == &update_main_actor_action_and_facing) {
+            choice_callback(entity, motion, sprite, actor);
             return;
         }
         actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
-    prior_state = actor->creature.pending_turn_updates;
+    previous_turn_updates = actor->creature.pending_turn_updates;
     if (refresh_actor_facing_and_lifecycle(entity, motion, sprite, actor) == 0) {
         update_callback = entity->action_callback.handler;
         if (update_callback != 0) {
             update_callback(entity, motion, sprite, actor);
         }
         ghosh_callbacks[entity->action_id](entity, motion, sprite, actor);
-        if (prior_state != actor->creature.pending_turn_updates) {
+        if (previous_turn_updates != actor->creature.pending_turn_updates) {
             try_move_actor_to_valid_position(entity, motion, sprite, actor);
         }
         sprite_flags = sprite->flags;

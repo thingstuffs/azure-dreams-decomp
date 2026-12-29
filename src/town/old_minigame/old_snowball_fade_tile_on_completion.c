@@ -6,8 +6,9 @@
 #include "town/minigame/position.h"
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
+#include "town/minigame/snowball.h"
 
-/* Advances a delayed fade and sets completion flags when the color reaches its threshold. */
+/* Shows the panel after a delay; once the sequence has finished, fades it out and marks it for removal. */
 void old_snowball_fade_tile_on_completion(MenuLineBody *panel) {
     s16 state;
     s16 timer;

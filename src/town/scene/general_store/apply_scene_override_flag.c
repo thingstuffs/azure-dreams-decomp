@@ -2,7 +2,7 @@
 #include "modules/town_ovl_3ef1c8.h"
 #include "town/player/state.h"
 
-/* Reports the alternate gate only when it first sets the override flag. */
+/* Returns 1 once, when F_veldil_dungeon_deatta first sets F_sbs22_pad35; F_veld_kill sets that flag without it. */
 s32 check_veldil_meeting_once(struct SceneObjectSet *unused_object, s32 unused_check_value) {
     if (get_script_flag_mask(0x79F) != 0) {
         return 0;

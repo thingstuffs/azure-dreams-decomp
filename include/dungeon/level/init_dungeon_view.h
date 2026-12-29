@@ -20,5 +20,4 @@ static __inline__ void set_light_vectors(GameView *view_state, s16 x, s16 y) {
     view_state->light_matrix.m[2][2] = 0;
 }
 
-/* Initializes lighting, projection, and viewport state and selects the floor monster table. */
 #endif

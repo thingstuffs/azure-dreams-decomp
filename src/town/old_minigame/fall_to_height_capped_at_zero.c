@@ -3,8 +3,8 @@
 #include "town/scene.h"
 
 
-/* Adds gravity to the Z velocity; on reaching the ground (or height zero, if the ground is lower) stops the fall
- * there. */
+/* Add gravity to Z velocity. Only if whole Z passes the ground or zero, whichever is higher, clamp it there and stop
+ * the fall. */
 void apply_gravity_and_clamp_to_nonpositive_height(struct TownPlayerRecord *unused_player, ObjectPosition *motion)
 {
     s32 upperBound;

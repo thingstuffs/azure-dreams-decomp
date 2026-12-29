@@ -10,7 +10,7 @@ void update_u_boat_scouting_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition 
 {
     ActorRecord *owner_data;
     ObjectPosition *source_position;
-    u16 header_value;
+    u16 depth_bias;
     u16 angle;
     u16 next_phase;
     u16 reset_ticks;
@@ -30,11 +30,11 @@ void update_u_boat_scouting_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition 
 
     owner_data = effect->owner;
     source_position = effect->source;
-    header_value = NODE_HEADER(owner_data)->sprite->depth_bias;
+    depth_bias = NODE_HEADER(owner_data)->sprite->depth_bias;
 
     angle = sprite->angle_z + 400;
     sprite->angle_z = angle;
-    sprite->depth_bias = header_value;
+    sprite->depth_bias = depth_bias;
     if (angle > ANGLE_FULL_TURN) {
         sprite->angle_z = angle - ANGLE_FULL_TURN;
     }

@@ -17,13 +17,13 @@
 void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *motion, SpriteFrameState *part) {
     SnowballLaunchFrames launch;
     SpriteSourceEntry *next_frames;
-    u16 count;
+    u16 sprite_flags;
     TownCollectionSequence *sequence;
-    ObjectPosition *target;
+    ObjectPosition *actor_position;
 
     sequence = obj->sequence;
     next_frames = 0;
-    target = sequence->actor_node->position;
+    actor_position = sequence->actor_node->position;
     launch = scene_snowball_target_launch_animations;
     advance_sprite_animation_and_textures_8003EA54(part);
     add_motion_deltas_to_position_80245C10(motion);
@@ -44,7 +44,7 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *motion,
             if (motion->velocity_x.v > 0) {
                 part->flags |= SPRITE_FLIP_X;
             }
-            motion->velocity_y.v = target->velocity_y.v;
+            motion->velocity_y.v = actor_position->velocity_y.v;
             obj->mode = SNOWBALL_TARGET_HIT;
         }
         if (sequence->state == SNOWBALL_NEXT_ROUND) {
@@ -58,12 +58,12 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *motion,
         break;
     case SNOWBALL_TARGET_HIT:
     {
-        s16 floor_y;
+        s16 ground_height;
 
         motion->velocity_z.v += WORLD_UNITS(4);
-        floor_y = func_8025E01C(motion);
-        if (floor_y < motion->z.v) {
-            motion->z.v = floor_y;
+        ground_height = func_8025E01C(motion);
+        if (ground_height < motion->z.v) {
+            motion->z.v = ground_height;
             motion->velocity_z.v = -motion->velocity_z.v >> 3;
         }
         if (part->flags & SPRITE_ANIM_DONE) {
@@ -87,19 +87,19 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *motion,
     }
     case SNOWBALL_TARGET_REBOUND:
     {
-        s16 floor_y;
+        s16 ground_height;
 
         motion->velocity_z.v += WORLD_UNITS(4);
-        floor_y = func_8025E01C(motion);
-        if (floor_y < motion->z.v) {
-            motion->z.v = floor_y;
+        ground_height = func_8025E01C(motion);
+        if (ground_height < motion->z.v) {
+            motion->z.v = ground_height;
             motion->velocity_z.v = -motion->velocity_z.v >> 3;
         }
         motion->velocity_x.v -= motion->velocity_x.v >> 3;
         motion->velocity_y.v -= motion->velocity_y.v >> 3;
-        count = part->flags;
-        if (count & SPRITE_ANIM_DONE) {
-            part->flags = count | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite_flags = part->flags;
+        if (sprite_flags & SPRITE_ANIM_DONE) {
+            part->flags = sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             part->color.word = 0xA0A0A0;
             obj->mode++;
         }

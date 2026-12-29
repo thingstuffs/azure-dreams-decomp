@@ -12,7 +12,7 @@
  * through a member pass different argument counts or different kinds of value at one position.
  * A member returns what its routine returns; +0x330 and +0x334 return int where the routines return u8, because the
  * callers take the whole word. Three members are int although the routine sets no result (+0x230, +0x248, +0x2C8):
- * with an int member the present text of five callers gives the code (run_scene_service_230_by_index;
+ * with an int member the present text of five callers gives the code (set_user_name_win_to_ticket_count;
  * nudge_scene_y_in_state_two, set_scene_x_beside_mia_when_facing_three, snap_player_beside_actor;
  * start_casino_slot_and_update_flags), with a void member no text tried does. Any void member could as well have
  * been int: the code does not tell. */
@@ -26,10 +26,10 @@ typedef void (*TownChangeMapCallback)(struct InputRecord *input);
 
 typedef struct TownServiceTable {
     /* 0x000 */ unsigned char pad_000[0x3C];
-    /* 0x03C */ s32 (*town_map_set)(void *, s32); /* entry 15, S_town_map_set */
+    /* 0x03C */ s32 (*town_map_set)(u8 *entries, s32 entry_count); /* entry 15, S_town_map_set */
     /* 0x040 */ unsigned char pad_040[0x4];
     /* 0x044 */ int (*town_map_del)(int);
-    /* 0x048 */ s32 (*CheckBuildBuildingLandNo)(s32, void *); /* entry 18, S_CheckBuildBuildingLandNo */
+    /* 0x048 */ s32 (*CheckBuildBuildingLandNo)(s32 record_key, u8 *slots_out); /* entry 18, S_CheckBuildBuildingLandNo */
     /* 0x04C */ void (*BuildLandBuilding)(int lot, int building_id);
     /* 0x050 */ int (*get_item_buy_money)(struct DungeonItemEntry *);
     /* 0x054 */ int (*rand_sn)(int limit);
@@ -37,7 +37,7 @@ typedef struct TownServiceTable {
     /* 0x068 */ struct ObjectNodeHeader *(*open_shop)(int, int, int, struct DungeonItemEntry *);
     /* 0x06C */ int (*get_item_sell_money)(struct DungeonItemEntry *);
     /* 0x070 */ int (*CheckBuildBuildingLand)(int);
-    /* 0x074 */ void *(*plt_carry_on_chk_ext)(int);
+    /* 0x074 */ struct DungeonItemEntry *(*plt_carry_on_chk_ext)(int);
     /* 0x078 */ void (*plt_carry_item_del_ext)(int);
     /* 0x07C */ void (*copy_monster_to_slot)(int, struct DungeonItemEntry *, TownSlotSnapshot *, signed char);
     /* 0x080 */ void (*load_name_window)(int);

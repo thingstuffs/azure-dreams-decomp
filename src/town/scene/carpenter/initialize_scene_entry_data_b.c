@@ -4,7 +4,7 @@
 #include "town/scene/data_access.h"
 #include "town.h"
 
-/* Point scene_entry_b_data_pointer at scene_entry_b_initial_word. */
+/* Makes the object sets of this scene the active ones. */
 void initialize_scene_entry_data_b(void) {
-    scene_entry_b_data_pointer = &scene_entry_b_initial_word;
+    carpenter_active_sets = carpenter_object_sets;
 }

@@ -3,6 +3,8 @@
 #include "town/minigame.h"
 #include "town/minigame/column_tiles_data.h"
 
+enum { SLOT_TILE_COLUMN_MASK = 3 };
+
 /* Draws a scrolling column of tiles, clipping at the top edge. */
 void draw_scrolling_column(s16 column, s16 tile_index, s16 scroll_y)
 {
@@ -24,7 +26,7 @@ void draw_scrolling_column(s16 column, s16 tile_index, s16 scroll_y)
             tile = slot_machine_column_tiles[column][(base_index + row) % 12];
             row_y = ((2 - row) << 5) - scroll_y;
             dest_y = row_y + 0x80;
-            rect.x = ((tile & 3) * 0x10) + 0x180;
+            rect.x = ((tile & SLOT_TILE_COLUMN_MASK) * 0x10) + 0x180;
             src_y = (tile >> 2) << 5;
             rect.y = src_y;
             if (row_y < 0) {

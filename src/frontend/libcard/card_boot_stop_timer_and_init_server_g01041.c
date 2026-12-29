@@ -7,14 +7,14 @@ struct ObjectNodeHeader;
 #include "frontend/libcard.h"
 #include "frontend/card.h"
 
-/* Run setup callbacks and set the active flag. */
+/* Close the timer 2 update event, set animation_tick_scale to 1 and start the card server. */
 void card_boot_stop_timer_and_init_server(void) {
     close_timer_2_update_event();
     animation_tick_scale = 1;
     card_boot_init_server();
 }
 
-/* Release the chooser's backdrop and choice panel and flag its node and the object list for removal. */
+/* Release the chooser's backdrop and choices and mark its node for removal; in mode 2 also set up the shared fade. */
 void card_boot_destroy_card_chooser(ObjectNodeHeader *node) {
     CardChooserBody *chooser = NODE_BODY(node);
 

@@ -9,14 +9,14 @@
 
 
 /* Looks up the grandpa house response for the person; Aunt and Uncle get their own if the entry's clear flag is set. */
-void *lookup_scene_entry_with_kind_overrides(SceneObjectSet *key, s32 unused, s32 person_id) {
+void *lookup_scene_entry_with_kind_overrides(SceneObjectSet *set, s32 unused, s32 person_id) {
     void *entry;
 
-    entry = update_entry_flags_and_get_response(grandpa_house_kind_override_response_entries, grandpa_house_required_entry_flags, key, person_id);
-    if (person_id == TOWN_PERSON_AUNT && resolve_entry_flag(grandpa_house_kind_override_response_entries, key, TOWN_PERSON_AUNT) != 0) {
+    entry = update_entry_flags_and_get_response(grandpa_house_kind_override_response_entries, grandpa_house_required_entry_flags, set, person_id);
+    if (person_id == TOWN_PERSON_AUNT && resolve_entry_flag(grandpa_house_kind_override_response_entries, set, TOWN_PERSON_AUNT) != 0) {
         return grandpa_variant_45_flag_response;
     }
-    if (person_id == TOWN_PERSON_UNCLE && resolve_entry_flag(grandpa_house_kind_override_response_entries, key, TOWN_PERSON_UNCLE) != 0) {
+    if (person_id == TOWN_PERSON_UNCLE && resolve_entry_flag(grandpa_house_kind_override_response_entries, set, TOWN_PERSON_UNCLE) != 0) {
         return grandpa_house_kind_46_override_response;
     }
     return entry;

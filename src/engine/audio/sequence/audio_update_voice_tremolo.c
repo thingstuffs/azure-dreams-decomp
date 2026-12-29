@@ -28,7 +28,7 @@ void audio_update_voice_tremolo(SoundVoiceRecord *voice)
                 voice->tremolo_ramp_ticks++;
             }
             voice->tremolo_phase = voice->tremolo_phase + voice->tremolo_rate;
-            voice->unk_41 = 0;
+            voice->tremolo_restart = 0;
             phase = voice->tremolo_phase;
             if (phase < 0) {
                 s8 wave;

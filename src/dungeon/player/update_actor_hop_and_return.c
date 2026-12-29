@@ -45,8 +45,8 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
         if (player->actor.action_timer > 0) {
             return;
         }
-        sprite->frameTable = player_landing_frame_set;
-        set_sprite_animation_frame(sprite, player_landing_frame_set[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
+        sprite->frameTable = player_landing_direction_frames;
+        set_sprite_animation_frame(sprite, player_landing_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
         player->actor.height_offset.parts.high = 0;
         player->actor.action_phase++;
         return;
@@ -75,8 +75,8 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         player->actor.height_offset.parts.high = 0;
         player->actor.action_phase++;
-        sprite->frameTable = player_landing_frame_set;
-        set_sprite_animation_frame(sprite, player_landing_frame_set[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
+        sprite->frameTable = player_landing_direction_frames;
+        set_sprite_animation_frame(sprite, player_landing_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
         return;
     case HOP_RETURN_FINISH:
         g_dungeon_status.activity_counts.parts.pending_action_count--;

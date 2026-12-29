@@ -2,7 +2,7 @@
 #define TOWN_PLAYER_PERIODIC_ACTION_EFFECT_G00533_API_H
 struct TownPlayerRecord;
 
-/* Functions and data declared for other files. */
+/* Forward declarations for the town player's motion. */
 struct ObjectPosition;
 
 #endif

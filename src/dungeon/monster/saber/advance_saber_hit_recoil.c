@@ -34,7 +34,7 @@ void advance_saber_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteF
         body->action_phase++;
         if (entity->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, saber_frame_set);
+            begin_actor_defeat_with_frames(body, motion, sprite, saber_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -77,7 +77,7 @@ void advance_saber_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteF
     case ACTOR_RECOIL_RETURN_GLIDE_BACK:
         if (entity->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, saber_frame_set);
+            begin_actor_defeat_with_frames(body, motion, sprite, saber_defeat_direction_frames);
             return;
         }
         timer = body->action_timer;

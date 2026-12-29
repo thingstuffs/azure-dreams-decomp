@@ -22,18 +22,18 @@
 /* Waits for pending actions, shrinks and darkens the actor sprite, then detaches the actor and clears
    its map occupancy. */
 void shrink_and_remove_defeated_actor(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
-    s32 selectedValue;
+    s32 tile_mask;
     s16 countdown;
-    s32 value1C;
-    s32 value1E;
-    s32 byte1Next;
+    s32 scale_x;
+    s32 scale_y;
+    s32 next_green;
     ObjectNodeHeader *owner;
     u8 tile_x;
     u8 tile_y;
-    u8 byte2;
+    u8 blue;
     u8 stateId;
-    u8 byte0;
-    u8 byte1;
+    u8 red;
+    u8 green;
 
     stateId = body->action_phase;
     switch (stateId) {
@@ -48,20 +48,20 @@ void shrink_and_remove_defeated_actor(ActorRecord *body, ObjectPosition *unused_
         body->action_phase++;
     /* fallthrough */
     case ACTOR_SHORT_DEFEAT_REMOVE:
-        byte0 = (u8) sprite->color.word;
-        sprite->color.c.r = (byte0 + ((0x20
-            - byte0) / body->action_timer));
-        byte1 = sprite->color.c.g;
+        red = (u8) sprite->color.word;
+        sprite->color.c.r = (red + ((0x20
+            - red) / body->action_timer));
+        green = sprite->color.c.g;
         countdown = body->action_timer;
-        byte1Next = byte1 + ((0x20 - byte1) / countdown);
-        byte2 = sprite->color.c.b;
-        sprite->color.c.g = byte1Next;
-        sprite->color.c.b = (byte2 + ((0x20
-            - byte2) / body->action_timer));
-        value1C = sprite->scale_x;
-        sprite->scale_x = value1C - (value1C / body->action_timer);
-        value1E = sprite->scale_y;
-        sprite->scale_y = value1E - (value1E / body->action_timer);
+        next_green = green + ((0x20 - green) / countdown);
+        blue = sprite->color.c.b;
+        sprite->color.c.g = next_green;
+        sprite->color.c.b = (blue + ((0x20
+            - blue) / body->action_timer));
+        scale_x = sprite->scale_x;
+        sprite->scale_x = scale_x - (scale_x / body->action_timer);
+        scale_y = sprite->scale_y;
+        sprite->scale_y = scale_y - (scale_y / body->action_timer);
         body->action_timer--;
         if ((body->action_timer <= 0) || ((sprite->flags & SPRITE_OFFSCREEN) != 0)) {
             owner = g_dungeon_status.pending_display_owner;
@@ -72,11 +72,11 @@ void shrink_and_remove_defeated_actor(ActorRecord *body, ObjectPosition *unused_
             if (get_entity_effect_value(&entity->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
                 tile_x = sprite->tile_x;
                 tile_y = sprite->tile_y;
-                selectedValue = TILE_OTHER_SIDE_COUNT_MASK;
+                tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
                 if (entity->creature.state_flags & ACTOR_PLAYER_SIDE) {
-                    selectedValue = TILE_PLAYER_SIDE_COUNT_MASK;
+                    tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
                 }
-                update_map_cell_flags_with_item_limit(tile_x, tile_y, selectedValue);
+                update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
             }
             unlink_entity_node(entity);
             NODE_MARK_REMOVE(entity);

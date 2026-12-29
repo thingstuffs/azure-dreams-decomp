@@ -3,7 +3,7 @@
 #include "town/person.h"
 #include "town/person/object.h"
 
-/* Prepare the context and forward the arguments to the next handler. */
+/* Starts a particle burst at the position, then resets and brightens the object. */
 void create_object_and_brighten(TownObjectRecord *object, struct ObjectPosition *position, SpriteFrameState *sprite) {
     create_burst_particle_spawner(position);
     reset_object_entry_and_brighten(object, position, sprite);

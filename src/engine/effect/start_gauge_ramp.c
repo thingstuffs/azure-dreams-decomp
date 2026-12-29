@@ -3,11 +3,12 @@
 #include "engine/menu.h"
 #include "engine/graphics.h"
 
-/* Starts the ratio ramp using the current counter, advances it, and updates the object. */
-void start_selection_menu_opening(MenuSelectionBody *obj)
+/* The first update of an opening selection menu: sets the opening ratio, hands over to
+ * advance_selection_menu_opening and already handles input. */
+void start_selection_menu_opening(MenuSelectionBody *menu, struct ObjectPosition *unused_position, MenuDisplayNode *unused_gauge)
 {
-    set_selection_menu_opening_ratio(&obj->gauge, obj->fade_ticks++, 3);
+    set_selection_menu_opening_ratio(&menu->gauge, menu->fade_ticks++, 3);
 
-    obj->callback = advance_selection_menu_opening;
-    handle_selection_menu_input(obj);
+    menu->callback = advance_selection_menu_opening;
+    handle_selection_menu_input(menu);
 }

@@ -4,6 +4,7 @@
 #include "town/player/position.h"
 #include "engine/window.h"
 #include "town/menu.h"
+#include "shared/direction.h"
 
 /* Sets up the variant's effect sprite and throws it in a random direction, level for the first four variants. */
 void initialize_scattered_effect_sprite(RandomizedEffectMotionBody *obj, ObjectPosition *position, SpriteFrameState *sprite)
@@ -12,7 +13,7 @@ void initialize_scattered_effect_sprite(RandomizedEffectMotionBody *obj, ObjectP
     s32 scale;
     s32 direction_angle;
     s32 direction_term;
-    s32 init_value;
+    s32 random_angle;
     SpriteSourceEntry *init_entry;
     s32 product;
     s32 scale_numerator;
@@ -34,12 +35,12 @@ void initialize_scattered_effect_sprite(RandomizedEffectMotionBody *obj, ObjectP
     register_node(NODE_HEADER(obj), project_sprite_chain);
 
     if (obj->variant < 4) {
-        init_value = scale_random_by_limit(0x1000);
-        tilt_angle = 0x400;
-        direction_angle = randomized_effect_base_angles[obj->variant] + (init_value & 0xFFFF);
+        random_angle = scale_random_by_limit(ANGLE_FULL_TURN);
+        tilt_angle = ANGLE_QUARTER_TURN;
+        direction_angle = randomized_effect_base_angles[obj->variant] + (random_angle & 0xFFFF);
     } else {
-        direction_angle = scale_random_by_limit(0x1000) & 0xFFFF;
-        tilt_angle = scale_random_by_limit(0x1000) & 0xFFFF;
+        direction_angle = scale_random_by_limit(ANGLE_FULL_TURN) & 0xFFFF;
+        tilt_angle = scale_random_by_limit(ANGLE_FULL_TURN) & 0xFFFF;
     }
     scale_sample = scale_random_by_limit(0x1000) & 0xFFFF;
     scale_numerator = scale_sample + 0x1000;
@@ -47,11 +48,11 @@ void initialize_scattered_effect_sprite(RandomizedEffectMotionBody *obj, ObjectP
         scale_numerator = scale_sample + 0x101F;
     }
     scale = scale_numerator >> 5;
-    position->velocity_x.v = rsin(direction_angle) * rsin(tilt_angle) / 4096;
+    position->velocity_x.v = rsin(direction_angle) * rsin(tilt_angle) / ONE;
 
     direction_term = rcos(direction_angle);
     product = direction_term * rsin(tilt_angle);
-    position->velocity_y.v = (product / 4096);
+    position->velocity_y.v = (product / ONE);
 
     position->velocity_z.v = rcos(tilt_angle);
     position->velocity_x.v *= scale;

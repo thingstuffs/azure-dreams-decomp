@@ -1,9 +1,6 @@
 /* Marks tiles beside or along a direction and clears flags on listed tiles. */
 #include "dungeon/effect/mesh.h"
 
-/* Private declarations retained from the member sources. */
-/* Directional tile flag processing */
-
 #include "common.h"
 #include "dungeon/effect/mesh/generation_tile_flags.h"
 #include "shared/game_work.h"
@@ -14,7 +11,7 @@
 
 /* Marks and processes up to ten eligible tiles in each perpendicular direction, returning the total. */
 s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y) {
-    MapGrid *settings = &g_game_work.map;
+    MapGrid *map = &g_game_work.map;
     s16 second_stopped = 0;
     s16 first_stopped = 0;
     s16 plus_dir = (direction + 2) & DIRECTION_MASK;
@@ -30,14 +27,14 @@ s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y) {
     first_count = second_count = 0;
 
     do {
-        if (first_x < 0 || first_x >= (1 << settings->shiftX)) {
+        if (first_x < 0 || first_x >= (1 << map->shiftX)) {
             first_stopped = 1;
         }
-        if (first_y < 0 || first_y >= (1 << settings->shiftY)) {
+        if (first_y < 0 || first_y >= (1 << map->shiftY)) {
             first_stopped = 1;
         }
         if (!first_stopped) {
-            DungeonGenerationCell *tile = &generation_cells[first_x + (first_y << settings->shiftX)];
+            DungeonGenerationCell *tile = &generation_cells[first_x + (first_y << map->shiftX)];
             if (tile->flags & TILE_CAN_FADE) {
                 first_count++;
                 tile->flags |= TILE_SEE_THROUGH;
@@ -51,14 +48,14 @@ s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y) {
             }
         }
 
-        if (second_x < 0 || second_x >= (1 << settings->shiftX)) {
+        if (second_x < 0 || second_x >= (1 << map->shiftX)) {
             second_stopped = 1;
         }
-        if (second_y < 0 || second_y >= (1 << settings->shiftY)) {
+        if (second_y < 0 || second_y >= (1 << map->shiftY)) {
             second_stopped = 1;
         }
         if (!second_stopped) {
-            DungeonGenerationCell *tile = &generation_cells[second_x + (second_y << settings->shiftX)];
+            DungeonGenerationCell *tile = &generation_cells[second_x + (second_y << map->shiftX)];
             if (tile->flags & TILE_CAN_FADE) {
                 second_count++;
                 tile->flags |= TILE_SEE_THROUGH;
@@ -126,7 +123,6 @@ void clear_listed_tile_flags(void) {
         tile = &generation_cells[entry->tile_x + (entry->tile_y << map_config->shiftX)];
         tile->flags &= 0xFFFF & ~TILE_SEE_THROUGH;
     }
-    /* tile_key_pair_count is the halfword at +4 from this symbol. */
     tile_key_pair_count = 0;
     tile_coordinate_records->tile_x = 0;
 }
@@ -134,7 +130,7 @@ void clear_listed_tile_flags(void) {
 /* Clears the see-through tile marks and marks tiles anew, scanning from the camera along directions set by the view
  * angle. */
 void mark_tiles_in_view_direction(void) {
-    GameWork *state;
+    GameWork *game_work;
     GameView *direction_work;
     s32 next_axis_direction;
     s32 axis_index = 0;
@@ -151,10 +147,10 @@ void mark_tiles_in_view_direction(void) {
     s16 *x_step;
     s16 *diagonal_x_step;
 
-    state = &g_game_work;
-    direction_work = &state->view;
+    game_work = &g_game_work;
+    direction_work = &game_work->view;
     if (sync_saved_view_vectors() != 0) {
-        facing = 2 - ((state->view.camera_rotation.parts.viewAngle + ANGLE_STEP / 2) >> DIRECTION_SHIFT);
+        facing = 2 - ((game_work->view.camera_rotation.parts.viewAngle + ANGLE_STEP / 2) >> DIRECTION_SHIFT);
         clear_listed_tile_flags();
         coord_x = (u16) direction_work->camera_position.vx >> 6;
         coord_y = (u16) direction_work->camera_position.vy >> 6;

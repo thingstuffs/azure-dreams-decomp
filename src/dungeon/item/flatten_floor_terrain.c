@@ -24,42 +24,43 @@
 #include "dungeon/level/floor_object_positions.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/floor_flags.h"
+#include "shared/item_ids.h"
 
 
 struct DroppedObjectMotionBody;
 /* Apply an item to a target, or when the floor flag is set flatten the floor: zero entity heights and reset tiles. */
-s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16 effect_id,
+s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
     struct DroppedObjectMotionBody *thrown) {
     GameWork *work = &g_game_work;
     MapGrid *grid_info;
     TerrainMapCell *cells;
     ActorRecord *entity;
     ActorRecord *first_entity;
-    DungeonFloorObjectPosition *entry_data;
-    DungeonItemEntry *entry_flags;
+    DungeonFloorObjectPosition *positions;
+    DungeonItemEntry *objects;
     s32 x;
     s32 y;
     s32 cell_index;
     s32 cleared_tile;
     s32 clear_mask;
-    s32 effect_counter;
-    s32 effect_code;
+    s32 slot_index;
+    s32 action_type_copy;
 
     grid_info = &g_game_work.map;
     cells = work->map.cells;
-    effect_code = effect_id;
-    if (effect_code == 13) {
-        return resolve_item_attack(effect_arg, thrown);
+    action_type_copy = action_type;
+    if (action_type_copy == 13) {
+        return resolve_item_attack(item, thrown);
     }
     if (target == dungeon_player_actor) {
-        ((PlayerRecord *)target)->pending_item_action = effect_arg;
+        ((PlayerRecord *)target)->pending_item_action = item;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
-    if ((u32)target < KSEG1_BASE) {
-        display_actor_item_status_message(target, effect_arg);
-        if (feed_actor_restore_mp(target, species_feed_gains[target->creature.species] & FEED_GAIN_MASK, effect_arg) == 0) {
-            place_actor_item(target, effect_arg);
+    if (!ITEM_TARGET_IS_RESUMED(target)) {
+        display_actor_item_status_message(target, item);
+        if (feed_actor_restore_mp(target, species_feed_gains[target->creature.species] & FEED_GAIN_MASK, item) == 0) {
+            place_actor_item(target, item);
             return 1;
         }
     } else if (dungeon_floor_flags & FLOOR_CAN_FLATTEN) {
@@ -72,16 +73,16 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16
             entity->creature.state_flags |= ACTOR_REFRESH_GROUND;
             entity = NODE_BODY(entity->creature.next_actor_header);
         } while (entity != first_entity);
-        for (effect_counter = 0; effect_counter < GROUND_ITEM_COUNT; effect_counter++) {
-            if (dungeon_ground_items[effect_counter].kind != 0) {
-                dungeon_ground_item_positions[effect_counter].ground_height = 0;
+        for (slot_index = 0; slot_index < GROUND_ITEM_COUNT; slot_index++) {
+            if (dungeon_ground_items[slot_index].kind != ITEM_KIND_NONE) {
+                dungeon_ground_item_positions[slot_index].ground_height = 0;
             }
         }
-        entry_data = dungeon_floor_object_positions;
-        entry_flags = floor_objects;
-        for (effect_counter = 0; effect_counter < FLOOR_OBJECT_COUNT; effect_counter++) {
-            if (entry_flags[effect_counter].kind != 0) {
-                entry_data[effect_counter].ground_height = 0;
+        positions = dungeon_floor_object_positions;
+        objects = floor_objects;
+        for (slot_index = 0; slot_index < FLOOR_OBJECT_COUNT; slot_index++) {
+            if (objects[slot_index].kind != ITEM_KIND_NONE) {
+                positions[slot_index].ground_height = 0;
             }
         }
         y = 1;
@@ -107,6 +108,6 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16
         display_formatted_context_message(&floor_flatten_fallback_message);
     }
     g_dungeon_status.activity_counts.parts.pending_action_count--;
-    clear_item_slot(effect_arg);
+    clear_item_slot(item);
     return 1;
 }

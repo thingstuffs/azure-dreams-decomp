@@ -1,4 +1,3 @@
-/* Directional sprite effect. */
 #include "engine/graphics/sprite_animation.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
@@ -13,7 +12,7 @@ s32 create_directional_sprite_effect(const ObjectPosition *position, s16 angle) 
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
     GameWork *world_state = &g_game_work;
-    ObjectPosition *data_ptr;
+    ObjectPosition *effect_position;
 
     effect = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
     if (effect != NULL) {
@@ -21,20 +20,20 @@ s32 create_directional_sprite_effect(const ObjectPosition *position, s16 angle) 
         s32 start_velocity_x;
         s32 initial_scale;
         SpriteSourceEntry *sprite_table;
-        void *table_word;
+        void *source;
 
         effect->update_callback = &move_directional_sprite_effect;
         register_node(effect, project_sprite_chain);
         sprite = effect->sprite;
-        data_ptr = effect->position;
-        data_ptr->x.v = position->x.v;
-        data_ptr = effect->position;
-        data_ptr->y.v = position->y.v;
-        data_ptr = effect->position;
+        effect_position = effect->position;
+        effect_position->x.v = position->x.v;
+        effect_position = effect->position;
+        effect_position->y.v = position->y.v;
+        effect_position = effect->position;
         position_z = position->z.v;
 
         angle_short = angle;
-        data_ptr->z.v = position_z;
+        effect_position->z.v = position_z;
         effect->position->velocity_x.v =
             (rcos(angle_short + world_state->view.camera_rotation.parts.viewAngle) * 0x30);
         effect->position->velocity_y.v =
@@ -48,11 +47,11 @@ s32 create_directional_sprite_effect(const ObjectPosition *position, s16 angle) 
         }
         sprite_table = town_directional_sprite_entries;
         sprite->frame_entry = sprite_table;
-        table_word = sprite_table->source;
+        source = sprite_table->source;
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;
         sprite->color.word = COLOR_NEUTRAL;
-        sprite->source = table_word;
+        sprite->source = source;
     }
     return 0;
 }

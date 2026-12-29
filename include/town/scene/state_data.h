@@ -29,7 +29,7 @@ extern RestaurantDish restaurant_dishes[19]; /* row 0 is empty */
 /* Current scene update state at 0x80019BB0. */
 extern s32 scene_update_state;
 
-/* Four-byte context passed to town scene entry dispatchers. */
+/* Zero-terminated list of the script flag ids that the town scene entry dispatchers require. */
 extern s16 scene_state_required_flags[];
 
 void decrement_entry_counter_if_flag(void);

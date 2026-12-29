@@ -11,13 +11,14 @@
 
 #include "dungeon/data.h"
 
-/* Update an anchored effect with fading, damped vertical motion, and optional flashing. */
+/* Moves a value popup along with its actor: it brightens, bounces lower and lower, rests and fades out; it can
+ * flash. */
 void update_value_popup_fading_out(ActorValuePopupBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 rebound_speed;
     s32 velocity;
     s32 rebound_velocity;
     s32 half_speed;
-    s32 update_value;
+    s32 ticks_velocity_or_color;
     s16 fade_in_ticks;
     s16 fade_out_ticks;
     u8 fade_out_brightness;
@@ -65,8 +66,8 @@ void update_value_popup_fading_out(ActorValuePopupBody *effect, ObjectPosition *
     case VALUE_POPUP_REST:
         effect->phase_ticks--;
         if (effect->phase_ticks <= 0) {
-            update_value = 8;
-            effect->phase_ticks = update_value;
+            ticks_velocity_or_color = 8;
+            effect->phase_ticks = ticks_velocity_or_color;
             effect->phase++;
         }
         break;
@@ -88,12 +89,12 @@ void update_value_popup_fading_out(ActorValuePopupBody *effect, ObjectPosition *
     effect->frame_count++;
     if (effect->frame_count & 1) {
         velocity = motion->velocity_z.v;
-        update_value = velocity >> 1;
+        ticks_velocity_or_color = velocity >> 1;
         half_speed = velocity >> 0x11;
         if (half_speed < 0) {
             half_speed = 0 - half_speed;
         }
-        motion->velocity_z.v = update_value;
+        motion->velocity_z.v = ticks_velocity_or_color;
         if (half_speed < 2) {
             rebound_velocity = 0 - (effect->bounce_velocity.v >> 1);
             effect->bounce_velocity.v = rebound_velocity;
@@ -111,10 +112,10 @@ void update_value_popup_fading_out(ActorValuePopupBody *effect, ObjectPosition *
         }
     }
     if (effect->flashing != 0) {
-        update_value = GPU_COLOR_WORD(GPU_POLY_FT4, 0xF0F0F0);
+        ticks_velocity_or_color = GPU_COLOR_WORD(GPU_POLY_FT4, 0xF0F0F0);
         if (effect->frame_count & 3) {
-            update_value = GPU_COLOR_WORD(GPU_POLY_FT4, 0x404040);
+            ticks_velocity_or_color = GPU_COLOR_WORD(GPU_POLY_FT4, 0x404040);
         }
-        sprite->color.word = update_value;
+        sprite->color.word = ticks_velocity_or_color;
     }
 }

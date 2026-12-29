@@ -17,7 +17,8 @@
 #include "shared/action_log_codes.h"
 
 
-/* Apply pending actor updates and handle input-driven state transitions. */
+/* Runs the frog player's sleep: damage starts the hit reaction, healing is applied, and Square opens the menu unless
+ * a log is played back. */
 void handle_sleeping_frog_input(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s16 pending_delta = actor->creature.hp_delta;
@@ -33,9 +34,9 @@ void handle_sleeping_frog_input(PlayerRecord *player, ObjectPosition *position, 
         apply_pending_byte_increase(&player->actor, position, sprite, actor);
     }
 
-    if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK) && (input_state->buttons & PAD_SQUARE)) {
-        actor->creature.action_param = 2;
-        dungeon_menu_action_state.argument = 2;
+    if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK) && (input_state->controller.held & PAD_SQUARE)) {
+        actor->creature.action_param = MENU_ACTOR_PLAYER;
+        dungeon_menu_action_state.argument = MENU_ACTOR_PLAYER;
         begin_player_menu_action(&player->actor, position, sprite, create_animated_selection_menu_owner);
         selected_item_record_alias.subject.item = NULL;
         player->wait_object = 0;

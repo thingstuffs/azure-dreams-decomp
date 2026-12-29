@@ -41,12 +41,9 @@ void move_fade_and_accelerate_effect(NoiseDriftingPointBody *effect, ObjectPosit
     }
 }
 
-/* Moves and fades the effect until its lifetime expires. */
-
-/* Spawns an effect at an offset from its parent with randomized velocity. */
 /* Creates an offset Noise particle with randomized velocity, a two-step X/Y displacement, and copied
  * effect parameters. */
-void spawn_random_velocity_offset_effect(ObjectNodeHeader *parent, s16 effect_id, s32 effect_param, s32 unused, s16 x_offset,
+void spawn_random_velocity_offset_effect(ObjectNodeHeader *parent, s16 effect_id, s32 color, s32 unused, s16 x_offset,
     s16 y_offset, s16 z_offset) {
     ObjectPosition *position_x;
     ObjectPosition *position_y;
@@ -77,76 +74,78 @@ void spawn_random_velocity_offset_effect(ObjectNodeHeader *parent, s16 effect_id
     effect_state->remaining = 0x14;
     effect_state->duration = 0x14;
     register_node(effect, &func_80170D2C);
-    effect_state->base_color.word = effect_param;
-    effect_state->output_color = effect_param;
+    effect_state->base_color.word = color;
+    effect_state->output_color = color;
 }
 
-/* Spawn the overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
-/* Creates Noise with default frames at noise_direction_frames, applies spawn flags, and attempts valid tile placement. */
+/* Creates Noise at a tile. The spawn flags choose its side; with no flag set it starts asleep half of the time
+ * unless it resists sleep. */
 ActorRecord *spawn_noise(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
-    s32 kind;
-    ActorRecord *work;
+    s32 spawn_side;
+    ActorRecord *spawned_actor;
     ActorRecord *actor;
     ObjectNodeHeader *obj;
-    void *part_storage;
-    ObjectPosition *part_a;
-    SpriteFrameState *part_b;
-    void *resource;
-    s32 left;
-    s32 right;
+    void *node_position;
+    void *node_sprite;
+    ObjectPosition *position;
+    SpriteFrameState *sprite;
+    void *direction_frames;
+    s32 property_flags;
+    s32 roll;
+    s32 state_flags;
     s8 saved_tile_x;
     s8 saved_tile_y;
 
-    work = 0;
+    spawned_actor = 0;
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
     obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (obj != 0) {
         actor = NODE_BODY(obj);
-        work = actor;
+        spawned_actor = actor;
         obj->update_callback = update_entity_callbacks_and_floor_motion;
-        work->creature.species = MONSTER_NOISE;
+        spawned_actor->creature.species = MONSTER_NOISE;
         register_node(obj, project_sprite_chain);
 
-        resource = noise_direction_frames;
-        part_storage = obj->position;
-        part_a = part_storage;
-        part_a->z.w.i = spawn_height;
-        part_storage = obj->sprite;
-        part_b = part_storage;
-        kind = flags & MONSTER_SPAWN_SIDE_MASK;
-        part_b->tile_y = saved_tile_y;
-        part_b->frameTable = resource;
-        part_b->tile_x = saved_tile_x;
+        direction_frames = noise_direction_frames;
+        node_position = obj->position;
+        position = node_position;
+        position->z.w.i = spawn_height;
+        node_sprite = obj->sprite;
+        sprite = node_sprite;
+        spawn_side = flags & MONSTER_SPAWN_SIDE_MASK;
+        sprite->tile_y = saved_tile_y;
+        sprite->frameTable = direction_frames;
+        sprite->tile_x = saved_tile_x;
 
-        if (kind == MONSTER_SPAWN_FAMILIAR) {
-            left = work->creature.property_flags | (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-            right = work->creature.state_flags | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-            work->creature.property_flags = left;
-            work->creature.state_flags = right;
-        } else if (kind >= MONSTER_SPAWN_HELPER) {
-            left = work->creature.property_flags | ACTOR_BASE_PLAYER_SIDE;
-            right = work->creature.state_flags | ACTOR_PLAYER_SIDE;
-            work->creature.property_flags = left;
-            work->creature.state_flags = right;
+        if (spawn_side == MONSTER_SPAWN_FAMILIAR) {
+            property_flags = spawned_actor->creature.property_flags | (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            state_flags = spawned_actor->creature.state_flags | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            spawned_actor->creature.property_flags = property_flags;
+            spawned_actor->creature.state_flags = state_flags;
+        } else if (spawn_side >= MONSTER_SPAWN_HELPER) {
+            property_flags = spawned_actor->creature.property_flags | ACTOR_BASE_PLAYER_SIDE;
+            state_flags = spawned_actor->creature.state_flags | ACTOR_PLAYER_SIDE;
+            spawned_actor->creature.property_flags = property_flags;
+            spawned_actor->creature.state_flags = state_flags;
         } else {
             if ((flags & ~MONSTER_SPAWN_SIDE_MASK) == 0) {
-                if (!(work->creature.property_flags & ACTOR_RESIST_SLEEP)) {
-                    left = generate_random_value();
-                    if (left & 1) {
-                        set_or_clear_actor_status_slot(work, STATUS_SLEEP,
+                if (!(spawned_actor->creature.property_flags & ACTOR_RESIST_SLEEP)) {
+                    roll = generate_random_value();
+                    if (roll & 1) {
+                        set_or_clear_actor_status_slot(spawned_actor, STATUS_SLEEP,
                                       NEW_MONSTER_SLEEP_TIME());
-                        part_b->frameTable = noise_sleep_direction_frames;
+                        sprite->frameTable = noise_sleep_direction_frames;
                     }
                 }
             }
         }
-        initialize_actor_sprite_and_animation(obj, part_a, part_b, flags);
+        initialize_actor_sprite_and_animation(obj, position, sprite, flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
         actor->action_callback.handler = update_noise_behavior;
-        try_move_actor_to_valid_position(actor, part_a, part_b, work);
+        try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
     }
-    return work;
+    return spawned_actor;
 }

@@ -1,6 +1,6 @@
 #ifndef DUNGEON_MONSTER_GOLEM_ACTOR_ACTION_DISPLAY_G00034_H
 #define DUNGEON_MONSTER_GOLEM_ACTOR_ACTION_DISPLAY_G00034_H
-/* Handles actor action attempts and starts the directional display on success. */
+/* Starts Golem's attack on the tile it faces, with or without checking for a target first. */
 
 #include "common.h"
 #include "shared/sprite_frame_state.h"

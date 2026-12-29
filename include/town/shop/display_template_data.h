@@ -40,7 +40,7 @@ typedef struct StorageMenuStrips {
 extern ShopDisplayPair shop_short_strip_sprite_commands;
 extern ShopDisplayQuad shop_long_strip_sprite_commands;
 
-/* The second 12-byte display template at 0x800D16D8. */
+/* The command that ends both the short and the long shop strip. */
 extern ShopDisplayTemplateBlock shop_strip_end_template;
 
 #endif

@@ -33,7 +33,7 @@ typedef struct ModelQuadScratch {
 } ModelQuadScratch;
 
 /* Transform, shade, and enqueue visible textured quads for the model. */
-void transform_shade_and_queue_model_quads(MATRIX *parent_matrix, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
+void transform_shade_and_queue_model_quads(MATRIX *piece_matrix, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
 {
     ModelQuadScratch *scratch;
     ShadedModelQuad *face;
@@ -41,7 +41,7 @@ void transform_shade_and_queue_model_quads(MATRIX *parent_matrix, ObjectPosition
     SVECTOR *normals;
     ShadedModelPacket *packet;
     CVECTOR *base_color;
-    GpuContext *state;
+    GpuContext *draw_buffer;
     GameWork *work = &g_game_work;
     ShadedModel *descriptor;
     u32 xy;
@@ -65,9 +65,9 @@ void transform_shade_and_queue_model_quads(MATRIX *parent_matrix, ObjectPosition
 
     ReadRotMatrix(&saved_transform);
 
-    scratch->model_matrix.m[2][2] = 0x1000;
-    scratch->model_matrix.m[1][1] = 0x1000;
-    scratch->model_matrix.m[0][0] = 0x1000;
+    scratch->model_matrix.m[2][2] = ONE;
+    scratch->model_matrix.m[1][1] = ONE;
+    scratch->model_matrix.m[0][0] = ONE;
     scratch->model_matrix.m[2][1] = 0;
     scratch->model_matrix.m[2][0] = 0;
     scratch->model_matrix.m[1][2] = 0;
@@ -88,15 +88,15 @@ void transform_shade_and_queue_model_quads(MATRIX *parent_matrix, ObjectPosition
 
     ScaleMatrix(&scratch->model_matrix, &scratch->scale);
     TransMatrix(&scratch->model_matrix, &scratch->translation);
-    CompMatrix(&scratch->model_matrix, parent_matrix, &scratch->parent_model_matrix);
+    CompMatrix(&scratch->model_matrix, piece_matrix, &scratch->parent_model_matrix);
     CompMatrix(&saved_transform, &scratch->parent_model_matrix, &scratch->model_matrix);
     SetTransMatrix(&scratch->model_matrix);
     SetRotMatrix(&scratch->model_matrix);
 
-    state = work->draw_buffer;
+    draw_buffer = work->draw_buffer;
     base_color = (CVECTOR *)&sprite->color;
-    scratch->ordering_table = &state->orderTag[GPU_ORDER_DEPTH_BASE];
-    packet = state->packetCursor;
+    scratch->ordering_table = &draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
+    packet = draw_buffer->packetCursor;
     sprite->flags |= SPRITE_OFFSCREEN;
 
     descriptor = sprite->source;
@@ -105,7 +105,7 @@ void transform_shade_and_queue_model_quads(MATRIX *parent_matrix, ObjectPosition
     normals = descriptor->normals;
 
     for (;;) {
-        /* BYTES: Each vertex word is read before the previous one is stored; copying x and y separately changes the loads. */
+        /* BYTES: Each next vertex index is read before the previous x and y word is stored; copying x and y separately changes the loads. */
         xy = positions[face->vertices[0]].xy;
         second = face->vertices[1];
         scratch->vertices[0].packed.xy = xy;
@@ -131,10 +131,10 @@ void transform_shade_and_queue_model_quads(MATRIX *parent_matrix, ObjectPosition
         case 0:
             scratch->winding = NormalClip(packet->xy0, packet->xy1, packet->xy2);
             break;
-        case 1:
+        case SPRITE_FLIP_X:
             scratch->winding = NormalClip(packet->xy1, packet->xy0, packet->xy2);
             break;
-        case 2:
+        case SPRITE_FLIP_Y:
             scratch->winding = NormalClip(packet->xy2, packet->xy1, packet->xy0);
             break;
         default:
@@ -168,7 +168,7 @@ void transform_shade_and_queue_model_quads(MATRIX *parent_matrix, ObjectPosition
                 flags = sprite->flags;
                 if (flags & SPRITE_SET_SEMI_TRANS) {
                     if (flags & SPRITE_SEMI_TRANS) {
-                        packet->color0.cd |= 2;
+                        packet->color0.cd |= GPU_CODE_SEMI_TRANS;
                     }
                 }
                 AddPrim(scratch->ordering_table + scratch->sort_depth,
@@ -188,11 +188,12 @@ void transform_shade_and_queue_model_quads(MATRIX *parent_matrix, ObjectPosition
     work->draw_buffer->packetCursor = packet;
 }
 
-/* Updates each linked state from its input values and delta using scratchpad memory. */
-s32 queue_linked_visible_rectangle_copies(RectangleCopy *initial_state, ObjectPosition *input_values, SpriteFrameState *sprite) {
-    RectangleCopy *state = initial_state;
-    ObjectPosition *position = input_values;
-    SpriteFrameState *delta = sprite;
+/* Queues a visible rectangle copy for each node of the linked chain at its projected position less the depth bias,
+ * and returns 0. */
+s32 queue_linked_visible_rectangle_copies(RectangleCopy *first_copy, ObjectPosition *first_position, SpriteFrameState *sprite) {
+    RectangleCopy *copy = first_copy;
+    ObjectPosition *position = first_position;
+    SpriteFrameState *current_sprite = sprite;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     ObjectNodeHeader *next_node;
 
@@ -203,14 +204,14 @@ s32 queue_linked_visible_rectangle_copies(RectangleCopy *initial_state, ObjectPo
         scratch->sort_depth =
             RotTransPers(&scratch->position, &scratch->screen_origin.word,
                           &scratch->depth_cue, &scratch->gte_flag) -
-            delta->depth_bias;
-        queue_visible_rectangle_copy(state, scratch);
-        next_node = NODE_HEADER(state)->chain_next;
+            current_sprite->depth_bias;
+        queue_visible_rectangle_copy(copy, scratch);
+        next_node = NODE_HEADER(copy)->chain_next;
         if (next_node == NULL)
             break;
-        state = NODE_BODY(next_node);
+        copy = NODE_BODY(next_node);
         position = next_node->position;
-        delta = next_node->sprite;
+        current_sprite = next_node->sprite;
     }
     return 0;
 }
@@ -218,24 +219,24 @@ s32 queue_linked_visible_rectangle_copies(RectangleCopy *initial_state, ObjectPo
 struct RectangleCopy;
 
 /* Processes linked entries with position values staged in scratchpad memory. */
-s32 queue_linked_rectangles_at_position(RectangleCopy *entry_data, struct ObjectPosition *initial_position) {
+s32 queue_linked_rectangles_at_position(RectangleCopy *first_copy, struct ObjectPosition *initial_position) {
     ObjectPosition *position = initial_position;
-    RectangleCopy *data = entry_data;
+    RectangleCopy *copy = first_copy;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     ObjectNodeHeader *next_node;
     s32 offset;
 
     for (;;) {
-        offset = data->width >> 1;
+        offset = copy->width >> 1;
         scratch->screen_origin.point.x = position->x.w.i - offset;
         scratch->screen_origin.point.y = position->y.w.i;
         scratch->sort_depth = position->z.w.i;
-        queue_visible_rectangle_copy(data, scratch);
-        next_node = NODE_HEADER(data)->chain_next;
+        queue_visible_rectangle_copy(copy, scratch);
+        next_node = NODE_HEADER(copy)->chain_next;
         if (next_node == 0) {
             break;
         }
-        data = NODE_BODY(next_node);
+        copy = NODE_BODY(next_node);
         position = next_node->position;
     }
     return 0;

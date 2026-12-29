@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/audio_commands.h"
 #include "town/scene/collection.h"
 #include "shared/entity.h"
 #include "shared/minigame_body.h"
@@ -14,207 +15,203 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
+#include "town/scene/motion.h"
 
+
+static __inline__ void mark_tako_shot_for_removal(u16 *node_flags)
+{
+    *node_flags |= NODE_REMOVE;
+    scene_object_flags |= OBJECT_REMOVE_PENDING;
+}
 
 /* A projectile of the older tako game: runs its modes, counts a hit and updates its sprite. */
-void old_tako_update_projectile(RisingEffectObject *obj, ObjectPosition *state_held, SpriteFrameState *incoming) {
+void old_tako_update_projectile(TakoProjectileBody *shot, ObjectPosition *shot_position, SpriteFrameState *sprite) {
     ObjectNodeHeader *child;
-    RisingScoreChild *payload;
-    s16 timer;
-    s32 step;
-    s32 new_x;
-    s32 sum3;
+    TakoHitSparkBody *payload;
+    s16 new_scale;
+    s32 rebound_x;
     s32 count;
     s32 x;
     s32 rnd;
-    s32 x4;
-    s32 color;
-    s32 work_value;
+    s32 burst_x;
+    s32 burst_z;
     s16 scale;
-    u16 kind;
-    RisingScorePanel *root;
-    TownScoreCounterBody *root_obj;
+    u16 press_age;
+    TakoChildBody *root;
+    TakoMinigameState *controller;
     ObjectPosition *position;
-    TownScoreCounterBody *data1;
-    TownScoreCounterBody *spawn_data;
+    TakoMinigameState *score_body;
+    TakoMinigameState *split_score_body;
     SpriteFrameState *child_sprite;
-    SpriteColor *money;
+    SpriteColor *reference_color;
     s32 delta;
 
-    root = obj->thrower;
+    root = shot->target;
     root->flags |= TAKO_TARGET_SHOT_ALIVE;
-    root_obj = root->parent;
+    controller = root->parent;
 
     if (root->deflect_count == 9) {
-        if (obj->mode == TAKO_SHOT_FLIGHT && state_held->x.v <= 0x04DFFFFF) {
-            switch (root->column) {
+        if (shot->phase == TAKO_SHOT_FLIGHT && shot_position->x.v < WORLD_UNITS(0x4E0)) {
+            switch (root->throw_index) {
             case 0:
-                incoming->color.c.r = 0xFF;
+                sprite->color.c.r = 0xFF;
                 for (count = 3; count >= 0; count--) {
-                    old_tako_create_trail_particle(state_held);
+                    old_tako_create_trail_particle(shot_position);
                 }
                 break;
             case 1:
-                incoming->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+                sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 for (count = 2; count >= 0; count--) {
-                    old_tako_create_brief_particle(state_held);
+                    old_tako_create_brief_particle(shot_position);
                 }
                 break;
             case 2:
-                timer = incoming->scale_y + 0x200;
-                incoming->scale_x = incoming->scale_y = timer;
+                new_scale = sprite->scale_y + 0x200;
+                sprite->scale_x = sprite->scale_y = new_scale;
                 break;
             }
         }
     }
 
-    switch (obj->mode) {
+    switch (shot->phase) {
     case TAKO_SHOT_WIND_UP:
-        if (obj->timer == 0x10) {
+        if (shot->timer == 0x10) {
             root->flags |= TAKO_TARGET_THROWING;
         } else {
-            root->flags &= 0xFFFF & ~TAKO_TARGET_THROWING;
+            root->flags &= ~TAKO_TARGET_THROWING;
         }
-        obj->timer--;
-        if (obj->timer > 0) {
+        shot->timer--;
+        if (shot->timer > 0) {
             break;
         }
         SD_Call_80058F88(0x518);
         root->parent->shots_launched++;
-        obj->mode = TAKO_SHOT_FLIGHT;
-        incoming->flags &= ~SPRITE_HIDDEN;
+        shot->phase = TAKO_SHOT_FLIGHT;
+        sprite->flags &= ~SPRITE_HIDDEN;
         break;
 
     case TAKO_SHOT_FLIGHT:
-        step = obj->velocity_x + obj->accel_x;
-        obj->velocity_x = step;
-        new_x = state_held->x.v + obj->velocity_x;
-        state_held->x.v = new_x;
-        if (new_x <= 0x0427FFFF) {
-            obj->timer = 6;
-            money = &devkit_reference_tile_object.color;
-            if (money->c.r >= 9U) {
-                money->word += 0xFFF7F7F8;
+        shot->velocity_x += shot->acceleration_x;
+        shot_position->x.v += shot->velocity_x;
+        if (shot_position->x.v < WORLD_UNITS(0x428)) {
+            shot->timer = 6;
+            reference_color = &devkit_reference_tile_object.color;
+            if (reference_color->c.r >= 9U) {
+                reference_color->word += 0xFFF7F7F8;
             }
-            incoming->flags |= SPRITE_HIDDEN;
-            SD_Call_80058F88(0x506);
-            obj->mode = TAKO_SHOT_BURST;
+            sprite->flags |= SPRITE_HIDDEN;
+            SD_Call_80058F88(AUDIO_REFUSED);
+            shot->phase = TAKO_SHOT_BURST;
             break;
         }
 
-        delta = town_motion_state.y.v - state_held->y.v;
+        delta = town_motion_state.y.v - shot_position->y.v;
         delta = abs(delta);
         if (delta > 0x200000) {
             break;
         }
-        if (new_x > 0x043FFFFF) {
+        if (shot_position->x.v >= WORLD_UNITS(0x440)) {
             break;
         }
-        if (obj->flags & TAKO_SHOT_ANSWERED) {
+        if (shot->flags & TAKO_SHOT_ANSWERED) {
             break;
         }
 
-        kind = root_obj->press_ticks - 3;
-        if (kind < 3U) {
+        press_age = controller->press_ticks - 3;
+        if (press_age < 3U) {
             SD_Call_80058F88(0x513);
-            obj->velocity_x = 0x180000;
-            obj->mode = TAKO_SHOT_DEFLECTED;
-            obj->flags |= TAKO_SHOT_ANSWERED;
-            data1 = root->parent;
+            shot->velocity_x = 0x180000;
+            shot->phase = TAKO_SHOT_DEFLECTED;
+            shot->flags |= TAKO_SHOT_ANSWERED;
+            score_body = root->parent;
             root->deflect_count++;
-            data1->score += 2;
+            score_body->score += 2;
             if (root->deflect_count == 10) {
-                data1 = root->parent;
-                data1->score += 10;
+                score_body = root->parent;
+                score_body->score += 10;
             }
             break;
         }
-        if (kind >= 7U) {
+        if (press_age >= 7U) {
             break;
         }
 
         SD_Call_80058F88(0x510);
-        obj->flags |= TAKO_SHOT_ANSWERED;
-        spawn_data = root->parent;
+        shot->flags |= TAKO_SHOT_ANSWERED;
+        split_score_body = root->parent;
         count = 1;
-        spawn_data->score++;
+        split_score_body->score++;
         scale = ONE;
-        do {
+        for (; count >= 0; count--) {
             child = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
             if (child != NULL) {
                 child->update_callback = old_tako_drift_and_shrink_effect;
                 register_node_8003BC18(child, project_sprite_chain_8003C558);
                 position = child->position;
                 child_sprite = child->sprite;
-                position->x.v = state_held->x.v;
-                position->y.v = state_held->y.v;
-                position->z.v = state_held->z.v;
-                work_value = obj->velocity_x;
+                position->x.v = shot_position->x.v;
+                position->y.v = shot_position->y.v;
+                position->z.v = shot_position->z.v;
                 payload = NODE_BODY(child);
-                payload->panel = root;
-                payload->step_x = work_value;
+                payload->drift_x = shot->velocity_x;
+                payload->target = root;
                 child_sprite->scale_x = child_sprite->scale_y = scale;
                 if (count != 0) {
-                    child_sprite->source = rising_effect_split_positive_velocity_y_sprite_source;
+                    child_sprite->source = old_tako_split_positive_y_sprite_source;
                     position->velocity_y.v = WORLD_UNITS(8);
                 } else {
-                    child_sprite->source = rising_effect_split_negative_velocity_y_sprite_source;
+                    child_sprite->source = old_tako_split_negative_y_sprite_source;
                     position->velocity_y.v = WORLD_UNITS(-8);
                 }
                 child_sprite->frame_index = 0;
                 child_sprite->frame_ticks = 0;
                 child_sprite->color.word = COLOR_NEUTRAL;
             }
-            count--;
-        } while (count >= 0);
-        obj->mode = TAKO_SHOT_REMOVE;
+        }
+        shot->phase = TAKO_SHOT_REMOVE;
         break;
 
     case TAKO_SHOT_BURST:
         for (count = 7; count >= 0; count--) {
-            x = (((rand_80071494() & 0xFF) - 0x80) << 14) + state_held->x.v;
+            x = (((rand_80071494() & 0xFF) - 0x80) << 14) + shot_position->x.v;
             rnd = rand_80071494();
-            old_tako_create_tinted_particle(0, x, state_held->y.v + 0x80000,
+            old_tako_create_tinted_particle(0, x, shot_position->y.v + 0x80000,
                           ((rnd % 80) << 16) + 0xFFB00000);
         }
-        obj->timer--;
-        if (obj->timer <= 0) {
-            obj->mode = TAKO_SHOT_REMOVE;
+        shot->timer--;
+        if (shot->timer <= 0) {
+            shot->phase = TAKO_SHOT_REMOVE;
         }
         break;
 
     case TAKO_SHOT_DEFLECTED:
         root->flags |= TAKO_TARGET_DARKEN;
-        sum3 = state_held->x.v + obj->velocity_x;
-        state_held->x.v = sum3;
-        if (sum3 > 0x055FFFFF) {
-            obj->timer = 5;
-            SD_Call_80058F88(0x50C);
-            obj->mode = TAKO_SHOT_DEFLECTED_BURST;
+        rebound_x = shot_position->x.v + shot->velocity_x;
+        shot_position->x.v = rebound_x;
+        if (rebound_x >= WORLD_UNITS(0x560)) {
+            shot->timer = 5;
+            SD_Call_80058F88(AUDIO_PUT_DOWN);
+            shot->phase = TAKO_SHOT_DEFLECTED_BURST;
         }
         break;
 
     case TAKO_SHOT_DEFLECTED_BURST:
         root->flags |= TAKO_TARGET_DARKEN;
         for (count = 7; count >= 0; count--) {
-            x4 = (((rand_80071494() & 0xFF) - 0x80) << 14) + 0x05600000;
-            color = ((rand_80071494() & 0x3F) << 16) | 0xFFC00000;
-            old_tako_create_tinted_particle(0, x4, state_held->y.v + 0x80000, color);
+            burst_x = (((rand_80071494() & 0xFF) - 0x80) << 14) + WORLD_UNITS(0x560);
+            burst_z = ((rand_80071494() & 0x3F) << 16) | 0xFFC00000;
+            old_tako_create_tinted_particle(0, burst_x, shot_position->y.v + 0x80000, burst_z);
         }
 
-        obj->timer--;
-        if (obj->timer <= 0) {
-            obj->mode = TAKO_SHOT_REMOVE;
+        shot->timer--;
+        if (shot->timer <= 0) {
+            shot->phase = TAKO_SHOT_REMOVE;
         }
         break;
 
     case TAKO_SHOT_REMOVE:
-        root->flags &= 0xFFFF & ~TAKO_TARGET_SHOT_ALIVE;
-        {
-            u16 *flags = &NODE_HEADER(obj)->flags;
-            *flags |= NODE_REMOVE;
-        }
-        scene_object_flags |= OBJECT_REMOVE_PENDING;
+        root->flags &= ~TAKO_TARGET_SHOT_ALIVE;
+        mark_tako_shot_for_removal(&NODE_HEADER(shot)->flags);
         break;
 
     default:

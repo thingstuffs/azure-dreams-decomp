@@ -24,14 +24,14 @@
 /* ActorRecord.action_phase of the hypnosis. */
 enum DreaminHypnosisPhase {
     DREAMIN_HYPNOSIS_BEGIN = 0, /* show the message, find the target, set the frames, play the sound */
-    DREAMIN_HYPNOSIS_FINISH = 1, /* wait for the end of the frames, put the target to sleep, spend MP, give control back */
+    DREAMIN_HYPNOSIS_FINISH = 1, /* wait for the end of the frames, spend MP, give control back and try to put the
+                                  * target to sleep */
 };
 
-/*
- * Dreamin's hypnosis: names it in a message, looks for a target ahead and plays the frames, then spends MP,
- * ends the turn and tries to put the target to sleep.
+/* Dreamin's hypnosis: shows its message, looks for a target ahead and plays the frames, then spends MP, ends the action
+ * and tries to put the target to sleep.
  */
-void advance_dreamin_hypnosis(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *part_b, ActorRecord *actor)
+void advance_dreamin_hypnosis(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     void *message;
     void *cursor;
@@ -45,16 +45,16 @@ void advance_dreamin_hypnosis(ActorRecord *body, ObjectPosition *motion, SpriteF
         cursor = expand_text_control_codes(dungeon_dreamin_used_hypnosis_tail_message, cursor);
         clear_byte_and_advance(cursor);
         display_text_with_fullwidth_adjustment(message);
-        object = scan_actor_along_heading(actor, part_b->tile_x, part_b->tile_y,
+        object = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y,
                                actor->creature.facing, 0x10);
         actor->creature.target = object;
-        SELECT_VIEW_FRAMES(part_b, dreamin_hypnosis_direction_frames, actor->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, dreamin_hypnosis_direction_frames, actor->creature.facing);
         play_sound_if_enabled(AUDIO_DREAMIN_HYPNOSIS);
         body->action_phase++;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         return;
     case DREAMIN_HYPNOSIS_FINISH:
-        if (!(part_b->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         spend_actor_mp(actor, MP_POINTS(12));

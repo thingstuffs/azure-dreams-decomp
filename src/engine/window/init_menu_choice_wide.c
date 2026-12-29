@@ -9,7 +9,7 @@
 /* Copies the marker, applies the position offset, and installs the next callback. */
 void init_menu_choice_wide(WindowOverlayBody *overlay) {
     MessageWindow *message;
-    s32 center_offset;
+    s32 row_span;
     u8 marker;
     s32 position;
     s16 doubled_position;
@@ -17,8 +17,8 @@ void init_menu_choice_wide(WindowOverlayBody *overlay) {
     message = overlay->message;
     marker = message->choice_selection;
     position = message->row;
-    center_offset = ((message->choice_count + 1) >> 1) - 1;
-    position = (s16)(position - center_offset);
+    row_span = ((message->choice_count + 1) >> 1) - 1;
+    position = (s16)(position - row_span);
     doubled_position = position * 2;
     overlay->head.child_state[WINDOW_CHOICE_CURSOR] = marker;
     init_cursor_sprite_object(

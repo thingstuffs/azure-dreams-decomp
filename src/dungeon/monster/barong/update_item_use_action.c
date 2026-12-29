@@ -25,39 +25,44 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 
-/* Updates an item-use action, its animation, and its particle effects. */
-/* Starts a targeted spell, emits randomly colored particles during its animation, then restores movement
- * and status. */
+enum {
+    BARONG_TINT_DEFAULT = 0,
+    BARONG_TINT_RED = 1,
+    BARONG_TINT_BLUE = 2,
+    BARONG_TINT_GREEN = 3
+};
+
+/* Casts Barong's spell with randomly colored particles, then recenters Barong and ends the turn once no actor is
+ * active. */
 void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     ActorAbility *ability;
-    s16 is_special;
+    s16 combined_cast;
     ActorRecord *target;
     SpriteFrameState *target_sprite;
     s16 particle_count;
     void (*particle_update)(BarongScaleRampBody *, ObjectPosition *, SpriteFrameState *);
-    s32 low_color;
-    s32 high_color;
+    enum { PARTICLE_DIM = 0x20, PARTICLE_BRIGHT = 0xE0 };
 
-    is_special = 0;
+    combined_cast = 0;
     switch (body->action_phase) {
     case ACTOR_HELD_SPELL_CAST:
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
-                is_special = 1;
+                combined_cast = 1;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
-                is_special = 1;
+                combined_cast = 1;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_2:
                 ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
-                is_special = 1;
+                combined_cast = 1;
                 /* fallthrough */
             case TURN_ACTION_ABILITY_1:
                 ability = &actor->creature.abilities[0];
@@ -84,20 +89,18 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
         }
 
         if (ability->id != 0) {
-            u8 *animations;
-
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
-            if (is_special != 0) {
+            if (combined_cast != 0) {
                 target = primary_actor_record;
                 actor->creature.target = target;
                 target_sprite = NODE_HEADER(target)->sprite;
                 actor->creature.target_tile_x = target_sprite->tile_x;
                 actor->creature.target_tile_y = target_sprite->tile_y;
             } else {
-                u8 item_id;
+                u8 spell_id;
 
-                item_id = ability->id;
-                if (spell_definitions[item_id].aim == SPELL_AIM_TARGET) {
+                spell_id = ability->id;
+                if (spell_definitions[spell_id].aim == SPELL_AIM_TARGET) {
                     target = actor->creature.target;
                     if (target != 0) {
                         target_sprite = NODE_HEADER(target)->sprite;
@@ -105,26 +108,25 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
                         actor->creature.target_tile_y = target_sprite->tile_y;
                     }
                 } else {
-                    s32 dx;
-                    s32 dy;
+                    s32 target_x;
+                    s32 target_y;
 
                     actor->creature.target = scan_actor_along_heading(
                         actor, sprite->tile_x, sprite->tile_y,
                         actor->creature.facing, SPELL_CAST_SCAN_TILES);
-                    dx = abs(actor->creature.target_tile_x);
-                    dy = abs(actor->creature.target_tile_y);
-                    actor->creature.target_tile_x = dx;
-                    actor->creature.target_tile_y = dy;
+                    target_x = abs(actor->creature.target_tile_x);
+                    target_y = abs(actor->creature.target_tile_y);
+                    actor->creature.target_tile_x = target_x;
+                    actor->creature.target_tile_y = target_y;
                 }
             }
 
-            if (create_actor_spell_effect(actor, ability, is_special, &body->action_state_flags) == 0) {
+            if (create_actor_spell_effect(actor, ability, combined_cast, &body->action_state_flags) == 0) {
                 return;
             }
             body->action_timer = 0x11;
 
-            animations = barong_hold_direction_frames;
-            SELECT_VIEW_FRAMES(sprite, animations, actor->creature.facing);
+            SELECT_VIEW_FRAMES(sprite, barong_hold_direction_frames, actor->creature.facing);
             body->action_phase++;
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
@@ -159,14 +161,9 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
             body->action_timer = 0xF;
         }
         if (body->action_timer == 8) {
-            u8 *animations;
-            s32 direction;
-
-            animations = barong_spell_direction_frames;
-            sprite->frameTable = animations;
+            sprite->frameTable = barong_spell_direction_frames;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            direction = VIEW_DIRECTION(actor->creature.facing);
-            select_sprite_entry(sprite, animations[direction], 0);
+            select_sprite_entry(sprite, barong_spell_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
         }
         if (body->action_timer < 2) {
             return;
@@ -174,8 +171,6 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
 
         particle_count = 0;
         particle_update = tick_effect_scale_ramp;
-        low_color = 0x20;
-        high_color = 0xE0;
         for (; particle_count < 1; particle_count++) {
             s32 x_roll;
             s32 x_base;
@@ -185,7 +180,6 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
             BarongScaleRampBody *ramp;
             SpriteFrameState *particle_sprite;
             ObjectPosition *particle_position;
-            s32 color_roll;
             s16 color_choice;
             ObjectNodeHeader *particle;
 
@@ -199,7 +193,7 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
             particle->update_callback = particle_update;
             register_node(particle, project_sprite_chain);
             particle_sprite = particle->sprite;
-            particle_sprite->tpage_abr = low_color;
+            particle_sprite->tpage_abr = BLEND_ADD;
             particle_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
             particle_position = particle->position;
@@ -225,26 +219,25 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
             ramp->sprite_source = barong_spell_particle_sprite_source;
             particle_sprite->source = &ramp->sprite_source;
 
-            color_roll = rand() & 3;
-            color_choice = color_roll;
-            if (color_choice == 0) {
+            color_choice = rand() & 3;
+            if (color_choice == BARONG_TINT_DEFAULT) {
                 continue;
             }
-            particle_sprite->clut = color_roll + CLUT_ID(96, 503);
+            particle_sprite->clut = color_choice + CLUT_ID(96, 503);
             particle_sprite->flags |= SPRITE_OWN_CLUT;
             switch (color_choice) {
-            case 1:
-                particle_sprite->color.c.r = high_color;
-                particle_sprite->color.c.g = particle_sprite->color.c.b = low_color;
+            case BARONG_TINT_RED:
+                particle_sprite->color.c.r = PARTICLE_BRIGHT;
+                particle_sprite->color.c.g = particle_sprite->color.c.b = PARTICLE_DIM;
                 break;
-            case 2:
-                particle_sprite->color.c.b = high_color;
-                particle_sprite->color.c.r = low_color;
-                particle_sprite->color.c.g = low_color;
+            case BARONG_TINT_BLUE:
+                particle_sprite->color.c.b = PARTICLE_BRIGHT;
+                particle_sprite->color.c.r = PARTICLE_DIM;
+                particle_sprite->color.c.g = PARTICLE_DIM;
                 break;
-            case 3:
-                particle_sprite->color.c.g = high_color;
-                particle_sprite->color.c.r = particle_sprite->color.c.b = low_color;
+            case BARONG_TINT_GREEN:
+                particle_sprite->color.c.g = PARTICLE_BRIGHT;
+                particle_sprite->color.c.r = particle_sprite->color.c.b = PARTICLE_DIM;
                 break;
             }
         }
@@ -266,13 +259,7 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             if (sprite->frameTable != barong_direction_frames) {
-                u8 *animations;
-                s32 direction;
-
-                animations = barong_direction_frames;
-                sprite->frameTable = animations;
-                direction = VIEW_DIRECTION(actor->creature.facing);
-                select_sprite_entry(sprite, animations[direction], 0);
+                SELECT_VIEW_FRAMES(sprite, barong_direction_frames, actor->creature.facing);
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
             }
             if (g_dungeon_status.active_actor != 0) {

@@ -1,18 +1,23 @@
-/* Entity display owner. */
+/* Set-up of the storage item menu: its owner and first update, its display parts and the layouts of its five
+ * commands. */
 #include "town/person/entity_display_owner_g00624.h"
 #include "town/person.h"
 #include "shared/object_node.h"
 #include "shared/item_menu.h"
 #include "town/shop_callbacks_api.h"
 
+enum { STORAGE_COMMAND_COUNT = 5 };
+enum { STORAGE_LONG_STRIP_PART = 30 };
+enum { STORAGE_TEXTURE_ARRAY_PART = 31 };
+
 /* Initializes two child entries with data addresses and coordinate offsets. */
 void initialize_storage_menu_parts(StorageMenuObject *owner) {
-    owner->parts[30]->handler = &owner->strips->long_list;
-    owner->parts[30]->position->x = -0x20;
-    owner->parts[30]->position->y = -0x18;
-    owner->parts[31]->handler = owner->strips->part_31;
-    owner->parts[31]->position->x = -0x70;
-    owner->parts[31]->position->y = -0x18;
+    owner->parts[STORAGE_LONG_STRIP_PART]->handler = &owner->strips->long_list;
+    owner->parts[STORAGE_LONG_STRIP_PART]->position->x = -0x20;
+    owner->parts[STORAGE_LONG_STRIP_PART]->position->y = -0x18;
+    owner->parts[STORAGE_TEXTURE_ARRAY_PART]->handler = owner->strips->part_31;
+    owner->parts[STORAGE_TEXTURE_ARRAY_PART]->position->x = -0x70;
+    owner->parts[STORAGE_TEXTURE_ARRAY_PART]->position->y = -0x18;
 }
 
 /* Processes three data blocks and five table entries for the object. */
@@ -30,7 +35,7 @@ void load_entity_display_data(StorageMenuObject *object) {
         update_slot_menu_elements(object, entry_data, entry_index);
         entry_index += 1;
         entry_data += 1;
-    } while (entry_index < 5);
+    } while (entry_index < STORAGE_COMMAND_COUNT);
     initialize_storage_menu_parts(object);
 }
 

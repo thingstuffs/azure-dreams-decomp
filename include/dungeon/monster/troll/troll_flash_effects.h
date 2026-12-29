@@ -30,11 +30,9 @@ typedef struct ActorActionEffectBody {
 } ActorActionEffectBody;
 
 
-
-
 /* Body of the growing particle grow_effect_until_landing_or_expiry moves: it stops at walls, is removed when it first meets
  * the ground, when its ticks run out or when it is off screen. */
-typedef struct GrowingBouncingEffectBody {
+typedef struct GrowingLandingEffectBody {
     u8 pad_00[0xE];
     s16 landed; /* set on the first contact with the ground, which also clears ticks_left */
     u8 pad_10[0x8];
@@ -47,25 +45,19 @@ typedef struct GrowingBouncingEffectBody {
     s32 acceleration_x; /* added to the velocity after each move */
     s32 acceleration_y;
     s32 acceleration_z;
-} GrowingBouncingEffectBody;
+} GrowingLandingEffectBody;
 
 #include "shared/object_node.h"
 #include "shared/entity_height_offsets.h"
 #include "shared/entity.h"
 
 #ifndef NULL
-void update_troll_behavior(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 #endif
 
 
-
-
-
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
-
-
 
 
 typedef struct GrowingRotatingFlashBody {
@@ -86,7 +78,6 @@ typedef struct TrackedAttachmentSpriteBody {
 #include "shared/sprite_frame_state.h"
 
 
-
 #include "engine/scene.h"
 extern SignedPair16 troll_facing_effect_xy_offsets[8];
 extern u8 troll_ranged_effect_direction_frames[];
@@ -97,15 +88,13 @@ extern SpritePartTexture troll_rotating_flash_sprite_source;
 extern SpritePartTexture troll_tracked_attachment_sprite_source;
 
 
-
 void update_stepped_rgb_flash(FlashLineBody *fade_state, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void update_normalized_gray_fade(ActorActionEffectBody *countdownState, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void update_saved_rgb_fade(FlashLineBody *fade, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void update_growing_rotating_flash(GrowingRotatingFlashBody *effect, ObjectPosition *unused_position, SpriteFrameState *visual);
-void grow_effect_until_landing_or_expiry(GrowingBouncingEffectBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
+void grow_effect_until_landing_or_expiry(GrowingLandingEffectBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "dungeon/monster/troll.h"
-void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *body, ObjectPosition *position, SpriteFrameState *part_state);
-ActorRecord *spawn_troll(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 #include "dungeon/monster/saber.h"
 #endif

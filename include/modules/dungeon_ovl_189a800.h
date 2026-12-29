@@ -9,13 +9,11 @@ struct ObjectPosition;
 #include "modules/dungeon_native_abi.h"
 #include "shared/position_views.h"
 
-/* Record views shared by the mesh renderer and linked-record walker. */
-
 
 
 
 struct StarEdgeEffectBody;
-void transform_and_queue_mesh_primitives(struct StarEdgeEffectBody *mesh, struct ObjectPosition *position,
+void transform_and_queue_mesh_primitives(struct StarEdgeEffectBody *mesh, struct ObjectPosition *transform,
                                          struct SpriteFrameState *sprite, s32 depth_bias);
 /* Bank callbacks whose definitions precede their users in the file. */
 void rotate_point_cloud_until_expired(struct RandomRadialVectorEffectBody *body, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
@@ -27,5 +25,5 @@ struct RandomRadialVectorEffectBody;
 struct FixedPosition3D;
 s32 project_shaded_points_to_ordering_table(struct RandomRadialVectorEffectBody *points, ObjectPosition *position, struct SpriteFrameState *sprite);
 struct StarSequenceBody;
-void update_deowall_star_edges(struct StarSequenceBody *state_data, ObjectPosition *source_position);
+void update_deowall_star_edges(struct StarSequenceBody *star, ObjectPosition *source_position);
 #endif

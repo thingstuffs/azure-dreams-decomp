@@ -8,9 +8,9 @@
 
 /* Updates lookup data and selects the current entry's table value and blinking color. */
 void update_blinking_cursor_with_dark_idle(WindowCursorBody *cursor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    u8 entry;
+    u8 cursor_state;
 
-    if (unlink_cursor_when_finished(&cursor->head) != 0) {
+    if (unlink_window_part_when_asked(&cursor->head) != 0) {
         return;
     }
 
@@ -18,8 +18,8 @@ void update_blinking_cursor_with_dark_idle(WindowCursorBody *cursor, ObjectPosit
     copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, &blinking_cursor_texture_template_1, &blinking_cursor_texture_descriptor_1.part);
     copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, &blinking_cursor_texture_template_2, &blinking_cursor_texture_descriptor_2.part);
 
-    entry = cursor->head.parent->child_state[cursor->head.index];
-    if (entry & WINDOW_CURSOR_CONFIRMED) {
+    cursor_state = cursor->head.parent->child_state[cursor->head.index];
+    if (cursor_state & WINDOW_CURSOR_CONFIRMED) {
         s32 count;
 
         cursor->blink_frame++;
@@ -33,5 +33,5 @@ void update_blinking_cursor_with_dark_idle(WindowCursorBody *cursor, ObjectPosit
         sprite->color.word = 0;
     }
 
-    sprite->source = blinking_cursor_sprite_sources[((entry & WINDOW_CURSOR_SELECTION_MASK) + cursor->variant_offset)];
+    sprite->source = blinking_cursor_sprite_sources[((cursor_state & WINDOW_CURSOR_SELECTION_MASK) + cursor->variant_offset)];
 }

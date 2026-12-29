@@ -4,8 +4,8 @@
 #include "slus/data.h"
 #include "engine/graphics/image_scratch.h"
 
-/* The scratch write pointer, buffer base and ring size each occupy one word. */
-/* Reserves bytes from the buffer's end, resetting its write pointer and waiting for the GPU on overlap. */
+/* Takes byte_count from the end of the GPU scratch ring; if writing has reached that part, waits for drawing and
+ * restarts at the base. */
 u8 *reserve_gpu_scratch_tail(s32 byte_count)
 {
     u8 *current_base;

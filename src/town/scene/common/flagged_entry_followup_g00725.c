@@ -4,7 +4,7 @@
 #include "shared/town_dispatch_data.h"
 #include "town/shop/state.h"
 
-/* Process the flagged entries in mode 0 (append them to the object list). */
+/* Buys the selected entries of the list; furniture is left out. */
 void process_flagged_entries_mode_append(TownFlaggedSceneEntryTable *entries) {
     apply_shop_transaction(entries->entries, 0);
 }

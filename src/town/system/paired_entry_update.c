@@ -27,7 +27,6 @@ static void set_paired_entry_brightness(StorageMenuObject *menu) {
     dim->c.b = 0x40;
 }
 
-/* Include the public prototypes after the file-private definition to keep its internal linkage. */
 #include "town.h"
 
 /* Update the choice buttons, then highlight the active side. */

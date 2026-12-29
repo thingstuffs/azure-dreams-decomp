@@ -6,9 +6,6 @@
 #include "town/person/position.h"
 #include "town/person/object.h"
 
-/* advance_reaction_motion_to_limit declares this with an s16 result; the two
- * callers disagree, so the declaration stays with each caller. */
-
 /* Start movement toward the object's target, or place it immediately for speed -128. */
 void start_person_target_move(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectIndexSlot *slots;

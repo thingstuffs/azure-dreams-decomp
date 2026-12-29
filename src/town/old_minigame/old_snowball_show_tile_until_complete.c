@@ -6,6 +6,7 @@
 #include "town/minigame/position.h"
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
+#include "town/minigame/snowball.h"
 
 /* Clears panel flag 2 after a delay, then marks the panel for removal when the linked flag is set. */
 void old_snowball_show_tile_until_complete(MenuLineBody *panel) {

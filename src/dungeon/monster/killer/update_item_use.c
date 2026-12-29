@@ -1,5 +1,6 @@
 #include "shared/vec3s.h"
 #include "shared/entity.h"
+#include "dungeon/effect/sprite.h"
 #include "dungeon/monster/sentinel_sprite.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/audio_commands.h"
@@ -29,8 +30,8 @@
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/actor/state_ids.h"
 
-/* Updates item use, its visual effect, and the actor's return to idle. */
 /* Starts a targeted spell with two effect rows, keeps its child at the actor's position, and releases it
  * on completion. */
 void update_killer_spell_cast(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data)
@@ -40,10 +41,10 @@ void update_killer_spell_cast(ActorRecord *actor, ObjectPosition *motion, Sprite
     ActorRecord *target;
     ActorAbility *ability;
     SpriteFrameState *effect_sprite;
-    SVECTOR sound_pos;
+    SVECTOR effect_origin;
 
     switch (actor->action_phase) {
-    case 0:
+    case ACTOR_SPELL_CAST:
         if (actor_data->creature.state_flags & ACTOR_PLAYER_SIDE) {
             switch (actor_data->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
@@ -70,8 +71,7 @@ void update_killer_spell_cast(ActorRecord *actor, ObjectPosition *motion, Sprite
                 break;
             }
         } else {
-            s32 action_kind = actor_data->creature.action_flags & ACTOR_ACTION_CODE_MASK;
-            switch (action_kind) {
+            switch (actor_data->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_ABILITY_3:
                 ability = &actor_data->creature.abilities[2];
                 break;
@@ -122,40 +122,37 @@ void update_killer_spell_cast(ActorRecord *actor, ObjectPosition *motion, Sprite
                 }
             }
 
-            sound_pos.vx = motion->x.w.i;
-            sound_pos.vy = motion->y.w.i;
-            sound_pos.vz = motion->z.w.i;
+            effect_origin.vx = motion->x.w.i;
+            effect_origin.vy = motion->y.w.i;
+            effect_origin.vz = motion->z.w.i;
 
             if (!(actor->action_state_flags & KILLER_AFTERIMAGE_MADE)) {
                 effect = actor->tail.scratch.killer.effect =
                     (SentinelSpriteNode *)allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
                 if (effect != 0) {
-                    s32 sprite_link;
-                    struct SpriteBundle **sprite_flags;
-                    ObjectPosition *effect_motion;
+                    struct SpriteBundle **animation_resource;
 
                     register_node(&effect->header, project_sprite_chain);
-                    effect->header.update_callback = effect_update_tag;
-                    effect_motion = effect->header.position;
-                    *effect_motion = *motion;
+                    effect->header.update_callback = advance_sprite_removing_on_sentinel;
+                    *effect->header.position = *motion;
                     effect->body.removal_sentinel = 0;
                     effect->body.facing = actor_data->creature.facing;
-                    sprite_flags = sprite->animation_resource;
+                    animation_resource = sprite->animation_resource;
                     effect_sprite = effect->header.sprite;
 
                     effect_sprite->scale_x = effect_sprite->scale_y = ONE;
-                    effect_sprite->animation_resource = sprite_flags;
+                    effect_sprite->animation_resource = animation_resource;
                     effect_sprite->flags = sprite->flags;
                     effect_sprite->clut = sprite->clut;
-                    sprite_link = sprite->color.word;
+                    effect_sprite->color.word = sprite->color.word;
                     effect_sprite->frameTable = killer_spell_effect_direction_frames;
-                    effect_sprite->color.word = sprite_link;
                 }
                 actor->action_state_flags |= KILLER_AFTERIMAGE_MADE;
             }
 
-            /* BUG: The allocation above is not checked. With the node pool exhausted, retail reads through the null effect node
-             * here; the low 64 KB is mapped on the console, so the load does not fault. */
+            /* BUG: The use of the node here is not guarded as its setup above is. With the node pool exhausted, retail
+             * reads through the null effect node here; the low 64 KB is mapped on the console, so the load does not
+             * fault. */
             effect_sprite = actor->tail.scratch.killer.effect->header.sprite;
             animations = effect_sprite->frameTable;
             direction = VIEW_DIRECTION(actor_data->creature.facing);
@@ -167,7 +164,7 @@ void update_killer_spell_cast(ActorRecord *actor, ObjectPosition *motion, Sprite
             actor->action_state_flags &= ~KILLER_AFTERIMAGE_MADE;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             play_sound_if_enabled(AUDIO_SPELL_CAST);
-            create_two_row_object_group(&sound_pos, (ability->id - 1) % 3);
+            create_two_row_object_group(&effect_origin, (ability->id - 1) % 3);
             actor->action_phase++;
             return;
         }
@@ -182,7 +179,7 @@ void update_killer_spell_cast(ActorRecord *actor, ObjectPosition *motion, Sprite
         actor_data->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
-    case 1:
+    case ACTOR_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth() != 0) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
@@ -191,7 +188,7 @@ void update_killer_spell_cast(ActorRecord *actor, ObjectPosition *motion, Sprite
         actor->action_phase++;
 
     /* fallthrough */
-    case 2:
+    case ACTOR_SPELL_FINISH:
         if (actor->tail.scratch.killer.effect != 0) {
             effect = actor->tail.scratch.killer.effect;
             *effect->header.position = *motion;

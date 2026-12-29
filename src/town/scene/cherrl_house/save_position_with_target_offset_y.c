@@ -6,7 +6,7 @@
 #include "town/scene/event.h"
 
 
-/* Invoke state callbacks and copy the base position into two pairs, offsetting the first Y by 32. */
+/* Saves the player's position, Y plus 32, in script variables 4 and 5, then Cherrl's position in 6 and 7. */
 void save_position_with_target_offset_y(void) {
     TownPositionState *first_x_state;
     TownPositionState *first_y_state;

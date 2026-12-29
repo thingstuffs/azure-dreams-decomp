@@ -28,7 +28,7 @@ ObjectNodeHeader *init_card_slot_object(ObjectNodeHeader *owner)
         func_80040560(base, card_dev_render_panel_hierarchy);
     } else {
         card_dev_mark_required_node_for_removal(base);
-        card_slot_object_flags &= 0x7FFF;
+        card_slot_object_flags &= ~NODE_REMOVE;
         bzero_8007BFE0(slot_state, 0xE4);
     }
     card_dev_init_slot_entry_tables(slot_state, 4);

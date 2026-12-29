@@ -11,15 +11,14 @@ static void clamp_position_x_to_bounds(struct MovingCollider *collider, ObjectPo
 
 
 
-/* Applies both sets of fixed-point boundary adjustments to the same value and context. */
+/* Applies the X bounds adjustment and then the Y bounds clamp to the position. */
 void apply_bound_adjustments(struct MovingCollider *collider, ObjectPosition *position) {
     clamp_position_x_to_bounds(collider, position);
     clamp_position_y_to_bounds(collider, position);
 }
 
-/*
- * Computes upper and lower fixed-point bounds and starts the corresponding boundary adjustment
- * when the value reaches either bound.
+/* Keeps X within the sampled bounds: on reaching one, sets X to it, stops the X motion and flags that side on the
+ * collider.
  */
 static void clamp_position_x_to_bounds(struct MovingCollider *collider, ObjectPosition *position) {
     s32 upper_bound;

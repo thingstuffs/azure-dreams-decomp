@@ -8,7 +8,7 @@
 void draw_monster_map_markers(void)
 {
     ActorRecord *node;
-    SpriteFrameState *owner;
+    SpriteFrameState *sprite;
     s32 marker_count;
 
     node = dungeon_player_actor;
@@ -16,8 +16,8 @@ void draw_monster_map_markers(void)
     marker_count = 0;
     while ((node = NODE_BODY(node->creature.next_actor_header)) != dungeon_player_actor) {
         if ((s8)node->creature.species > 0) {
-            owner = NODE_HEADER(node)->sprite;
-            create_map_marker(owner->tile_x, owner->tile_y, 0x202080, FLOOR_MONSTERS_VISIBLE,
+            sprite = NODE_HEADER(node)->sprite;
+            create_map_marker(sprite->tile_x, sprite->tile_y, 0x202080, FLOOR_MONSTERS_VISIBLE,
                           marker_count++);
         }
     }

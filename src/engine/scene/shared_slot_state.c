@@ -12,6 +12,8 @@
 #include "engine/graphics/sprite_scratch.h"
 #include "slus/display_commands.h"
 
+enum { CD_WAIT_GLYPHS = 0xE };
+
 
 
 /* Swaps draw buffers on a new video field, advances the CD-wait path and draws four trail layers. */
@@ -33,7 +35,7 @@ void render_cd_wait_animation_on_new_field(void)
             s16 *y_head;
             s32 trail_center;
             GpuContext *next_buffer;
-            s32 layer;
+            s32 copies_or_layer;
             s32 trig_value;
             s32 wave_offset;
             s32 center_offset;
@@ -54,7 +56,7 @@ void render_cd_wait_animation_on_new_field(void)
                 scene_sprite_red_flash_ticks = 8;
             }
 
-            layer = 63;
+            copies_or_layer = 63;
             y_history = scene_sprite_y_history;
             y_dst = y_history + 63;
             y_src = y_history + 62;
@@ -65,14 +67,14 @@ void render_cd_wait_animation_on_new_field(void)
             do {
                 *x_dst = *x_src;
                 x_src--;
-                layer--;
+                copies_or_layer--;
                 *y_dst = *y_src;
                 y_src--;
                 x_dst--;
                 y_dst--;
-            } while (layer > 0);
+            } while (copies_or_layer > 0);
 
-            layer = 3;
+            copies_or_layer = 3;
             trig_value = rcos(scene_sprite_wave_tick * 80);
             x_head = scene_sprite_x_history;
             wave_offset = trig_value >> 7;
@@ -86,8 +88,8 @@ void render_cd_wait_animation_on_new_field(void)
             *y_head = wave_offset + trail_center;
 
             draw_sprite_list();
-            for (; layer >= 0; layer--) {
-                draw_cd_wait_sprite_trail(layer);
+            for (; copies_or_layer >= 0; copies_or_layer--) {
+                draw_cd_wait_sprite_trail(copies_or_layer);
             }
 
             if (scene_sprite_red_flash_ticks != 0) {
@@ -128,7 +130,7 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
                 scene_sprite_list_base = glyph;
             }
             sprite_index++;
-        } while (sprite_index < 0xE);
+        } while (sprite_index < CD_WAIT_GLYPHS);
     }
 
     quad = render_state[0]->packetCursor;
@@ -137,10 +139,10 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
     scratch->vertices[0].vz = scratch->vertices[1].vz = scratch->vertices[2].vz = 0;
     PushMatrix();
     glyph = scene_sprite_list_base;
-    scratch->rotation.vz = scratch->rotation.vy = scratch->rotation.vx = 0;
+    scratch->rotation.vector.vz = scratch->rotation.vector.vy = scratch->rotation.vector.vx = 0;
     packet = quad;
 
-    for (sprite_index = 0; sprite_index < 0xE; sprite_index++) {
+    for (sprite_index = 0; sprite_index < CD_WAIT_GLYPHS; sprite_index++) {
         s16 edge_x;
         s16 edge_y;
 
@@ -150,7 +152,7 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
         scratch->translation.vy = scene_sprite_y_history[path_index] +
             (scene_sprite_y_history[path_index + 2] - scene_sprite_y_history[path_index]) * blend_step / 8;
         TransMatrix(&scratch->matrix_50, &scratch->translation);
-        RotMatrix(&scratch->rotation, &scratch->matrix_50);
+        RotMatrix(&scratch->rotation.vector, &scratch->matrix_50);
         SetRotMatrix(&scratch->matrix_50);
         SetTransMatrix(&scratch->matrix_50);
 
@@ -205,16 +207,16 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
             packet->v2 = bottom_v;
         }
         setlen(packet, GPU_POLY_FT4_LENGTH);
-        packet->code = GPU_POLY_FT4;
+        packet->color.c.code = GPU_POLY_FT4;
 
-        shade = ((rsin((scene_sprite_wave_tick << 8) + (sprite_index << 6)) >> 6) + 0x80) >> (blend_step / 2);
-        packet->r0 = shade;
+        shade = ((rsin((scene_sprite_wave_tick << 8) + (sprite_index << 6)) >> 6) + COLOR_NEUTRAL_LEVEL) >> (blend_step / 2);
+        packet->color.c.r = shade;
         colour = 0;
         if (scene_sprite_red_flash_ticks == 0) {
             colour = shade;
         }
-        packet->g0 = packet->b0 = colour;
-        packet->code |= GPU_CODE_SEMI_TRANS;
+        packet->color.c.g = packet->color.c.b = colour;
+        packet->color.c.code |= GPU_CODE_SEMI_TRANS;
         DrawPrim(quad++);
         packet++;
         glyph++;

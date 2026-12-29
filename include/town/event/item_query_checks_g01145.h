@@ -17,7 +17,7 @@ extern s16 item_query_group_resident_flags[];
 #include "slus.h"
 extern s8 town_query_item_types[];
 extern s32 town_query_sell_price_limits[];
-extern u8 takoyaki_item_response;
+extern u8 takoyaki_item_response[];
 extern u8 **item_query_group_response_tables[];
 #include "town/map.h"
 extern u8 carried_object_response_script[];

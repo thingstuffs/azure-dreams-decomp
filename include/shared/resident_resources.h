@@ -1,6 +1,8 @@
 #ifndef SHARED_RESIDENT_RESOURCES_H
 #define SHARED_RESIDENT_RESOURCES_H
 
+#include "shared/town_pointees.h"
+
 /* Plain C types throughout: some readers do not include common.h. */
 /* Signed key and bitmap-bit value in the resident zero-terminated mapping table. */
 /* Borrowed key-to-bitmap mapping table rooted at resident_bitmap_key_map.
@@ -43,7 +45,7 @@ typedef struct ResourceCategoryPair {
 } ResourceCategoryPair;
 
 extern unsigned char cached_selection_row_left_template[12];
-extern unsigned char cached_selection_row_middle_template[12];
+extern unsigned char cached_selection_row_middle_template[12]; /* also the right piece of a heading row of the save screen */
 extern unsigned char cached_item_secondary_cursor[];
 
 extern unsigned char menu_cursor_template[12];
@@ -53,17 +55,15 @@ struct CdReadDescriptor;
 /* One row of a zero-terminated packed resource list (types-once verdict 3, DF-06): the dungeon and town copies of
  * the D54C module walk the same rows. packed_key holds the flag (bit 23), group (bits 24-29) and ID (bits 16-22)
  * that ensure_resource_at_front takes; a zero descriptor ends the list (find_packed_resource_descriptor returns
- * the CD header, whose byte count the caller rounds up to sectors). */
+ * the CD header, whose byte count the caller rounds up to the next
+ * sector boundary above it). */
 typedef struct PackedResourceEntry {
     unsigned int packed_key;
     struct CdReadDescriptor *descriptor; /* the scene list builders store the CD header of the matching object set here */
 } PackedResourceEntry;
 
 struct TownServiceTable;
-struct TownResourceLinks;
 struct TownBuildingRecord;
-struct TownPositionState;
-union TownProgressEntry;
 struct TownSpawnEntry;
 struct GameState;
 struct TownBuildingSlotRectangle;
@@ -72,7 +72,7 @@ struct TownBuildingSlotRectangle;
  * (town/menu/window.c) fills it and stores its address in the word at 0x80016000. Scene code reaches it there as
  * town_scene_root, the root of the loaded town scene. run_town_object_script fills slot, bank, entry_index and
  * resource_id for an object with a tagged creation argument, and extra_group and object_set_index as well when its
- * callback_id is tagged too, in both images, and both images' cache movers use the buffer at +0x2C. */
+ * callback word is tagged too, in both images, and both images' cache movers use the buffer at +0x2C. */
 typedef struct TownResourceContext {
     /* 0x00 */ int slot; /* object slot, passed on to the selected scene choice */
     /* 0x04 */ int bank;
@@ -81,16 +81,16 @@ typedef struct TownResourceContext {
     /* 0x10 */ int extra_group;
     /* 0x14 */ int object_set_index; /* index of the current row in the scene's object-set table */
     /* 0x18 */ unsigned int *event_flags; /* resident flag bitmap, 32 flags per word */
-    /* 0x1C */ struct TownPositionState *position; /* the script variables, which scene callbacks use as a position */
+    /* 0x1C */ TownPositionState *position; /* the script variables, which scene callbacks use as a position */
     /* 0x20 */ struct TownServiceTable *services;
-    /* 0x24 */ struct TownResourceLinks *links;
+    /* 0x24 */ TownResourceLinks *links;
     /* 0x28 */ struct TownSpawnEntry *spawn_entries;
     /* 0x2C */ unsigned char *cache_buffer;
     /* 0x30 */ struct TownBuildingRecord **banks; /* bank 0: buildings, bank 1: map variants */
     /* 0x34 */ PackedResourceEntry *resources;
     /* 0x38 */ struct GameState *town_state; /* the resident game state */
     /* 0x3C */ struct TownBuildingSlotRectangle *rectangles;
-    /* 0x40 */ union TownProgressEntry *event_data; /* saved progress entries, by entry_index or a fixed slot */
+    /* 0x40 */ TownProgressEntry *event_data; /* saved progress entries, by entry_index or a fixed slot */
 } TownResourceContext;
 
 extern TownResourceContext town_resource_context;

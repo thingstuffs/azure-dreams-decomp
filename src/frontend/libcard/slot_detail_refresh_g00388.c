@@ -13,7 +13,7 @@ void card_boot_format_empty_slot_guidance(CardBootSlotDetails *panel)
     char text_buf[0x40];
     char number_buf[0x10];
     s32 mode_one;
-    s32 state;
+    s32 free_blocks;
     s32 below_three;
     s32 selection;
     s32 entry_index;
@@ -23,14 +23,14 @@ void card_boot_format_empty_slot_guidance(CardBootSlotDetails *panel)
 
     selection = panel->mode;
     mode_one = selection == 1;
-    state = card_boot_get_remaining_block_summary();
+    free_blocks = card_boot_get_remaining_block_summary();
     if (mode_one != 0 && card_boot_count_cached_slots() == 0) {
         decode_fullwidth_text(panel->text_buffers[0], card_empty_slot_guidance_lines[0], 1);
         text_buffer = panel->text_buffers[1];
         decode_fullwidth_text(text_buffer, card_empty_slot_guidance_lines[1], 1);
         node_count = 2;
     } else {
-        below_three = state < 3;
+        below_three = free_blocks < 3;
         first_buffer = panel->text_buffers[0];
         if (below_three != 0) {
             u8 **table;
@@ -47,7 +47,7 @@ void card_boot_format_empty_slot_guidance(CardBootSlotDetails *panel)
             table = card_available_space_guidance_lines;
             entry_index = mode_one;
             decode_fullwidth_text(first_buffer, table[entry_index], 1);
-            format_fullwidth_decimal(state / 3, number_buf);
+            format_fullwidth_decimal(free_blocks / 3, number_buf);
             strcpy(text_buf, number_buf);
             strcat(text_buf, card_available_slots_suffix_text);
             text_buffer = panel->text_buffers[1];
@@ -56,22 +56,22 @@ void card_boot_format_empty_slot_guidance(CardBootSlotDetails *panel)
         }
     }
     {
-        s16 node_value;
-        s32 node_kind;
+        s16 line_y;
+        s32 line_x;
 
         entry_index = 0;
         if (node_count != 0) {
-            node_kind = 0xA9;
-            node_value = 0x110;
+            line_x = 0xA9;
+            line_y = 0x110;
             do {
                 CardBootSlotDetailsEntry *node;
 
                 node = panel->pointers[4 + entry_index];
                 node->display.draw_commands = panel->text_buffers[entry_index];
-                node->display.block->fields.x = node_kind;
-                node->display.block->fields.y = node_value;
+                node->display.block->fields.x = line_x;
+                node->display.block->fields.y = line_y;
                 entry_index += 1;
-                node_value += 0x10;
+                line_y += 0x10;
             } while (entry_index < node_count);
         }
     }
@@ -106,15 +106,15 @@ void card_boot_format_default_empty_slot_guidance(CardBootSlotDetails *panel) {
 void card_boot_refresh_slot_details(CardBootSlotDetails *panel)
 {
     CardSaveSlot *entry_table;
-    s32 state;
+    s32 mode;
 
     entry_table = card_save_slot_metadata;
     if (entry_table[panel->selected_slot].marker != 0) {
         card_boot_format_saved_slot_details(panel);
         return;
     }
-    state = panel->mode;
-    if ((state != 0) && (state != 2)) {
+    mode = panel->mode;
+    if ((mode != 0) && (mode != 2)) {
         card_boot_format_empty_slot_guidance(panel);
         return;
     }

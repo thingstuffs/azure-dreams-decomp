@@ -2,7 +2,7 @@
 #include "engine/window.h"
 #include "engine/message/controller.h"
 
-/* Reset the state bytes and advance the callback when the shared flag or state requests it. */
+/* On a reset request or finished[1] of 0xFF, request a reset, tell both window parts to close and wait for them. */
 void await_window_signal(WindowObjectBody *window) {
     ScriptController *controller = window->controller;
     if ((controller->reset_requested == 1) || (window->head.finished[1] == 0xFF)) {

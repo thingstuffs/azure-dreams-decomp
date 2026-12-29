@@ -7,9 +7,9 @@
 
 /* Sets the camera X rotation to -0x240 for SCENE_PLACE, map 62. */
 void set_camera_rotation_for_map_scene(void) {
-    GameWork *state = &g_game_work;
+    GameWork *game_work = &g_game_work;
 
     if (map_runtime_state.scene_selector == SCENE_PLACE && map_runtime_state.map_index == 62) {
-        state->view.camera_rotation.parts.camera_rotation_x = -0x240;
+        game_work->view.camera_rotation.parts.camera_rotation_x = -0x240;
     }
 }

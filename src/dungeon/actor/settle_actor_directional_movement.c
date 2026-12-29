@@ -11,7 +11,8 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Updates directional movement, decelerates it, and settles the entity at its tile. */
+/* Runs the recoil from a hit: applies the pending HP change, starts the defeat at 0 HP, else slides the actor along
+ * movement_facing and returns it to its tile. */
 void update_actor_hit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s16 ticks_left;

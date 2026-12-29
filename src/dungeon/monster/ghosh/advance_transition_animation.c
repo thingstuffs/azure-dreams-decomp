@@ -59,33 +59,33 @@ void update_ghosh_attack_and_low_hp_scene(ActorRecord *body, ObjectPosition *mot
     case ACTOR_STAGED_ATTACK_FINISH:
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             if (dungeon_player_actor->creature.hp < 2) {
-                s32 entry_index;
-                u8 *effect;
+                s32 familiar_index;
+                u8 *script;
 
                 create_scene_brighten_effect();
-                effect = ghosh_player_low_hp_script;
+                script = ghosh_player_low_hp_script;
                 body->action_callback.handler = update_main_actor_action_and_facing;
                 g_dungeon_status.active_actor = 0;
                 g_dungeon_status.activity_counts.parts.pending_action_count++;
                 actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                 GAME_STATE->log.head.flags |= LOG_SCRIPTED_SCENE;
-                queue_pool_service_script(effect);
-                entry_index = 0;
+                queue_pool_service_script(script);
+                familiar_index = 0;
                 actor->creature.pending_turn_updates = 0;
                 body->action_phase = 0;
                 for (;;) {
-                    ActorRecord *entry;
+                    ActorRecord *familiar;
 
-                    entry = dungeon_player_actor->tail.player.familiars[entry_index];
-                    if (entry != 0) {
-                        ObjectNodeHeader *resource_header;
+                    familiar = dungeon_player_actor->tail.player.familiars[familiar_index];
+                    if (familiar != 0) {
+                        ObjectNodeHeader *familiar_node;
 
-                        clear_actor_action_markers(entry);
-                        resource_header = NODE_HEADER(dungeon_player_actor->tail.player.familiars[entry_index]);
-                        *(u32 *)&resource_header->update_callback |= NODE_CALLBACK_RUNS;
+                        clear_actor_action_markers(familiar);
+                        familiar_node = NODE_HEADER(dungeon_player_actor->tail.player.familiars[familiar_index]);
+                        *(u32 *)&familiar_node->update_callback |= NODE_CALLBACK_RUNS;
                     }
-                    entry_index++;
-                    if (entry_index >= 2) {
+                    familiar_index++;
+                    if (familiar_index >= 2) {
                         return;
                     }
                 }

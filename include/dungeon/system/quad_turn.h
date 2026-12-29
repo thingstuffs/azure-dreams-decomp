@@ -50,5 +50,4 @@ typedef struct ScratchQuad {
     /* 0x06C */ DVECTOR corners[4];
     /* 0x07C */ ScratchQuadTurnOutput turn;
 } ScratchQuad;
-s32 check_scratch_quad_half_turn_gaps(ScratchQuad *scratch);
 #endif

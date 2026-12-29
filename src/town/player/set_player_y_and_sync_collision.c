@@ -7,9 +7,9 @@
 
 
 /* Sets the player's Y, stops the Y motion, syncs the collision motion and raises player_y_sync_flag. */
-void set_player_y_and_sync_collision(ObjectPosition *motion, s32 initial_value) {
+void set_player_y_and_sync_collision(ObjectPosition *motion, s32 y) {
     player_y_sync_flag = 1;
-    motion->y.v = initial_value;
+    motion->y.v = y;
     motion->velocity_y.v = 0;
     sync_collision_motion_y(motion);
 }

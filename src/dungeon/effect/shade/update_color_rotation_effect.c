@@ -8,6 +8,13 @@
 #include "dungeon/effect/shade/color_cycling_sprite_burst.h"
 #include "shared/direction.h"
 
+enum {
+    COLOR_BURST_GROW_AND_MOVE = 0,
+    COLOR_BURST_PAUSE = 1,
+    COLOR_BURST_EMIT = 2,
+    COLOR_BURST_FINISH_ANIMATION = 3
+};
+
 
 /* Update the effect's color, rotation, growth, motion, and phase transitions. */
 void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, struct ObjectPosition *motion, SpriteFrameState *visual) {
@@ -19,14 +26,14 @@ void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, struct 
     s16 phase;
     s32 color_bias;
     s16 half_color;
-    s16 step;
+    s16 channel_bit;
     s32 velocity_y;
     s32 velocity_z;
     s32 opposite_angle;
     s32 position_x;
     s32 velocity_x;
     s32 opposite_bias;
-    s32 random_bias;
+    s32 roll;
     u16 wait_phase;
 
     effect->owner->child_updates++;
@@ -44,14 +51,14 @@ void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, struct 
     }
     half_color = color_bits / 2;
     visual->color.c.r = (color_bias >> 2) << 7;
-    step = half_color % 2;
-    visual->color.c.g = step * 128;
-    step = color_bits % 2;
-    visual->color.c.b = step * 128;
+    channel_bit = half_color % 2;
+    visual->color.c.g = channel_bit * COLOR_NEUTRAL_LEVEL;
+    channel_bit = color_bits % 2;
+    visual->color.c.b = channel_bit * COLOR_NEUTRAL_LEVEL;
     phase = effect->phase;
     wait_phase = effect->phase;
     switch (phase) {
-    case 0:
+    case COLOR_BURST_GROW_AND_MOVE:
         scale = (0x1400 / effect->duration) * effect->elapsed_ticks;
         visual->scale_x = visual->scale_y = scale;
         position_x = motion->x.v;
@@ -66,17 +73,17 @@ void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, struct 
         }
         effect->elapsed_ticks = 0; effect->phase++;
         return;
-    case 1:
+    case COLOR_BURST_PAUSE:
         if (effect->elapsed_ticks < 0xC) {
             return;
         }
         effect->phase = wait_phase + 1;
         effect->elapsed_ticks = 0;
         return;
-    case 2:
+    case COLOR_BURST_EMIT:
         create_dimmed_copy_effect(effect, motion, visual);
-        random_bias = rand();
-        angle = random_bias % 4096;
+        roll = rand();
+        angle = roll % ANGLE_FULL_TURN;
         create_random_rotation_effect(effect, motion, angle);
         opposite_angle = angle + ANGLE_HALF_TURN;
         opposite_bias = opposite_angle;
@@ -89,7 +96,7 @@ void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, struct 
         }
         effect->elapsed_ticks = 0; effect->phase++;
         return;
-    case 3:
+    case COLOR_BURST_FINISH_ANIMATION:
         if (visual->flags & SPRITE_ANIM_DONE) {
             NODE_MARK_REMOVE(effect);
         }

@@ -314,6 +314,12 @@
     "source": "src/dungeon/monster/kewne/update_kewne_parent_motion.c"
    }
   },
+  "dungeon/func_80D95000": {
+   "func_80170E68": {
+    "copy": "func_8016AE68",
+    "source": "src/dungeon/monster/dreamin/dispatch_dreamin_actions.c"
+   }
+  },
   "dungeon/func_80DA1000": {
    "func_80170E68": {
     "copy": "func_8015EE68",
@@ -619,6 +625,16 @@
    "func_80170AA4": {
     "copy": "func_8016AAA4",
     "source": "src/dungeon/monster/tyrant/update_tyrant_actor.c"
+   },
+   "func_80170F68": {
+    "copy": "func_8016AF68",
+    "source": "src/dungeon/monster/tyrant/update_dungeon_actor_behavior.c"
+   }
+  },
+  "dungeon/func_81060C04": {
+   "func_80170F68": {
+    "copy": "func_8016AF68",
+    "source": "src/dungeon/monster/tyrant/update_dungeon_actor_behavior.c"
    }
   },
   "dungeon/func_8106B000": {

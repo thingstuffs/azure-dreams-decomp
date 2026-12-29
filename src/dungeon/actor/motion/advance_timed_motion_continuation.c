@@ -6,7 +6,8 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/player/action_handlers_data.h"
 
-/* Advance the timed motion sequence and select its continuation when status flags allow. */
+/* Run the frog form's jump on the spot: wait, jump, and after landing, the animation and pending actions, give
+ * control back. */
 void update_player_frog_jump(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 owner_flags;

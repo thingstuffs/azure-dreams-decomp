@@ -10,20 +10,21 @@
 
 
 
-/* Chooses the next card operation and message callbacks from the selected slot header and table result. */
+/* Start copying only to an empty slot with at least three free blocks. Show the space warning for too little room or
+ * the overwrite warning for an occupied destination. */
 void card_dev_check_copy_destination(CardSaveOperationBody *base)
 {
     ObjectNodeHeader *node;
     s32 index;
-    s32 result;
+    s32 free_blocks;
 
     index = base->entry_index;
     node = NODE_HEADER(base);
     if (card_slot_header_cache[index].marker == 0) {
-        result = card_dev_get_remaining_block_summary();
+        free_blocks = card_dev_get_remaining_block_summary();
         node = 0;
         node = NODE_HEADER(base);
-        if (result < 3) {
+        if (free_blocks < 3) {
             base->completion_callback = card_dev_handle_load_and_manage_input;
             card_dev_show_insufficient_space_card_advice(node);
         } else {

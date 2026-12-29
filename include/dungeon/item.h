@@ -7,11 +7,14 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-/* Start of the uncached mirror of RAM. An item handler defers its work when the target is the player;
- * advance_category_action_callback then calls it again with the player's address in this mirror, so the
- * comparison with the player's pointer fails and `(u32)target < KSEG1_BASE` is false: the effect on the
- * player runs. For every other actor the test is true. */
-#define KSEG1_BASE 0xA0000000
+/* An item handler puts its work off when the target is the player (only feed_egg_to_monster does not ask).
+ * advance_category_action_callback then calls it again with ITEM_TARGET_RESUMED: the player's address in the uncached
+ * mirror of RAM. The comparison with the player's pointer fails this time and ITEM_TARGET_IS_RESUMED holds: the effect on
+ * the player runs. Every other actor comes with its plain address. */
+#define KSEG1_BASE 0xA0000000 /* start of the uncached mirror */
+#define ITEM_TARGET_RESUMED(target) ((ActorRecord *)((u32)(target) | KSEG1_BASE))
+#define ITEM_TARGET_IS_RESUMED(target) ((u32)(target) >= KSEG1_BASE)
+#define ITEM_TARGET_PLAIN(target) ((ActorRecord *)((u32)(target) & ~0x20000000)) /* the plain address again */
 
 typedef struct TerrainParticleEmitterBody {
     s16 origin_x;
@@ -36,7 +39,7 @@ typedef struct LinkedParticleEffectBody {
     ActorRecord *owner;     /* 0x00: the actor the controller was created for; its property_flags bits 1/4/2 select the red/green/blue channels */
     u8 pad_04[4];
     s16 state;              /* 0x08 */
-    u16 owner_facing;     /* 0x0A: copied from the owner's halfword at +0x2A */
+    u16 owner_facing;     /* 0x0A: the owner's facing, saved when the controller is created */
     s16 cycle;              /* 0x0C: advanced each update, wraps after 0x10; the draw adds it to the angle of each particle as two whole turns a count, so the ring does not turn */
     u8 hold_levels;         /* 0x0E: set when the progress count passes 0x40; full levels then stay full */
     u8 drawn_count;         /* 0x0F: the draw counts its quads here; an update that finds it zero removes the node */
@@ -63,8 +66,8 @@ struct ItemMenuPart;
 struct ItemMenuPart *create_item_window_chain(struct ItemMenuPart **parts);
 struct DungeonItemEntry;
 u8 *append_item_name_with_affixes(struct DungeonItemEntry *item, u8 *text);
-void create_view_color_flash(s32 payload, s16 trigger_event);
-void *find_pulunpa_in_ring(ActorRecord *entity);
+void create_view_color_flash(s32 target_color, s16 with_sound);
+struct ObjectNodeHeader *find_pulunpa_in_ring(ActorRecord *entity);
 s16 find_padded_rectangle(s32 pos_x, s32 pos_y);
 s32 get_direction_to_player(ObjectPosition *target);
 void advance_action_log_cursor(void);
@@ -83,7 +86,7 @@ void tick_monster_spawn_timer(void);
 s32 use_item_to_apply_poison(ActorRecord *entity, struct DungeonItemEntry *item, s16 action_type);
 
 void fade_cd_audio_fast(void);
-void create_terrain_particle_emitter(s16 tile_x, s16 tile_y, s16 initial_value);
+void create_terrain_particle_emitter(s16 tile_x, s16 tile_y, s16 facing);
 
 
 #include "dungeon/item/position.h"
@@ -111,7 +114,7 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
 struct ActionLogEntry *find_familiar_action_log_slot(s32 wanted_kind, s32 wanted_flag);
 struct MonsterResourceSlot *find_or_retain_sprite_resource_slot(s32 requested_id, s32 requested_type);
 
-s32 retain_spawn_resource(s32 entry_type, s16 entry_key);
+s32 retain_spawn_resource(s32 species, s16 slot_type);
 
 
 #include "shared/dungeon_item_entries.h"
@@ -120,25 +123,25 @@ s32 retain_spawn_resource(s32 entry_type, s16 entry_key);
 #include "shared/sprite_source.h"
 #include "dungeon/item/state.h"
 
-s32 use_item_to_restore_eyesight(ActorRecord *actor, DungeonItemEntry *item, s16 effect);
+s32 use_item_to_restore_eyesight(ActorRecord *actor, DungeonItemEntry *item, s16 action_type);
 
 void apply_actor_status_tint(s32 flags, SpriteColor *color);
 
-s16 can_reach_adjacent_tile_at_height(s16 x0, s16 y0, s16 check_param, s16 x1, s16 y1, s16 unused);
+s16 can_reach_adjacent_tile_at_height(s16 x0, s16 y0, s16 ground_height, s16 x1, s16 y1, s16 unused);
 ActorRecord *find_adjacent_actor(ActorRecord *entity, u16 x, u16 y);
 struct MonsterResourceSlot *find_monster_entry_by_type_and_id(s16 entry_id, s32 entry_type);
 struct DungeonRoomEntry;
-struct DungeonRoomEntry *get_active_room_entries(s16 entry_index);
-struct ObjectNodeHeader *create_item_window(struct ObjectNodeHeader *parent, s32 initial_value, char *text);
+struct DungeonRoomEntry *get_active_room_entries(s16 room_index);
+struct ObjectNodeHeader *create_item_window(struct ObjectNodeHeader *parent, s32 item_kind, char *text);
 ActorRecord *probe_directional_neighbor(ActorRecord *entity, s32 x, s32 y, u32 direction);
-u8 *identify_item_and_append_reveal_text(struct DungeonItemEntry *item, u8 *input_value);
+u8 *identify_item_and_append_reveal_text(struct DungeonItemEntry *item, u8 *text_cursor);
 void store_random_nibble(void);
-void *teleport_familiar_near_player(ActorRecord *actor, s16 action_arg);
+void *teleport_familiar_near_player(ActorRecord *actor, s16 familiar_slot);
 s16 are_tiles_adjacent_no_cross_room_diagonal(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);
 
 u8 *append_article_a_and_two_sevens(u8 *dst);
 void spawn_floor_monster_from_table(s32 spawn_mode);
-void tick_view_color_flash(ViewColorFlashState *state);
+void tick_view_color_flash(ViewColorFlashState *flash);
 
 s32 create_and_store_pending_actor_fade(void);
 
@@ -247,7 +250,6 @@ extern u8 resolved_item_effect_message[];
 void *find_compatible_adjacent_actor(ActorRecord *entity, u16 x, u16 y);
 void update_actors_player_awareness(s16 near_limit, s16 far_limit);
 
-extern u8 resolved_item_effect_message[];
 
 
 extern u8 egg_reversion_message[0x1E];
@@ -258,4 +260,6 @@ struct OwnerAttachedColorBody;
 struct ObjectPosition;
 struct SpriteFrameState;
 void update_owner_attached_color_effect(struct OwnerAttachedColorBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+struct DungeonItemEntry *select_item_record_pointer(s32 selector_id);
+
 #endif

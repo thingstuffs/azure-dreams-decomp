@@ -7,9 +7,9 @@
 
 extern DevkitServiceTable *devkit_page_trace_methods;
 
-extern u8 devkit_trace_kind_format[];
-extern u8 devkit_trace_source_kind_label[];
-extern u8 devkit_trace_copied_kind_label[];
-extern u8 devkit_trace_location_format[];
-extern u8 devkit_trace_source_filename[];
+extern char devkit_trace_kind_format[];
+extern char devkit_trace_source_kind_label[];
+extern char devkit_trace_copied_kind_label[];
+extern char devkit_trace_location_format[];
+extern char devkit_trace_source_filename[];
 #endif

@@ -13,7 +13,8 @@
 
 
 
-/* Slows directional motion, then recenters the entity on its tile. */
+/* The monster takes a hit: applies the HP change, makes it slide and returns it to its tile, or starts its defeat at
+ * zero HP. */
 void update_monster_recoil_toward_attacker(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
     s16 timer;

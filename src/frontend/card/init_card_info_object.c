@@ -9,12 +9,12 @@
 #include "frontend/card/server_aliases.h"
 
 /* Creates the card information panel, or resets it if active, for the given slot, with 21 entries; returns its node. */
-void *init_card_info_object(ObjectNodeHeader *owner, s32 info_value) {
+void *init_card_info_object(ObjectNodeHeader *owner, s32 selected_slot) {
     CardDevInfoNode *base;
-    CardDevSlotDetails *card_state;
+    CardDevSlotDetails *panel;
 
     base = &card_dev_info_object;
-    card_state = NODE_BODY(base);
+    panel = NODE_BODY(base);
     if (find_active_list_node_80047FD8(base) == 0) {
         base = initialize_scene_object_in_buffer_8003C714(0, base, 0x387);
         if (base == 0) {
@@ -25,13 +25,13 @@ void *init_card_info_object(ObjectNodeHeader *owner, s32 info_value) {
     } else {
         card_dev_refresh_info_object(base);
         card_dev_info_object.flags &= 0x7FFF;
-        bzero_8007BFE0(card_state, 0xDFC);
+        bzero_8007BFE0(panel, 0xDFC);
     }
-    card_state->selected_slot = info_value;
-    initialize_menu_primitive_entries(card_state, 0x15);
-    base->template_node = &card_state->template_node;
-    card_state->template_node.next = link_card_info_panel_entries(card_state->entries);
-    card_dev_initialize_slot_details(card_state, owner);
+    panel->selected_slot = selected_slot;
+    initialize_menu_primitive_entries(panel, 0x15);
+    base->template_node = &panel->template_node;
+    panel->template_node.next = link_card_info_panel_entries(panel->entries);
+    card_dev_initialize_slot_details(panel, owner);
     base->update_callback = 0;
     return base;
 }

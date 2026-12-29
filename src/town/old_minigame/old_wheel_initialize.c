@@ -30,22 +30,22 @@ void old_wheel_initialize(void)
     }
 
     object = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
-    /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null game pointer
-     * here; the low 64 KB is mapped on the console, so the store does not fault. */
+    /* BUG: Nothing here asks whether the game was allocated. With the node pool exhausted, retail stores through the
+     * null game pointer here; the low 64 KB is mapped on the console, so the store does not fault. */
     game->center = object;
     if (object != 0) {
-        void *setup_target;
+        void *scene;
         ObjectPosition *saved_state;
         BettingWheel *center;
-        void *setup_table;
+        void *bounds;
         s32 color;
 
         register_node_8003BC18(object, draw_linked_lit_meshes_8003D588);
         color = COLOR_NEUTRAL;
         center = NODE_BODY(object);
-        setup_target = &center->scene;
+        scene = &center->scene;
         saved_state = &center->target;
-        setup_table = old_wheel_center_bounds;
+        bounds = old_wheel_center_bounds;
         object_state = object->position;
         render_part = (LitMeshSprite *)object->sprite;
         object->update_callback = old_wheel_update_spin;
@@ -70,7 +70,7 @@ void old_wheel_initialize(void)
         object_state->z.v = 0;
         *saved_state = *object_state;
         center->interaction_script = interaction_script;
-        func_8023FA58(setup_target, saved_state, setup_table);
+        func_8023FA58(scene, saved_state, bounds);
     }
 
     child_index = 2;
@@ -80,15 +80,15 @@ void old_wheel_initialize(void)
         game->panels[child_index] = object;
         if (object != 0) {
             BettingPanel *panel;
-            void *setup_target;
-            void *setup_table;
+            void *scene;
+            void *bounds;
 
             panel = NODE_BODY(object);
-            setup_target = &panel->scene;
+            scene = &panel->scene;
             register_node_8003BC18(object, draw_linked_lit_meshes_8003D588);
             object_state = object->position;
             render_part = (LitMeshSprite *)object->sprite;
-            setup_table = betting_panel_trigger_bounds;
+            bounds = &betting_panel_trigger_bounds;
             object->update_callback = old_wheel_update_choice_panel;
             panel->game = game;
             panel->index = child_index;
@@ -110,7 +110,7 @@ void old_wheel_initialize(void)
             object_state->y.v = WORLD_UNITS(0x360);
             object_state->z.v = 0;
             panel->interaction_script = interaction_script;
-            func_8023FA58(setup_target, object_state, setup_table);
+            func_8023FA58(scene, object_state, bounds);
         }
         child_index--;
     }

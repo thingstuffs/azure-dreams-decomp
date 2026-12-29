@@ -9,12 +9,10 @@
 #include "dungeon/system.h"
 #include "dungeon/level/floor_flags.h"
 
-/* object_flag_block's first word, declared as a scalar: the struct member lets the stores change order. */
-
 /* After a delay shows the map marker, blends it to its color and shrinks it away, then applies its floor flags and
  * removes it. */
 void update_map_marker_reveal(MapMarkerRevealBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    u16 target_counter;
+    u16 scale;
     u16 *node_flags;
     s32 merged_flags;
 
@@ -38,10 +36,10 @@ void update_map_marker_reveal(MapMarkerRevealBody *body, ObjectPosition *unused_
             return;
         }
     } else {
-        target_counter = sprite->scale_x;
-        target_counter -= target_counter / body->ticks_left;
-        sprite->scale_x = target_counter;
-        sprite->scale_y = target_counter;
+        scale = sprite->scale_x;
+        scale -= scale / body->ticks_left;
+        sprite->scale_x = scale;
+        sprite->scale_y = scale;
         body->ticks_left--;
         if (body->ticks_left <= 0) {
             merged_flags = dungeon_floor_flags | body->floor_flags;

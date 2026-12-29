@@ -6,9 +6,7 @@
 #include "shared/position_views.h"
 #include "engine/node.h"
 #include "town/system.h"
-
-
-void D_80023E64(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+#include "town/system/object_hooks.h"
 
 #include "town/data.h"
 
@@ -21,7 +19,7 @@ void create_fixed_translucent_sprite(s32 user_data) {
 
     object = allocate_flagged_object_node(NODE_WITH_PLAIN_SPRITE | NODE_SPRITE_4);
     if (object != NULL) {
-        object->update_callback = D_80023E64;
+        object->update_callback = noop_user_data_object;
         instance_data = NODE_BODY(object);
         register_node(object, draw_linked_sprites);
         render_state = object->sprite;

@@ -17,10 +17,10 @@
 void update_golem_charge_sprite(CopiedRenderObjectBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
     SVECTOR offsets;
-    SpriteFrameState *object;
-    s32 copy_word_a;
+    SpriteFrameState *source_sprite;
+    s32 frames;
     s32 offset_mode;
-    struct SpritePartCommand *object_id;
+    struct SpritePartCommand *source_commands;
     s32 phase;
     u16 old_ticks;
     s32 signed_ticks;
@@ -33,10 +33,10 @@ void update_golem_charge_sprite(CopiedRenderObjectBody *body, ObjectPosition *po
 
     *position = *body->source_state;
 
-    object = body->render_data;
+    source_sprite = body->render_data;
     offset_mode = 0;
-    object_id = object->source;
-    if (get_sprite_attachment_offset(object_id, object,
+    source_commands = source_sprite->source;
+    if (get_sprite_attachment_offset(source_commands, source_sprite,
                       &offsets, offset_mode) != 0) {
         position->x.w.i += offsets.vx;
         position->y.w.i += offsets.vy;
@@ -45,8 +45,8 @@ void update_golem_charge_sprite(CopiedRenderObjectBody *body, ObjectPosition *po
 
     old_ticks = body->frames;
     phase = body->phase;
-    copy_word_a = old_ticks + 1;
-    body->frames = copy_word_a;
+    frames = old_ticks + 1;
+    body->frames = frames;
 
     switch (phase) {
     case 0:
@@ -60,7 +60,7 @@ void update_golem_charge_sprite(CopiedRenderObjectBody *body, ObjectPosition *po
         body->phase++;
         break;
     case 1:
-        signed_ticks = (s16)copy_word_a;
+        signed_ticks = (s16)frames;
         if (signed_ticks < 0x40) {
             return;
         }

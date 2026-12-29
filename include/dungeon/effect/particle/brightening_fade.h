@@ -33,7 +33,11 @@ s32 draw_chained_tile_fragments(BallisticTileFragmentBody *payload, struct Objec
 
 extern u8 terrain_effect_height_steps[][8];
 
-/* Texture command of the brightening terrain quads; the grid updater animates its U and V each frame. */
+/* Cleared when the tile grid spell begins. No load of it is known in any program of the disc. */
+extern s32 mt_burn_value_cleared_at_begin;
+
+/* Texture command of the brightening terrain quads; update_mt_burn_spell sets its U and V from frame_counter each
+ * frame. */
 extern SpritePartTexture bright_terrain_sprite_part;
 
 #endif

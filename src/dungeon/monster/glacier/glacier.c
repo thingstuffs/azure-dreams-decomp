@@ -9,8 +9,6 @@
 #include "shared/object_node.h"
 
 
-   /* The terrain-colliding sprite reads and writes its node header flags. */
-
 
 
 /* Updates effect motion and collision, grows its sprite, and flags expired effects. */

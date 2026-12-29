@@ -15,11 +15,10 @@ typedef struct ActorAbility {
     unsigned char stored_level; /* base ability level: raise_entity_level increments it for a monster's spell of its own element or of none (cap 99, then moves it toward 99 by (99 - level) / levels_left); apply_entity_effects derives effective_level from it for every slot whose id is nonzero */
 } ActorAbility;
 
-/* Twenty-four-byte species template at D_8006D168. init_monster_from_stats
- * copies +0..+0x13 to the actor and ORs the flag word at +0x14. The level-up
- * readers use the first six bytes and the signed EXP-reward halfword; ability
- * updates use three ID/effective/stored-level triples at +8..+0x10.
- * Initial zeroes at +7, +0xB..+0x10 and +0x17 are live field bytes, not padding. */
+/* Twenty-four-byte species template, an entry of species_base_stats. init_monster_from_stats copies +0..+0x13 to the
+ * actor and ORs the flag word at +0x14. The level-up readers use the first six bytes and the signed EXP-reward
+ * halfword; ability updates use three ID/effective/stored-level triples at +8..+0x10. Initial zeroes at +7,
+ * +0xB..+0x10 and +0x17 are live field bytes, not padding. */
 typedef struct MonsterInitialStats {
     /* 0x00 */ unsigned char attack;
     /* 0x01 */ unsigned char defense;
@@ -30,8 +29,8 @@ typedef struct MonsterInitialStats {
     /* 0x06 */ short exp_reward;
     /* 0x08 */ ActorAbility abilities[3];
     /* 0x11 */ unsigned char level;
-    /* 0x12 */ unsigned char unk_12;
-    /* 0x13 */ unsigned char unk_13; /* replaced with species ID by initialization */
+    /* 0x12 */ unsigned char ai_mode; /* as FamiliarRecord.ai_mode: enum FamiliarBehavior */
+    /* 0x13 */ unsigned char species; /* copied with the rest; init_monster_from_stats then stores the species of the call over the copy */
     /* 0x14 */ unsigned int flags;
 } MonsterInitialStats;
 

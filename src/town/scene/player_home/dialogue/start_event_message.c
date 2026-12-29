@@ -10,11 +10,11 @@
 /* In dispatch state 1, reserve the selected town sequence, advance the state and set F_sbs01_pad19; return 1, or 0 in
  * any other state. */
 s32 reserve_event_sequence_and_advance(void) {
-    TownEventArgumentPair16 *message;
+    TownEventArgumentPair16 *argument_pair;
 
     if (town_event_state->dispatchState == 1) {
-        message = select_event_data_table(0, town_event_state->selection_mode);
-        town_scene_root->services->town_seq_reserve(message->stream_index, message->sequence_command);
+        argument_pair = select_event_data_table(0, town_event_state->selection_mode);
+        town_scene_root->services->town_seq_reserve(argument_pair->stream_index, argument_pair->sequence_command);
         town_event_state->dispatchState++;
         set_script_flag_bit(F_sbs01_pad19);
         return 1;

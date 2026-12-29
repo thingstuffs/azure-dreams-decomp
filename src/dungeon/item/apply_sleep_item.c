@@ -26,7 +26,7 @@ s32 apply_sleep_item(ActorRecord *entity, DungeonItemEntry *item, s16 use_type) 
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
-    if ((u32)entity < KSEG1_BASE) {
+    if (!ITEM_TARGET_IS_RESUMED(entity)) {
         show_item_feeding_or_hit_message(entity, item, use_type);
         if (feed_actor_restore_mp(entity,
                           (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,

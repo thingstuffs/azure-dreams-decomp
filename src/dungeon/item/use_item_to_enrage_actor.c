@@ -24,19 +24,19 @@
 
 /* Uses an anger item: the player's use is deferred (returns 0). A monster that eats it may become angry; one that
  * refuses it drops it. */
-s32 use_item_to_enrage_actor(ActorRecord *actor, DungeonItemEntry *action, s16 action_type) {
+s32 use_item_to_enrage_actor(ActorRecord *actor, DungeonItemEntry *item, s16 action_type) {
     void *message;
     void *message_end;
 
     if (actor == dungeon_player_actor) {
-        ((PlayerRecord *)actor)->pending_item_action = action;
+        ((PlayerRecord *)actor)->pending_item_action = item;
         begin_player_eating(actor, &view_reference_entity, &reference_tile_object, actor);
         return 0;
     }
-    if ((u32)actor < KSEG1_BASE) {
-        show_item_feeding_or_hit_message(actor, action, action_type);
+    if (!ITEM_TARGET_IS_RESUMED(actor)) {
+        show_item_feeding_or_hit_message(actor, item, action_type);
         if (feed_actor_restore_mp(actor, (species_feed_gains[actor->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
-            place_actor_item(actor, action);
+            place_actor_item(actor, item);
             return 1;
         }
     }
@@ -59,7 +59,7 @@ s32 use_item_to_enrage_actor(ActorRecord *actor, DungeonItemEntry *action, s16 a
         clear_byte_and_advance(message_end);
         display_text_with_fullwidth_adjustment(message);
     }
-    clear_item_slot(action);
+    clear_item_slot(item);
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }

@@ -7,7 +7,7 @@
 
 /* Writes the next chunk of a bank's body to sound RAM. Returns the slot id once complete, -2 if more remains, -1 on
  * failure. */
-s32 write_sound_bank_chunk_to_spu(void *data, u32 read_size, s16 entry_id)
+s32 write_sound_bank_chunk_to_spu(void *data, u32 write_size, s16 entry_id)
 {
     s32 new_cursor;
     s32 end;
@@ -25,15 +25,15 @@ s32 write_sound_bank_chunk_to_spu(void *data, u32 read_size, s16 entry_id)
     SpuSetTransferStartAddr(entry->transfer.spu_address + sound_slot_transfer_cursor);
 
     remaining = entry->transfer.body_size - sound_slot_transfer_cursor;
-    if (remaining < read_size) {
-        read_size = remaining;
+    if (remaining < write_size) {
+        write_size = remaining;
     }
 
-    if (SpuWrite(data, read_size) != read_size) {
+    if (SpuWrite(data, write_size) != write_size) {
         return -1;
     }
 
-    new_cursor = sound_slot_transfer_cursor + read_size;
+    new_cursor = sound_slot_transfer_cursor + write_size;
     end = entry->transfer.body_size;
     sound_slot_transfer_cursor = new_cursor;
     if (new_cursor >= end) {

@@ -25,10 +25,10 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
     s16 input_facing;
     s16 settle_frames;
     u16 anim_flags;
-    ActorRecord *attachment;
+    ActorRecord *pushed_actor;
     ActorRecord *pushed;
     DungeonGlobalStatus *move_state;
-    u16 action_flags;
+    u16 turn_flags;
 
     switch (player->actor.action_phase) {
     case PLAYER_PUSH_IN_VAIN:
@@ -40,7 +40,7 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
             }
         } else {
             input_facing = resolve_player_input_facing(player->actor.action_count, &player->actor.action_work.player.input_flags, &actor->creature.facing);
-            if (input_facing == 0xFFF) {
+            if (input_facing == NO_INPUT_ANGLE) {
                 return;
             }
             if (FACING_DIRECTION(actor->creature.facing) == FACING_DIRECTION(input_facing)) {
@@ -61,10 +61,10 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
         }
         sprite->frameTable = player_push_frames;
         set_sprite_animation_frame(sprite, player_push_frames[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
-        attachment = player->carried_or_pushed_object;
-        attachment->creature.state_flags |= ACTOR_PUSH_PENDING;
-        attachment = player->carried_or_pushed_object;
-        attachment->creature.movement_facing = actor->creature.facing;
+        pushed_actor = player->carried_or_pushed_object;
+        pushed_actor->creature.state_flags |= ACTOR_PUSH_PENDING;
+        pushed_actor = player->carried_or_pushed_object;
+        pushed_actor->creature.movement_facing = actor->creature.facing;
         pushed = player->carried_or_pushed_object;
         pushed->creature.target = actor;
         player->actor.action_phase++;
@@ -81,7 +81,7 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
         if (move_state->movement_frames_left != 0) {
             s32 x_delta;
             s32 x_offset;
-            s32 delta_3;
+            s32 y_delta;
             s32 y_offset;
 
             x_delta = tile_origin(sprite->tile_x);
@@ -91,12 +91,12 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
             x_delta -= motion->x.w.i;
             motion->velocity_x.v = (x_delta
                 << 0x10) / move_state->movement_frames_left;
-            delta_3 = tile_origin(sprite->tile_y);
+            y_delta = tile_origin(sprite->tile_y);
             y_offset = dir_step_y[FACING_DIRECTION(actor->creature.facing)] * 0x10;
             y_offset += TILE_SIZE / 2;
-            delta_3 += y_offset;
-            delta_3 -= motion->y.w.i;
-            motion->velocity_y.v = (delta_3
+            y_delta += y_offset;
+            y_delta -= motion->y.w.i;
+            motion->velocity_y.v = (y_delta
                 << 0x10) / move_state->movement_frames_left;
         }
         if (!(move_state->movement_frames_left & 3)) {
@@ -140,9 +140,9 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         advance_party_turn_fractions(actor->creature.next_actor_header);
         advance_non_party_turn_fractions(actor->creature.next_actor_header);
-        action_flags = g_dungeon_status.flags;
-        action_flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
-        g_dungeon_status.flags = action_flags;
+        turn_flags = g_dungeon_status.flags;
+        turn_flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
+        g_dungeon_status.flags = turn_flags;
         player->actor.action_callback.player_handler = handle_player_input;
         return;
     default:

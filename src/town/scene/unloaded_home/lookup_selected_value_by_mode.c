@@ -8,11 +8,11 @@
 
 /* Returns the speaker's response: the player's follows scene_choice_index, anyone else's comes from the lookup
  * table. */
-void *get_choice_or_person_response(SceneObjectSet *lookupInput, s32 unused, s32 person_id) {
+void *get_choice_or_person_response(SceneObjectSet *set, s32 unused, s32 person_id) {
     void *result;
 
     if (person_id != TOWN_PERSON_PLAYER) {
-        result = update_entry_flags_and_get_response(scene_mode_lookup_response_entries, scene_mode_lookup_required_flags, lookupInput, person_id);
+        result = update_entry_flags_and_get_response(scene_mode_lookup_response_entries, scene_mode_lookup_required_flags, set, person_id);
     } else {
         result = choice_mode_response_pointers[scene_choice_index];
     }

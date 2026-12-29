@@ -3,7 +3,7 @@
 #include "town/scene.h"
 #include "town/scene/event.h"
 
-/* Clear the selected entry (0xFF), advance to the next enabled entry and return what that advance returns. */
+/* Restart the list (index 0xFF), advance to the first enabled entry and return what that advance returns. */
 #include "town/scene/event_selection_g00721.h"
 
 s32 reset_event_selection_and_advance(void) {

@@ -16,12 +16,12 @@
 /* Start Death's next queued path step, moving it on the tile map and timing the walk; a step onto its own tile raises
  * its ground height. */
 void advance_entity_path_state(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 distance;
+    s32 tile_mask;
     s32 flags;
     s32 old_x;
     s32 old_y;
     s32 step_count;
-    u16 energy;
+    u16 ground_height;
 
     if ((s8)actor->creature.movement_queue_state <= 0) {
         return;
@@ -36,18 +36,18 @@ void advance_entity_path_state(ActorRecord *body, ObjectPosition *unused_positio
 
     if (sprite->tile_x == actor->creature.path_x[actor->creature.action_param] &&
         sprite->tile_y == actor->creature.path_y[actor->creature.action_param]) {
-        energy = actor->creature.ground_height; body->height_offset.parts.high += 0x20;
-        actor->creature.ground_height = energy - 0x20; actor->creature.action_param++;
+        ground_height = actor->creature.ground_height; body->height_offset.parts.high += 0x20;
+        actor->creature.ground_height = ground_height - 0x20; actor->creature.action_param++;
     } else {
         flags = actor->creature.state_flags;
         old_x = sprite->tile_x;
         old_y = sprite->tile_y;
-        distance = TILE_OTHER_SIDE_COUNT_MASK;
+        tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
         if (flags & ACTOR_PLAYER_SIDE) {
-            distance = TILE_PLAYER_SIDE_COUNT_MASK;
+            tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
 
-        update_map_cell_flags_with_item_limit(old_x, old_y, distance);
+        update_map_cell_flags_with_item_limit(old_x, old_y, tile_mask);
 
         sprite->tile_x = actor->creature.path_x[actor->creature.action_param];
         sprite->tile_y = actor->creature.path_y[actor->creature.action_param];

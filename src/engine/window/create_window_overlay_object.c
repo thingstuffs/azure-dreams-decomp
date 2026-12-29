@@ -15,7 +15,7 @@
 
 /* Link the menu overlay to the window, clear the image and select the mode-specific draw parameters. */
 void create_window_overlay_object(ObjectNodeHeader *node_addr, WindowModel *display, MessageWindowImage *image, WindowObjectBody *parent,
-                                  s32 option, ScriptController *owner) {
+                                  s32 child_index, ScriptController *owner) {
     ObjectNodeHeader *node;
     WindowOverlayBody *overlay;
     SpriteFrameState *render_data;
@@ -29,7 +29,7 @@ void create_window_overlay_object(ObjectNodeHeader *node_addr, WindowModel *disp
     render_data = node->sprite;
     overlay->head.parent = &parent->head;
     overlay->head.active = 1;
-    overlay->head.index = option;
+    overlay->head.index = child_index;
     ClearImage(&image->rect, 0, 0, 0);
 
     init_unit_scale_record(display, parent->head.draw.render.model);

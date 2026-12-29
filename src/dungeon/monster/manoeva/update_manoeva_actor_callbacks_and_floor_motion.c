@@ -24,13 +24,14 @@ struct SpriteFrameState;
 void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ActorRecord *actor = body;
-    s16 direction_index;
+    s16 previous_turn_updates;
+    s16 view_direction;
     s32 direction;
     ActorActionHandler callback;
-    u16 monster_flags;
+    u16 sprite_flags;
     s16 floor_height;
-    s16 actor_height;
-    u8 entity_kind;
+    s16 ground_height;
+    u8 action_id;
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         ActorActionHandler early_callback;
@@ -44,9 +45,9 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
         return;
     }
 
-    direction_index = body->creature.pending_turn_updates;
-    entity_kind = body->action_id;
-    if (entity_kind != 0x17 && entity_kind != 0x19) {
+    previous_turn_updates = body->creature.pending_turn_updates;
+    action_id = body->action_id;
+    if (action_id != 0x17 && action_id != 0x19) {
         if (refresh_actor_facing_and_lifecycle(body, position, sprite, body) != 0) {
             return;
         }
@@ -59,27 +60,27 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
 
     manoeva_callbacks[body->action_id](body, position, sprite, actor);
 
-    if (direction_index != actor->creature.pending_turn_updates) {
+    if (previous_turn_updates != actor->creature.pending_turn_updates) {
         try_move_actor_to_valid_position(body, position, sprite, actor);
     }
 
-    monster_flags = sprite->flags;
-    if (!(monster_flags & SPRITE_OFFSCREEN)) {
+    sprite_flags = sprite->flags;
+    if (!(sprite_flags & SPRITE_OFFSCREEN)) {
         s32 direction_sector;
 
         direction_sector =
             (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
         direction = direction_sector & DIRECTION_MASK;
-        direction_index = direction;
+        view_direction = direction;
 
-        if (body->sprite_direction != direction_index) {
-            u8 *direction_tiles = sprite->frameTable;
-            set_sprite_group_frame(sprite, direction_tiles[direction_index],
+        if (body->sprite_direction != view_direction) {
+            u8 *direction_frames = sprite->frameTable;
+            set_sprite_group_frame(sprite, direction_frames[view_direction],
                           sprite->frame_index);
             body->sprite_direction = direction;
         }
 
-        if (dir_sprite_flag[direction_index] != 0) {
+        if (dir_sprite_flag[view_direction] != 0) {
             sprite->flags |= SPRITE_FLIP_X;
         } else {
             sprite->flags &= ~SPRITE_FLIP_X;
@@ -96,7 +97,7 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
         apply_actor_status_tint(actor->creature.state_flags, &sprite->color);
     } else {
         sprite->flags =
-            (monster_flags & SPRITE_ANIM_PAUSED) ? (monster_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (monster_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
+            (sprite_flags & SPRITE_ANIM_PAUSED) ? (sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
     }
 
     position->x.v += position->velocity_x.v;
@@ -115,11 +116,11 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
         floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                               actor->creature.ground_height - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
-            actor_height = actor->creature.ground_height;
-            if (body->height_offset.parts.high + actor_height < floor_height) {
+            ground_height = actor->creature.ground_height;
+            if (body->height_offset.parts.high + ground_height < floor_height) {
                 actor->creature.state_flags &= ~ACTOR_GROUNDED;
             } else {
-                if (floor_height >= actor_height) {
+                if (floor_height >= ground_height) {
                     body->height_offset.value = 0;
                 } else {
                     body->height_offset.parts.high = floor_height - actor->creature.ground_height;

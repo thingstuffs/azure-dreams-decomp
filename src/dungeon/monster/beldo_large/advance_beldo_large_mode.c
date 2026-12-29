@@ -2,8 +2,7 @@
 #include "dungeon/monster/beldo_large_data.h"
 #include "dungeon/monster/beldo_large.h"
 
-/* Clears the Beldo script data timer and advances its mode by one. */
 void advance_scripted_kewne_action(void) {
-    ActorRecord *state = NODE_BODY(beldo_script_node);
-    state->action_timer = 0; state->action_id++;
+    ActorRecord *actor = NODE_BODY(beldo_script_node);
+    actor->action_timer = 0; actor->action_id++;
 }

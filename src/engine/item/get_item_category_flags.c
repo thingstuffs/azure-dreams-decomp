@@ -6,14 +6,15 @@
 #include "engine/item.h"
 #include "engine/item/category_tables_data.h"
 
-/* Returns category-dependent item flags in SCENE_CATEGORY_DUNGEON. */
+/* Return the identification flags for the item's category in the dungeon, or zero outside it. Balls can report both
+ * an unknown name and an unidentified item. */
 s32 get_dungeon_item_identification_flags(DungeonItemEntry *item)
 {
     ItemCategory *categories;
     ItemCategory *category;
     s32 item_flags;
     u8 kind;
-    s32 category_index;
+    s32 record_flags;
     u16 category_id;
     if (runtime_dispatch_mode_alias[0] != SCENE_CATEGORY_DUNGEON) {
         return 0;
@@ -35,9 +36,9 @@ s32 get_dungeon_item_identification_flags(DungeonItemEntry *item)
     if (category->record_format != 0) {
         return 0;
     }
-    category_index = category->records.full[item->subtype].flags;
-    category_index &= ITEM_NAME_UNKNOWN;
-    category_index <<= 16;
-    category_index >>= 16;
-    return category_index;
+    record_flags = category->records.full[item->subtype].flags;
+    record_flags &= ITEM_NAME_UNKNOWN;
+    record_flags <<= 16;
+    record_flags >>= 16;
+    return record_flags;
 }

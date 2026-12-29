@@ -29,14 +29,13 @@
 #include "dungeon/actor/state_ids.h"
 
 
-/* Advances an actor's item action, spawning its visual effect and restoring idle state. */
-/* Starts a targeted spell, creates a directional sprite copy at frame 3, signals it at frame 19, then
- * updates status. */
+/* Runs U-Boat's spell: casts the chosen ability, adds a sprite copy on the third tick, lets the spell go at the
+ * nineteenth or when the frames end, then ends the action. */
 void update_u_boat_spell_cast(ActorRecord *actor_state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s16 use_player;
     ActorAbility *ability;
-    s32 offset_x;
+    s32 tile_y;
 
     use_player = 0;
     switch (actor_state->action_phase) {
@@ -83,20 +82,18 @@ void update_u_boat_spell_cast(ActorRecord *actor_state, ObjectPosition *motion, 
         }
 
         if (ability->id != 0) {
-            s32 use_player_test;
             ActorRecord *linked_actor;
 
             actor_state->action_state_flags &= ~ACTION_SPELL_RELEASED;
-            use_player_test = use_player;
-            if (use_player_test != 0) {
+            if (use_player != 0) {
                 SpriteFrameState *linked_sprite;
 
                 linked_actor = primary_actor_record;
                 actor->creature.target = linked_actor;
                 linked_sprite = NODE_HEADER(linked_actor)->sprite;
                 actor->creature.target_tile_x = linked_sprite->tile_x;
-                offset_x = linked_sprite->tile_y;
-                actor->creature.target_tile_y = offset_x;
+                tile_y = linked_sprite->tile_y;
+                actor->creature.target_tile_y = tile_y;
             } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
                 linked_actor = actor->creature.target;
                 if (linked_actor != 0) {
@@ -104,11 +101,11 @@ void update_u_boat_spell_cast(ActorRecord *actor_state, ObjectPosition *motion, 
 
                     linked_sprite = NODE_HEADER(linked_actor)->sprite;
                     actor->creature.target_tile_x = linked_sprite->tile_x;
-                    offset_x = linked_sprite->tile_y;
-                    actor->creature.target_tile_y = offset_x;
+                    tile_y = linked_sprite->tile_y;
+                    actor->creature.target_tile_y = tile_y;
                 }
             } else {
-                s32 offset_y;
+                s32 abs_y;
 
                 s32 abs_x;
                 actor->creature.target = scan_actor_along_heading(actor,
@@ -116,9 +113,9 @@ void update_u_boat_spell_cast(ActorRecord *actor_state, ObjectPosition *motion, 
                                        sprite->tile_y,
                                        actor->creature.facing, SPELL_CAST_SCAN_TILES);
                 abs_x = abs(actor->creature.target_tile_x);
-                offset_y = abs(actor->creature.target_tile_y);
+                abs_y = abs(actor->creature.target_tile_y);
                 actor->creature.target_tile_x = abs_x;
-                actor->creature.target_tile_y = offset_y;
+                actor->creature.target_tile_y = abs_y;
             }
 
             if (create_actor_spell_effect(actor, ability, use_player,
@@ -159,12 +156,9 @@ void update_u_boat_spell_cast(ActorRecord *actor_state, ObjectPosition *motion, 
 
             effect = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
             if (effect != 0) {
-                ActorItemActionEffectBody *effect_state;
+                UBoatSpellEffectBody *effect_state;
                 SpriteFrameState *effect_sprite;
                 ObjectPosition *effect_pos;
-                u8 *anim_table;
-                u8 *anim_entry;
-                s8 *height_offsets;
                 s32 direction_index;
 
                 effect_state = NODE_BODY(effect);
@@ -179,15 +173,11 @@ void update_u_boat_spell_cast(ActorRecord *actor_state, ObjectPosition *motion, 
                     COLOR_NEUTRAL_LEVEL;
                 register_node(effect, project_sprite_chain);
 
-                anim_table = u_boat_item_action_effect_direction_frames;
-                effect_sprite->frameTable = anim_table;
-                anim_entry = &anim_table[VIEW_DIRECTION(actor->creature.facing)];
-                select_sprite_entry(effect_sprite, *anim_entry, 0);
+                SELECT_VIEW_FRAMES(effect_sprite, uboat_spell_effect_direction_frames, actor->creature.facing);
                 effect_sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
 
                 direction_index = VIEW_DIRECTION(actor_state->creature.facing);
-                height_offsets = view_direction_depth_biases;
-                effect_sprite->depth_bias = -(height_offsets[direction_index] * 4);
+                effect_sprite->depth_bias = -(view_direction_depth_biases[direction_index] * 4);
                 effect_state->direction_index =
                     FACING_DIRECTION(actor_state->creature.facing);
                 effect_state->facing_angle = actor_state->creature.facing;
@@ -200,13 +190,8 @@ void update_u_boat_spell_cast(ActorRecord *actor_state, ObjectPosition *motion, 
         }
 
         if (actor_state->action_timer == 0x10) {
-            u8 *anim_table;
-            s32 direction_index;
-
-            anim_table = uboat_default_frames;
-            sprite->frameTable = anim_table;
-            direction_index = VIEW_DIRECTION(actor->creature.facing);
-            select_sprite_entry(sprite, anim_table[direction_index], 3);
+            sprite->frameTable = uboat_direction_frames;
+            select_sprite_entry(sprite, uboat_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 3);
             if (actor_state->tail.scratch.u_boat.state == 0) {
                 create_owner_linked_directional_object(actor_state, motion, sprite);
             }
@@ -227,18 +212,13 @@ void update_u_boat_spell_cast(ActorRecord *actor_state, ObjectPosition *motion, 
     }
 
     case ACTOR_HELD_SPELL_FINISH:
-    {
-        DungeonGlobalStatus *action_status;
-
-        action_status = &g_dungeon_status;
-        if (action_status->active_actor != 0) {
+        if (g_dungeon_status.active_actor == 0) {
+            actor_state->action_timer = 0;
+        }
+        if (g_dungeon_status.active_actor != 0) {
             return;
         }
-        actor_state->action_timer = 0;
-        if (action_status->active_actor != 0) {
-            return;
-        }
-        action_status->activity_counts.parts.pending_action_count--;
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor_state->action_callback.handler = update_actor_turn_and_action;
         advance_status_timers(actor);
         actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
@@ -246,6 +226,5 @@ void update_u_boat_spell_cast(ActorRecord *actor_state, ObjectPosition *motion, 
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;
-    }
     }
 }

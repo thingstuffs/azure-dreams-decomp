@@ -1,4 +1,4 @@
-/* Refresh paired object components and their high flags. */
+/* Closing the storage item menu. */
 #include "town/shop/object_component_refresh_g00626.h"
 #include "engine/item.h"
 #include "shared/object_flags.h"

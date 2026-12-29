@@ -4,8 +4,8 @@
 struct TownPlayerRecord;
 
 
-/* Calls dispatch_selected_entry_if_nonzero with the input value and global context. */
+/* Gives the town player the direction frames listed for its current sprite mode, if there are any. */
 void set_player_direction_frames(u8 **entries) {
-    struct TownPlayerRecord *context = &town_player_record;
-    dispatch_selected_entry_if_nonzero(entries, context, NODE_HEADER(context)->sprite);
+    struct TownPlayerRecord *player = &town_player_record;
+    dispatch_selected_entry_if_nonzero(entries, player, NODE_HEADER(player)->sprite);
 }

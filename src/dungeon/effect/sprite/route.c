@@ -26,25 +26,14 @@
 #include "shared/actor_property_flags.h"
 #include "shared/dir_step.h"
 
+enum { STAR_PARTS_IDLE = 0 };
+
 void (*const dungeon_18ee800_entry)(ChasingStarSpellBody *, ObjectPosition *, SpriteFrameState *) = update_leblind_spell;
 const SpriteDirectionSteps sprite_route_direction_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
-/* Project each
- * node in
- * the routed
- * chain,
- * scale its
- * tile color
- * and link
- * the tile
- * and
- * draw-mode packet
- * into its
- * depth bucket. */
 
-   /* Project linked nodes and enqueue shaded point primitives with their draw modes. */
 s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_coords)
 {
-    GameWork *state_page;
+    GameWork *game_work;
     SpriteQuadScratch *scratch;
     GpuContext *render_state;
     GpuContext *final_state;
@@ -52,13 +41,13 @@ s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_
     PointPacket *packet;
     PointRecord *node;
     ObjectPosition *coords;
-    ObjectNodeHeader *prev_entry;
+    ObjectNodeHeader *next_node;
     u32 depth_index;
     u16 coord_x;
 
     node = start_node;
     coords = start_coords;
-    state_page = &g_game_work;
+    game_work = &g_game_work;
     render_state = g_game_work.draw_buffer;
     scratch = SPRITE_SCRATCH;
 
@@ -93,9 +82,9 @@ s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_
             color_or_tpage = packet->color.c.b * node->brightness;
             if (color_or_tpage < 0) {
                 color_or_tpage += 0xFF;
-                texture_depth = 0;
+                texture_depth = TEXTURE_4BIT;
             } else {
-                texture_depth = 0;
+                texture_depth = TEXTURE_4BIT;
             }
             blend_mode = BLEND_RATE_ADD;
             packet->color.c.b = color_or_tpage >> 8;
@@ -115,15 +104,15 @@ s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_
             addPrim(&scratch->ordering_table[scratch->sort_depth], mode_packet);
         }
 
-        prev_entry = NODE_HEADER(node)->chain_next;
-        node = NODE_BODY(prev_entry);
-        if (prev_entry == 0) {
+        next_node = NODE_HEADER(node)->chain_next;
+        node = NODE_BODY(next_node);
+        if (next_node == 0) {
             break;
         }
-        coords = prev_entry->position;
+        coords = next_node->position;
     }
 
-    final_state = state_page->draw_buffer;
+    final_state = game_work->draw_buffer;
     packet_end = scratch->packet_cursor;
     final_state->packetCursor = packet_end;
     return 0;
@@ -131,7 +120,7 @@ s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_
 
 
 /* Lets the point sink while it is above the ground, dims it and removes it when its brightness runs out. */
-void advance_jittered_effect_toward_terrain(PointRecord *object_data, ObjectPosition *position)
+void advance_jittered_effect_toward_terrain(PointRecord *point, ObjectPosition *position)
 {
     u16 x;
     u16 y;
@@ -151,9 +140,9 @@ void advance_jittered_effect_toward_terrain(PointRecord *object_data, ObjectPosi
         position->z.v += 0x20000 + (random_value & 0xFFF);
     }
 
-    object_data->brightness -= 8;
-    if (object_data->brightness <= 0) {
-        NODE_MARK_REMOVE(object_data);
+    point->brightness -= 8;
+    if (point->brightness <= 0) {
+        NODE_MARK_REMOVE(point);
     }
 }
 
@@ -164,16 +153,16 @@ void advance_jittered_effect_toward_terrain(PointRecord *object_data, ObjectPosi
 /* Creates an object at a randomized offset from the source and initializes its fields. */
 void create_jittered_terrain_seeking_point(
     ObjectNodeHeader *source,
-    s16 field_34,
-    s32 field_28,
-    s16 field_52,
+    s16 direction,
+    s32 point_color,
+    s16 brightness,
     s16 offset_x,
     s16 offset_y,
     s16 offset_z)
 {
-    u32 color = field_28;
+    u32 color = point_color;
     ObjectNodeHeader *object_cursor;
-    PointRecord *fields;
+    PointRecord *point;
     s32 jitter_x;
     s32 jitter_y;
     s32 jitter_z;
@@ -183,7 +172,7 @@ void create_jittered_terrain_seeking_point(
     s16 position_x;
     s16 position_y;
     s16 position_z;
-    void *init_data;
+    void *draw_callback;
     ObjectPosition *dest_x;
     ObjectPosition *dest_y;
     ObjectPosition *dest_z;
@@ -208,19 +197,19 @@ void create_jittered_terrain_seeking_point(
         dest_y->y.w.i = position_y;
 
         jitter_z = rand();
-        init_data = project_linked_shaded_points;
+        draw_callback = project_linked_shaded_points;
         jitter_z &= 0x1F;
         position_z = source->position->z.w.i;
-        fields = NODE_BODY(object_cursor);
+        point = NODE_BODY(object_cursor);
         dest_z = object_cursor->position;
         position_z += jitter_z;
         bias_z = offset_z - 0x10;
         position_z += bias_z;
         dest_z->z.w.i = position_z;
-        fields->direction = field_34;
-        fields->brightness = field_52;
-        register_node(object_cursor, init_data);
-        fields->color = color;
+        point->direction = direction;
+        point->brightness = brightness;
+        register_node(object_cursor, draw_callback);
+        point->color = color;
     }
 }
 
@@ -336,10 +325,23 @@ void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *body, ObjectP
 
 
 
-/* Per-frame chasing-star step: drift toward the player, steer around the map and spawn the two trailing sprites. */
+static __inline__ void configure_star_trail(SpriteFrameState *sprite, SpriteFrameState *gfx,
+                                            ChasingStarEffectBody *trail, s32 depth_bias, SpritePartTexture *part) {
+    sprite->scale_x = sprite->scale_y = ONE;
+    sprite->depth_bias = depth_bias;
+    sprite->color.c.r = gfx->color.c.r;
+    sprite->color.c.g = gfx->color.c.g;
+    sprite->color.c.b = gfx->color.c.b;
+    sprite->angle_z = rand() & ANGLE_MASK;
+    trail->part = *part;
+    sprite->source = &trail->part;
+}
+
+/* Per-frame chasing-star step: fly at the caster's target and try to confuse it, or
+ * fly straight ahead for up to 32 steps without one, and spawn the two trailing sprites. */
 void update_chasing_star_and_try_confusion(ChasingStarMotionBody *star_body, ObjectPosition *pos, SpriteFrameState *gfx)
 {
-    ObjectPosition *star;
+    ObjectPosition *target_position;
     ActorRecord *caster;
     ObjectNodeHeader *obj;
     SpriteFrameState *sprite;
@@ -352,13 +354,13 @@ void update_chasing_star_and_try_confusion(ChasingStarMotionBody *star_body, Obj
     linked_point_effect_updated[0] = 1;
     caster = star_body->caster;
     if (star_body->phase == 0) {
-        s32 rv;
+        s32 roll;
 
         loop_count = 0;
         spawn_jittered_star_point:
-        rv = rand();
+        roll = rand();
         node_or_body = NODE_HEADER(star_body);
-        create_jittered_terrain_seeking_point(node_or_body, star_body->direction, 0xC0C0C0, (rv & 0xFF) | 0x80, 0,
+        create_jittered_terrain_seeking_point(node_or_body, star_body->direction, 0xC0C0C0, (roll & 0xFF) | 0x80, 0,
             0, 0);
         loop_count++;
         if (loop_count < 4) goto spawn_jittered_star_point;
@@ -368,44 +370,40 @@ void update_chasing_star_and_try_confusion(ChasingStarMotionBody *star_body, Obj
             return;
         }
         if (star_body->has_target != 0) {
-            s32 d_3;
-            s32 aw_2;
-            s32 d_4;
-            s32 aw_5;
-            s32 d_5;
-            s32 aw_6;
-            s32 d_6;
-            s16 a2v;
-            s16 a1v;
-            star = NODE_HEADER(star_body->target)->position;
-            if (pos->z.v < star->z.v - 0x800000) {
+            s32 offset_x;
+            s32 axis_distance;
+            s32 offset_y;
+            s32 distance_x;
+            s32 distance_y;
+            s16 star_coord;
+            s16 target_coord;
+            target_position = NODE_HEADER(star_body->target)->position;
+            if (pos->z.v < target_position->z.v - 0x800000) {
                 star_body->velocity_z /= 2;
             }
-            d_3 = pos->x.w.i - star->x.w.i;
-            if (abs(d_3) < 8) {
+            offset_x = pos->x.w.i - target_position->x.w.i;
+            if (abs(offset_x) < 8) {
                 if (abs(star_body->velocity_x) > 0x40000) {
                     star_body->velocity_x /= 2;
                 }
             } else if (star_body->velocity_x == 0) {
-                star_body->velocity_x = d_3 > 0 ? -0x200000 : 0x200000;
+                star_body->velocity_x = offset_x > 0 ? -0x200000 : 0x200000;
             }
-            d_4 = pos->y.w.i - star->y.w.i;
-            if (abs(d_4) < 8) {
+            offset_y = pos->y.w.i - target_position->y.w.i;
+            if (abs(offset_y) < 8) {
                 if (abs(star_body->velocity_y) > 0x40000) {
                     star_body->velocity_y /= 2;
                 }
             } else if (star_body->velocity_y == 0) {
-                star_body->velocity_y = d_4 > 0 ? -0x200000 : 0x200000;
+                star_body->velocity_y = offset_y > 0 ? -0x200000 : 0x200000;
             }
-            a2v = pos->x.w.i;
-            d_5 = pos->x.w.i;
-            a1v = star->x.w.i;
-            d_5 -= star->x.w.i;
-            aw_5 = (d_5 >= 0) ? d_5 : (0 - d_5);
-            if (aw_5 >= 0xC1) {
+            star_coord = pos->x.w.i;
+            target_coord = target_position->x.w.i;
+            distance_x = abs(star_coord - target_coord);
+            if (distance_x >= 0xC1) {
                 pos->x.v += star_body->velocity_x;
-            } else if (aw_5 >= 4) {
-                pos->x.v += (star_body->velocity_x * aw_5) / 192;
+            } else if (distance_x >= 4) {
+                pos->x.v += (star_body->velocity_x * distance_x) / 192;
             } else if (star_body->target_tile_x != star_body->caster_tile_x) {
                 star_body->phase = 1;
                 star_body->counter = 0;
@@ -413,26 +411,24 @@ void update_chasing_star_and_try_confusion(ChasingStarMotionBody *star_body, Obj
             if (star_body->target_tile_x != star_body->caster_tile_x) {
                 s32 v = star_body->velocity_x;
                 if (v > 0) {
-                    if (a1v <= a2v) {
+                    if (target_coord <= star_coord) {
                         star_body->phase = 1;
                         star_body->counter = 0;
                     }
                 } else if (v < 0) {
-                    if (a2v <= a1v) {
+                    if (star_coord <= target_coord) {
                         star_body->phase = 1;
                         star_body->counter = 0;
                     }
                 }
             }
-            a2v = pos->y.w.i;
-            d_6 = pos->y.w.i;
-            a1v = star->y.w.i;
-            d_6 -= star->y.w.i;
-            aw_6 = (d_6 >= 0) ? d_6 : (0 - d_6);
-            if (aw_6 >= 0xC1) {
+            star_coord = pos->y.w.i;
+            target_coord = target_position->y.w.i;
+            distance_y = abs(star_coord - target_coord);
+            if (distance_y >= 0xC1) {
                 pos->y.v += star_body->velocity_y;
-            } else if (aw_6 >= 4) {
-                pos->y.v += (star_body->velocity_y * aw_6) / 192;
+            } else if (distance_y >= 4) {
+                pos->y.v += (star_body->velocity_y * distance_y) / 192;
             } else if (star_body->target_tile_y != star_body->caster_tile_y) {
                 star_body->phase = 1;
                 star_body->counter = 0;
@@ -440,29 +436,29 @@ void update_chasing_star_and_try_confusion(ChasingStarMotionBody *star_body, Obj
             if (star_body->target_tile_y != star_body->caster_tile_y) {
                 s32 v = star_body->velocity_y;
                 if (v > 0) {
-                    if (a1v <= a2v) {
+                    if (target_coord <= star_coord) {
                         star_body->phase = 1;
                         star_body->counter = 0;
                     }
                 } else if (v < 0) {
-                    if (a2v <= a1v) {
+                    if (star_coord <= target_coord) {
                         star_body->phase = 1;
                         star_body->counter = 0;
                     }
                 }
             }
             if (star_body->velocity_x != 0) {
-                a2v = pos->x.w.i;
-                a1v = star->x.w.i;
+                star_coord = pos->x.w.i;
+                target_coord = target_position->x.w.i;
             } else {
-                a2v = pos->y.w.i;
-                a1v = star->y.w.i;
+                star_coord = pos->y.w.i;
+                target_coord = target_position->y.w.i;
             }
-            aw_2 = abs(a2v - a1v);
-            if (aw_2 >= 0xC1) {
+            axis_distance = abs(star_coord - target_coord);
+            if (axis_distance >= 0xC1) {
                 pos->z.v += star_body->velocity_z;
-            } else if (aw_2 >= 4) {
-                pos->z.v += (star_body->velocity_z * aw_2) / 192;
+            } else if (axis_distance >= 4) {
+                pos->z.v += (star_body->velocity_z * axis_distance) / 192;
             }
         } else {
             star_body->steps_left--;
@@ -531,10 +527,10 @@ void update_chasing_star_and_try_confusion(ChasingStarMotionBody *star_body, Obj
                 sprite->tpage_abr = 0;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 motion = obj->position;
-                star = NODE_HEADER(star_body->target)->position;
-                motion->x.w.i = star->x.w.i + ((rand() & 0x1F) - 0x10);
-                motion->y.w.i = star->y.w.i + ((rand() & 0x1F) - 0x10);
-                motion->z.w.i = star->z.w.i - (u8)((rand() & 0x3F) + 0x20);
+                target_position = NODE_HEADER(star_body->target)->position;
+                motion->x.w.i = target_position->x.w.i + ((rand() & 0x1F) - 0x10);
+                motion->y.w.i = target_position->y.w.i + ((rand() & 0x1F) - 0x10);
+                motion->z.w.i = target_position->z.w.i - (u8)((rand() & 0x3F) + 0x20);
                 sprite = obj->sprite;
                 sprite->scale_y = sprite->scale_x = ONE / 2;
                 growing->velocity_z = rand() - 0x20000;
@@ -549,10 +545,10 @@ void update_chasing_star_and_try_confusion(ChasingStarMotionBody *star_body, Obj
             star_body->phase++;
             if (try_reflect_spell_with_mirror(caster->creature.target, ACTOR_ELEMENT_WATER, caster) == 0) {
                 s16 random_bonus = (generate_random_value() & 3) + 2;
-                s32 value = (star_body->spell_variant >> 2) + random_bonus;
+                s32 duration = (star_body->spell_variant >> 2) + random_bonus;
 
                 try_apply_confusion_status(star_body->target, current_spell_effect_variant == 0xFF ? 0xFF : 0x10,
-                    value);
+                    duration);
             }
         }
     }
@@ -579,15 +575,8 @@ void update_chasing_star_and_try_confusion(ChasingStarMotionBody *star_body, Obj
         motion->x.w.i = pos->x.w.i;
         motion->y.w.i = pos->y.w.i;
         motion->z.w.i = pos->z.w.i;
-        sprite = obj->sprite;
-        sprite->scale_x = sprite->scale_y = ONE;
-        sprite->depth_bias = -1;
-        sprite->color.c.r = gfx->color.c.r;
-        sprite->color.c.g = gfx->color.c.g;
-        sprite->color.c.b = gfx->color.c.b;
-        sprite->angle_z = rand() & ANGLE_MASK;
-        countdown->part = chasing_star_first_trail_sprite_command;
-        sprite->source = &countdown->part;
+        configure_star_trail(obj->sprite, gfx, countdown, -1,
+                             &chasing_star_first_trail_sprite_command);
     }
     obj = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (obj != 0) {
@@ -602,15 +591,8 @@ void update_chasing_star_and_try_confusion(ChasingStarMotionBody *star_body, Obj
         motion->x.w.i = pos->x.w.i;
         motion->y.w.i = pos->y.w.i;
         motion->z.w.i = pos->z.w.i;
-        sprite = obj->sprite;
-        sprite->scale_x = sprite->scale_y = ONE;
-        sprite->depth_bias = -2;
-        sprite->color.c.r = gfx->color.c.r;
-        sprite->color.c.g = gfx->color.c.g;
-        sprite->color.c.b = gfx->color.c.b;
-        sprite->angle_z = rand() & ANGLE_MASK;
-        countdown->part = chasing_star_second_sparkle_sprite_commands;
-        sprite->source = &countdown->part;
+        configure_star_trail(obj->sprite, gfx, countdown, -2,
+                             &chasing_star_second_sparkle_sprite_commands);
     }
     gfx->angle_z = rand() & ANGLE_MASK;
 }
@@ -626,8 +608,9 @@ enum ChasingStarSpellPhase {
 };
 
 /* Spawns and follows an entity effect, then completes its delayed cleanup. */
-void update_leblind_spell(ChasingStarSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite)
+void update_leblind_spell(ChasingStarSpellBody *body, ObjectPosition *position, SpriteFrameState *spell_sprite)
 {
+    SpriteFrameState *star_sprite;
     SVECTOR delta;
     SpriteDirectionSteps offsets;
     ActorRecord *entity;
@@ -636,9 +619,8 @@ void update_leblind_spell(ChasingStarSpellBody *body, ObjectPosition *position, 
     ObjectNodeHeader *spawn;
     u16 next_state;
     u16 source_z;
-    u32 flags;
-    u32 variant_bits;
-    s32 advance;
+    u32 facing;
+    u32 direction;
     s32 state_index;
     ObjectPosition *spawn_position;
 
@@ -649,15 +631,15 @@ void update_leblind_spell(ChasingStarSpellBody *body, ObjectPosition *position, 
     source = header->position;
     switch (state_index) {
     case CHASING_STAR_BEGIN:
-        sprite->color.word = COLOR_NEUTRAL;
-        sprite->scale_x = sprite->scale_y = ONE;
-        select_record_entry_and_value(sprite, directional_sprite_entries, 0);
-        flags = (u16)entity->creature.facing;
+        spell_sprite->color.word = COLOR_NEUTRAL;
+        spell_sprite->scale_x = spell_sprite->scale_y = ONE;
+        select_record_entry_and_value(spell_sprite, directional_sprite_entries, 0);
+        facing = (u16)entity->creature.facing;
         linked_point_effect_updated[0] = 1;
         next_state = body->spell.phase;
-        variant_bits = FACING_DIRECTION(flags);
+        direction = FACING_DIRECTION(facing);
         next_state++;
-        body->direction = variant_bits;
+        body->direction = direction;
         body->spell.phase = next_state;
 
     /* fallthrough */
@@ -680,8 +662,7 @@ void update_leblind_spell(ChasingStarSpellBody *body, ObjectPosition *position, 
             position->z.w.i = source_z - 64;
         }
 
-        advance = *body->spell.context & ACTION_SPELL_RELEASED;
-        if (advance != 0) {
+        if (*body->spell.context & ACTION_SPELL_RELEASED) {
             body->cleanup_ticks = 0;
             body->spell.phase++;
         }
@@ -689,83 +670,81 @@ void update_leblind_spell(ChasingStarSpellBody *body, ObjectPosition *position, 
 
     case CHASING_STAR_LAUNCH:
     {
-        SpriteFrameState *room;
-        ChasingStarMotionBody *data;
+        SpriteFrameState *caster_sprite;
+        ChasingStarMotionBody *star_body;
         s32 offset_x;
         s32 offset_y;
-        s16 steps;
         ObjectPosition *path_position;
 
         spawn = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (spawn != 0) {
             offset_x = offsets.entries[body->direction].x;
             offset_x <<= 16;
-            data = NODE_BODY(spawn);
-            data->velocity_x = offset_x;
+            star_body = NODE_BODY(spawn);
+            star_body->velocity_x = offset_x;
             offset_y = offsets.entries[body->direction].y;
-            data->caster = entity;
-            data->velocity_y = offset_y << 16;
-            data->target = entity->creature.target;
-            data->spell_state = body;
-            data->spell_variant = body->spell.variant;
-            data->direction = body->direction;
+            star_body->caster = entity;
+            star_body->velocity_y = offset_y << 16;
+            star_body->target = entity->creature.target;
+            star_body->spell_state = body;
+            star_body->spell_variant = body->spell.variant;
+            star_body->direction = body->direction;
 
-            room = NODE_HEADER(entity)->sprite;
-            body->next_tile_x = room->tile_x + dir_step_x[body->direction];
-            body->next_tile_y = room->tile_y + dir_step_y[body->direction];
+            caster_sprite = NODE_HEADER(entity)->sprite;
+            body->next_tile_x = caster_sprite->tile_x + dir_step_x[body->direction];
+            body->next_tile_y = caster_sprite->tile_y + dir_step_y[body->direction];
 
             if (entity->creature.target != 0) {
-                s32 target_coord;
+                s32 caster_tile;
                 s32 tile_delta;
-                data->target_tile_x = entity->creature.target_tile_x;
-                data->target_tile_y = entity->creature.target_tile_y;
-                data->caster_tile_x = room->tile_x;
-                data->caster_tile_y = room->tile_y;
-                data->has_target = 1;
+                star_body->target_tile_x = entity->creature.target_tile_x;
+                star_body->target_tile_y = entity->creature.target_tile_y;
+                star_body->caster_tile_x = caster_sprite->tile_x;
+                star_body->caster_tile_y = caster_sprite->tile_y;
+                star_body->has_target = 1;
 
                 tile_delta = entity->creature.target_tile_x;
-                target_coord = room->tile_x;
-                if (tile_delta != target_coord) {
-                    tile_delta -= target_coord;
+                caster_tile = caster_sprite->tile_x;
+                if (tile_delta != caster_tile) {
+                    tile_delta -= caster_tile;
                 } else {
                     tile_delta = entity->creature.target_tile_y;
-                    target_coord = room->tile_y;
-                    tile_delta -= target_coord;
+                    caster_tile = caster_sprite->tile_y;
+                    tile_delta -= caster_tile;
                 }
                 if (tile_delta < 0) {
-                    data->counter = -tile_delta * 2;
+                    star_body->counter = -tile_delta * 2;
                 } else {
-                    data->counter = tile_delta * 2;
+                    star_body->counter = tile_delta * 2;
                 }
 
                 path_position = NODE_HEADER(entity->creature.target)->position;
-                steps = data->counter;
-                if (steps != 0) {
-                    data->velocity_z =
+                if (star_body->counter != 0) {
+                    star_body->velocity_z =
                         (path_position->z.v - position->z.v + (s32)0xFF800000) /
-                        (steps - 1);
+                        (star_body->counter - 1);
                 }
             } else {
-                data->counter = 0x20;
-                data->steps_left = 0x20;
-                data->has_target = 0;
+                star_body->counter = 0x20;
+                star_body->steps_left = 0x20;
+                star_body->has_target = 0;
             }
 
             body->child_finished = 0;
             spawn->update_callback = update_chasing_star_and_try_confusion;
             register_node(spawn, project_sprite_chain);
-            sprite = spawn->sprite;
-            sprite->tpage_abr = 0;
-            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            star_sprite = spawn->sprite;
+            star_sprite->tpage_abr = 0;
+            star_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             spawn_position = spawn->position;
             spawn_position->x.v = position->x.v;
             spawn_position->y.v = position->y.v;
             spawn_position->z.v = position->z.v;
-            sprite = spawn->sprite;
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-            sprite->scale_x = sprite->scale_y = ONE;
-            data->sprite_template = chasing_star_sprite_commands_template;
-            sprite->source = &data->sprite_template;
+            star_sprite = spawn->sprite;
+            star_sprite->color.c.r = star_sprite->color.c.g = star_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+            star_sprite->scale_x = star_sprite->scale_y = ONE;
+            star_body->sprite_template = chasing_star_sprite_commands_template;
+            star_sprite->source = &star_body->sprite_template;
             body->star = spawn;
             body->star_position = spawn_position;
             body->follow_marker = 99;
@@ -786,9 +765,7 @@ void update_leblind_spell(ChasingStarSpellBody *body, ObjectPosition *position, 
                 position->z.v = spawn_position->z.v;
             }
         }
-        advance = body->child_finished;
-
-        if (advance != 0) {
+        if (body->child_finished != 0) {
             body->cleanup_ticks = 0;
             body->spell.phase++;
         }
@@ -804,7 +781,7 @@ void update_leblind_spell(ChasingStarSpellBody *body, ObjectPosition *position, 
         if ((s16)(ticks + 1) >= 11) {
             pending = linked_point_effect_updated[0];
             body->cleanup_ticks = ticks;
-            if (pending == 0) {
+            if (pending == STAR_PARTS_IDLE) {
                 g_dungeon_status.active_actor = 0;
                 NODE_MARK_REMOVE(body);
             } else {

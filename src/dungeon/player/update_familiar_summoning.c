@@ -31,23 +31,25 @@
 #include "engine/cd_commands.h"
 
 
-/* Advances the resource loading, object creation, and animation sequence. */
+/* Summons a familiar from the bag for a return or free request: loads and creates it, poses, then asks for its
+ * removal and ends the turn. */
 void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor) {
 
     u8 *animation_table;
     void *load_resource;
     void *spawn_resource;
     u32 object_flags;
-    u16 animation_flags;
-    DungeonItemEntry *resource_info;
+    u16 hold_ticks;
+    u16 sprite_flags;
+    DungeonItemEntry *item;
     u32 state;
     u32 previous_state;
     ActorRecord *object;
-    SpriteFrameState *object_scale;
+    SpriteFrameState *familiar_sprite;
     ObjectPosition *object_position;
 
     state = body->action_phase;
-    resource_info = selected_item_record_alias.subject.item;
+    item = selected_item_record_alias.subject.item;
     switch (state) {
     case SUMMON_BEGIN:
         if (!(animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -62,14 +64,14 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
         body->action_phase = previous_state + 1;
         return;
     case SUMMON_REQUEST:
-        load_resource = find_or_retain_sprite_resource_slot(resource_info->subtype, MONSTER_SLOT_SUMMONED);
+        load_resource = find_or_retain_sprite_resource_slot(item->subtype, MONSTER_SLOT_SUMMONED);
         if (load_resource == 0) {
             previous_state = body->action_phase;
             body->action_phase = previous_state + 1;
             return;
         }
-        loaded_entity_sprite_resource = queue_cd_resource(resource_info->subtype);
-        load_monster_code_module(resource_info->subtype, load_resource, 0);
+        loaded_entity_sprite_resource = queue_cd_resource(item->subtype);
+        load_monster_code_module(item->subtype, load_resource, 0);
         entity_resource_read_complete = 0;
         Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &entity_resource_read_complete);
         previous_state = body->action_phase;
@@ -84,25 +86,25 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
         body->action_phase = previous_state + 1;
         return;
     case SUMMON_CREATE:
-        spawn_resource = find_or_retain_sprite_resource_slot(resource_info->subtype, MONSTER_SLOT_SUMMONED);
+        spawn_resource = find_or_retain_sprite_resource_slot(item->subtype, MONSTER_SLOT_SUMMONED);
         if (spawn_resource == 0) {
             return;
         }
         map_familiar_spawn_variant_code(selected_item_record_alias.subject.item);
-        object = load_monster_code_module(resource_info->subtype, spawn_resource, 1)(MONSTER_SPAWN_HELPER | MONSTER_SPAWN_READY,
+        object = load_monster_code_module(item->subtype, spawn_resource, 1)(MONSTER_SPAWN_HELPER | MONSTER_SPAWN_READY,
             actor->creature.target_tile_x, actor->creature.target_tile_y,
             actor->creature.ground_height - 0x20);
         if (object != 0) {
             actor->creature.target = object;
-            familiar_record_slots[resource_info->flags & FAMILIAR_RECORD_MASK] = object;
-            object_scale = NODE_HEADER(object)->sprite;
-            object_scale->scale_x = object_scale->scale_y = ONE / 2;
+            familiar_record_slots[item->flags & FAMILIAR_RECORD_MASK] = object;
+            familiar_sprite = NODE_HEADER(object)->sprite;
+            familiar_sprite->scale_x = familiar_sprite->scale_y = ONE / 2;
             object_position = NODE_HEADER(object)->position;
             object_position->x.w.i = position->x.w.i;
             object_position->y.w.i = position->y.w.i;
             object_position->z.w.i = position->z.w.i - 0x10;
-            func_80042640(object, object->creature.species);
-            apply_actor_template_and_class(object, object->creature.species, resource_info);
+            init_monster_from_stats(object, object->creature.species);
+            apply_actor_template_and_class(object, object->creature.species, item);
             object_flags = object->creature.state_flags;
             object_flags |= ACTOR_ARRIVE_PENDING;
             object_flags |= ACTOR_PLAYER_AWARE;
@@ -115,8 +117,8 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
                 object->creature.mp = 1;
             }
         }
-        animation_flags = 0x10;
-        body->action_timer = animation_flags; body->action_phase++;
+        hold_ticks = 0x10;
+        body->action_timer = hold_ticks; body->action_phase++;
         return;
     case SUMMON_HOLD:
         body->action_timer--;
@@ -129,12 +131,12 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
         body->action_phase = previous_state + 1;
         return;
     case SUMMON_END_POSE:
-        animation_flags = animation->flags;
-        if (!(animation_flags & SPRITE_ANIM_DONE)) {
+        sprite_flags = animation->flags;
+        if (!(sprite_flags & SPRITE_ANIM_DONE)) {
             return;
         }
         animation_table = player_wait_frames;
-        animation->flags = animation_flags & ~SPRITE_UPLOAD_ALWAYS;
+        animation->flags = sprite_flags & ~SPRITE_UPLOAD_ALWAYS;
 set_animation:
         animation->frameTable = animation_table;
         set_sprite_animation_frame(animation, animation_table[VIEW_DIRECTION(actor->creature.facing)], 0, 1);
@@ -147,7 +149,7 @@ store_next_state:
         if (actor->creature.target->creature.property_flags & ACTOR_MOTION_HELD) {
             return;
         }
-        try_begin_familiar_removal(body, position, animation, resource_info);
+        try_begin_familiar_removal(body, position, animation, item);
         body->action_callback.player_handler = handle_player_input;
         advance_party_turn_fractions(actor->creature.next_actor_header);
         advance_non_party_turn_fractions(actor->creature.next_actor_header);

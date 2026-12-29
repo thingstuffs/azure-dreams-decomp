@@ -44,7 +44,7 @@ void dispatch_actor_behavior_state(ActorRecord *actor_state, ObjectPosition *pos
             return;
         }
     }
-    sprite->room_index = find_active_rect_containing_point(
+    sprite->room_index = find_active_room_at_tile(
         sprite->tile_x, sprite->tile_y);
     if ((entity->creature.pending_turn_updates > 0) &&
         (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) ||

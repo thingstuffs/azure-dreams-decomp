@@ -28,15 +28,13 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 
-/* Updates a move action, spawning particles and resetting state when it ends. */
-/* Starts a targeted spell, emits batches of ten particles ahead during casting, then restores movement and
- * status. */
+/* Cast Naplass's spell: emit batches of up to ten particles that start ahead and home in on the sprite's attachment
+ * point. Then stop and recenter Naplass, resume action selection and advance the status timers. */
 void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     void (*particle_callback)(NaplassHomingParticleBody *, ObjectPosition *, SpriteFrameState *) = update_shrinking_homing_effect;
     ActorAbility *ability;
-    s32 phase;
-    s32 is_special;
+    s16 is_combined;
     SVECTOR origin;
     SVECTOR attachment;
     s32 direction_x;
@@ -44,46 +42,35 @@ void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
     SpriteSourceEntry *effect_base;
     s32 abs_x;
     s32 abs_y;
-    SpriteFrameState *record;
+    SpriteFrameState *target_sprite;
     s32 index;
     ObjectNodeHeader *particle;
-    u16 source_x;
-    u16 offset_x;
-    u16 source_y;
-    u16 offset_y;
-    u16 source_z;
-    u16 offset_z;
-    s32 color;
-    void *effect_value;
     NaplassHomingParticleBody *particle_fields;
-    is_special = 0;
+    is_combined = 0;
     index = FACING_DIRECTION(actor->creature.facing);
     direction_x = dir_step_x[index];
     direction_y = dir_step_y[index];
-    phase = body->action_phase;
-    switch (phase) {
+    switch (body->action_phase) {
     case ACTOR_SPELL_CAST:
     {
-        s32 move_kind;
-        ActorRecord *move_object;
-        s16 special_flag;
+        ActorRecord *target;
 
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
-                is_special = 1;
+                is_combined = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
-                is_special = 1;
+                is_combined = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_2:
                 ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
-                is_special = 1;
+                is_combined = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_1:
                 ability = &actor->creature.abilities[0];
@@ -92,8 +79,7 @@ void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
                 ability = 0;
             }
         } else {
-            move_kind = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
-            switch (move_kind) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
@@ -109,19 +95,18 @@ void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
         }
         if (ability->id != 0) {
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
-            special_flag = is_special;
-            if (special_flag != 0) {
-                move_object = primary_actor_record;
-                actor->creature.target = move_object;
-                record = NODE_HEADER(move_object)->sprite;
-                actor->creature.target_tile_x = record->tile_x;
-                actor->creature.target_tile_y = record->tile_y;
+            if (is_combined != 0) {
+                target = primary_actor_record;
+                actor->creature.target = target;
+                target_sprite = NODE_HEADER(target)->sprite;
+                actor->creature.target_tile_x = target_sprite->tile_x;
+                actor->creature.target_tile_y = target_sprite->tile_y;
             } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
-                move_object = actor->creature.target;
-                if (move_object != 0) {
-                    record = NODE_HEADER(move_object)->sprite;
-                    actor->creature.target_tile_x = record->tile_x;
-                    actor->creature.target_tile_y = record->tile_y;
+                target = actor->creature.target;
+                if (target != 0) {
+                    target_sprite = NODE_HEADER(target)->sprite;
+                    actor->creature.target_tile_x = target_sprite->tile_x;
+                    actor->creature.target_tile_y = target_sprite->tile_y;
                 }
             } else {
                 actor->creature.target = scan_actor_along_heading(
@@ -138,7 +123,7 @@ void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
             origin.vx = position->x.w.i;
             origin.vy = position->y.w.i;
             origin.vz = position->z.w.i;
-            if (create_actor_spell_effect(actor, ability, is_special,
+            if (create_actor_spell_effect(actor, ability, is_combined,
                               &body->action_state_flags) == 0) {
                 return;
             }
@@ -202,28 +187,19 @@ void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
                             (direction_y << TILE_SHIFT) + (generate_random_value() & 0x3F) - 0x1F;
                         particle->position->z.v =
                             position->z.v;
-                        source_x = position->x.w.i;
-                        offset_x = attachment.vx;
                         particle_fields = NODE_BODY(particle);
-                        particle_fields->target_x = source_x + offset_x;
-                        source_y = position->y.w.i;
-                        offset_y = attachment.vy;
-                        color = 0x700000;
-                        particle_fields->target_y = source_y + offset_y;
-                        source_z = position->z.w.i;
-                        offset_z = attachment.vz;
+                        particle_fields->target_x = position->x.w.i + attachment.vx;
+                        particle_fields->target_y = position->y.w.i + attachment.vy;
+                        particle_fields->target_z = position->z.w.i + attachment.vz;
                         particle_fields->frames_left = 4;
-                        particle_fields->target_z = source_z + offset_z;
                         particle_data->scale_x = particle_data->scale_y = ONE * 3 / 8;
                         particle_data->tpage_abr = BLEND_ADD_QUARTER;
                         particle_data->frame_entry = effect_base;
                         particle_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                        effect_value = effect_base->source;
-                        color |= 0x7070;
+                        particle_data->source = effect_base->source;
                         particle_data->frame_index = 0;
                         particle_data->frame_ticks = 0;
-                        particle_data->color.word = color;
-                        particle_data->source = effect_value;
+                        particle_data->color.word = 0x707070;
                         particle_fields->phase = 0;
                     }
                 }

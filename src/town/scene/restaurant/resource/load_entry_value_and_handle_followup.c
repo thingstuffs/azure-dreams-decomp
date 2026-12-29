@@ -20,7 +20,7 @@ s32 apply_flagged_choice_and_reserve_unless_pad20(SceneObjectSet *set, s32 entry
         scene_cell_dispatch_code = 0;
     }
     if (get_script_flag_mask(F_sbs14_pad20) == 0) {
-        invoke_callback_event_11();
+        reserve_town_stream_11();
     }
     return 0;
 }

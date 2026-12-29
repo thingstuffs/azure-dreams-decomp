@@ -20,9 +20,9 @@ void advance_actor_movement_to_tile(ActorRecord *entity_ptr, ObjectPosition *pos
 {
     if (update_actor_movement_to_tile(entity_ptr, position, sprite, actor) != 0) {
         advance_status_timers(actor);
-        entity_ptr->tail.scratch.common.unk_B4.halves.high--;
+        entity_ptr->tail.scratch.salaman.cycles_left--;
 
-        if ((entity_ptr->tail.scratch.common.unk_B4.halves.high <= 0 || (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) &&
+        if ((entity_ptr->tail.scratch.salaman.cycles_left <= 0 || (GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) &&
             actor->creature.movement_queue_state == actor->creature.action_param) {
             begin_actor_defeat(entity_ptr, position, sprite);
             return;

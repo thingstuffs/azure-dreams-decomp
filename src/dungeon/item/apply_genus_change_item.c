@@ -24,7 +24,7 @@
 
 struct DroppedObjectMotionBody;
 /* Changes the target's element, updates its slots, and displays the result. */
-s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *event, s16 mode,
+s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
     struct DroppedObjectMotionBody *unused)
 {
 
@@ -34,62 +34,62 @@ s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *event, s16 mo
     ActorAbility *slot;
 
     if (target == dungeon_player_actor) {
-        ((PlayerRecord *)target)->pending_item_action = event;
+        ((PlayerRecord *)target)->pending_item_action = item;
         begin_player_eating(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
-    if ((u32)target < KSEG1_BASE) {
+    if (!ITEM_TARGET_IS_RESUMED(target)) {
         ObjectNodeHeader *effect_target;
-        s32 color_mask;
-        s32 effect_code;
-        s32 event_type;
+        s32 color;
+        s32 sound_id;
+        s32 item_subtype;
 
-        show_item_feeding_or_hit_message(target, event, mode);
+        show_item_feeding_or_hit_message(target, item, action_type);
         if (feed_actor_restore_mp(target, (species_feed_gains[target->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
-            place_actor_item(target, event);
+            place_actor_item(target, item);
             return 1;
         }
         target->creature.property_flags &= ~ACTOR_ELEMENT_MASK;
         target->creature.state_flags &= ~ACTOR_ELEMENT_MASK;
-        event_type = event->subtype;
-        if (event_type == ITEM_LIGHT_SEED) {
+        item_subtype = item->subtype;
+        if (item_subtype == ITEM_LIGHT_SEED) {
             message = genus_change_fire_text;
             effect_target = NODE_HEADER(target);
-            color_mask = 0xF0;
-            effect_code = 0x81C;
+            color = 0xF0;
+            sound_id = 0x81C;
             target->creature.property_flags |= ACTOR_ELEMENT_FIRE;
             target->creature.state_flags |= ACTOR_ELEMENT_FIRE;
-        } else if (event_type == ITEM_SEA_SEED) {
+        } else if (item_subtype == ITEM_SEA_SEED) {
             message = genus_change_water_text;
             effect_target = NODE_HEADER(target);
-            color_mask = 0xF00000;
-            effect_code = 0x81C;
+            color = 0xF00000;
+            sound_id = 0x81C;
             target->creature.property_flags |= ACTOR_ELEMENT_WATER;
             target->creature.state_flags |= ACTOR_ELEMENT_WATER;
         } else {
             message = genus_change_text;
             effect_target = NODE_HEADER(target);
-            color_mask = 0xF000;
-            effect_code = 0x81C;
+            color = 0xF000;
+            sound_id = 0x81C;
             target->creature.property_flags |= ACTOR_ELEMENT_WIND;
             target->creature.state_flags |= ACTOR_ELEMENT_WIND;
         }
-        create_colored_effect_with_sound(effect_target, color_mask, effect_code);
+        create_colored_effect_with_sound(effect_target, color, sound_id);
         set_monster_sprite_clut_by_class(target);
 
         slot = target->creature.abilities;
         for (slot_index = 0; slot_index < 3; slot_index++, slot++) {
             if (slot->id != 0) {
-                s32 item = slot->id;
+                s32 spell_id = slot->id;
                 s32 flags = target->creature.property_flags;
 
-                if (((spell_definitions[item].element_flags & ACTOR_ELEMENT_MASK) & flags) == 0) {
+                if (((spell_definitions[spell_id].element_flags & ACTOR_ELEMENT_MASK) & flags) == 0) {
                     if (flags & ACTOR_ELEMENT_FIRE) {
-                        slot->id = ((item - 1) / 3) * 3 + 1;
+                        slot->id = ((spell_id - 1) / 3) * 3 + 1;
                     } else if (flags & ACTOR_ELEMENT_WATER) {
-                        slot->id = ((item - 1) / 3) * 3 + 2;
+                        slot->id = ((spell_id - 1) / 3) * 3 + 2;
                     } else if (flags & ACTOR_ELEMENT_WIND) {
-                        slot->id = ((item - 1) / 3) * 3 + 3;
+                        slot->id = ((spell_id - 1) / 3) * 3 + 3;
                     }
                 }
             }
@@ -117,7 +117,7 @@ s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *event, s16 mo
         display_text_with_fullwidth_adjustment(message_start);
     }
 
-    clear_item_slot(event);
+    clear_item_slot(item);
     g_dungeon_status.activity_counts.parts.pending_action_count -= 1;
     return 1;
 }

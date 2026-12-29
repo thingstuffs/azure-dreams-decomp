@@ -1,9 +1,7 @@
-/* Dispatch indexed handler g01154. */
 #include "town/shop/dispatch_indexed_handler_g01154.h"
 #include "town/shop/resource_entry_initialization_g01156.h"
 #include "town/shop.h"
 
-/* Call the item menu's page change handler number handler_index with the node. */
 void dispatch_page_change_handler(struct ObjectNodeHeader *node, s32 handler_index) {
     DispatchFunc *dispatch_table;
     DispatchFunc *handler_entry;
@@ -29,22 +27,22 @@ void update_active_entry_and_notify_handlers(ItemMenuInputObject *menu, s32 curs
     s32 active_slot;
     s32 group_slot;
     s32 index_result;
-    s32 next_group;
-    TownGroupIndex *entry;
+    s32 next_page;
+    StoragePage *entry;
 
     entry = &menu->groups[menu->preset];
-    index_result = advance_index_with_directional_clamp(entry->selection, cursor_step, entry->entry_count);
-    if (index_result >= entry->entry_count) {
-        entry->selection = 0;
+    index_result = advance_index_with_directional_clamp(entry->position, cursor_step, entry->count);
+    if (index_result >= entry->count) {
+        entry->position = 0;
         return;
     }
-    if (index_result != entry->selection) {
-        entry->selection = index_result;
+    if (index_result != entry->position) {
+        entry->position = index_result;
         active_slot = menu->preset;
-        next_group = index_result / 10;
+        next_page = index_result / 10;
         dispatch_entry_change_handler(nodes[active_slot], active_slot);
-        if (next_group != entry->page) {
-            entry->page = next_group;
+        if (next_page != entry->current) {
+            entry->current = next_page;
             group_slot = menu->preset;
             dispatch_page_change_handler(nodes[group_slot], group_slot);
         }
@@ -58,13 +56,13 @@ void clamp_selection_and_refresh_menus(ItemMenuInputObject *menu) {
     s32 selected_index;
     s32 refresh_index;
     s32 related_index;
-    s32 updated_value;
-    TownGroupIndex *entry;
+    s32 selection;
+    StoragePage *entry;
 
     entry = &menu->groups[menu->preset];
-    updated_value = advance_index_with_directional_clamp(entry->selection - 1, 1, entry->entry_count);
-    entry->selection = updated_value;
-    entry->page = updated_value / 10;
+    selection = advance_index_with_directional_clamp(entry->position - 1, 1, entry->count);
+    entry->position = selection;
+    entry->current = selection / 10;
     selected_index = menu->preset;
     dispatch_entry_change_handler(nodes[selected_index], selected_index);
     refresh_index = menu->preset;

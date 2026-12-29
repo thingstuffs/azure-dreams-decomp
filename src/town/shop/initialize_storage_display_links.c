@@ -14,21 +14,21 @@
 #include "town/shop/state.h"
 #include "town/shop/floating_number_widget_g00612.h"
 
-void initialize_storage_display_links(ItemMenuDisplayLinks *links, StorageDisplayBlock *primary, ItemMenuDisplayPosition *secondary) {
+void initialize_storage_display_links(ItemMenuDisplayLinks *links, MenuDisplayBlock *display, ItemMenuDisplayPosition *position) {
     s32 *defaults = display_block_defaults.words;
     DisplayPositionWords *vector = &display_vector_defaults;
-    s32 head;
+    s32 rotation_xy;
     s32 offset = -60;
-    primary->words[0] = display_block_defaults.words[0];
-    primary->words[1] = defaults[1];
-    primary->words[2] = defaults[2];
-    head = display_vector_defaults.rotation_xy;
-    primary->words[3] = defaults[3];
-    secondary->words.rotation_xy = head;
-    secondary->words.rotation_z_offset_x = vector->rotation_z_offset_x;
-    secondary->words.offset_yz = vector->offset_yz;
-    links->display = &primary->display;
-    links->position = secondary;
+    display->words[0] = display_block_defaults.words[0];
+    display->words[1] = defaults[1];
+    display->words[2] = defaults[2];
+    rotation_xy = display_vector_defaults.rotation_xy;
+    display->words[3] = defaults[3];
+    position->words.rotation_xy = rotation_xy;
+    position->words.rotation_z_offset_x = vector->rotation_z_offset_x;
+    position->words.offset_yz = vector->offset_yz;
+    links->display = &display->fields;
+    links->position = position;
     links->draw_commands = 0;
     links->display->x = offset;
     links->display->y = offset;

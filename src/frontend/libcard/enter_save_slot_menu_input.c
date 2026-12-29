@@ -7,9 +7,9 @@
 #include "frontend/libcard/resource.h"
 
 
-/* Update the record, run the shared follow-up, and install its next table. */
-void enter_save_slot_menu_input(CardSaveMenuBody *record_data) {
-    card_boot_highlight_selected_save_slot(record_data);
+/* Highlight the selected save slot, recheck the card channel and install the save menu input. */
+void enter_save_slot_menu_input(CardSaveMenuBody *menu) {
+    card_boot_highlight_selected_save_slot(menu);
     card_boot_recheck_selected_channel();
-    NODE_HEADER(record_data)->update_callback = card_boot_update_save_slot_menu_input;
+    NODE_HEADER(menu)->update_callback = card_boot_update_save_slot_menu_input;
 }

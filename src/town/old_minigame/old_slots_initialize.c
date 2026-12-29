@@ -17,7 +17,7 @@ void old_slots_initialize(void) {
     ObjectNodeHeader *object;
     ObjectNodeHeader *controller;
     SlotMachineBody *parent;
-    SlotGaugeBody *gauge;
+    SlotGaugeBody *lever;
     SlotReelBody *reel;
     ObjectPosition *position;
     PairedIndicators *indicator;
@@ -38,15 +38,15 @@ void old_slots_initialize(void) {
         position->x.v = WORLD_UNITS(0x460);
         position->y.v = WORLD_UNITS(0x360);
         parent->interaction_script = interaction_script;
-        func_8023FA58(parent, position, devkit_slot_machine_trigger_bounds);
+        func_8023FA58(parent, position, &devkit_slot_machine_trigger_bounds);
     }
 
     child_handler = old_slots_update_reel_scroll;
     i = 2;
     do {
         object = allocate_flagged_object_node_800373DC(NODE_SPRITE);
-        /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null parent pointer
-         * here; the low 64 KB is mapped on the console, so the store does not fault. */
+        /* BUG: Nothing here asks whether the parent was allocated. With the node pool exhausted, retail stores
+         * through the null parent pointer here; the low 64 KB is mapped on the console, so the store does not fault. */
         parent->reels[i] = (SlotReelNode *)object;
         if (object != NULL) {
             object->update_callback = child_handler;
@@ -63,8 +63,8 @@ void old_slots_initialize(void) {
         position = object->position;
         mesh = (LitMeshSprite *)object->sprite;
         object->update_callback = old_slots_update_start_lever;
-        gauge = NODE_BODY(object);
-        gauge->machine = parent;
+        lever = NODE_BODY(object);
+        lever->machine = parent;
         mesh->clut = 0;
         mesh->flags = 0;
         mesh->tpage_abr = 0;
@@ -82,8 +82,8 @@ void old_slots_initialize(void) {
         position->x.v = WORLD_UNITS(0x440);
         position->y.v = WORLD_UNITS(0x2C0);
         position->z.v = 0;
-        gauge->interaction_script = interaction_script;
-        func_8023FA58(gauge->scene, object->position, town_hud_gauge_collision_bounds);
+        lever->interaction_script = interaction_script;
+        func_8023FA58(&lever->scene, object->position, town_hud_gauge_collision_bounds);
     }
 
     for (i = 4; i >= 0; i--) {

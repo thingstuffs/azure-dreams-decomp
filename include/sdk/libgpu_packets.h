@@ -2,6 +2,7 @@
 #define SDK_LIBGPU_PACKETS_H
 
 #include "sdk/libgpu_types.h"
+#include "shared/sprite_frame_state.h"
 
 /* Gouraud-shaded triangle. */
 typedef struct POLY_G3 {
@@ -60,14 +61,12 @@ typedef struct POLY_F4 {
     /* 0x16 */ s16 y3;
 } POLY_F4;
 
-/* Textured projectile quad allocated at the frame draw context packet cursor by func_800248F8.
- * Each packet occupies 0x28 bytes and is linked into the depth ordering table. */
+/* A textured quad of 0x28 bytes, built by draw_animated_projectile_quads and other renderers and linked into the depth
+ * ordering table. */
 typedef struct POLY_FT4 {
     u32 tag; /* DMA link/count word; low 24 bits link the ordering-table chain */
-    u8 r0; /* red modulation byte, initialized to neutral 0x80 */
-    u8 g0; /* green modulation byte, initialized to neutral 0x80 */
-    u8 b0; /* blue modulation byte, initialized to neutral 0x80 */
-    u8 code; /* GPU textured-quad primitive command byte */
+    /* Colour and command byte: copied as one word, changed byte by byte. */
+    SpriteColor color;
     s16 x0; /* vertex 0 screen X, in pixels */
     s16 y0; /* vertex 0 screen Y, in pixels */
     u8 u0; /* vertex 0 texture U, in texels */

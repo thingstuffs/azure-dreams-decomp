@@ -32,9 +32,9 @@
  * returns to its actions. */
 void update_sleeping_maximum(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     s32 flags;
-    s8 floor;
+    s8 room_index;
     DungeonGlobalStatus *counter_base;
-    SpriteFrameState *floor_base;
+    SpriteFrameState *reference_tile;
 
     if (body->action_phase < ACTOR_REST_END) {
         if (sprite->color.c.r >= 0x33U) {
@@ -113,10 +113,10 @@ void update_sleeping_maximum(ActorRecord *body, ObjectPosition *position, Sprite
         update_actor_status_and_mp(entity);
         on_actor_status_updated(entity);
         if (get_entity_effect_value(&entity->creature, STATUS_SLEEP) != 0) {
-            floor_base = &reference_tile_object;
-            floor = sprite->room_index;
-            if (((floor == floor_base->room_index) && (floor >= 0)) ||
-                get_tile_chebyshev_distance(floor_base, sprite) < 2) {
+            reference_tile = &reference_tile_object;
+            room_index = sprite->room_index;
+            if (((room_index == reference_tile->room_index) && (room_index >= 0)) ||
+                get_tile_chebyshev_distance(reference_tile, sprite) < 2) {
                 if ((generate_random_value() & 7) == 0) {
                     end_actor_status_effects(entity, STATUS_SLEEP);
                 }

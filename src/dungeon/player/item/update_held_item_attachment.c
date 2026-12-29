@@ -14,7 +14,8 @@
 /* Move the effect toward its target, pulse its brightness, and handle expiration. */
 void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *position, SpriteFrameState *visual) {
     SVECTOR offsets;
-    s16 state;
+    s16 phase;
+    s16 attachment_mode;
     s32 expiry_mode;
     s16 brightness;
     s16 update_result;
@@ -26,9 +27,9 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
     SpriteFrameState *source_sprite;
     DroppedObjectMotionBody *entity;
 
-    state = effect->phase;
+    phase = effect->phase;
     position_updated = 0;
-    switch (state) {
+    switch (phase) {
     case 0:
         effect->approach_ticks = 6;
         effect->phase++;
@@ -66,10 +67,10 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
             }
             position_updated = 1;
         } else {
-            state = effect->attachment_mode;
-            if (state == 0) {
+            attachment_mode = effect->attachment_mode;
+            if (attachment_mode == 0) {
                 visual->scale_x = 0;
-            } else if (state == 1) {
+            } else if (attachment_mode == 1) {
                 if (effect->pulse == 0) {
                     NODE_MARK_REMOVE(effect);
                 }

@@ -17,9 +17,9 @@ void audio_handle_stream_control_event(s32 event) {
             audio_sequence_task_mode.ramp_mode = SOUND_FADE_UP;
             sound_stream_task.fade_mode = SOUND_FADE_NONE;
             if (sound_playback_state.pending_start_sector != 0) {
-                s16 countdown = select_audio_mode_attenuation(sound_playback_state.stream_attenuation_mode);
-                sound_stream_task.fade_level = countdown;
-                sound_stream_task.fade_target = countdown;
+                s16 fade_level = select_audio_mode_attenuation(sound_playback_state.stream_attenuation_mode);
+                sound_stream_task.fade_level = fade_level;
+                sound_stream_task.fade_target = fade_level;
                 break;
             }
         }

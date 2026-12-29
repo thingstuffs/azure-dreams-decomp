@@ -9,10 +9,10 @@
 
 /* Set the indexed entry's flag, then return the pad16 first response, setting F_sbs07_pad16, or afterwards the shared
  * one. */
-void *select_response_marking_sbs07_pad16(SceneObjectSet *first_input, s32 second_input) {
+void *select_response_marking_sbs07_pad16(SceneObjectSet *set, s32 entry_index) {
     void *result;
 
-    set_indexed_entry_flag(first_input, second_input);
+    set_indexed_entry_flag(set, entry_index);
     if (get_script_flag_mask(F_sbs07_pad16) == 0) {
         set_script_flag_bit(F_sbs07_pad16);
         result = library_pad16_first_response;

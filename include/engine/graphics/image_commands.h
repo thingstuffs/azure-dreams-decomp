@@ -2,6 +2,7 @@
 #define ENGINE_GRAPHICS_IMAGE_COMMANDS_H
 
 #include "common.h"
+#include "engine/scene/command_words.h"
 #include "sdk/libgpu_types.h"
 
 /* CdImageCommand.type. A palette row is one or more palettes of 16 colours. */
@@ -53,17 +54,22 @@ typedef struct {
 
 typedef struct {
     u32 unk_00;
-    u32 address;
+    /* UNION: the resource holds an offset from its start; IMAGE_RELOCATE puts the address of the data in its place.
+     * run_image_load_commands stores it through address; run_cd_image_commands adds the start to offset where it stands. */
+    union {
+        u32 offset;
+        u8 *address;
+    } data;
 } CdImageRelocation;
 
-void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute);
+void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute);
 
 /* The fixed RAM buffer that receives an image resource, which starts with its command list. */
-#define IMAGE_LOAD_BUFFER ((u8 *)0x80020000)
+#define IMAGE_LOAD_BUFFER ((CdImageStreamCommand *)0x80020000)
 
 /* The same RAM in the words that LoadImage and StoreImage take: a scene transition keeps a VRAM rectangle there. */
 #define IMAGE_LOAD_WORDS ((u32 *)IMAGE_LOAD_BUFFER)
 
-void run_image_load_commands(u8 *data_base, void *scratch);
+void run_image_load_commands(CdImageStreamCommand *commands, void *scratch);
 
 #endif

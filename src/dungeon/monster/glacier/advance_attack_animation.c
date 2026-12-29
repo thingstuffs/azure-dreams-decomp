@@ -18,7 +18,7 @@
 #include "shared/audio_commands.h"
 
 
-/* Advances a timed actor animation sequence and resets its action on completion. */
+/* Runs Glacier's attack: it winds up and strikes, then spends MP and gives control back to Glacier's behavior. */
 void update_glacier_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor_ptr)
 {
     ActorRecord *actor;

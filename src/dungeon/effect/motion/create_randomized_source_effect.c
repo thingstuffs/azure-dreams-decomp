@@ -15,6 +15,33 @@
 #include "shared/direction.h"
 #include "dungeon/system.h"
 
+enum {
+    ROTATING_LIFT_TRAVEL = 0,
+    ROTATING_LIFT_WAIT = 1,
+    ROTATING_LIFT_RISE = 2,
+    ROTATING_LIFT_REMOVE = 3
+};
+
+#define ADVANCE_LIFT_ON_CUE(effect) { \
+    if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) == SOUND_STATUS_PLAYING) { \
+        (effect)->spell.phase++; \
+        (effect)->timer = 0; \
+    } \
+}
+
+#define SET_LIFT_TRAVEL_FRAMES(effect, delta, axis) { \
+    (effect)->travel_frames = (delta).vx; \
+    for (axis = 1; axis < 3; axis++) { \
+        if ((&(delta).vx)[axis] > (effect)->travel_frames) { \
+            (effect)->travel_frames = (&(delta).vx)[axis]; \
+        } \
+    } \
+    (effect)->travel_frames >>= 4; \
+    if ((effect)->travel_frames == 0) { \
+        (effect)->travel_frames = 1; \
+    } \
+}
+
 /* Moves an animated sprite outward along its saved angle with a fixed vertical step and removes it
    when animation ends. */
 void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -24,8 +51,8 @@ void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectP
     if (sprite->flags & SPRITE_ANIM_DONE) {
         NODE_MARK_REMOVE(motion);
     }
-    position->x.w.i += ((rsin(motion->heading) >> 4) * motion->radius) >> 8;
-    y_step_scaled = (rcos(motion->heading) >> 4) * motion->radius;
+    position->x.w.i += ((rsin(motion->heading) >> 4) * motion->radial_step) >> 8;
+    y_step_scaled = (rcos(motion->heading) >> 4) * motion->radial_step;
     position->z.w.i -= 4;
     position->y.w.i = position->y.w.i + (y_step_scaled >> 8);
 }
@@ -35,23 +62,23 @@ void *create_random_heading_sprite_at_target(TargetLiftSpellBody *parent)
 {
     s32 random_value;
     ObjectPosition *object_block;
-    RandomizedSourceEffectBody *state;
+    RandomizedSourceEffectBody *body;
     SpriteFrameState *render_data;
     ObjectNodeHeader *object;
     ObjectPosition *source_block;
     void *result;
-    u16 word_override;
+    u16 ground_height;
 
     object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
-        state = NODE_BODY(object);
+        body = NODE_BODY(object);
         object->update_callback = D_80024048;
-        state->parent = parent;
-        state->unk_04 = 0;
-        state->unk_06 = 6;
+        body->parent = parent;
+        body->unk_04 = 0;
+        body->unk_06 = 6;
         random_value = rand();
-        state->heading = random_value % 0x1000;
-        state->radius = 0x10;
+        body->heading = random_value % ANGLE_FULL_TURN;
+        body->radial_step = 0x10;
         render_data = object->sprite;
         render_data->color.c.r = render_data->color.c.g = COLOR_NEUTRAL_LEVEL;
         render_data->color.c.b = 0;
@@ -65,9 +92,9 @@ void *create_random_heading_sprite_at_target(TargetLiftSpellBody *parent)
         object_block = object->position;
         source_block = parent->target_position;
         *object_block = *source_block;
-        word_override = parent->target_ground_height;
+        ground_height = parent->target_ground_height;
         result = object;
-        object_block->z.w.i = word_override;
+        object_block->z.w.i = ground_height;
         return result;
     }
     result = NULL;
@@ -89,10 +116,10 @@ void advance_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPositi
     s32 x_velocity;
     s32 y_velocity;
     s32 z_velocity;
-    u16 phase;
+    u16 previous_angle_z;
 
     body->parent->child_updates++;
-    phase = sprite->angle_z; sprite->angle_z += 0x300;
+    previous_angle_z = sprite->angle_z; sprite->angle_z += 0x300;
     old_timer = body->timer;
     state = body->phase;
     state_unsigned = body->phase;
@@ -100,7 +127,7 @@ void advance_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPositi
     body->timer = timer;
 
     switch (state) {
-    case 0:
+    case ROTATING_LIFT_TRAVEL:
         x_position = motion->x.v;
         x_velocity = motion->velocity_x.v;
         y_velocity = motion->velocity_y.v;
@@ -115,7 +142,7 @@ void advance_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPositi
         body->timer = 0; body->phase++;
         return;
 
-    case 1:
+    case ROTATING_LIFT_WAIT:
         signed_timer = timer << 16;
         wait_duration = body->wait_frames;
         signed_timer >>= 16;
@@ -127,7 +154,7 @@ void advance_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPositi
         body->timer = 0;
         return;
 
-    case 2:
+    case ROTATING_LIFT_RISE:
         motion->z.v -= timer << 16;
         if (body->timer < 0x18) {
             return;
@@ -135,7 +162,7 @@ void advance_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPositi
         body->timer = 0; body->phase++;
         return;
 
-    case 3:
+    case ROTATING_LIFT_REMOVE:
         NODE_MARK_REMOVE(body);
 
         return;
@@ -147,52 +174,43 @@ void advance_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPositi
 /* Creates a rotating sprite with size and timing from the source, copies its motion, and adjusts
    vertical velocity. */
 void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition *parent_position) {
-    s16 depth_scale;
+    s16 move_frames;
     s32 size_fixed;
     s32 variant_random;
-    s32 angle_random;
-    s32 adjusted_depth;
-    s32 angle;
+    s32 velocity_z;
     SpriteFrameState *render;
-    ScaledRotatingEffectBody *state;
+    ScaledRotatingEffectBody *body;
     ObjectNodeHeader *object;
 
     object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         ObjectPosition *transform;
 
-        state = NODE_BODY(object);
+        body = NODE_BODY(object);
         object->update_callback = &advance_scaled_rotating_effect;
-        state->parent = parent;
-        state->phase = 0;
-        state->timer = 0;
+        body->parent = parent;
+        body->phase = 0;
+        body->timer = 0;
         variant_random = rand();
-        state->unk_12 = variant_random % 7;
-        state->move_frames = parent->travel_frames;
-        state->wait_frames = 0x1C - parent->timer;
+        body->unk_12 = variant_random % 7;
+        body->move_frames = parent->travel_frames;
+        body->wait_frames = 0x1C - parent->timer;
         render = object->sprite;
         render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
         render->source = &scaled_rotating_effect_commands;
         render->flags = render->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         render->tpage_abr |= BLEND_ADD_QUARTER;
-        angle = rand();
-        angle_random = angle;
-        angle >>= 0xC;
-        if (angle_random < 0) {
-            angle = (angle_random + 0xFFF) >> 0xC;
-        }
-        angle = angle_random - (angle << 0xC);
-        render->angle_z = angle;
+        render->angle_z = rand() % ANGLE_FULL_TURN;
         size_fixed = parent->timer << 8;
         render->scale_x = render->scale_y = size_fixed;
         register_node(object, draw_linked_sprites_clipped);
 
         transform = object->position;
         *transform = *parent_position;
-        depth_scale = state->move_frames;
-        adjusted_depth = ((transform->velocity_z.v * depth_scale) -
-                          (parent->timer << 0x13)) / depth_scale;
-        transform->velocity_z.v = adjusted_depth;
+        move_frames = body->move_frames;
+        velocity_z = ((transform->velocity_z.v * move_frames) -
+                          (parent->timer << 0x13)) / move_frames;
+        transform->velocity_z.v = velocity_z;
         return object;
     }
     return 0;
@@ -222,11 +240,11 @@ enum TargetLiftSpellPhase {
 void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ActorRecord *actor;
-    ActorRecord *owner;
+    ActorRecord *target;
     enum { DELTA_OFFSET = sizeof(ObjectPosition) / sizeof(s16) };
     ObjectNodeHeader *actor_node;
     ObjectPosition *destination;
-    SpriteFrameState *map_data;
+    SpriteFrameState *actor_sprite;
     ObjectPosition *origin_pos;
     s32 index;
 
@@ -268,7 +286,6 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
         if ((*effect->spell.context & ACTION_SPELL_RELEASED) == 0) {
             break;
         }
-        index = 1;
         if (actor->creature.target != 0) {
             destination = NODE_HEADER(actor->creature.target)->position;
             effect->target_position = destination;
@@ -281,16 +298,7 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
             scratch.movement_delta.vx = abs(destination->x.w.i - position->x.w.i);
             scratch.movement_delta.vy = abs(destination->y.w.i - position->y.w.i);
             scratch.movement_delta.vz = abs(actor->creature.target->creature.ground_height - position->z.w.i);
-            effect->travel_frames = scratch.movement_delta.vx;
-            for (index = 1; index < 3; index++) {
-                if ((&scratch.movement_delta.vx)[index] > effect->travel_frames) {
-                    effect->travel_frames = (&scratch.movement_delta.vx)[index];
-                }
-            }
-            effect->travel_frames >>= 4;
-            if (effect->travel_frames == 0) {
-                effect->travel_frames = 1;
-            }
+            SET_LIFT_TRAVEL_FRAMES(effect, scratch.movement_delta, index);
             position->velocity_x.v =
                 (destination->x.v - position->x.v) / effect->travel_frames;
             position->velocity_y.v =
@@ -310,10 +318,10 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
             s32 y_adjust;
 
             index = 0;
-            map_data = actor_node->sprite;
+            actor_sprite = actor_node->sprite;
 
-            tile_y = map_data->tile_y;
-            tile_x = map_data->tile_x;
+            tile_y = actor_sprite->tile_y;
+            tile_x = actor_sprite->tile_x;
             last_tile_y = tile_y;
             last_tile_x = tile_x;
             do {
@@ -336,9 +344,7 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
                         last_tile_y = next_tile_y;
                         tile_y = next_tile_y;
                         last_tile_x = next_tile_x;
-                        if (index < 8) {
-                            continue;
-                        }
+                        continue;
                     }
                 }
                 break;
@@ -363,16 +369,7 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
             scratch.movement_delta.vx = abs(destination->x.w.i - position->x.w.i);
             scratch.movement_delta.vy = abs(destination->y.w.i - position->y.w.i);
             scratch.movement_delta.vz = abs(final_floor - position->z.w.i);
-            effect->travel_frames = scratch.movement_delta.vx;
-            for (index = 1; index < 3; index++) {
-                if ((&scratch.movement_delta.vx)[index] > effect->travel_frames) {
-                    effect->travel_frames = (&scratch.movement_delta.vx)[index];
-                }
-            }
-            effect->travel_frames >>= 4;
-            if (effect->travel_frames == 0) {
-                effect->travel_frames = 1;
-            }
+            SET_LIFT_TRAVEL_FRAMES(effect, scratch.movement_delta, index);
             position->velocity_x.v =
                 (destination->x.v - position->x.v) / effect->travel_frames;
             position->velocity_y.v =
@@ -396,11 +393,11 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
         }
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         drain_audio_commands_and_service_channels();
-        owner = effect->target;
+        target = effect->target;
 
         effect->added_motion_held = 0;
-        if ((owner->creature.property_flags & ACTOR_MOTION_HELD) == 0) {
-            owner->creature.property_flags |= ACTOR_MOTION_HELD;
+        if ((target->creature.property_flags & ACTOR_MOTION_HELD) == 0) {
+            target->creature.property_flags |= ACTOR_MOTION_HELD;
             effect->added_motion_held = 1;
         }
         effect->spell.phase++;
@@ -408,11 +405,7 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
         break;
 
     case TARGET_LIFT_WAIT_CUE:
-        if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) == SOUND_STATUS_PLAYING) {
-            effect->spell.phase++;
-            effect->timer = 0;
-            break;
-        }
+        ADVANCE_LIFT_ON_CUE(effect);
         break;
 
     case TARGET_LIFT_LIFT:
@@ -507,11 +500,7 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
         break;
 
     case TARGET_LIFT_WAIT_CUE_ASTRAY:
-        if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_PLAYING) {
-            break;
-        }
-        effect->spell.phase++;
-        effect->timer = 0;
+        ADVANCE_LIFT_ON_CUE(effect);
         break;
 
     case TARGET_LIFT_PAUSE:

@@ -4,10 +4,7 @@
 #include "engine/node.h"
 #include "dungeon/level.h"
 
-/* The registered constructor initializes only this observed render prefix. */
-
-/* SLUS entry17's initialization list calls this constructor with no arguments
- * and ignores v0. No return-value promise is inferred from the final stores. */
+/* Creates the node that draws the active sprite parts and their shadows. */
 void create_active_sprite_renderer(void)
 {
     ObjectNodeHeader *node;

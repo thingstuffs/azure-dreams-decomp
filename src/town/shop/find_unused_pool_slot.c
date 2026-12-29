@@ -13,7 +13,7 @@ DungeonItemEntry *find_unused_pool_slot(DungeonItemEntry **used_addrs, s32 pool_
     base = item_pool_base_pointers[pool_index];
 
     while (*used_addrs != 0) {
-        used[((unsigned long)*used_addrs++ - (unsigned long)base) / sizeof(*base)] = 1;
+        used[((u8 *)*used_addrs++ - (u8 *)base) / sizeof(*base)] = 1;
     }
 
     for (slot = 0; used[slot] != 0; slot++) {

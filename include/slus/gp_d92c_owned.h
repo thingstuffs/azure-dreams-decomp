@@ -9,8 +9,6 @@
 #include "slus/saved_volume_scales_data.h"
 
 
-/* Handles a held button combination and restores saved settings when it triggers. */
-
 #include "engine/camera.h"
 
 #endif

@@ -5,8 +5,10 @@
 #include "town/menu.h"
 #include "town/map/building_tiles.h"
 #include "shared/game_state.h"
+#include "town/menu/window.h"
 
-/* Initializes the default region and processes each occupied resource slot. */
+/* Rebuilds the script rectangle list from the default region and the buildings in lots 0 to 32, then creates the
+ * entry builder. */
 void initialize_building_region_resources(void) {
     s32 region_x;
     s32 region_y;

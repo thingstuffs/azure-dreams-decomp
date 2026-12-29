@@ -2,8 +2,8 @@
 #include "shared/dungeon_item_entries.h"
 #include "town/scene/dialogue.h"
 
-/* Copies packed text into initialized entries and appends a terminator. */
-/* The shop treats each nonzero byte as a subtype and stops at the first free item slot. */
+/* Build meal entries for subtypes 6, 7 and 9 with zero flags and amounts. End the list with zero kind and subtype. */
+/* The list of subtypes ends at its zero. */
 DungeonItemEntry *build_three_meal_entries(DungeonItemEntry *entries)
 {
     u8 subtypes[4] = { 6, 7, 9, 0 };

@@ -39,7 +39,7 @@ top:
     return buf - (width & 0xFFFF);
 }
 
-/* Format a value right-justified with space padding. */
+/* Write the value's digits in reverse order, then spaces up to width; reversing the buffer gives it right-justified. */
 void format_reversed_decimal_space_padded(int value, unsigned short width, char *buf)
 {
     format_reversed_unsigned_decimal(value, width, buf, ' ');

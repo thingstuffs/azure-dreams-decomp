@@ -2,8 +2,9 @@
 #define TOWN_SCENE_CHERRL_OUTING_SCENE_DATA_H
 
 #include "common.h"
+#include "town/scene/object.h"
 
-extern s32 *sbs48_active_object_sets;
-extern s32 cherrl_outing_ghosh_default_script;
+extern SceneObjectSet *cherrl_outing_active_sets;
+extern u8 cherrl_outing_ghosh_default_script[];
 
 #endif

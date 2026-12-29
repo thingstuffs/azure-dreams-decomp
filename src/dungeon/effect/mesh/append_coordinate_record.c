@@ -4,7 +4,7 @@
 #include "slus/owned_800448BC.h"
 
 /* Appends a coordinate record with a value or sentinel if capacity and the position check allow. */
-void append_coordinate_record(s32 x, s32 y, s32 value, s32 store_value)
+void append_coordinate_record(s32 x, s32 y, s32 height, s32 fade_with_height)
 {
     s32 has_room;
     s16 record_x;
@@ -19,8 +19,8 @@ void append_coordinate_record(s32 x, s32 y, s32 value, s32 store_value)
             record = &tile_coordinate_records[tile_key_pair_count];
             record->tile_x = record_x;
             record->tile_y = record_y;
-            if ((s16)store_value != 0) {
-                record->fade_height = value;
+            if ((s16)fade_with_height != 0) {
+                record->fade_height = height;
             } else {
                 record->fade_height = 0x8000;
             }

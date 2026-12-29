@@ -4,6 +4,7 @@
 #include "dungeon/level/floor_object_positions.h"
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
+#include "shared/item_ids.h"
 #include "slus/data.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_floor.h"
@@ -31,16 +32,10 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
     SVECTOR camera;
 
     VECTOR shadow_scale;
-    s16 world_corner_x;
-    s16 world_corner_y;
+    s16 corner_x;
+    s16 corner_y;
     s16 sprite_corner_x;
     s16 sprite_corner_y;
-    s32 height_scale;
-    s32 sprite_third_visible;
-    s32 sprite_pair_visible;
-    s32 sprite_triple_visible;
-    s32 sprite_second_visible;
-    s32 sprite_fourth_visible;
     u16 entry_height;
     void *primitive_buffer;
     DungeonFloorObjectPosition *sprite_entry;
@@ -64,17 +59,18 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
     matrix_base = &sprite_projection_matrix;
     do {
         if ((!(floor_objects[entry_index].flags & TRAP_HIDDEN) || (dungeon_floor_flags & FLOOR_TRAPS_VISIBLE)) &&
-            floor_objects[entry_index].kind != 0 && floor_objects[entry_index].subtype != 0) {
+            floor_objects[entry_index].kind != ITEM_KIND_NONE && floor_objects[entry_index].subtype != 0) {
             DungeonFloorObjectPosition *positions;
             positions = dungeon_floor_object_positions;
             sprite_entry = &positions[entry_index];
             if (sprite_entry->flags & FLOOR_OBJECT_ANIMATED) {
-                /* A floor object has the first 0x18 bytes of a sprite state. The frame step uses nothing behind them;
-                 * the texture upload also reads animation_resource at +0x28, which lies in the next object. */
+                /* A floor object is no sprite state: frame_entry, frame_index, frame_ticks, sprite_source and flags
+                 * stand where a sprite state has them, and the frame step uses only these. The texture upload also
+                 * reads animation_resource at +0x28, which lies in the next object. */
                 advance_sprite_animation_and_textures((SpriteFrameState *)sprite_entry);
             }
-            scr->position.vx = (sprite_entry->x << 6) + 0x20;
-            scr->position.vy = (sprite_entry->y << 6) + 0x20;
+            scr->position.vx = tile_center(sprite_entry->x);
+            scr->position.vy = tile_center(sprite_entry->y);
             entry_height = sprite_entry->ground_height;
             scr->position.vz = entry_height;
             /* Attachment commands are skipped, and every entry has the same texture stride. */
@@ -108,15 +104,15 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                             if (scr->uv_v_start + scr->uv_v_extent >= 0x100) {
                                 scr->uv_v_extent--;
                             }
-                            world_corner_x = part_header->offset_x;
+                            corner_x = part_header->offset_x;
                             quad = scr->packet_cursor;
-                            scr->vertices[0].vx = scr->vertices[2].vx = world_corner_x;
-                            world_corner_x += scr->uv_u_extent;
-                            scr->vertices[1].vx = scr->vertices[3].vx = world_corner_x;
-                            world_corner_y = part_header->offset_y;
-                            scr->vertices[0].vy = scr->vertices[1].vy = world_corner_y;
-                            world_corner_y += scr->uv_v_extent;
-                            scr->vertices[2].vy = scr->vertices[3].vy = world_corner_y;
+                            scr->vertices[0].vx = scr->vertices[2].vx = corner_x;
+                            corner_x += scr->uv_u_extent;
+                            scr->vertices[1].vx = scr->vertices[3].vx = corner_x;
+                            corner_y = part_header->offset_y;
+                            scr->vertices[0].vy = scr->vertices[1].vy = corner_y;
+                            corner_y += scr->uv_v_extent;
+                            scr->vertices[2].vy = scr->vertices[3].vy = corner_y;
                             scr->packet_cursor = quad + 1;
                             scr->sort_depth = RotAverage4(&scr->vertices[0], &scr->vertices[1], &scr->vertices[2],
                                 &scr->vertices[3], (s32 *)&quad->x0, (s32 *)&quad->x1, (s32 *)&quad->x2, (s32 *)&quad->x3,
@@ -141,10 +137,9 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                                     /* BYTES: Separate U and V stores change the texture setup. */
                                     *(s16 *)&quad->u3 = scr->uv_v_extent + scr->uv_u_extent;
 
-                                    /* BYTES: Storing the color by member changes the compiled unit. */
-                                    *(s32 *)&quad->r0 = sprite->color.word;
+                                    quad->color.word = sprite->color.word;
                                     SetPolyFT4(quad);
-                                    quad->code |= GPU_CODE_SEMI_TRANS;
+                                    quad->color.c.code |= GPU_CODE_SEMI_TRANS;
                                     AddPrim(scr->ordering_table + scr->sort_depth, quad);
                                 }
                             }
@@ -200,27 +195,12 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                             quad->y1 = scr->projected_vertices[1].point.y + scr->screen_origin.point.y;
                             quad->x2 = scr->projected_vertices[2].point.x + scr->screen_origin.point.x;
                             quad->y2 = scr->projected_vertices[2].point.y + scr->screen_origin.point.y;
-                            sprite_pair_visible = 0;
                             quad->x3 = scr->projected_vertices[3].point.x + scr->screen_origin.point.x;
                             quad->y3 = scr->projected_vertices[3].point.y + scr->screen_origin.point.y;
-                            if (quad->x0 >= -0x20 && quad->x0 <= 0x160) {
-                                sprite_pair_visible = quad->y0 >= -0x20 && quad->y0 <= 0x100;
-                            }
-                            sprite_second_visible = 0;
-                            if (quad->x1 >= -0x20 && quad->x1 <= 0x160) {
-                                sprite_second_visible = quad->y1 >= -0x20 && quad->y1 <= 0x100;
-                            }
-                            sprite_third_visible = 0;
-                            sprite_pair_visible |= sprite_second_visible;
-                            if (quad->x2 >= -0x20 && quad->x2 <= 0x160) {
-                                sprite_third_visible = quad->y2 >= -0x20 && quad->y2 <= 0x100;
-                            }
-                            sprite_fourth_visible = 0;
-                            sprite_triple_visible = sprite_pair_visible | sprite_third_visible;
-                            if (quad->x3 >= -0x20 && quad->x3 <= 0x160) {
-                                sprite_fourth_visible = quad->y3 >= -0x20 && quad->y3 <= 0x100;
-                            }
-                            if ((sprite_triple_visible | sprite_fourth_visible) != 0) {
+                            if (SPRITE_ON_SCREEN(quad->x0, quad->y0) |
+                                SPRITE_ON_SCREEN(quad->x1, quad->y1) |
+                                SPRITE_ON_SCREEN(quad->x2, quad->y2) |
+                                SPRITE_ON_SCREEN(quad->x3, quad->y3)) {
                                 setlen(quad, GPU_POLY_FT4_LENGTH);
                                 scr->uv_u_extent += scr->uv_u_start - 1;
                                 if (scr->uv_u_extent & 0x100) {
@@ -251,14 +231,13 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                                     quad->v3--;
                                 }
 
-                                /* BYTES: Storing the color by member changes the compiled unit. */
-                                *(s32 *)&quad->r0 = sprite->color.word;
-                                quad->code = GPU_POLY_FT4;
+                                quad->color.word = sprite->color.word;
+                                quad->color.c.code = GPU_POLY_FT4;
                                 if ((dungeon_floor_flags & FLOOR_TRAPS_VISIBLE) && (floor_objects[entry_index].flags & TRAP_HIDDEN)) {
-                                    quad->code = GPU_POLY_FT4 | GPU_CODE_SEMI_TRANS;
+                                    quad->color.c.code = GPU_POLY_FT4 | GPU_CODE_SEMI_TRANS;
                                 }
                                 AddPrim(scr->ordering_table + scr->sort_depth, quad);
-                                if (!(quad->code & GPU_CODE_SEMI_TRANS)) {
+                                if (!(quad->color.c.code & GPU_CODE_SEMI_TRANS)) {
                                     SetTransMatrix(&saved_matrix);
                                     SetRotMatrix(&saved_matrix);
                                     scr->position.vz = sample_terrain_surface_height(scr->position.vx, scr->position.vy, shadow_scale.vz = scr->position.vz - 4);
@@ -267,9 +246,8 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                                     scr->sort_depth -= 3;
                                     scr->screen_origin.point.x -= 0xA0;
                                     scr->screen_origin.point.y -= 0x78;
-                                    height_scale = ((shadow_scale.vz - scr->position.vz) << 5) + 0x1000;
-                                    shadow_scale.vz = height_scale;
-                                    if (height_scale < 0) {
+                                    shadow_scale.vz = ((shadow_scale.vz - scr->position.vz) << 5) + ONE;
+                                    if (shadow_scale.vz < 0) {
                                         shadow_scale.vz = 0;
                                     }
                                     shadow_scale.vx = shadow_scale.vz;
@@ -315,9 +293,8 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                                         quad->v3--;
                                     }
 
-                                    /* BYTES: Storing the color by member changes the compiled unit. */
-                                    *(s32 *)&quad->r0 = sprite->color.word;
-                                    quad->code = GPU_POLY_FT4;
+                                    quad->color.word = sprite->color.word;
+                                    quad->color.c.code = GPU_POLY_FT4;
                                     AddPrim(scr->ordering_table + scr->sort_depth, quad);
                                 }
                             }
@@ -333,7 +310,7 @@ s32 render_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosit
                 SetRotMatrix(&saved_matrix);
             }
         }
-    } while (++entry_index < 0x20);
+    } while (++entry_index < FLOOR_OBJECT_COUNT);
     game_base->draw_buffer->packetCursor = scr->packet_cursor;
     return 0;
 }

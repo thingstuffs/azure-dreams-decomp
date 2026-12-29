@@ -7,19 +7,19 @@
 #include "shared/vector.h"
 
 #include "shared/object_node.h"
-/* Blends s0 and s1 into s, reports their x values, and stores the result coordinates. */
-void blend_position_and_trace(s32 first_input, s32 second_input, s32 blend_weight, s32 remaining_weight)
+/* Blends first_point and second_point into s, reports their x values, and stores the result coordinates. */
+void blend_position_and_trace(s32 first_person_id, s32 second_person_id, s32 blend_weight, s32 remaining_weight)
 {
-    SignedPair16 s0;
-    SignedPair16 s1;
-    SignedPair16 s;
+    SignedPair16 first_point;
+    SignedPair16 second_point;
+    SignedPair16 blended_point;
 
-    fetch_scene_position_xy(&s0.x, first_input);
-    town_scene_root->services->assert_printf(town_map_blend_position_trace_format, blend_position_first_vector_label, s0.x);
-    fetch_scene_position_xy(&s1.x, second_input);
-    town_scene_root->services->assert_printf(town_map_blend_position_trace_format, blend_position_second_vector_label, s1.x);
-    blend_point_2s_by_signed_weight(&s0, &s1, blend_weight, remaining_weight, &s);
-    town_scene_root->services->assert_printf(town_map_blend_position_trace_format, blend_position_result_vector_label, s.x);
-    town_scene_root->position->x = s.x;
-    town_scene_root->position->y = s.y;
+    fetch_scene_position_xy(&first_point.x, first_person_id);
+    town_scene_root->services->assert_printf(town_map_blend_position_trace_format, blend_position_first_vector_label, first_point.x);
+    fetch_scene_position_xy(&second_point.x, second_person_id);
+    town_scene_root->services->assert_printf(town_map_blend_position_trace_format, blend_position_second_vector_label, second_point.x);
+    blend_point_2s_by_signed_weight(&first_point, &second_point, blend_weight, remaining_weight, &blended_point);
+    town_scene_root->services->assert_printf(town_map_blend_position_trace_format, blend_position_result_vector_label, blended_point.x);
+    town_scene_root->position->x = blended_point.x;
+    town_scene_root->position->y = blended_point.y;
 }

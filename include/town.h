@@ -22,7 +22,7 @@ void begin_town_attack_wind_up(struct TownPlayerRecord *player, struct ObjectPos
 void start_player_pick_up_animation(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 #include "town/player/action_object.h"
 
-void begin_airborne_player_action(struct TownPlayerRecord *player, struct ObjectPosition *unused, struct SpriteFrameState *sprite);
+void begin_airborne_player_action(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
 
 void init_height_interpolation_action(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
@@ -34,7 +34,7 @@ s32 forward_context_request_to_handler_e(struct SceneObjectSet *set, s32 entry_i
 s32 forward_context_request_to_handler_f(struct SceneObjectSet *set, s32 entry_index);
 s32 forward_context_request_to_handler_g(struct SceneObjectSet *set, s32 entry_index);
 void set_scene_entry_flag_k(void);
-void start_timed_player_walk_to_xy(s32 entity_id, s32 x, s32 y);
+void start_timed_player_walk_to_xy(s32 facing, s32 x, s32 y);
 void turn_kewne_follower_back_by_quarters(TownObjectRecord *object);
 
 #include "shared/item_menu.h"
@@ -49,21 +49,20 @@ void remove_selected_entry_from_list(struct DungeonItemEntry **list, s32 index);
 struct StorageMenuObject;
 void update_storage_menu_highlights(struct StorageMenuObject *menu);
 
-void clamp_position_x_to_bounds(struct MovingCollider *collider, ObjectPosition *position);
 #include "town/scene/grid_queries.h"
 void retire_object_or_animate_sprite(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 struct ItemMenuPart;
 void remove_item_menu_entry_objects(struct ItemMenuPart **entries, s32 entryCount);
-void set_ultima_egg_pickup_flag(u16 *record);
+void set_ultima_egg_pickup_flag(u16 *body);
 s16 *town_map_mod_read_p(s16 world_x, s16 world_y);
 struct TownObjectRecord;
 
 struct TownFlaggedSceneEntryTable;
 struct TownFlaggedSceneEntryTable *init_weapon_shop_goods(struct TownFlaggedSceneEntryTable *table);
 
-s32 is_building_in_slot_first_byte(s32 target_value);
+s32 is_building_in_slot_first_byte(s32 building_id);
 
-void update_actor_movement_with_radial_effects(struct TownPlayerRecord *object_id, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void update_actor_movement_with_radial_effects(struct TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 extern s32 scene_entry_d_value;
 extern s32 race_course_rescan_requested;

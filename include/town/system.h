@@ -6,13 +6,14 @@
 struct DungeonItemEntry;
 #include "shared/town_object.h"
 #include "shared/object_flags.h"
+#include "town/scene/flags.h"
 
 struct SpriteFrameState;
 
 struct KeimaState;
 
 /* create_paletted_position_object.c */
-void create_keima_result_sprite(s32 signed_position, s32 palette_index, struct KeimaState *settings, s32 field_28_value);
+void create_keima_result_sprite(s32 signed_position, s32 source_index, struct KeimaState *settings, s32 scale_enabled);
 
 /* The creator stores its argument at +4. The installed update is a no-op. */
 typedef struct TownUserDataBody {
@@ -35,7 +36,7 @@ void clear_listed_flag_pairs(const FlagTestTargetPair16 *pairs, s32 pair_count);
 
 /* person_idle_dispatch.c */
 void advance_sprite_unless_held(TownObjectRecord *object, struct SpriteFrameState *sprite, s32 unused_a, s32 unused_b);
-void clear_animation_hold_and_select_sprite_frame(TownObjectRecord *object, struct SpriteFrameState *sprite, void *source, s16 frame_index);
+void clear_animation_hold_and_select_sprite_frame(TownObjectRecord *object, struct SpriteFrameState *sprite, TownAnimationSource source_or_index, s16 frame_index);
 
 /* person_timers.c */
 void run_setup_on_timer_expiry(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -60,5 +61,6 @@ void D_80023FA8(void *body, struct ObjectPosition *position, struct SpriteFrameS
 
 /* Linked copy of create_keima_result_sprite. */
 void func_80023E6C(s32, s32, struct KeimaState *, s32);
+s32 input_angle_with_offset(s32 unused, s32 angle_offset);
 
 #endif

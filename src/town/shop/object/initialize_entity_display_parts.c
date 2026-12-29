@@ -4,22 +4,22 @@
 #include "town/person/entity_display_owner_g00624.h"
 
 /* The renderer sees the links and their following chain as one MenuDisplayNode. */
-void initialize_entity_display_parts(ItemMenuDisplayLinks *links, StorageDisplayBlock *part, ItemMenuDisplayPosition *vector) {
+void initialize_entity_display_parts(ItemMenuDisplayLinks *links, MenuDisplayBlock *part, ItemMenuDisplayPosition *vector) {
     MenuDisplayBlock *display_defaults = &display_block_defaults;
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
-    s32 first_word;
+    s32 rotation_xy;
 
     part->words[0] = display_defaults->words[0];
     part->words[1] = display_defaults->words[1];
     part->words[2] = display_defaults->words[2];
-    first_word = vector_defaults->rotation_xy;
+    rotation_xy = vector_defaults->rotation_xy;
     part->words[3] = display_defaults->words[3];
 
-    vector->words.rotation_xy = first_word;
+    vector->words.rotation_xy = rotation_xy;
     vector->words.rotation_z_offset_x = vector_defaults->rotation_z_offset_x;
     vector->words.offset_yz = vector_defaults->offset_yz;
 
-    links->display = &part->display;
+    links->display = &part->fields;
     links->position = vector;
     links->draw_commands = 0;
 

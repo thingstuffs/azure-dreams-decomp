@@ -1,4 +1,5 @@
-/* Creates an offset sprite effect and advances it until it expires. */
+/* Counts down a radial segment and removes it at expiry. With 15 ticks left, segment zero tries to spawn 81 offset
+ * points that rise and fade under damp_rise_and_fade_point. */
 #include "dungeon/effect/expiring_sprite_effect_g00370.h"
 #include "dungeon/effect/sprite.h"
 #include "shared/entity.h"
@@ -9,7 +10,7 @@
 #include "dungeon/effect/shade_callbacks_api.h"
 
 /* Creates an object at an offset from its parent and initializes its motion and state. */
-void create_offset_sprite_effect(ObjectNodeHeader *parent, s32 state_value, s16 x_offset, s16 y_offset, s32 z_offset,
+void create_offset_sprite_effect(ObjectNodeHeader *parent, s32 color, s16 x_offset, s16 y_offset, s32 z_offset,
                    s32 motion_scale) {
     s32 *z_argument = &z_offset;
     s32 *motion_argument = &motion_scale;
@@ -47,26 +48,26 @@ void create_offset_sprite_effect(ObjectNodeHeader *parent, s32 state_value, s16 
         object_state->life = 0x14;
         object_state->initial_life = 0x14;
         register_node(object, queue_projected_points_with_additive_blend);
-        object_state->initial.word = state_value;
-        object_state->display.word = state_value;
+        object_state->initial.word = color;
+        object_state->display.word = color;
     }
 }
 
 /* Updates effect size and offsets, emits a sequence, and flags expiration. */
 void update_radial_effect_segment(RadialEffectSegmentBody *effect, ObjectPosition *position) {
-    s16 display_size;
+    s16 segment_z;
     s32 index;
     s32 emit_offset;
-    u32 size_step;
-    ObjectPosition *size_source;
+    u32 origin_speed_z;
+    ObjectPosition *origin;
 
-    size_source = effect->origin_position;
+    origin = effect->origin_position;
     if (effect->ticks_remaining >= 0xF) {
-        size_step = size_source->velocity_z.v;
-        position->velocity_z.v += (s32) (size_step + (size_step >> 0x1F)) >> 1;
+        origin_speed_z = origin->velocity_z.v;
+        position->velocity_z.v += (s32) (origin_speed_z + (origin_speed_z >> 0x1F)) >> 1;
     }
-    display_size = position->velocity_z.w.i + 0x10;
-    effect->z[0] = effect->z[1] = display_size;
+    segment_z = position->velocity_z.w.i + 0x10;
+    effect->z[0] = effect->z[1] = segment_z;
     if ((effect->ticks_remaining < 0x13) && !(effect->ticks_remaining & 1)) {
         for (index = 0; index < 4; index++) {
             if (effect->x[index] < 0) {
@@ -87,13 +88,13 @@ void update_radial_effect_segment(RadialEffectSegmentBody *effect, ObjectPositio
         index = 0;
         emit_offset = 0;
         do {
-            s32 delta;
+            s32 color_or_z_step;
 
-            delta = 0xE0E0E0;
+            color_or_z_step = 0xE0E0E0;
                         /*A*/
-            create_offset_sprite_effect(NODE_HEADER(effect), delta, 0, 0, emit_offset >> 0x10, (s16) index);
-            delta = -0x40000;
-            emit_offset += delta;
+            create_offset_sprite_effect(NODE_HEADER(effect), color_or_z_step, 0, 0, emit_offset >> 0x10, (s16) index);
+            color_or_z_step = -0x40000;
+            emit_offset += color_or_z_step;
             index += 1;
         } while (index < 0x51);
     }

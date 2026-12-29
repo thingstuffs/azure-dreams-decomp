@@ -5,7 +5,8 @@
 #include "town/person/object_setup.h"
 #include "town/data.h"
 
-/* Select the object setup path after a successful request. */
+/* With a script or map change pending, holds the actor (turned to the player if addressed or the camera target) and
+ * returns 1; else 0. */
 s32 select_object_setup_path(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     if (is_runtime_script_or_map_change_pending() == 0) {
         return 0;

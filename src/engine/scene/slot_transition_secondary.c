@@ -7,23 +7,21 @@
 
 s16 secondary_transition_slot_index = 0;
 
-/*
- * Resets the GPU scratch cursor, updates controller input, and loads the selected dispatch
- * resources. Saves the previous scene mode on callback completion, or reserves slot type 5/8 and
- * schedules rendering otherwise.
+/* Loads the current entry's images and files and runs its setup callbacks. If one asks for a new scene, switches to it;
+ * else fades in and draws.
  */
 void load_object_scene_dispatch_resources(void)
 {
-    struct SlotTransitionState *state;
+    struct SlotTransitionState *dispatch;
 
     gpu_scratch_write_pointer = gpu_scratch_buffer_base;
     update_controller_buttons_and_triggers();
 
-    state = &runtime_dispatch_state;
-    upload_dispatch_entry_images(state->current_entry);
-    upload_dispatch_entry_vram_rows(state->current_entry);
-    load_dispatch_entry_files(state->current_entry);
-    if (run_dispatch_entry_callbacks(state->current_entry)) {
+    dispatch = &runtime_dispatch_state;
+    upload_dispatch_entry_images(dispatch->current_entry);
+    upload_dispatch_entry_vram_rows(dispatch->current_entry);
+    load_dispatch_entry_files(dispatch->current_entry);
+    if (run_dispatch_entry_callbacks(dispatch->current_entry)) {
         save_previous_scene_and_load_next();
     } else {
         secondary_transition_slot_index = reserve_transition_slot(SCREEN_FADE_IN, 8);

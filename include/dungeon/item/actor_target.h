@@ -8,9 +8,8 @@ struct DungeonItemEntry;
 struct SpriteFrameState;
 
 /* Actor searches and route-point selection. */
-s16 find_player_familiar_slot(struct ActorRecord *target_value);
-s32 select_actor_route_target(struct SpriteFrameState *sprite, s32 kind, struct ActorRecord *actor, u16 *out);
-struct DungeonItemEntry *select_item_record_pointer(s32 selector_id);
+s16 find_player_familiar_slot(struct ActorRecord *actor);
+s32 select_actor_route_target(struct SpriteFrameState *sprite, s32 route_room, struct ActorRecord *actor, u16 *facing_flags);
 
 
 #endif

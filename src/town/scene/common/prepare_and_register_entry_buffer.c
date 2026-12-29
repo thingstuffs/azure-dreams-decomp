@@ -9,7 +9,7 @@
 #include "town/shop.h"
 
 
-/* Prepares the shared entry buffer for the shop service and saves its result in sell_shop_grid_handle. */
+/* Prepare the carried item list for the sell menu and open the shop. Save and return sell_shop_grid_handle. */
 struct ObjectNodeHeader *prepare_carried_items_and_open_shop(void) {
     clear_bytes(scene_shop_item_entries, 0x100);
     copy_item_list_and_mark_unavailable(scene_shop_item_entries);

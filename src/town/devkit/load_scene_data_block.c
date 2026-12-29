@@ -21,7 +21,7 @@ void load_scene_data_block(s32 scene, s32 mode)
     } else {
         devkit_scene_overlay_work.list_owner->rows = devkit_block_scene_row_tables[scene];
     }
-    for (row = devkit_scene_overlay_work.list_owner->rows; row->flags != 0x80; row++) {
+    for (row = devkit_scene_overlay_work.list_owner->rows; row->flags != TOWN_SPAWN_LIST_END; row++) {
         row->callback.word = devkit_scene_overlay_work.row_key_lookup[row->callback.word];
     }
 }

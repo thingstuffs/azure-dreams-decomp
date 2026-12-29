@@ -15,7 +15,7 @@
 #include "dungeon/data.h"
 
 /* Spawns two salam particles near the source with randomized positions and velocities. */
-void spawn_salam_particles(ObjectNodeHeader *parent, s16 effect_param, s32 render_param) {
+void spawn_salam_particles(ObjectNodeHeader *parent, s16 facing, s32 color) {
     s16 angle;
     s32 remaining;
     SalamParticleBody *effect_state;
@@ -47,9 +47,9 @@ void spawn_salam_particles(ObjectNodeHeader *parent, s16 effect_param, s32 rende
              * (adrando.com/guide/bugs.html).
              */
             render->source = &salam_particle_sprite_source;
-            render->color.word = render_param;
+            render->color.word = color;
             render->depth_bias = 8;
-            effect_state->source_facing = effect_param;
+            effect_state->source_facing = facing;
             effect_state->lifetime = (rand() & 0xFF) | 0x80;
         }
         remaining -= 1;

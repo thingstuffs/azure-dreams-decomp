@@ -20,7 +20,8 @@
 /* ActorRecord.action_phase of the charged punch. */
 enum GolemChargedPunchPhase {
     GOLEM_CHARGED_PUNCH_WAIT = 0, /* wait for the ticks */
-    GOLEM_CHARGED_PUNCH_PUNCH = 1, /* at frame 2 play the sound and create the line effect, which does the damage; off screen do it at once and go to FINISH */
+    GOLEM_CHARGED_PUNCH_PUNCH = 1, /* at frame 2 play the sound and create the line effect, which hits a target if
+                                    * there is one; off screen hit any target at once and go to FINISH */
     GOLEM_CHARGED_PUNCH_PLAY = 2, /* wait for the end of the frames */
     GOLEM_CHARGED_PUNCH_HOLD = 3, /* hold until the line effect lets the frames run on to their end, then spend MP, give control back */
     GOLEM_CHARGED_PUNCH_FINISH = 4, /* the same end for a punch off screen */
@@ -30,7 +31,7 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
 {
     u8 state;
     u16 flags;
-    u16 flags3;
+    u16 sprite_flags;
     s16 timer;
 
     state = body->action_phase;
@@ -54,7 +55,7 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
         if (flags & SPRITE_OFFSCREEN) {
             body->action_phase = GOLEM_CHARGED_PUNCH_FINISH;
             sprite->flags |= SPRITE_ANIM_DONE;
-            if (body->tail.scratch.golem.action.parts.effect_state != 2) {
+            if (body->tail.scratch.golem.charge_state != 2) {
                 return;
             }
             resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 1);
@@ -81,17 +82,17 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
         return;
 
     case GOLEM_CHARGED_PUNCH_HOLD:
-        flags3 = sprite->flags;
-        if (flags3 & SPRITE_OFFSCREEN) {
+        sprite_flags = sprite->flags;
+        if (sprite_flags & SPRITE_OFFSCREEN) {
             SELECT_VIEW_FRAMES(sprite, golem_charged_punch_hold_direction_frames, actor->creature.facing);
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        if (!(flags3 & SPRITE_ANIM_DONE)) {
+        if (!(sprite_flags & SPRITE_ANIM_DONE)) {
             return;
         }
         SELECT_VIEW_FRAMES(sprite, golem_direction_frames, actor->creature.facing);
-        body->tail.scratch.golem.action.parts.effect_state = 0;
+        body->tail.scratch.golem.charge_state = 0;
         actor->creature.property_flags &= ~ACTOR_CHARGED;
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
@@ -108,7 +109,7 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
             return;
         }
         SELECT_VIEW_FRAMES(sprite, golem_direction_frames, actor->creature.facing);
-        body->tail.scratch.golem.action.parts.effect_state = 0;
+        body->tail.scratch.golem.charge_state = 0;
         actor->creature.property_flags &= ~ACTOR_CHARGED;
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;

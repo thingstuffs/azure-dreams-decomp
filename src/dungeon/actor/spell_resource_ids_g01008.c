@@ -18,32 +18,35 @@
 #include "shared/disc_layout.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "shared/spell_ids.h"
+#include "shared/item_ids.h"
+
+enum { SPELL_CACHE_ID_MASK = 0x3F };
 
 /*
  * Returns the effect module of a spell put on the weapon. The finger spells belong to the bare hand: with a weapon in the
  * hand their module is the one of the sword of the same element.
  */
-s16 resolve_spell_effect_resource_id(s16 index) {
-    s32 compare;
+s16 resolve_spell_effect_resource_id(s16 spell_or_module) {
+    s32 module_id;
 
-    index = spell_resource_ids[index];
-    if (dungeon_player_actor->creature.weapon->kind != 0) {
-        compare = index;
-        if (compare == SPELL_MODULE_FLAY_FINGER) {
+    spell_or_module = spell_resource_ids[spell_or_module];
+    if (dungeon_player_actor->creature.weapon->kind != ITEM_KIND_NONE) {
+        module_id = spell_or_module;
+        if (module_id == SPELL_MODULE_FLAY_FINGER) {
             return SPELL_MODULE_FLAME_SWORD;
         }
-        if (compare == SPELL_MODULE_ICE_FINGER) {
+        if (module_id == SPELL_MODULE_ICE_FINGER) {
             return SPELL_MODULE_BLIZZARD_SWORD;
         }
-        if (compare == SPELL_MODULE_THUNDER_FINGER) {
+        if (module_id == SPELL_MODULE_THUNDER_FINGER) {
             return SPELL_MODULE_WIND_CUTTER;
         }
     }
-    return index;
+    return spell_or_module;
 }
 
-/* Returns the spell whose alternate name and element apply when a spell is put on the weapon: all spells with a finger module
- * act as Breath with the bare hand and as Brid with a weapon, the others stay what they are. */
+/* Returns the spell whose alternate name and element apply to a spell put on the weapon: a finger spell gives its
+ * element's Breath (bare hand) or Brid (weapon). */
 
 s16 get_weapon_spell_id(s32 spell_id)
 {
@@ -53,7 +56,7 @@ s16 get_weapon_spell_id(s32 spell_id)
     weapon_spell_id = spell_id;
     module_id = *(spell_resource_ids + (s16)spell_id);
 
-    if (dungeon_player_actor->creature.weapon->kind != 0) {
+    if (dungeon_player_actor->creature.weapon->kind != ITEM_KIND_NONE) {
         if (module_id == SPELL_MODULE_FLAY_FINGER) {
             return SPELL_BRID;
         }
@@ -84,8 +87,8 @@ void *create_actor_spell_effect(ActorRecord *actor, ActorAbility *ability, s16 m
     void *message;
     const unsigned char *name_text;
     SpellEffectUpdate update;
-    s32 text_context;
-    void *new_text_context;
+    s32 roll;
+    void *message_start;
     s32 direction_index;
     s32 effect_mode;
     u16 effect_flags;
@@ -93,14 +96,14 @@ void *create_actor_spell_effect(ActorRecord *actor, ActorAbility *ability, s16 m
     u8 variant;
     s16 effect_id;
     ObjectPosition *effect_position;
-    SpriteFrameState *actor_state;
+    SpriteFrameState *caster_sprite;
     ObjectNodeHeader *effect;
     SpellEffectHeader *effect_state;
-    void *linked_object;
+    void *target;
     ObjectPosition *actor_position;
-    SpriteFrameState *map_state;
+    SpriteFrameState *reference_sprite;
 
-    actor_state = NODE_HEADER(actor)->sprite;
+    caster_sprite = NODE_HEADER(actor)->sprite;
     effect = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
     if (effect != NULL) {
         u8 entry_variant;
@@ -132,12 +135,12 @@ void *create_actor_spell_effect(ActorRecord *actor, ActorAbility *ability, s16 m
             effect_position->x.w.i = actor_position->x.w.i;
             effect_position->y.w.i = actor_position->y.w.i;
             effect_position->z.w.i = actor_position->z.w.i;
-            text_context = rand();
+            roll = rand();
             if (!(system_update_flags & LOG_PLAYBACK)) {
-                linked_object = actor->creature.target;
-                if (linked_object != NULL) {
+                target = actor->creature.target;
+                if (target != NULL) {
                     get_tile_chebyshev_distance(NODE_HEADER(actor)->sprite,
-                        NODE_HEADER(linked_object)->sprite);
+                        NODE_HEADER(target)->sprite);
                     start_camera_tracking_if_near(effect, effect_position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
                 } else {
                     start_camera_tracking_if_near(effect, effect_position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
@@ -146,20 +149,20 @@ void *create_actor_spell_effect(ActorRecord *actor, ActorAbility *ability, s16 m
                 start_camera_tracking_if_near(effect, effect_position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
             }
             /* BYTES: the original tests this value but the branch left no code; the assignment inside is a stand-in that nothing reads. */
-            if (text_context) {
+            if (roll) {
                 effect_mode = 0;
             }
         } else {
-            map_state = &reference_tile_object;
-            if (!(actor_state->flags & SPRITE_OFFSCREEN) && !(map_state->flags & SPRITE_OFFSCREEN)) {
-                process_nearby_object_midpoint(map_state, actor_state, dungeon_player_actor->creature.ground_height,
-                    actor->creature.ground_height, 8, 0x300);
+            reference_sprite = &reference_tile_object;
+            if (!(caster_sprite->flags & SPRITE_OFFSCREEN) && !(reference_sprite->flags & SPRITE_OFFSCREEN)) {
+                process_nearby_object_midpoint(reference_sprite, caster_sprite, dungeon_player_actor->creature.ground_height,
+                    actor->creature.ground_height, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
             } else {
                 direction_index = FACING_DIRECTION(dungeon_player_actor->creature.facing);
                 start_camera_tracking_of_point_if_near(NODE_HEADER(actor),
-                    tile_origin(map_state->tile_x) + ((s16)direction_x_offsets[direction_index] >> 1) + TILE_SIZE / 2,
-                    tile_origin(map_state->tile_y) + ((s16)direction_y_offsets[direction_index] >> 1) + TILE_SIZE / 2,
-                    dungeon_player_actor->creature.ground_height, 8, 0x300);
+                    tile_origin(reference_sprite->tile_x) + ((s16)direction_x_offsets[direction_index] >> 1) + TILE_SIZE / 2,
+                    tile_origin(reference_sprite->tile_y) + ((s16)direction_y_offsets[direction_index] >> 1) + TILE_SIZE / 2,
+                    dungeon_player_actor->creature.ground_height, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
             }
         }
         if (mode != 0) {
@@ -168,8 +171,8 @@ void *create_actor_spell_effect(ActorRecord *actor, ActorAbility *ability, s16 m
             spend_actor_mp(actor, spell_mp_costs[effect_id] << 8);
         }
         if ((effect != NULL) && ((s8) actor->creature.species > 0)) {
-            new_text_context = get_unused_text_buffer();
-            message = append_entity_display_text(actor, new_text_context);
+            message_start = get_unused_text_buffer();
+            message = append_entity_display_text(actor, message_start);
             message = expand_text_control_codes(spell_cast_verb_text, message);
             if (mode != 0) {
                 effect_id = get_weapon_spell_id(effect_id);
@@ -180,59 +183,59 @@ void *create_actor_spell_effect(ActorRecord *actor, ActorAbility *ability, s16 m
                 message = expand_text_control_codes(name_text, message);
             }
             clear_byte_and_advance(expand_text_control_codes(spell_period, message));
-            display_text_with_fullwidth_adjustment(new_text_context);
+            display_text_with_fullwidth_adjustment(message_start);
             return effect;
         }
     }
     return effect;
 }
 
-/* Caches the selection and, when it changes, queues a CD read of the new spell-effect code. */
-/* Requests changed spell-effect code from CD, sets its sound cue, and returns the loaded entry when ready. */
+/* Queues a CD read of the spell-effect code when the spell or table changes and sets the spell's sound cue.
+ * Returns the module's update function once the code is loaded, else NULL. */
 SpellEffectUpdate load_spell_effect_code(s16 selection_id, s16 alternate_table, s32 unused) {
     register s32 changed;
     s32 change_result;
     u32 index_hi;
     s32 doubled_index;
-    s32 *selection_table;
+    s32 *audio_cues;
     SpellEffectModule *module;
-    struct CdReadCommand *message_data;
-    s32 message_offset;
-    s32 state_value;
+    struct CdReadCommand *read_descriptor;
+    s32 start_sector;
+    s32 cue_base;
 
     module = SPELL_EFFECT_MODULE;
     if (spell_resource_load_state == 0) {
         changed = 0;
-        if ((selection_id != (spell_effect_selector_cache & 0x3F)) ||
+        if ((selection_id != (spell_effect_selector_cache & SPELL_CACHE_ID_MASK)) ||
             (((spell_effect_selector_cache >> 6) & 1) != alternate_table)) {
             changed = 1;
         }
         change_result = changed;
         if (change_result != 0) {
             if (alternate_table != 0) {
-                message_offset = (resolve_spell_effect_resource_id(selection_id) * SPELL_EFFECT_SECTORS) + DISC_SPELL_EFFECTS;
+                start_sector = (resolve_spell_effect_resource_id(selection_id) * SPELL_EFFECT_SECTORS) + DISC_SPELL_EFFECTS;
             } else {
-                message_offset = ((selection_id - 1) * SPELL_EFFECT_SECTORS) + DISC_SPELL_EFFECTS;
+                start_sector = ((selection_id - 1) * SPELL_EFFECT_SECTORS) + DISC_SPELL_EFFECTS;
             }
-            message_data = &spell_effect_module_read_descriptor;
-            pack_tagged_resource_descriptor(SPELL_EFFECT_SECTORS, module, message_data, message_offset);
-            Control_CD(CdlReadN, message_data, 0);
+            read_descriptor = &spell_effect_module_read_descriptor;
+            pack_tagged_resource_descriptor(SPELL_EFFECT_SECTORS, module, read_descriptor, start_sector);
+            Control_CD(CdlReadN, read_descriptor, 0);
             Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &spell_resource_load_state);
             spell_effect_selector_cache = selection_id | (alternate_table << 6);
         }
 
         if (alternate_table != 0) {
-            selection_table = alternate_spell_audio_cues;
+            audio_cues = alternate_spell_audio_cues;
             index_hi = get_weapon_spell_id(selection_id) << 16;
             doubled_index = index_hi >> 15;
-            state_value = cd_cue_base;
+            cue_base = cd_cue_base;
         } else {
-            selection_table = spell_audio_cues;
+            audio_cues = spell_audio_cues;
             index_hi = selection_id << 16;
             doubled_index = index_hi >> 15;
-            state_value = cd_cue_base;
+            cue_base = cd_cue_base;
         }
-        sound_set_cd_cue_parameters(0, state_value, selection_table[(s16)doubled_index], selection_table[(s16)doubled_index + 1]);
+        sound_set_cd_cue_parameters(0, cue_base, audio_cues[(s16)doubled_index], audio_cues[(s16)doubled_index + 1]);
         Control_CD(CdlSeekL, (void *)get_stream_cue_seek_sector(), 0);
 
         change_result = changed;

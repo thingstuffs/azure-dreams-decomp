@@ -22,7 +22,7 @@
 void card_boot_handle_menu_selection_input(CardChooserBody *menu)
 {
     s32 state_changed[2];
-    s32 *state;
+    s32 *card_presence;
     s32 buttons;
     s32 button_flags;
     s32 selection_changed;
@@ -70,13 +70,13 @@ void card_boot_handle_menu_selection_input(CardChooserBody *menu)
         }
     }
 
-    state = card_devkit_debounce_channel_status();
-    state_changed[0] = state[0] != menu->card_presence.first;
-    state_changed[1] = state[1] != menu->card_presence.second;
-    __builtin_memcpy(&menu->card_presence, state, sizeof(menu->card_presence));
-    card_dev_refresh_slot_outputs(menu->choices, state, state_changed);
-    card_diagnostic_printf_8003FA78(dev_card_first_status_format, dev_card_channel_status_names[state[0]]);
-    card_diagnostic_printf_8003FA78(dev_card_second_status_format, dev_card_channel_status_names[state[1]]);
+    card_presence = card_devkit_debounce_channel_status();
+    state_changed[0] = card_presence[0] != menu->card_presence.first;
+    state_changed[1] = card_presence[1] != menu->card_presence.second;
+    __builtin_memcpy(&menu->card_presence, card_presence, sizeof(menu->card_presence));
+    card_dev_refresh_slot_outputs(menu->choices, card_presence, state_changed);
+    card_diagnostic_printf_8003FA78(dev_card_first_status_format, dev_card_channel_status_names[card_presence[0]]);
+    card_diagnostic_printf_8003FA78(dev_card_second_status_format, dev_card_channel_status_names[card_presence[1]]);
     card_dev_print_status();
 
 }

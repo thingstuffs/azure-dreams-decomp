@@ -3,6 +3,10 @@
 #include "shared/monster_ids.h"
 #include "engine/texture.h"
 
+enum { BELDO_LARGE_BANK_COUNT = 3 };
+enum { GHOSH_BANK_COUNT = 2 };
+enum { MONSTER_CACHED_SLOTS = 6 };
+
 
 /* Return whether one of six entries matches the ID, treating 0x39 as 2. */
 s16 is_monster_bank_cached(s32 entry_id)
@@ -13,7 +17,7 @@ s16 is_monster_bank_cached(s32 entry_id)
 
     if (match_id == MONSTER_KEWNE_FIRST_VISIT)
         match_id = MONSTER_KEWNE;
-    for (index = 0; index < 6; index++, entry++) {
+    for (index = 0; index < MONSTER_CACHED_SLOTS; index++, entry++) {
         if (entry->resource_id != match_id) {
             continue;
         }
@@ -74,13 +78,13 @@ MonsterResourceSlot *find_or_retain_sprite_resource_slot(s32 requested_id, s32 r
         }
         entry = monster_resource_cache_slots;
         if (entry[2].resource_id == MONSTER_BELDO_LARGE) {
-            entry += 3;
-            slot_index = 3;
+            entry += BELDO_LARGE_BANK_COUNT;
+            slot_index = BELDO_LARGE_BANK_COUNT;
         } else {
             slot_index = 0;
             if (entry[1].resource_id == MONSTER_GHOSH) {
-                entry += 2;
-                slot_index = 2;
+                entry += GHOSH_BANK_COUNT;
+                slot_index = GHOSH_BANK_COUNT;
             }
         }
     }
@@ -90,18 +94,18 @@ return_type_two:
     slot_result_2 = entry;
     return slot_result_2;
 scan:
-    if (slot_index < 6) {
+    if (slot_index < MONSTER_CACHED_SLOTS) {
         s32 type_one;
         s32 type_three;
-        u8 entry_value;
+        u8 resource_id;
         slot_type = saved_type;
         type_one = MONSTER_SLOT_FLOOR;
         type_three = MONSTER_SLOT_FAMILIAR;
         match_id = slot_id;
         do {
             if (((slot_type != type_one) && (slot_type != type_three)) || (entry->type == slot_type)) {
-                entry_value = entry->resource_id;
-                if ((entry_value == 0) || (entry_value == match_id)) {
+                resource_id = entry->resource_id;
+                if ((resource_id == 0) || (resource_id == match_id)) {
                     if (slot_type == MONSTER_SLOT_SUMMONED) {
                         goto return_type_two;
                     }
@@ -113,7 +117,7 @@ scan:
                 break;
             slot_index++;
             entry++;
-        } while (slot_index < 6);
+        } while (slot_index < MONSTER_CACHED_SLOTS);
     }
     if (candidate)
         retain_sprite_resource_in_cache(slot_id);
@@ -136,17 +140,17 @@ MonsterResourceSlot *find_monster_entry_by_type_and_id(s16 entry_id, s32 entry_t
     } else if (entry_type == MONSTER_SLOT_SUMMONED) {
         return monster_fixed_resource_slot;
     } else if (monster_resource_cache_slots[2].resource_id == MONSTER_BELDO_LARGE) {
-        entry = monster_resource_cache_slots + 3;
-        entry_index = 3;
+        entry = monster_resource_cache_slots + BELDO_LARGE_BANK_COUNT;
+        entry_index = BELDO_LARGE_BANK_COUNT;
     } else if (monster_resource_cache_slots[1].resource_id == MONSTER_GHOSH) {
-        entry = monster_resource_cache_slots + 2;
-        entry_index = 2;
+        entry = monster_resource_cache_slots + GHOSH_BANK_COUNT;
+        entry_index = GHOSH_BANK_COUNT;
     } else {
         entry = monster_resource_cache_slots;
         entry_index = 0;
     }
 
-    if (entry_index < 6) {
+    if (entry_index < MONSTER_CACHED_SLOTS) {
         entry_type = raw_type;
         do {
             if ((entry_type == MONSTER_SLOT_FLOOR || entry_type == MONSTER_SLOT_FAMILIAR) && entry->type != entry_type) {
@@ -158,7 +162,7 @@ MonsterResourceSlot *find_monster_entry_by_type_and_id(s16 entry_id, s32 entry_t
             next_index = entry_index + 1;
             entry_index = next_index;
             entry++;
-        } while (next_index < 6);
+        } while (next_index < MONSTER_CACHED_SLOTS);
     }
     return 0;
 }
@@ -174,14 +178,14 @@ void decrement_monster_entry_count(s16 requested_id, s16 requested_type) {
     }
 
     if (requested_type == MONSTER_SLOT_FLOOR || requested_type == MONSTER_SLOT_FAMILIAR) {
-        for (slot = 0; slot < 6; slot++, entry++) {
+        for (slot = 0; slot < MONSTER_CACHED_SLOTS; slot++, entry++) {
             u8 entry_type = entry->type;
             s16 entry_id;
 
             if (entry_type == requested_type && (entry_id = entry->resource_id, entry_id == match_id)) {
-                if ((s8)entry->ref_count > 0) {
+                if (entry->ref_count > 0) {
                     if (entry_type != MONSTER_SLOT_FLOOR) {
-                        if ((s8)--entry->ref_count <= 0) {
+                        if (--entry->ref_count <= 0) {
                             entry->resource_id = 0;
                             entry->ref_count = 0;
                             if (is_monster_bank_cached(entry_id) == 0) {

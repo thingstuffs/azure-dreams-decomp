@@ -39,10 +39,10 @@ enum ViperEggGrabPhase {
  * poison. */
 void update_viper_egg_grab(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    s32 direction;
+    s32 direction_or_distance;
     s32 index;
-    DungeonItemEntry *record;
-    DungeonItemEntry *records;
+    DungeonItemEntry *floor_item;
+    DungeonItemEntry *floor_items;
     DungeonItemPosition *tile;
     DungeonItemPosition *tiles;
     ObjectNodeHeader *spawned;
@@ -51,26 +51,26 @@ void update_viper_egg_grab(ActorRecord *entity, ObjectPosition *motion, SpriteFr
 
     switch (entity->action_phase) {
     case VIPER_EGG_GRAB_TAKE:
-        direction = FACING_DIRECTION(actor->creature.facing);
+        direction_or_distance = FACING_DIRECTION(actor->creature.facing);
         entity->tail.scratch.viper.origin_x = motion->x.w.i;
         entity->tail.scratch.viper.origin_y = motion->y.w.i;
-        index = find_floor_item_at_tile_and_height(sprite->tile_x + dir_step_x[direction],
-                                   sprite->tile_y + dir_step_y[direction], actor->creature.ground_height);
-        records = dungeon_ground_items;
-        record = &records[index];
-        if (record->kind == ITEM_KIND_EGG) {
-            actor->creature.carried_item = *record;
+        index = find_floor_item_at_tile_and_height(sprite->tile_x + dir_step_x[direction_or_distance],
+                                   sprite->tile_y + dir_step_y[direction_or_distance], actor->creature.ground_height);
+        floor_items = dungeon_ground_items;
+        floor_item = &floor_items[index];
+        if (floor_item->kind == ITEM_KIND_EGG) {
+            actor->creature.carried_item = *floor_item;
             tiles = dungeon_ground_item_positions;
             tile = &tiles[index];
-            spawned = create_item_render_object(&NODE_HEADER(entity)->next, record, (tile->x << TILE_SHIFT) | TILE_SIZE / 2,
+            spawned = create_item_render_object(&NODE_HEADER(entity)->next, floor_item, (tile->x << TILE_SHIFT) | TILE_SIZE / 2,
                                     (tile->y << TILE_SHIFT) | TILE_SIZE / 2, motion->z.w.i);
             if (spawned != 0) {
                 spawned->update_callback = update_viper_swallowed_egg;
                 body = NODE_BODY(spawned);
                 body->state = VIPER_SWALLOW_BEGIN;
             }
-            record->subtype = 0;
-            record->kind = ITEM_KIND_NONE;
+            floor_item->subtype = 0;
+            floor_item->kind = ITEM_KIND_NONE;
             update_map_cell_flags_with_item_limit(tile->x, tile->y, TILE_HAS_ITEM);
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -78,8 +78,8 @@ void update_viper_egg_grab(ActorRecord *entity, ObjectPosition *motion, SpriteFr
             entity->action_timer = 0;
             break;
         }
-        motion->velocity_x.v = (dir_step_x[direction] << 16) + (dir_step_x[direction] << 15);
-        motion->velocity_y.v = (dir_step_y[direction] << 16) + (dir_step_y[direction] << 15);
+        motion->velocity_x.v = (dir_step_x[direction_or_distance] << 16) + (dir_step_x[direction_or_distance] << 15);
+        motion->velocity_y.v = (dir_step_y[direction_or_distance] << 16) + (dir_step_y[direction_or_distance] << 15);
         SELECT_VIEW_FRAMES(sprite, viper_egg_grab_direction_frames, actor->creature.facing);
         play_sound_if_enabled(0x51E);
         entity->action_timer = 2000;
@@ -96,7 +96,7 @@ void update_viper_egg_grab(ActorRecord *entity, ObjectPosition *motion, SpriteFr
         if (entity->action_timer >= 0) {
             break;
         }
-        SELECT_VIEW_FRAMES(sprite, viper_frame_set_5, actor->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, viper_egg_grab_hold_direction_frames, actor->creature.facing);
         entity->action_timer = 2000;
         entity->action_phase++;
         break;
@@ -113,10 +113,10 @@ void update_viper_egg_grab(ActorRecord *entity, ObjectPosition *motion, SpriteFr
         motion->velocity_x.v = -dir_step_x[index] << 16;
         motion->velocity_y.v = -dir_step_y[index] << 16;
         SELECT_VIEW_FRAMES(sprite, viper_egg_grab_return_frames, actor->creature.facing);
-        direction = abs(entity->tail.scratch.viper.origin_y - motion->y.w.i);
+        direction_or_distance = abs(entity->tail.scratch.viper.origin_y - motion->y.w.i);
         distance = abs(entity->tail.scratch.viper.origin_x - motion->x.w.i);
-        if (distance < direction) {
-            distance = direction;
+        if (distance < direction_or_distance) {
+            distance = direction_or_distance;
         }
         entity->action_timer = distance;
         entity->action_phase++;

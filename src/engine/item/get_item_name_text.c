@@ -28,7 +28,7 @@ void submit_item_description_or_fallback(DungeonItemEntry *item, char *const *fa
         }
         if ((item->kind == ITEM_KIND_FAMILIAR) && (is_lifted_familiar_item(item) != 0)) {
             strcpy(item_description_buffer, item_text);
-            /* The end of the name gives way to the suffix for a lifted familiar. */
+            /* For a lifted familiar, copy the description and replace its final 18 bytes with the special suffix. */
             strcpy(rindex(item_description_buffer, 0) - 0x12, item_name_suffix_texts[0]);
             item_text = item_description_buffer;
         }

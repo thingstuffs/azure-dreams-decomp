@@ -16,8 +16,8 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 
-/* Runs Kid's hit reaction: applies the damage, knocks it back and returns it to hovering on its tile, or starts its
- * defeat at 0 HP. */
+/* The monster takes a hit: applies the HP change, makes it slide and returns it to hovering on its tile, or starts
+ * its defeat at zero HP. */
 void update_hovering_monster_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s16 flight_timer;

@@ -15,6 +15,8 @@
 
 #include "dungeon/effect/expiring_sprite_effect_g00370.h"
 
+enum { EXPIRING_RING_SEGMENTS = 8 };
+
 /* Creates eight radial effect segments using the source position and render data. */
 void create_radial_effect_segments(ActorRecord *unused_body, ObjectPosition *origin, SpriteFrameState *source_sprite, ActorRecord *actor) {
     ObjectNodeHeader *effect;
@@ -24,7 +26,7 @@ void create_radial_effect_segments(ActorRecord *unused_body, ObjectPosition *ori
     s32 segment;
     s32 radius = 3;
 
-    for (segment = 0; segment < 8; segment++) {
+    for (segment = 0; segment < EXPIRING_RING_SEGMENTS; segment++) {
         effect = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
         body = NODE_BODY(effect);
         if (effect != NULL) {
@@ -44,10 +46,10 @@ void create_radial_effect_segments(ActorRecord *unused_body, ObjectPosition *ori
             position->z.w.i = origin->z.w.i + 0x28;
             sprite->scale_x = sprite->scale_y = ONE;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0xFA;
-            body->x[0] = body->x[2] = (radius * rcos(segment << 9)) >> 12;
-            body->x[1] = body->x[3] = (radius * rcos((segment + 1) << 9)) >> 12;
-            body->y[0] = body->y[2] = (radius * rsin(segment << 9)) >> 12;
-            body->y[1] = body->y[3] = (radius * rsin((segment + 1) << 9)) >> 12;
+            body->x[0] = body->x[2] = (radius * rcos(segment << DIRECTION_SHIFT)) >> 12;
+            body->x[1] = body->x[3] = (radius * rcos((segment + 1) << DIRECTION_SHIFT)) >> 12;
+            body->y[0] = body->y[2] = (radius * rsin(segment << DIRECTION_SHIFT)) >> 12;
+            body->y[1] = body->y[3] = (radius * rsin((segment + 1) << DIRECTION_SHIFT)) >> 12;
             body->z[0] = body->z[1] = body->z[2] = body->z[3] = 0;
             position->velocity_z.w.i = 0;
             SELECT_VIEW_FRAMES(sprite, radial_effect_frames, actor->creature.facing);

@@ -17,7 +17,7 @@ extern SpriteSourceEntry *actor_movement_frames[8];
 extern SpriteSourceEntry *actor_action_frames[8];
 
 /* Default frames have a second group of eight directions at byte offset 0x20. */
-extern void *actor_default_frames[];
-extern void *actor_alternate_frames[8];
+extern SpriteSourceEntry *player_frog_direction_frames[];
+extern SpriteSourceEntry *player_frog_jump_direction_frames[8];
 
 #endif

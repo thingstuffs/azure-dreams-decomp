@@ -14,7 +14,7 @@
 
 /* Project and enqueue a textured sprite quad with a translucent overlay. */
 void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPosition *position) {
-    GpuContext *state;
+    GpuContext *draw_buffer;
     s32 texture_x;
     s32 left_u;
     s16 page_x;
@@ -28,7 +28,7 @@ void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPositi
     RECT texture_window;
     u16 texture_page;
     s32 texture_y;
-    s32 height;
+    s32 half_height;
     s16 top_z;
     GpuContext *render_state;
     POLY_FT4 *textured_quad;
@@ -42,21 +42,18 @@ void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPositi
     void *transform_flags;
     void *vertex2;
     void *vertex3;
-    POLY_FT4 *quad_packet;
     SpriteLinkedScratch *scratch;
 
     texture_window.x = texture_window.y = 0;
     texture_window.w = 0x80;
     texture_window.h = 0x80;
 
-    state = g_game_work.draw_buffer;
+    draw_buffer = g_game_work.draw_buffer;
 
-    textured_quad = state->packetCursor;
-    quad_packet = textured_quad;
-    state->packetCursor = textured_quad + 1;
-    /* BYTES: colour and code are stored as one word; separate members give four byte stores. */
-    *(s32 *)&textured_quad->r0 = COLOR_NEUTRAL;
-    SetPolyFT4(quad_packet);
+    textured_quad = draw_buffer->packetCursor;
+    draw_buffer->packetCursor = textured_quad + 1;
+    textured_quad->color.word = COLOR_NEUTRAL;
+    SetPolyFT4(textured_quad);
 
     texture_page = GetTPage(TEXTURE_8BIT, BLEND_RATE_HALF,
         effect->texture_x & 0xFF80, effect->texture_y);
@@ -108,8 +105,8 @@ void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPositi
     vertex3 = &scratch->vertices[3];
     scratch->vertices[1].vx = right_x;
     scratch->vertices[3].vx = right_x;
-    height = effect->half_height;
-    top_z = scratch->vertices[0].vz - height * 2;
+    half_height = effect->half_height;
+    top_z = scratch->vertices[0].vz - half_height * 2;
     scratch->vertices[0].vz = top_z;
     scratch->vertices[1].vz = top_z;
     scratch->ordering_depth = RotTransPers4(

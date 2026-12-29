@@ -3,6 +3,6 @@
 
 #include "common.h"
 
-extern s32 cherrl_house_pre_name_default_script;
+extern u8 cherrl_house_pre_name_default_script[];
 
 #endif

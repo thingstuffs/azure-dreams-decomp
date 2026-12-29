@@ -30,48 +30,41 @@ enum WeadogSpellPhase {
     WEADOG_SPELL_FINISH = 4, /* end the pose after 20 ticks or with the spell; give control back when the spell has ended */
 };
 
-/* Updates an actor action through targeting, particle effects, and recovery. */
-/* Starts a targeted spell, emits three randomly colored offset effects per casting tick, then restores
- * idle and status. */
+/* During Weadog's spell, emit three randomly colored, offset effects per visible charge tick while the decremented
+ * timer is at least ten. Restore idle frames and advance status timers afterward. */
 void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 use_player_target;
-    s32 particle_count;
+    s16 combined_cast;
+    u16 particle_count;
     s32 offset_z;
-    s32 direction;
     s32 action_kind;
     ActorRecord *target_owner;
     SpriteFrameState *target_sprite;
-    s32 particle_zero;
-    s32 particle_color;
     s32 offset_x;
     s32 offset_y;
     u16 sprite_flags;
     u16 raw_kind;
-    u8 state;
     ActorAbility *ability;
-    ObjectNodeHeader *particle_origin;
 
-    state = body->action_phase;
-    use_player_target = 0;
-    switch (state) {
+    combined_cast = 0;
+    switch (body->action_phase) {
     case WEADOG_SPELL_CAST:
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
             raw_kind = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
             switch (raw_kind) {
             case TURN_ACTION_COMBINED_3:
-                use_player_target = 1;
+                combined_cast = 1;
                 /* fall through */
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
-                use_player_target = 1;
+                combined_cast = 1;
                 /* fall through */
             case TURN_ACTION_ABILITY_2:
                 ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
-                use_player_target = 1;
+                combined_cast = 1;
                 /* fall through */
             case TURN_ACTION_ABILITY_1:
                 ability = &actor->creature.abilities[0];
@@ -98,32 +91,20 @@ void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
             }
         }
         if (ability->id != 0) {
-
-            direction = body->action_state_flags;
-            direction &= ~ACTION_SPELL_RELEASED;
-            body->action_state_flags = direction;
-            direction = use_player_target;
-            if (direction != 0) {
-                u8 facing;
-
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
+            if (combined_cast != 0) {
                 target_owner = primary_actor_record;
                 actor->creature.target = target_owner;
 
                 target_sprite = NODE_HEADER(target_owner)->sprite;
-                facing = target_sprite->tile_x;
-                actor->creature.target_tile_x = facing;
-                facing = target_sprite->tile_y;
-                actor->creature.target_tile_y = facing;
+                actor->creature.target_tile_x = target_sprite->tile_x;
+                actor->creature.target_tile_y = target_sprite->tile_y;
             } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
                 target_owner = actor->creature.target;
                 if (target_owner != 0) {
-                    u8 facing;
-
                     target_sprite = NODE_HEADER(target_owner)->sprite;
-                    facing = target_sprite->tile_x;
-                    actor->creature.target_tile_x = facing;
-                    facing = target_sprite->tile_y;
-                    actor->creature.target_tile_y = facing;
+                    actor->creature.target_tile_x = target_sprite->tile_x;
+                    actor->creature.target_tile_y = target_sprite->tile_y;
                 }
             } else {
 
@@ -138,7 +119,7 @@ void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
                 actor->creature.target_tile_y = abs(actor->creature.target_tile_y);
             }
 
-            if (create_actor_spell_effect(actor, ability, use_player_target, &body->action_state_flags) == 0) {
+            if (create_actor_spell_effect(actor, ability, combined_cast, &body->action_state_flags) == 0) {
                 return;
             }
             body->action_phase++;
@@ -200,23 +181,17 @@ void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
             particle_count++;
             offset_x = (s16)((rand() & 0x3F) - 0x20);
             offset_y = (s16)((rand() & 0x3F) - 0x20);
-            offset_z = rand();
-            particle_origin = NODE_HEADER(body);
-            particle_zero = 0;
-            particle_color = 0xC0C0C0;
-            offset_z = (offset_z & 0x3F) - 0x20;
+            offset_z = (rand() & 0x3F) - 0x20;
             create_random_color_offset_effect(
-                particle_origin,
-                particle_zero,
-                particle_color,
-                (body->action_timer - 2),
+                NODE_HEADER(body),
+                0,
+                0xC0C0C0,
+                body->action_timer - 2,
                 offset_x,
                 offset_y,
                 offset_z);
-            if ((u32)(particle_count & 0xFFFF) >= 3U) {
-                return;
-            }
-        } while (1);
+        } while (particle_count < 3);
+        return;
 
     case WEADOG_SPELL_START_HOLD:
         body->action_timer = 0x14;
@@ -240,9 +215,7 @@ void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         if (sprite->frameTable != weadog_idle_direction_frames) {
-            sprite->frameTable = weadog_idle_direction_frames;
-            direction = VIEW_DIRECTION(actor->creature.facing);
-            select_sprite_entry(sprite, weadog_idle_direction_frames[direction], 0);
+            SELECT_VIEW_FRAMES(sprite, weadog_idle_direction_frames, actor->creature.facing);
         }
         if (g_dungeon_status.active_actor != 0) {
             return;

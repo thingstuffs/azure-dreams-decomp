@@ -14,7 +14,7 @@
 void script_set_actor_motion(MessageWindow *window)
 {
     u8 *cursor = window->cursor;
-    u8 *value_ptr;
+    u8 *motion_cursor;
     u8 index_byte = *cursor;
     s32 entry_index;
     ObjectIndexSlot *entries;
@@ -42,10 +42,10 @@ void script_set_actor_motion(MessageWindow *window)
             TownObjectRecord *person;
 
             object_header = NODE_HEADER(object);
-            value_ptr = window->cursor;
-            entry->motion_id = *value_ptr;
-            value_ptr++;
-            window->cursor = value_ptr;
+            motion_cursor = window->cursor;
+            entry->motion_id = *motion_cursor;
+            motion_cursor++;
+            window->cursor = motion_cursor;
             entry->active = 1;
             entry->motion_param = controller->variables[0];
 

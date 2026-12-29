@@ -13,7 +13,8 @@
 #include "shared/direction.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Updates directional movement and returns the entity to its target tile. */
+/* Stealth takes a hit: applies the HP change, makes it slide and returns it to its tile, or starts its defeat at
+ * zero HP. */
 void update_stealth_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)
 {
     s16 return_timer;

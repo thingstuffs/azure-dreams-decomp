@@ -121,14 +121,14 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
             for (scratch.outer = 4; scratch.outer > 0; scratch.outer--) {
                 phase = (object->ticks_remaining + scratch.outer) << 7;
                 if (!(scratch.outer & 1)) {
-                    phase += 0x800;
+                    phase += ANGLE_HALF_TURN;
                 }
                 first = bounds.y + crop;
                 for (i = first; i <= last; i++) {
                     phase = advance_strip_wave_phase(phase, scratch.outer);
                     quad = work->draw_buffer->packetCursor;
                     work->draw_buffer->packetCursor = quad + 1;
-                    memcpy(&quad->r0, &sprite->color, sizeof(sprite->color));
+                    quad->color = sprite->color;
                     SetPolyFT4(quad);
                     SetSemiTrans(quad, 1);
                     quad->tpage = GetTPage(TEXTURE_16BIT, sprite->color.c.r != COLOR_NEUTRAL_LEVEL, 0x340, 0x100);

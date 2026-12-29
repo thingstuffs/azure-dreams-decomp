@@ -17,9 +17,9 @@ void compute_pulsing_tint_offsets(const CVECTOR *src, SpriteColor *color)
             weight = 0x10;
         }
     }
-    red = (0x80 - src->r) * weight / 16;
-    green = (0x80 - src->g) * weight / 16;
-    blue = (0x80 - src->b) * weight / 16;
+    red = (COLOR_NEUTRAL_LEVEL - src->r) * weight / 16;
+    green = (COLOR_NEUTRAL_LEVEL - src->g) * weight / 16;
+    blue = (COLOR_NEUTRAL_LEVEL - src->b) * weight / 16;
     color->c.r = COLOR_NEUTRAL_LEVEL - red;
     color->c.g = COLOR_NEUTRAL_LEVEL - green;
     color->c.b = COLOR_NEUTRAL_LEVEL - blue;

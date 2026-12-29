@@ -9,12 +9,12 @@
 /* When the task it started is done, loads the variant textures, tells its parent the same and asks to be removed. */
 void reload_variant_textures_and_finish_task(SceneLoadBody *body)
 {
-    ObjectNodeHeader *entity;
+    ObjectNodeHeader *parent;
 
     if (body->task->flags & NODE_TASK_DONE) {
         load_variant_texture_set();
-        entity = body->parent;
-        entity->flags |= NODE_TASK_DONE;
+        parent = body->parent;
+        parent->flags |= NODE_TASK_DONE;
         {
             u16 *flags = &NODE_HEADER(body)->flags;
             *flags |= NODE_REMOVE;

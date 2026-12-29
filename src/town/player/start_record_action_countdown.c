@@ -7,9 +7,8 @@
 #include "town/data.h"
 
 
-/*
- * Selects the table from the linked record, clears the indexed object slot, and installs
- * tick_countdown_and_initialize_object with count 0x15.
+/* Shows direction frame set 3, clears the motion ID and installs tick_countdown_and_initialize_object with a count of
+ * 21.
  */
 #include "town/player/action_initializers.h"
 #include "town/player/object.h"

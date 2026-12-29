@@ -4,7 +4,8 @@
 #include "town/map/state.h"
 
 
-/* Writes a selected pair of 16-bit values to adjacent positions in the wrapped buffer. */
+/* Writes two map cells side by side: pair pair_index in mode 2; else pair 3 when pair_index is 0, and nothing
+ * otherwise. */
 void fill_wrapped_tile_pair(s16 start_x, s16 start_y, s16 mode, s16 pair_index) {
     u16 tile_pairs[4][2] = { { 77, 78 }, { 99, 98 }, { 121, 120 }, { 75, 76 } };
     s32 height;

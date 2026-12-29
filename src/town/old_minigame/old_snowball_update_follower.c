@@ -7,17 +7,17 @@
 #include "shared/object_node_flags.h"
 #include "shared/object_flags.h"
 
-/* Copy an entry's 24-byte payload, decrement its count, and flag exhaustion. */
-void old_snowball_update_follower(CollectionScoreFollower *follower, ObjectPosition *position,
+/* Animates a follower at the actor's position and marks it for removal when its own countdown ends. */
+void old_snowball_update_follower(SceneEffectCopyObject *follower, ObjectPosition *position,
                                        struct SpriteFrameState *sprite) {
     u16 remaining;
-    ObjectPosition *payload;
+    ObjectPosition *source_position;
 
     advance_sprite_animation_and_textures_8003EA54(sprite);
-    payload = follower->motion;
-    *position = *payload;
+    source_position = follower->source;
+    *position = *source_position;
 
-    remaining = --follower->remaining;
+    remaining = --follower->timer;
     if ((remaining << 16) <= 0) {
         u16 *flags = &NODE_HEADER(follower)->flags;
         *flags |= NODE_REMOVE;

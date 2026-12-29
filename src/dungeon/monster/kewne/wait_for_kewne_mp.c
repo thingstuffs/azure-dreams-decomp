@@ -76,15 +76,15 @@ void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *position, SpriteFrame
         }
 
         if (entity_flags & ACTOR_LIFTED) {
-            u16 stat_value;
-            u16 stat_delta;
+            u16 height_offset;
+            u16 bob_offset;
 
             begin_carried_actor_state(actor, position, animation, entity);
-            stat_value = actor->height_offset.parts.high;
-            stat_delta = actor->action_work.parts.high;
+            height_offset = actor->height_offset.parts.high;
+            bob_offset = actor->action_work.parts.high;
             actor->action_work.parts.high = 0;
             actor->action_count = 0;
-            actor->height_offset.parts.high = stat_value - stat_delta;
+            actor->height_offset.parts.high = height_offset - bob_offset;
             update_carried_monster(actor, position, animation, entity);
             return;
         }

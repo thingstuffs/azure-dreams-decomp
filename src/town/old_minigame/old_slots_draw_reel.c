@@ -3,6 +3,7 @@
 #include "town/scene/motion.h"
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
+#include "town/scene.h"
 
 
 /* Draws a wrapped tile column with vertical scrolling and top-edge clipping. */

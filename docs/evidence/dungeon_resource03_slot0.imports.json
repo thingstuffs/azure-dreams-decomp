@@ -84,17 +84,6 @@
       "map": "slus_load",
       "evidence": "docs/evidence/dungeon_resource03_slot0.imports.json"
     },
-    "D_800D7960": {
-      "symbol": "D_800D7960",
-      "kind": "data",
-      "vma": 2148366688,
-      "foff": 991744,
-      "view_bytes": 4,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "xfer_dungeon_A3000",
-      "evidence": "docs/evidence/dungeon_resource03_slot0.imports.json"
-    },
     "D_800E2970": {
       "symbol": "D_800E2970",
       "kind": "data",
@@ -1601,6 +1590,24 @@
         "format": "hex"
       },
       "entry_sha256": "a74c836472102bd4c80969a683daa37f47d04b5e95d281d9bdc85b207ceb0dc2"
+    },
+    "func_800D7960": {
+      "symbol": "func_800D7960",
+      "kind": "function",
+      "vma": 2148366688,
+      "map": "xfer_dungeon_A3000",
+      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "foff": 991744,
+      "entry_bytes": {
+        "$retail": {
+          "file": "DUNGEON/DUNGEON.BIN",
+          "offset": 991744,
+          "length": 16,
+          "sha256": "65093daa571c309df272476788f76d070e98eb6efc5f6d44b0a71cf260002ce8"
+        },
+        "format": "hex"
+      },
+      "entry_sha256": "65093daa571c309df272476788f76d070e98eb6efc5f6d44b0a71cf260002ce8"
     },
     "func_800DA840": {
       "symbol": "func_800DA840",

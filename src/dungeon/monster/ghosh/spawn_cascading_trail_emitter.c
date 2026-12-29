@@ -17,7 +17,7 @@ struct Elem;
 /* Create an effect at the source position and play its sound. */
 void spawn_cascading_trail_emitter(void) {
     SpriteFrameState *sprite;
-    void *setup_data;
+    void *draw_callback;
     ObjectPosition *source_pos;
     ObjectNodeHeader *effect;
     GhoshTrailEmitterBody *effect_params;
@@ -26,12 +26,12 @@ void spawn_cascading_trail_emitter(void) {
     source_pos = ghosh_boss_node->position;
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != 0) {
-        setup_data = project_sprite_chain;
+        draw_callback = project_sprite_chain;
         effect_params = NODE_BODY(effect);
         effect_params->remaining_ticks = 0x1E;
         effect_params->duration = 0x1E;
         effect->update_callback = &update_cascading_trail_emitter;
-        register_node(effect, setup_data);
+        register_node(effect, draw_callback);
         sprite = effect->sprite;
         sprite->depth_bias = 0;
         effect_pos = effect->position;

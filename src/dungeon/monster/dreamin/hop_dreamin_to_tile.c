@@ -21,7 +21,7 @@
 /* Updates airborne movement, landing animation, and actor recovery when the timer expires. */
 void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    u16 direction_aux;
+    u16 facing_flags;
     s32 move_ticks;
     s32 origin_x;
     s32 origin_y;
@@ -31,7 +31,7 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     s32 target_x;
     s16 next_tick;
     s32 actor_flags;
-    DungeonGlobalStatus *counter_base;
+    DungeonGlobalStatus *dungeon_status;
 
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
@@ -92,9 +92,9 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
 
-        counter_base = &g_dungeon_status;
-        if (counter_base->activity_counts.parts.pending_movement_count != 0) {
-            counter_base->activity_counts.parts.pending_movement_count--;
+        dungeon_status = &g_dungeon_status;
+        if (dungeon_status->activity_counts.parts.pending_movement_count != 0) {
+            dungeon_status->activity_counts.parts.pending_movement_count--;
         }
 
         actor_flags = actor->creature.state_flags;
@@ -106,7 +106,7 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             if (actor_flags & ACTOR_PLAYER_AWARE) {
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
             }
         }
 

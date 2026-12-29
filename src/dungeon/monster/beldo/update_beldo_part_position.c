@@ -12,12 +12,13 @@
 #include "shared/object_node.h"
 #include "dungeon/system.h"
 
-/* Updates part position, brightness, and flags from the owner and motion state. */
-void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_data, SpriteFrameState *sprite)
+/* Keeps a part on Beldo's attachment point, its offset averaged with that of the last tick, and pulses its
+ * brightness; parts 1 and 2 pulse in opposite phase, each with its sound. */
+void sync_beldo_part_to_owner_copy_c(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_data, SpriteFrameState *sprite)
 {
     SVECTOR motion_offset;
     SpriteFrameState *render_part = sprite;
-    SpriteFrameState *source_pos;
+    SpriteFrameState *owner_sprite;
     ObjectNodeHeader *owner;
     SpritePartCommand *command;
     ObjectPosition *owner_position;
@@ -25,10 +26,10 @@ void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectP
     s8 phase;
 
     owner = root_data->owner;
-    source_pos = owner->sprite;
+    owner_sprite = owner->sprite;
     owner_position = owner->position;
 
-    if (!(source_pos->flags & SPRITE_HIDDEN)) {
+    if (!(owner_sprite->flags & SPRITE_HIDDEN)) {
         render_part->flags &= ~SPRITE_HIDDEN;
     }
 
@@ -51,15 +52,15 @@ void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectP
     }
 
     command = render_part->source;
-    render_part->scale_x = source_pos->scale_x;
-    render_part->scale_y = source_pos->scale_y;
-    render_part->flags = source_pos->flags;
+    render_part->scale_x = owner_sprite->scale_x;
+    render_part->scale_y = owner_sprite->scale_y;
+    render_part->flags = owner_sprite->flags;
     command->code &= ~GPU_CODE_RAW_TEXTURE;
 
     if (root_data->offset_id == 1) {
         s32 intensity;
 
-        phase = source_pos->frame_index;
+        phase = owner_sprite->frame_index;
 
         if (phase < 8) {
             intensity = (phase * 14) + 0x20;
@@ -69,8 +70,8 @@ void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectP
         render_part->color.c.b = intensity;
         render_part->color.c.g = intensity;
         render_part->color.c.r = intensity;
-        if (!(source_pos->flags & SPRITE_OFFSCREEN) &&
-            source_pos->frame_index == 0xC && source_pos->frame_ticks == 1) {
+        if (!(owner_sprite->flags & SPRITE_OFFSCREEN) &&
+            owner_sprite->frame_index == 0xC && owner_sprite->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
     }
@@ -78,7 +79,7 @@ void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectP
     if (root_data->offset_id == 2) {
         s32 intensity;
 
-        phase = source_pos->frame_index;
+        phase = owner_sprite->frame_index;
 
         if (phase < 8) {
             intensity = ((7 - phase) * 14) + 0x20;
@@ -88,8 +89,8 @@ void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectP
         render_part->color.c.b = intensity;
         render_part->color.c.g = intensity;
         render_part->color.c.r = intensity;
-        if (!(source_pos->flags & SPRITE_OFFSCREEN) &&
-            source_pos->frame_index == 0x4 && source_pos->frame_ticks == 1) {
+        if (!(owner_sprite->flags & SPRITE_OFFSCREEN) &&
+            owner_sprite->frame_index == 0x4 && owner_sprite->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
     }

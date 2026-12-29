@@ -17,8 +17,8 @@ typedef struct Ent Ent;
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/effect/camera_follow.h"
+#include "dungeon/monster/path_choice.h"
 
-/* Check movement conditions and initialize the actor action and directional animation. */
 /* Starts Nyuel's attack against a compatible neighbor within 63 height units; returns 1, 0 if unsuitable,
  * or -1 if busy. */
 s16 try_begin_monster_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -28,7 +28,7 @@ s16 try_begin_monster_front_attack(ActorRecord *body, ObjectPosition *position, 
     s16 relative_height;
     u16 flags;
 
-    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
+    close_path_choice(actor);
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
@@ -41,13 +41,13 @@ s16 try_begin_monster_front_attack(ActorRecord *body, ObjectPosition *position, 
     if (flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
-    if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
+    if (!action_pending(actor)) {
         if (flags & TURN_PLAYER_STEP) {
             return -1;
         }
     }
     relative_height = -get_actor_height_difference(nearby_actor, actor);
-    if (relative_height < -0x3F || relative_height > 0x3F) {
+    if (relative_height <= -ATTACK_HEIGHT_REACH || relative_height >= ATTACK_HEIGHT_REACH) {
         return 0;
     }
     if (try_claim_dungeon_action_slot(actor) != 0) {
@@ -56,7 +56,7 @@ s16 try_begin_monster_front_attack(ActorRecord *body, ObjectPosition *position, 
     apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     if (try_claim_dungeon_action_slot(actor) == 0) {
         body->action_id = ACTOR_STATE_ATTACK;
-        body->action_phase = 0;
+        body->action_phase = ACTOR_QUICK_ATTACK_WIND_UP;
         body->action_callback.handler = 0;
         actor->creature.accuracy = ACCURACY_NORMAL;
         actor->creature.attack_bonus = 0;

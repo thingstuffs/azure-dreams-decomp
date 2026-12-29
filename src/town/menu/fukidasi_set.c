@@ -13,41 +13,41 @@
 #include "town/menu/effect.h"
 
 /* fukidasi_set: create a speech bubble object and initialize its part and body from indexed data. */
-void fukidasi_set(s32 person_id, s32 part_index, s32 body_index, s32 body_value) {
-    void *entry_or_body;
-    void *entry_data;
-    void *object_template;
+void fukidasi_set(s32 person_id, s32 part_index, s32 callback_index, s32 duration) {
+    void *parent;
+    void *parent_position;
+    void *update_callback;
     ObjectNodeHeader *entry;
     ObjectNodeHeader *object;
     TownObjectRecord *body;
-    ObjectPosition *part;
+    ObjectPosition *position;
     void (**callbacks)(TownObjectRecord *);
-    SpriteFrameState *part_data;
+    SpriteFrameState *sprite;
 
-    entry_or_body = NULL;
-    entry_data = entry_or_body;
+    parent = NULL;
+    parent_position = parent;
     if (person_id != 0) {
         entry = object_index_slots[person_id].node;
         if (entry != NULL) {
-            entry_or_body = entry;
-            entry_data = entry->position;
+            parent = entry;
+            parent_position = entry->position;
         }
     }
-    object_template = decrement_callback_object_timer;
+    update_callback = decrement_callback_object_timer;
 
-    object = create_town_effect_object(entry_or_body, entry_data, object_template, 0);
+    object = create_town_effect_object(parent, parent_position, update_callback, 0);
     if (object != NULL) {
         body = NODE_BODY(object);
-        part = object->position;
-        part_data = object->sprite;
-        part_data->source = fukidasi_sprite_sources[part_index];
+        position = object->position;
+        sprite = object->sprite;
+        sprite->source = fukidasi_sprite_sources[part_index];
         register_node_if_unregistered(body, project_sprite_chain);
-        part->z.w.i -= 0x62;
-        body->unk_90 = 0xA;
-        body->timer = body_value;
+        position->z.w.i -= 0x62;
+        body->work_90 = 0xA;
+        body->timer = duration;
         body->item_slot = part_index;
-        body->variant = body_index;
+        body->variant = callback_index;
         callbacks = fukidasi_callbacks;
-        body->state_callback = callbacks[body_index];
+        body->state_callback = callbacks[callback_index];
     }
 }

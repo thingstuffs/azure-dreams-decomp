@@ -9,15 +9,15 @@
 #include "town/person/offset_effect_body.h"
 
 /* Creates an offset effect with randomized motion and initializes its appearance. */
-ObjectNodeHeader *create_randomized_offset_effect(ReverseMotionSource *source, u32 angle) {
+ObjectNodeHeader *create_randomized_offset_effect(ObjectPosition *source, u32 angle) {
     u32 direction;
     SpriteFrameState *appearance;
     ObjectPosition *motion;
     ObjectNodeHeader *effect;
     PersonOffsetEffectBody *effect_params;
 
-    angle >>= 9;
-    direction = angle & 7;
+    angle >>= DIRECTION_SHIFT;
+    direction = angle & DIRECTION_MASK;
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         effect_params = NODE_BODY(effect);
@@ -25,11 +25,11 @@ ObjectNodeHeader *create_randomized_offset_effect(ReverseMotionSource *source, u
         appearance = effect->sprite;
         effect->update_callback = update_person_effect_fade;
         register_node(effect, project_sprite_chain);
-        motion->x.w.i = source->x - dir_step_x[direction] * 0x10;
-        motion->y.w.i = source->y - dir_step_y[direction] * 0x10;
-        motion->z.w.i = source->z;
-        motion->velocity_x.v = -(source->velocity_x * ((rand() & 1) + 2)) / 16;
-        motion->velocity_y.v = -(source->velocity_y * ((rand() & 1) + 2)) / 16;
+        motion->x.w.i = source->x.w.i - dir_step_x[direction] * 0x10;
+        motion->y.w.i = source->y.w.i - dir_step_y[direction] * 0x10;
+        motion->z.w.i = source->z.w.i;
+        motion->velocity_x.v = -(source->velocity_x.v * ((rand() & 1) + 2)) / 16;
+        motion->velocity_y.v = -(source->velocity_y.v * ((rand() & 1) + 2)) / 16;
         motion->velocity_z.v = (~rand() & 1) << 0xF;
         select_record_entry_and_value(appearance, &radial_sprite_entries, 0);
         appearance->color.c.r = appearance->color.c.g = appearance->color.c.b = 0xFF;
@@ -43,40 +43,40 @@ ObjectNodeHeader *create_randomized_offset_effect(ReverseMotionSource *source, u
 
 /* Spawn objects at randomized positions around an origin with evenly spaced angles. */
 void spawn_radial_objects(ObjectPosition *origin, IntVector3 *spread, s32 count) {
-    ReverseMotionSource record;
+    ObjectPosition record;
     s32 angle;
     s32 angle_step;
-    s32 first_trig_value;
+    s32 velocity_y;
     s32 object_index;
     s32 angle_component;
-    s32 y;
-    u16 initial_y;
+    s32 spawn_height;
+    u16 initial_z;
     ObjectNodeHeader *object;
 
     if (count != 0) {
-        angle_step = 0x1000 / count;
+        angle_step = ANGLE_FULL_TURN / count;
         angle = rand();
-        initial_y = origin->z.w.i;
-        record.field16 = -4;
-        record.z = initial_y;
+        initial_z = origin->z.w.i;
+        record.velocity_z.w.i = -4;
+        record.z.w.i = initial_z;
         for (object_index = 0; object_index < count; object_index++) {
-            ReverseMotionSource *record_ptr;
+            ObjectPosition *record_ptr;
 
-            record.x = (origin->x.w.i +
+            record.x.w.i = (origin->x.w.i +
                         scale_random_by_limit(spread->x)) -
                        (spread->x / 2);
-            record.y = (origin->y.w.i +
+            record.y.w.i = (origin->y.w.i +
                         scale_random_by_limit(spread->y)) -
                        (spread->y / 2);
-            y = ((u16)origin->z.w.i -
+            spawn_height = ((u16)origin->z.w.i -
                  scale_random_by_limit(spread->z)) -
                 (spread->z / 2);
-            record.z = y;
-            record.velocity_x = rcos(angle) << 5;
-            first_trig_value = rsin(angle);
+            record.z.w.i = spawn_height;
+            record.velocity_x.v = rcos(angle) << 5;
+            velocity_y = rsin(angle);
             record_ptr = &record;
-            first_trig_value <<= 5;
-            record.velocity_y = first_trig_value;
+            velocity_y <<= 5;
+            record.velocity_y.v = velocity_y;
             object = create_randomized_offset_effect(record_ptr, (s16)angle);
             if (object != 0) {
                 angle_component = rsin(angle) << 5;

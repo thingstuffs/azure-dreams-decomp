@@ -4,9 +4,8 @@
 #include "town/devkit.h"
 #include "frontend/card.h"
 
-/*
- * Builds selected-slot details for a nonzero cached card header, or the memory-task text for an
- * empty header.
+/* Build details for an occupied slot. For an empty slot, show how many saves still fit or warn when fewer than three
+ * blocks remain.
  */
 void card_build_slot_or_empty_text(CardDevSlotDetails *panel) {
     if (card_slot_header_cache[panel->selected_slot].marker) {

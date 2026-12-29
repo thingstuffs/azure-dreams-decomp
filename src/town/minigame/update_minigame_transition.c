@@ -6,24 +6,25 @@
 
 #include "shared/item_menu.h"
 
-/* Updates the object transition state, height, and display values. */
+/* Runs one of the three casino fields: it rises, a player with 100 money or more chooses it by stepping on it, and
+ * it sinks if another is chosen. */
 #include "town/minigame.h"
 #include "town/scene/animation.h"
 
 void update_wheel_bet_field(BettingPanel *digit, ObjectPosition *position, LitMeshSprite *display) {
-    s16 transition_pending;
-    s32 transition;
+    s16 can_choose;
+    s32 on_field;
     u16 flags;
     BettingGame *owner;
 
     owner = digit->game;
-    transition = 0;
+    on_field = 0;
     if (owner->state == WHEEL_RESET) {
         digit->state = WHEEL_FIELD_COME;
     }
     if (GAME_STATE->town_money >= 100U) {
-        if (test_three_axis_box_overlap(casino_digit_bounds, position) != 0) {
-            transition = 1;
+        if (test_three_axis_box_overlap(casino_field_bounds, position) != 0) {
+            on_field = 1;
         } else {
             display->mesh_index = casino_idle_field_mesh_ids[digit->index];
         }
@@ -41,11 +42,11 @@ void update_wheel_bet_field(BettingPanel *digit, ObjectPosition *position, LitMe
         return;
 
     case WHEEL_FIELD_OPEN:
-        transition_pending = transition;
-        if (transition_pending) {
+        can_choose = on_field;
+        if (can_choose) {
             if (digit->game->selection == WHEEL_NO_FIELD) {
                 owner->flags |= WHEEL_CHOICE_MADE;
-                display->mesh_index = casino_digit_source_ids[digit->index];
+                display->mesh_index = casino_field_mesh_ids[digit->index];
                 owner->selection = digit->index;
             }
         }
@@ -71,7 +72,7 @@ void update_wheel_bet_field(BettingPanel *digit, ObjectPosition *position, LitMe
         flags = owner->flags;
         if (flags & WHEEL_CHOICE_MADE) {
             owner->flags = flags | WHEEL_CHOICE_MADE;
-            display->mesh_index = casino_digit_source_ids[digit->index];
+            display->mesh_index = casino_field_mesh_ids[digit->index];
         }
         return;
     default:

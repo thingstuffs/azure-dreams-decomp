@@ -6,6 +6,7 @@
 #include "common.h"
 #include "dungeon/player/state.h"
 #include "dungeon/actor/effect.h"
+#include "engine/scene.h"
 #include "slus.h"
 #include "dungeon/system.h"
 
@@ -14,18 +15,18 @@
 
 /* Clears a slot and updates its associated entry or dungeon state. */
 void clear_item_slot(DungeonItemEntry *item) {
-    s16 lookup_result;
+    s16 entry_index;
     if (item != 0) {
         CLEAR_ITEM_ENTRY(item);
-        lookup_result = find_table_value_index(item);
-        if (lookup_result >= 0) {
-            compact_item_entry_table(lookup_result);
+        entry_index = find_table_value_index(item);
+        if (entry_index >= 0) {
+            compact_item_entry_table(entry_index);
             return;
         }
         if (item == &held_item_record) {
-            ActorRecord *state = dungeon_player_actor;
-            ((PlayerRecord *)state)->carried_or_pushed_object = 0;
-            state->creature.state_flags &= ~ACTOR_CARRYING;
+            ActorRecord *player_actor = dungeon_player_actor;
+            ((PlayerRecord *)player_actor)->carried_or_pushed_object = 0;
+            player_actor->creature.state_flags &= ~ACTOR_CARRYING;
             return;
         }
         if (item == &temporary_item_record || item == ((PlayerRecord *)dungeon_player_actor)->selected_floor_entry) {

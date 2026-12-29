@@ -11,7 +11,7 @@
 
 /* Build and depth-sort quad primitives from the linked entries. */
 s32 build_sorted_effect_quads(RotatingFadeQuadBody *quad_entry, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
-    GpuContext **state_table = &g_game_work.draw_buffer;
+    GpuContext **draw_buffer_slot = &g_game_work.draw_buffer;
     PackedShadedQuadScratch *scratch = PACKED_SHADED_QUAD_SCRATCH;
     POLY_G4 *packet;
     DR_MODE *mode_packet;
@@ -23,7 +23,7 @@ s32 build_sorted_effect_quads(RotatingFadeQuadBody *quad_entry, struct ObjectPos
     GpuContext *render_state;
     void *packet_start;
 
-    render_state = state_table[0];
+    render_state = draw_buffer_slot[0];
     packet_start = render_state->packetCursor;
     scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->packet_cursor = packet_start;
@@ -73,7 +73,7 @@ s32 build_sorted_effect_quads(RotatingFadeQuadBody *quad_entry, struct ObjectPos
         }
         quad_entry = NODE_BODY(next_entry);
     } while (1);
-    state_table[0]->packetCursor =
+    draw_buffer_slot[0]->packetCursor =
         scratch->packet_cursor;
     return 0;
 }

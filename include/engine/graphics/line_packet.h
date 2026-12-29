@@ -13,9 +13,9 @@ typedef struct FlatLinePacket {
     s32 second_xy;
 } FlatLinePacket;
 
-/* Sixteen-byte flat two-point line packet. draw_shaded_horizontal_line writes its length
+/* The same line with the four coordinates apart. draw_shaded_horizontal_line writes its length
  * before it joins the frame ordering table. */
-typedef struct ShadedLinePacket {
+typedef struct FlatLineXYPacket {
     GpuLinkTag tag;
     u8 r0;
     u8 g0;
@@ -25,5 +25,5 @@ typedef struct ShadedLinePacket {
     s16 y0;
     s16 x1;
     s16 y1;
-} ShadedLinePacket;
+} FlatLineXYPacket;
 #endif

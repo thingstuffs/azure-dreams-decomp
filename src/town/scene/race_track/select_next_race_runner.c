@@ -2,7 +2,7 @@
 #include "town/scene/state_data.h"
 #include "town.h"
 
-/* Race tickets: goes to the next runner number. */
-void select_next_race_runner(void) {
+/* Race tickets: one ticket more. */
+void increase_race_ticket_count(void) {
     scene_selection_index++;
 }

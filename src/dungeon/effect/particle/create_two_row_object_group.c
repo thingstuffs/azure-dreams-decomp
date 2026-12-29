@@ -22,22 +22,29 @@
 #include "sdk/libgte_matrix.h"
 #include "sdk/libgte.h"
 
+enum {
+    JITTER_GROUP_TINT = 0,
+    JITTER_GROUP_REGISTER = 1,
+    JITTER_GROUP_ANIMATE = 2
+};
+enum { ROTATING_QUAD_EDGES = 2 };
 
-/* Creates up to sixteen objects in two rows with a shared payload. */
-void create_two_row_object_group(SVECTOR *origin, s16 value_scale) {
+
+/* Creates up to two sets of eight quads spaced evenly around a point, in the palette picked by the second argument. */
+void create_two_row_object_group(SVECTOR *origin, s16 palette_index) {
     s32 row = 1;
     s32 column;
     do {
         for (column = 7; column >= 0; column--) {
             ObjectNodeHeader *object = allocate_flagged_object_node(NODE_SPRITE);
             if (object != 0) {
-                TwoRowObjectGroupBody *data = NODE_BODY(object);
-                data->color_phase = 0;
-                data->countdown = 0x20;
-                data->row = row;
-                data->angle = (column << 9) + (row == 0 ? 0x100 : 0);
-                data->origin = *origin;
-                data->clut = GetClut(value_scale << 4, 0x1F8);
+                TwoRowObjectGroupBody *body = NODE_BODY(object);
+                body->color_phase = 0;
+                body->countdown = 0x20;
+                body->row = row;
+                body->angle = (column << DIRECTION_SHIFT) + (row == 0 ? 0x100 : 0);
+                body->origin = *origin;
+                body->clut = GetClut(palette_index << 4, 0x1F8);
                 object->update_callback = update_rotating_effect_vertices;
                 register_node(object, draw_linked_textured_quads);
             }
@@ -136,12 +143,16 @@ typedef struct WorkBlock {
 /* Update the effect vertices, animate their color, and advance the rotation. */
 void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
     WorkBlock work;
-    s32 index;
+    s32 index_or_step;
     s32 color_step;
-    s32 color_value;
-    s32 updated_value;
-    s32 phase_value;
-    s32 phase_value_2;
+    s32 color;
+    s32 fade_step;
+    s32 color_or_angle;
+    s32 angle;
+    s32 row;
+    s32 scaled_countdown;
+    s32 tpage;
+    s32 countdown;
     s32 state;
 
     work.vertices[0].vx = work.vertices[1].vx = 0;
@@ -149,30 +160,30 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
         work.vertices[0].vy = 0x30;
         work.vertices[1].vy = effect_data->countdown + 0x30;
     } else {
-        phase_value_2 = effect_data->countdown;
+        countdown = effect_data->countdown;
         work.vertices[1].vy = 0x30;
-        work.vertices[0].vy = (phase_value_2 * 2) + 0x40;
+        work.vertices[0].vy = (countdown * 2) + 0x40;
     }
     work.vertices[0].vz = rsin(((s16)effect_data->countdown - 0x20) << 6) >> 6;
     work.source_vertices = work.vertices;
     work.vertices[1].vz = 0;
     work.vertex_count = 2;
-    phase_value = (u16)effect_data->angle;
+    angle = (u16)effect_data->angle;
     work.rot_xy = 0;
     work.trans_z_word = 0;
     work.trans_xy = 0;
     work.rotation_mode = 0;
-    work.rot_z = phase_value;
-    for (index = 0; index < 2; index++) {
-        work.dest_vertices = &effect_data->points[index * 2];
+    work.rot_z = angle;
+    for (index_or_step = 0; index_or_step < ROTATING_QUAD_EDGES; index_or_step++) {
+        work.dest_vertices = &effect_data->points[index_or_step * 2];
         transform_rotated_vertices(&work);
-        work.rot_z += 0x200;
+        work.rot_z += ANGLE_STEP;
     }
 
-    for (index = 3; index >= 0; index--) {
-        effect_data->points[index].vx += effect_data->origin.vx;
-        effect_data->points[index].vy += effect_data->origin.vy;
-        effect_data->points[index].vz += effect_data->origin.vz;
+    for (index_or_step = 3; index_or_step >= 0; index_or_step--) {
+        effect_data->points[index_or_step].vx += effect_data->origin.vx;
+        effect_data->points[index_or_step].vy += effect_data->origin.vy;
+        effect_data->points[index_or_step].vz += effect_data->origin.vz;
     }
 
     state = (s16)effect_data->color_phase;
@@ -187,12 +198,12 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
         effect_data->color.word += effect_data->color_step;
         color_step = 0;
         if (effect_data->color.c.code != 0) {
-            phase_value = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD_QUARTER, 0x2C0, 0x100);
-            color_value = 0xFFFFFF;
+            tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD_QUARTER, 0x2C0, 0x100);
+            color = 0xFFFFFF;
             color_step = 0x101010;
             state = effect_data->color_phase;
-            effect_data->tpage = phase_value;
-            effect_data->color.word = color_value;
+            effect_data->tpage = tpage;
+            effect_data->color.word = color;
 
             effect_data->color_step = color_step;
             state += 1;
@@ -203,12 +214,12 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
         effect_data->color.word -= effect_data->color_step;
         color_step = 0;
         if ((u8)effect_data->color.word == 0x7F) {
-            phase_value = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD_QUARTER, 0x2C0, 0x100);
-            color_value = 0xA0A0A0;
+            tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD_QUARTER, 0x2C0, 0x100);
+            color = 0xA0A0A0;
             color_step = 0x101010;
             state = effect_data->color_phase;
-            effect_data->tpage = phase_value;
-            effect_data->color.word = color_value;
+            effect_data->tpage = tpage;
+            effect_data->color.word = color;
 
             effect_data->color_step = color_step;
             state += 1;
@@ -217,11 +228,11 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
         break;
     case 3:
         color_step = effect_data->color_step;
-        updated_value = effect_data->color.word - color_step;
-        effect_data->color.word = updated_value;
-        color_value = effect_data->color_step;
-        if (color_value > 0x80808) {
-            effect_data->color_step = color_value + 0xFFFEFEFF;
+        color_or_angle = effect_data->color.word - color_step;
+        effect_data->color.word = color_or_angle;
+        fade_step = effect_data->color_step;
+        if (fade_step > 0x80808) {
+            effect_data->color_step = fade_step + 0xFFFEFEFF;
         }
         if ((s32)effect_data->color.word < 0) {
             effect_data->color.word = 0;
@@ -230,26 +241,26 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
         break;
     }
 
-    phase_value = effect_data->countdown;
-    phase_value <<= 0x10;
-    updated_value = phase_value >> 0xE;
-    phase_value >>= 0x11;
-    index = updated_value + phase_value;
-    phase_value = effect_data->row;
-    updated_value = effect_data->angle;
-    if (phase_value == 0) {
-        updated_value -= index;
+    scaled_countdown = effect_data->countdown;
+    scaled_countdown <<= 0x10;
+    color_or_angle = scaled_countdown >> 0xE;
+    scaled_countdown >>= 0x11;
+    index_or_step = color_or_angle + scaled_countdown;
+    row = effect_data->row;
+    color_or_angle = effect_data->angle;
+    if (row == 0) {
+        color_or_angle -= index_or_step;
     } else {
-        updated_value += index;
+        color_or_angle += index_or_step;
 
     }
-    effect_data->angle = updated_value;
+    effect_data->angle = color_or_angle;
     effect_data->countdown--;
 }
 
-/* Create an object at the source position and initialize its data. */
-void create_scattered_sprite_spawner(ObjectPosition *source_pos, s16 initial_value) {
-    ScatteredObjectSpawnerBody *object_data;
+/* Starts a task that creates sprites scattered around the source for the given time. */
+void create_scattered_sprite_spawner(ObjectPosition *source_pos, s16 ticks_left) {
+    ScatteredObjectSpawnerBody *body;
     ObjectNodeHeader *object;
 
     object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
@@ -257,11 +268,11 @@ void create_scattered_sprite_spawner(ObjectPosition *source_pos, s16 initial_val
         object->update_callback = spawn_scattered_timed_objects;
         object->position->x.w.i = source_pos->x.w.i;
         object->position->y.w.i = source_pos->y.w.i;
-        object_data = NODE_BODY(object);
+        body = NODE_BODY(object);
         object->position->z.w.i = source_pos->z.w.i;
-        object_data->ground_height = sample_terrain_surface_height(source_pos->x.w.i, source_pos->y.w.i,
+        body->ground_height = sample_terrain_surface_height(source_pos->x.w.i, source_pos->y.w.i,
             source_pos->z.w.i - 0x80);
-        object_data->ticks_left = initial_value;
+        body->ticks_left = ticks_left;
     }
 }
 
@@ -270,37 +281,37 @@ void create_scattered_sprite_spawner(ObjectPosition *source_pos, s16 initial_val
 void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosition *position)
 {
     s32 remaining;
-    SpriteSourceEntry *link;
+    SpriteSourceEntry *sprite_entry;
     ObjectNodeHeader *object;
-    SpriteFrameState *node;
-    ScatteredTimedEffectBody *work;
+    SpriteFrameState *sprite;
+    ScatteredTimedEffectBody *body;
     ScatteredTimedEffectBody *timed;
     s32 offset_roll_a;
     s32 spread_roll_b;
     s32 spread_roll_a;
     s32 divisor;
     s32 height_delta;
-    void *link_value;
+    void *source;
     u16 target_height;
-    ObjectPosition *part;
+    ObjectPosition *child_position;
 
     remaining = 12;
-    link = &secondary_sprite;
+    sprite_entry = &secondary_sprite;
     while (remaining >= 0) {
         object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (object != 0) {
             object->update_callback = update_timed_effect_animation;
             register_node(object, project_sprite_chain);
-            node = object->sprite;
-            work = NODE_BODY(object);
+            sprite = object->sprite;
+            body = NODE_BODY(object);
 
             offset_roll_a = rand();
             {
                 const s32 offset_roll_b = rand();
                 s32 offset_sum;
-                part = object->position;
+                child_position = object->position;
                 offset_sum = offset_roll_a % 64 + offset_roll_b % 64 - 64;
-                part->x.w.i =
+                child_position->x.w.i =
                     position->x.w.i + offset_sum / 2;
             }
 
@@ -310,7 +321,7 @@ void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosi
                 position->y.w.i + (spread_roll_a % 64 + spread_roll_b % 64 - 64) / 2;
 
             object->position->z.w.i = owner->ground_height;
-            timed = work;
+            timed = body;
             timed->spawner_z = position->z.w.i;
 
             divisor = (rand() & 3) + 4;
@@ -318,19 +329,19 @@ void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosi
             height_delta -= owner->ground_height << 16;
             object->position->velocity_z.v = height_delta / divisor;
 
-            node->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            node->scale_x = ONE;
-            node->scale_y = ONE / 8;
+            sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            sprite->scale_x = ONE;
+            sprite->scale_y = ONE / 8;
             if (rand() & 1) {
-                node->flags |= SPRITE_FLIP_X;
+                sprite->flags |= SPRITE_FLIP_X;
             }
-            node->tpage_abr = BLEND_ADD_QUARTER;
-            node->color.word = 0xC06060;
-            node->frame_entry = link;
-            link_value = link->source;
-            node->frame_index = 0;
-            node->frame_ticks = 0;
-            node->source = link_value;
+            sprite->tpage_abr = BLEND_ADD_QUARTER;
+            sprite->color.word = 0xC06060;
+            sprite->frame_entry = sprite_entry;
+            source = sprite_entry->source;
+            sprite->frame_index = 0;
+            sprite->frame_ticks = 0;
+            sprite->source = source;
             target_height = position->z.w.i;
             timed->ticks_left = 4;
             timed->spawner_z = target_height;
@@ -353,6 +364,7 @@ void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosi
 /* Updates a timed effect's animation and motion, marking it for removal when finished. */
 void update_timed_effect_animation(ScatteredTimedEffectBody *effect, ObjectPosition *motion, SpriteFrameState *visual) {
     s32 phase;
+    s32 end_delay;
     s16 ticks_left;
 
     phase = effect->phase;
@@ -375,8 +387,8 @@ void update_timed_effect_animation(ScatteredTimedEffectBody *effect, ObjectPosit
         motion->velocity_z.v = (motion->velocity_z.v - ((rand() & 0xFF)
             << 0xA));
         if (motion->z.w.i < effect->spawner_z) {
-            phase = 4;
-            effect->ticks_left = phase;
+            end_delay = 4;
+            effect->ticks_left = end_delay;
             effect->phase++;
         }
         break;
@@ -395,14 +407,14 @@ void update_timed_effect_animation(ScatteredTimedEffectBody *effect, ObjectPosit
 }
 
 /* Creates two groups of four effects using the source position and visual state. */
-void create_two_effect_groups(ObjectPosition *position, SpriteFrameState *source_visual, ActorRecord *actor, s16 effect_param) {
+void create_two_effect_groups(ObjectPosition *position, SpriteFrameState *source_visual, ActorRecord *actor, s16 lifetime) {
     void (*callback)(JitteredGroupEffectBody *, ObjectPosition *, SpriteFrameState *);
     s32 scale;
     s32 effects_left;
     s32 group_step;
     u16 visual_flags;
-    u16 source_offset;
-    struct SpriteBundle **visual_word;
+    u16 source_clut;
+    struct SpriteBundle **animation_resource;
     SpriteFrameState *visual;
     JitteredGroupEffectBody *effect_state;
     ObjectNodeHeader *effect;
@@ -419,17 +431,17 @@ void create_two_effect_groups(ObjectPosition *position, SpriteFrameState *source
                 visual = effect->sprite;
                 /* BYTES: The facing is stored through the node base. A pointer to the body assigned before this store changes the generated code. */
                 ((JitteredGroupEffectBody *)NODE_BODY(effect))->facing = actor->creature.facing;
-                visual_word = source_visual->animation_resource;
+                animation_resource = source_visual->animation_resource;
                 visual->scale_y = scale;
                 visual->scale_x = scale;
-                visual->animation_resource = visual_word;
+                visual->animation_resource = animation_resource;
                 visual_flags = source_visual->flags;
                 visual->flags = visual_flags;
-                source_offset = source_visual->clut;
+                source_clut = source_visual->clut;
                 visual->color.word = COLOR_NEUTRAL;
                 visual->flags = visual_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                 visual->clut =
-                    (source_offset - CLUT_ROWS(2));
+                    (source_clut - CLUT_ROWS(2));
                 effect_state = NODE_BODY(effect);
                 effect_state->origin = position;
                 effect->position->x.w.i =
@@ -438,7 +450,7 @@ void create_two_effect_groups(ObjectPosition *position, SpriteFrameState *source
                     position->y.w.i;
                 effect->position->z.w.i =
                     position->z.w.i;
-                effect_state->ticks_left = effect_param;
+                effect_state->ticks_left = lifetime;
                 effect_state->mode = group_step != 0;
                 visual->frameTable = source_visual->frameTable;
             }
@@ -456,18 +468,18 @@ void advance_jittered_effect_modes(JitteredGroupEffectBody *body, ObjectPosition
     position->z.w.i = body->origin->z.w.i + (rand() % 11) - 5;
 
     switch (body->mode) {
-    case 0:
+    case JITTER_GROUP_TINT:
         sprite->tpage_abr = BLEND_ADD_QUARTER;
         sprite->color.word = 0x00303030;
         body->mode += 1;
         return;
-    case 1:
+    case JITTER_GROUP_REGISTER:
         register_node(NODE_HEADER(body), project_sprite_chain);
         frames = sprite->frameTable;
         select_sprite_entry(sprite, frames[VIEW_DIRECTION(body->facing)], 0);
         body->mode += 1;
         return;
-    case 2:
+    case JITTER_GROUP_ANIMATE:
         advance_sprite_animation_and_textures(sprite);
         body->ticks_left--;
         if (body->ticks_left <= 0) {
@@ -480,7 +492,7 @@ void advance_jittered_effect_modes(JitteredGroupEffectBody *body, ObjectPosition
 
 }
 
-/* Subtracts the limit when available, otherwise marks the record and global flags. */
+/* Fades the Viper trail by one color step, and removes it once less than a step is left. */
 void fade_and_expire_viper_trail(ViperTrailBody *trail) {
     s32 current = trail->color;
     s32 limit = trail->color_step;
@@ -514,19 +526,19 @@ s32 draw_fading_linked_quads(ViperTrailBody *body, ObjectPosition *unused_positi
     GameWork *work = &g_game_work;
     for (;;) {
         s32 left_x = -body->width >> 1;
-        s32 near_z;
+        s32 top_z;
         s32 right_x;
-        s32 far_z;
+        s32 bottom_z;
         s32 color;
         s32 offset_phase;
         ViperTrailBody *current_item;
         local_vertices[0].vx = local_vertices[1].vx = left_x;
-        near_z = -body->height >> 1;
-        local_vertices[0].vz = local_vertices[2].vz = near_z;
+        top_z = -body->height >> 1;
+        local_vertices[0].vz = local_vertices[2].vz = top_z;
         right_x = left_x + (u16) body->width;
         local_vertices[2].vx = local_vertices[3].vx = right_x;
-        far_z = near_z + (u16) body->height;
-        local_vertices[1].vz = local_vertices[3].vz = far_z;
+        bottom_z = top_z + (u16) body->height;
+        local_vertices[1].vz = local_vertices[3].vz = bottom_z;
         local_vertices[0].vy = local_vertices[1].vy = local_vertices[2].vy = local_vertices[3].vy =
             0;
         quad_index = 0;
@@ -570,15 +582,17 @@ s32 draw_fading_linked_quads(ViperTrailBody *body, ObjectPosition *unused_positi
                     &quad_vertices[2], &quad_vertices[3], &primitive->xy0, &primitive->xy1, &primitive->xy2, &primitive->xy3,
                     &projection_scratch, &projection_scratch) - 8;
                 if ((u32)ordering_index < GPU_ORDER_DEPTH_COUNT) {
+                    const RECT *texture = &current_item->texture.rect;
+
                     primitive->colorCode = color;
                     SetPolyFT4((struct POLY_FT4 *)primitive);
                     SetSemiTrans(primitive, 1);
                     primitive->tpage = current_item->tpage;
                     primitive->clut = current_item->clut;
-                    primitive->u0 = primitive->u1 = current_item->u0;
-                    primitive->u2 = primitive->u3 = current_item->u0 + current_item->du;
-                    primitive->v0 = primitive->v2 = current_item->v0;
-                    primitive->v1 = primitive->v3 = current_item->v0 + current_item->dv;
+                    primitive->u0 = primitive->u1 = texture->x;
+                    primitive->u2 = primitive->u3 = texture->x + texture->w;
+                    primitive->v0 = primitive->v2 = texture->y;
+                    primitive->v1 = primitive->v3 = texture->y + texture->h;
                     addPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + ordering_index], primitive);
                 }
                 if (color >= 0x80808) {
@@ -601,21 +615,21 @@ s32 draw_fading_linked_quads(ViperTrailBody *body, ObjectPosition *unused_positi
 }
 
 /* Transforms source_vertices using the selected rotation matrix and stores their coordinates. */
-void transform_rotated_vertices(void *transform_data) {
-    VertexTransformRequest *transform = transform_data;
+void transform_rotated_vertices(void *request) {
+    VertexTransformRequest *transform = request;
     struct {
         MATRIX matrix;
         s32 output_x;
         s32 output_y;
         s32 output_z;
     } scratch;
-    s32 column_index;
+    s32 column_or_flags;
     s32 index;
     s32 last_column_index;
     s32 diagonal_value;
-    s32 vertex_byte_offset = 0;
+    s32 offset_or_address = 0;
     SVECTOR *source_vertices;
-    SVECTOR *vertex;
+    SVECTOR *destination;
     void *output_coordinates;
 
     PushMatrix();
@@ -629,13 +643,13 @@ void transform_rotated_vertices(void *transform_data) {
         index = 2;
         if (transform->rotation_mode != 0x8000) {
             last_column_index = index;
-            diagonal_value = 0x1000;
+            diagonal_value = ONE;
             do {
-                column_index = last_column_index;
+                column_or_flags = last_column_index;
                 do {
-                    scratch.matrix.m[index][column_index] = (index == column_index) ? diagonal_value : 0;
-                    column_index--;
-                } while (column_index >= 0);
+                    scratch.matrix.m[index][column_or_flags] = (index == column_or_flags) ? diagonal_value : 0;
+                    column_or_flags--;
+                } while (column_or_flags >= 0);
                 index--;
             } while (index >= 0);
             if (transform->rotation_mode == 1) {
@@ -650,17 +664,17 @@ void transform_rotated_vertices(void *transform_data) {
     if (transform->count > 0) {
         output_coordinates = &scratch.output_x;
         do {
-            vertex_byte_offset = index * sizeof(SVECTOR);
+            offset_or_address = index * sizeof(SVECTOR);
             source_vertices = transform->source;
-            RotTrans(&source_vertices[index], output_coordinates, &column_index);
-            vertex = transform->destination;
-            vertex[index].vx = scratch.output_x;
-            vertex = transform->destination;
-            vertex[index].vy = scratch.output_y;
+            RotTrans(&source_vertices[index], output_coordinates, &column_or_flags);
+            destination = transform->destination;
+            destination[index].vx = scratch.output_x;
+            destination = transform->destination;
+            destination[index].vy = scratch.output_y;
             /* The Z store reuses the byte offset computed before RotTrans. */
-            vertex_byte_offset = (s32)transform->destination + vertex_byte_offset;
+            offset_or_address = (s32)transform->destination + offset_or_address;
             /* BYTES: Storing Z through the destination vector computes the vertex address again. */
-            *(u16 *) (vertex_byte_offset + 4) = scratch.output_z;
+            *(u16 *) (offset_or_address + 4) = scratch.output_z;
             index++;
             if (index >= transform->count) {
                 break;

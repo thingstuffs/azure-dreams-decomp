@@ -8,7 +8,7 @@ s32 card_dev_calc_remaining_8k_blocks(s32 entry_count) {
     s32 i;   /* a2 */
     s32 sum; /* v1 */
     DevCardDirectoryEntry *entry; /* a1 */
-    s32 rounded_sum;   /* v0 */
+    s32 total_bytes;   /* v0 */
     i = 0;
     sum = 0;
     if (entry_count > 0) {
@@ -18,7 +18,7 @@ s32 card_dev_calc_remaining_8k_blocks(s32 entry_count) {
             i += 1;
         } while (i < entry_count);
     }
-    rounded_sum = sum;
-    sum = (rounded_sum / 8192);
+    total_bytes = sum;
+    sum = (total_bytes / 8192);
     return 0xF - sum;
 }

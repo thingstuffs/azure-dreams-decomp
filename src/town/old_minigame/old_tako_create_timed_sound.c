@@ -7,7 +7,7 @@
 
 
 /* Create an object and initialize its sound countdown. */
-void old_tako_create_timed_sound(s16 object_value) {
+void old_tako_create_timed_sound(s16 timer) {
     ObjectNodeHeader *object;
 
     object = allocate_flagged_object_node_800373DC(NODE_SPRITE);
@@ -15,6 +15,6 @@ void old_tako_create_timed_sound(s16 object_value) {
         TimedSoundObject *sound = NODE_BODY(object);
 
         object->update_callback = old_tako_tick_timed_sound;
-        sound->timer = object_value;
+        sound->timer = timer;
     }
 }

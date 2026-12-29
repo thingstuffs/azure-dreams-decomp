@@ -8,7 +8,7 @@ typedef struct {
     s16 map_index;
     s16 sound_effect_bank;
     u16 sound_command;
-    u16 stream_index;
+    s16 stream_index;
     u16 sequence_command;
 } MapSoundSetting;
 

@@ -15,17 +15,17 @@ void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosi
 {
     ObjectNodeHeader *linked_obj;
     LinkedGraphicTrailBody *linked_data;
-    SpriteFrameState *room;
+    SpriteFrameState *reference_sprite;
     s16 *x_adjust;
     s16 *y_adjust;
     s32 history_index;
     s32 direction;
     u8 shade;
-    SpriteFrameState *linked_rgb;
+    SpriteFrameState *followed_sprite;
     s16 raw_shade;
     s16 linked_shade;
     s32 final_coord;
-    u16 final_z;
+    u16 y_or_final_z;
     s32 previous_z;
     s32 current_z;
     s16 z;
@@ -44,26 +44,26 @@ void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosi
         obj->history[history_index].z = obj->history[history_index - 1].z;
     }
 
-    final_z = obj->position.y.w.i;
+    y_or_final_z = obj->position.y.w.i;
     z = obj->position.z.w.i;
     obj->history[0].x = obj->position.x.w.i;
     linked_obj = obj->follow;
-    obj->history[0].y = final_z;
+    obj->history[0].y = y_or_final_z;
     obj->history[0].z = z;
 
     if (linked_obj == 0) {
         switch (obj->state) {
         case 0:
             direction = ((-g_game_work.view.camera_rotation.parts.viewAngle + 0x500) >> DIRECTION_SHIFT) & DIRECTION_MASK;
-            room = &reference_tile_object;
+            reference_sprite = &reference_tile_object;
             x_adjust = &dir_step_x[direction];
 
-            x_target = (room->tile_x + *x_adjust) << TILE_SHIFT;
+            x_target = (reference_sprite->tile_x + *x_adjust) << TILE_SHIFT;
             x_current = obj->position.x.w.i - 0x20;
             obj->position.x.w.i += (x_target - x_current) / obj->timer;
             y_adjust = &dir_step_y[direction];
 
-            y_target = (room->tile_y + *y_adjust) << TILE_SHIFT;
+            y_target = (reference_sprite->tile_y + *y_adjust) << TILE_SHIFT;
             y_current = obj->position.y.w.i - 0x20;
             obj->position.y.w.i += (y_target - y_current) / obj->timer;
             obj->position.z.v +=
@@ -81,12 +81,12 @@ void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosi
 
             obj->timer--;
             if (obj->timer <= 0) {
-                final_coord = (room->tile_x + *x_adjust) << TILE_SHIFT;
+                final_coord = (reference_sprite->tile_x + *x_adjust) << TILE_SHIFT;
                 obj->position.x.w.i = final_coord + TILE_SIZE / 2;
-                final_coord = (room->tile_y + *y_adjust) << TILE_SHIFT;
+                final_coord = (reference_sprite->tile_y + *y_adjust) << TILE_SHIFT;
                 obj->position.y.w.i = final_coord + TILE_SIZE / 2;
-                final_z = view_reference_entity.z.w.i; obj->state++;
-                obj->position.z.w.i = final_z;
+                y_or_final_z = view_reference_entity.z.w.i; obj->state++;
+                obj->position.z.w.i = y_or_final_z;
             }
             break;
         case 1:
@@ -108,8 +108,8 @@ void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosi
         obj->position.z.w.i = z;
 
         if (obj->state == 0) {
-            linked_rgb = obj->follow->sprite;
-            raw_shade = linked_rgb->color.c.r - obj->shade_offset * 8;
+            followed_sprite = obj->follow->sprite;
+            raw_shade = followed_sprite->color.c.r - obj->shade_offset * 8;
             linked_shade = raw_shade;
             if (raw_shade < 0) {
                 linked_shade = 0;

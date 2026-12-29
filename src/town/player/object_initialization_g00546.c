@@ -4,7 +4,8 @@
 #include "town/player/object.h"
 #include "shared/direction.h"
 
-/* Initialize the object and pass the setup value to the next initialization step. */
+/* Show the target frames, face angle 0, stop the player and after four updates go back to
+ * dispatch_state_callback_by_mode. */
 void start_facing_zero_four_tick_player_wait(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(target_action_direction_frames, player, sprite);
     town_action_reset_byte[0] = 0;

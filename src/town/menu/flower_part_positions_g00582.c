@@ -11,21 +11,21 @@
 #include "shared/object_node.h"
 #include "shared/direction.h"
 /* Creates a sprite of roses that follows the object in the given slot, and draws and places it at once. */
-void present_flower_set(s32 initial_value) {
+void present_flower_set(s32 slot) {
     ObjectPosition *position;
-    TownObjectRecord *state;
-    SpriteFrameState *callback_data;
+    TownObjectRecord *part;
+    SpriteFrameState *sprite;
     ObjectNodeHeader *object;
 
     object = create_town_effect_object(0, 0, update_linked_part_position, 0);
     if (object != 0) {
         position = object->position;
-        callback_data = object->sprite;
-        state = NODE_BODY(object);
-        state->slot = initial_value;
-        callback_data->source = lookup_item_category_mapped_value(ITEM_KIND_GIFT, ITEM_ROSES);
-        register_node_if_unregistered(state, project_sprite_chain);
-        update_linked_part_position(state, position, callback_data);
+        sprite = object->sprite;
+        part = NODE_BODY(object);
+        part->slot = slot;
+        sprite->source = lookup_item_category_mapped_value(ITEM_KIND_GIFT, ITEM_ROSES);
+        register_node_if_unregistered(part, project_sprite_chain);
+        update_linked_part_position(part, position, sprite);
     }
 }
 

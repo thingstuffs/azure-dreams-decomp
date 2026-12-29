@@ -5,7 +5,7 @@
 #include "town/scene/flags.h"
 
 
-/* Set state 4 and run the transition handler when the mode is 2. */
+/* When scene_cell_dispatch_code is 2, sets scene_dispatch_mode_index to 4 and clears the current entry's state. */
 void enter_mode_4_when_state_2(void) {
     if (scene_cell_dispatch_code == 2) {
         scene_dispatch_mode_index = 4;

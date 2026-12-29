@@ -26,21 +26,21 @@
  * The begin routine raised the luck to 0xFF. */
 void update_killer_get_serious(ActorRecord *body, ObjectPosition *motion_data, SpriteFrameState *sprite, ActorRecord *entity_data)
 {
-    void *saved;
-    s32 value;
+    void *message_start;
+    s32 velocity_z;
     s32 index;
 
     switch (body->action_phase) {
     case ACTOR_STAGED_ATTACK_WIND_UP:
-        saved = get_unused_text_buffer();
+        message_start = get_unused_text_buffer();
         if ((entity_data->creature.facing >> DIRECTION_SHIFT) & 1) {
             clear_byte_and_advance(expand_text_control_codes(
-                dungeon_killer_psyched_up_tail_message, append_entity_display_text(entity_data, saved)));
+                dungeon_killer_psyched_up_tail_message, append_entity_display_text(entity_data, message_start)));
         } else {
             clear_byte_and_advance(expand_text_control_codes(
-                dungeon_killer_true_power_tail_message, append_entity_display_text(entity_data, saved)));
+                dungeon_killer_true_power_tail_message, append_entity_display_text(entity_data, message_start)));
         }
-        display_text_with_fullwidth_adjustment(saved);
+        display_text_with_fullwidth_adjustment(message_start);
 
         if (sprite->flags & SPRITE_OFFSCREEN) {
             body->action_phase = ACTOR_STAGED_ATTACK_FINISH;
@@ -58,9 +58,9 @@ void update_killer_get_serious(ActorRecord *body, ObjectPosition *motion_data, S
         body->action_phase++;
         break;
     case ACTOR_STAGED_ATTACK_START:
-        value = motion_data->velocity_z.v + 0x20000;
-        motion_data->velocity_z.v = value;
-        body->height_offset.value += value;
+        velocity_z = motion_data->velocity_z.v + 0x20000;
+        motion_data->velocity_z.v = velocity_z;
+        body->height_offset.value += velocity_z;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             break;
         }

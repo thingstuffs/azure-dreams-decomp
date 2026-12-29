@@ -7,7 +7,7 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-/* Placed update and action entries and the frame tables installed by the slot spawners. */
+/* Dreamin's default direction tables for slots B, C and D. */
 
 /* Dreamin */
 extern u8 dreamin_slot_b_direction_frames[];

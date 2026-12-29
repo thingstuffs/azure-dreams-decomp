@@ -12,10 +12,10 @@
 #include "town/shop/object.h"
 #include "town/shop/state.h"
 
-void arrange_storage_item_columns(StorageEntry **objects) {
+void arrange_storage_item_columns(ItemMenuPart **parts) {
     s32 index;
     for (index = 0; index < 10; index++) {
-        objects[index]->position->x = (index / 5) * 128 + 96;
-        objects[index]->position->y = (index % 5) * 16 + 136;
+        parts[index]->position->x = (index / 5) * 128 + 96;
+        parts[index]->position->y = (index % 5) * 16 + 136;
     }
 }

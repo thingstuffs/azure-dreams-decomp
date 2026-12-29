@@ -2,7 +2,7 @@
 #include "town/menu/catalog.h"
 
 /* Initialize the header and its two records from default templates. */
-void initialize_catalog_view_records(CatalogViewLinks *header, MenuDisplayBlock *primary_record,
+void initialize_catalog_view_records(ItemMenuDisplayLinks *header, MenuDisplayBlock *primary_record,
                                      ItemMenuDisplayPosition *secondary_record) {
     MenuDisplayBlock *primary_defaults = &display_block_defaults;
     DisplayPositionWords *secondary_defaults = &display_vector_defaults;
@@ -18,15 +18,15 @@ void initialize_catalog_view_records(CatalogViewLinks *header, MenuDisplayBlock 
     secondary_record->words.rotation_z_offset_x = secondary_defaults->rotation_z_offset_x;
     secondary_record->words.offset_yz = secondary_defaults->offset_yz;
 
-    header->block = primary_record;
-    header->vector = secondary_record;
-    header->draw_commands = 0;
+    header->display = &primary_record->fields;
+    header->position = secondary_record;
+    header->draw_commands = NULL;
 
-    header->block->fields.x = -0xA0;
-    header->block->fields.y = -0x78;
-    header->block->fields.depth = 0x200;
-    header->block->fields.order = 8;
-    header->vector->position.rotation_x = 0;
-    header->vector->position.rotation_y = 0;
-    header->vector->position.rotation_z = 0;
+    header->display->x = -0xA0;
+    header->display->y = -0x78;
+    header->display->depth = 0x200;
+    header->display->order = 8;
+    header->position->position.rotation_x = 0;
+    header->position->position.rotation_y = 0;
+    header->position->position.rotation_z = 0;
 }

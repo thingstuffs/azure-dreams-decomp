@@ -26,7 +26,7 @@ void resume_ghosh_action_when_idle(ActorRecord *body, ObjectPosition *unused_pos
         body->action_phase = previous_count;
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
             create_scene_brighten_effect();
-            body->tail.scratch.ghosh.progress.parts.mode = 1;
+            body->tail.scratch.ghosh.mode = 1;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
             body->action_phase = 0;
             body->action_callback.handler = update_main_actor_action_and_facing;

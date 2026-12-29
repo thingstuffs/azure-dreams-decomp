@@ -8,7 +8,8 @@
 #include "dungeon/player/object.h"
 #include "dungeon/effect/camera_follow.h"
 
-/* Starts Weadog's throw once the action slot is free: selects a target and counts one turn down. */
+/* Starts Weadog's meat throw if the action slot can be claimed: enters the throw state, advances status timers and
+ * counts one turn down. */
 void begin_weadog_throw(ActorRecord *body, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *entity) {
     entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(entity) == 0)) {

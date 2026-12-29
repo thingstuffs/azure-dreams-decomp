@@ -3,8 +3,8 @@
 
 #include "common.h"
 
-/* The installed update decrements the first word and tests the value addressed
- * by the second word. The factory writes both through the node's +8 slot. */
+/* The installed update (update_node_removal_counter) first tests the value watched_value points to, then decrements
+ * count. The factory writes both through the node's +8 slot. */
 typedef struct NodeRemovalCounter {
     s32 count;
     s32 *watched_value;

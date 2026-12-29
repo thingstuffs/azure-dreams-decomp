@@ -4,6 +4,7 @@
 #include "common.h"
 #include "shared/vector.h"
 #include "shared/sprite_frame_state.h"
+#include "engine/graphics/sprite_packet.h"
 #include "sdk/libgte_matrix.h"
 
 /* The projection inputs receive XY as one word and Z as a short. */
@@ -40,14 +41,14 @@ typedef struct SpriteQuadScratch {
     /* 0x000 */ SVECTOR position; /* RotTransPers input: the sprite's world position; draw_sprite_parts reads vx/vy set by its callers */
     /* 0x008 */ s32 uv_u_start;
     /* 0x00C */ s32 uv_v_start;
-    /* 0x010 */ s32 uv_u_extent;
-    /* 0x014 */ s32 uv_v_extent;
+    /* 0x010 */ s32 uv_u_extent; /* the width of the part in its texture; the start is added before the packet is filled: then the far U */
+    /* 0x014 */ s32 uv_v_extent; /* the height, then the far V in the upper byte */
     /* 0x018 */ void *packet_cursor; /* draw-context packet cursor copied here for the walk */
     /* 0x01C */ u8 pad_1C[4];
     /* 0x020 */ u32 *ordering_table;
     /* 0x024 */ u16 sprite_flags;
     /* 0x026 */ u16 pad_26;
-    /* 0x028 */ SVECTOR rotation; /* RotMatrix angles; RotTransPers input position in transform_mesh_and_append_draw_packets */
+    /* 0x028 */ RotatedCorner rotation; /* The angles for RotMatrix, the normal of a tile for NormalColorCol, or a position for RotTransPers. */
     /* 0x030 */ VECTOR input; /* camera angles, then the ScaleMatrix scale */
     /* 0x040 */ VECTOR translation;
     /* 0x050 */ MATRIX matrix_50; /* composed matrix set into the GTE in most renderers, and RotMatrix writes it directly in several */
@@ -104,9 +105,9 @@ typedef struct SpriteLinkedScratch {
     /* 0x004 */ SVECTOR position;
     /* 0x00C */ s32 uv_u_start;
     /* 0x010 */ s32 uv_v_start;
-    /* 0x014 */ s32 uv_u_extent;
-    /* 0x018 */ s32 uv_v_extent;
-    /* 0x01C */ void *packet_cursor;
+    /* 0x014 */ s32 uv_u_extent; /* the width of the part in its texture; the start is added before the packet is filled: then the far U */
+    /* 0x018 */ s32 uv_v_extent; /* the height, then the far V in the upper byte */
+    /* 0x01C */ SpriteQuadPacket *packet_cursor; /* the next free packet of the frame while a chain is drawn */
     /* 0x020 */ u8 pad_020[4];
     /* 0x024 */ u32 *ordering_table;
     /* 0x028 */ u16 context_flags;
@@ -145,7 +146,25 @@ typedef struct PointListScratch {
 } PointListScratch;
 #define POINT_LIST_SCRATCH ((PointListScratch *)0x1F800000)
 
+/* The renderers of textured sprite quads. */
+enum SpriteQuadConstant {
+    SPRITE_GEOM_OFFSET_X = 160, /* the GTE adds these to every projected point */
+    SPRITE_GEOM_OFFSET_Y = 120,
+    SPRITE_Z_PER_OTZ = 4,
+    SPRITE_UV_COMPONENT_BITS = 8,
+    SPRITE_UV_OVERFLOW_BIT = 1 << SPRITE_UV_COMPONENT_BITS
+};
+
 /* A projected corner counts as on screen up to 32 dots outside the 320 x 224 picture. */
 #define SPRITE_ON_SCREEN(x, y) (((x) >= -0x20 && (x) <= 0x160) && ((y) >= -0x20 && (y) <= 0x100))
+
+/* Turn a width or height into the last texel. Bit 8 triggers a single decrement, so an end of 257 becomes 256. */
+static __inline__ void mesh_extent_to_last_texel(s32 *extent, s32 first)
+{
+    *extent += first - 1;
+    if (*extent & SPRITE_UV_OVERFLOW_BIT) {
+        (*extent)--;
+    }
+}
 
 #endif

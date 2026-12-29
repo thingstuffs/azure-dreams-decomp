@@ -38,10 +38,10 @@ void func_7010D810(struct EmitterParticleNode *, struct TimedParticleEmitter *, 
 void func_8003A7C4(void *, void *, u32);
 void *func_8003CF18(u32);
 /* Emitter update callbacks: each constructor installs the emitter of its own sector. */
-void D_8010AC34(struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
+void update_emitter_and_spawn_particles(struct TimedParticleEmitter *emitter, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void emit_early_scattered_particles(struct TimedParticleEmitter *self, struct ObjectPosition *origin, struct SpriteFrameState *sprite);
-void func_8010BB90(struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
-void func_8010C0F8(struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
+void spawn_scattered_emitter_particles(struct TimedParticleEmitter *emitter, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void spawn_odd_tick_emitter_effects(struct TimedParticleEmitter *emitter, struct ObjectPosition *origin, struct SpriteFrameState *sprite);
 void spawn_young_emitter_particles(struct TimedParticleEmitter *emitter, struct ObjectPosition *origin, struct SpriteFrameState *sprite);
 void emit_scattered_particles_then_wait_to_expire(struct TimedParticleEmitter *self, struct ObjectPosition *origin, struct SpriteFrameState *sprite);
 

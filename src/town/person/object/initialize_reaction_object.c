@@ -8,7 +8,6 @@
 #include "town/person/action_heading_tables.h"
 #include "town/person/motion.h"
 
-/* Initialize the object and set its handler. */
 void start_bounded_roaming(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     set_direction_animations(object, sprite, primary_reaction_entries);
     object->state_callback = advance_bounded_roaming_motion;

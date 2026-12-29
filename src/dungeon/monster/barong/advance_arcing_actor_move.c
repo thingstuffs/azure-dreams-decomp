@@ -31,7 +31,7 @@ void advance_arcing_actor_move(ActorRecord *body, ObjectPosition *motion, Sprite
     s32 pos_y;
     s32 next_move_ticks;
     s32 actor_flags;
-    u16 facing_aux;
+    u16 facing_flags;
     DungeonGlobalStatus *action_globals;
     u8 *idle_anims;
 
@@ -138,7 +138,7 @@ void advance_arcing_actor_move(ActorRecord *body, ObjectPosition *motion, Sprite
                     sprite->tile_y,
                     reference_tile_object.tile_x,
                     reference_tile_object.tile_y,
-                    &facing_aux);
+                    &facing_flags);
             }
         }
     }

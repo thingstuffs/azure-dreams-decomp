@@ -4,8 +4,6 @@
 #include "slus/data.h"
 #include "slus.h"
 
-/* extern/typedef decls */
-
 /* Sets the sequence data base and stream limit, resets all voices, starts the tracks and marks the sequence active. */
 void audio_initialize_resident_sequence(void)
 {

@@ -1,4 +1,4 @@
-/* Toggle shop entry flags and sum the values of selected entries. */
+/* Marks and unmarks shop entries, and sums the prices of the marked ones. */
 
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
@@ -7,8 +7,6 @@
 #include "town/system.h"
 
 
-
-/* Toggle the selected entry flag 0x20 when flag 0x80 is clear. */
 
 /* Toggles the selected mark on the chosen item entry, unless that entry is unavailable. */
 void toggle_selected_entry_flag(GridMenuObject *grid) {

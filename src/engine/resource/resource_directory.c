@@ -27,17 +27,17 @@ s32 find_runtime_table_key_index(struct CdReadCommand *key)
     entry_index = 0;
     if (runtime_directory_entry_count > 0) {
         s32 entry_count;
-        RuntimeResourceEntry *entry_key;
+        RuntimeResourceEntry *entry;
 
         entry_count = runtime_directory_entry_count;
-        entry_key = runtime_resource_directory.entries;
+        entry = runtime_resource_directory.entries;
         do {
-            if (key == entry_key->key) {
+            if (key == entry->key) {
                 result = entry_index;
                 return result;
             }
             entry_index++;
-            entry_key++;
+            entry++;
         } while (entry_index < entry_count);
     }
 
@@ -106,7 +106,7 @@ s32 find_or_load_runtime_resource_key(struct CdReadCommand *key)
 
 /* Processes the selected entry and uploads its two image regions to VRAM. */
 s32 activate_resource_and_upload(s32 entry_group, s32 entry_index) {
-    FadeManagerBody *state = &fade_manager_state;
+    FadeManagerBody *fade_manager = &fade_manager_state;
     SpeakerResourceEntry *entries;
     struct CdReadCommand *entry_data;
     s32 result;
@@ -116,7 +116,7 @@ s32 activate_resource_and_upload(s32 entry_group, s32 entry_index) {
         if (entries != 0) {
             entry_data = entries[entry_index].read_command;
             if (entry_data != 0) {
-                state->source = entries[entry_index].source;
+                fade_manager->source = entries[entry_index].source;
                 result = find_or_load_runtime_resource_key(entry_data);
                 move_directory_entry_to_front(result);
 
@@ -132,7 +132,7 @@ s32 activate_resource_and_upload(s32 entry_group, s32 entry_index) {
     return -1;
 }
 
-/* Checks whether the indexed table entry has a nonzero first word. */
+/* Returns whether the speaker has resource data at this index. */
 s32 has_speaker_resource_data(s32 speaker_id, s32 entry_index) {
     SpeakerResourceEntry *entry_table;
 
@@ -144,18 +144,18 @@ s32 has_speaker_resource_data(s32 speaker_id, s32 entry_index) {
 }
 
 /* Returns the speaker's sound entry, or NULL if the speaker has none. */
-SpeakerSoundEntry *find_speaker_resource_state(s32 sound_id)
+SpeakerSoundEntry *find_speaker_resource_state(s32 speaker_id)
 {
     s32 index;
 
-    index = find_resource_key_index(sound_id);
+    index = find_resource_key_index(speaker_id);
     if (index >= 0) {
         return &GAME_STATE->speaker_resource_states[index];
     }
     return 0;
 }
 
-/* Initializes runtime state and selects its mode from the configuration byte. */
+/* Sets up the resource directory: one entry in the dungeon, the four default entries elsewhere. */
 void initialize_runtime_resource_directory(void)
 {
     GpTablePrefix default_state;

@@ -22,17 +22,29 @@ enum ParticleChainSpellPhase {
     PARTICLE_CHAIN_BEGIN = 0,
     PARTICLE_CHAIN_AT_CASTER = 1, /* stay at the caster until it lets the spell go */
     PARTICLE_CHAIN_LAUNCH = 2, /* send off a particle in every second tick */
-    PARTICLE_CHAIN_FOLLOW = 3, /* follow the first one, remove when none is left */
+    PARTICLE_CHAIN_FOLLOW = 3, /* follow the first one; past the end time, remove once no particle reports */
 };
+
+#define FOLLOW_BREATH_PARTICLE(chain, dest, node, lead) { \
+    if ((chain)->lead_marker == 0x63) { \
+        (node) = (chain)->lead_node; \
+        (lead) = (chain)->lead_position; \
+        if ((node)->flags & NODE_REMOVE) { \
+            (chain)->lead_marker = 0; \
+        } else { \
+            (dest)->x.v = (lead)->x.v; \
+            (dest)->y.v = (lead)->y.v; \
+            (dest)->z.v = (lead)->z.v; \
+        } \
+    } \
+}
 
 /* Updates an effect through attachment, spawning, tracking, and cleanup. */
 void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR offset;
     SpriteDirectionSteps points;
-    OctantStep *point_base;
     s32 state;
     u16 angle;
-    SpriteDirectionSteps *point_table;
     ObjectPosition *spawn_position;
     ObjectNodeHeader *node;
     SpriteFrameState *parent_sprite;
@@ -44,9 +56,7 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
     s16 new_counter;
 
     parent = effect->spell.caster;
-    point_table = &attached_particle_direction_steps;
-    points = *point_table;
-    point_base = points.entries;
+    points = attached_particle_direction_steps;
     state = effect->spell.phase;
     parent_node = NODE_HEADER(parent);
     parent_position = parent_node->position;
@@ -64,37 +74,23 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
     /* fallthrough */
     case PARTICLE_CHAIN_AT_CASTER:
         {
-            u16 position_z;
-            u16 final_z;
-            s32 delta_z;
-
             parent_sprite = parent_node->sprite;
             if ((get_sprite_attachment_vector(parent_sprite->source, parent_sprite, &offset, 0) != 0)
                 || (parent_node->sprite->flags & SPRITE_OFFSCREEN)) {
-                s32 spawn_z;
-                s32 spawn_y;
-
                 position->x.w.i = parent_position->x.w.i;
                 position->y.w.i = parent_position->y.w.i;
-                position_z = parent_position->z.w.i;
-                position->z.w.i = position_z;
+                position->z.w.i = parent_position->z.w.i;
                 if (!(parent_node->sprite->flags & SPRITE_OFFSCREEN)) {
                     position->x.w.i += offset.vx;
                     position->y.w.i += offset.vy;
-                    final_z = position->z.w.i;
-                    delta_z = (u16)offset.vz;
-                    final_z += delta_z;
-                    position->z.w.i = final_z;
+                    position->z.w.i += offset.vz;
                 } else {
-                    final_z = position_z - 0x40;
-                    position->z.w.i = final_z;
+                    position->z.w.i -= 0x40;
                 }
 
                 effect->spawn_x = position->x.v;
-                spawn_y = position->y.v;
-                effect->spawn_y = spawn_y;
-                spawn_z = position->z.v;
-                effect->spawn_z = spawn_z;
+                effect->spawn_y = position->y.v;
+                effect->spawn_z = position->z.v;
                 if (*effect->spell.context & ACTION_SPELL_RELEASED) {
                     effect->phase_timer = 0;
                     effect->spell.phase++;
@@ -110,74 +106,60 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
 
             node = allocate_flagged_object_node(NODE_WITH_SPRITE);
             if (node != NULL) {
-                OctantStep *x_step;
-                OctantStep *y_step;
-                DirectionalParticleChainBody *work;
-                SpriteFrameState *map;
-                s32 index;
+                DirectionalParticleChainBody *body;
+                SpriteFrameState *caster_sprite;
 
-                work = NODE_BODY(node);
+                body = NODE_BODY(node);
 
-                index = effect->direction;
-                x_step = &point_base[index];
-                work->velocity_x = x_step->x << 16;
-
-                index = effect->direction;
-                y_step = &point_base[index];
-                work->velocity_y = y_step->y << 16;
-                work->caster = parent;
-                work->target = parent->creature.target;
-                work->chain_index =
+                body->velocity_x = WORLD_UNITS(points.entries[effect->direction].x);
+                body->velocity_y = WORLD_UNITS(points.entries[effect->direction].y);
+                body->caster = parent;
+                body->target = parent->creature.target;
+                body->chain_index =
                     (effect->phase_timer - 1) / 2;
-                work->spell_variant = effect->spell.variant;
-                work->direction = effect->direction;
+                body->spell_variant = effect->spell.variant;
+                body->direction = effect->direction;
 
-                map = NODE_HEADER(parent)->sprite;
-                effect->front_tile_x = map->tile_x + dir_step_x[effect->direction];
-                effect->front_tile_y = map->tile_y + dir_step_y[effect->direction];
+                caster_sprite = NODE_HEADER(parent)->sprite;
+                effect->front_tile_x = caster_sprite->tile_x + dir_step_x[effect->direction];
+                effect->front_tile_y = caster_sprite->tile_y + dir_step_y[effect->direction];
 
                 if (parent->creature.target != NULL) {
                     s32 tile_distance;
                     ObjectPosition *motion;
                     s32 z_step;
-                    s32 other_z;
 
-                    work->has_target = 1;
-                    if (parent->creature.target_tile_x != map->tile_x) {
-                        tile_distance = __builtin_abs(parent->creature.target_tile_x - map->tile_x);
-                        work->timer = tile_distance * 2;
+                    body->has_target = 1;
+                    if (parent->creature.target_tile_x != caster_sprite->tile_x) {
+                        tile_distance = __builtin_abs(parent->creature.target_tile_x - caster_sprite->tile_x);
+                        body->timer = tile_distance * 2;
                     } else {
-                        tile_distance = __builtin_abs(parent->creature.target_tile_y - map->tile_y);
-                        work->timer = tile_distance * 2;
+                        tile_distance = __builtin_abs(parent->creature.target_tile_y - caster_sprite->tile_y);
+                        body->timer = tile_distance * 2;
                     }
 
                     motion = NODE_HEADER(parent->creature.target)->position;
                     if (effect->phase_timer == 1) {
                         s32 duration;
 
-                        duration = work->timer;
+                        duration = body->timer;
                         if (duration != 0) {
-                            z_step = motion->z.v;
-                            other_z = position->z.v;
-                            z_step -= other_z;
-                            z_step -= 0x200000;
-                            other_z = duration - 1;
-                            z_step /= other_z;
-                            work->velocity_z = z_step;
+                            z_step = (motion->z.v - position->z.v - WORLD_UNITS(32)) / (duration - 1);
+                            body->velocity_z = z_step;
                             position->velocity_z.v = z_step;
                         }
                     } else {
-                        work->velocity_z = position->velocity_z.v;
+                        body->velocity_z = position->velocity_z.v;
                     }
                 } else {
-                    work->timer = 8;
-                    work->has_target = 0;
+                    body->timer = 8;
+                    body->has_target = 0;
                 }
                 if (effect->phase_timer == 9) {
                     if (parent->creature.target != NULL) {
                         u16 end_time;
 
-                        end_time = work->timer;
+                        end_time = body->timer;
                         end_time += 0x28;
                         effect->end_time = end_time;
                     } else {
@@ -199,18 +181,7 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
                 }
             }
         }
-        if (effect->lead_marker == 0x63) {
-
-            node = effect->lead_node;
-            spawn_position = effect->lead_position;
-            if (node->flags & NODE_REMOVE) {
-                effect->lead_marker = 0;
-            } else {
-                position->x.v = spawn_position->x.v;
-                position->y.v = spawn_position->y.v;
-                position->z.v = spawn_position->z.v;
-            }
-        }
+        FOLLOW_BREATH_PARTICLE(effect, position, node, spawn_position);
         if (effect->phase_timer >= 0xB) {
 
             effect->phase_timer = 0; effect->spell.phase++;
@@ -218,27 +189,16 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
         return;
 
     case PARTICLE_CHAIN_FOLLOW:
-        if (effect->lead_marker == 0x63) {
-
-            node = effect->lead_node;
-            spawn_position = effect->lead_position;
-            if (node->flags & NODE_REMOVE) {
-                effect->lead_marker = 0;
-            } else {
-                position->x.v = spawn_position->x.v;
-                position->y.v = spawn_position->y.v;
-                position->z.v = spawn_position->z.v;
-            }
-        }
+        FOLLOW_BREATH_PARTICLE(effect, position, node, spawn_position);
         old_counter = effect->phase_timer;
         new_counter = old_counter + 1;
 
         effect->phase_timer = new_counter;
         if (effect->end_time < new_counter) {
-            s32 global_state = particle_effect_active;
+            s32 effect_active = particle_effect_active;
 
             effect->phase_timer = old_counter;
-            if (global_state == 0) {
+            if (effect_active == 0) {
                 g_dungeon_status.active_actor = 0;
                 NODE_MARK_REMOVE(effect);
             } else {

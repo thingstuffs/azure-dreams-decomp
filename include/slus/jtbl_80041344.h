@@ -7,6 +7,4 @@
 #include "sdk/libgpu.h"
 #include "sdk/memory.h"
 
-/* Process resource commands to upload images, copy data, and relocate pointers. */
-
 #endif

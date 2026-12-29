@@ -1,31 +1,28 @@
 #include "common.h"
 #include "shared/menu_display.h"
 #include "shared/item_menu.h"
-
-typedef struct {
-    s32 value;
-} S_800B4200_arg4;
+#include "town/shop/floating_number_widget_g00612.h"
 
 /* Initialize the part's position block and display vector from their templates, link them to the part, then set
  * the position. The position block is written as the template's four words. */
-void init_display_blocks_at_position(ItemMenuPart *part, StorageDisplayBlock *block,
-                   ItemMenuDisplayPosition *display_position, s32 x, S_800B4200_arg4 y_arg) {
+void init_display_blocks_at_position(ItemMenuPart *part, MenuDisplayBlock *block,
+                   ItemMenuDisplayPosition *display_position, s32 x, MenuPartCoordinate y_arg) {
     s32 y = y_arg.value;
     MenuDisplayBlock *display_defaults = &display_block_defaults;
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
-    s32 first_word;
+    s32 rotation_xy;
 
     block->words[0] = display_defaults->words[0];
     block->words[1] = display_defaults->words[1];
     block->words[2] = display_defaults->words[2];
-    first_word = vector_defaults->rotation_xy;
+    rotation_xy = vector_defaults->rotation_xy;
     block->words[3] = display_defaults->words[3];
 
-    display_position->words.rotation_xy = first_word;
+    display_position->words.rotation_xy = rotation_xy;
     display_position->words.rotation_z_offset_x = vector_defaults->rotation_z_offset_x;
     display_position->words.offset_yz = vector_defaults->offset_yz;
 
-    part->position = &block->display;
+    part->position = &block->fields;
     part->vector = display_position;
     part->handler = 0;
 

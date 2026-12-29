@@ -7,6 +7,9 @@
 #include "dungeon/menu/object_table_initialization_g00375.h"
 #include "shared/direction.h"
 
+enum { ANGLE_QUADRANT_MASK = 3 };
+enum { HUD_TURN_LABEL_STYLE = 6 };
+
 
 
 enum DisplayTurnStage {
@@ -15,23 +18,24 @@ enum DisplayTurnStage {
     DISPLAY_TURN_THIRD_QUARTER = 2,
 };
 
-/* Updates a display transition, synchronizes rotation and shading, and refreshes its counters. */
+/* Turns the HP panel over to show a label, holds it for 16 ticks and turns it back. While the HP side shows, redraws
+ * the numbers that have changed. */
 void update_hud_turn_label_and_hp(DungeonMenuSetupBody *transition, MenuDisplayNode *node) {
     s32 phase_offset;
     s32 flag_or_delay;
     s32 stage;
     s16 *angle;
-    s16 *angle_step;
+    s16 *rotation_x;
     s16 *paired_angle;
-    u8 first_counter;
-    u8 second_counter;
+    u8 hp;
+    u8 max_hp;
     u8 shade;
     u8 paired_shade;
     u8 neutral_shade;
     MenuDisplayBlock *shade_source;
-    MenuDisplayBlock *red_channel;
-    MenuDisplayBlock *green_channel;
-    MenuDisplayBlock *blue_channel;
+    MenuDisplayBlock *block_for_r;
+    MenuDisplayBlock *block_for_g;
+    MenuDisplayBlock *block_for_b;
     MenuDisplayBlock *layout;
     u32 label_length;
     MenuDisplayBlock *color_reset;
@@ -42,7 +46,7 @@ void update_hud_turn_label_and_hp(DungeonMenuSetupBody *transition, MenuDisplayN
         stage = transition->turn_stage;
         switch (stage) {
         case DISPLAY_TURN_FIRST_QUARTER:
-            if (((node->vector->position.rotation_x >> 0xA) & 3) == 1) {
+            if (((node->vector->position.rotation_x >> 0xA) & ANGLE_QUADRANT_MASK) == 1) {
                 SD_Call(AUDIO_PANEL_TURN);
                 flag_or_delay = transition->label_pending;
                 stage = transition->turn_stage;
@@ -56,7 +60,7 @@ void update_hud_turn_label_and_hp(DungeonMenuSetupBody *transition, MenuDisplayN
             }
         /* fallthrough */
         case DISPLAY_TURN_SECOND_QUARTER:
-            if (((node->vector->position.rotation_x >> 0xA) & 3) == 2) {
+            if (((node->vector->position.rotation_x >> 0xA) & ANGLE_QUADRANT_MASK) == 2) {
                 transition->turn_delay = 0x10;
                 transition->turn_stage++;
             }
@@ -77,7 +81,7 @@ void update_hud_turn_label_and_hp(DungeonMenuSetupBody *transition, MenuDisplayN
                 layout = transition->tables.blocks;
                 label_length = strlen(transition->label_text);
                 layout[8].fields.x = ((3 - (label_length / 2)) * 6) + 0xA4;
-                transition->tables.nodes[8].draw_commands = create_label_glyph_entries(transition->label_text, 6);
+                transition->tables.nodes[8].draw_commands = create_label_glyph_entries(transition->label_text, HUD_TURN_LABEL_STYLE);
                 if (transition->tables.nodes[8].draw_commands == 0) {
                     return;
                 }
@@ -91,9 +95,9 @@ void update_hud_turn_label_and_hp(DungeonMenuSetupBody *transition, MenuDisplayN
                 transition->label_pending = 0;
             }
         }
-        red_channel = node->block;
-        green_channel = red_channel;
-        blue_channel = red_channel;
+        block_for_r = node->block;
+        block_for_g = block_for_r;
+        block_for_b = block_for_r;
         angle = &node->vector->position.rotation_x;
         phase_offset = ANGLE_QUARTER_TURN - ((*angle - ANGLE_QUARTER_TURN) & 0x7FF);
         if ((*angle & 0x7FF) < ANGLE_QUARTER_TURN) {
@@ -101,15 +105,15 @@ void update_hud_turn_label_and_hp(DungeonMenuSetupBody *transition, MenuDisplayN
         } else {
             shade = (phase_offset >> 3) - 0x80;
         }
-        red_channel->color.c.r = green_channel->color.c.g = blue_channel->color.c.b = shade;
+        block_for_r->fields.color.c.r = block_for_g->fields.color.c.g = block_for_b->fields.color.c.b = shade;
         shade_source = node->block;
         paired_color = transition->tables.nodes[8].block;
-        paired_shade = shade_source->color.c.r;
-        paired_color->color.c.r = paired_color->color.c.g = paired_color->color.c.b = paired_shade;
+        paired_shade = shade_source->fields.color.c.r;
+        paired_color->fields.color.c.r = paired_color->fields.color.c.g = paired_color->fields.color.c.b = paired_shade;
         flag_or_delay = transition->turn_delay;
         if (flag_or_delay == 0) {
-            angle_step = &node->vector->position.rotation_x;
-            *angle_step += 0x80;
+            rotation_x = &node->vector->position.rotation_x;
+            *rotation_x += 0x80;
             paired_angle = &transition->tables.nodes[8].vector->position.rotation_x;
             *paired_angle += 0x80;
             transition->turn_frames--;
@@ -119,23 +123,23 @@ void update_hud_turn_label_and_hp(DungeonMenuSetupBody *transition, MenuDisplayN
                 transition->tables.nodes[8].vector->position.rotation_x = ANGLE_HALF_TURN;
                 neutral_shade = COLOR_NEUTRAL_LEVEL;
                 color_reset = node->block;
-                color_reset->color.c.r = color_reset->color.c.g = color_reset->color.c.b = neutral_shade;
+                color_reset->fields.color.c.r = color_reset->fields.color.c.g = color_reset->fields.color.c.b = neutral_shade;
                 paired_color_reset = transition->tables.nodes[8].block;
-                paired_color_reset->color.c.r = paired_color_reset->color.c.g =
-                    paired_color_reset->color.c.b = neutral_shade;
+                paired_color_reset->fields.color.c.r = paired_color_reset->fields.color.c.g =
+                    paired_color_reset->fields.color.c.b = neutral_shade;
             }
         } else {
             transition->turn_delay = flag_or_delay - 1;
         }
     }
     if (transition->label_shown == 0) {
-        first_counter = primary_actor_record->creature.hp;
-        if (first_counter != transition->cached_hp) {
-            draw_hud_number_tall(first_counter, transition->cached_hp, 3, 0x1CA, 0x19C, 1);
+        hp = primary_actor_record->creature.hp;
+        if (hp != transition->cached_hp) {
+            draw_hud_number_tall(hp, transition->cached_hp, 3, 0x1CA, 0x19C, 1);
         }
-        second_counter = primary_actor_record->creature.max_hp;
-        if (second_counter != transition->cached_max_hp) {
-            draw_hud_number_short(second_counter, transition->cached_max_hp, 3, 0x1DA, 0x1A4, 1);
+        max_hp = primary_actor_record->creature.max_hp;
+        if (max_hp != transition->cached_max_hp) {
+            draw_hud_number_short(max_hp, transition->cached_max_hp, 3, 0x1DA, 0x1A4, 1);
         }
     }
 }

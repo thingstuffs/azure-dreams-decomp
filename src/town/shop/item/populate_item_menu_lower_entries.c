@@ -9,29 +9,29 @@ void populate_item_menu_icons(ItemMenuObject *menu) {
     ItemMenuPart *empty_slot;
     ItemMenuPart **slots;
     s32 entry_index;
-    void *value;
+    void *icon;
     s32 has_entry;
     s32 slot_index;
     s32 has_slot;
     DungeonItemEntry *entry;
     ItemMenuPart *slot;
-    ItemMenuState *entries;
+    ItemMenuState *menu_state;
 
     slot_index = 6;
     entry_index = menu->menu->page * 10;
     while (1) {
-        entries = menu->menu;
-        has_entry = entry_index < entries->count;
+        menu_state = menu->menu;
+        has_entry = entry_index < menu_state->count;
         if (has_entry == 0) {
             break;
         }
-        entry = entries->entries[entry_index];
-        value = lookup_item_category_mapped_value(entry->kind, entry->subtype);
+        entry = menu_state->entries[entry_index];
+        icon = lookup_item_category_mapped_value(entry->kind, entry->subtype);
         entry_index += 1;
         slots = menu->parts;
         slot = slots[slot_index];
         slot_index += 1;
-        slot->handler = value;
+        slot->handler = icon;
         has_slot = slot_index < 0x10;
         if (has_slot == 0) {
             break;

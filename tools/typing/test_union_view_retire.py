@@ -229,16 +229,17 @@ class TrialTest(unittest.TestCase):
         self.assertNotIn('Spare', (root / 'include/rec.h').read_text())
 
     def test_typedef_union_with_distinct_tag_and_alias(self):
-        root = self.fixture(
-            'typedef union StoredWord { s32 value; s32 raw; } Word;\n',
-            {'a.c': 's32 f(Word *p, union StoredWord *q) { return p->value + q->raw; }\n'},
-        )
-        row = self.row('StoredWord', 'Word')
-        row['count_basis'] = 'member_suffix_upper_bound'
-        res = self.run_mode(root, row, 'view')
-        self.assertEqual(res['status'], 'retired', res)
-        self.assertNotIn('union', (root / 'include/rec.h').read_text())
-        self.assertIn('s32 f(s32 *p, s32 *q) { return (*p) + (*q); }', (root / 'src/a.c').read_text())
+        for basis in ('member_suffix_upper_bound', 'declared_object_lexical'):
+            root = self.fixture(
+                'typedef union StoredWord { s32 value; s32 raw; } Word;\n',
+                {'a.c': 's32 f(Word *p, union StoredWord *q) { return p->value + q->raw; }\n'},
+            )
+            row = self.row('StoredWord', 'Word')
+            row['count_basis'] = basis
+            res = self.run_mode(root, row, 'view')
+            self.assertEqual(res['status'], 'retired', res)
+            self.assertNotIn('union', (root / 'include/rec.h').read_text())
+            self.assertIn('s32 f(s32 *p, s32 *q) { return (*p) + (*q); }', (root / 'src/a.c').read_text())
 
     def test_local_union_one_view(self):
         root = self.fixture('', {'a.c': 'int g(int);\nint f(int k) {\n    union { s32 value; u32 bits; } st;\n'

@@ -17,7 +17,7 @@
       "bindings": {
         "0x8016AA3C": "0x80170A3C",
         "0x8016D86C": "0x8017386C",
-        "0x8016AE68": "0x80170E68"
+        "0x80170E68": "0x80170E68"
       },
       "evidence": "r124w_carve1: complete rebound registered-home section equality"
     },

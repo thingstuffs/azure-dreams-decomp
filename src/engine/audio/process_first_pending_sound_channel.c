@@ -11,15 +11,15 @@ void func_80055CEC(void) {
 void process_first_pending_sound_channel(void) {
     u32 channel;
     u32 channel_bit;
-    u32 lock_bit;
-    u32 lock_flags = sound_playback_state.flags04 & 0xFF000000;
+    u32 pending_bit;
+    u32 pending_flags = sound_playback_state.flags04 & 0xFF000000;
 
     for (channel = 0; channel < 4; channel++) {
         channel_bit = SOUND_BANK_LOAD_PENDING << channel;
-        lock_bit = channel_bit & 0xF000000;
-        if (lock_flags & lock_bit) {
+        pending_bit = channel_bit & 0xF000000;
+        if (pending_flags & pending_bit) {
             sound_load_pending_bank_slot(channel);
-            sound_playback_state.flags04 &= ~lock_bit;
+            sound_playback_state.flags04 &= ~pending_bit;
             break;
         }
     }

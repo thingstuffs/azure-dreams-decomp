@@ -57,7 +57,7 @@ extern struct CdReadCommand dungeon_setup_file_entry_4;
 #include "slus.h"
 #include "modules/control_cd.h"
 #include "dungeon/player/button_latch_data.h"
-extern s32 D_800E3D1C;
+extern s32 demo_floor_value;
 #include "dungeon/player/familiar_record.h"
 #include "engine/node/registration.h"
 #include "slus/utility_hooks.h"

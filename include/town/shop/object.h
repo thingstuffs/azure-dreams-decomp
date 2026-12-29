@@ -2,6 +2,7 @@
 #define TOWN_SHOP_OBJECT_H
 /* Prototypes of the functions defined in src/town/shop/object/. */
 
+#include "engine/scene/command_words.h"
 #include "common.h"
 #include "shared/item_menu.h"
 #include "shared/menu_display.h"
@@ -15,12 +16,6 @@ struct AlternateStorageOwner;
 struct StorageMenuObject;
 struct S_800B1730_0;
 
-/* Two words passed to the CD read command. */
-typedef struct MonsterStatusCdDescriptor {
-    s32 sectors_and_destination;
-    s32 sector;
-} MonsterStatusCdDescriptor;
-
 /* Allocated shop status body advanced through its first callback. */
 typedef struct ShopFirstCallbackObject {
     /* 0x00 */ void (*first_callback)(struct ShopFirstCallbackObject *object);
@@ -32,7 +27,7 @@ typedef struct ShopFirstCallbackObject {
     /* 0x10 */ s32 palette_index;
     /* 0x14 */ SpritePartCommand *texture; /* third argument forwarded by the display-entry setup */
     /* 0x18 */ u8 pad_18[0x48];
-    /* 0x60 */ StorageDisplayBlock display_template;
+    /* 0x60 */ MenuDisplayBlock display_template;
     /* 0x70 */ ItemMenuDisplayPosition display_position;
     /* 0x7C */ ItemMenuDisplayPosition resource_position;
     /* 0x88 */ ItemMenuPart display;
@@ -41,15 +36,15 @@ typedef struct ShopFirstCallbackObject {
     /* 0xB4 */ u8 pad_B4[0x1C];
     /* 0xD0 */ struct CdQueueEntry *read_handle;
     /* 0xD4 */ struct CdQueueEntry *completion_handle;
-    /* 0xD8 */ MonsterStatusCdDescriptor read_descriptor;
+    /* 0xD8 */ CdReadCommand read_descriptor;
     /* 0xE0 */ u32 *image_buffer; /* the picture as read from the disc; its palettes follow at word 0x80, eight words each */
 } ShopFirstCallbackObject;
 
 /* create_monster_status_object.c */
-void *create_monster_status_object(struct ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z);
+struct ObjectNodeHeader *create_monster_status_object(struct ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z);
 
 /* create_item_menu_handler_object.c */
-ItemMenuObjectNode *create_item_menu_handler_object(ItemMenuStateNode *owner);
+ItemMenuObjectNode *create_item_menu_handler_object(ObjectNodeHeader *owner);
 
 /* initialize_storage_menu_slots.c */
 void initialize_storage_menu_slots(struct AlternateStorageOwner *menu);
@@ -58,7 +53,7 @@ void initialize_storage_menu_slots(struct AlternateStorageOwner *menu);
 void initialize_item_menu_object_slots(ItemMenuObject *object);
 
 /* initialize_storage_menu_resources.c */
-s32 initialize_storage_menu_resources(struct StorageMenuObject *menu, s32 resource_id);
+s32 initialize_storage_menu_resources(struct StorageMenuObject *menu, s32 entry_count);
 
 /* ease_paired_objects_to_presets.c */
 struct ItemMenuInputObject;

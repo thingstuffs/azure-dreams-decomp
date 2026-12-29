@@ -1,4 +1,4 @@
-/* Display-spacing table selection and cached byte-count offsets. */
+/* Lookups for the opening icons: the frame at each opening step, its drawing commands and its height. */
 #include "common.h"
 
 #include "slus/data.h"
@@ -27,7 +27,7 @@ void *get_opening_icon_handler(int index)
     return menu_opening_icon_commands[index];
 }
 
-/* Read the indexed byte from the global table. */
+/* Read the opening icon's height from the byte table for menu layout. */
 s32 get_opening_icon_height(s32 index) {
     return display_spacing_byte_table[index];
 }

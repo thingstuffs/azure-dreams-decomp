@@ -6,10 +6,9 @@
 #include "engine/util.h"
 
 /* View slot callback: moves the camera position to that of the slot's position_source. */
-void copy_camera_position_from_object(void *slot_work)
+void copy_camera_position_from_object(ViewSlotWork *work)
 {
-    ViewSlotWork *object = slot_work;
-    ObjectPosition *source = object->position_source;
+    ObjectPosition *source = work->position_source;
 
     g_game_work.view.camera_position.vx = source->x.w.i;
     g_game_work.view.camera_position.vy = source->y.w.i;

@@ -11,16 +11,16 @@ typedef struct Ent Ent;
 /* Resolves a thrown item's hit. If it connects, sets the player as the target's target, uses up the item and returns
  * 1, else 0. */
 s32 resolve_item_attack(DungeonItemEntry *request, struct DroppedObjectMotionBody *thrown) {
-    SpriteFrameState *record_id;
+    SpriteFrameState *sprite;
     ActorRecord *linked_record;
     ActorRecord *actor;
 
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     actor = (ActorRecord *)thrown;
-    record_id = NODE_HEADER(actor)->sprite;
+    sprite = NODE_HEADER(actor)->sprite;
     set_thrown_item_attack_and_luck(actor, request);
-    prepare_directional_attack(actor, record_id, actor->creature.facing, 0, 0);
-    if (resolve_attack_damage_and_effects(actor, record_id, actor->creature.facing, 0) == 0) {
+    prepare_directional_attack(actor, sprite, actor->creature.facing, 0, 0);
+    if (resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, 0) == 0) {
         return 0;
     }
     linked_record = actor->creature.target;

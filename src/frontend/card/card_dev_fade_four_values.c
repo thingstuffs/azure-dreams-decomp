@@ -9,6 +9,6 @@ void card_dev_release_command_panel_text(CardDevCommandPanel *panel)
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        func_80051FBC(panel->entries[14 + i]->draw_commands);
+        func_80051FBC(panel->entries[CARD_OPTION_LABELS + i]->draw_commands);
     }
 }

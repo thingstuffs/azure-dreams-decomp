@@ -33,7 +33,7 @@ typedef struct PointRecord {
 /* spawn_falling_quad_point installs the countdown callback and the
  * scaled point renderer on this pooled node body. The renderer multiplies
  * each color channel by scale / scale_max. */
-typedef struct RisingPointEffectBody {
+typedef struct FallingPointEffectBody {
     /* PAD: Bytes 0x00-0x07, 0x0C-0x13, 0x16-0x31, 0x36-0x47 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x8];
     u32 color;
@@ -44,7 +44,7 @@ typedef struct RisingPointEffectBody {
     s16 scale_max;
     u8 pad_36[0x12];
     s32 height_step;
-} RisingPointEffectBody;
+} FallingPointEffectBody;
 /* One point tile (TILE_1) at the frame packet cursor. Projection writes both coordinates together; the color is copied as a
  * word before the renderers set the command byte (0x6A) for a translucent point. A draw-mode packet follows. */
 typedef struct PointPacket {

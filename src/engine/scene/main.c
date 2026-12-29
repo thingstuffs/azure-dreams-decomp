@@ -11,12 +11,12 @@
 /* Sets up the hardware and the game state, then runs one scene after another. Before each scene update the play time
  * grows by animation_tick_scale. */
 int main(void) {
-    GameWork *game = &g_game_work;
+    GameWork *game_work = &g_game_work;
     RuntimeDispatchState *scene;
-    GameState *clock;
+    GameState *game;
 
     ResetCallback();
-    clock = GAME_STATE;
+    game = GAME_STATE;
     initialize_hardware_and_game_state();
     scene = &runtime_dispatch_state;
     for (;;) {
@@ -24,8 +24,8 @@ int main(void) {
         reset_runtime_slots_and_load_sounds();
         select_and_load_startup_scene();
         while (!(scene->control_flags & SCENE_LOOP_ENDS)) {
-            clock->ticks += animation_tick_scale;
-            game->frame_counter++;
+            game->ticks += animation_tick_scale;
+            game_work->frame_counter++;
             scene->update();
             render_cd_wait_animation_on_new_field();
         }

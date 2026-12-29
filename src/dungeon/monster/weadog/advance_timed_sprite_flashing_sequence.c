@@ -16,7 +16,6 @@
 #include "dungeon/actor/state_ids.h"
 
 
-/* Advance a timed sprite flashing sequence and clean up the actor when it finishes. */
 /* Times Weadog's attack animation and damage around sprite pauses, then spends MP and restores the action
  * callback. */
 void update_weadog_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {

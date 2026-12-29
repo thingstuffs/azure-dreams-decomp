@@ -1,4 +1,4 @@
-/* Kewne actor rendering, moving sprite effects, and projected ellipse geometry. */
+/* Kewne's attack ellipse: its drawing and the particles that trail it. */
 #include "shared/gpu_packets.h"
 #include "sdk/libgpu_packets.h"
 #include "shared/entity.h"
@@ -11,7 +11,7 @@
 
 /* Prepares an ellipse render region, follows the linked position, emits particles, and fades out the
  * effect. */
-void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *position, SpriteFrameState *sprite)
+void update_ellipse_ring_effect(KewneEllipseEffect *ring, ObjectPosition *position, SpriteFrameState *sprite)
 {
     EllipseDrawRegion draw_region;
     GpuContext *initial_page;
@@ -35,7 +35,7 @@ void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *posit
 
     initial_page = g_game_work.draw_buffer;
     base_page = upper_draw_context;
-    state = actor->state;
+    state = ring->state;
     alternate_page = initial_page != base_page;
     packet_list = &initial_page->orderTag[GPU_ORDER_DEPTH_BASE];
 
@@ -59,7 +59,7 @@ void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *posit
         draw_region.center_y = draw_y;
 
         emit_concentric_ellipse_quads(0x10, 0x10, 0, 0, texture_u, draw_region.center_y,
-                      &actor->center_color, &actor->rim_color, packet_list, 0, 0x20);
+                      &ring->center_color, &ring->rim_color, packet_list, 0, 0x20);
 
         rect_page = g_game_work.draw_buffer;
         rect_packet = rect_page->packetCursor;
@@ -84,17 +84,17 @@ void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *posit
         region_page->packetCursor = region_packet + 1;
         SetDrawArea(region_packet, &draw_region.area);
         AddPrim(packet_list, region_packet);
-        actor->state++;
+        ring->state++;
     } else if (state == 1) {
-        register_node(NODE_HEADER(actor), draw_linked_segment_aligned_quads);
-        actor->state++;
+        register_node(NODE_HEADER(ring), draw_linked_segment_aligned_quads);
+        ring->state++;
     } else if (state == 3) {
         decay_level = sprite->color.c.r;
         if (decay_level != 0) {
             decay_level -= 8;
             sprite->color.c.r = decay_level;
             if (decay_level == 0) {
-                NODE_MARK_REMOVE(actor);
+                NODE_MARK_REMOVE(ring);
             }
         }
     } else {
@@ -102,17 +102,17 @@ void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *posit
         if (rise_level < 0xC0) {
             sprite->color.c.r = rise_level + 0x20;
         }
-        if (actor->phase_at_spawn != *actor->source_phase) {
-            actor->state++;
+        if (ring->phase_at_spawn != *ring->source_phase) {
+            ring->state++;
         }
     }
     steps_left = 4;
-    if (actor->state != 3) {
-        position->x.w.i = actor->source_position->x.w.i;
-        position->y.w.i = actor->source_position->y.w.i;
-        position->z.w.i = actor->source_position->z.w.i - 0xC;
+    if (ring->state != 3) {
+        position->x.w.i = ring->source_position->x.w.i;
+        position->y.w.i = ring->source_position->y.w.i;
+        position->z.w.i = ring->source_position->z.w.i - 0xC;
         do {
-            spawn_randomized_motion_sprite(NODE_HEADER(actor), (*actor->source_facing >> 9) & 7,
+            spawn_randomized_motion_sprite(NODE_HEADER(ring), FACING_DIRECTION(*ring->source_facing),
                 0xFF);
             next_steps = steps_left - 1;
             steps_left = next_steps;
@@ -120,14 +120,13 @@ void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *posit
     }
 }
 
-/* Creates an ellipse effect linked to the parent's position and watches the supplied state byte for a
- * change. */
+/* Creates an ellipse effect that follows the parent and fades once the parent's action phase changes. */
 void create_ellipse_ring_effect(ObjectNodeHeader *parent, s16 *source_facing, u8 *source_phase)
 {
     ObjectNodeHeader *effect;
     ObjectPosition *position;
     SpriteFrameState *display;
-    KewneEllipseEffect *state;
+    KewneEllipseEffect *ring;
     ObjectPosition *parent_position;
     u16 coordinate;
 
@@ -155,30 +154,30 @@ void create_ellipse_ring_effect(ObjectNodeHeader *parent, s16 *source_facing, u8
         display->depth_bias = 8;
 
         parent_position = parent->position;
-        state = NODE_BODY(effect);
-        state->source_facing = source_facing;
-        state->source_phase = source_phase;
-        state->source_position = parent_position;
-        state->phase_at_spawn = *source_phase;
-        state->center_color = 0x40;
-        state->rim_color = 0;
+        ring = NODE_BODY(effect);
+        ring->source_facing = source_facing;
+        ring->source_phase = source_phase;
+        ring->source_position = parent_position;
+        ring->phase_at_spawn = *source_phase;
+        ring->center_color = 0x40;
+        ring->rim_color = 0;
     }
 }
 
 /* Moves the sprite against its stored direction while it is above the ground, slows it down, and removes it when it
  * stops. */
-void advance_directional_effect_motion(KewneMotionSprite *state, ObjectPosition *position)
+void advance_directional_effect_motion(ReverseDirectionParticleBody *particle, ObjectPosition *position)
 {
     s16 height;
     height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i + 2);
     if (position->z.w.i < height) {
-        position->x.v -= (dir_step_x[state->direction] * state->speed) << 11;
-        position->y.v -= (dir_step_y[state->direction] * state->speed) << 11;
-        position->z.v += (0xC0 - state->speed) << 10;
+        position->x.v -= (dir_step_x[particle->direction] * particle->speed) << 11;
+        position->y.v -= (dir_step_y[particle->direction] * particle->speed) << 11;
+        position->z.v += (0xC0 - particle->speed) << 10;
     }
-    state->speed -= 8;
-    if (state->speed <= 0) {
-        NODE_MARK_REMOVE(state);
+    particle->speed -= 8;
+    if (particle->speed <= 0) {
+        NODE_MARK_REMOVE(particle);
     }
 }
 
@@ -187,7 +186,7 @@ void spawn_randomized_motion_sprite(ObjectNodeHeader *parent, s16 direction, s32
 {
     ObjectNodeHeader *object;
     SpriteFrameState *draw;
-    KewneMotionSprite *state;
+    ReverseDirectionParticleBody *particle;
     object = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &parent->next);
     if (object != 0) {
         object->update_callback = advance_directional_effect_motion;
@@ -196,13 +195,13 @@ void spawn_randomized_motion_sprite(ObjectNodeHeader *parent, s16 direction, s32
         object->position->y.w.i = parent->position->y.w.i + (rand() & 0x3F) - 0x20;
         object->position->z.w.i = parent->position->z.w.i + (rand() & 0x3F) - 0x20;
         draw = object->sprite;
-        state = NODE_BODY(object);
+        particle = NODE_BODY(object);
         draw->source = kewne_motion_particle_sprite_source;
         draw->scale_x = draw->scale_y = ONE;
         draw->color.word = color;
         draw->depth_bias = 8;
-        state->direction = direction;
-        state->speed = (rand() & 0xFF) | 0x80;
+        particle->direction = direction;
+        particle->speed = (rand() & 0xFF) | 0x80;
     }
 }
 
@@ -224,24 +223,24 @@ void emit_concentric_ellipse_quads(u16 radius_a_x, u16 radius_a_y, u16 radius_b_
     s16 limit;
     s16 segment;
     s32 angle;
-    s32 sin_angle;
-    s32 cos_angle;
-    s32 prev_sin;
-    s32 prev_cos;
+    s32 cosine;
+    s32 sine;
+    s32 prev_cosine;
+    s32 prev_sine;
     POLY_GT4 *prim;
     s32 x, y;
 
     angle = (s16)start_segment << 7;
     prim = work->draw_buffer->packetCursor;
-    sin_angle = rcos(angle) >> 4;
-    cos_angle = rsin(angle) >> 4;
+    cosine = rcos(angle) >> 4;
+    sine = rsin(angle) >> 4;
     limit = end_segment;
     for (segment = start_segment; segment < limit; segment++) {
         angle += 0x80;
-        prev_sin = sin_angle;
-        sin_angle = rcos(angle) >> 4;
-        prev_cos = cos_angle;
-        cos_angle = rsin(angle) >> 4;
+        prev_cosine = cosine;
+        cosine = rcos(angle) >> 4;
+        prev_sine = sine;
+        sine = rsin(angle) >> 4;
 
         /* BYTES: Storing the channels one by one adds stores; SetPolyGT4 then writes the code byte. */
         *(u32 *)&prim->r0 = *(u32 *)&prim->r1 = *color_b_ptr;
@@ -251,21 +250,21 @@ void emit_concentric_ellipse_quads(u16 radius_a_x, u16 radius_a_y, u16 radius_b_
         prim->u0 = prim->u2 = 1;
         prim->u1 = prim->u3 = 2;
         prim->v2 = prim->v3 = prim->v0 = prim->v1 = 0xFB;
-        x = project_ring_coordinate(radius_b_x, prev_sin, center_x);
+        x = project_ring_coordinate(radius_b_x, prev_cosine, center_x);
         prim->x0 = x;
-        y = project_ring_coordinate(radius_b_y, prev_cos, center_y);
+        y = project_ring_coordinate(radius_b_y, prev_sine, center_y);
         prim->y0 = y;
-        x = project_ring_coordinate(radius_b_x, sin_angle, center_x);
+        x = project_ring_coordinate(radius_b_x, cosine, center_x);
         prim->x1 = x;
-        y = project_ring_coordinate(radius_b_y, cos_angle, center_y);
+        y = project_ring_coordinate(radius_b_y, sine, center_y);
         prim->y1 = y;
-        x = project_ring_coordinate(radius_a_x, prev_sin, center_x);
+        x = project_ring_coordinate(radius_a_x, prev_cosine, center_x);
         prim->x2 = x;
-        y = project_ring_coordinate(radius_a_y, prev_cos, center_y);
+        y = project_ring_coordinate(radius_a_y, prev_sine, center_y);
         prim->y2 = y;
-        x = project_ring_coordinate(radius_a_x, sin_angle, center_x);
+        x = project_ring_coordinate(radius_a_x, cosine, center_x);
         prim->x3 = x;
-        y = project_ring_coordinate(radius_a_y, cos_angle, center_y);
+        y = project_ring_coordinate(radius_a_y, sine, center_y);
         prim->y3 = y;
         prim->tpage = 0x133;
         AddPrim(draw_bucket, prim);

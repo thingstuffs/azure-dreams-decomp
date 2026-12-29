@@ -4,8 +4,7 @@
 #include "slus/data.h"
 #include "shared/object_node_flags.h"
 
-/* sub_obj is the body of a list node whose update callback this routine is (installed by
- * start_cached_actor_message_transition); its header is read through NODE_HEADER. */
+/* Update callback of a cached actor message, installed by start_cached_actor_message_transition. */
 
 /* Once the task it started is done, install the next update callback and read the VRAM blocks back. */
 void read_vram_blocks_when_task_done(struct CachedActorMessage *message)

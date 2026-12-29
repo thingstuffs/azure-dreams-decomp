@@ -15,16 +15,16 @@ void initialize_attached_message_window_node(ObjectNodeHeader *node_storage, Win
     s32 color;
     ObjectNodeHeader *node;
     AttachedMessageWindowBody *object;
-    ObjectPosition *aux_state;
-    SpriteFrameState *render_state;
+    ObjectPosition *position;
+    SpriteFrameState *sprite;
 
     node = initialize_runtime_node_storage(0x11, node_storage, 0x49, &window_node_list_storage.task.header.next);
     node->update_callback = dispatch_window_fade_and_update_extents;
     register_node(node, draw_linked_sprite_nodes);
 
     object = NODE_BODY(node);
-    aux_state = node->position;
-    render_state = node->sprite;
+    position = node->position;
+    sprite = node->sprite;
     object->head.parent = &parent->head;
     object->head.active = 1;
     object->head.index = object_id;
@@ -41,12 +41,12 @@ void initialize_attached_message_window_node(ObjectNodeHeader *node_storage, Win
     object->head.draw.textured.page = attached_window_default_page;
     object->handler = install_speaker_name_plate_handler;
     object->head.draw.textured.texture_size = attached_window_default_texture_size;
-    aux_state->x.w.i = 0;
-    render_state->color.word = color;
-    render_state->source = attached_node_default_render_data;
-    render_state->frame_entry = 0;
-    render_state->frame_index = 0;
-    render_state->frame_ticks = 0;
+    position->x.w.i = 0;
+    sprite->color.word = color;
+    sprite->source = attached_node_default_render_data;
+    sprite->frame_entry = 0;
+    sprite->frame_index = 0;
+    sprite->frame_ticks = 0;
     object->owner = owner;
     object->speaker_id = owner->speaker_id;
     object->head.draw.render.model->translation.vy =

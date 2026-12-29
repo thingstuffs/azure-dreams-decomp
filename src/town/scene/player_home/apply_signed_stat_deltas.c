@@ -7,13 +7,13 @@
 /* Call a scene service for the player, then move the scene's position record by the signed X and Y step. */
 void get_player_xy_plus_deltas(SignedPair16 *deltas)
 {
-    TownPositionState *first_stats;
-    TownPositionState *second_stats;
+    TownPositionState *position;
+    TownPositionState *same_position;
 
     town_scene_root->services->anyone_now_pos_get(TOWN_PERSON_PLAYER);
 
-    first_stats = town_scene_root->position;
-    first_stats->x += deltas->x;
-    second_stats = town_scene_root->position;
-    second_stats->y += deltas->y;
+    position = town_scene_root->position;
+    position->x += deltas->x;
+    same_position = town_scene_root->position;
+    same_position->y += deltas->y;
 }

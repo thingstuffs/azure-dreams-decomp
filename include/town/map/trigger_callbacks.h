@@ -26,7 +26,7 @@ struct map_trigger_record {
 };
 
 extern map_trigger_record town_map_callback_entries[];
-void play_trigger_sound_when_player_near(map_trigger_record *record);
+void play_trigger_sound_when_player_near(map_trigger_record *trigger);
 void rearm_trigger_when_player_leaves(map_trigger_record *trigger);
 
 #endif

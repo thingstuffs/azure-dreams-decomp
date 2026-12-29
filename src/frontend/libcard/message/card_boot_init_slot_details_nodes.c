@@ -1,7 +1,5 @@
 #include "frontend/libcard/message.h"
 
-/* Sibling message files declare these templates through their own local views. */
-
 /* Build the requested node links and copy their common display defaults. */
 void card_boot_init_slot_details_nodes(CardBootSlotDetails *panel, s32 count)
 {

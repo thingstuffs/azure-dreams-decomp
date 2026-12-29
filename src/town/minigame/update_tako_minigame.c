@@ -20,7 +20,8 @@
 #include "script_symbols.h"
 #include "shared/disc_layout.h"
 
-/* Advances a three-object shuffle sequence and handles its effects and completion. */
+/* Runs the Tako game: ten timed volleys with the targets' throws shuffled, then sends the targets away and records a
+ * new best score. */
 void update_tako_minigame(TakoMinigameState *minigame)
 {
     GameWork *scene_data;
@@ -32,7 +33,7 @@ void update_tako_minigame(TakoMinigameState *minigame)
     s32 object_state;
 
     scene_data = &g_game_work;
-    if (scene_data->pressed_buttons & PAD_CROSS) {
+    if (scene_data->controller.pressed & PAD_CROSS) {
         minigame->press_ticks = 0;
     }
     minigame->press_ticks++;
@@ -112,7 +113,7 @@ void update_tako_minigame(TakoMinigameState *minigame)
         }
         SD_Call(AUDIO_FADE_SEQUENCE_FAST);
 
-        loop_index = 2;
+        loop_index = TAKO_TARGET_WAIT;
         object_state = loop_index;
         object_slot_2 = &minigame->targets[2];
         while (loop_index >= 0) {
@@ -161,13 +162,13 @@ void update_tako_minigame(TakoMinigameState *minigame)
 
     case TAKO_GAME_RESULT:
         {
-            s16 progress;
+            s16 best_score;
 
-            tw_sd_sq_ld_call(0x20, 0x200);
+            tw_sd_sq_ld_call(0x20, AUDIO_PLAY_SEQUENCE);
             stop_player_and_return_to_standing();
-            progress = GAME_STATE->tako_best_score;
-            GAME_STATE->tako_best_score = progress;
-            if (progress < minigame->score) {
+            best_score = GAME_STATE->tako_best_score;
+            GAME_STATE->tako_best_score = best_score;
+            if (best_score < minigame->score) {
                 sound_set_cd_cue_parameters(0, DISC_TOWN_SOUND, TOWN_SOUND_RECORD_FROM, TOWN_SOUND_RECORD_TO);
                 SD_Call(AUDIO_PLAY_CD_CUE);
                 GAME_STATE->tako_best_score = minigame->score;

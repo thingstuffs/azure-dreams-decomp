@@ -12,7 +12,8 @@
 struct SpriteFrameState;
 
 
-/* Update actor and entity state after checking the map object. */
+/* Follow the carrier while the actor is lifted, restoring its frames if it is awake and has MP. Once set down,
+ * resume its behavior unless a floor trap goes off. */
 void update_carried_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     if (update_carried_actor(body, position, sprite, actor) != 0) {

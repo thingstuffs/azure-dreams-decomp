@@ -19,8 +19,8 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
     u16 tone_idx;
     s32 program_count;
     u16 program_id;
-    SoundBankData *song_data;
-    SoundBankData *song;
+    SoundBankData *bank_data;
+    SoundBankData *bank_header;
     ProgAtr *program;
     s32 voice_held;
     u32 note_key;
@@ -46,15 +46,15 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
     program_count = 0;
     entry_idx = 0;
     channel = &audio_channel_controls[channel_id];
-    song = audio_bank_slots[audio_current_bank_slot].source;
+    bank_header = audio_bank_slots[audio_current_bank_slot].source;
     program_id = channel->program;
-    song_data = song;
+    bank_data = bank_header;
     for (entry_idx = 0; entry_idx < program_id; entry_idx++) {
-        if (song_data->programs[entry_idx].tones != 0) {
+        if (bank_data->programs[entry_idx].tones != 0) {
             program_count++;
         }
     }
-    program = &song_data->programs[program_id];
+    program = &bank_data->programs[program_id];
     start_note = (u8) note;
     tone_idx = 0;
     if (program->tones == 0) {
@@ -63,7 +63,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
     note_key = note & 0xFF;
     channel_key = channel_id;
     do {
-        tone = &song_data->tones[program_count * 16 + tone_idx];
+        tone = &bank_data->tones[program_count * 16 + tone_idx];
         voice_held = 0;
         if ((note_key >= tone->min) && (tone->max >= note_key)) {
             voice_idx = -1;
@@ -221,7 +221,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 entry_idx = 0;
                 sample_offset = 0;
                 bank_bytes = audio_bank_slots[audio_current_bank_slot].source;
-                sample_sizes = (u16 *)((bank_bytes + (song->header.ps << 9))
+                sample_sizes = (u16 *)((bank_bytes + (bank_header->header.ps << 9))
                     + sizeof(SoundBankData));
                 sample_id = tone->vag;
                 for (; entry_idx < sample_id; entry_idx++) {
@@ -231,8 +231,8 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 audio_voice_request.mask = SPU_VOICE_VOLL | SPU_VOICE_VOLR | SPU_VOICE_VOLMODEL | SPU_VOICE_VOLMODER |
                     SPU_VOICE_NOTE | SPU_VOICE_SAMPLE_NOTE | SPU_VOICE_WDSA | SPU_VOICE_ADSR_AMODE |
                     SPU_VOICE_ADSR_ADSR1 | SPU_VOICE_ADSR_ADSR2;
-                audio_voice_request.volmode.left = 0;
-                audio_voice_request.volmode.right = 0;
+                audio_voice_request.volmode.left = SPU_VOICE_DIRECT;
+                audio_voice_request.volmode.right = SPU_VOICE_DIRECT;
                 audio_voice_request.voice = audio_voice_masks[voice_idx];
                 sample_offset <<= 3;
                 audio_voice_request.addr = audio_bank_slots[audio_current_bank_slot].transfer.spu_address + sample_offset;

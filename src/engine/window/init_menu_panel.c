@@ -5,13 +5,13 @@
 #include "engine/util.h"
 
 /* Initializes resource state, resolves its size, and sets its position. */
-void init_menu_panel(AnimatedMenuPanelBody *panel, s32 config_id, const char *label_text, s16 x, s16 y, s32 size) {
+void init_menu_panel(AnimatedMenuPanelBody *panel, s32 style_flags, const char *label_text, s16 x, s16 y, s32 size) {
     struct SpritePartTexture *label;
     u16 resolved_size;
     s32 requested_size;
 
     init_animated_panel_elements(panel);
-    panel->style_commands = find_panel_style_commands(config_id);
+    panel->style_commands = find_panel_style_commands(style_flags);
     label = func_8004DC14(label_text, 1);
     requested_size = size;
     resolved_size = requested_size;

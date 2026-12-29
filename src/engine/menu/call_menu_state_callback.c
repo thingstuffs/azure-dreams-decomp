@@ -8,7 +8,8 @@
 
 #include "engine/menu/state_callback_data.h"
 
-/* Calls the object's state callback with its parent and a flag-dependent argument. */
+/* Calls the selected entry's callback with the menu's node and returns its value; flagged entries also get the
+ * menu's result, or for result 2 whether the actor mask is 2. */
 s32 call_menu_state_callback(MenuSelectionBody *obj) {
     s32 callback_arg = 0;
 

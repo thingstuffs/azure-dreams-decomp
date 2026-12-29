@@ -4,7 +4,8 @@
 #include "dungeon/data.h"
 #include "shared/action_log_codes.h"
 
-/* Scan backward through special entry kinds for a matching kind and flag bit. */
+/* Search back through the trailing familiar commands for a match; return it, or the free slot after the log at
+ * another action, or else the first entry. */
 ActionLogEntry *find_familiar_action_log_slot(s32 wanted_kind, s32 wanted_flag) {
     s32 entry_index;
     s32 kind_group;

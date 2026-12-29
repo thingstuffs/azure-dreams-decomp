@@ -20,8 +20,8 @@
 
 
 
-/* The player's recoil from a hit: applies the damage, slides back to the tile, then returns to input or starts
- * the defeat when no HP is left. PLAYER_DAMAGE_REACTION_DUE starts the damage reaction again instead. */
+/* The player's recoil from a hit: applies the damage and slides back, then returns to input; at 0 HP starts the
+ * defeat unless the floor leaves 1 HP. PLAYER_DAMAGE_REACTION_DUE restarts the reaction. */
 void update_player_recoil(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 frames_left;
     s32 pos_y;

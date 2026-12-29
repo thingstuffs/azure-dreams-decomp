@@ -13,7 +13,8 @@
 
 
 
-/* Runs object callbacks, applies movement and gravity, and updates ground height. */
+/* Except while actors are choosing, runs the Wall of Ice's actions, moves it (under gravity when enabled), lands it,
+ * refreshes its ground height when asked and keeps it asleep. */
 void update_wall_of_ice(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
     ActorRecord *update_obj = actor;
     ActorActionHandler callback;
@@ -77,10 +78,10 @@ void update_wall_of_ice(ActorRecord *actor, ObjectPosition *motion, SpriteFrameS
         }
 
         if ((update_obj->creature.state_flags) & ACTOR_REFRESH_GROUND) {
-            s32 tile_x;
+            s32 center_x;
             update_obj->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
-            tile_x = tile_origin(sprite->tile_x) | TILE_SIZE / 2;
-            ground_height = sample_terrain_surface_height(tile_x, tile_origin(sprite->tile_y) | TILE_SIZE / 2, (update_obj->creature.ground_height) - HEIGHT_STEP);
+            center_x = tile_origin(sprite->tile_x) | TILE_SIZE / 2;
+            ground_height = sample_terrain_surface_height(center_x, tile_origin(sprite->tile_y) | TILE_SIZE / 2, (update_obj->creature.ground_height) - HEIGHT_STEP);
             actor->height_offset.parts.high += (update_obj->creature.ground_height) - ground_height;
             update_obj->creature.ground_height = ground_height;
         }

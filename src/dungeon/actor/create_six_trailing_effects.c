@@ -33,14 +33,14 @@ void *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source_
         object = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (object != NULL) {
             s32 point_index;
-            ActorTrailWork *state;
+            ActorTrailWork *trail;
 
             object->update_callback = update_trailing_effect_animation;
             register_node(object, draw_linked_segment_aligned_quads);
-            state = NODE_BODY(object);
-            state->destination.x.w.i = x + position_offset.vx;
-            state->destination.y.w.i = y + position_offset.vy;
-            state->destination.z.w.i = z + position_offset.vz;
+            trail = NODE_BODY(object);
+            trail->destination.x.w.i = x + position_offset.vx;
+            trail->destination.y.w.i = y + position_offset.vy;
+            trail->destination.z.w.i = z + position_offset.vz;
             coords = object->position;
             coords->x.w.i = x;
             coords->velocity_x.w.i = x;
@@ -52,15 +52,15 @@ void *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source_
             render->source = &linked_effect_direction_entries[object_index];
             render->scale_x = render->scale_y = ONE;
             render->flags = render->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-            state->target = &state->destination;
-            state->timer = 0x20;
-            state->shade_offset = object_index;
+            trail->target = &trail->destination;
+            trail->timer = 0x20;
+            trail->shade_offset = object_index;
             for (point_index = 0; point_index < 8; point_index++) {
-                state->history[point_index].x = coords->x.w.i;
-                state->history[point_index].y = coords->y.w.i;
-                state->history[point_index].z = coords->z.w.i;
+                trail->history[point_index].x = coords->x.w.i;
+                trail->history[point_index].y = coords->y.w.i;
+                trail->history[point_index].z = coords->z.w.i;
             }
-            state->follow = list_head;
+            trail->follow = list_head;
             list_head = object;
         }
     }

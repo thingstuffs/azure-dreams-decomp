@@ -1,9 +1,5 @@
 #ifndef TOWN_SHOP_POSITION_OBJECT_INITIALIZATION_G01134_H
 #define TOWN_SHOP_POSITION_OBJECT_INITIALIZATION_G01134_H
-/* position object initialization g01134. Shared declarations. */
-
-/* Position object initialization. */
-/* Position object initialization declarations. */
 #include "common.h"
 #include "town/event/object_setup.h"
 #include "shared/entity.h"
@@ -19,10 +15,10 @@ typedef union QueuedTownItem {
     DungeonItemEntry item;
     s32 word;
 } QueuedTownItem;
-extern QueuedTownItem shop_record_queue[20];
+extern QueuedTownItem town_item_respawn_queue[20];
 
 struct SpriteFrameState;
-void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *state, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *collider_owner, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition *position);
 void clear_town_item_respawn_queue(void);
 void enqueue_town_item_for_respawn(DungeonItemEntry *item);

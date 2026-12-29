@@ -15,8 +15,8 @@ void create_linked_child_object(ActorRecord *parent_state) {
     void *allocation_head_address;
     ObjectNodeHeader **allocation_head;
     GpuRectBuffer ellipse_rect;
-    s32 pair_first;
-    s32 pair_second;
+    s32 packed_xy;
+    s32 packed_size;
     ObjectNodeHeader *child;
     SpriteFrameState *visual;
     OwnerAttachedColorBody *child_state;
@@ -27,8 +27,8 @@ void create_linked_child_object(ActorRecord *parent_state) {
     if (child != 0) {
         child->update_callback = update_owner_attached_color_effect;
         register_node(child, project_sprite_chain);
-        pair_first = 0x01000340;
-        pair_second = 0x200020;
+        packed_xy = 0x01000340;
+        packed_size = 0x200020;
         visual = child->sprite;
         visual->source = kewne_linked_child_sprite_source;
         visual->scale_x = ONE;
@@ -37,8 +37,8 @@ void create_linked_child_object(ActorRecord *parent_state) {
         child_state->owner = parent_state;
         child_state->owner_facing = parent_state->creature.facing;
         child_state->ticks_left = 0x30;
-        ellipse_rect.words[1] = pair_second;
-        ellipse_rect.words[0] = pair_first;
+        ellipse_rect.words[1] = packed_size;
+        ellipse_rect.words[0] = packed_xy;
         draw_textured_ellipse(kewne_linked_ellipse_parameters, &ellipse_rect, 1, 0);
     }
 }

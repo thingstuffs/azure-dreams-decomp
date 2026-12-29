@@ -66,15 +66,19 @@ typedef struct TownEntryStatus {
     unsigned char pad_03[5];
 } TownEntryStatus;
 
-/* UNION: One saved entry per town scene, and each scene lays out its own: call_reset_dispatch_state_flags_g01229.c points
- * town_event_state at entry 1, toggle.c flips the first byte and context_callback_g00713.c keeps the next
- * step there; the other scenes read the choice, state and count bytes. */
+/* UNION: the town scene that is loaded, and the entry it takes, decide the layout. Most scenes use the entry that entry_index
+ * names: the opening scenes keep next_step there, the pool scene pending_script, the home bath toggle, and the library,
+ * theater, restaurant and Nico's house count in status or progress. Entry 1 has two layouts: event in the player's home
+ * (town_event_state points to it) and progress in the unloaded home (scene_progress_event_entry). The entries
+ * TOWN_EVENT_CURSOR_ENTRY, TOWN_PROGRESS_CHOICE_ENTRY and TOWN_PROGRESS_TOTAL_ENTRY are taken by their number and hold
+ * progress; so the pool scene uses two entries. */
 typedef union TownProgressEntry {
     TownProgressRecord progress;
     TownEntryStatus status;
     TownEventState event; /* entry 1 while the home event script runs: town_event_state points to it */
     unsigned char toggle; /* home bath: which of its two default scripts comes next */
     void (*next_step)(void); /* birth scene: the step the next visit starts with */
+    unsigned char *pending_script; /* pool scene: the place in its script where the next visit goes on, 0 if none */
 } TownProgressEntry;
 
 enum {

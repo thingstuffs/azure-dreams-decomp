@@ -19,11 +19,11 @@ void update_catalog_scroll_indicators(CatalogDisplay *display)
             return;
         }
     } else {
-        ItemMenuPart **state = catalog_display_node_slots;
+        ItemMenuPart **node_slots = catalog_display_node_slots;
 
-        state[12]->handler = 0;
-        state[13]->handler = 0;
-        state[26]->handler = 0;
-        state[27]->handler = 0;
+        node_slots[12]->handler = 0;
+        node_slots[13]->handler = 0;
+        node_slots[26]->handler = 0;
+        node_slots[27]->handler = 0;
     }
 }

@@ -9,7 +9,7 @@
 
 
 
-/* Advance a delayed fade after the linked object signals, then flag completion. */
+/* Shows the panel after a delay; once the sequence has finished, fades it out and marks it for removal. */
 void fade_delayed_scene_tile_on_completion(MenuLineBody *effect) {
     TownCollectionSequence *linked_object;
     u16 flags;

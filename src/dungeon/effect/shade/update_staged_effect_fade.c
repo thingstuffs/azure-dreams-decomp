@@ -9,7 +9,15 @@
 #include "dungeon/data.h"
 #include "dungeon/effect/shade_callbacks_api.h"
 
-/* Update the effect position, staged motion, and color fades, then mark completion. */
+enum {
+    GLOW_GROUP_EXPAND = 0,
+    GLOW_GROUP_MOVE_ENDPOINT = 1,
+    GLOW_GROUP_GROW_ELLIPSE = 2,
+    GLOW_GROUP_SPIN_AND_FADE = 3
+};
+
+/* Spin the two groups in opposite directions around the center. As each sprite approaches its target height, pull it
+ * towards half radius and fade its green channel before removal. */
 void update_spinning_radial_group(EffectObjectGroupsBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     GpuRectBuffer draw_params;
@@ -35,10 +43,10 @@ void update_spinning_radial_group(EffectObjectGroupsBody *effect, ObjectPosition
         ((effect->radius * rsin(angle)) >> 10);
 
     switch (effect->stage) {
-    case 0:
+    case GLOW_GROUP_EXPAND:
         {
             s32 color;
-            s32 target_color;
+            s32 group_or_green;
             s32 fade_frames;
             s32 phase_duration;
             u16 frames_left;
@@ -49,14 +57,14 @@ void update_spinning_radial_group(EffectObjectGroupsBody *effect, ObjectPosition
             } else {
                 color = sprite->color.c.g;
             }
-            target_color = effect->group_index;
+            group_or_green = effect->group_index;
             fade_frames = effect->stage_ticks;
-            if (target_color != 0) {
-                target_color = 0xF0;
+            if (group_or_green != 0) {
+                group_or_green = 0xF0;
             } else {
-                target_color = 0x20;
+                group_or_green = 0x20;
             }
-            sprite->color.c.g = color + (target_color - color) / fade_frames;
+            sprite->color.c.g = color + (group_or_green - color) / fade_frames;
             frames_left = --effect->stage_ticks;
             if ((s16)frames_left > 0) {
                 return;
@@ -66,7 +74,7 @@ void update_spinning_radial_group(EffectObjectGroupsBody *effect, ObjectPosition
             return;
         }
 
-    case 1:
+    case GLOW_GROUP_MOVE_ENDPOINT:
         {
             u16 frames_left;
 
@@ -81,23 +89,23 @@ void update_spinning_radial_group(EffectObjectGroupsBody *effect, ObjectPosition
             return;
         }
 
-    case 2:
+    case GLOW_GROUP_GROW_ELLIPSE:
         {
             DungeonParameters *glow;
-            s32 glow_color;
-            s32 color_step;
+            s32 glow_radius;
+            s32 radius_step;
             u16 frames_left;
 
             if ((effect->group_index == 0) &&
                 (effect->object_index == 0)) {
                 glow = &glow_texture_ellipse_parameters;
-                glow_color = glow->radius_x;
-                color_step = (0x14 - glow_color) / effect->stage_ticks;
+                glow_radius = glow->radius_x;
+                radius_step = (0x14 - glow_radius) / effect->stage_ticks;
                 draw_params.words[0] = RECT_WORD(0x340, 0x100);
                 draw_params.words[1] = RECT_WORD(0x20, 0x20);
-                glow_color += color_step;
-                glow->radius_x = glow_color;
-                glow->radius_y = glow_color;
+                glow_radius += radius_step;
+                glow->radius_x = glow_radius;
+                glow->radius_y = glow_radius;
                 draw_textured_ellipse(glow, &draw_params, 1, 0);
             }
             frames_left = --effect->stage_ticks;
@@ -109,14 +117,14 @@ void update_spinning_radial_group(EffectObjectGroupsBody *effect, ObjectPosition
             return;
         }
 
-    case 3:
+    case GLOW_GROUP_SPIN_AND_FADE:
         {
             DungeonParameters *glow;
-            s32 glow_color;
+            s32 glow_radius;
             s32 fast_color;
             s32 slow_color;
             s16 fade_step;
-            s32 color_step;
+            s32 radius_step;
             u16 angle_step;
 
             position->z.w.i +=
@@ -131,14 +139,14 @@ void update_spinning_radial_group(EffectObjectGroupsBody *effect, ObjectPosition
             if ((effect->group_index == 0) &&
                 (effect->object_index == 0)) {
                 glow = &glow_texture_ellipse_parameters;
-                glow_color = glow->radius_x;
-                color_step = (0x10 - glow_color) /
+                glow_radius = glow->radius_x;
+                radius_step = (0x10 - glow_radius) /
                     effect->stage_ticks;
                 draw_params.words[0] = RECT_WORD(0x340, 0x100);
                 draw_params.words[1] = RECT_WORD(0x20, 0x20);
-                glow_color += color_step;
-                glow->radius_x = glow_color;
-                glow->radius_y = glow_color;
+                glow_radius += radius_step;
+                glow->radius_x = glow_radius;
+                glow->radius_y = glow_radius;
                 draw_textured_ellipse(glow, &draw_params, 1, 0);
             }
             if (effect->group_index != 0) {

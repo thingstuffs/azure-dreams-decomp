@@ -9,12 +9,12 @@
  * for voices whose channel index is below 16.
  */
 void sound_update_voice_modulation_slots(void) {
-    AudioChannelControl *entity;
+    AudioChannelControl *channel;
     s32 slot;
 
-    for (slot = 0, entity = audio_channel_controls; slot < AUDIO_CHANNEL_COUNT; slot++, entity++) {
-        sound_step_bipolar_oscillation(entity);
-        sound_step_clamped_signed_ramp(entity);
+    for (slot = 0, channel = audio_channel_controls; slot < AUDIO_CHANNEL_COUNT; slot++, channel++) {
+        sound_step_bipolar_oscillation(channel);
+        sound_step_clamped_signed_ramp(channel);
     }
 
     for (slot = 0; slot < audio_voice_count; slot++) {

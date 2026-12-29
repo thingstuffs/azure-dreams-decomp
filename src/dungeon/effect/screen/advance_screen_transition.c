@@ -38,7 +38,7 @@ void update_fire_shoot_spell(ScreenTransitionSpellBody *body, ObjectPosition *un
     s32 phase;
     s32 fade_duration;
     ActorRecord *parent;
-    ActorRecord *object;
+    ActorRecord *primary_actor;
     ScreenTransitionEffectBody *child;
     s16 previous_state;
     switch (body->spell.phase) {
@@ -53,10 +53,10 @@ void update_fire_shoot_spell(ScreenTransitionSpellBody *body, ObjectPosition *un
         linked_effect_chain_attack_option = body->spell.variant;
         linked_effect_chain_caster[0] = body->spell.caster;
 
-        object = primary_actor_record;
-        ((PlayerRecord *)object)->trail_sprite_source = screen_effect_sprite_entries;
-        object->action_timer = 0x14;
-        object->tail.player.attack_spell_id = body->spell.spell_id;
+        primary_actor = primary_actor_record;
+        ((PlayerRecord *)primary_actor)->trail_sprite_source = screen_effect_sprite_entries;
+        primary_actor->action_timer = 0x14;
+        primary_actor->tail.player.attack_spell_id = body->spell.spell_id;
         ((PlayerRecord *)primary_actor_record)->special_attack = 1;
 
         body->spell.phase++;

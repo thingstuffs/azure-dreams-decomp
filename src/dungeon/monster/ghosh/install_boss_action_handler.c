@@ -9,7 +9,7 @@
 
 
 
-/* Install the boss action handler and clear the flag owner's high action bit. */
+/* Restores Selfi's action handler and clears the flag owner's pending action flag. */
 void install_selfi_action_handler(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *flag_owner) {
     body->action_callback.handler = &dispatch_selfi_actions;
     flag_owner->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

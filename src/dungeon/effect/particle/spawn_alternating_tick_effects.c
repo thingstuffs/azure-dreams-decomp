@@ -13,7 +13,7 @@ void D_8010CEE0(void *body, struct ObjectPosition *position, struct SpriteFrameS
 /* Spawn effects on alternating early ticks and expire the source when its lifetime ends. */
 void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition *origin, SpriteFrameState *sprite) {
     EmitterParticleNode *spawned_effect;
-    SpriteFrameState *part;
+    SpriteFrameState *particle_sprite;
     ObjectPosition *position;
 
     if (++effect->age < 23 && (effect->age & 1)) {
@@ -27,13 +27,13 @@ void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition
             position = spawned_effect->header.position;
             position->z.w.i -= emitter_height_offsets[effect->source->creature.species] >> 1;
 
-            part = spawned_effect->header.sprite;
+            particle_sprite = spawned_effect->header.sprite;
             spawned_effect->body.command = alternating_tick_effect_sprite_command;
-            part->source = &spawned_effect->body.command;
-            part->tpage_abr = BLEND_SUBTRACT;
-            part->scale_x = part->scale_y = 0x32C8;
-            part->depth_bias = 0x64;
-            part->color.word = 0;
+            particle_sprite->source = &spawned_effect->body.command;
+            particle_sprite->tpage_abr = BLEND_SUBTRACT;
+            particle_sprite->scale_x = particle_sprite->scale_y = 0x32C8;
+            particle_sprite->depth_bias = 0x64;
+            particle_sprite->color.word = 0;
         }
     }
 

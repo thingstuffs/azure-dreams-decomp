@@ -24,7 +24,7 @@ struct CardDevMenu10;
 struct CardDevMenuEntry;
 struct MenuDisplayNode;
 struct ObjectPosition;
-union CardDisplayBlock;
+union MenuDisplayBlock;
 union StorageVector;
 struct CardBackgroundBody;
 struct EllipseFanCommand;
@@ -39,8 +39,8 @@ CardSlotScreenEffect *create_card_dev_chooser(struct ObjectNodeHeader *request, 
 
 /* Card grid mode is set for the whole row before the selected entries. */
 struct CardDevRowEntry;
-void set_card_grid_row_mode_80051DE4(struct CardDevRowEntry *entries, s32 mode);
-void set_card_grid_entry_mode_800514A8(struct CardDevRowEntry *entry, s32 mode);
+void set_style_for_tagged_glyph_entries_80051DE4(struct CardDevRowEntry *entries, s32 mode);
+void set_glyph_style_index_800514A8(struct CardDevRowEntry *entry, s32 mode);
 /* devkit executable: release one glyph list (the card UI's own build calls noop_release_notification here) */
 void func_80051FBC(void *text);
 
@@ -54,8 +54,8 @@ void card_dev_release_command_panel_text(struct CardDevCommandPanel *panel);
 struct CardDevDialogDisplay;
 void card_dev_initialize_command_panel(struct CardDevCommandPanel *panel, struct ObjectNodeHeader *owner);
 void func_80404708(void *templates, void *primary, void *secondary);
-void func_80402974(struct MenuDisplayNode *templates, union CardDisplayBlock *primary, union StorageVector *secondary);   /* card_dev_init_view_defaults */
-void func_80403DA0(struct CardDevMenuEntry *entry, union CardDisplayBlock *placement, s32 *settings, s32 slot_index);   /* card_dev_init_row_view */
+void func_80402974(struct MenuDisplayNode *templates, union MenuDisplayBlock *primary, union StorageVector *secondary);   /* card_dev_init_view_defaults */
+void func_80403DA0(struct CardDevMenuEntry *entry, union MenuDisplayBlock *placement, s32 *settings, s32 slot_index);   /* card_dev_init_row_view */
 void func_80404254(struct CardDevMenu10 *record, s32 entry_count);
 void card_dev_set_slot_index_and_owner(struct CardDevMenu10 *record, struct ObjectNodeHeader *owner, s32 slot_index);   /* the server copy of card_boot_set_slot_index_and_owner */
 
@@ -67,8 +67,8 @@ void request_scene_dispatch_state_8003D548(s32 state);
 void card_diagnostic_printf_8003FA78(const char *format, ...);
 void begin_card_chooser_exit_transition_8003FD58(s32, s32, s32, s32);
 void func_80040560(void *, void *);
-/* Links the entries in the order of the index table and returns the head display node; every caller stores it
- * in a display node's next link. */
+/* Drawing order of the 21 parts of the information panel. card_info_bind_template passes it to
+ * build_reverse_indexed_chain_80047358, which links the parts and returns the head of the chain. */
 extern u8 card_info_panel_draw_order[21];
 struct MenuDisplayNode *build_reverse_indexed_chain_80047358(void *entries, void *template_data, s32 entry_count);
 s32 func_80047938(void *, s32, s32);
@@ -76,7 +76,7 @@ s32 find_active_list_node_80047FD8(void *);
 s32 func_800484A4(s32, s32 *);
 s16 draw_tinted_node_sprites_scratch_8004DBDC(void *body, struct ObjectPosition *position, struct MenuDisplayNode *node);
 struct CardDevMenu4;
-struct CardDevLoadNode;
+struct CardDevSaveDestinationNode;
 /* Its result is stored in the SME frame entry's next link, like the build_reverse_indexed_chain_80047358 linkers' results. */
 struct MenuDisplayNode *card_dev_bind_info_template(struct CardDevMenuEntry **entries);
 struct CardDevSlotMenu;
@@ -89,11 +89,11 @@ void *build_positioned_text_glyphs_80051520(u8 *, const u8 *, s32);
 void func_80051804(s32, s32, u8 *);
 void format_int_zero_padded_8005184C(s32, s32, void *);
 void func_80051898(u32, void *);
-void remap_flagged_string_bytes_80051900(u8 *);
+void convert_string_digits_to_small_glyphs_80051900(u8 *);
 void *func_80051B50(void *, const void *, s32);
-s32 step_card_menu_selection_80056450(s32 index, s32 step, u8 limit);
+s32 advance_index_with_directional_clamp_80056450(s32 index, s32 step, u8 limit);
 void *func_80056F14(s32);
-s32 advance_card_menu_index_80058FF0(s32 index, s32 delta, s32 limit);
+s32 advance_index_with_single_wrap_80058FF0(s32 index, s32 delta, s32 limit);
 void SD_Call_80063FF8(s32 command);
 s32 VSync_800702F0(s32 mode);
 u16 GetTPage_80078570(s32 depth, s32 blend, s32 x, s32 y);

@@ -4,9 +4,8 @@
 #include "engine/audio/slots.h"
 #include "shared/audio_commands.h"
 
-/*
- * Frees a sound bank slot that is marked as loaded in the upper half of flags00. For slot 0 a playing sequence is
- * stopped first and the waiting selection is dropped.
+/* Frees a sound bank that is marked as loaded. For bank 0 a playing sequence is stopped first, which may start a
+ * waiting selection, and the pending selection is cleared.
  */
 void release_enabled_sound_channel(s16 channel) {
     SoundPlaybackState *status = &sound_playback_state;

@@ -40,7 +40,8 @@ void script_nop_03(void) {
 void script_nop_04(void) {
 }
 
-/* Opcodes 0x00, 0x07, 0x28, 0x29, 0x51, 0x52: No-op shared by the unused slots; byte 0x00 itself is the text return and never dispatched. */
+/* Opcodes 0x00, 0x07, 0x28, 0x29, 0x51, 0x52: do nothing. Byte 0x00 itself is the text return and is never
+ * dispatched. */
 void script_nop(void) {
 }
 

@@ -16,9 +16,9 @@ u8 *select_town_response_by_pad89_and_chappie(void) {
     }
     if (scene_response_enabled != 0) {
         if (is_held_item(ITEM_KIND_TOWN_ITEM, ITEM_CHAPPIE) != 0) {
-            return town_response_record_match;
+            return town_response_holding_chappie;
         }
-        return town_response_no_record_match;
+        return town_response_without_chappie;
     }
     return scene_event_buffer;
 }

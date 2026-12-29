@@ -25,7 +25,7 @@
 
 /* Updates the actor's hop animation and finishes the timed movement at its destination tile. */
 void update_glacier_hop_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    u16 direction_aux;
+    u16 facing_flags;
     s32 move_frames;
     s32 target_x;
     s32 position_component;
@@ -122,7 +122,7 @@ void update_glacier_hop_animation(ActorRecord *body, ObjectPosition *motion, Spr
         if (actor_flags & ACTOR_PLAYER_AWARE) {
             actor->creature.facing = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_x, reference_tile_object.tile_y, &direction_aux);
+                reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
         }
     }
 

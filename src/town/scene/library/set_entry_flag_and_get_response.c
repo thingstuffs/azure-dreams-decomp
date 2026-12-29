@@ -5,7 +5,7 @@
 #include "town/scene/entry_requests.h"
 
 /* Call set_indexed_entry_flag, then return the address of library_entry_flag_response. */
-s32 *set_entry_flag_and_get_response(SceneObjectSet *first_input, s32 second_input) {
-    set_indexed_entry_flag(first_input, second_input);
-    return &library_entry_flag_response;
+u8 *set_entry_flag_and_get_response(SceneObjectSet *set, s32 entry_index) {
+    set_indexed_entry_flag(set, entry_index);
+    return library_entry_flag_response;
 }

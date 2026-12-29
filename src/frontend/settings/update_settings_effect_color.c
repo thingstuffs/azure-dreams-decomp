@@ -3,13 +3,18 @@
 #include "frontend/settings.h"
 #include "shared/object_node.h"
 
-/* Ramp the effect color using owner flags and active state, then propagate the owner high bit. */
+enum { LABEL_SELECTOR_COUNT = 2 };
+enum { LABEL_CHOICE_DIM = 0x303030 };
+
+/* Brighten a choice label while its choice matches the owner's option bit, else dim it; remove it when owner flag
+ * 0x8000 is set. */
 void update_settings_effect_color(ColorEffect *effect)
 {
-    u16 flag_masks[2];
+    u16 flag_masks[LABEL_SELECTOR_COUNT];
     SettingsScreenBody *owner;
     s32 brighten;
-    u32 state_bits;
+    u32 choice_index;
+    u32 owner_flags;
     u16 selected_flags;
 
     owner = effect->owner;
@@ -20,8 +25,8 @@ void update_settings_effect_color(ColorEffect *effect)
     selected_flags &= flag_masks[effect->selector];
 
     if (selected_flags != 0) {
-        state_bits = effect->choice_index;
-        switch (state_bits) {
+        choice_index = effect->choice_index;
+        switch (choice_index) {
         case 0:
             brighten = 0;
             break;
@@ -40,12 +45,12 @@ void update_settings_effect_color(ColorEffect *effect)
     } else {
         effect->color -= 0x101010;
         if (effect->color <= 0x30302F) {
-            effect->color = 0x303030;
+            effect->color = LABEL_CHOICE_DIM;
         }
     }
 
-    state_bits = (s16)owner->flags;
-    if ((state_bits & 0x8000) != 0) {
+    owner_flags = (s16)owner->flags;
+    if ((owner_flags & 0x8000) != 0) {
         NODE_MARK_REMOVE(effect);
     }
 }

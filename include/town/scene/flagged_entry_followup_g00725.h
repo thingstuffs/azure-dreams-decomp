@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-/* The wrappers here repeat buy_flagged_entries and sell_flagged_entries. */
+/* The C file's append and after-header wrappers repeat buy_flagged_entries and sell_flagged_entries. */
 
 #include "town/scene.h"
 

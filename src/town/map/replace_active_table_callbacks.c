@@ -5,10 +5,10 @@
 #include "town/map.h"
 
 /* Set the preceding handler pointer and replace each active table callback. */
-void replace_active_table_callbacks(TownObjectRecord *entry_data, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
+void replace_active_table_callbacks(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     TownRangeEntry *p;
 
-    NODE_HEADER(entry_data)->update_callback = run_map_triggers_or_retire;
+    NODE_HEADER(object)->update_callback = run_map_triggers_or_retire;
     p = map_active_callbacks;
     if (p->callback != 0) {
         do {

@@ -2,8 +2,6 @@
 #include "engine/audio/sequence.h"
 #include "slus/data.h"
 
-/* audio_sequence_data_base holds the base address of a working buffer. */
-
 /*
  * Compares audio_sequence_entry_marker at successive offsets through the unsigned stream limit, returning the
  * offset just past the three-byte match or -1.

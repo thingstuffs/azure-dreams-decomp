@@ -15,7 +15,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 
-/* Updates directional motion and returns the entity to its tile when the timer expires. */
+/* Viper takes a hit: applies the HP change, makes it slide and returns it to its tile, or starts its defeat at zero
+ * HP. */
 void update_viper_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s16 timer;
     ObjectNodeHeader *owner_node;
@@ -32,7 +33,7 @@ void update_viper_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
         if (entity->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, viper_frame_set);
+            begin_actor_defeat_with_frames(body, motion, sprite, viper_defeat_direction_frames);
             return;
         }
         if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -65,7 +66,7 @@ void update_viper_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
         if (entity->creature.hp == 0) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-            begin_actor_defeat_with_frames(body, motion, sprite, viper_frame_set);
+            begin_actor_defeat_with_frames(body, motion, sprite, viper_defeat_direction_frames);
             return;
         }
         body->action_timer = 8;

@@ -15,7 +15,7 @@ void *create_positioned_graphic_object(s16 x, s16 y, s16 z, s16 graphic_index, A
     SpriteFrameState *graphics;
     ObjectNodeHeader *object;
     ObjectPosition *position;
-    PositionedGraphicEffectBody *state;
+    PositionedGraphicEffectBody *fade;
 
     object = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
     if (object != NULL) {
@@ -30,9 +30,9 @@ void *create_positioned_graphic_object(s16 x, s16 y, s16 z, s16 graphic_index, A
         graphics->scale_x = graphics->scale_y = ONE;
         graphics->tpage_abr = BLEND_ADD;
         graphics->flags = graphics->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        state = NODE_BODY(object);
-        state->target = target;
-        state->frames_left = 0x1C;
+        fade = NODE_BODY(object);
+        fade->target = target;
+        fade->frames_left = 0x1C;
     }
     return object;
 }

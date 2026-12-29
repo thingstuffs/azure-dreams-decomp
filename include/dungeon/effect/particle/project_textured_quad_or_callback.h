@@ -49,6 +49,16 @@ typedef struct TargetParticleStatusSpellBody {
     u8 front_tile_x;
     u8 front_tile_y;
 } TargetParticleStatusSpellBody;
+/* The radius starts in 16.16. Keep eight fraction bits for the trig product. */
+enum {
+    SPHERE_TURN_SHIFT = 12,
+    SPHERE_TRIG_SHIFT = 12,
+    SPHERE_RADIUS_SHIFT = 8,
+    SPHERE_PRODUCT_SHIFT = 8 + SPHERE_TRIG_SHIFT,
+    SPHERE_DEPTH_OFFSET = 6,
+    SPHERE_UV_CARRY = 0x100
+};
+
 /* The status spell registers the sphere renderer and spark update on this child. */
 typedef struct TexturedSparkSphereBody {
     s16 mode;
@@ -80,7 +90,7 @@ s32 project_colored_point(TerrainSeekingPointBody *, struct ObjectPosition *, st
 void advance_point_effect_toward_terrain(TerrainSeekingPointBody *, ObjectPosition *);
 void update_effect_quad_and_completion(RotatingEffectQuadBody *, ObjectPosition *, SpriteFrameState *);
 void update_dewall_sphere_effect(TexturedSparkSphereBody *, ObjectPosition *, SpriteFrameState *);
-void apply_water_protect_status(ActorRecord *entity, s32 direction, ActorRecord *caster);
+void apply_water_protect_status(ActorRecord *entity, s32 variant, ActorRecord *caster);
 /* Set to 1 by the updates of the particles; the spell removes itself when it finds 0 here and clears it otherwise. */
 extern s16 sphere_particle_effect_updated;
 /* Each native module importing these text bytes declares them in a header of its own module contract. */

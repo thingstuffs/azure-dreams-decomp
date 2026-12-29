@@ -5,15 +5,15 @@
 #include "town/shop/item.h"
 
 /* Set the decrease or increase indicator color when the current and target values differ. */
-void set_shop_change_indicator_color(ShopWindow *window, s32 target_value) {
+void set_shop_change_indicator_color(ShopWindow *window, s32 new_page) {
     ShopWindowWidgets *widgets;
-    s32 current_value;
+    s32 current_page;
     ItemMenuPart **indicator_entry;
 
-    current_value = window->page;
-    if (current_value != target_value) {
+    current_page = window->page;
+    if (current_page != new_page) {
         widgets = window->widgets;
-        if (current_value >= target_value) {
+        if (current_page >= new_page) {
             indicator_entry = &widgets->left_child;
         } else {
             indicator_entry = &widgets->right_child;
@@ -23,12 +23,12 @@ void set_shop_change_indicator_color(ShopWindow *window, s32 target_value) {
 }
 
 /* Set two subrecord values and run their associated update routines. */
-void set_shop_page_and_selection(ObjectNodeHeader *node, s32 value_10, s32 value_08) {
-    ShopWindow *subrecord;
+void set_shop_page_and_selection(ObjectNodeHeader *node, s32 page, s32 selected_entry) {
+    ShopWindow *window;
 
-    subrecord = NODE_BODY(node);
-    subrecord->selected_entry = value_08;
-    set_shop_change_indicator_color(subrecord, value_10);
-    subrecord->page = value_10;
-    populate_shop_item_rows(subrecord);
+    window = NODE_BODY(node);
+    window->selected_entry = selected_entry;
+    set_shop_change_indicator_color(window, page);
+    window->page = page;
+    populate_shop_item_rows(window);
 }

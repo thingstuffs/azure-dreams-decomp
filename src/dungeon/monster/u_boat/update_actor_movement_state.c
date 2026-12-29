@@ -16,14 +16,14 @@
  * U-Boat checks floor traps. */
 void finish_u_boat_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_arg)
 {
-    void *action_data = sprite;
+    void *sprite_alias = sprite;
     void *actor = actor_arg;
 
-    if (update_actor_movement_to_tile(body, motion, action_data, actor_arg) != 0) {
+    if (update_actor_movement_to_tile(body, motion, sprite_alias, actor_arg) != 0) {
         if (body->tail.scratch.u_boat.submerged == 0) {
             spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
             advance_status_timers(actor);
-            if (check_actor_floor_trap(action_data, actor) <= 0) {
+            if (check_actor_floor_trap(sprite_alias, actor) <= 0) {
                 return;
             }
         } else {

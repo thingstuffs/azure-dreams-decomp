@@ -8,9 +8,9 @@
 
 /* Select a shop entry and move the cursor and row highlight to its row on a page of five. */
 void set_shop_selected_entry(ObjectNodeHeader *node, s32 selected_entry) {
-    ShopWindow *record;
+    ShopWindow *window;
 
-    record = NODE_BODY(node);
-    record->selected_entry = selected_entry;
-    position_shop_row_widgets(record);
+    window = NODE_BODY(node);
+    window->selected_entry = selected_entry;
+    position_shop_row_widgets(window);
 }

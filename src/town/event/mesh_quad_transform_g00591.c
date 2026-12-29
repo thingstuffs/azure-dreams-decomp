@@ -1,5 +1,6 @@
 #include "engine/graphics/sprite_scratch.h"
-/* Transforms vectors and mesh quads and queues quads with randomized vertex colors. */
+/* Transforms and projects groups of four mesh vertices and queues translucent lines with random colours masked
+ * separately at each vertex. */
 #include "town/event/mesh_quad_transform_g00591.h"
 #include "shared/gpu_packets.h"
 #include "town/event.h"
@@ -41,15 +42,15 @@ void queue_random_colored_mesh_lines(MeshQuadRecord *mesh, Fixed1616 origin[3])
     SVECTOR *vertex_3;
     VECTOR *vertex_work;
     GpuContext *render_state;
-    GameWork *render_state_ptr;
-    MenuLineG4 *quad;
+    GameWork *game_work;
+    MenuLineG4 *line;
     DR_MODE *draw_mode;
     s32 random_factor;
 
     quad_indices = mesh->quad_indices;
     vertices = mesh->vertices;
-    render_state_ptr = &g_game_work;
-    initial_state = render_state_ptr->draw_buffer;
+    game_work = &g_game_work;
+    initial_state = game_work->draw_buffer;
     color_masks = mesh->color_masks;
     scratch = LINKED_SPRITE_SCRATCH;
     scratch->ordering_table = &initial_state->orderTag[GPU_ORDER_DEPTH_BASE];
@@ -62,21 +63,21 @@ void queue_random_colored_mesh_lines(MeshQuadRecord *mesh, Fixed1616 origin[3])
         vertex_work = &scratch->translation;
 
         do {
-            render_state = render_state_ptr->draw_buffer;
-            quad = render_state->packetCursor;
-            render_state->packetCursor = quad + 1;
+            render_state = game_work->draw_buffer;
+            line = render_state->packetCursor;
+            render_state->packetCursor = line + 1;
 
             random_factor = rand();
-            quad->vertices[0].color.word = (random_factor * rand()) & color_masks[0];
+            line->vertices[0].color.word = (random_factor * rand()) & color_masks[0];
             random_factor = rand();
-            quad->vertices[1].color.word = (random_factor * rand()) & color_masks[1];
+            line->vertices[1].color.word = (random_factor * rand()) & color_masks[1];
             random_factor = rand();
-            quad->vertices[2].color.word = (random_factor * rand()) & color_masks[2];
+            line->vertices[2].color.word = (random_factor * rand()) & color_masks[2];
             random_factor = rand();
-            quad->vertices[3].color.word = (random_factor * rand()) & color_masks[3];
+            line->vertices[3].color.word = (random_factor * rand()) & color_masks[3];
 
-            SetLineG4(quad);
-            SetSemiTrans(quad, 1);
+            SetLineG4(line);
+            SetSemiTrans(line, 1);
 
             copy_vertex_xyz(vertex_0, &vertices[quad_indices[0]]);
             copy_vertex_xyz(vertex_1, &vertices[quad_indices[1]]);
@@ -101,30 +102,30 @@ void queue_random_colored_mesh_lines(MeshQuadRecord *mesh, Fixed1616 origin[3])
                 &scratch->screen[2].word, &scratch->screen[3].word,
                 &scratch->depth_cue, &scratch->gte_flag) - 0x30;
 
-            quad->vertices[0].x = scratch->screen[0].point.x;
-            quad->vertices[0].y = scratch->screen[0].point.y;
-            quad->vertices[1].x = scratch->screen[1].point.x;
-            quad->vertices[1].y = scratch->screen[1].point.y;
-            quad->vertices[2].x = scratch->screen[2].point.x;
-            quad->vertices[2].y = scratch->screen[2].point.y;
-            quad->vertices[3].x = scratch->screen[3].point.x;
-            quad->vertices[3].y = scratch->screen[3].point.y;
+            line->vertices[0].x = scratch->screen[0].point.x;
+            line->vertices[0].y = scratch->screen[0].point.y;
+            line->vertices[1].x = scratch->screen[1].point.x;
+            line->vertices[1].y = scratch->screen[1].point.y;
+            line->vertices[2].x = scratch->screen[2].point.x;
+            line->vertices[2].y = scratch->screen[2].point.y;
+            line->vertices[3].x = scratch->screen[3].point.x;
+            line->vertices[3].y = scratch->screen[3].point.y;
 
             if (scratch->ordering_depth >= GPU_ORDER_DEPTH_COUNT)
                 scratch->ordering_depth = 0x1DF;
             if (scratch->ordering_depth < 0)
                 scratch->ordering_depth = 0;
 
-            render_state = render_state_ptr->draw_buffer;
+            render_state = game_work->draw_buffer;
             draw_mode = render_state->packetCursor;
             render_state->packetCursor = draw_mode + 1;
             SetDrawMode(draw_mode, 1, 0,
                           GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0x140, 0), 0);
 
             addPrim(&scratch->ordering_table[scratch->ordering_depth], draw_mode);
-            addPrim(&scratch->ordering_table[scratch->ordering_depth], quad);
+            addPrim(&scratch->ordering_table[scratch->ordering_depth], line);
 
-            render_state = render_state_ptr->draw_buffer;
+            render_state = game_work->draw_buffer;
             draw_mode = render_state->packetCursor;
             render_state->packetCursor = draw_mode + 1;
             SetDrawMode(draw_mode, 1, 0,

@@ -20,9 +20,8 @@ struct SpritePartCommand;
 /* Attachment callback of a flag-0x20 sprite part command, called as callback(context, position, sprite, part,
  * packet) with the drawing node's body, its ObjectPosition and SpriteFrameState, the command and the next free
  * packet.  It returns an address: the next free packet (a KSEG0 address, negative as an int), or the
- * physical (positive) address of the command to resume at.  draw_transformed_sprite_parts and
- * draw_sprite_parts_as_quad_grid take either (they test the sign and OR 0x80000000 into a positive result to
- * continue the command list); draw_wave_distorted_sprite, render_rotated_effect_quads, build_textured_sprite_strips
+ * physical (positive) address of the command after which to go on.  draw_transformed_sprite_parts,
+ * draw_sprite_parts_as_quad_grid and project_sprite_commands take either; draw_wave_distorted_sprite, render_rotated_effect_quads, build_textured_sprite_strips
  * and project_sprite_entries_to_quads take the result only as the next packet. transform_sprite_parts_to_quads,
  * render_textured_effect_parts, project_textured_quad_or_callback and draw_sprite_clipped pass no packet and drop
  * the result, so the type has no parameter list. */
@@ -41,6 +40,13 @@ typedef struct SpritePartCommand {
         SpritePartCallback callback;
     } data;
 } SpritePartCommand;
+
+/* The result of a SpritePartCallback that sends the drawer to a command: its address without the top bit. The drawing goes on
+ * with the command after it. */
+#define SPRITE_PART_JUMP(command) ((void *)((u32)(command) & 0x7FFFFFFF))
+#define SPRITE_PART_IS_JUMP(result) ((s32)(result) > 0)
+#define SPRITE_PART_JUMP_TARGET(result) ((SpritePartCommand *)((u32)(result) | 0x80000000))
+
 /* Texture-only commands copied by the spell updater at halfword alignment. */
 typedef struct SpritePartTexture {
     signed char flags; /* negative in the last record of a list */

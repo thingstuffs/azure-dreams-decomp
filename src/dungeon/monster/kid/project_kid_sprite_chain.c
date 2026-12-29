@@ -8,7 +8,7 @@
 #include "dungeon/monster/kid.h"
 
 
-/* Projects the visible sprites of the chain, moved vertically by the transition's offset. */
+/* Draws the visible sprites of the linked chain, all with the same vertical vertex offset. */
 s32 project_replacement_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *sprite)
 {
     void *payload = initial_payload;
@@ -32,4 +32,3 @@ s32 project_replacement_sprite_chain(MonsterTintTransition *initial_payload, Obj
     }
 }
 
-/* The action reads signed halfwords from the actor and stores the scratch values as full words. */

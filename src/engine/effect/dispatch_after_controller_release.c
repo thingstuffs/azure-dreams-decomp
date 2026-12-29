@@ -6,8 +6,8 @@
 
 
 /* If both flags are set, wait for readiness and return the selected callback's result; otherwise return zero. */
-void *dispatch_when_images_and_sound_ready(ResourceTransitionBody *body) {
-    void *result = 0;
+ObjectNodeHeader *dispatch_when_images_and_sound_ready(ResourceTransitionBody *body) {
+    ObjectNodeHeader *result = 0;
 
     if (body->image_ready != 0) {
         if (body->data_ready != 0) {

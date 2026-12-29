@@ -6,10 +6,11 @@
 
 #include "town/person/state.h"
 
-/* Deactivate the town slot, apply its variant to the object and its spawn entry, and update the object. */
+/* Ends the slot's motion command: its low two bits give the person's home heading and the spawn entry's facing; the
+ * usual handler takes over again. */
 void set_origin_heading_and_clear_slot_motion(TownObjectRecord *town_object, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    u32 slot;
+    u32 facing_index;
     u8 raw_variant;
     ObjectIndexSlot *slot_table;
     ObjectIndexSlot *entry;
@@ -20,10 +21,10 @@ void set_origin_heading_and_clear_slot_motion(TownObjectRecord *town_object, Obj
     raw_variant = entry->motion_param;
     entry->motion_id = 0;
     spawn_entry = town_object->spawn_entry;
-    slot = raw_variant & 3;
+    facing_index = raw_variant & 3;
     if (spawn_entry != 0) {
-        spawn_entry->facing_index = slot;
+        spawn_entry->facing_index = facing_index;
     }
-    town_object->origin_heading = town_facing_angles[slot];
+    town_object->origin_heading = town_facing_angles[facing_index];
     install_object_handler_and_clear_slot_flag(town_object, position, sprite);
 }

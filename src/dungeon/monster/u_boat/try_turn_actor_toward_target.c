@@ -21,13 +21,13 @@
 s16 try_u_boat_attack_or_surface(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     ActorRecord *nearby_actor;
     s16 relative_height;
-    u16 result;
+    u16 length_or_result;
     DungeonGlobalStatus *status;
 
-    result = actor->creature.movement_queue_state & PATH_LENGTH_MASK;
-    actor->creature.movement_queue_state = result;
+    length_or_result = actor->creature.movement_queue_state & PATH_LENGTH_MASK;
+    actor->creature.movement_queue_state = length_or_result;
     status = &g_dungeon_status;
-    result = 0;
+    length_or_result = 0;
     if (status->flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
@@ -35,7 +35,7 @@ s16 try_u_boat_attack_or_surface(ActorRecord *body, ObjectPosition *position, Sp
     nearby_actor = probe_directional_neighbor(actor, sprite->tile_x,
         sprite->tile_y, actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, nearby_actor) == 0) {
-        return result;
+        return length_or_result;
     }
 
     if (status->flags & TURN_ACTORS_CHOOSE) {
@@ -46,7 +46,7 @@ s16 try_u_boat_attack_or_surface(ActorRecord *body, ObjectPosition *position, Sp
     }
     relative_height = -get_actor_height_difference(nearby_actor, actor);
     if (relative_height >= -ATTACK_HEIGHT_REACH && relative_height <= ATTACK_HEIGHT_REACH) {
-        result = 1;
+        length_or_result = 1;
         if (try_claim_dungeon_action_slot(actor) != 0) {
             return -1;
         }
@@ -68,5 +68,5 @@ s16 try_u_boat_attack_or_surface(ActorRecord *body, ObjectPosition *position, Sp
             begin_u_boat_surface(body, position, sprite, 1, 1);
         }
     }
-    return result;
+    return length_or_result;
 }

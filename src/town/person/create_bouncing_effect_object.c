@@ -37,7 +37,7 @@ void * create_bouncing_effect_object(ObjectPosition *source_pos) {
     position->velocity_y.v = 0;
     position->z.v = offset_z;
     object->update_callback = &call_owner_callback;
-    object_state->unk_90 = 2;
+    object_state->work_90 = 2;
     set_bounce_velocity(object_state, position, render_state);
     render_state->scale_x = render_state->scale_y = ONE;
     render_state->color.word = COLOR_NEUTRAL;

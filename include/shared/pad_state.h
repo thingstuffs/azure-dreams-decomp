@@ -2,9 +2,7 @@
 #define SHARED_PAD_STATE_H
 #include "shared/pad_buttons.h"
 
-/* D_801379A8: the menu repeat handler reads held at +0 and pressed at +8.
- * +4 is unclassified. The standalone +8 symbol has an unresolved declaration
- * identity; volatile scalar consumers retain their declarations until exact. */
+/* The menu repeat handler reads held at +0 and pressed at +8. */
 /* Controller snapshot used by the memory-card menu and its key-repeat handler.
  * The card input service supplies held and newly pressed masks. */
 typedef struct PadState {
@@ -14,13 +12,11 @@ typedef struct PadState {
 } PadState;
 extern PadState boot_pad_state;
 
-/* Current, previous and newly pressed controller words rooted at GameWork.buttons. */
-/* Three consecutive input-history words within GameWork, starting at buttons.
- * update_controller_buttons_and_triggers saves the old sample and computes the trigger mask. */
+/* The controller words of GameWork, written by update_controller_buttons_and_triggers at each poll. */
 typedef struct ControllerButtonHistory {
-    int cur; /* current held-button mask */
-    int old; /* previous held-button mask */
-    int trg; /* newly pressed bits, (cur ^ old) & cur */
+    unsigned int held;
+    int previous;
+    unsigned int pressed;
 } ControllerButtonHistory;
 
 #endif

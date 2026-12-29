@@ -7,7 +7,7 @@
 #include "shared/object_node_flags.h"
 
 /* Starts the memory card scene: its end is reported by NODE_TASK_DONE of the scene list anchor, cleared here. */
-void *mcard_func_set(void) {
+ObjectNodeHeader *mcard_func_set(void) {
     scene_object_list_anchor.flags &= ~NODE_TASK_DONE;
     return create_resource_transition_card(&scene_object_list_anchor);
 }

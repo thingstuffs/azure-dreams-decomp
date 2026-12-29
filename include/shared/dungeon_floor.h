@@ -53,4 +53,7 @@ enum DungeonMode {
     DUNGEON_MODE_FIRST_VISIT = 1, /* the first floor of the first visit: its own room without monsters or items, and several actions are refused */
     DUNGEON_MODE_SECOND_TOWER = 2        /* the way in is on floor 2 after the ending (try_add_second_tower_entry): tile sets and monsters by chance, no story events, more kinds of items */
 };
+/* Story floor whose generation keeps object slot zero for Beldo while F_veldil_dungeon_deatta is clear. */
+enum { BELDO_ENCOUNTER_FLOOR = 31 };
+
 #endif

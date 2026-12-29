@@ -5,7 +5,8 @@
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
 
-/* Timer and room/item payload for the Holy Beam expiry node. */
+/* Timer of a room made holy. When it runs out, the node is marked for removal; ROOM_HOLY_BEAM is cleared only if
+ * item_id is ITEM_HOLY_BELL. */
 typedef struct RegionFlagExpiryBody {
     u8 pad_00[0x8];
     s16 ticks_remaining;
@@ -15,10 +16,11 @@ typedef struct RegionFlagExpiryBody {
 
 /* feed_item_to_restore_mp.c */
 struct ActorRecord;
-s32 feed_item_to_restore_or_raise_max_mp(struct ActorRecord *entity, DungeonItemEntry *action_id, s16 action_arg);
+s32 feed_item_to_restore_or_raise_max_mp(struct ActorRecord *entity, DungeonItemEntry *item, s16 action_type);
 
 /* create_timed_region_flag_expiry.c */
-void *create_timed_region_flag_expiry(s32 unused0, s32 unused1, s32 unused2, s16 payloadValueA, s16 payloadValueC);
+struct ObjectNodeHeader;
+struct ObjectNodeHeader *create_timed_region_flag_expiry(s32 unused0, s32 unused1, s32 unused2, s16 item_id, s16 room_index);
 
 /* set_monster_reachability_flag.c */
 s16 check_floor_collapse_limits(void);
@@ -29,7 +31,7 @@ void tick_holy_bell_room_timer(RegionFlagExpiryBody *body);
 struct SpriteFrameState;
 
 /* update_actor_proximity_flag.c */
-s32 update_actor_proximity_flag(struct SpriteFrameState *sprite, struct ActorRecord *actor, s32 lower_limit, s32 upper_limit, s8 *result);
+s32 update_actor_proximity_flag(struct SpriteFrameState *sprite, struct ActorRecord *actor, s32 lower_limit, s32 upper_limit, s8 *route_room);
 
 /* write_status_prefix_bytes.c */
 u8 *append_sixteen_frame_wait(u8 *dst);

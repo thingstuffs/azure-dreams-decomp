@@ -28,15 +28,15 @@ void initialize_memory_card_services(s32 enable_pad) {
 }
 
 /*
- * Initialize video, CD, pads, graphics, configuration defaults, and stream state.
+ * Initialize video, CD, pads, graphics, configuration defaults, and the frame draw buffer and packet limits.
  * saved_option_color, saved_option_draw_mode and saved_option_toggle_flags keep copies of
  * the option_color, draw_mode and toggle_flags values.
  */
 void initialize_hardware_and_game_state(void)
 {
-    GpuContext **stream_slot = &g_game_work.draw_buffer;
-    s32 pad_byte;
-    GpuContext *stream_state;
+    GpuContext **draw_buffer_slot = &g_game_work.draw_buffer;
+    s32 reply_index;
+    GpuContext *draw_buffer;
 
     SetVideoMode(0);
     CdInit();
@@ -48,9 +48,9 @@ void initialize_hardware_and_game_state(void)
     sound_set_sequence_volume_scale(saved_sequence_volume_scale);
     sound_set_voice_gain_scale(saved_voice_gain_scale);
 
-    for (pad_byte = 0; pad_byte < PAD_REPLY_LENGTH; pad_byte++) {
-        controller_port_one_reply[pad_byte] = 0xFF;
-        controller_port_two_reply[pad_byte] = 0xFF;
+    for (reply_index = 0; reply_index < PAD_REPLY_LENGTH; reply_index++) {
+        controller_port_one_reply[reply_index] = 0xFF;
+        controller_port_two_reply[reply_index] = 0xFF;
     }
     InitPAD(controller_port_one_reply, PAD_REPLY_LENGTH, controller_port_two_reply, PAD_REPLY_LENGTH);
 
@@ -65,30 +65,30 @@ void initialize_hardware_and_game_state(void)
     reset_game_state_preserving_session_fields();
 
     {
-        u32 config_word = GPU_COLOR_WORD(GPU_POLY_F4 | GPU_CODE_SEMI_TRANS, 0x080808);
-        u8 config_byte4, config_byte6;
+        u32 option_color = GPU_COLOR_WORD(GPU_POLY_F4 | GPU_CODE_SEMI_TRANS, 0x080808);
+        u8 draw_mode, toggle_flags;
 
-        GAME_STATE->options.option_color = config_word; /* D_80013180 */
-        saved_option_color = config_word;
-        config_byte4 = 0x20;
-        GAME_STATE->options.draw_mode = config_byte4; /* D_80013184 */
-        saved_option_draw_mode = config_byte4;
-        config_byte6 = 3;
-        GAME_STATE->options.toggle_flags = config_byte6; /* D_80013186 */
-        saved_option_toggle_flags = config_byte6;
-        GAME_STATE->familiar_direction[0] = 5;   /* D_80012094 */
-        GAME_STATE->message_speed = 0;    /* D_80012D6E */
-        GAME_STATE->familiar_ai_mode[0] = FAMILIAR_SUPPORTS;   /* D_80012098 */
+        GAME_STATE->options.option_color = option_color;
+        saved_option_color = option_color;
+        draw_mode = BLEND_ADD;
+        GAME_STATE->options.draw_mode = draw_mode;
+        saved_option_draw_mode = draw_mode;
+        toggle_flags = 3;
+        GAME_STATE->options.toggle_flags = toggle_flags;
+        saved_option_toggle_flags = toggle_flags;
+        GAME_STATE->familiar_direction[0] = 5;
+        GAME_STATE->message_speed = 0;
+        GAME_STATE->familiar_ai_mode[0] = FAMILIAR_SUPPORTS;
     }
     build_cubic_cumulative_table();
 
-    stream_state = upper_draw_context;
-    if (*stream_slot == upper_draw_context) {
-        stream_state++;
+    draw_buffer = upper_draw_context;
+    if (*draw_buffer_slot == upper_draw_context) {
+        draw_buffer++;
     }
-    *stream_slot = stream_state;
-    stream_state->packetCursor = stream_state->packets;
-    default_textured_quad_color[0] = GPU_COLOR_WORD(GPU_POLY_FT4, 0x808080);
+    *draw_buffer_slot = draw_buffer;
+    draw_buffer->packetCursor = draw_buffer->packets;
+    default_textured_quad_color[0] = GPU_COLOR_WORD(GPU_POLY_FT4, COLOR_NEUTRAL);
     reset_scene_sprite_history();
 
     frame_packet_limit_pointers[0] = upper_frame_packet_limit;

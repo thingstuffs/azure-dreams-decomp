@@ -9,8 +9,8 @@ void remove_dungeon_menu_object(ObjectNodeHeader *object)
 {
     u16 object_flags;
     s32 global_flags;
-    DungeonMenuSetupBody *state = NODE_BODY(object);
-    flag_object_for_removal(state->tables.nodes);
+    DungeonMenuSetupBody *menu = NODE_BODY(object);
+    flag_object_for_removal(menu->tables.nodes);
     dungeon_menu_object = 0;
     object_flags = object->flags;
     global_flags = object_flag_block.flags;

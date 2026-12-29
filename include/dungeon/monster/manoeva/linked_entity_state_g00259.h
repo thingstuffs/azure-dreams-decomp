@@ -4,7 +4,8 @@
 #include "engine/entity.h"
 
 struct ObjectNodeHeader;
-/* Transfers state between linked objects and initializes or resets Manoeva's action state. */
+/* Manoeva's transformation: starting it, following the stand-in and taking the record back when the stand-in is
+ * removed. */
 
 #include "common.h"
 #include "dungeon/item/actor_target.h"

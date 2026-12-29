@@ -4,12 +4,13 @@
 
 #include "slus/data.h"
 
-/* Increase the counter by 64 and advance the callback after it exceeds 1024. */
+/* Turn the window's model about x by 0x40 each call; past a quarter turn, remove both window parts and go on to
+ * cleanup. */
 void rotate_window_out_and_cleanup(WindowObjectBody *window) {
-    WindowModel *counter_state;
+    WindowModel *model;
 
-    counter_state = window->head.draw.render.model;
-    counter_state->rotation.vx += 0x40;
+    model = window->head.draw.render.model;
+    model->rotation.vx += 0x40;
     if (window->head.draw.render.model->rotation.vx > ANGLE_QUARTER_TURN) {
         window->head.child_state[0] = WINDOW_PART_REMOVE;
         window->head.child_state[1] = WINDOW_PART_REMOVE;

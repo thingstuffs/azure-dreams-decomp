@@ -16,8 +16,8 @@
 
 /* When Ghosh's counter is 1 modulo 4, spawns a hidden Wind Crystal 128 units above Ghosh in half of the calls. */
 void spawn_ghosh_item_sometimes(void) {
-    s32 rounded_x;
-    s32 rounded_y;
+    s32 world_x;
+    s32 world_y;
     u8 high_byte;
     u8 low_byte;
     u16 count;
@@ -58,10 +58,10 @@ void spawn_ghosh_item_sometimes(void) {
             sprite->scale_x = sprite->scale_y = ONE;
             sprite->depth_bias = ghosh_effect_direction_offsets[FACING_DIRECTION(source_state->creature.facing)].y * 6;
             source_state->tail.scratch.ghosh.unk_AA = 0x4D;
-            rounded_x = source_pos->x.w.i;
-            effect_state->tile_x = rounded_x / TILE_SIZE;
-            rounded_y = source_pos->y.w.i;
-            effect_state->tile_y = rounded_y / TILE_SIZE;
+            world_x = source_pos->x.w.i;
+            effect_state->tile_x = world_x / TILE_SIZE;
+            world_y = source_pos->y.w.i;
+            effect_state->tile_y = world_y / TILE_SIZE;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sprite->source = ghosh_conditional_item_sprite_source;
             sprite->flags |= SPRITE_HIDDEN;

@@ -4,7 +4,7 @@
 #include "shared/object_flags.h"
 #include "dungeon/effect/transform.h"
 
-/* Advances arcing motion and rotation, then flags completion when the duration expires. */
+/* Advances the arcing motion and rotation and removes the effect once elapsed is greater than duration. */
 
 void advance_arcing_effect_motion(TransformArcSpriteBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
 #endif

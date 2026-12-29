@@ -6,7 +6,7 @@
 
 /* Return whether the actor script is inactive. */
 s32 is_large_beldo_script_inactive(void) {
-    ActorRecord *control = NODE_BODY(beldo_actor_node);
+    ActorRecord *actor = NODE_BODY(beldo_actor_node);
 
-    return control->tail.scratch.beldo_large.script_active == 0;
+    return actor->tail.scratch.beldo_large.script_active == 0;
 }

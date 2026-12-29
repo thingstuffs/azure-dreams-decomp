@@ -101,13 +101,13 @@ typedef struct SlidingGroundSpriteBody {
 } SlidingGroundSpriteBody;
 
 s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_coords);
-void advance_jittered_effect_toward_terrain(PointRecord *object_data, ObjectPosition *position);
-void create_jittered_terrain_seeking_point(ObjectNodeHeader *source, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
+void advance_jittered_effect_toward_terrain(PointRecord *point, ObjectPosition *position);
+void create_jittered_terrain_seeking_point(ObjectNodeHeader *source, s16 direction, s32 point_color, s16 brightness, s16 offset_x, s16 offset_y, s16 offset_z);
 void move_and_grow_timed_sprite(GrowingTimedSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void tick_route_effect_countdown(ChasingStarEffectBody *body);
 void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void update_chasing_star_and_try_confusion(ChasingStarMotionBody *star_body, ObjectPosition *pos, SpriteFrameState *gfx);
-void update_leblind_spell(ChasingStarSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+void update_leblind_spell(ChasingStarSpellBody *body, ObjectPosition *position, SpriteFrameState *spell_sprite);
 extern const SpriteDirectionSteps sprite_route_direction_offsets;
 extern s16 linked_point_effect_updated[5];
 #include "engine/graphics.h"

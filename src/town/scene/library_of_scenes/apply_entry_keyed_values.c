@@ -4,9 +4,7 @@
 #include "town/scene/flags.h"
 #include "town/scene.h"
 
-/*
- * Finds the eight-byte entry by key, uses its selector to index the resource table, and submits
- * the first three halfwords to update_dependent_script_flags.
+/* Marks the source flag of the keyed entry; the first use clears the entry's first dependent flag, later uses set both.
  */
 void update_script_flags_by_key(ScenePositionEntry *entryTable, SceneObjectSet *resource, s32 entryKey) {
     s32 selector;

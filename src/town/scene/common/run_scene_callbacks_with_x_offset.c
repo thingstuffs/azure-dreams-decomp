@@ -11,14 +11,14 @@
 void set_scene_xy_beside_nico_by_player_angle(void)
 {
     TownPositionState *position;
-    s32 position_x;
+    s32 direction;
 
     town_scene_root->services->anyone_now_pos_get(TOWN_PERSON_NICO);
     town_scene_root->services->player_now_ang_get(1);
 
     position = town_scene_root->position;
-    position_x = position->script_var_0;
-    if (position_x == 2 || position_x == 0) {
+    direction = position->script_var_0;
+    if (direction == 2 || direction == 0) {
         position->y += 0x30;
         return;
     }

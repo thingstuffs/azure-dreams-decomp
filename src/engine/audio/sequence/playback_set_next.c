@@ -1,9 +1,10 @@
-/* Sequence tag lookup and scheduling of the next playback step. */
+/* Finds the sequence tag and reads the track length to set the start and end positions. Returns 1 if the tag lookup
+ * fails and 0 on success. */
 #include "common.h"
 #include "engine/audio/sequence.h"
 
 
-/* Stores the position the playback advances to after one step. */
+/* Sets the track's next position to just past the step bytes that start at position. */
 static inline void playback_set_next(SequenceTrack *track, s32 position, s32 step)
 {
     track->end_position = position + step;

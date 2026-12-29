@@ -9,15 +9,15 @@
  * Clears the first two bytes after count four-byte entries and returns the original entry-table
  * base.
  */
-static __inline__ SceneTaggedEntry *terminate_entries(SceneTaggedEntry *base, s32 count)
+static __inline__ DungeonItemEntry *terminate_entries(DungeonItemEntry *base, s32 count)
 {
-    base[count].item_kind = 0;
-    base[count].id = 0;
+    base[count].kind = 0;
+    base[count].subtype = 0;
     return base;
 }
 
 /* Lists the buildings that CheckBuildBuildingLand allows as items of kind ITEM_KIND_BUILDING, with an end mark. */
-SceneTaggedEntry *collect_buildable_building_items(SceneTaggedEntry *entries_base) {
+DungeonItemEntry *collect_buildable_building_items(DungeonItemEntry *entries_base) {
     s32 entry_count;
     s32 entry_id;
 
@@ -25,10 +25,10 @@ SceneTaggedEntry *collect_buildable_building_items(SceneTaggedEntry *entries_bas
     entry_id = 0;
     do {
         if (town_scene_root->services->CheckBuildBuildingLand(entry_id) != 0) {
-            entries_base[entry_count].id = entry_id;
-            entries_base[entry_count].item_kind = ITEM_KIND_BUILDING;
-            entries_base[entry_count].trailing_bytes[0] =
-                entries_base[entry_count].trailing_bytes[1] = 0;
+            entries_base[entry_count].subtype = entry_id;
+            entries_base[entry_count].kind = ITEM_KIND_BUILDING;
+            entries_base[entry_count].amount =
+                entries_base[entry_count].flags = 0;
             entry_count += 1;
         }
         entry_id += 1;

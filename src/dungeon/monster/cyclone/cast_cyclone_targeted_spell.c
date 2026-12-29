@@ -39,45 +39,36 @@ enum CycloneSpellPhase {
     CYCLONE_SPELL_FINISH = 6, /* take the colour back after eight ticks; when the spell has ended, take the size back and give control back */
 };
 
-/* Updates an actor effect through shrinking, fading, and restoring its sprite. */
 /* Starts the selected spell, shrinks and swaps the sprite, fades it out, then restores its appearance and
  * movement. */
 void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     SVECTOR offset;
-    s16 is_special;
+    s16 combined_cast;
     ActorAbility *ability;
-    u8 state;
-    s16 timer;
     SpriteFrameState *target_sprite;
-    ActorRecord *main_actor;
-    void *child;
-    SpriteBundle **frame_groups;
-    SpriteFrameGroup *frame_table;
+    SpriteBundle **sprite_bundle;
+    SpriteFrameGroup *groups;
     AnimationFrameEntry *selected_frame;
 
-    state = body->action_phase;
-    is_special = 0;
-    switch (state) {
+    combined_cast = 0;
+    switch (body->action_phase) {
     case CYCLONE_SPELL_CAST:
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
-            s32 effect_kind;
-
-            effect_kind = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
-            switch (effect_kind) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
-                is_special = 1;
+                combined_cast = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
-                is_special = 1;
+                combined_cast = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_2:
                 ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
-                is_special = 1;
+                combined_cast = 1;
             /* fallthrough */
             case TURN_ACTION_ABILITY_1:
                 ability = &actor->creature.abilities[0];
@@ -87,10 +78,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
                 break;
             }
         } else {
-            s32 effect_kind;
-
-            effect_kind = actor->creature.action_flags & ACTOR_ACTION_CODE_MASK;
-            switch (effect_kind) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_ABILITY_3:
                 ability = &actor->creature.abilities[2];
                 break;
@@ -106,19 +94,19 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
             }
         }
         if (ability->id != 0) {
-            ActorRecord *effect;
+            ActorRecord *target;
 
             body->action_state_flags &= ~ACTION_SPELL_RELEASED;
-            if (is_special != 0) {
-                effect = primary_actor_record;
-                actor->creature.target = effect;
-                target_sprite = NODE_HEADER(effect)->sprite;
+            if (combined_cast != 0) {
+                target = primary_actor_record;
+                actor->creature.target = target;
+                target_sprite = NODE_HEADER(target)->sprite;
                 actor->creature.target_tile_x = target_sprite->tile_x;
                 actor->creature.target_tile_y = target_sprite->tile_y;
             } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
-                effect = actor->creature.target;
-                if (effect != 0) {
-                    target_sprite = NODE_HEADER(effect)->sprite;
+                target = actor->creature.target;
+                if (target != 0) {
+                    target_sprite = NODE_HEADER(target)->sprite;
                     actor->creature.target_tile_x = target_sprite->tile_x;
                     actor->creature.target_tile_y = target_sprite->tile_y;
                 }
@@ -134,7 +122,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
                 actor->creature.target_tile_y =
                     abs(actor->creature.target_tile_y);
             }
-            if (create_actor_spell_effect(actor, ability, is_special, &body->action_state_flags) == 0) {
+            if (create_actor_spell_effect(actor, ability, combined_cast, &body->action_state_flags) == 0) {
                 return;
             }
             create_actor_linked_effect(actor);
@@ -145,9 +133,8 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
 
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        main_actor = primary_actor_record;
         g_dungeon_status.active_actor = 0;
-        main_actor->action_data.halves.high--;
+        primary_actor_record->action_data.halves.high--;
         advance_status_timers(actor);
         actor->creature.pending_turn_updates--;
         body->action_callback.handler = dispatch_cyclone_actions;
@@ -168,19 +155,16 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
     case CYCLONE_SPELL_SHRINK:
         body->tail.scratch.cyclone.timer--;
         if (body->tail.scratch.cyclone.timer > 0) {
-            u16 scale;
-
-            scale = sprite->scale_y - 0x100;
-            sprite->scale_x = sprite->scale_y = scale;
+            sprite->scale_x = sprite->scale_y = sprite->scale_y - 0x100;
             return;
         }
 
         body->action_work.effect_node = create_directional_render_object(body, motion, sprite);
 
-        frame_groups = sprite->animation_resource;
-        frame_table = (*frame_groups)->parts.list.groups;
+        sprite_bundle = sprite->animation_resource;
+        groups = (*sprite_bundle)->parts.list.groups;
         selected_frame =
-            frame_table[cyclone_view_direction_entries[VIEW_DIRECTION(actor->creature.facing)]].entries;
+            groups[cyclone_view_direction_entries[VIEW_DIRECTION(actor->creature.facing)]].entries;
 
         sprite->frame_entry = selected_frame;
 
@@ -203,17 +187,14 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
         SELECT_VIEW_FRAMES(sprite, cyclone_fade_direction_frames, actor->creature.facing);
         sprite->scale_x = sprite->scale_y = ONE / 2;
 
-        timer = 8;
-        body->tail.scratch.cyclone.timer = timer; body->action_phase++;
+        body->tail.scratch.cyclone.timer = 8;
+        body->action_phase++;
         return;
 
     case CYCLONE_SPELL_GROW:
         body->tail.scratch.cyclone.timer--;
         if (body->tail.scratch.cyclone.timer >= 0) {
-            u16 scale;
-
-            scale = sprite->scale_y + 0x100;
-            sprite->scale_x = sprite->scale_y = scale;
+            sprite->scale_x = sprite->scale_y = sprite->scale_y + 0x100;
             body->height_offset.parts.high += body->tail.scratch.cyclone.offset >> 4;
             return;
         }
@@ -227,18 +208,17 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
         if (body->tail.scratch.cyclone.timer >= 0) {
             return;
         }
-        timer = 9;
         body->tail.scratch.cyclone.saved_color = sprite->color.word;
         body->tail.scratch.cyclone.saved_tpage = sprite->tpage_abr;
         body->tail.scratch.cyclone.saved_clut = sprite->clut;
         sprite->clut -= CLUT_ROWS(2);
 
-        body->tail.scratch.cyclone.timer = timer; body->action_phase++;
+        body->tail.scratch.cyclone.timer = 9;
+        body->action_phase++;
         return;
 
     case CYCLONE_SPELL_FADE_OUT:
-        timer = --body->tail.scratch.cyclone.timer;
-        if (timer <= 0) {
+        if (--body->tail.scratch.cyclone.timer <= 0) {
             return;
         }
         actor->creature.state_flags |= ACTOR_NO_STATUS_TINT;
@@ -251,8 +231,8 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
             return;
         }
 
-        timer = 8;
-        body->tail.scratch.cyclone.timer = timer; body->action_phase++;
+        body->tail.scratch.cyclone.timer = 8;
+        body->action_phase++;
         return;
 
     case CYCLONE_SPELL_FINISH:
@@ -260,9 +240,8 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
         if (body->tail.scratch.cyclone.timer > 0 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
-        child = body->action_work.effect_node;
-        if (child != 0) {
-            ObjectNodeHeader *active_child;
+        if (body->action_work.effect_node != 0) {
+            ObjectNodeHeader *child;
             s32 pool_flags;
             u32 child_flags;
 
@@ -270,12 +249,10 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
             body->tail.scratch.cyclone.correction_count = 0;
             body->action_data.height = 0;
             body->height_offset.value = 0;
-            active_child = body->action_work.effect_node;
-            child_flags = ~active_child->flags;
-            child_flags &= ~NODE_REMOVE;
-            child_flags = ~child_flags;
+            child = body->action_work.effect_node;
+            child_flags = child->flags | NODE_REMOVE;
             object_removal_flags = pool_flags | OBJECT_REMOVE_PENDING;
-            active_child->flags = child_flags;
+            child->flags = child_flags;
             body->action_work.effect_node = 0;
         }
         actor->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;

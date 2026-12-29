@@ -9,8 +9,8 @@
 
 TownSpawnEntry *fill_home_single_slot_spawn_offsets(void)
 {
-    TownSpawnEntry **stored_value = &home_single_slot_spawn_pointer;
+    TownSpawnEntry **spawn_pointer = &home_single_slot_spawn_pointer;
 
-    copy_spawn_offsets_by_callback_index(*stored_value, home_leading_component_values);
-    return *stored_value;
+    copy_spawn_offsets_of_home_rank(*spawn_pointer, home_leading_component_values);
+    return *spawn_pointer;
 }

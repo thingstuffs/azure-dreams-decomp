@@ -14,6 +14,6 @@ s32 clear_ghosh_flag_and_set_cherrl_outing_script(void) {
 
     clear_script_flag_bit(F_gosh0000);
     root = town_scene_root;
-    root->position->default_script = &cherrl_outing_ghosh_default_script;
+    root->position->default_script = cherrl_outing_ghosh_default_script;
     return 0;
 }

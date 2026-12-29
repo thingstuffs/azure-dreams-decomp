@@ -15,7 +15,7 @@
  * until the floor shows its monsters; no other actor becomes visible here. */
 void update_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 intensity;
-    void *effect_object;
+    void *node;
 
     if (body->action_phase == 0) {
         intensity = sprite->color.c.r - 0x10;
@@ -23,9 +23,9 @@ void update_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position
         sprite->color.c.g = intensity;
         sprite->color.c.r = intensity;
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            effect_object = NODE_HEADER(body);
-            unlink_node(effect_object);
-            retire_first_tracked_effect_by_owner(effect_object);
+            node = NODE_HEADER(body);
+            unlink_node(node);
+            retire_first_tracked_effect_by_owner(node);
             spend_actor_mp(actor, MP_POINTS(8));
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             sprite->color.word = 0;

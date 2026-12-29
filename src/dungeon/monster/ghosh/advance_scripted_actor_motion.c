@@ -14,18 +14,26 @@
 
 
 
+#define EMIT_GHOSH_WAKE(actor, scripted_actor, sprite, mode) { \
+    s32 index; \
+    SELECT_VIEW_FRAMES(sprite, ghosh_uboat_move_direction_frames, (scripted_actor)->creature.facing); \
+    play_sound_if_enabled(0x706); \
+    for (index = 0; index < 0x14; index++) { \
+        create_ghosh_spread_particle(NODE_HEADER(actor), (scripted_actor)->creature.facing, \
+                                     0x8080FF, (rand() & 0xFF) | 0x80, (mode)); \
+    } \
+}
+
 /* Runs the U-Boat's script in Ghosh's scene: it surfaces, flies a stored path, charges, tumbles back and dives, then
  * is released. */
 void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
     PackedDirectionOffsets direction_vectors;
     s32 path_angle;
-    s32 final_direction;
     s16 sprite_direction;
     SignedPair16 *start_vector;
     SignedPair16 *path_vector;
     s32 start_direction;
     s32 path_direction;
-    s32 count;
     u8 *path_step;
     u8 *path_start;
     u8 *path_table;
@@ -69,12 +77,12 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
-        actor->tail.scratch.ghosh.progress.parts.unk_B6 = 0;
+        actor->tail.scratch.scene_u_boat.submerged = 0;
         scripted_actor->creature.ground_height = motion->z.w.i;
-        if (sprite->frameTable == ghosh_frame_set_6) {
+        if (sprite->frameTable == ghosh_uboat_direction_frames) {
             break;
         }
-        SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_6, scripted_actor->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, ghosh_uboat_direction_frames, scripted_actor->creature.facing);
         actor->action_timer = 0;
         actor->action_id++;
         create_directional_child_effect(actor, motion, sprite);
@@ -98,48 +106,44 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         actor->action_id++;
         SELECT_VIEW_FRAMES(sprite, ghosh_uboat_move_direction_frames, scripted_actor->creature.facing);
         motion->velocity_x.v = WORLD_UNITS(-8);
-        actor->tail.scratch.ghosh.progress.halves.low = 5;
+        actor->tail.scratch.scene_u_boat.path_step = 5;
         actor->action_timer = 0x10;
         path_start = ghosh_motion_path;
-        path_step = path_start + actor->tail.scratch.ghosh.progress.halves.low * 2;
-        start_direction = path_step[1] & 7;
+        path_step = path_start + actor->tail.scratch.scene_u_boat.path_step * 2;
+        start_direction = path_step[1] & DIRECTION_MASK;
         start_vector = &direction_vectors.pair[start_direction];
         motion->velocity_x.w.i = start_vector->x * 0x10;
         motion->velocity_y.w.i = start_vector->y * 0x10;
-        scripted_actor->creature.facing = start_direction << 9;
+        scripted_actor->creature.facing = start_direction << DIRECTION_SHIFT;
         break;
     case GHOSH_SCENE_FLY_PATH:
         if (actor->action_timer <= 0) {
             path_table = ghosh_motion_path;
-            actor->action_timer = (path_table[actor->tail.scratch.ghosh.progress.halves.low * 2] * 4) + 1;
-            path_direction = path_table[actor->tail.scratch.ghosh.progress.halves.low * 2 + 1] & 7;
+            actor->action_timer = (path_table[actor->tail.scratch.scene_u_boat.path_step * 2] * 4) + 1;
+            path_direction = path_table[actor->tail.scratch.scene_u_boat.path_step * 2 + 1] & DIRECTION_MASK;
             path_vector = &direction_vectors.pair[path_direction];
             motion->velocity_x.w.i = path_vector->x * 0x10;
             motion->velocity_y.w.i = path_vector->y * 0x10;
-            path_angle = path_direction << 9;
+            path_angle = path_direction << DIRECTION_SHIFT;
             if (path_angle == scripted_actor->creature.facing) {
                 motion->x.v += motion->velocity_x.v;
                 motion->y.v += motion->velocity_y.v;
                 actor->action_timer--;
             }
             scripted_actor->creature.facing = path_angle;
-            if ((path_table[actor->tail.scratch.ghosh.progress.halves.low * 2 + 1] & 0xF8) == 0xF8) {
+            if ((path_table[actor->tail.scratch.scene_u_boat.path_step * 2 + 1] & 0xF8) == 0xF8) {
                 actor->action_timer = 0x13;
                 actor->action_id++;
                 motion->x.v += motion->velocity_x.v;
                 motion->y.v += motion->velocity_y.v;
             }
-            actor->tail.scratch.ghosh.progress.halves.low++;
+            actor->tail.scratch.scene_u_boat.path_step++;
         } else {
             motion->x.v += motion->velocity_x.v;
             motion->y.v += motion->velocity_y.v;
         }
         if (sprite->frame_index == 5) {
-            SELECT_VIEW_FRAMES(sprite, ghosh_uboat_move_direction_frames, scripted_actor->creature.facing);
-            play_sound_if_enabled(0x706);
-            for (count = 0; count < 0x14; count++) {
-                create_ghosh_spread_particle(NODE_HEADER(actor), scripted_actor->creature.facing, 0x8080FF, (rand() & 0xFF) | 0x80, 0);
-            }
+            EMIT_GHOSH_WAKE(actor, scripted_actor, sprite, 0);
             actor->action_timer--;
         } else {
             actor->action_timer--;
@@ -149,21 +153,17 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         if (sprite->frame_index == 5) {
-            SELECT_VIEW_FRAMES(sprite, ghosh_uboat_move_direction_frames, scripted_actor->creature.facing);
-            play_sound_if_enabled(0x706);
-            for (count = 0; count < 0x14; count++) {
-                create_ghosh_spread_particle(NODE_HEADER(actor), scripted_actor->creature.facing, 0x8080FF, (rand() & 0xFF) | 0x80, 0);
-            }
+            EMIT_GHOSH_WAKE(actor, scripted_actor, sprite, 0);
         }
         if (--actor->action_timer > 0) {
             break;
         }
         actor->action_timer = 0x2E;
         actor->action_id++;
-        if (sprite->frameTable == ghosh_frame_set_6) {
+        if (sprite->frameTable == ghosh_uboat_direction_frames) {
             break;
         }
-        SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_6, scripted_actor->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, ghosh_uboat_direction_frames, scripted_actor->creature.facing);
         break;
     case GHOSH_SCENE_LOOK_ROUND:
         if (--actor->action_timer <= 0) {
@@ -210,11 +210,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         break;
     case GHOSH_SCENE_GET_READY:
         if (sprite->frame_index == 5) {
-            SELECT_VIEW_FRAMES(sprite, ghosh_uboat_move_direction_frames, scripted_actor->creature.facing);
-            play_sound_if_enabled(0x706);
-            for (count = 0; count < 0x14; count++) {
-                create_ghosh_spread_particle(NODE_HEADER(actor), scripted_actor->creature.facing, 0x8080FF, (rand() & 0xFF) | 0x80, 1);
-            }
+            EMIT_GHOSH_WAKE(actor, scripted_actor, sprite, 1);
         }
         if (++actor->action_timer < 0x19) {
             break;
@@ -246,11 +242,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         if (sprite->frame_index == 5) {
-            SELECT_VIEW_FRAMES(sprite, ghosh_uboat_move_direction_frames, scripted_actor->creature.facing);
-            play_sound_if_enabled(0x706);
-            for (count = 0; count < 0x14; count++) {
-                create_ghosh_spread_particle(NODE_HEADER(actor), scripted_actor->creature.facing, 0x8080FF, (rand() & 0xFF) | 0x80, 1);
-            }
+            EMIT_GHOSH_WAKE(actor, scripted_actor, sprite, 1);
         }
         break;
     case GHOSH_SCENE_TUMBLE_BACK:
@@ -306,8 +298,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
     if (ghosh_scripted_actor == 0) {
         return;
     }
-    final_direction = VIEW_DIRECTION(scripted_actor->creature.facing);
-    sprite_direction = final_direction;
+    sprite_direction = VIEW_DIRECTION(scripted_actor->creature.facing);
     if (actor->sprite_direction != sprite_direction) {
         u8 *facing_frames = sprite->frameTable;
         set_sprite_group_frame(sprite, facing_frames[sprite_direction], sprite->frame_index);

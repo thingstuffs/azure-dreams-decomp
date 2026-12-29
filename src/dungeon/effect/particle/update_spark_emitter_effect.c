@@ -24,12 +24,12 @@ void func_800245BC(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 fie
 void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, ObjectPosition *position) {
     s16 state;
     s32 effect_index;
-    ActorRecord *owner;
-    SpriteFrameState *owner_sprite;
+    ActorRecord *target;
+    SpriteFrameState *target_sprite;
     SpriteFrameState *sprite;
     ObjectPosition *debris;
     SparkMotionBody *spark;
-    ObjectPosition *owner_position;
+    ObjectPosition *target_position;
     ObjectNodeHeader *particle;
 
     if (effect->state == 0) {
@@ -70,7 +70,7 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
                     if (particle != NULL) {
 
                         spark->remaining_ticks = 0xD;
-                        owner_position = NODE_HEADER(effect->target)->position;
+                        target_position = NODE_HEADER(effect->target)->position;
                         particle->update_callback = accumulate_effect_motion;
                         register_node(particle, project_sprite_chain);
                         sprite = particle->sprite;
@@ -79,9 +79,9 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
                         spark->velocity_y = ((rand() & 0x7FFF) << 5) - 0x80000;
                         spark->velocity_z = ((rand() & 0x3FFF) << 5) - 0x80000;
                         debris = particle->position;
-                        debris->x.w.i = owner_position->x.w.i + ((rand() & 0xF) - 8);
-                        debris->y.w.i = owner_position->y.w.i + ((rand() & 1) - 1);
-                        debris->z.w.i = (owner_position->z.w.i - 0x20);
+                        debris->x.w.i = target_position->x.w.i + ((rand() & 0xF) - 8);
+                        debris->y.w.i = target_position->y.w.i + ((rand() & 1) - 1);
+                        debris->z.w.i = (target_position->z.w.i - 0x20);
                         sprite = particle->sprite;
                         sprite->scale_x = sprite->scale_y = ONE;
                         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
@@ -94,15 +94,15 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
 
                         spark = NODE_BODY(particle);
                         spark->remaining_ticks = 0xB;
-                        owner_position = NODE_HEADER(effect->target)->position;
+                        target_position = NODE_HEADER(effect->target)->position;
                         particle->update_callback = accumulate_effect_motion;
                         register_node(particle, project_sprite_chain);
                         sprite = particle->sprite;
                         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                         debris = particle->position;
-                        debris->x.w.i = owner_position->x.w.i + ((rand() & 0xF) - 8);
-                        debris->y.w.i = owner_position->y.w.i + ((rand() & 1) - 1);
-                        debris->z.w.i = owner_position->z.w.i;
+                        debris->x.w.i = target_position->x.w.i + ((rand() & 0xF) - 8);
+                        debris->y.w.i = target_position->y.w.i + ((rand() & 1) - 1);
+                        debris->z.w.i = target_position->z.w.i;
                         sprite = particle->sprite;
                         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                         sprite->depth_bias = 7;
@@ -122,10 +122,10 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
                         (effect->direction << DIRECTION_SHIFT), effect->caster, 2);
                     if (effect->chain_index == 4) {
                         effect->state = 1;
-                        owner = effect->target;
-                        owner_sprite = NODE_HEADER(owner)->sprite;
-                        owner->creature.state_flags |= ACTOR_NO_STATUS_TINT;
-                        owner_sprite->color.c.r = owner_sprite->color.c.g = owner_sprite->color.c.b = 0x30;
+                        target = effect->target;
+                        target_sprite = NODE_HEADER(target)->sprite;
+                        target->creature.state_flags |= ACTOR_NO_STATUS_TINT;
+                        target_sprite->color.c.r = target_sprite->color.c.g = target_sprite->color.c.b = 0x30;
                         effect->timer = 0;
                     } else {
                         NODE_MARK_REMOVE(effect);
@@ -156,8 +156,8 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
         if (effect->timer >= 0x15) {
             if ((effect->chain_index == 4) && (effect->has_target == state)) {
                 effect->target->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;
-                owner_sprite = NODE_HEADER(effect->target)->sprite;
-                owner_sprite->color.c.r = owner_sprite->color.c.g = owner_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+                target_sprite = NODE_HEADER(effect->target)->sprite;
+                target_sprite->color.c.r = target_sprite->color.c.g = target_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             }
             NODE_MARK_REMOVE(effect);
         }

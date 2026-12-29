@@ -49,5 +49,5 @@ void update_deferred_resource_transition_task(ScheduleDeferredResourceTransition
         u16 *flags = &NODE_HEADER(controller)->flags;
         *flags |= NODE_REMOVE;
     }
-    D_800814A0_abs |= OBJECT_REMOVE_PENDING;
+    object_removal_flags |= OBJECT_REMOVE_PENDING;
 }

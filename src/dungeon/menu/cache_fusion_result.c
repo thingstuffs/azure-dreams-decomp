@@ -3,7 +3,14 @@
 #include "engine/node/registration.h"
 #include "shared/menu_display.h"
 
-static const u8 cached_fusion_shade_phase[5][3] = {
+enum { FUSION_INDICATOR_COUNT = 3 };
+enum { FUSION_LEFT_PART = 3 };
+enum { FUSION_RIGHT_PART = 1 };
+enum { FUSION_PHASE_COUNT = 5 };
+enum { FUSION_ROOT_PART = 0 };
+enum { FUSION_MIDDLE_PART = 2 };
+
+static const u8 cached_fusion_shade_phase[FUSION_PHASE_COUNT][FUSION_INDICATOR_COUNT] = {
     {0, 0, 0}, {0, 0, 1}, {0, 1, 2}, {1, 2, 0}, {2, 0, 0},
 };
 
@@ -11,7 +18,7 @@ void shade_fusion_indicator(CachedFusionResult *result)
 {
     s32 index;
 
-    for (index = 0; index < 3; index++) {
+    for (index = 0; index < FUSION_INDICATOR_COUNT; index++) {
         const u8 intensity = cached_fusion_shade_phase[result->phase][index];
 
         if (intensity == 1) {
@@ -38,12 +45,12 @@ void update_fusion_indicator(CachedFusionResult *result)
 
 void position_fusion_indicator(CachedFusionResult *result)
 {
-    result->parts[0].position->x = 4;
-    result->parts[0].position->y = -44;
-    result->parts[0].position->depth = 512;
-    result->parts[3].position->x = 0;
-    result->parts[2].position->x = 4;
-    result->parts[1].position->x = 8;
+    result->parts[FUSION_ROOT_PART].position->x = 4;
+    result->parts[FUSION_ROOT_PART].position->y = -44;
+    result->parts[FUSION_ROOT_PART].position->depth = 512;
+    result->parts[FUSION_LEFT_PART].position->x = 0;
+    result->parts[FUSION_MIDDLE_PART].position->x = 4;
+    result->parts[FUSION_RIGHT_PART].position->x = 8;
 }
 
 /* The result constructor supplies four parts. Link them in draw order. */
@@ -53,16 +60,16 @@ s32 initialize_fusion_result_parts(CachedFusionResult *result, s32 count)
     s32 index;
 
     for (index = 0; index < count; index++) {
-        StorageDisplayBlock *block = &result->blocks[index];
-        s32 default_vector_x;
+        MenuDisplayBlock *block = &result->blocks[index];
+        s32 rotation_xy;
 
         block->words[0] = display_block_defaults.words[0];
-        default_vector_x = display_vector_defaults.rotation_xy;
+        rotation_xy = display_vector_defaults.rotation_xy;
         block->words[1] = display_block_defaults.words[1];
         block->words[2] = display_block_defaults.words[2];
         block->words[3] = display_block_defaults.words[3];
-        part->position = &block->display;
-        result->vectors[index].words.rotation_xy = default_vector_x;
+        part->position = &block->fields;
+        result->vectors[index].words.rotation_xy = rotation_xy;
         result->vectors[index].words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
         result->vectors[index].words.offset_yz = display_vector_defaults.offset_yz;
         part->vector = &result->vectors[index];

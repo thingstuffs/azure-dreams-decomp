@@ -91,6 +91,19 @@ enum KeimaRunnerState {
     KEIMA_RUNNER_FINISHED = 0x101, /* does nothing, and no routine sets it: the runners keep KEIMA_RUNNER_RUN */
 };
 
+/* Each runner steers through fifteen points, independently of the lap checkpoints. */
+#define KEIMA_PATH_POINTS 15
+#define KEIMA_SPURT_LIMIT WORLD_UNITS(32)
+#define KEIMA_FASTER_LIMIT WORLD_UNITS(16)
+#define KEIMA_STEER_DISTANCE 5
+#define KEIMA_TURN_STEP 0x20
+#define KEIMA_MAX_TURN_BIAS 9
+#define KEIMA_DUST_BIAS 6
+#define KEIMA_HIGH_PROBE_Z WORLD_UNITS(-512)
+
+/* KeimaPathActor.flags. Set at or above the surface, cleared when snapped back to it. */
+#define KEIMA_LANDING_DUST 1
+
 typedef struct KeimaPathActor {
     KeimaState *owner;
     s32 speed;
@@ -137,8 +150,8 @@ void update_race_track_minigame(KeimaState *game);
 s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offset_x, s32 *offset_y);
 void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 
-/* Body of a fading panel. fade_completed_race_track_color waits for bit NODE_REMOVE of the owner's flags and then fades
- * out; advance_timed_color_fade fades in, waits and fades out by delay. */
+/* fade_completed_race_track_color fades the panel out when the owner sets KEIMA_CLOSE_DISPLAYS.
+ * advance_timed_color_fade fades in, waits and fades out on a timer. */
 typedef struct KeimaFadeState {
     s16 phase;
     u16 delay;
@@ -194,16 +207,16 @@ extern RaceTrackTimeText race_track_decimal_text_template[];
 /* Copied to characters 1 through 7 of an eight-byte time readout. */
 extern char race_track_time_overflow_text[7];
 
-typedef struct Palette {
+typedef struct KeimaResultSpriteSources {
     void *source[5];
-} Palette;
+} KeimaResultSpriteSources;
 
 typedef struct {
     char *labels[5];
 } RaceTrackTimeLabels;
 
 extern RaceTrackTimeLabels race_track_time_row_labels[];
-extern Palette race_track_result_sprite_sources;
+extern KeimaResultSpriteSources race_track_result_sprite_sources;
 
 /* The betting grid copies the four headings and formats the six payout cells in place. */
 typedef struct {

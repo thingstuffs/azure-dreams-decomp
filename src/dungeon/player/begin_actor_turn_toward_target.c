@@ -13,7 +13,7 @@
 /* Starts the player's dodge: saves the facing and turns to the active actor. Off screen it only clears
  * ACTOR_ATTACK_DODGED. */
 void begin_player_dodge(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
-    s32 distance;
+    s32 facing_flags;
     SpriteFrameState *target;
 
     if (sprite->flags & SPRITE_OFFSCREEN) {
@@ -31,5 +31,5 @@ void begin_player_dodge(PlayerRecord *player, ObjectPosition *unused_position, S
     player->saved_facing = actor->creature.facing;
     actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
         sprite->tile_y, target->tile_x, target->tile_y,
-        &distance);
+        &facing_flags);
 }

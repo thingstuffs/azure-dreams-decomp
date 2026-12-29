@@ -4,22 +4,27 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/menu/object_table_initialization_g00375.h"
 
-/* Moves the current value toward its selected target and updates the object state. */
+enum { HUD_STYLE_COUNT = 3 };
+
+static __inline__ void install_menu_display_chain(DungeonMenuSetupBody *menu, s32 use_alt_order)
+{
+    dungeon_menu_object->sprite = (SpriteFrameState *)link_indexed_entry_chain(
+        menu->tables.nodes, use_alt_order);
+}
+
+/* Turns the menu parts toward the angle that the display flags select, by up to 0x80 a tick, and picks the drawing
+ * order. */
 void step_menu_row_rotation(DungeonMenuSetupBody *menu, s32 unused_coord, s32 unused_y) {
-    MenuTableSetup *state;
-    u32 flags;
+    MenuTableSetup *tables;
     s32 current;
+    const s16 *rotation;
     s32 target;
     s32 delta;
-    u32 mode;
-    MenuDisplayNode *handle;
-    MenuDisplayNode *result;
 
-    state = &menu->tables;
-    flags = menu->display_flags;
-    current = state->vectors[1].position.rotation_y;
-    /* BYTES: The flag bit is itself the byte offset; every index form shifts it first. */
-    target = *(s16 *)((u8 *)dungeon_menu_slot_callbacks.display_rotations + (flags & 2));
+    tables = &menu->tables;
+    current = tables->vectors[1].position.rotation_y;
+    rotation = &dungeon_menu_slot_callbacks.display_rotations[(menu->display_flags & 2) >> 1];
+    target = *rotation;
     delta = target - current;
 
     if (delta < 0) {
@@ -38,22 +43,13 @@ void step_menu_row_rotation(DungeonMenuSetupBody *menu, s32 unused_coord, s32 un
 
     if (current != target) {
         menu->moving = 1;
-        handle = menu->tables.nodes;
-        mode = 0;
+        install_menu_display_chain(menu, 0);
     } else {
-        mode = menu->display_flags;
-        handle = menu->tables.nodes;
-        mode = mode >> 1;
-        mode ^= 1;
-        mode = mode % 2;
+        u32 mode = menu->display_flags;
+
+        install_menu_display_chain(menu, ((mode >> 1) ^ 1) & 1);
     }
-    result = link_indexed_entry_chain(handle, mode);
-    /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
-    do {
-        /* The head display node sits in the node's sprite slot; draw_tinted_node_sprites reads it back as a node. */
-        dungeon_menu_object->sprite = (SpriteFrameState *)result;
-    } while (0);
-    set_menu_part_rotations(state, current);
+    set_menu_part_rotations(tables, current);
 }
 
 /* Move toward the indexed position, then apply the pending index once settled. */
@@ -107,7 +103,8 @@ void slide_hud_to_display_position(DungeonMenuSetupBody *menu)
     menu->display_flags = menu->target_display_flags;
 }
 
-/* Updates the low flag bits and activity field from the referenced state. */
+/* Set the low two display bits to 3 for cycle index 0 or 1 for index 1. Otherwise clear both bits and mark the menu
+ * switched off. */
 void set_menu_display_flags_from_cycle_index(DungeonMenuSetupBody *menu) {
     s32 state_or_flags;
     s32 flag_value;
@@ -134,7 +131,7 @@ void set_menu_display_flags_from_cycle_index(DungeonMenuSetupBody *menu) {
     menu->target_display_flags = state_or_flags;
 }
 
-/* Advances the menu's referenced cycle index modulo three and updates its activity flags. */
+/* Cycles through the three tower display styles and sets the menu display flags for the new style. */
 void advance_wrapped_cycle_index(void) {
     s32 *cycleIndexToWrap;
     s32 *cycleIndexToIncrement;
@@ -146,7 +143,7 @@ void advance_wrapped_cycle_index(void) {
     *cycleIndexToIncrement += 1;
     cycleIndexToWrap = cycleState->cycle_index_ptr;
     incrementedIndex = *cycleIndexToWrap;
-    *cycleIndexToWrap = incrementedIndex % 3;
+    *cycleIndexToWrap = incrementedIndex % HUD_STYLE_COUNT;
     set_menu_display_flags_from_cycle_index(cycleState);
 }
 

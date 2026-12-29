@@ -3,7 +3,7 @@
 
 #include "town/devkit/flag_tables.h"
 
-extern DevkitStepFlag devkit_rejection_step_flags[];
+extern DevkitStepFlag devkit_stage_row_step_flags[];
 
 
 #endif

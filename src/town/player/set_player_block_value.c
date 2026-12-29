@@ -17,18 +17,18 @@ struct TownPlayerRecord;
  * player_block_value_script. */
 void face_player_heading_and_run_script(s32 heading)
 {
-    TownPlayerRecord *block;
+    TownPlayerRecord *player;
     ObjectNodeHeader *header;
     struct SpriteFrameState *sprite;
     ObjectPosition *position;
 
-    block = &town_player_record;
-    header = NODE_HEADER(block);
+    player = &town_player_record;
+    header = NODE_HEADER(player);
     position = header->position;
     sprite = header->sprite;
     clear_object_velocity(position);
-    block->facing = heading & ANGLE_MASK;
-    dispatch_selected_entry_if_nonzero(standing_direction_frames, block, sprite);
-    init_motion_action_callback(block, position, sprite);
+    player->facing = heading & ANGLE_MASK;
+    dispatch_selected_entry_if_nonzero(standing_direction_frames, player, sprite);
+    init_motion_action_callback(player, position, sprite);
     call_script(player_block_value_script);
 }

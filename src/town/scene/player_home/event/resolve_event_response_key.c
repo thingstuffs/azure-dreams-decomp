@@ -17,23 +17,23 @@ typedef s32 (*Callback)(s32, void *);
 void *select_home_response_first_or_repeat(struct SceneObjectSet *object_set, s32 entry_index, s32 person_id)
 {
     s32 index;
-    TownEventState *state0;
+    TownEventState *event_state;
     void **table;
     s16 *entry;
 
-    state0 = town_event_state;
-    if (state0->response_latch == 0) {
-        state0->response_latch = 1;
+    event_state = town_event_state;
+    if (event_state->response_latch == 0) {
+        event_state->response_latch = 1;
         table = home_first_event_response_pointers;
     } else {
         table = home_repeat_event_response_pointers;
     }
 
     if (person_id == TOWN_PERSON_PLAYER) {
-        TownEventState *state1;
+        TownEventState *same_event_state;
 
-        state1 = town_event_state;
-        if (state1->selected_entry == 4) {
+        same_event_state = town_event_state;
+        if (same_event_state->selected_entry == 4) {
             if (town_scene_root->services->get_player_homerank(0) == 2) {
                 if (count_enabled_town_entries() >= 3) {
                     return home_entry_4_three_enabled_response;
@@ -41,7 +41,7 @@ void *select_home_response_first_or_repeat(struct SceneObjectSet *object_set, s3
             }
             return home_entry_4_default_event_response;
         }
-        return table[state1->selected_entry];
+        return table[same_event_state->selected_entry];
     }
 
     for (index = 0; town_response_key_indices[index] != 0; index += 2) {

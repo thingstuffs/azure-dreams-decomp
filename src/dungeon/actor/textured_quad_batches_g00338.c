@@ -16,23 +16,23 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
     QuadBatch *batch = initial_batch;
     ObjectPosition *position = initial_position;
     SpriteFrameState *params = sprite;
-    GameWork *global_addr = &g_game_work;
+    GameWork *game_work = &g_game_work;
     QuadBatchScratch *scratch;
-    GpuContext *manager;
+    GpuContext *draw_buffer;
     POLY_FT4 *packet;
     CommandSlot **primitive_list;
     SpriteColor *tint;
     CommandSlot *primitive;
     u32 depth;
-    u32 global_value;
+    u32 projection_distance;
     s32 reverse_winding;
     s16 vertex_x;
     s16 vertex_y;
     ObjectNodeHeader *next_batch;
 
-    global_value = global_addr->view.projection_distance;
+    projection_distance = game_work->view.projection_distance;
     scratch = (QuadBatchScratch *)0x1F800000;
-    scratch->transform.t[2] = global_value;
+    scratch->transform.t[2] = projection_distance;
     packet = g_game_work.draw_buffer->packetCursor;
     scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
 
@@ -68,7 +68,7 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
                 scratch->vertices[0].vz = scratch->vertices[1].vz = scratch->vertices[2].vz =
                     scratch->vertices[3].vz = 0;
 
-                primitive = (CommandSlot *)((u32)primitive | 0x80000000U);
+                primitive = COMMAND_SLOT_ADDRESS(primitive);
 
                 if ((primitive->common.flags ^ params->flags) & DISPLAY_MIRROR_X) {
                     vertex_x = -primitive->common.x - params->offset_x;
@@ -141,12 +141,12 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
                 if ((primitive->common.code & 0xFC) == GPU_POLY_FT4) {
                     packet = submit_textured_quad(scratch->order.bucket, params,
                                                   &primitive, packet);
-                    multiply_rgb_tint_saturated(&packet[-1].r0, tint);
+                    multiply_rgb_tint_saturated(&packet[-1].color.c.r, tint);
                     if (primitive == 0) {
                         tint++;
                     }
                 } else {
-                    packet = emit_gpu_packets(scratch->order.bucket, params, &primitive, (GpuLinkTag *)packet);
+                    packet = emit_gpu_packets(scratch->order.bucket, params, &primitive, packet);
                 }
                 if (primitive == 0) {
                     primitive_list++;
@@ -164,12 +164,13 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
         position = next_batch->position;
         params = next_batch->sprite;
     }
-    manager = global_addr->draw_buffer;
-    manager->packetCursor = packet;
+    draw_buffer = game_work->draw_buffer;
+    draw_buffer->packetCursor = packet;
     return 0;
 }
 
-/* Fill and submit a textured quad, then advance the primitive and texture cursors. */
+/* Texture a quad from the current display command and queue it; move command_cursor to the next command, or NULL
+ * after the last. Return the next packet. */
 POLY_FT4 *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *sprite,
                            CommandSlot **command_cursor, POLY_FT4 *packet) {
     s8 u_end;
@@ -179,8 +180,7 @@ POLY_FT4 *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *sprite,
     const DisplayCommand *bounds;
     CommandSlot *command;
 
-    /* BYTES: Copy the color word before setting the packet command. */
-    *(u32 *)&packet->r0 = sprite->color.word;
+    packet->color.word = sprite->color.word;
     SetPolyFT4(packet);
     packet->clut = (*command_cursor)->common.texture.clut;
     packet->tpage = sprite->tpage_abr ?

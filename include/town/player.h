@@ -15,7 +15,7 @@ struct TownRectangle;
 struct TownObjectRecord;
 
 /* Script command for the player sound effect. */
-void invoke_callback_280_c_1(void);
+void start_town_sequence_fade(void);
 
 /* get_linked_record_field.c */
 s32 get_deepest_floor(void);
@@ -51,16 +51,16 @@ void add_vertical_gravity(struct ObjectPosition *position);
 #include "shared/position_views.h"
 struct TownObj;
 struct SVECTOR;
-void clamp_x_to_probe_bounds(ObjectPosition *value);
+void clamp_x_to_probe_bounds(ObjectPosition *position);
 void copy_z_to_collision_motion(ObjectPosition *position);
-void copy_x_to_collision_motion(ObjectPosition *value);
-void set_height_and_slope_velocity(ObjectPosition *motion, s32 base_value, struct SVECTOR **vec_ptr);
-void clamp_y_to_probe_bounds(ObjectPosition *value);
+void copy_x_to_collision_motion(ObjectPosition *position);
+void set_height_and_slope_velocity(ObjectPosition *motion, s32 ground_height, struct SVECTOR **vec_ptr);
+void clamp_y_to_probe_bounds(ObjectPosition *position);
 struct MovingCollider;
 s32 get_status_active_entry_matching_direction(struct MovingCollider *entries);
-void init_approach_record(struct TownPlayerRecord *player, ObjectPosition *setup_value, struct SpriteFrameState *sprite);
+void init_approach_record(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 void start_player_standing(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
-void begin_town_attack(struct TownPlayerRecord *player, ObjectPosition *unused, struct SpriteFrameState *sprite);
+void begin_town_attack(struct TownPlayerRecord *player, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void apply_velocity_friction(ObjectPosition *motion);
 void noop_player_scene_action(void);
 void sync_collision_motion_xyz(ObjectPosition *position);
@@ -94,7 +94,7 @@ s32 sum_enabled_building_weights(void);
 void set_player_direction_frames(u8 **entries);
 void return_town_player_to_standing(void);
 
-s32 step_angle_toward(s32 angle_delta, s32 target_angle, s32 step);
+s32 step_angle_toward(s32 angle_or_delta, s32 target_angle, s32 step);
 
 void set_player_sprite_group_callback(s32 index, SpritePartCallback callback);
 void set_town_sprite_group_callback(s32 index, SpritePartCallback callback);
@@ -107,10 +107,10 @@ void init_player_motion_bounds(struct TownRectangle **entries);
 u32 view_relative_angle_sector(s32 angle);
 
 
-void start_timed_player_walk_along_x(struct TownPlayerRecord *player, ObjectPosition *setup_parameter, struct SpriteFrameState *sprite);
+void start_timed_player_walk_along_x(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 s32 has_pending_building(s32 target_value);
-void complete_player_action(TownPlayerRecord *actor_arg, ObjectPosition *motionState, struct SpriteFrameState *sprite);
+void complete_player_action(TownPlayerRecord *actor, ObjectPosition *motionState, struct SpriteFrameState *sprite);
 
 
 void step_x_toward_fixed_target(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -119,7 +119,7 @@ void reset_player_motion_and_stand(struct TownPlayerRecord *player, ObjectPositi
 
 void set_player_travel_timing(struct TownPlayerRecord *actor, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
-void face_player_quarter_turn_on_timeout(TownPlayerRecord *player, ObjectPosition *value, struct SpriteFrameState *sprite);
+void face_player_quarter_turn_on_timeout(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void update_falling_actor_and_handle_ground(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
@@ -135,23 +135,22 @@ void run_action_with_idle_fallback(struct TownPlayerRecord *player, ObjectPositi
 
 void handle_interactions_until_idle_timeout(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-void dispatch_fallback_request(struct TownPlayerRecord *request, ObjectPosition *position, SpriteFrameState *sprite);
+void dispatch_fallback_request(struct TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);
 void invoke_object_state_callback(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void save_player_pose_and_schedule_mode_dispatch(struct TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);
-void suspend_player_action(struct TownPlayerRecord *out_ptr, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void suspend_player_action(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void accelerate_toward_angle_capped(s16 angle, s32 max_length, ObjectPosition *vector);
 void update_player_slide_until_actions_resume(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 extern struct RECT player_overlay_draw_rect;
 /* The collider face tested for each eighth of the facing angle; the diagonals hold -1. */
 extern s32 facing_collider_faces[8]; /* the collider face in front of the player for each eighth of a turn, -1 on a diagonal */
-extern s32 D_80110EC0;
 
 extern u8 player_block_value_script[];
 extern s32 player_target_y_offsets[3];
 
-void update_player_periodic_effect_and_check_anim_done(struct TownPlayerRecord *handler_slot, ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_player_periodic_effect_and_check_anim_done(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void update_town_player(TownPlayerRecord *owner, ObjectPosition *position, struct SpriteFrameState *sprite);
 
@@ -162,7 +161,7 @@ s16 evaluate_probe_adjustment_samples(struct IntVector3 *, s32);
 s16 evaluate_secondary_probe_samples(struct IntVector3 *, s32);
 s16 evaluate_position_entry_samples(struct IntVector3 *, s32);
 
-void update_actor_movement_actions(struct TownPlayerRecord *action, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_actor_movement_actions(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void set_flagged_entry_values(SpritePartCommand **recordLists, SpritePartCallback callback);
 
 #endif

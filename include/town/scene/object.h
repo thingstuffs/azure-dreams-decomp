@@ -16,12 +16,10 @@
 typedef struct SceneObjectSet SquareSceneEntry;
 typedef s32 (*TownChoicePredicate)(SquareSceneEntry *, s32);
 typedef void *(*TownChoiceText)(SquareSceneEntry *, s32, s32);
-/* The choice stores a pointer to a prepared data block or a live scene record. */
-typedef void *TownChoiceData;
 typedef struct {
     TownChoicePredicate predicate;
     TownChoiceText select_response;
-    TownChoiceData spawn_entries;
+    TownSpawnEntry *spawn_entries; /* what the choice puts into the scene; some predicates set it */
     s16 script_flag;
     s16 reserved;
 } SceneChoice;
@@ -73,9 +71,10 @@ typedef struct SceneObjectSet {
     s16 flag_dependency_count;
 } SceneObjectSet;
 
-/* The object set in the images that hold the earlier version of the set routines (build_object_set_and_select_lists_rev_b,
- * copy_flag_pair_and_get_record_result, and run_callbacks_until_zero or, in one image, find_first_zero_choice_predicate): the layout of
- * SceneObjectSet, but its flag rows are pairs of a source and a target without a flag to clear. */
+/* The object set in the images that hold the earlier version of the set routines
+ * (build_object_set_and_select_lists_rev_b, copy_flag_pair_and_get_record_result, and run_callbacks_until_zero or,
+ * in one image, find_first_zero_choice_predicate): the layout of SceneObjectSet, but its flag rows are pairs of a
+ * source and a target, with no third flag. */
 struct FlagPairObjectSet;
 typedef struct FlagPairChoice {
     s32 (*predicate)(struct FlagPairObjectSet *set, s32 choice_index);
@@ -95,7 +94,7 @@ typedef struct FlagPairObjectSet {
         FlagPairChoice *rows;
         TownSpawnEntry *spawn_entries;
     } choices;
-    FlagTestTargetPair16 *flag_pairs;
+    struct FlagTestTargetPair16 *flag_pairs;
     s16 entry_flag;
     s16 flag_pair_count;
 } FlagPairObjectSet;
@@ -105,30 +104,19 @@ extern PackedResourceEntry scene_object_image_data[];
 
 struct TextGlyphBody;
 
-/* old_snowball_update_round_text.c */
-void old_snowball_update_round_text(struct TextGlyphBody *text);
-
-void init_cherrl_everyday_person(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
-
-void init_kay_person(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
-
-void init_mia_on_floor_person(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 void init_lit_mesh_sprite(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* Callback entry points. */
-void old_snowball_update_total_text(struct TextGlyphBody *text);
 
 /* Functions and data declared for other files. */
 void unlink_scene_list_node(void *node_record);
 
-void old_tako_create_timed_sound(s16 object_value);
 
 void build_object_set_and_select_lists(struct SceneObjectSet *records, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w);
 void build_object_set_and_select_lists_rev_b(FlagPairObjectSet *entries, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w);
 PackedResourceEntry *find_resource_by_packed_key(PackedResourceEntry *entries, s32 key);
 PackedResourceEntry *find_masked_record_and_initialize(PackedResourceEntry *entries, SceneObjectSet *set);
-PackedResourceEntry *get_or_init_masked_entry(PackedResourceEntry *entries, FlagPairObjectSet *descriptor);
+PackedResourceEntry *get_or_init_masked_entry(PackedResourceEntry *entries, FlagPairObjectSet *set);
 
 void initialize_scene_object_lists_and_resources(void);
 
@@ -157,7 +145,6 @@ extern u8 collection_actor_round_end_frames[12];
 extern u8 collection_actor_launch_frames[12];
 extern u8 collection_follower_sprite_frames[12];
 extern struct SpritePartCommand old_tako_projectile_sprite_source[1];
-extern s32 collection_actor_target_z_offset[3];
 extern s16 collection_round_item_counts_tail[];
 extern u8 old_wheel_palette_row_backup[];
 extern s16 collection_round_score_texts_tail[];
@@ -181,20 +168,14 @@ extern u8 town_map_cache_buffer;
 struct TownCollectionActor;
 struct ObjectPosition;
 struct SpriteFrameState;
-void old_snowball_update_actor(struct TownCollectionActor *in0, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 struct BettingGame;
 void old_wheel_update_controller(struct BettingGame *game);
 struct BettingPanel;
 struct LitMeshSprite;
-void old_wheel_update_choice_panel(struct BettingPanel *control_data, struct ObjectPosition *position, struct LitMeshSprite *output_data);
-struct FallingSceneController;
 struct MenuLineBody;
 struct SlotReelBody;
-void old_slots_update_reel_scroll(struct SlotReelBody *reel);
 struct SlotGaugeBody;
-void old_slots_update_start_lever(struct SlotGaugeBody *, ObjectPosition *, LitMeshSprite *);
 struct PairedIndicators;
-void old_slots_update_pay_line(struct PairedIndicators *hud, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 extern TownSpawnEntry scene_object_set_work_buffer[];
 extern char cdhd_count_second_label[0x10];
@@ -202,6 +183,5 @@ extern char object_count_trace_second_format[0x10];
 extern char object_select_count_expression_second_label[0x10];
 extern char spawn_entry_count_expression_second_label[0x10];
 
-void old_tako_create_tinted_particle(s32 color, s32 x, s32 y, s32 z);
 
 #endif

@@ -13,13 +13,13 @@
  * and displays it with fullwidth adjustment.
  */
 void show_collar_jack_attack_message(ActorRecord *body) {
-    void *original_value;
-    void *current_value;
-    void *adjusted_value;
+    void *message_start;
+    void *text_cursor;
+    void *text_end;
 
-    adjusted_value = append_entity_display_text(body, current_value = get_unused_text_buffer());
-    original_value = current_value;
-    current_value = adjusted_value;
-    clear_byte_and_advance(expand_text_control_codes(dungeon_pulunpa_collar_jack_attack_message, current_value));
-    display_text_with_fullwidth_adjustment(original_value);
+    text_end = append_entity_display_text(body, text_cursor = get_unused_text_buffer());
+    message_start = text_cursor;
+    text_cursor = text_end;
+    clear_byte_and_advance(expand_text_control_codes(dungeon_pulunpa_collar_jack_attack_message, text_cursor));
+    display_text_with_fullwidth_adjustment(message_start);
 }

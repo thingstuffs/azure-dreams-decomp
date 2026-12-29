@@ -7,7 +7,8 @@
 #include "town/scene.h"
 #include "town/scene/event.h"
 
-/* Updates the current town entry and clears its state on a nonzero result or global state 1. */
+/* Try the choice unless progress is 2 and reserve sequence 0x11 if no choice succeeds. Clear progress and the
+ * dispatch code on success or fallback code 1. */
 s32 apply_choice_or_reserve_sequence(SceneObjectSet *set, s32 entry_index)
 {
     s32 update_result;
@@ -19,7 +20,7 @@ s32 apply_choice_or_reserve_sequence(SceneObjectSet *set, s32 entry_index)
     if (entry_state != 2) {
         update_result = apply_choice_flag_if_unblocked(set, entry_index);
     }
-    if ((update_result != 0) || (invoke_callback_event_11(), scene_cell_dispatch_code == 1)) {
+    if ((update_result != 0) || (reserve_town_stream_11(), scene_cell_dispatch_code == 1)) {
         town_scene_root->event_data[town_scene_root->entry_index].progress.state = 0;
         scene_cell_dispatch_code = 0;
     }

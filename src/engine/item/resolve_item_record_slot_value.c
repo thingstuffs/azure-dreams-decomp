@@ -4,13 +4,8 @@
 #include "shared/record_ptrs.h"
 #include "engine/item.h"
 
-/* extern decls */
 
-
-/*
- * Resolves the low five bits of the record code when its first word is set; otherwise returns
- * primary_actor_record.
- */
+/* If the item subtype is nonzero, use the low five flag bits to find the familiar. Otherwise return the player. */
 ActorRecord *get_familiar_item_actor(DungeonItemEntry *item)
 {
     if (item->subtype != 0) {

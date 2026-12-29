@@ -6,6 +6,13 @@
 #include "slus/data.h"
 #include "slus/jtbl_80052144.h"
 
+enum {
+    CUE_FADE_WAIT = 0,
+    CUE_FADE_BRIGHTEN = 1,
+    CUE_FADE_HOLD = 2,
+    CUE_FADE_DIM = 3
+};
+
 /* Trigger the next fade of a node that still runs update_fade_in_out_effect. */
 void trigger_fade_in_out_effect(ObjectNodeHeader *object) {
     if (object->update_callback == update_fade_in_out_effect) {
@@ -15,7 +22,8 @@ void trigger_fade_in_out_effect(ObjectNodeHeader *object) {
     }
 }
 
-/* Fade through seven table entries, then advance the owner and mark completion. */
+/* Fade one table picture in and out per trigger; after the seventh, count itself finished on its owner and mark
+ * itself for removal. */
 void update_fade_in_out_effect(CdCueEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *visual)
 {
     s16 next_tick = body->timer + 1;
@@ -25,14 +33,14 @@ void update_fade_in_out_effect(CdCueEffectBody *body, ObjectPosition *unused_pos
     s16 entry_index;
     body->timer = next_tick;
     switch (phase) {
-    case 0:
+    case CUE_FADE_WAIT:
         if (body->trigger != 0) {
             body->trigger = 0;
             body->timer = 0; body->state++;
         }
         break;
 
-    case 1:
+    case CUE_FADE_BRIGHTEN:
         brightness = visual->color.c.b + 4;
         visual->color.c.r = visual->color.c.g = visual->color.c.b = brightness;
         if (body->timer < 0x20) {
@@ -41,14 +49,14 @@ void update_fade_in_out_effect(CdCueEffectBody *body, ObjectPosition *unused_pos
         body->timer = 0; body->state++;
         break;
 
-    case 2:
+    case CUE_FADE_HOLD:
         if (next_tick >= 0x3F) {
             body->state = saved_phase + 1;
             body->timer = 0;
         }
         break;
 
-    case 3:
+    case CUE_FADE_DIM:
         brightness = visual->color.c.b - 4;
         visual->color.c.r = visual->color.c.g = visual->color.c.b = brightness;
         if (body->timer < 0x20) {
@@ -69,7 +77,7 @@ void update_fade_in_out_effect(CdCueEffectBody *body, ObjectPosition *unused_pos
             u16 *flags = &NODE_HEADER(body)->flags;
             *flags |= NODE_REMOVE;
         }
-        D_800814A0_abs |= OBJECT_REMOVE_PENDING;
+        object_removal_flags |= OBJECT_REMOVE_PENDING;
         break;
 
     default:
@@ -82,7 +90,7 @@ void update_fade_in_out_effect(CdCueEffectBody *body, ObjectPosition *unused_pos
             u16 *flags = &NODE_HEADER(body)->flags;
             *flags |= NODE_REMOVE;
         }
-        D_800814A0_abs |= OBJECT_REMOVE_PENDING;
+        object_removal_flags |= OBJECT_REMOVE_PENDING;
         break;
     }
 }

@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-/* Eight signed halfword cache keys at 0x80083D78; paired keys occupy alternating slots. */
+/* Four (species, palette) pairs of signed halfwords at 0x80083D78; a species of -1 marks a pair as not valid. */
 extern s16 display_resource_cache_keys[8];
 
 #endif

@@ -5,10 +5,10 @@
 /* Initializes fourteen objects from the source table and overrides the last two value pairs. */
 void initialize_catalog_slot_records(void) {
     ItemMenuPart **slots;
-    CatalogFrameEntry *records;
+    CatalogPartLayout *records;
     ItemMenuPart **slot_base;
     ItemMenuPart **slot;
-    CatalogFrameEntry *record;
+    CatalogPartLayout *record;
     s32 slot_index;
     s32 default_x;
     s16 default_y;

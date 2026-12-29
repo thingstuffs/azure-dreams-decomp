@@ -7,14 +7,16 @@
 #include "slus/data.h"
 #include "engine/audio/bank_table.h"
 
+enum { VAB_PROGRAM_MASK = 0x7F };
+
 /* Allocates and configures voices for program tones matching the requested note. */
-void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 left_gain, u16 right_gain, s32 force_effect)
+void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 left_gain, u16 right_gain, s32 force_reverb)
 {
     SpuVoiceAttr voice_req;
     s32 note;
     s32 used_programs;
     SoundBankData *bank_data;
-    SoundBankData *bank_header;
+    VabHdr *bank_header;
     ProgAtr *program;
     VagAtr *tone;
     s16 bank_id;
@@ -35,15 +37,12 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 lef
     u16 adsr2;
     s32 scaled_left;
     s32 scaled_right;
-    s16 bank_index;
-    entry_index = 0;
     used_programs = 0;
-    program_id = bank_program & 0x7F;
-    bank_index = bank_program >> 8;
+    program_id = bank_program & VAB_PROGRAM_MASK;
+    bank_id = bank_program >> 8;
     audio_update_guard = 1;
-    bank_header = audio_bank_slots[bank_index].source;
-    bank_id = bank_index;
-    bank_data = bank_header;
+    bank_header = audio_bank_slots[bank_id].source;
+    bank_data = audio_bank_slots[bank_id].source;
     for (entry_index = 0; entry_index < program_id; entry_index++) {
         if (bank_data->programs[entry_index].tones != 0) {
             used_programs++;
@@ -96,16 +95,12 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 lef
                 entry_index = 0;
                 sample_offset = 0;
                 bank_bytes = audio_bank_slots[bank_id].source;
-                sample_sizes = (u16 *)((bank_bytes + (bank_header->header.ps << 9))
+                sample_sizes = (u16 *)((bank_bytes + (bank_header->ps << 9))
                     + sizeof(SoundBankData));
                 sample_id = tone->vag;
-                if (sample_id > 0) {
-                    do {
-                        sample_offset += *sample_sizes;
-                        sample_sizes += 1;
-                        entry_index += 1;
-                    }
-                    while (entry_index < sample_id);
+                while (entry_index < sample_id) {
+                    sample_offset += *sample_sizes++;
+                    entry_index++;
                 }
                 sample_offset <<= 3;
                 voice_req.mask = SPU_VOICE_VOLL | SPU_VOICE_VOLR | SPU_VOICE_VOLMODEL | SPU_VOICE_VOLMODER | SPU_VOICE_NOTE |
@@ -181,7 +176,7 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 lef
                     voice_req.sample_note = (tone->center << 8) | tone->shift;
                 }
                 SpuSetKeyOnWithAttr(&voice_req);
-                if ((tone->mode & 4) || (force_effect != 0)) {
+                if ((tone->mode & 4) || (force_reverb != 0)) {
                     SpuSetReverbVoice(SPU_ON, audio_voice_masks[voice_slot]);
                 }
                 else {

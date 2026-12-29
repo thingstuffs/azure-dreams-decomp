@@ -6,6 +6,25 @@
 /* The eight registers of one voice. */
 enum { VOLUME_LEFT, VOLUME_RIGHT, PITCH, START_ADDRESS, ADSR1, ADSR2, ENVELOPE, LOOP_ADDRESS };
 
+#define LOAD_ADSR_FIELD(dst, source, bits) \
+{ \
+    (dst) = (source); \
+    if ((dst) >= (1 << (bits))) { \
+        (dst) = (1 << (bits)) - 1; \
+    } \
+}
+
+#define CLAMP_SWEEP_VOLUME(level, sweep, sample) \
+{ \
+    if ((sweep) != 0) { \
+        if ((sample) >= 0x80) { \
+            (level) = 0x7F; \
+        } else if ((sample) < 0) { \
+            (level) = 0; \
+        } \
+    } \
+}
+
 /* Sets the attributes that mask names, all of them for a mask of zero, in every voice whose bit is set. */
 void SpuSetVoiceAttr(SpuVoiceAttr *attr)
 {
@@ -16,7 +35,7 @@ void SpuSetVoiceAttr(SpuVoiceAttr *attr)
     s32 volume;
     s32 mode;
     s32 rate_mode;
-    u16 rate;
+    u16 field;
     u16 value;
     volatile s32 step;
     volatile s32 wait;
@@ -65,13 +84,7 @@ void SpuSetVoiceAttr(SpuVoiceAttr *attr)
                         break;
                     }
                 }
-                if (mode != 0) {
-                    if (attr->volume.left >= 0x80) {
-                        volume = 0x7F;
-                    } else if (attr->volume.left < 0) {
-                        volume = 0;
-                    }
-                }
+                CLAMP_SWEEP_VOLUME(volume, mode, attr->volume.left);
                 _spu_RXX[base + VOLUME_LEFT] = volume | mode;
             }
             if (all || (mask & SPU_VOICE_VOLR)) {
@@ -102,13 +115,7 @@ void SpuSetVoiceAttr(SpuVoiceAttr *attr)
                         break;
                     }
                 }
-                if (mode != 0) {
-                    if (attr->volume.right >= 0x80) {
-                        volume = 0x7F;
-                    } else if (attr->volume.right < 0) {
-                        volume = 0;
-                    }
-                }
+                CLAMP_SWEEP_VOLUME(volume, mode, attr->volume.right);
                 _spu_RXX[base + VOLUME_RIGHT] = volume | mode;
             }
             if (all || (mask & SPU_VOICE_WDSA)) {
@@ -124,10 +131,7 @@ void SpuSetVoiceAttr(SpuVoiceAttr *attr)
                 _spu_RXX[base + ADSR2] = attr->adsr2;
             }
             if (all || (mask & SPU_VOICE_ADSR_AR)) {
-                rate = attr->ar;
-                if (rate >= 0x80) {
-                    rate = 0x7F;
-                }
+                LOAD_ADSR_FIELD(field, attr->ar, 7);
                 rate_mode = 0;
                 if (all || (mask & SPU_VOICE_ADSR_AMODE)) {
                     if (attr->a_mode == SPU_VOICE_EXPIncN) {
@@ -136,24 +140,18 @@ void SpuSetVoiceAttr(SpuVoiceAttr *attr)
                 }
                 value = _spu_RXX[base + ADSR1];
                 value &= 0xFF;
-                value |= ((rate | rate_mode) << 8);
+                value |= ((field | rate_mode) << 8);
                 _spu_RXX[base + ADSR1] = value;
             }
             if (all || (mask & SPU_VOICE_ADSR_DR)) {
-                rate = attr->dr;
-                if (rate >= 0x10) {
-                    rate = 0xF;
-                }
+                LOAD_ADSR_FIELD(field, attr->dr, 4);
                 value = _spu_RXX[base + ADSR1];
                 value &= 0xFF0F;
-                value |= (rate << 4);
+                value |= (field << 4);
                 _spu_RXX[base + ADSR1] = value;
             }
             if (all || (mask & SPU_VOICE_ADSR_SR)) {
-                rate = attr->sr;
-                if (rate >= 0x80) {
-                    rate = 0x7F;
-                }
+                LOAD_ADSR_FIELD(field, attr->sr, 7);
                 rate_mode = 0x100;
                 if (all || (mask & SPU_VOICE_ADSR_SMODE)) {
                     switch (attr->s_mode) {
@@ -170,38 +168,29 @@ void SpuSetVoiceAttr(SpuVoiceAttr *attr)
                 }
                 value = _spu_RXX[base + ADSR2];
                 value &= 0x3F;
-                value |= ((rate | rate_mode) << 6);
+                value |= ((field | rate_mode) << 6);
                 _spu_RXX[base + ADSR2] = value;
             }
             if (all || (mask & SPU_VOICE_ADSR_RR)) {
-                rate = attr->rr;
-                if (rate >= 0x20) {
-                    rate = 0x1F;
-                }
+                LOAD_ADSR_FIELD(field, attr->rr, 5);
                 rate_mode = 0;
                 if (all || (mask & SPU_VOICE_ADSR_RMODE)) {
-                    switch (attr->r_mode) {
-                    case SPU_VOICE_LINEARDecN:
+                    if (attr->r_mode == SPU_VOICE_LINEARDecN) {
                         rate_mode = 0;
-                        break;
-                    case SPU_VOICE_EXPDec:
+                    } else if (attr->r_mode == SPU_VOICE_EXPDec) {
                         rate_mode = 0x20;
-                        break;
                     }
                 }
                 value = _spu_RXX[base + ADSR2];
                 value &= 0xFFC0;
-                value |= (rate | rate_mode);
+                value |= (field | rate_mode);
                 _spu_RXX[base + ADSR2] = value;
             }
             if (all || (mask & SPU_VOICE_ADSR_SL)) {
-                rate = attr->sl;
-                if (rate >= 0x10) {
-                    rate = 0xF;
-                }
+                LOAD_ADSR_FIELD(field, attr->sl, 4);
                 value = _spu_RXX[base + ADSR1];
                 value &= 0xFFF0;
-                value |= rate;
+                value |= field;
                 _spu_RXX[base + ADSR1] = value;
             }
         }

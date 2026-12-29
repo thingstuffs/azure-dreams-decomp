@@ -5,6 +5,7 @@
 #include "common.h"
 #include "shared/object_node.h"
 #include "shared/audio_commands.h"
+#include "shared/monster_ids.h"
 /* Rotating sprites, vertical motion, ring rendering, and staged particle bursts and impacts. */
 #include "dungeon/effect/particle/create_randomly_rotated_sprite_object.h"
 #include "shared/sprite_frame_state.h"
@@ -24,9 +25,11 @@
 #include "shared/dir_step.h"
 #include "shared/entity.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "engine/entity.h"
 void (*const dungeon_18b2800_entry)(LaunchedProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = update_dearock_spell;
 
-/* Advance motion and rotation, then set completion flags when the timer exceeds its limit. */
+/* Move and spin the sprite, doubling its upward speed on the first eight ticks. Mark it for removal once the timer
+ * exceeds the limit. */
 void spin_sprite_and_accelerate_upward(AcceleratingSpinSpriteBody *spin, ObjectPosition *motion, SpriteFrameState *sprite) {
     spin->spell->child_updates++;
     motion->x.v += motion->velocity_x.v;
@@ -44,33 +47,33 @@ void spin_sprite_and_accelerate_upward(AcceleratingSpinSpriteBody *spin, ObjectP
 
 
 /* Create an object with a randomly rotated sprite and initialize its copied data. */
-void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *spell, ObjectPosition *origin, s16 state_value)
+void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *spell, ObjectPosition *origin, s16 tick_limit)
 {
     ObjectNodeHeader *obj;
-    AcceleratingSpinSpriteBody *state;
+    AcceleratingSpinSpriteBody *spin;
     SpriteFrameState *sprite;
-    ObjectPosition *dst_data;
+    ObjectPosition *position;
     s32 random_rotation;
 
     obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (obj != 0) {
         obj->update_callback = spin_sprite_and_accelerate_upward;
-        state = NODE_BODY(obj);
-        state->spell = spell;
-        state->timer = 0;
-        state->limit = state_value;
+        spin = NODE_BODY(obj);
+        spin->spell = spell;
+        spin->timer = 0;
+        spin->limit = tick_limit;
 
         sprite = obj->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->source = accelerating_spin_sprite_source;
         random_rotation = rand();
-        sprite->angle_z = random_rotation % 0x1000;
+        sprite->angle_z = random_rotation % ANGLE_FULL_TURN;
         sprite->scale_x = sprite->scale_y = ONE / 2;
 
         register_node(obj, project_sprite_chain);
-        dst_data = obj->position;
-        *dst_data = *origin;
-        dst_data->velocity_z.v = WORLD_UNITS(-1);
+        position = obj->position;
+        *position = *origin;
+        position->velocity_z.v = WORLD_UNITS(-1);
         return obj;
     }
     return 0;
@@ -81,16 +84,16 @@ void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *spell, 
 void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_state, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     LaunchedProjectileSpellBody *owner;
-    s32 total;
-    s32 increment;
+    s32 current_z;
+    s32 velocity_z;
 
     owner = step_state->owner;
     owner->child_updates += 1;
     step_state->update_count++;
 
-    total = motion->z.v;
-    increment = motion->velocity_z.v;
-    motion->z.v = total + increment;
+    current_z = motion->z.v;
+    velocity_z = motion->velocity_z.v;
+    motion->z.v = current_z + velocity_z;
     if (step_state->update_count < 8) {
         motion->velocity_z.v *= 2;
     }
@@ -108,19 +111,19 @@ void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_
 
 
 /* Creates a sprite object with initialized state and a copied, adjusted transform. */
-void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, ObjectPosition *source_transform, s16 variant) {
+void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, ObjectPosition *source_transform, s16 update_limit) {
     ObjectPosition *transform;
     SpriteFrameState *sprite;
     ObjectNodeHeader *object;
-    VerticalAccelerationSpriteBody *state;
+    VerticalAccelerationSpriteBody *body;
 
     object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         object->update_callback = accelerate_and_expire_animated_sprite;
-        state = NODE_BODY(object);
-        state->owner = owner;
-        state->update_count = 0;
-        state->update_limit = variant;
+        body = NODE_BODY(object);
+        body->owner = owner;
+        body->update_count = 0;
+        body->update_limit = update_limit;
         sprite = object->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(sprite, &wall_of_fire_sprite_entries, 0);
@@ -149,7 +152,8 @@ s32 draw_expanding_red_ring(TimedTransformCopyEffectBody *effect, ObjectPosition
 {
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     GpuContext *initial_context;
-    s32 base_height;
+    s32 frame;
+    s32 end_y_offset;
     s32 radius;
     s32 segment;
     s32 angle_step;
@@ -161,10 +165,10 @@ s32 draw_expanding_red_ring(TimedTransformCopyEffectBody *effect, ObjectPosition
     for (;;) {
         ObjectNodeHeader *next_effect;
 
-        base_height = effect->frame;
+        frame = effect->frame;
         scratch->vertices[0].vz = scratch->vertices[1].vz =
             scratch->vertices[2].vz = center->z.w.i;
-        radius = (s16)((base_height + 1) << 5);
+        radius = (s16)((frame + 1) << 5);
 
         angle_step = 0x100;
 
@@ -180,7 +184,7 @@ s32 draw_expanding_red_ring(TimedTransformCopyEffectBody *effect, ObjectPosition
             s32 angle_base;
             s32 mid_angle;
             s32 end_angle;
-            s32 height;
+            s32 fade_frame;
             s32 x_trig;
 
             render_context = ot_ctx->draw_buffer;
@@ -192,11 +196,11 @@ s32 draw_expanding_red_ring(TimedTransformCopyEffectBody *effect, ObjectPosition
             polyline->code |= GPU_CODE_SEMI_TRANS;
             angle_base = angle_step << 1;
             start_angle = segment * angle_base;
-            height = effect->frame;
+            fade_frame = effect->frame;
             polyline->g = 0;
             polyline->b = 0;
             polyline->r =
-                (-0x80 - (height << 4));
+                (-0x80 - (fade_frame << 4));
 
             x_trig = rsin(start_angle);
 
@@ -217,8 +221,8 @@ s32 draw_expanding_red_ring(TimedTransformCopyEffectBody *effect, ObjectPosition
                 (((rcos(mid_angle) >> 4) * radius) >> 8));
 
             end_y_scaled = (rcos(end_angle) >> 4) * radius;
-            base_height = end_y_scaled >> 8;
-            scratch->vertices[2].vy = center->y.w.i + base_height;
+            end_y_offset = end_y_scaled >> 8;
+            scratch->vertices[2].vy = center->y.w.i + end_y_offset;
 
             start_vertex = &scratch->vertices[0];
             mid_vertex = &scratch->vertices[1];
@@ -237,16 +241,16 @@ s32 draw_expanding_red_ring(TimedTransformCopyEffectBody *effect, ObjectPosition
 
             if (scratch->ot_index < GPU_ORDER_DEPTH_COUNT) {
                 GpuContext *draw_context;
-                DR_MODE *tpage;
+                DR_MODE *draw_mode_packet;
 
                 addPrim(scratch->ordering_table + scratch->ot_index, polyline);
 
                 draw_context = ot_ctx->draw_buffer;
-                tpage = draw_context->packetCursor;
-                draw_context->packetCursor = tpage + 1;
-                SetDrawMode(tpage, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
+                draw_mode_packet = draw_context->packetCursor;
+                draw_context->packetCursor = draw_mode_packet + 1;
+                SetDrawMode(draw_mode_packet, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
 
-                addPrim(scratch->ordering_table + scratch->ot_index, tpage);
+                addPrim(scratch->ordering_table + scratch->ot_index, draw_mode_packet);
             }
 
         }
@@ -261,36 +265,36 @@ s32 draw_expanding_red_ring(TimedTransformCopyEffectBody *effect, ObjectPosition
     return 0;
 }
 
-/* Creates an object with copied data, an adjusted field, and initialized arguments. */
-void *create_timed_red_ring(LaunchedProjectileSpellBody *object_arg, ObjectPosition *origin, s16 initial_value, s16 field_delta) {
+/* Creates a red ring at the origin, moved in z by z_offset, that lives for frame_limit updates. */
+void *create_timed_red_ring(LaunchedProjectileSpellBody *owner, ObjectPosition *origin, s16 frame_limit, s16 z_offset) {
     ObjectNodeHeader *object;
     TimedTransformCopyEffectBody *body;
-    ObjectPosition *data;
+    ObjectPosition *position;
 
     object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
 
     if (object != NULL) {
         object->update_callback = expire_counted_child_effect;
         body = NODE_BODY(object);
-        body->linked_counter = object_arg;
+        body->linked_counter = owner;
         body->frame = 0;
-        body->frame_limit = initial_value;
-        data = object->position;
-        *data = *origin;
-        data->z.w.i += field_delta;
+        body->frame_limit = frame_limit;
+        position = object->position;
+        *position = *origin;
+        position->z.w.i += z_offset;
         register_node(object, draw_expanding_red_ring);
     } else {
         return NULL;
     }
     return object;
 }
-   /* Advance the object counters, apply the initial frame offset, and flag completion. */
+   /* Animates the burst, adds a red ring on each of the first four updates and removes it past its limit. */
 void animate_sprite_and_emit_red_rings(AnimatedSpriteBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 frame;
-    LaunchedProjectileSpellBody *object;
+    LaunchedProjectileSpellBody *owner;
 
-    object = body->counter_state;
-    object->child_updates++;
+    owner = body->counter_state;
+    owner->child_updates++;
     body->update_count++;
     advance_sprite_animation_and_textures(sprite);
     frame = body->update_count;
@@ -313,38 +317,38 @@ void step_sprite_height_and_animation(AnimatedSpriteBurstBody *body, ObjectPosit
 }
 
 /* Spawns a primary effect and eight randomly offset particles from the supplied data. */
-void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPosition *origin, s16 status_param) {
+void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPosition *origin, s16 update_limit) {
     SpriteFrameState *sprite;
-    ObjectPosition *payload;
+    ObjectPosition *position;
     ObjectNodeHeader *effect;
-    AnimatedSpriteBurstBody *status;
+    AnimatedSpriteBurstBody *body;
     s32 brightness;
     s32 particle_index;
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
-        status = NODE_BODY(effect);
+        body = NODE_BODY(effect);
         effect->update_callback = animate_sprite_and_emit_red_rings;
-        status->counter_state = source;
-        status->update_count = 0;
-        status->update_limit = status_param;
+        body->counter_state = source;
+        body->update_count = 0;
+        body->update_limit = update_limit;
         sprite = effect->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(sprite, &wall_of_fire_sprite_entries, 0);
         sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
         register_node(effect, project_sprite_chain);
-        payload = effect->position;
-        *payload = *origin;
-        create_timed_red_ring(source, payload, 8, -0x40);
+        position = effect->position;
+        *position = *origin;
+        create_timed_red_ring(source, position, 8, -0x40);
     }
     for (particle_index = 0; particle_index < 8; particle_index++) {
         effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
-        status = NODE_BODY(effect);
+        body = NODE_BODY(effect);
         if (effect != NULL) {
             effect->update_callback = step_sprite_height_and_animation;
             brightness = COLOR_NEUTRAL_LEVEL;
-            status->counter_state = source;
-            status->update_count = 0;
-            status->update_limit = status_param;
+            body->counter_state = source;
+            body->update_count = 0;
+            body->update_limit = update_limit;
             sprite = effect->sprite;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
             select_record_entry_and_value(sprite, &animated_sprite_burst_frames, 0);
@@ -352,16 +356,16 @@ void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPos
             sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
             sprite->tpage_abr |= BLEND_ADD_QUARTER;
             register_node(effect, project_sprite_chain);
-            payload = effect->position;
-            *payload = *origin;
-            payload->x.w.i += (rsin(rand()) * 2) >> 8;
-            payload->y.w.i += (rcos(rand()) * 2) >> 8;
+            position = effect->position;
+            *position = *origin;
+            position->x.w.i += (rsin(rand()) * 2) >> 8;
+            position->y.w.i += (rcos(rand()) * 2) >> 8;
         }
     }
 }
 
 
-/* spell.phase of the spell that creates an actor on a tile. */
+/* spell.phase of the Dearock spell, which puts a Wall of Fire on the tile ahead of the player. */
 enum WallOfFireSpellPhase {
     WALL_OF_FIRE_SPELL_BEGIN = 0, /* set up, turn the caster toward the tile ahead of the player */
     WALL_OF_FIRE_SPELL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then choose the tile */
@@ -373,28 +377,24 @@ enum WallOfFireSpellPhase {
     WALL_OF_FIRE_SPELL_FLY_IN_VAIN = 7, /* fly there without creating an actor: the tile cannot take one, or the limit is reached */
 };
 
-/* Updates the effect's launch, travel, impact, and cleanup states. */
-void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosition *effect_motion, SpriteFrameState *color_part)
+/* Runs the fire wall spell: flies to the tile ahead of the player and raises a wall of fire there, unless the tile
+ * cannot take one or the limit is reached. */
+void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosition *effect_motion, SpriteFrameState *effect_sprite)
 {
     ActorRecord *owner;
-    ObjectNodeHeader *owner_data;
-    SpriteFrameState *owner_node;
+    ObjectNodeHeader *owner_header;
+    SpriteFrameState *owner_sprite;
     ObjectPosition *owner_motion;
     LaunchedEffectScratch scratch;
     SpriteFrameState *origin;
     s32 target_z;
-    s32 direction_bits;
     s32 state_id;
     s32 source_z;
     ObjectPosition *target_pos;
-    ActorRecord *spawned_effect;
-    SpriteFrameState *node;
+    ActorRecord *spawned_actor;
+    SpriteFrameState *aiming_sprite;
     u32 offset;
     ActorRecord *height_node;
-    s32 tile_coord;
-    s32 delta_x;
-    s32 delta_y;
-    s32 delta_z;
 
     effect_state->timer++;
     state_id = effect_state->spell.phase;
@@ -402,34 +402,34 @@ void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosit
     switch (state_id) {
     case WALL_OF_FIRE_SPELL_BEGIN:
         origin = &reference_tile_object;
-        node = NODE_HEADER(owner)->sprite;
+        aiming_sprite = NODE_HEADER(owner)->sprite;
         offset = FACING_DIRECTION(primary_actor_record->creature.facing);
 
         owner->creature.facing = get_rounded_facing_and_rounding_flag(
-            node->tile_x, node->tile_y,
+            aiming_sprite->tile_x, aiming_sprite->tile_y,
             origin->tile_x + dir_step_x[offset],
             origin->tile_y + dir_step_y[offset], &scratch.facing_flags);
         effect_state->timer = 0;
         effect_state->spell.phase++;
         effect_state->direction = FACING_DIRECTION(owner->creature.facing);
         effect_state->spawn_kind = 0;
-        color_part->color.word = COLOR_NEUTRAL;
+        effect_sprite->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
     case WALL_OF_FIRE_SPELL_AT_CASTER:
-        owner_data = NODE_HEADER(owner);
-        owner_node = owner_data->sprite;
-        if (get_sprite_attachment_offset(owner_node->source, owner_node, &scratch.probe, 0) == 0) {
-            if (!(owner_data->sprite->flags & SPRITE_OFFSCREEN)) {
+        owner_header = NODE_HEADER(owner);
+        owner_sprite = owner_header->sprite;
+        if (get_sprite_attachment_offset(owner_sprite->source, owner_sprite, &scratch.probe, 0) == 0) {
+            if (!(owner_header->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
         }
-        owner_motion = owner_data->position;
+        owner_motion = owner_header->position;
         effect_motion->x.w.i = owner_motion->x.w.i;
         effect_motion->y.w.i = owner_motion->y.w.i;
         source_z = (u16)owner_motion->z.w.i;
         effect_motion->z.w.i = source_z;
-        if (!(owner_data->sprite->flags & SPRITE_OFFSCREEN)) {
+        if (!(owner_header->sprite->flags & SPRITE_OFFSCREEN)) {
             effect_motion->x.w.i += scratch.probe.vx;
             effect_motion->y.w.i += scratch.probe.vy;
             effect_motion->z.w.i += scratch.probe.vz;
@@ -442,43 +442,32 @@ void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosit
         target_pos = &scratch.target;
         /* BUG: `|` where `&` was meant, so the test is always true and the flag is never
          * consulted. Retail compiles it as written. */
-        if ((owner_data->flags | NODE_EFFECT_STRUCK) != 0) {
-            short *x_table;
-            short *y_table;
-            SpriteFrameState *position_base = &reference_tile_object;
+        if ((owner_header->flags | NODE_EFFECT_STRUCK) != 0) {
             ActorRecord *direction_node = primary_actor_record;
 
-            x_table = dir_step_x;
-            direction_bits = (u16)direction_node->creature.facing;
-            effect_state->x = position_base->tile_x +
-                x_table[FACING_DIRECTION(direction_bits)];
-            y_table = dir_step_y;
-            direction_bits = (u16)direction_node->creature.facing;
-            effect_state->y = position_base->tile_y +
-                y_table[FACING_DIRECTION(direction_bits)];
+            effect_state->x = reference_tile_object.tile_x + dir_step_x[FACING_DIRECTION(direction_node->creature.facing)];
+            effect_state->y = reference_tile_object.tile_y + dir_step_y[FACING_DIRECTION(direction_node->creature.facing)];
         } else {
             effect_state->x = reference_tile_object.tile_x + dir_step_x[effect_state->direction];
             effect_state->y = reference_tile_object.tile_y + dir_step_y[effect_state->direction];
         }
 
-        tile_coord = effect_state->x;
-        target_pos->x.w.i = tile_center(tile_coord);
-        tile_coord = effect_state->y;
+        target_pos->x.w.i = tile_center(effect_state->x);
         height_node = primary_actor_record;
-        target_pos->y.w.i = tile_center(tile_coord);
-        target_pos->z.w.i = height_node->creature.ground_height - 0x20;
+        target_pos->y.w.i = tile_center(effect_state->y);
+        target_pos->z.w.i = height_node->creature.ground_height - HEIGHT_STEP;
         target_pos->z.w.i = get_surface_height_at_record(target_pos);
         effect_state->z = target_pos->z.w.i;
         get_offset_map_cell_value_and_flags(effect_state->x - 1, effect_state->y, 0, &scratch.map_flags);
         if ((scratch.map_flags & TILE_OCCUPANT_COUNT_MASK) != 0 ||
-            (target_z = target_pos->z.w.i) > 0x200 ||
+            (target_z = target_pos->z.w.i) > TERRAIN_NO_FLOOR ||
             is_position_blocked_or_without_floor(target_pos->x.w.i, target_pos->y.w.i, target_z) != 0 ||
             increment_bounded_counter() == 0) {
             effect_state->spell.phase = WALL_OF_FIRE_SPELL_FLY_IN_VAIN;
         } else {
             /* BUG: `|` where `&` was meant, so the test is always false and the flag is never
              * consulted. Retail compiles it as written. */
-            if ((owner_data->flags | NODE_EFFECT_STRUCK) == 0) {
+            if ((owner_header->flags | NODE_EFFECT_STRUCK) == 0) {
                 effect_state->spawn_kind = 2;
             } else {
                 effect_state->spawn_kind = 1;
@@ -486,17 +475,10 @@ void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosit
             effect_state->spell.phase++;
         }
 
-        delta_x = target_pos->x.w.i - effect_motion->x.w.i;
-        delta_x = abs(delta_x);
-        scratch.probe.vx = delta_x;
-        delta_y = target_pos->y.w.i - effect_motion->y.w.i;
-        delta_y = abs(delta_y);
-        scratch.probe.vy = delta_y;
-
-        delta_z = target_pos->z.w.i;
-        delta_z -= effect_motion->z.w.i;
-        delta_z = abs(delta_z);
-        scratch.probe.vz = delta_z;
+        /* The probe records travel distances even though the flight lasts a fixed 12 ticks. */
+        scratch.probe.vx = abs(target_pos->x.w.i - effect_motion->x.w.i);
+        scratch.probe.vy = abs(target_pos->y.w.i - effect_motion->y.w.i);
+        scratch.probe.vz = abs(target_pos->z.w.i - effect_motion->z.w.i);
         effect_state->duration = 12;
         effect_motion->velocity_x.v = (target_pos->x.v - effect_motion->x.v) / effect_state->duration;
         effect_motion->velocity_y.v = (target_pos->y.v - effect_motion->y.v) / effect_state->duration;
@@ -543,25 +525,25 @@ void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosit
             break;
         }
         if (effect_state->spawn_kind != 0) {
-            s32 strength;
-            s16 clamped_strength;
-            u32 effect_id;
+            s32 rolled_hp;
+            s16 capped_hp;
+            u32 spell_variant;
             s32 variation;
 
-            spawned_effect = create_wall_of_fire_actor(effect_state->spawn_kind, effect_state->x, effect_state->y, effect_state->z);
-            func_80042640(spawned_effect, 51);
+            spawned_actor = create_wall_of_fire_actor(effect_state->spawn_kind, effect_state->x, effect_state->y, effect_state->z);
+            init_monster_from_stats(spawned_actor, MONSTER_WALL_OF_FIRE);
             variation = generate_random_value();
-            effect_id = effect_state->spell.variant;
-            strength = effect_id >> 1;
-            strength += effect_id << 1;
-            strength += variation & 3;
-            strength += 16;
-            clamped_strength = strength;
-            if (strength >= 256) {
-                clamped_strength = 255;
+            spell_variant = effect_state->spell.variant;
+            rolled_hp = spell_variant >> 1;
+            rolled_hp += spell_variant << 1;
+            rolled_hp += variation & 3;
+            rolled_hp += 16;
+            capped_hp = rolled_hp;
+            if (rolled_hp >= 256) {
+                capped_hp = 255;
             }
-            spawned_effect->creature.hp = clamped_strength;
-            spawned_effect->creature.max_hp = clamped_strength;
+            spawned_actor->creature.hp = capped_hp;
+            spawned_actor->creature.max_hp = capped_hp;
         }
         effect_state->timer = 0;
         effect_state->spell.phase++;

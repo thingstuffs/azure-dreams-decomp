@@ -3,10 +3,10 @@
 #include "shared/sprite_part_command.h"
 
 #include "common.h"
+#include "dungeon/item/slot_view_marker.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "sdk/libgpu_types.h"
-
 
 
 void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -15,9 +15,9 @@ void update_sleeping_hovering_monster(ActorRecord *actor, ObjectPosition *positi
 void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-void advance_kewne_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_kewne_lunge_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-void dispatch_kewne_actions(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
+void dispatch_kewne_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Directional frame entries; the full allocation extent is not inferred. */
 extern u8 kewne_direction_frames[];
@@ -38,26 +38,17 @@ typedef struct KewneEllipseEffect {
     ObjectPosition *source_position;
 } KewneEllipseEffect;
 
-/* The ellipse spawns these sprites with a direction and a decaying speed. */
-typedef struct KewneMotionSprite {
-    /* PAD: Bytes 0x00-0x13, 0x16-0x31 keep the body layout. Nothing uses them after the node is cleared. */
-    u8 pad_00[0x14];
-    s16 direction;
-    u8 pad_16[0x1C];
-    s16 speed;
-} KewneMotionSprite;
-
-/* Draw area and ellipse centre, prepared in the first update of the ring effect. texture_u and texture_v hold the
- * centre of the ellipses in that area, not a texture position. */
+/* Draw area and ellipse centre, prepared in the first update of the ring effect. center_x and center_y are the
+ * centre of the ellipses in drawing coordinates, not a texture position. */
 typedef struct EllipseDrawRegion {
     RECT area;
     s16 center_x;
     s16 center_y;
 } EllipseDrawRegion;
 
-void advance_directional_effect_motion(KewneMotionSprite *state, ObjectPosition *position);
+void advance_directional_effect_motion(ReverseDirectionParticleBody *particle, ObjectPosition *position);
 void spawn_randomized_motion_sprite(struct ObjectNodeHeader *parent, s16 direction, s32 color);
-void update_ellipse_ring_effect(KewneEllipseEffect *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_ellipse_ring_effect(KewneEllipseEffect *ring, ObjectPosition *position, SpriteFrameState *sprite);
 
 void create_ellipse_ring_effect(struct ObjectNodeHeader *parent, s16 *source_facing, u8 *source_phase);
 void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
@@ -96,7 +87,7 @@ extern u8 kewne_defeat_direction_frames[];
 extern u8 kewne_ellipse_attack_rise_direction_frames[8];
 extern u8 kewne_ellipse_attack_strike_direction_frames[8];
 extern u16 kewne_spell_id_and_combined_flag;
-extern u8 kewne_leap_attack_direction_frames[];
+extern u8 kewne_lunge_attack_direction_frames[];
 extern SpritePartCommand kewne_linked_child_sprite_source[1];
 extern u8 kewne_linked_ellipse_parameters[12];
 extern u8 kewne_trail_attack_leap_direction_frames[];
@@ -124,9 +115,7 @@ void func_80174890(struct ActorRecord *, struct ObjectPosition *, struct SpriteF
 void func_80174520(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 void func_8017412C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 void func_80173F28(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-void update_kewne_uncached_parent_motion(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 void func_80174218(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
-void update_killer_parent_motion(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 void func_80173D10(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 void func_80174250(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
 void func_801737B8(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
@@ -142,7 +131,7 @@ void create_parent_attached_effect(struct ObjectNodeHeader *, s16 *, u8 *);
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum KewneState {
     KEWNE_STATE_ELLIPSE_ATTACK = 0x17, /* rise with an ellipse ring, dive at the tile ahead and return */
-    KEWNE_STATE_LEAP_ATTACK = 0x18, /* lunge along the floor at the tile ahead and slide back */
+    KEWNE_STATE_LUNGE_ATTACK = 0x18, /* lunge along the floor at the tile ahead and slide back */
     KEWNE_STATE_IDLE_TURN = 0x19, /* turn on the spot when the player has stood in the idle pose */
 };
 
@@ -164,5 +153,9 @@ enum KewneEllipseAttackPhase {
     KEWNE_ELLIPSE_ATTACK_GLIDE_BACK = 4, /* slow down on the way back */
     KEWNE_ELLIPSE_ATTACK_FINISH = 5, /* wait for tick 7 (off screen go on at once), then stop at the tile centre, spend MP, give control back */
 };
+
+struct LinkedParticleEffectBody;
+/* Linked copy of advance_linked_particle_effect_state. */
+void func_801756D4(struct LinkedParticleEffectBody *);
 
 #endif

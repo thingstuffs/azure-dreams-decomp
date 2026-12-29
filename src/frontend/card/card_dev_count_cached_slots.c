@@ -5,14 +5,14 @@
 s32 card_dev_count_cached_slots(void) {
     s32 count;
     s32 index;
-    s32 slot_head;
+    s32 marker;
 
     count = 0;
     index = 0;
     do {
-        slot_head = card_slot_header_cache[index].marker;
+        marker = card_slot_header_cache[index].marker;
         index++;
-        if (slot_head != 0) {
+        if (marker != 0) {
             count++;
         }
     } while (index < 5);

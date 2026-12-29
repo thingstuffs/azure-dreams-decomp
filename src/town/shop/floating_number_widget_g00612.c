@@ -8,6 +8,9 @@
 #include "engine/resource.h"
 #include "frontend/libcard.h"
 
+enum { MONEY_WIDGET_LABEL = 3 };
+enum { MONEY_WIDGET_PART_COUNT = 4 };
+
 /*
  * Sets up the money widget: places the heading, the value's frame, the money label and the amount, and shows the town
  * money.
@@ -22,9 +25,9 @@ void initialize_panel_content_and_positions(FloatingNumberWidgetBody *widget)
     widget->parts[1]->position->x = 0;
     widget->parts[1]->position->y = 0xF;
 
-    widget->parts[3]->handler = decode_fullwidth_text(widget->label_buffer, money_label_text, 0);
-    widget->parts[3]->position->x = 0x43;
-    widget->parts[3]->position->y = 0x88;
+    widget->parts[MONEY_WIDGET_LABEL]->handler = decode_fullwidth_text(widget->label_buffer, money_label_text, 0);
+    widget->parts[MONEY_WIDGET_LABEL]->position->x = 0x43;
+    widget->parts[MONEY_WIDGET_LABEL]->position->y = 0x88;
 
     widget->parts[2]->position->x = 0x67;
     widget->parts[2]->position->y = 0x88;
@@ -33,7 +36,7 @@ void initialize_panel_content_and_positions(FloatingNumberWidgetBody *widget)
     func_800B18F8(&widget->text_buffer->frame);
 }
 
-/* Stores the creator's node and the target x position in the widget body. */
+/* Store the supplied owner, which can be null, and the floating number widget's target X. */
 void set_widget_owner_and_target_x(FloatingNumberWidgetBody *widget, ObjectNodeHeader *owner, s32 target_x) {
     widget->owner = owner;
     widget->target_x = target_x;
@@ -41,8 +44,11 @@ void set_widget_owner_and_target_x(FloatingNumberWidgetBody *widget, ObjectNodeH
 
 /* Set up the object, update its embedded records, and finalize it. */
 void initialize_floating_number_widget_part(FloatingNumberWidgetBody *widget, ObjectNodeHeader *owner, s32 x, s32 y) {
+    MenuPartCoordinate part_y;
+
+    part_y.value = y;
     set_widget_owner_and_target_x(widget, owner, x);
-    init_display_blocks_at_position(&widget->display_part, &widget->display_block, &widget->display_vector, x, y);
+    init_display_blocks_at_position(&widget->display_part, &widget->display_block, &widget->display_vector, x, part_y);
     initialize_panel_content_and_positions(widget);
 }
 
@@ -57,9 +63,9 @@ void initialize_four_anchored_nodes(FloatingNumberWidgetBody *widget)
 
     node_index = 0;
     vector = &widget->display_vector;
-    while (node_index < 4) {
+    while (node_index < MONEY_WIDGET_PART_COUNT) {
         widget->parts[node_index] = &widget->part_records[node_index];
-        widget->parts[node_index]->position = &widget->part_blocks[node_index].display;
+        widget->parts[node_index]->position = &widget->part_blocks[node_index].fields;
         part = widget->parts[node_index];
         first_word = display_block_defaults.words[0];
         part->vector = vector;
@@ -71,22 +77,23 @@ void initialize_four_anchored_nodes(FloatingNumberWidgetBody *widget)
     }
 }
 
-/* Create an object with two buffers and initialize its state and position. */
+/* Create a floating number widget; if its buffers cannot be allocated the node is marked for removal but still
+ * returned. */
 ObjectNodeHeader *create_floating_number_widget(ObjectNodeHeader *owner, s32 x, s32 y)
 {
     ObjectNodeHeader *object;
     FloatingNumberWidgetBody *widget;
-    void *second_buffer;
+    void *label_buffer;
     u32 global_flags;
 
     object = allocate_flagged_object_node(0);
     if (object != 0) {
         widget = NODE_BODY(object);
         widget->text_buffer = allocate_node_body(0xCC);
-        second_buffer = allocate_node_body(0xCC);
-        widget->label_buffer = second_buffer;
+        label_buffer = allocate_node_body(0xCC);
+        widget->label_buffer = label_buffer;
 
-        if (widget->text_buffer != 0 && second_buffer != 0) {
+        if (widget->text_buffer != 0 && label_buffer != 0) {
             object->sprite = (SpriteFrameState *)&widget->display_part;
             initialize_four_anchored_nodes(widget);
             widget->display_part.next = link_save_heading_draw_nodes(widget->parts);

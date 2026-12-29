@@ -28,12 +28,12 @@
 
 void (*const dungeon_1870800_entry)(TimedSpellBody *, ObjectPosition *, SpriteFrameState *) = update_nearise_spell;
 
-/* SpellEffectHeader.phase of update_ground_trail_strike_spell. */
+/* SpellEffectHeader.phase of update_nearise_spell. */
 enum TrailStrikePhase {
     TRAIL_STRIKE_WAIT_RELEASE = 0, /* wait until the caster lets the spell go, then aim */
     TRAIL_STRIKE_ADVANCE = 1, /* a sprite on the ground every tick; at the target a large one and the sparks; without a target go to WAIT_PARTS */
-    TRAIL_STRIKE_HIT = 2, /* hit the target after four ticks */
-    TRAIL_STRIKE_WAIT_PARTS = 3, /* wait until no part is left, then remove */
+    TRAIL_STRIKE_HIT = 2, /* hit the target after four ticks, or at once if it and the spell were off screen */
+    TRAIL_STRIKE_WAIT_PARTS = 3, /* wait until the count has run out and no part reports, then remove */
 };
 
 /* Emits a ground-following particle trail and target burst, applies the attack, and waits for effect
@@ -42,48 +42,44 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
 {
     s32 step_x;
     s32 step_y;
-    s32 state;
+    s32 distance_y;
+    s32 pixel_step;
+    s32 start_ticks;
+    s32 tile_offset;
     s32 mode;
-    void (*update_particle)(ParticleEffect *, ObjectPosition *, SpriteFrameState *);
     s32 tiles_ahead;
     s32 off_x;
     s32 off_y;
-    s32 facing_shift;
-    s32 dx;
+    s32 direction_y_or_count;
+    s32 x_or_count;
     u32 magnitude;
     s32 tile_x;
     s32 tile_y;
-    s32 color;
-    s32 coordinate;
     void *commands;
-    u32 tile_step_x;
+    u32 tile_x_or_pixel_y;
     s32 tile_step_y;
     s32 pixel_step_x;
     s16 timer;
-    u16 flags;
     s16 ground_height;
     ActorRecord *caster_data;
     SpriteFrameState *caster_sprite;
     ObjectNodeHeader *caster_node;
     /* The caster header supplies the ground query. Each spawn then supplies its sprite. */
-    void *node_or_sprite;
+    SpriteFrameState *particle_sprite;
     ObjectNodeHeader *obj;
     ActorRecord *target;
     ParticleEffect *effect_data;
-    /* The position of each new trail sprite. */
-    void *binding;
     SpriteFrameState *target_sprite;
-    ObjectNodeHeader *spawn_cb;
-    SpriteSourceEntry *particle_anim;
+    ObjectNodeHeader *list_anchor;
     s32 pix_x;
     s32 origin_y;
     u8 origin_x;
     s32 pix_y;
     caster_data = owner->effect.caster;
-    facing_shift = FACING_DIRECTION(caster_data->creature.facing);
+    direction_y_or_count = FACING_DIRECTION(caster_data->creature.facing);
     caster_sprite = NODE_HEADER(caster_data)->sprite;
-    step_x = dir_step_x[facing_shift];
-    step_y = dir_step_y[facing_shift];
+    step_x = dir_step_x[direction_y_or_count];
+    step_y = dir_step_y[direction_y_or_count];
     timer = owner->ticks_left - 1;
     caster_node = NODE_HEADER(caster_data);
     mode = owner->effect.phase;
@@ -103,10 +99,10 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
             off_y = 0;
             off_x = 0;
             do {
-                dx = tile_center(caster_sprite->tile_x + off_x);
-                facing_shift = tile_center(caster_sprite->tile_y + off_y);
-                probe_x = (u16)dx;
-                probe_y = (u16)facing_shift;
+                x_or_count = tile_center(caster_sprite->tile_x + off_x);
+                direction_y_or_count = tile_center(caster_sprite->tile_y + off_y);
+                probe_x = (u16)x_or_count;
+                probe_y = (u16)direction_y_or_count;
                 ground_height = sample_terrain_surface_height(probe_x, probe_y, TERRAIN_FROM_TOP);
                 if (check_enabled_neighbor_height(probe_x, probe_y, ground_height, caster_data->creature.facing,
                                        caster_data->creature.target) != 0) {
@@ -115,16 +111,13 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
                 tiles_ahead++;
                 off_y += step_y;
                 off_x += step_x;
-                if (tiles_ahead >= 2) {
-                    break;
-                }
-            } while (1);
-            dx = step_x * tiles_ahead;
-            facing_shift = step_y * tiles_ahead;
+            } while (tiles_ahead < 2);
+            x_or_count = step_x * tiles_ahead;
+            direction_y_or_count = step_y * tiles_ahead;
         } else {
             target_sprite = NODE_HEADER(target)->sprite;
-            dx = target_sprite->tile_x - caster_sprite->tile_x;
-            facing_shift = target_sprite->tile_y - caster_sprite->tile_y;
+            x_or_count = target_sprite->tile_x - caster_sprite->tile_x;
+            direction_y_or_count = target_sprite->tile_y - caster_sprite->tile_y;
             if ((target_sprite->flags & SPRITE_OFFSCREEN) &&
                 (sprite->flags & SPRITE_OFFSCREEN)) {
                 owner->effect.phase = TRAIL_STRIKE_HIT;
@@ -132,50 +125,50 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
                 return;
             }
         }
-        tiles_ahead = abs(dx);
-        state = abs(facing_shift);
-        if (tiles_ahead < state) {
-            tiles_ahead = state;
+        tiles_ahead = abs(x_or_count);
+        distance_y = abs(direction_y_or_count);
+        if (tiles_ahead < distance_y) {
+            tiles_ahead = distance_y;
         }
         magnitude = tiles_ahead * 4;
         owner->ticks_left = magnitude;
         switch (tiles_ahead) {
         case 0:
-            dx = 0;
-            facing_shift = 2;
+            x_or_count = 0;
+            direction_y_or_count = 2;
             owner->ticks_left = 0;
             break;
         case 1:
-            dx = 0;
-            facing_shift = 3;
-            state = facing_shift;
+            x_or_count = 0;
+            direction_y_or_count = 3;
+            start_ticks = direction_y_or_count;
             if (caster_data->creature.target != 0) {
-                state = 1;
+                start_ticks = 1;
             }
-            owner->ticks_left = state;
+            owner->ticks_left = start_ticks;
             break;
         default:
-            dx = 1;
-            facing_shift = 0;
+            x_or_count = 1;
+            direction_y_or_count = 0;
             owner->ticks_left -= 2;
             break;
         }
-        tile_step_x = step_x * dx;
-        state = facing_shift << 4;
-        pixel_step_x = step_x * state;
-        tile_step_y = step_y * dx;
+        tile_x_or_pixel_y = step_x * x_or_count;
+        pixel_step = direction_y_or_count << 4;
+        pixel_step_x = step_x * pixel_step;
+        tile_step_y = step_y * x_or_count;
         origin_x = caster_sprite->tile_x;
-        pix_x = (origin_x + tile_step_x) << TILE_SHIFT;
-        tile_step_x = step_y * state;
-        state = pixel_step_x + TILE_SIZE / 2;
-        pix_x += state;
+        pix_x = (origin_x + tile_x_or_pixel_y) << TILE_SHIFT;
+        tile_x_or_pixel_y = step_y * pixel_step;
+        tile_offset = pixel_step_x + TILE_SIZE / 2;
+        pix_x += tile_offset;
         motion->x.w.i = pix_x;
         origin_y = caster_sprite->tile_y;
         motion->velocity_x.w.i = step_x << 4;
         motion->velocity_y.w.i = step_y << 4;
         pix_y = (origin_y + tile_step_y) << TILE_SHIFT;
-        state = tile_step_x + TILE_SIZE / 2;
-        pix_y += state;
+        tile_offset = tile_x_or_pixel_y + TILE_SIZE / 2;
+        pix_y += tile_offset;
         motion->y.w.i = pix_y;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         owner->effect.phase++;
@@ -188,37 +181,24 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
         if (ground_height >= TERRAIN_NO_FLOOR) {
             motion->z.w.i = caster_node->position->z.w.i;
         }
-        spawn_cb = &scene_object_list_anchor;
-        obj = allocate_list_node(NODE_WITH_ANIMATION, &spawn_cb->next);
+        list_anchor = &scene_object_list_anchor;
+        obj = allocate_list_node(NODE_WITH_ANIMATION, &list_anchor->next);
         if (obj != 0) {
-            ObjectPosition *spawn_position;
-            SpriteFrameState *work;
-
             obj->update_callback = delay_and_fade_particle;
-            binding = obj->position;
-            spawn_position = binding;
-            node_or_sprite = obj->sprite;
-            work = node_or_sprite;
-            coordinate = motion->x.v;
-            spawn_position->x.v = coordinate;
-            binding = obj->position;
-            spawn_position = binding;
-            coordinate = motion->y.v;
+            particle_sprite = obj->sprite;
+            obj->position->x.v = motion->x.v;
+            obj->position->y.v = motion->y.v;
             effect_data = NODE_BODY(obj);
-            spawn_position->y.v = coordinate;
-            binding = obj->position;
-            spawn_position = binding;
-            coordinate = motion->z.v;
-            spawn_position->z.v = coordinate;
-            work->scale_x = work->scale_y = ONE;
-            work->tpage_abr = BLEND_ADD_QUARTER;
-            work->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            work->frame_entry = countdown_sprite_entries;
+            obj->position->z.v = motion->z.v;
+            particle_sprite->scale_x = particle_sprite->scale_y = ONE;
+            particle_sprite->tpage_abr = BLEND_ADD_QUARTER;
+            particle_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+            particle_sprite->frame_entry = countdown_sprite_entries;
             commands = countdown_sprite_entries->source;
-            work->frame_index = 0;
-            work->frame_ticks = 0;
-            work->color.word = 0x00C08080;
-            work->source = commands;
+            particle_sprite->frame_index = 0;
+            particle_sprite->frame_ticks = 0;
+            particle_sprite->color.word = 0x00C08080;
+            particle_sprite->source = commands;
             effect_data->owner = owner;
             effect_data->delay = rand() & 3;
             effect_data->ticks_until_fade = (rand() & 3) + 8;
@@ -234,37 +214,24 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
                 tile_y = caster_data->creature.target_tile_y;
                 motion->velocity_x.v = motion->velocity_y.v = 0;
                 motion->y.w.i = tile_center(tile_y);
-                obj = allocate_list_node(NODE_WITH_ANIMATION, &spawn_cb->next);
+                obj = allocate_list_node(NODE_WITH_ANIMATION, &list_anchor->next);
                 if (obj != 0) {
-                    ObjectPosition *spawn_position;
-                    SpriteFrameState *work;
-
                     obj->update_callback = delay_and_fade_particle;
-                    binding = obj->position;
-                    spawn_position = binding;
-                    node_or_sprite = obj->sprite;
-                    work = node_or_sprite;
-                    coordinate = motion->x.v;
-                    spawn_position->x.v = coordinate;
-                    binding = obj->position;
-                    spawn_position = binding;
-                    coordinate = motion->y.v;
+                    particle_sprite = obj->sprite;
+                    obj->position->x.v = motion->x.v;
+                    obj->position->y.v = motion->y.v;
                     effect_data = NODE_BODY(obj);
-                    spawn_position->y.v = coordinate;
-                    binding = obj->position;
-                    spawn_position = binding;
-                    coordinate = motion->z.v;
-                    spawn_position->z.v = coordinate;
-                    work->scale_x = ONE * 2;
-                    work->scale_y = ONE * 5 / 2;
-                    work->tpage_abr = BLEND_ADD;
-                    work->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                    work->frame_entry = countdown_sprite_entries;
+                    obj->position->z.v = motion->z.v;
+                    particle_sprite->scale_x = ONE * 2;
+                    particle_sprite->scale_y = ONE * 5 / 2;
+                    particle_sprite->tpage_abr = BLEND_ADD;
+                    particle_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+                    particle_sprite->frame_entry = countdown_sprite_entries;
                     commands = countdown_sprite_entries->source;
-                    work->frame_index = 0;
-                    work->frame_ticks = 0;
-                    work->color.word = 0x00606060;
-                    work->source = commands;
+                    particle_sprite->frame_index = 0;
+                    particle_sprite->frame_ticks = 0;
+                    particle_sprite->color.word = 0x00606060;
+                    particle_sprite->source = commands;
                     effect_data->owner = owner;
                     timer = owner->ticks_left;
                     effect_data->ticks_until_fade = 8;
@@ -272,33 +239,27 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
                     effect_data->state = 0;
                     effect_data->delay = timer;
                 }
-                dx = 0x3C;
-                update_particle = delay_and_fade_particle;
-                particle_anim = directional_effect_entries;
-                while (dx >= 0) {
+                x_or_count = 0x3C;
+                while (x_or_count >= 0) {
                     obj = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
                     if (obj != 0) {
-                        SpriteFrameState *work;
-                        node_or_sprite = obj->sprite;
-                        work = node_or_sprite;
-                        obj->update_callback = update_particle;
+                        particle_sprite = obj->sprite;
+                        obj->update_callback = delay_and_fade_particle;
                         obj->position->x.w.i =
                             motion->x.w.i + (rand() & 0x3F) - 0x20;
                         obj->position->y.w.i =
                             motion->y.w.i + (rand() & 0x3F) - 0x20;
                         obj->position->z.w.i =
                             motion->z.w.i - (rand() & 0x1F);
-                        color = 0x800000;
-                        work->scale_x = work->scale_y = ONE / 2;
-                        work->tpage_abr = BLEND_ADD_QUARTER;
-                        work->frame_entry = particle_anim;
-                        work->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                        commands = particle_anim->source;
-                        color |= 0x8080;
-                        work->frame_index = 0;
-                        work->frame_ticks = 0;
-                        work->color.word = color;
-                        work->source = commands;
+                        particle_sprite->scale_x = particle_sprite->scale_y = ONE / 2;
+                        particle_sprite->tpage_abr = BLEND_ADD_QUARTER;
+                        particle_sprite->frame_entry = directional_effect_entries;
+                        particle_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+                        commands = directional_effect_entries->source;
+                        particle_sprite->frame_index = 0;
+                        particle_sprite->frame_ticks = 0;
+                        particle_sprite->color.word = COLOR_NEUTRAL;
+                        particle_sprite->source = commands;
                         obj->position->velocity_x.v =
                             step_x * (rand() << 3);
                         effect_data = NODE_BODY(obj);
@@ -312,7 +273,7 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
                         effect_data->fade_step = 0x10;
                         effect_data->state = 0;
                     }
-                    dx--;
+                    x_or_count--;
                 }
             } else {
                 owner->ticks_left = 4;
@@ -337,9 +298,8 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteF
         return;
 
     case TRAIL_STRIKE_WAIT_PARTS:
-        flags = owner->particle_flags;
         if (owner->particle_flags & SPELL_PART_ALIVE) {
-            owner->particle_flags = flags & ~SPELL_PART_ALIVE;
+            owner->particle_flags &= ~SPELL_PART_ALIVE;
             return;
         }
         if (timer > 0) {

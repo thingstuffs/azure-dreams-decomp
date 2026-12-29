@@ -8,14 +8,13 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 
-/* Advance the action animation and spawn pairs of effects with randomized velocities. */
-/* Times Noise's attack, emits particle pairs on ticks 9-13, resolves damage at tick 11, and spends MP on
- * completion. */
+/* Runs Noise's attack: emits particle pairs and hits during the strike (off screen it hits at once), then spends 1
+ * MP and gives control back. */
 void update_noise_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     SVECTOR spawn_offset;
     SVECTOR position;
     s32 screen_xy[2];
-    SignedPair16 steps[8] = {
+    SignedPair16 steps[DIRECTION_COUNT] = {
         { 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 1 }, { -1, 0 }, { -1, -1 }, { 0, -1 }, { 1, -1 }
     };
     s32 projection_aux;

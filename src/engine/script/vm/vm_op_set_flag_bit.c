@@ -7,14 +7,14 @@
 
 /* Opcode 0x0C: Set the event flag given by the 16-bit operand. */
 void script_set_flag(MessageWindow *window) {
-    u8 *data;
+    u8 *operands;
     s32 low;
     s32 high;
 
-    data = window->cursor;
-    low = data[0];
-    high = data[1];
-    window->cursor = data + 2;
+    operands = window->cursor;
+    low = operands[0];
+    high = operands[1];
+    window->cursor = operands + 2;
     high <<= 8;
     low += high;
     set_resident_bitmap_bit((s16)low);

@@ -2,10 +2,11 @@
 #include "engine/graphics.h"
 #include "slus/display_commands.h"
 
-/* Sets or clears status bit 0x2 in each variable-size record through the end marker. */
+/* Sets or clears semi-transparency in every display command up to the last one of the list; a shaded quad takes two
+ * records. */
 void set_display_chain_semi_transparency(DisplayCommand *record, s32 set_status_bit) {
     DisplayCommand *next_record = record;
-    u8 record_flags;
+    u8 command_code;
 
     if (record == 0) {
         return;
@@ -13,17 +14,17 @@ void set_display_chain_semi_transparency(DisplayCommand *record, s32 set_status_
     do {
         record = next_record;
         if (set_status_bit != 0) {
-            record_flags = record->code;
-            record_flags |= GPU_CODE_SEMI_TRANS;
-            record->code = record_flags;
+            command_code = record->code;
+            command_code |= GPU_CODE_SEMI_TRANS;
+            record->code = command_code;
         } else {
-            record_flags = record->code;
-            record_flags &= ~GPU_CODE_SEMI_TRANS;
-            record->code = record_flags;
+            command_code = record->code;
+            command_code &= ~GPU_CODE_SEMI_TRANS;
+            record->code = command_code;
         }
-        record_flags = record->code;
-        record_flags &= 0xFC;
-        if (record_flags == GPU_POLY_G4) {
+        command_code = record->code;
+        command_code &= 0xFC;
+        if (command_code == GPU_POLY_G4) {
             next_record = record + 2;
         } else {
             next_record = record + 1;

@@ -10,11 +10,12 @@
 
 
 
-/* Initialize state and copy default values, adjusting the final output value. */
+/* Fill the position history and set the person to follow it, starting at the player's position raised by one map
+ * cell step. */
 void init_kewne_follower(TownObjectRecord *object, ObjectPosition *position) {
     NODE_HEADER(object)->update_callback = update_kewne_follower;
     fill_position_history();
-    object->unk_90 = 0;
+    object->work_90 = 0;
     object->state_callback = move_person_toward_sample;
     object->sequence_step = 0;
     position->x.w.i = view_reference_entity.x.w.i;

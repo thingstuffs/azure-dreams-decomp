@@ -4,7 +4,7 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 
-extern u8 shop_display_presets[][2];
-extern SpriteColor shop_display_shade_presets[];
+extern u8 item_move_menu_order_presets[][2];
+extern SpriteColor item_move_menu_shade_presets[];
 
 #endif

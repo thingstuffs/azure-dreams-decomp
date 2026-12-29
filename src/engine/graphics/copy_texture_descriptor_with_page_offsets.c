@@ -11,7 +11,7 @@
 void update_blinking_cursor_with_bright_idle(WindowCursorBody *cursor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u8 flags;
 
-    if (unlink_cursor_when_finished(&cursor->head) != 0) {
+    if (unlink_window_part_when_asked(&cursor->head) != 0) {
         return;
     }
 

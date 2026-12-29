@@ -1,9 +1,6 @@
-/* Service calls with saved player values */
+/* The carpenter's order: one call saves the chosen lot, the other builds the chosen building on it */
 #include "town/scene/service.h"
 #include "town/scene/service/selected_building_data.h"
-
-/* Private declarations retained from the member sources. */
-/* Service calls with saved player values */
 
 #include "common.h"
 #include "shared/record_ptrs.h"

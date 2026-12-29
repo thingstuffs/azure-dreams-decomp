@@ -3,8 +3,6 @@
 #include "engine/audio/sequence.h"
 
 
-/* Pass the selected shared audio channel control to the voice volume updater. */
-
 
 /* Recomputes and applies the stereo volume of every voice on a channel below 16, the sequence channels. */
 void audio_refresh_sequence_voice_volumes(void) {

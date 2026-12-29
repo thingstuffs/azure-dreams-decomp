@@ -19,8 +19,8 @@
 /* Advance the actor along its path and update its animation, facing, and movement timing. */
 void advance_multi_form_turn_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 path_count;
-    s32 move_mode;
-    s32 behavior;
+    s32 tile_mask;
+    s32 pose;
     s32 step_count;
     s32 old_x;
     s32 old_y;
@@ -34,8 +34,8 @@ void advance_multi_form_turn_path(ActorRecord *body, ObjectPosition *unused_posi
         return;
     }
 
-    behavior = body->tail.scratch.beldo_large.pose;
-    switch (behavior) {
+    pose = body->tail.scratch.beldo_large.pose;
+    switch (pose) {
     case BELDO_FORM_FIRST:
         if (sprite->frameTable != beldo_initial_form_move_direction_frames) {
             SELECT_VIEW_FRAMES(sprite, beldo_initial_form_move_direction_frames, actor->creature.facing);
@@ -58,13 +58,13 @@ void advance_multi_form_turn_path(ActorRecord *body, ObjectPosition *unused_posi
         break;
     }
 
-    move_mode = TILE_OTHER_SIDE_COUNT_MASK;
+    tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
     old_x = sprite->tile_x;
     old_y = sprite->tile_y;
     if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
-        move_mode = TILE_PLAYER_SIDE_COUNT_MASK;
+        tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
-    update_map_cell_flags_with_item_limit(old_x, old_y, move_mode);
+    update_map_cell_flags_with_item_limit(old_x, old_y, tile_mask);
 
     direction = get_rounded_facing_and_rounding_flag(old_x, old_y,
                               actor->creature.path_x[actor->creature.action_param],

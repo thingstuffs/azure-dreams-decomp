@@ -4,10 +4,10 @@
 
 /* Advance to the next handler when the countdown expires or the global flag permits. */
 void wait_message_countdown(MessageWindow *window) {
-    GameWork *global = &g_game_work;
+    GameWork *game_work = &g_game_work;
 
     if (window->skip_disabled == 0) {
-        if ((global->buttons & PAD_CIRCLE) != 0) {
+        if ((game_work->controller.held & PAD_CIRCLE) != 0) {
             if (window->text_advance_mode == 0) {
                 window->text_advance_mode = 1;
             }

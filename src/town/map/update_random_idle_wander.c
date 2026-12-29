@@ -31,7 +31,7 @@ void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, 
     s16 *step_x;
     s32 state;
     s16 timer;
-    s32 choice;
+    s32 roll_or_step_index;
     s32 direction_index;
     s32 distance;
     s32 delta_y;
@@ -53,22 +53,22 @@ void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, 
 
     switch (state) {
     case WANDER_CHOOSE:
-        choice = rand() & 0xF;
-        if ((choice < 4) && (actor->tail.wander.previous_state == WANDER_IDLE_A)) {
-            choice += 4;
+        roll_or_step_index = rand() & 0xF;
+        if ((roll_or_step_index < 4) && (actor->tail.wander.previous_state == WANDER_IDLE_A)) {
+            roll_or_step_index += 4;
         }
         actor->timer = (rand() & 0x1F) + 0x28;
-        if (choice < 4) {
+        if (roll_or_step_index < 4) {
             anim_script = town_wander_state_64_start_sprites;
             actor->phase = WANDER_IDLE_A;
         }
-        /* BUG: an else is missing before this test. A choice of 0 to 3 also takes the arm below 8, which replaces
+        /* BUG: an else is missing before this test. A roll of 0 to 3 also takes the arm below 8, which replaces
          * the state and sprites just set, so WANDER_IDLE_A is never entered here. */
-        if (choice == 4) {
+        if (roll_or_step_index == 4) {
             actor->tail.wander.direction = rand() & 1;
             anim_script = town_wander_state_96_start_sprites;
             actor->phase = WANDER_IDLE_B;
-        } else if (choice < 8) {
+        } else if (roll_or_step_index < 8) {
             actor->tail.wander.direction = rand() & 1;
             anim_script = town_wander_state_128_start_sprites;
             actor->phase = WANDER_IDLE_C;
@@ -79,7 +79,7 @@ void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, 
                 direction_index = rand() & 3;
                 distance = actor->tail.wander.tile_offset_x + x_steps[direction_index * 2];
                 distance = abs(distance);
-                choice = direction_index * 2;
+                roll_or_step_index = direction_index * 2;
                 if (distance >= 2) {
                     continue;
                 }
@@ -99,9 +99,9 @@ void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, 
             motion->velocity_y.v = *step_y << 16;
             actor->phase = WANDER_WALK;
             if ((actor->tail.wander.previous_state != WANDER_WALK) ||
-                ((choice >> 1) != actor->tail.wander.direction)) {
-                actor->tail.wander.direction = choice >> 1;
-                anim_script = town_wander_walk_sprite_sources[choice >> 1];
+                ((roll_or_step_index >> 1) != actor->tail.wander.direction)) {
+                actor->tail.wander.direction = roll_or_step_index >> 1;
+                anim_script = town_wander_walk_sprite_sources[roll_or_step_index >> 1];
             }
         }
         actor->tail.wander.previous_state = actor->phase;

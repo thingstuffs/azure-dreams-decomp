@@ -8,7 +8,7 @@
 /* When Circle is pressed, plays the cancel sound and destroys the animated selection menu. */
 void handle_animated_selection_menu_cancel(AnimatedSelectionMenuOwnerBody *payload)
 {
-    if (g_game_work.pressed_buttons & PAD_CIRCLE) {
+    if (g_game_work.controller.pressed & PAD_CIRCLE) {
         SD_Call(AUDIO_CANCEL);
         destroy_animated_selection_menu_owner(payload);
     }

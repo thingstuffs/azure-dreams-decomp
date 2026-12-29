@@ -15,9 +15,7 @@
 #include "dungeon/level/tile.h"
 
 
-   /* The movement queue index selects the next stored X and Y path entries. */
-
-/* Advance the actor along its stored path and update movement direction and timing. */
+/* Advances one stored path step, updates occupied tiles and facing, and sets the movement delay. */
 void advance_stored_actor_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 step_count;

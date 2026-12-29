@@ -6,13 +6,16 @@
 #include "sdk/libgpu.h"
 #include "slus.h"
 #include "town/minigame/state.h"
+#include "town/minigame/object.h"
 #include "town/person.h"
 #include "shared/game_state.h"
 #include "town/minigame/image_labels.h"
 
-/* Loads one of two images, chosen by storage and money, then turns the mesh on each such interaction and, every other
- * time, moves the player along Y. */
-void update_turning_mesh_and_swap_picture(FixedInteractionEffectBody *self, ObjectPosition *position, LitMeshSprite *cursor_data) {
+enum { CURSOR_STATE_COUNT = 6 };
+
+/* Turn the mesh by one interaction and back by the next. Before the first turn, choose the picture by storage and
+ * money; during it, add 4 to the player's Y per tick while it is less than the mesh's Y plus 128. */
+void update_turning_mesh_and_swap_picture(TurningMeshBody *self, ObjectPosition *position, LitMeshSprite *cursor_data) {
     InteractionCursorRects entries;
     s32 x_range_check;
     s32 entry_index;
@@ -22,8 +25,8 @@ void update_turning_mesh_and_swap_picture(FixedInteractionEffectBody *self, Obje
     s32 next_state;
 
     entries = interaction_cursor_vram_rects;
-    self->ticks_left--;
-    switch (self->state) {
+    self->countdown--;
+    switch (self->phase) {
     case 0:
         entry_index = GAME_STATE->storage_items[0].kind != 0 ||
                       (u32)GAME_STATE->town_money >= 0x1388U;
@@ -45,8 +48,8 @@ void update_turning_mesh_and_swap_picture(FixedInteractionEffectBody *self, Obje
             return;
         }
         SD_Call(0x50B);
-        self->ticks_left = 0x20;
-        self->state++;
+        self->countdown = 0x20;
+        self->phase++;
         return;
 
     case 1:
@@ -54,14 +57,14 @@ void update_turning_mesh_and_swap_picture(FixedInteractionEffectBody *self, Obje
             view_reference_entity.y.v += WORLD_UNITS(4);
         }
         {
-            s32 cursor = (u16)cursor_data->rotation[2];
-            cursor -= 0x20;
-            cursor_data->rotation[2] = cursor;
+            s32 rotation_z = (u16)cursor_data->rotation[2];
+            rotation_z -= 0x20;
+            cursor_data->rotation[2] = rotation_z;
         }
-        if (self->ticks_left > 0) {
+        if (self->countdown > 0) {
             return;
         }
-        self->state++;
+        self->phase++;
         break;
 
     case 2:
@@ -69,18 +72,18 @@ void update_turning_mesh_and_swap_picture(FixedInteractionEffectBody *self, Obje
         if (is_runtime_script_or_map_change_pending() != 0 && check_town_target_and_callback(self) != 0) {
             return;
         }
-        next_state = self->state;
+        next_state = self->phase;
         next_state += 1;
-        next_state %= 6;
-        self->state = next_state;
+        next_state %= CURSOR_STATE_COUNT;
+        self->phase = next_state;
         return;
 
     case 4:
         cursor_data->rotation[2] += 0x20;
-        if (self->ticks_left > 0) {
+        if (self->countdown > 0) {
             return;
         }
-        self->state++;
+        self->phase++;
         break;
     }
 }

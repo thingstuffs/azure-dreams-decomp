@@ -6,10 +6,10 @@
 #include "engine/util/field_buffer.h"
 
 /* Allocate the shop display buffers and link its display vector. */
-s32 allocate_shop_window_widgets(ShopWindow *owner, s32 resource)
+s32 allocate_shop_window_widgets(ShopWindow *owner, s32 entry_count)
 {
     s32 success = 0;
-    void *handle = rebuild_pointer_pool(owner->part_buffers, resource, 12);
+    void *handle = rebuild_pointer_pool(owner->part_buffers, entry_count, 12);
 
     owner->widgets = handle;
     if (handle != 0) {

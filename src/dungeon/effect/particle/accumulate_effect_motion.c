@@ -26,18 +26,18 @@ void accumulate_effect_motion(SparkMotionBody *body, ObjectPosition *position, S
         advance_sprite_animation_and_textures(sprite);
         break;
     case 1:
-        if (body->anim_period > 0) {
+        if (body->anim_count > 0) {
             update_count = 0;
             do {
                 advance_sprite_animation_and_textures(sprite);
                 update_count++;
-                more_updates = update_count < body->anim_period;
+                more_updates = update_count < body->anim_count;
             } while (more_updates);
         }
         break;
     case 2:
         body->anim_tick++;
-        if (body->anim_tick >= body->anim_period) {
+        if (body->anim_tick >= body->anim_count) {
             advance_sprite_animation_and_textures(sprite);
             body->anim_tick = 0;
         }

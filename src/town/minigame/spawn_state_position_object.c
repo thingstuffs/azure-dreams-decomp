@@ -12,13 +12,13 @@
 
 
 
-/* Initialize an object and its packet, then set the caller and global flags. */
+/* Creates the proximity-triggered mesh object at its fixed place and marks the caller for removal. */
 #include "town/minigame/object_setup.h"
 
 void spawn_turning_mesh_with_player_push(TownObjectRecord *caller_data, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     ObjectNodeHeader *obj;
     LitMeshSprite *part;
-    ObjectStatePositionObject *setup;
+    TurningMeshBody *setup;
     ObjectPosition *position;
 
     obj = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);

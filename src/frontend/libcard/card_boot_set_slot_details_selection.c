@@ -5,14 +5,14 @@
 
 
 /* Stores the selected slot and mode in the slot details and shows them anew. */
-void card_boot_set_slot_details_selection(ObjectNodeHeader *object, s32 value_7c, s32 value_80) {
-    CardBootSlotDetails *object_data;
+void card_boot_set_slot_details_selection(ObjectNodeHeader *object, s32 selected_slot, s32 mode) {
+    CardBootSlotDetails *panel;
 
     if (object != 0) {
-        object_data = NODE_BODY(object);
-        object_data->selected_slot = value_7c;
-        object_data->mode = value_80;
-        card_boot_clear_slot_words(object_data);
-        card_boot_refresh_slot_details(object_data);
+        panel = NODE_BODY(object);
+        panel->selected_slot = selected_slot;
+        panel->mode = mode;
+        card_boot_clear_slot_words(panel);
+        card_boot_refresh_slot_details(panel);
     }
 }

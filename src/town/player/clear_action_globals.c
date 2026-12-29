@@ -1,10 +1,11 @@
 #include "common.h"
 #include "town/player.h"
+#include "town/shop/item_menu_scene_state_data.h"
 
 #include "town/data.h"
 
-/* Clears both D_80110EC0 and script_camera_target_slot to zero. */
+/* Ends the item menu request and lets go of the camera target. */
 void clear_action_globals(void) {
-    D_80110EC0 = 0;
+    item_menu_scene_state.phase = 0;
     script_camera_target_slot = 0;
 }

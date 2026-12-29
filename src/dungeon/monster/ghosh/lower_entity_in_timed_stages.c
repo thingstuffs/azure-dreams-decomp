@@ -12,17 +12,17 @@
  * removes it. */
 void raise_ghosh_side_sprite_in_stages(GhoshSideSpriteBody *entity, ObjectPosition *pos, SpriteFrameState *unused_sprite)
 {
-    ObjectNodeHeader *context_base = ghosh_actor_node;
+    ObjectNodeHeader *ghosh_node = ghosh_actor_node;
     s32 state = entity->stage;
     u16 initial_state;
-    ActorRecord *context;
+    ActorRecord *ghosh_body;
 
     initial_state = entity->stage;
-    context = NODE_BODY(context_base);
+    ghosh_body = NODE_BODY(ghosh_node);
 
     switch (state) {
     case 0:
-        if (context->tail.scratch.ghosh.script_index == 0x11) {
+        if (ghosh_body->tail.scratch.ghosh.script_index == 0x11) {
             entity->stage = initial_state + 1;
             entity->timer = 0;
             return;
@@ -42,8 +42,8 @@ void raise_ghosh_side_sprite_in_stages(GhoshSideSpriteBody *entity, ObjectPositi
         pos->z.v += WORLD_UNITS(-2);
         entity->timer++;
         if (entity->timer >= 20) {
-            GhoshSideSpriteBody *active_context = NODE_BODY(ghosh_side_sprite_node);
-            NODE_HEADER(active_context)->flags |= NODE_REMOVE;
+            GhoshSideSpriteBody *side_sprite = NODE_BODY(ghosh_side_sprite_node);
+            NODE_HEADER(side_sprite)->flags |= NODE_REMOVE;
             ghosh_side_sprite_node = 0;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }

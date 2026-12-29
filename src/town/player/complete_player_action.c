@@ -7,7 +7,7 @@
 #include "shared/sprite_frame_state.h"
 
 
-/* Clean up the actor, clear its indexed flag, and complete its current action. */
+/* Take the player off the draw list, clear the motion ID and return to standing. */
 void complete_player_action(TownPlayerRecord *actor, ObjectPosition *motionState, SpriteFrameState *sprite) {
     unlink_node_if_registered(actor);
     object_index_slots[actor->slot].motion_id = 0;

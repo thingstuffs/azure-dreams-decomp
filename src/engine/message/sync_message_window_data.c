@@ -11,18 +11,18 @@
 void sync_and_run_message_window(MessageWindow *window)
 {
     ScriptController *window_controller;
-    u8 value_byte;
+    s8 text_speed;
 
     return_zero_variadic(message_window_sync_trace_format);
     return_zero_variadic(message_window_audio_sync_format, read_sound_mode_blocking_status(SOUND_KIND_STREAM));
     return_zero_variadic(message_window_sync_trace_format);
 
     window_controller = window->controller;
-    value_byte = window_controller->text_speed;
+    text_speed = window_controller->text_speed;
 
     if (window_controller->text_speed != window_controller->previous_text_speed) {
-        window_controller->previous_text_speed = value_byte;
-        window->text_speed = value_byte;
+        window_controller->previous_text_speed = text_speed;
+        window->text_speed = text_speed;
     }
 
     if (window->controller->pending_script != 0) {

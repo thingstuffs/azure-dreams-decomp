@@ -15,22 +15,24 @@ extern volatile s32 boot_pressed_buttons;
 /* Per-frame menu step: handle the pad's edge/repeat flags, move the cursor and run the post-step hooks. */
 void card_dev_update_menu_input(CardSaveOperationBody *root)
 {
-    s32 action = 0;
+    s32 direction = 0;
     s32 *repeat_ticks = &root->repeat_ticks;
-    s32 entry_flags;
+    s32 held_buttons;
     s32 pad_state;
     s32 pressed_buttons;
-    s32 value;
-    s32 side;
+    s32 ticks;
+    s32 entry_index;
+    s32 pressed_direction;
+    s32 next_ticks;
     s32 result;
 
-    entry_flags = boot_pad_state;
-    if (entry_flags != 0) {
-        s32 flags20;
-        s32 flags5000;
+    held_buttons = boot_pad_state;
+    if (held_buttons != 0) {
+        s32 pressed;
+        s32 direction_buttons;
 
-        flags20 = boot_pressed_buttons;
-        if (flags20 & PAD_CROSS) {
+        pressed = boot_pressed_buttons;
+        if (pressed & PAD_CROSS) {
             SD_Call_80063FF8(0x515);
             NODE_HEADER(root)->update_callback = refresh_save_slot_selection_and_resume_menu_input;
         }
@@ -39,40 +41,40 @@ void card_dev_update_menu_input(CardSaveOperationBody *root)
             SD_Call_80063FF8(0x514);
             card_dev_check_copy_destination(root);
         } else {
-            flags5000 = boot_pad_state;
-            if (flags5000 & (PAD_UP | PAD_DOWN)) {
-                side = pressed_buttons & (PAD_UP | PAD_DOWN);
-                if (side != 0) {
+            direction_buttons = boot_pad_state;
+            if (direction_buttons & (PAD_UP | PAD_DOWN)) {
+                pressed_direction = pressed_buttons & (PAD_UP | PAD_DOWN);
+                if (pressed_direction != 0) {
                     *repeat_ticks = 0;
                     pressed_buttons = boot_pressed_buttons;
                     if (pressed_buttons & PAD_UP) {
-                        action = -1;
+                        direction = -1;
                     } else if (pressed_buttons & PAD_DOWN) {
-                        action = 1;
+                        direction = 1;
                     }
                 } else {
-                    value = *repeat_ticks;
-                    if (value >= 13) {
-                        side = value - 2;
-                        *repeat_ticks = side;
+                    ticks = *repeat_ticks;
+                    if (ticks >= 13) {
+                        next_ticks = ticks - 2;
+                        *repeat_ticks = next_ticks;
                         pad_state = boot_pad_state;
                         if (pad_state & PAD_UP) {
-                            action = -1;
+                            direction = -1;
                         } else if (pad_state & PAD_DOWN) {
-                            action = 1;
+                            direction = 1;
                         }
                     } else {
-                        side = value + 1;
-                        *repeat_ticks = side;
+                        next_ticks = ticks + 1;
+                        *repeat_ticks = next_ticks;
                     }
                 }
             }
         }
 
-        if (action != 0) {
+        if (direction != 0) {
             SD_Call_80063FF8(0x502);
-            value = advance_card_menu_index_80058FF0(root->entry_index, action, 5);
-            root->entry_index = value;
+            entry_index = advance_index_with_single_wrap_80058FF0(root->entry_index, direction, 5);
+            root->entry_index = entry_index;
             card_devkit_refresh_save_slot_pair_highlights(root);
         }
     }

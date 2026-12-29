@@ -35,13 +35,13 @@ void update_sleeping_kraken(ActorRecord *entity, ObjectPosition *motion, SpriteF
     BlockSpriteBody *body_part;
     SpriteFrameState *part_anim;
     DungeonGlobalStatus *global_base;
-    ObjectNodeHeader *body;
+    ObjectNodeHeader *child_node;
     s32 actor_flags;
     s32 state;
 
-    body = entity->action_data.nodes[0];
+    child_node = entity->action_data.nodes[0];
     state = entity->action_phase;
-    body_part = NODE_BODY(body);
+    body_part = NODE_BODY(child_node);
     part_anim = body_part->entries;
     switch (state) {
     case ACTOR_REST_BEGIN:
@@ -100,10 +100,10 @@ void update_sleeping_kraken(ActorRecord *entity, ObjectPosition *motion, SpriteF
                 return;
             }
             if (has_pending_actor_or_turn_action(actor) != 0) {
-                ActorRecord *owner = primary_actor_record;
+                ActorRecord *primary_actor = primary_actor_record;
 
                 if (move_actor_after_in_turn_order(actor,
-                        NODE_BODY(owner->creature.previous_actor_header)) != 0) {
+                        NODE_BODY(primary_actor->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
@@ -111,9 +111,9 @@ void update_sleeping_kraken(ActorRecord *entity, ObjectPosition *motion, SpriteF
             on_actor_status_updated(actor);
             if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
                 SpriteFrameState *origin = &reference_tile_object;
-                s8 tile = sprite->room_index;
+                s8 room_index = sprite->room_index;
 
-                if (((tile == origin->room_index) && (tile >= 0)) ||
+                if (((room_index == origin->room_index) && (room_index >= 0)) ||
                     (get_tile_chebyshev_distance(origin, sprite) < 2)) {
                     if (!(generate_random_value() & 7)) {
                         end_actor_status_effects(actor, STATUS_SLEEP);

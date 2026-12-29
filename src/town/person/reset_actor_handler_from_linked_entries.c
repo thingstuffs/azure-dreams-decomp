@@ -7,7 +7,7 @@
 
 /* Loads animation set 6, clears the motion ID and starts step_person_y_down, a 32-tick walk toward smaller Y. */
 void start_timed_step_toward_negative_y(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    void **entries = actor->descriptor->entries[6];
+    TownAnimationSource *entries = actor->descriptor->entries[6];
 
     set_direction_animations(actor, sprite, entries);
     object_index_slots[actor->slot].motion_id = 0;

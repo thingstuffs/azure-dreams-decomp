@@ -52,7 +52,7 @@ void init_default_town_motion_bounds(void);
 void face_player_zero_in_own_frames(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* initialize_record_and_clear_shared_flag.c */
-void start_sixteen_tick_player_wait(struct TownPlayerRecord *primary_value, ObjectPosition *position, struct SpriteFrameState *sprite);
+void start_sixteen_tick_player_wait(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* initialize_state_from_terminated_entries.c */
 void init_place_motion_bounds(struct TownRectangle **entries);
@@ -89,10 +89,10 @@ void update_town_leap_attack(struct TownPlayerRecord *player, ObjectPosition *mo
 void steer_player_jump_to_apex(TownPlayerRecord *actor, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 /* update_actor_with_interaction_state.c */
-void update_actor_with_interaction_state(struct TownPlayerRecord *controller, ObjectPosition *position, SpriteFrameState *sprite);
+void update_actor_with_interaction_state(struct TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* update_entity_and_dispatch_timed_state.c */
-void slow_player_then_open_pending_item_menu(struct TownPlayerRecord *state, ObjectPosition *position, struct SpriteFrameState *sprite);
+void slow_player_then_open_pending_item_menu(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* write_script_flag_range.c */
 void write_script_flag_range(s32 base, s32 bits, s32 count);

@@ -6,13 +6,13 @@
 void adjust_scene_position_after_slot_queries(void)
 {
     TownPositionState *position;
-    s32 mode;
+    s32 direction;
 
     town_scene_root->services->anyone_now_ang_get(TOWN_PERSON_VIVIAN);
     town_scene_root->services->anyone_now_pos_get(TOWN_PERSON_VIVIAN);
     position = town_scene_root->position;
-    mode = position->script_var_0;
-    if (mode == 2 || mode == 0) {
+    direction = position->script_var_0;
+    if (direction == 2 || direction == 0) {
         position->y += 0x40;
     } else {
         position->x -= 0x40;

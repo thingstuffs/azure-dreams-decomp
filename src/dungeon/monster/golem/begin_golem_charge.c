@@ -16,7 +16,7 @@
 
 
 
-/* Starts the charge once no action is pending. Returns 0 when it started and -1 otherwise. */
+/* Tries to start Golem's charge. Returns 0 when it started and -1 otherwise. */
 s32 begin_golem_charge(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {

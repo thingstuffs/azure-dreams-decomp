@@ -24,7 +24,7 @@ struct ObjectNodeHeader;
 #include "shared/actor_status_flags.h"
 
 /* Uses a frog item: a monster eats it and turns into a frog if it can. The player's use is deferred. */
-s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *action_id, s16 mode) {
+s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
     s32 blocked = 0;
     s32 result;
     s32 original_species;
@@ -33,22 +33,22 @@ s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *action
     u8 *text;
 
     if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = action_id;
+        ((PlayerRecord *)entity)->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
     } else {
         u8 *blocked_message;
 
-        if ((u32)entity < KSEG1_BASE) {
-            show_item_feeding_or_hit_message(entity, action_id, mode);
+        if (!ITEM_TARGET_IS_RESUMED(entity)) {
+            show_item_feeding_or_hit_message(entity, item, action_type);
             if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
-                place_actor_item(entity, action_id);
+                place_actor_item(entity, item);
                 return 1;
             }
         }
 
         if (entity->creature.species < MONSTER_FROG) {
             if (entity->creature.species == MONSTER_MANOEVA) {
-                if ((entity->action_data.nodes[0] != 0) || (entity->tail.scratch.common.unk_AA != 0)) {
+                if ((entity->action_data.nodes[0] != 0) || (entity->tail.scratch.manoeva.linked_child_count != 0)) {
                     blocked = 1;
                 }
                 result = blocked;
@@ -66,7 +66,7 @@ s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *action
                 clear_byte_and_advance(text);
                 display_text_with_fullwidth_adjustment(warning);
 
-                clear_item_slot(action_id);
+                clear_item_slot(item);
                 g_dungeon_status.activity_counts.parts.pending_action_count--;
                 return 1;
             }
@@ -94,7 +94,7 @@ s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *action
         }
         result = blocked;
         if (!result) {
-            clear_item_slot(action_id);
+            clear_item_slot(item);
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             return 1;
         }
@@ -105,7 +105,7 @@ s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *action
         text = expand_text_control_codes(frog_transformation_period, text);
         clear_byte_and_advance(text);
         display_text_with_fullwidth_adjustment(blocked_message);
-        clear_item_slot(action_id);
+        clear_item_slot(item);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         return 1;
     }

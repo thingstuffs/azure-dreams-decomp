@@ -10,17 +10,17 @@ s32 camera_default_origin_tail = 0x400;
 /* Clears camera transition fields, restores the default origin and rotation, and binds the view reference. */
 void reset_camera_to_default_view(void)
 {
-    GameView *state = &g_game_work.view;
+    GameView *view = &g_game_work.view;
 
-    bzero(&state->view_rotation_offset, 8);
-    state->view_offset.words[0] = camera_default_origin_xy;
-    state->view_offset.words[1] = camera_default_origin_tail;
-    state->camera_rotation.words[0] = camera_default_rotation_xy;
-    state->camera_rotation.words[1] = camera_default_rotation_tail;
-    bzero(&state->camera_position, 8);
-    state->slot[2].callback = 0;
-    state->slot[3].callback = 0;
-    state->slot[0].callback = 0;
-    state->slot[1].callback = 0;
+    bzero(&view->view_rotation_offset, 8);
+    view->view_offset.words[0] = camera_default_origin_xy;
+    view->view_offset.words[1] = camera_default_origin_tail;
+    view->camera_rotation.words[0] = camera_default_rotation_xy;
+    view->camera_rotation.words[1] = camera_default_rotation_tail;
+    bzero(&view->camera_position, 8);
+    view->slot[2].callback = 0;
+    view->slot[3].callback = 0;
+    view->slot[0].callback = 0;
+    view->slot[1].callback = 0;
     bind_view_triplet_source(&view_reference_entity);
 }

@@ -3,7 +3,8 @@
 #include "town/devkit/shop_selection_data.h"
 #include "town/devkit/state.h"
 
-/* Read the selected row value and process entry 3 before returning it. */
+/* Read entry 3 of the selected shop row and set flag 0x1F9 if its step bit is set. Report the shop selection before
+ * returning the value. */
 s32 get_shop_row_entry_three_value_and_report(void) {
     s32 row_index;
     s32 row_value;

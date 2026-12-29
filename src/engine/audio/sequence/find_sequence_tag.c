@@ -2,8 +2,6 @@
 #include "engine/audio/sequence.h"
 #include "slus/data.h"
 
-/* audio_sequence_data_base is the base address of a byte table. */
-
 /*
  * Searches the byte table for audio_sequence_track_tag's four bytes, returning the index after the match or
  * -1.

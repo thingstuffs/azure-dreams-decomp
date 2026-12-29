@@ -13,44 +13,35 @@
 
 
 
+/* SPRITE_PART_LAST occupies the sign bit of the command byte. */
+static __inline__ s32 is_last_sprite_part(s8 flags)
+{
+    return flags < 0;
+}
+
 /* Project sprite parts into textured quads and link visible quads into the ordering table. */
 void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
-    s16 flipped_left_x;
+    s16 flipped_top_x;
     s16 flipped_bottom_x;
-    s16 left_x;
+    s16 top_x;
     s16 edge_y;
     s16 bottom_left_x;
     s32 matrix_xx;
     s32 matrix_yy;
     s32 color2;
     s32 color3;
-    u32 width;
-    u32 flipped_width;
     u32 depth;
     u32 ot_depth;
-    u8 scaled_right_u;
-    u8 scaled_bottom_v;
-    u8 flipped_right_u;
-    u8 flipped_bottom_v;
     SpriteQuadScratch *scratch;
     MATRIX *projection_matrix;
     SpritePartCommand *part;
     GameWork *render_state;
     POLY_GT4 *packet;
     GpuContext *render_root;
-    s32 camera_rot_x;
-    s32 camera_rot_y;
-    s32 camera_rot_z;
-    s32 rotation_delta;
-    s32 rotation_z;
-    s32 rotation_y;
-    s32 camera_y;
-    void *angles;
-    u32 scale_y;
 
     scratch = SPRITE_SCRATCH;
     render_state = &g_game_work;
-    render_root = g_game_work.draw_buffer;
+    render_root = render_state->draw_buffer;
     scratch->matrix_D0.t[2] = 0;
     scratch->vertices[3].vz = 0;
     scratch->vertices[2].vz = 0;
@@ -70,33 +61,20 @@ void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *positi
     scratch->sort_depth = ot_depth;
     if (ot_depth < 0x1D6U) {
         PushMatrix();
-        angles = &scratch->angles;
         scratch->screen_origin.point.x -= 0xA0;
         scratch->screen_origin.point.y -= 0x78;
-        camera_rot_x = render_state->view.camera_rotation.parts.camera_rotation_x;
-        camera_rot_y = render_state->view.camera_rotation.parts.camera_rotation_y;
-        camera_rot_z = render_state->view.camera_rotation.parts.viewAngle;
-        scratch->input.vx = camera_rot_x;
-        scratch->input.vy = camera_rot_y;
-        scratch->input.vz = camera_rot_z;
-        /* BYTES: The conversion reads the unsigned low halfword of the camera Y component before the same slot is reused for scale. */
-        camera_y = (u16)scratch->input.vy;
+        scratch->input.vx = render_state->view.camera_rotation.parts.camera_rotation_x;
+        scratch->input.vy = render_state->view.camera_rotation.parts.camera_rotation_y;
+        scratch->input.vz = render_state->view.camera_rotation.parts.viewAngle;
         scratch->angles.vx = sprite->angle_x;
-        rotation_delta = sprite->angle_z;
-        rotation_z = (u16)render_state->view.view_rotation_offset.vz;
-        rotation_delta -= camera_y;
-        rotation_z += rotation_delta;
-        scratch->angles.vz = rotation_z;
-        rotation_y = sprite->angle_y - 0x100;
-        rotation_y += ((u16) scratch->input.vz + 0x100) & 0x1FF;
-        scratch->angles.vy = rotation_y;
+        scratch->angles.vz = render_state->view.view_rotation_offset.vz + (sprite->angle_z - scratch->input.vy);
+        scratch->angles.vy = sprite->angle_y + (((scratch->input.vz + ANGLE_STEP / 2) & (ANGLE_STEP - 1)) - ANGLE_STEP / 2);
         scratch->extent_x = scratch->matrix_D0.t[0] = sprite->offset_x;
         scratch->extent_y = scratch->matrix_D0.t[1] = sprite->offset_y;
-        RotMatrix(angles, &scratch->matrix_D0);
+        RotMatrix(&scratch->angles, &scratch->matrix_D0);
         scratch->input.vx = sprite->scale_x;
-        scale_y = sprite->scale_y;
-        scratch->input.vz = 0x1000;
-        scratch->input.vy = scale_y;
+        scratch->input.vy = sprite->scale_y;
+        scratch->input.vz = ONE;
         ScaleMatrix(&scratch->matrix_D0, &scratch->input);
         CompMatrix(projection_matrix, &scratch->matrix_D0, &scratch->matrix_50);
         SetTransMatrix(&scratch->matrix_50);
@@ -116,23 +94,21 @@ void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *positi
                     scratch->uv_v_extent--;
                 }
                 if ((part->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_X) {
-                    flipped_left_x = (0 - part->offset_x) - scratch->extent_x;
-                    flipped_width = scratch->uv_u_extent;
-                    flipped_left_x += flipped_left_x / 2;
-                    scratch->vertices[0].vx = flipped_left_x;
-                    flipped_left_x -= scratch->uv_u_extent + (s32) flipped_width / 2;
-                    scratch->vertices[1].vx = flipped_left_x;
+                    flipped_top_x = (0 - part->offset_x) - scratch->extent_x;
+                    flipped_top_x += flipped_top_x / 2;
+                    scratch->vertices[0].vx = flipped_top_x;
+                    flipped_top_x -= scratch->uv_u_extent + scratch->uv_u_extent / 2;
+                    scratch->vertices[1].vx = flipped_top_x;
                     flipped_bottom_x = (0 - part->offset_x) - scratch->extent_x;
                     scratch->vertices[2].vx = flipped_bottom_x;
                     scratch->vertices[3].vx = flipped_bottom_x - scratch->uv_u_extent;
                 } else {
-                    left_x = part->offset_x
+                    top_x = part->offset_x
                         - scratch->extent_x;
-                    width = scratch->uv_u_extent;
-                    left_x += left_x / 2;
-                    scratch->vertices[0].vx = left_x;
-                    left_x += scratch->uv_u_extent + (s32) width / 2;
-                    scratch->vertices[1].vx = left_x;
+                    top_x += top_x / 2;
+                    scratch->vertices[0].vx = top_x;
+                    top_x += scratch->uv_u_extent + scratch->uv_u_extent / 2;
+                    scratch->vertices[1].vx = top_x;
                     bottom_left_x = part->offset_x - scratch->extent_x;
                     scratch->vertices[2].vx = bottom_left_x;
                     scratch->vertices[3].vx = bottom_left_x + scratch->uv_u_extent;
@@ -202,21 +178,17 @@ void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *positi
                         scratch->uv_v_extent | scratch->uv_u_extent;
                     matrix_xx = scratch->matrix_50.m[0][0];
                     if (matrix_xx >= 0x1800) {
-                        scaled_right_u = packet->u3; packet->u3 += 0xFF;
-                        packet->u1 = scaled_right_u;
+                        packet->u1 = packet->u3--;
                     }
                     matrix_yy = scratch->matrix_50.m[1][1];
                     if (matrix_yy >= 0x1800) {
-                        scaled_bottom_v = packet->v3; packet->v3 += 0xFF;
-                        packet->v2 = scaled_bottom_v;
+                        packet->v2 = packet->v3--;
                     }
                     if (packet->x0 > packet->x3) {
-                        flipped_right_u = packet->u3; packet->u3 += 0xFF;
-                        packet->u1 = flipped_right_u;
+                        packet->u1 = packet->u3--;
                     }
                     if (packet->y0 > packet->y3) {
-                        flipped_bottom_v = packet->v3; packet->v3 += 0xFF;
-                        packet->v2 = flipped_bottom_v;
+                        packet->v2 = packet->v3--;
                     }
                     /* BYTES: Copying zero changes the color clear. */
                     *(u32 *)&packet->r0 = 0;
@@ -237,7 +209,7 @@ void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *positi
                     packet++;
                 }
             }
-            if ((s8) part->flags < 0) {
+            if (is_last_sprite_part(part->flags)) {
                 break;
             }
             part++;

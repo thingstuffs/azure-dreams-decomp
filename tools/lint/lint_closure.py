@@ -49,6 +49,16 @@ function) with the site count it accepts.  The file is a ratchet, not a mute:
     function (config/names.tsv records both names at one address; the file is the same, git records it
     renamed, or BASE no longer has the row's file; same class, count not higher) is that record under its new
     key: not added, honours nothing.
+Hand-written rows (HAND_CLASSES, -Wreturn-type only): a routine whose original sets no result on one path has no spelling
+in C without this warning.  Such a row is written by hand, with its reason in a sixth column (`callees` stays empty),
+and stamped by a --write-accepted run, which never makes one itself.  It is honoured only when all of this holds:
+  * the row accepts one site, and the group's only site says `control reaches end of non-void function` (a bare
+    `return;` in a value routine is a slip, not a missing result);
+  * the row has a reason;
+  * the routine's own text says it: a `BUG:` comment between its first line and the site;
+  * no C reads the result: each mention of the routine in src and include, comments apart, is a declaration, its definition
+    or a call that stands as a statement of its own.  A mention in a #define, an address taken, a call inside an
+    expression or behind `return` refuses the row.  Callers without C cannot be seen here: the reason names them.
 --write-accepted writes (with the stamp) the rising groups that meet the SDK rule, drops rows this change wrote
 earlier whose group no longer rises, and keeps BASE's rows.  Per-site messages come from lint_build's
 `site_messages` column; a BASE census written before that column bounds BASE's other-message sites by its site
@@ -100,10 +110,18 @@ int long register restrict return short signed sizeof static struct switch typed
 void volatile while __inline __inline__ __attribute__ __asm__ asm define include ifdef ifndef endif
 undef elif pragma defined NULL s8 u8 s16 u16 s32 u32 s64 u64 f32 f64 bool true false
 '''.split())
+# The words of STOP that can stand before a declared name.
+TYPE_WORDS = frozenset('''
+char const double extern float inline int long register short signed static unsigned void volatile __inline __inline__
+s8 u8 s16 u16 s32 u32 s64 u64 f32 f64 bool
+'''.split())
 DEFAULT_CAP = 300
 ACCEPTED = 'tools/lint/accepted_warning_sites.tsv'
 ACCEPTED_HEADER = 'warning\tfile\tfunction\tsites\tcallees'
 ACCEPTABLE_CLASSES = frozenset({'-Wincompatible-pointer-types'})
+# Classes accepted only by a hand-written row with a reason (column 6); see the docstring for the conditions.
+HAND_CLASSES = frozenset({'-Wreturn-type'})
+NO_RESULT = 'control reaches end of non-void function'
 # Classes whose groups seen only at -m64 are reported, not failed: lossless on the -m32 port (see the docstring).
 M64_ONLY_CLASSES = frozenset({'-Wpointer-to-int-cast', '-Wint-to-pointer-cast'})
 CALLEE = re.compile(r"argument \d+ of .([A-Za-z_]\w*).")
@@ -681,7 +699,8 @@ def run(args, parser):
                   recorded_renames(root, args.base), diff_line_map(root, args.base, plan['renames']) if not head else None,
                   accepted=accepted_rows(root, args.base),
                   write_root=root if args.write_accepted else None, base=args.base,
-                  sdk=sdk_functions(head_tree), unlinted=unlinted)
+                  sdk=sdk_functions(head_tree), unlinted=unlinted,
+                  reasons=read_reasons(show(root, None, ACCEPTED)), tree=head_tree)
     if not args.no_decl_check:
         code |= decl_check(args, root, head_tree, plan['functions'] + plan.get('declaration_names', []),
                            plan['renames'], base_tree)
@@ -850,6 +869,122 @@ def read_accepted(text):
     return rows
 
 
+def read_reasons(text):
+    """{(file, function, warning): reason} from the sixth column of an accepted_warning_sites.tsv text."""
+    rows = {}
+    for line in (text or '').splitlines():
+        cols = line.split('\t')
+        if not line.startswith('#') and cols[0] != 'warning' and len(cols) > 5 and cols[5].strip():
+            rows[(cols[1], cols[2], cols[0])] = cols[5].strip()
+    return rows
+
+
+def result_reads(tree, name):
+    """["path:line why"] for each mention of a routine under src and include of the tree that is not a declaration, its
+    definition or a call that stands as a statement of its own."""
+    word = re.compile(r'(?<![A-Za-z0-9_])' + re.escape(name) + r'(?![A-Za-z0-9_])')
+    out = []
+    for top in ('src', 'include'):
+        for path in sorted((Path(tree) / top).rglob('*')):
+            if path.suffix not in ('.c', '.h', '.inc') or not path.is_file():
+                continue
+            text = path.read_text(errors='replace')
+            if name not in text:
+                continue
+            text = strip_comments(text)
+            for match in word.finditer(text):
+                why = result_read(text, match.start(), match.end())
+                if why:
+                    out.append(f"{path.relative_to(tree)}:{text.count(chr(10), 0, match.start()) + 1} {why}")
+    return out
+
+
+def result_read(text, start, end):
+    """Why the mention text[start:end] may read the routine's result, or None."""
+    line = start
+    while True:                                     # the first line of a continued preprocessor line
+        line = text.rfind('\n', 0, line) + 1
+        if not text[:line].endswith('\\\n'):
+            break
+        line -= 1
+    if text[line:].lstrip(' \t').startswith('#'):
+        return 'named in a preprocessor line'
+    close = matching_paren(text, end)
+    if close is None:
+        return 'named without a call'
+    before = text[:start].rstrip()
+    word = re.search(r'[A-Za-z_]\w*$', before)
+    if word and word.group(0) not in STOP - TYPE_WORDS:
+        return None                                 # `type name(`: a declaration or the definition
+    if not text[close + 1:].lstrip().startswith(';'):
+        return 'called inside an expression'
+    if not before or before[-1] in ';{}' or word and word.group(0) in ('else', 'do'):
+        return None
+    if before[-1] == ':':
+        label = re.search(r'[;{}]([^;{}]*):$', before)
+        if label and re.fullmatch(r'\s*(case\b[^?]*|[A-Za-z_]\w*\s*)', label.group(1)):
+            return None
+    if before[-1] == ')':
+        opened = opening_paren(before, len(before) - 1)
+        if opened is not None:
+            if re.search(r'(?<![A-Za-z0-9_])(if|while|for|switch)\s*$', before[:opened]):
+                return None
+            if before[opened + 1:-1].strip() == 'void':
+                return result_read(text[:opened] + text[start:], opened, opened + end - start)
+    return 'called where its result may be read'
+
+
+def matching_paren(text, at):
+    """Index of the ')' that closes the '(' at the first non-blank place from `at`, or None."""
+    at += len(text[at:]) - len(text[at:].lstrip())
+    if text[at:at + 1] != '(':
+        return None
+    depth = 0
+    for i in range(at, len(text)):
+        depth += (text[i] == '(') - (text[i] == ')')
+        if depth == 0:
+            return i
+    return None
+
+
+def opening_paren(text, at):
+    """Index of the '(' that the ')' at `at` closes, or None."""
+    depth = 0
+    for i in range(at, -1, -1):
+        depth += (text[i] == ')') - (text[i] == '(')
+        if depth == 0:
+            return i
+    return None
+
+
+def honour_missing_result(row, reason, tree):
+    """None when a hand-written -Wreturn-type row may stand for the rising group, else the reason it may not."""
+    if not reason:
+        return 'the row gives no reason (column 6)'
+    if tree is None:
+        return 'no tree to read'
+    messages = [m for m in (row.get('messages') or '').split(' | ') if m.strip()]
+    if messages != [NO_RESULT]:
+        return f'a message other than `{NO_RESULT}`'
+    sites = [site for site in (row.get('sites') or '').split(';') if site]
+    if len(sites) != 1 or row['head_sites'] != 1:
+        return 'more than one site'
+    path, line = sites[0].split(':')[:2]
+    source = Path(tree) / path
+    if path != row['file'] or not source.is_file():
+        return f'the site {sites[0]} is not in the row\'s file'
+    text = source.read_text(errors='replace')
+    lines, clean = text.splitlines()[:int(line)], strip_comments(text).splitlines()[:int(line)]
+    head = re.compile(r'^[A-Za-z_].*(?<![A-Za-z0-9_])' + re.escape(row['function']) + r'\s*\(')
+    starts = [i for i, l in enumerate(clean) if head.match(l)]
+    if not starts or 'BUG:' not in '\n'.join(lines[starts[-1]:]):
+        return 'the routine does not say so: no `BUG:` comment before the site'
+    reads = result_reads(tree, row['function'])
+    if reads:
+        return 'a result may be read: ' + '; '.join(reads[:3])
+    return None
+
+
 def sdk_functions(tree):
     """Names of the functions include/sdk/*.h declares in the given tree."""
     names = set()
@@ -947,17 +1082,26 @@ def accepted_rows(root, base, names=None, renames=None):
         grown = {k: v for k, v in grown.items() if k not in carried}
     stamp = STAMP_LINE.search(head_text or '')
     stamped = bool(stamp) and stamp.group(1) == stamp_of(base_text)
-    honoured, refused = {}, []
+    honoured, refused, reasons = {}, [], read_reasons(head_text)
     for key, limit in sorted(grown.items()):
         was = before.get(key)
         what = f"{key[2]} {key[0]} {key[1]}: {'added' if was is None else f'raised {was} ->'} {limit}"
-        if key[2] not in ACCEPTABLE_CLASSES:
+        if key[2] not in ACCEPTABLE_CLASSES | HAND_CLASSES:
             refused.append(what + ' (class cannot be accepted)')
+        elif key[2] in HAND_CLASSES and (limit != 1 or key not in reasons):
+            refused.append(what + ' (a hand-written row accepts one site and gives its reason in column 6)')
         elif not stamped:
             refused.append(what + ' (no --write-accepted stamp for this BASE: a change may only lower or drop rows)')
         else:
             honoured[key] = limit
     return honoured, refused
+
+
+def honour_row(row, sdk, reasons, tree):
+    """None when the accepted row of a rising group may be honoured, else the reason it may not."""
+    if row['warning'] in HAND_CLASSES:
+        return honour_missing_result(row, reasons.get((row['file'], row['function'], row['warning'])), tree)
+    return honour_sdk_only(row, sdk)
 
 
 def honour_sdk_only(row, sdk):
@@ -970,11 +1114,13 @@ def honour_sdk_only(row, sdk):
     return None
 
 
-def write_accepted(root, rising, base=None, sdk=frozenset()):
+def write_accepted(root, rising, base=None, sdk=frozenset(), tree=None):
     """Record the rising groups of acceptable classes whose growth is SDK passing-argument sites only in the
     --root accepted file, stamped for BASE's copy; rows this change wrote earlier whose group no longer rises are
-    dropped and BASE's rows are kept.  Returns the recorded groups (honoured in this run)."""
+    dropped and BASE's rows are kept.  A rising group of HAND_CLASSES is recorded only when its hand-written row is
+    there and holds.  Returns the recorded groups (honoured in this run)."""
     path = Path(root) / ACCEPTED
+    reasons = read_reasons(path.read_text() if path.is_file() else None)
     base_text = show(root, base, ACCEPTED) if base else None
     before = read_accepted(base_text)
     current = read_accepted(path.read_text() if path.is_file() else None)
@@ -986,7 +1132,15 @@ def write_accepted(root, rising, base=None, sdk=frozenset()):
             rows[key] = sites
     for row in rising:
         key = (row['file'], row['function'], row['warning'])
-        if row['warning'] not in ACCEPTABLE_CLASSES or honour_sdk_only(row, sdk):
+        if row['warning'] in HAND_CLASSES:
+            if current.get(key) != 1:
+                continue
+        elif row['warning'] not in ACCEPTABLE_CLASSES:
+            continue
+        why = honour_row(row, sdk, reasons, tree)
+        if why:
+            if row['warning'] in HAND_CLASSES:
+                print(f"hand-written row not kept {row['warning']} {row['file']} {row['function']}: {why}")
             continue
         callees = ','.join(sorted(set(CALLEE.findall(row.get('messages') or ''))))
         rows[key] = (row['head_sites'], callees)
@@ -999,7 +1153,7 @@ def write_accepted(root, rising, base=None, sdk=frozenset()):
     body = []
     for key, value in rows.items():
         sites, callees = value if isinstance(value, tuple) else (value, callee_cols.get(key, ''))
-        body.append('\t'.join([key[2], key[0], key[1], str(sites), callees]))
+        body.append('\t'.join([key[2], key[0], key[1], str(sites), callees] + ([reasons[key]] if key in reasons else [])))
     header = ['# Warning groups accepted once by the landing that wrote them (tools/lint/lint_closure.py).',
               STAMP + stamp_of(base_text) + ' (written by --write-accepted; rows added or raised against any other '
               'BASE fail the closure)',
@@ -1010,10 +1164,12 @@ def write_accepted(root, rising, base=None, sdk=frozenset()):
 
 
 def report(base_findings, head_findings, base_failures, head_failures, renames, started, names=None,
-           line_map=None, accepted=None, write_root=None, base=None, sdk=frozenset(), unlinted=()):
+           line_map=None, accepted=None, write_root=None, base=None, sdk=frozenset(), unlinted=(), reasons=None,
+           tree=None):
     """Print the gate and return its exit code.  `accepted` is accepted_rows()'s (honoured, refused) pair (a
     bare dict is taken as honoured rows); refused rows fail.  `unlinted` (changed sources under src/ that no
-    registered TU compiles) fail too."""
+    registered TU compiles) fail too.  `reasons` (read_reasons) and `tree` (the HEAD sources) are what a hand-written row
+    is judged by."""
     honoured, refused = accepted if isinstance(accepted, tuple) else (accepted or {}, [])
     rising = increases(base_findings, head_findings, renames)
     hints = rename_hints(base_findings, head_findings, rising, renames)
@@ -1036,14 +1192,14 @@ def report(base_findings, head_findings, base_failures, head_failures, renames, 
         print('note: the BASE census has no per-site messages; BASE sites of other messages are bounded by the '
               'site count less the SDK message kinds')
     if write_root is not None:
-        honoured, refused = write_accepted(write_root, rising, base, sdk), []
+        honoured, refused = write_accepted(write_root, rising, base, sdk, tree), []
     for line in refused:
         print('ACCEPTED ROW REFUSED ' + line)
     if honoured:
         kept = []
         for row in rising:
             limit = honoured.get((row['file'], row['function'], row['warning']))
-            why = honour_sdk_only(row, sdk) if limit is not None else None
+            why = honour_row(row, sdk, reasons or {}, tree) if limit is not None else None
             if limit is not None and row['head_sites'] <= limit and why is None:
                 print(f"accepted {row['warning']} {row['file']} {row['function']}: sites {row['base_sites']} -> "
                       f"{row['head_sites']} (recorded in {ACCEPTED} by this change)")
@@ -1169,7 +1325,8 @@ def run_full(args, root, out, started, registered=()):
     result = report(base_findings, head_findings, base_failures, head_failures,
                     renames, started, recorded_renames(root, args.base), diff_line_map(root, args.base, renames),
                     accepted=accepted_rows(root, args.base), write_root=root if args.write_accepted else None,
-                    base=args.base, sdk=sdk_functions(root), unlinted=unlinted)
+                    base=args.base, sdk=sdk_functions(root), unlinted=unlinted,
+                    reasons=read_reasons(show(root, None, ACCEPTED)), tree=root)
     if not args.no_decl_check:
         import decl_agreement
         names = decl_agreement.changed_function_names(root, args.base, None)

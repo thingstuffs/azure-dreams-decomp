@@ -4,6 +4,7 @@
 #include "common.h"
 #include "shared/town_object.h"
 
+/* Scene object callbacks that register fixed scene slots. */
 void init_cherrl_in_bed_person(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void init_pen_person(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void init_barry_person(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);

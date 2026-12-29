@@ -3,9 +3,11 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/actor/object.h"
 
-/* Selects an object by flags and comparison keys and writes the resolved low-bit mask. */
+/* Picks which of two fusing familiars the result takes after and their merged element. Returns NULL, writing
+ * nothing, if both keep their appearance. */
 void *choose_fusion_form_and_element(ActorRecord *first, ActorRecord *second, s16 *out_mask) {
-    s16 first_mask;
+    u16 first_mask;
+    u16 second_mask;
     u16 resolved_mask;
     s32 first_flags;
     s32 second_flags;
@@ -44,13 +46,10 @@ void *choose_fusion_form_and_element(ActorRecord *first, ActorRecord *second, s1
         }
         result = selected;
         first_traits = first->creature.property_flags;
-        /* BYTES: the loop that runs once keeps these statements in the original order; without it they change order. */
-        do {
-            second_traits = second->creature.property_flags;
-        } while (0);
+        second_traits = second->creature.property_flags;
         first_mask = first_traits & ACTOR_ELEMENT_MASK;
-        resolved_mask = second_traits & ACTOR_ELEMENT_MASK;
-        if (first_mask == resolved_mask) {
+        second_mask = second_traits & ACTOR_ELEMENT_MASK;
+        if (first_mask == second_mask) {
             resolved_mask = first_mask;
         } else if (first_traits & ACTOR_ELEMENT_FIRE) {
             resolved_mask = ACTOR_ELEMENT_FIRE;
@@ -67,6 +66,8 @@ void *choose_fusion_form_and_element(ActorRecord *first, ActorRecord *second, s1
             if (second_traits & ACTOR_ELEMENT_FIRE) {
                 resolved_mask = ACTOR_ELEMENT_FIRE;
             }
+        } else {
+            resolved_mask = second_mask;
         }
         *out_mask = resolved_mask;
         return result;

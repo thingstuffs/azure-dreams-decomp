@@ -3,7 +3,7 @@
 #include "frontend/libcard.h"
 
 
-/* Initializes object data and assigns the card_boot_handle_slot_selection_input record pointer. */
+/* Refreshes the slot selection and installs the slot selection input. */
 void card_boot_resume_menu_after_slot_refresh(CardSlotMenuState *menu) {
     card_boot_refresh_five_slot_selection(menu);
     (NODE_HEADER(menu))->update_callback = card_boot_handle_slot_selection_input;

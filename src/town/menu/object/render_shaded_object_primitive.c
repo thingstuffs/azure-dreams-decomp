@@ -6,7 +6,8 @@
 #include "sdk/libgte.h"
 #include "engine/graphics/sprite_scratch.h"
 
-/* Update primitive shading and transform object coordinates, or mark it inactive. */
+/* Shade the door sprite from the parent's intensity and transform its coordinates with the selected matrix. Remove
+ * it when the transition finishes. */
 void update_door_projection_sprite(DoorProjectionChild *object, ObjectPosition *coords, SpriteFrameState *sprite) {
     s32 matrix_index;
     s32 red_scaled;
@@ -45,7 +46,7 @@ void update_door_projection_sprite(DoorProjectionChild *object, ObjectPosition *
     scratch->work_vector.vx = object->x;
     scratch->work_vector.vy = object->y;
     scratch->work_vector.vz = object->z;
-    matrix_index = object->matrix_index != 0;
+    matrix_index = object->use_second_matrix != 0;
     PushMatrix();
     matrix = &render_state->matrices[matrix_index];
     SetRotMatrix(matrix);

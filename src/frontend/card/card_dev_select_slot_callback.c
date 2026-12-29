@@ -7,7 +7,8 @@
 #include "shared/object_node.h"
 
 
-/* Arm the task's next callback: ready slot -> attach the sub-object, otherwise detach it. */
+/* For an occupied slot, ask for deletion confirmation and schedule the answer handler. For an empty slot, show the
+ * no-save notice and schedule a return to menu input. */
 void card_dev_prompt_delete_or_report_empty_slot(CardSaveOperationBody *task) {
     ObjectNodeHeader *owner = NODE_HEADER(task);
 

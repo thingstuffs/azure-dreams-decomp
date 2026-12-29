@@ -5,19 +5,19 @@
 
 #include "engine/node/allocation.h"
 
-/* Allocate a trail updater when the owner has a sprite source. */
-void create_oriented_offset_effect(ObjectNodeHeader *owner, struct SpritePartCommand *trail_source, s16 payloadShortValue) {
+/* If a trail source is supplied, try to attach a trail emitter to the owner for the given frame count. */
+void create_oriented_offset_effect(ObjectNodeHeader *owner, struct SpritePartCommand *trail_source, s16 frames_left) {
     ObjectNodeHeader *allocatedObject;
-    PayloadObjectBody *objectData;
+    PayloadObjectBody *body;
 
     if (trail_source != 0) {
         allocatedObject = allocate_list_node(NODE_POSITION | NODE_EVICTABLE, &owner->next);
         if (allocatedObject != 0) {
             allocatedObject->update_callback = &follow_sprite_point_and_emit_trail;
-            objectData = NODE_BODY(allocatedObject);
-            objectData->owner = owner;
-            objectData->trail_source = trail_source;
-            objectData->frames_left = payloadShortValue;
+            body = NODE_BODY(allocatedObject);
+            body->owner = owner;
+            body->trail_source = trail_source;
+            body->frames_left = frames_left;
         }
     }
 }

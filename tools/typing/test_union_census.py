@@ -336,6 +336,9 @@ class UnionCensusTests(unittest.TestCase):
         add_access_loads([row], [access, wrong_type, nested])
         self.assertEqual(row['loads']['signed_value']['lh'], 1)
         self.assertEqual(row['loads']['bits']['lh'], 0)
+        typed = dict(row, count_basis='declared_object_lexical', loads=None)
+        add_access_loads([typed], [access, wrong_type, nested])
+        self.assertEqual(typed['loads'], row['loads'])
 
     def test_retired_word_load_uses_declared_member_for_bucket_only(self):
         row = dict(id='include/e.h::Effect.word', file='include/e.h', line=4,
@@ -461,9 +464,44 @@ typedef struct Box { Half whole; } Box;
 void use(Box *box) { box->whole.bits = 1; box->whole.value = 2; }
 ''')
             row, = census(root)
-            self.assertEqual(row['count_basis'], 'member_suffix_upper_bound')
+            self.assertEqual(row['count_basis'], 'declared_object_lexical')
             self.assertEqual(row['uses']['bits']['src'], 1)
             self.assertEqual(row['uses']['value']['src'], 1)
+
+    def test_callback_inside_a_struct_arm_is_not_the_arm(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'src').mkdir()
+            (root / 'include').mkdir()
+            (root / 'include' / 'r.h').write_text('''
+typedef struct Actor {
+  union { struct { short wait; void (*saved)(void); } frog; void (*plain)(void); int word; } tail;
+} Actor;
+''')
+            (root / 'src' / 'use.c').write_text('void use(Actor *a) { a->tail.frog.saved = 0; a->tail.plain = 0; }\n')
+            row, = census(root)
+            self.assertEqual([m['name'] for m in row['members']], ['frog', 'plain', 'word'])
+            self.assertEqual(row['uses']['frog']['src'], 1)
+            self.assertEqual(row['uses']['plain']['src'], 1)
+
+    def test_typedef_union_leaves_out_members_of_other_records(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'src').mkdir()
+            (root / 'include').mkdir()
+            (root / 'include' / 'r.h').write_text('''
+typedef union SourceTag { int *group; short *frames; } Source;
+typedef struct Other { int group; short *frames; } Other;
+typedef struct Actor { Source source, *more[2]; } Actor;
+union SourceTag *find(int n);
+''')
+            (root / 'src' / 'use.c').write_text('''
+void other(Other *o) { o->group = 1; o->frames = 0; }
+void use(Actor *a, union SourceTag *s) { a->source.group = 0; a->more[1]->frames = 0; (*s).group = 0; find(1)->group = 0; /* x.group */ }
+''')
+            row = next(r for r in census(root) if r['path'] == 'Source')
+            self.assertEqual({k: v['src'] for k, v in row['uses'].items()}, {'group': 3, 'frames': 1})
+            self.assertEqual(set(row['example_sites']['group'] + row['example_sites']['frames']), {'src/use.c:3'})
 
     def test_nested_typedef_and_anonymous_members(self):
         with tempfile.TemporaryDirectory() as directory:

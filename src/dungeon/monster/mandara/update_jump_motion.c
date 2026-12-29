@@ -26,7 +26,7 @@ struct SpriteFrameState;
 
 /* Updates jump motion and animation, then completes the landing. */
 void update_mandara_jump_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    u16 distance;
+    u16 facing_flags;
     s32 frames_left;
     s32 actor_flags;
 
@@ -107,7 +107,7 @@ void update_mandara_jump_to_tile(ActorRecord *body, ObjectPosition *motion, Spri
 
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
             }
         }
 

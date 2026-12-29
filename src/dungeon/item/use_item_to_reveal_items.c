@@ -24,10 +24,10 @@ struct DroppedObjectMotionBody;
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
 /* Uses the item revealing item: sets the floor's item reveal flag. A monster eats it instead, and thrown it attacks. */
-s32 use_item_to_reveal_items(ActorRecord *target, DungeonItemEntry *item, s16 mode,
+s32 use_item_to_reveal_items(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
     struct DroppedObjectMotionBody *thrown)
 {
-    if (mode == 13) {
+    if (action_type == 13) {
         return resolve_item_attack(item, thrown);
     }
 
@@ -37,7 +37,7 @@ s32 use_item_to_reveal_items(ActorRecord *target, DungeonItemEntry *item, s16 mo
         return 0;
     }
 
-    if ((u32)target < KSEG1_BASE) {
+    if (!ITEM_TARGET_IS_RESUMED(target)) {
         display_actor_item_status_message(target, item);
         if (feed_actor_restore_mp(target,
                           species_feed_gains[target->creature.species] & FEED_GAIN_MASK,

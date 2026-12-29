@@ -9,22 +9,16 @@
 #include "engine/window.h"
 #include "slus.h"
 
-/* Event-script byte format. The cursor at +0x1C walks a byte stream:
- * - 0x01-0x58: opcode; script_opcode_handlers[op] (enum ScriptOpcode) reads its
- *   operands inline. 16-bit and 32-bit operands are little-endian and unaligned;
- *   addresses are absolute RAM addresses.
- * - A byte that is not positive as s8 (0x00, 0x80-0xFF) stops dispatch and goes
- *   to the message window: Shift-JIS lead bytes start two-byte glyphs;
- *   0xFD n prints variable n as a number, 0xFE n inserts message string n and
- *   0xFF + addr32 inserts the string that addr32 points to. Each insertion pushes
- *   a return address that a 0x00 byte pops (the text return).
- * - SCRIPT_OP_JUMP_BY_CHOICE is followed by an inline table of addr32 entries,
- *   one per option of the preceding choice menu (0x19, 0x2A or 0x2C).
- * - SCRIPT_OP_PAGE_BREAK waits for a button, then the byte after it is read as
- *   the wait mode (0 silent, 1 sound 0xB4, otherwise sound 0x74 and wait idle).
- * The table below has one slot per opcode (resident data at 0x8006AA90). Six
- * unused slots share script_nop; slot 0x58 holds dispatch_town_transition,
- * which is also called directly. */
+/* Event-script byte format. The cursor at +0x1C walks a byte stream: - 0x01-0x58: opcode; script_opcode_handlers[op]
+ * (enum ScriptOpcode) reads its operands inline. 16-bit and 32-bit operands are little-endian and unaligned;
+ * addresses are absolute RAM addresses. - A byte that is not positive as s8 (0x00, 0x80-0xFF) stops dispatch and
+ * goes to the message window: Shift-JIS lead bytes start two-byte glyphs; 0xFD n prints variable n as a number, 0xFE
+ * n inserts message string n and 0xFF + addr32 inserts the string whose address is stored at addr32. Each insertion
+ * pushes a return address that a 0x00 byte pops (the text return). - SCRIPT_OP_JUMP_BY_CHOICE is followed by an
+ * inline table of addr32 entries, one per option of the preceding choice menu (0x19, 0x2A or 0x2C) and one more for
+ * the timeout of a timed menu. - SCRIPT_OP_PAGE_BREAK: in an active window the byte after it is the wait mode (0
+ * silent, 1 sound 0xB4, otherwise sound 0x74 and wait idle). The table below has one slot per opcode. Six no-op
+ * slots share script_nop; slot 0x58 holds dispatch_town_transition. */
 ScriptOpcodeHandler script_opcode_handlers[SCRIPT_OP_COUNT] = {
     [SCRIPT_OP_NOP_00]                      = script_nop,
     [SCRIPT_OP_END_MESSAGE]                 = script_end_message,
@@ -153,7 +147,7 @@ s32 interpret_script_opcodes(MessageWindow *window, ScriptController *controller
         if (window->active == 0) {
 fallback:
             if (is_list_nonempty(controller) == 0) {
-                dispatch_sound_word_unless_disabled(0xB4);
+                dispatch_sound_word_unless_disabled(AUDIO_FADE_CD_FAST);
                 reset_script_controller_for_mode(controller, controller->window_mode);
                 create_default_window_object(controller);
                 return 0;

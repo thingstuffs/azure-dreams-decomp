@@ -44,7 +44,7 @@ s32 execute_actor_script_command(ActorRecord *actor, ObjectPosition *position, S
         ghosh_script_repeat_count = 0;
     }
 
-    actor->creature.facing = (command & 7) << 9;
+    actor->creature.facing = (command & DIRECTION_MASK) << DIRECTION_SHIFT;
     actor->creature.action_flags |= ACTOR_ACTION_PENDING;
     opcode = command_wide & 0xF8;
 

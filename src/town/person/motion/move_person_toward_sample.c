@@ -22,7 +22,7 @@ void move_person_toward_sample(TownObjectRecord *object, ObjectPosition *positio
     position->y.w.i = (position->y.w.i + target_entries[1].w.i) / 2;
     position->z.w.i = (position->z.w.i + target_entries[2].w.i) / 2;
     copy_history_entry_heading(object, 4);
-    if (object->unk_90 >= 0x64) {
+    if (object->work_90 >= 0x64) {
         object->state_callback = approach_person_sample;
         object->heading = 0;
         object->timer = 0xA;

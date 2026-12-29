@@ -3,6 +3,7 @@
 
 #include "common.h"
 
-extern void *town_map_processor;
+struct TownMapEntryProcessorBody;
+extern struct TownMapEntryProcessorBody *town_map_processor;
 
 #endif

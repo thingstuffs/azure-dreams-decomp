@@ -5,14 +5,15 @@
 #include "engine/script/opcodes.h"
 #include "shared/dungeon_item_entries.h"
 
-u8 *expand_text_control_codes(const u8 *source, u8 *buffer);
+u8 *expand_text_control_codes(const u8 *src, u8 *dst);
 u8 *copy_selected_text_without_terminator(DungeonItemEntry *item, u8 *dest);
 
-/* Messages run as scripts: a byte below 0x80 is an opcode (enum ScriptOpcode). */
+/* Messages run as scripts: a byte from 0x01 to 0x7F where a command starts is an opcode (enum ScriptOpcode, up to
+ * 0x58); zero returns to the text that called this one. */
 u8 *write_text_byte_and_advance(s8 value, u8 *dest);
 
 /* Copies an address, the operand of SCRIPT_OP_CALL_NATIVE. */
-void *copy_four_text_bytes(u8 *source, u8 *buffer);
+void *copy_four_text_bytes(u8 *src, u8 *dst);
 
 struct ActorRecord;
 

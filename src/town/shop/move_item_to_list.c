@@ -2,7 +2,7 @@
 #include "shared/item_ids.h"
 #include "town/shop/resource_entry_initialization_g01156.h"
 #include "town.h"
-#include "town/shop/group_index.h"
+#include "town/shop/storage_page.h"
 #include "town/shop.h"
 
 /* Move the selected item to the destination list and return a status code. */
@@ -16,17 +16,17 @@ s32 move_item_to_list(ItemMenuInputObject *menu) {
     DungeonItemEntry *selected_item;
 
     dest_capacity = get_item_list_capacity(menu->destination_index);
-    if (menu->groups[menu->destination_index].entry_count >= dest_capacity) {
+    if (menu->groups[menu->destination_index].count >= dest_capacity) {
         result = 1;
         if (menu->preset == 0) {
             result = 2;
         }
     } else {
         source_index = menu->source_index;
-        if (menu->groups[source_index].entry_count == 0) {
+        if (menu->groups[source_index].count == 0) {
             result = 4;
         } else {
-            selected_item = menu->lists[source_index][menu->groups[source_index].selection];
+            selected_item = menu->lists[source_index][menu->groups[source_index].position];
             if (menu->preset == 0 && selected_item->kind == ITEM_KIND_FAMILIAR) {
                 result = 3;
             } else {
@@ -38,10 +38,10 @@ s32 move_item_to_list(ItemMenuInputObject *menu) {
                 dest_slot[0] = new_item;
                 dest_slot[1] = 0;
                 remove_index = menu->source_index;
-                remove_selected_entry_from_list(menu->lists[remove_index], menu->groups[remove_index].selection);
-                menu->groups[menu->source_index].entry_count--;
+                remove_selected_entry_from_list(menu->lists[remove_index], menu->groups[remove_index].position);
+                menu->groups[menu->source_index].count--;
                 set_group_last_page_index(&menu->groups[menu->source_index]);
-                menu->groups[menu->destination_index].entry_count++;
+                menu->groups[menu->destination_index].count++;
                 set_group_last_page_index(&menu->groups[menu->destination_index]);
                 result = 0;
             }

@@ -33,7 +33,8 @@ typedef struct ParentReturnEffectBody {
 extern SpritePartTexture death_spell_effect_sprite_source;
 
 /* Body of the 0x212 node cast_death_targeted_spell creates; update_shrinking_fading_death_effect scales its base colour
- * by the ticks gone over the duration (the colour grows from 0 to the base) while the sprite shrinks. */
+ * by the ticks gone over the duration (the colour grows from 0 to (duration - 1) / duration of the base) while the
+ * sprite shrinks. */
 typedef struct DeathShrinkFadeBody {
     u8 pad_00[0x2];
     u8 base_red;
@@ -67,12 +68,13 @@ void update_death_hop_and_shrink(ActorRecord *body, ObjectPosition *position, Sp
 extern u8 death_defeat_direction_frames[];
 
 struct PointRecord;
-s32 build_projected_tile_packets(struct PointRecord *item_data, ObjectPosition *coords, SpriteFrameState *unused_sprite);
+s32 build_projected_tile_packets(struct PointRecord *point, ObjectPosition *coords, SpriteFrameState *unused_sprite);
 
 /* Functions and data declared for other files. */
 struct ObjectNodeHeader;
-void create_parent_return_effect(struct ObjectNodeHeader *parent_obj, s16 effect_param, s32 initial_value, s16 duration, s16 offset_x, s16 offset_y, s16 offset_z);
-void spawn_parent_offset_random_motion_effect(struct ObjectNodeHeader *parent_arg, register s16 effect_param_arg, register s32 state_value_arg, register s32 unused_arg, register s32 offset_x_arg, register s32 offset_y_arg, register s32 offset_z_arg);
+void create_parent_return_effect(struct ObjectNodeHeader *parent_obj, s16 effect_param, s32 color, s16 duration, s16 offset_x, s16 offset_y, s16 offset_z);
+void spawn_parent_offset_random_motion_effect(struct ObjectNodeHeader *parent, s16 angle, s32 color,
+    s32 unused_arg, s16 offset_x, s16 offset_y, s16 offset_z);
 
 void advance_entity_path_state(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_death_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -82,7 +84,7 @@ void dispatch_death_actions(ActorRecord *body, ObjectPosition *position, SpriteF
 extern u8 death_leap_windup_direction_frames[8];
 /* The update of the shrinking particle of Death's spell, and Death's motion and facing update. */
 void update_shrinking_fading_death_effect(DeathShrinkFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
+void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 
 extern ActorActionHandler death_callbacks[];
 

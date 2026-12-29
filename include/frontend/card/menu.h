@@ -21,7 +21,7 @@ void card_boot_format_card_and_show_result(CardChooserBody *chooser);
 void card_boot_poll_card_status_and_dispatch(CardChooserBody *chooser);
 
 /* menu.c */
-void decrement_card_menu_countdown(CardChooserBody *record_data);
+void decrement_card_menu_countdown(CardChooserBody *chooser);
 
 /* card_dev_open_format_confirmation_dialog.c */
 void card_dev_open_format_confirmation_dialog(CardChooserBody *menu);

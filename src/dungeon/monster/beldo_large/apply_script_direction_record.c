@@ -4,30 +4,27 @@
 #include "shared/entity_objects.h"
 #include "dungeon/monster/beldo_large.h"
 
-/* Sparse views for fields not covered by the existing record types. */
 
 
 
 
 
 
-
-/*
- * Faces the linked Beldo actor toward the record's octant, copies the player's facing when
- * coincident, and restores X/Y.
+/* Turns Kewne by the octant found for the given position (code 9 copies the player's facing), then puts that position
+ * on the player's X and Y.
  */
 void face_scripted_kewne_and_snap_to_player(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     ObjectNodeHeader *source_base = &scene_object_list_anchor;
     ActorRecord *source_data = NODE_BODY(source_base);
     ObjectNodeHeader *target_base = beldo_script_node;
     ActorRecord *target_data = NODE_BODY(target_base);
-    s16 raw_value = func_8016F428(position);
-    s32 decoded_value = raw_value;
+    s16 direction_code = func_8016F428(position);
+    s32 direction = direction_code;
 
-    if (decoded_value == 9) {
+    if (direction == 9) {
         target_data->creature.facing = source_data->creature.facing;
     } else {
-        target_data->creature.facing = decoded_value << 9;
+        target_data->creature.facing = direction << 9;
     }
     position->x.w.i = view_reference_entity.x.w.i;
     position->y.w.i = view_reference_entity.y.w.i;

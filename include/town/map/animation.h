@@ -30,7 +30,7 @@ enum TownFallingStreakState {
     TOWN_STREAK_BEGIN = 0,
     TOWN_STREAK_GROW = 1, /* the head falls, the tail stays */
     TOWN_STREAK_FALL = 2,
-    TOWN_STREAK_LAND = 3, /* the tail follows to the ground */
+    TOWN_STREAK_LAND = 3, /* the head has landed; the tail follows for four more updates and stays above the ground */
     TOWN_STREAK_END = 0xFF,
 };
 
@@ -89,5 +89,7 @@ extern u32 building_palette_phase_2[];
 extern u32 building_palette_phase_4[];
 extern u32 building_palette_phase_6[];
 extern SpriteSourceEntry yorozu_pose_return_sprite_source[];
+void advance_actor_animation_pose(struct TownObjectRecord *actor, struct ObjectPosition *pose, SpriteFrameState *animation);
+void create_spinning_mesh_and_sprite_group(struct TownObjectRecord *parent, ObjectPosition *position, SpriteFrameState *unused_sprite);
 
 #endif

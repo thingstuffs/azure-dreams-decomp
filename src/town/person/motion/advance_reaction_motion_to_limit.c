@@ -13,8 +13,8 @@ void advance_reaction_motion_to_limit(TownObjectRecord *object, ObjectPosition *
     motion->z.v += motion->velocity_z.v;
     if (query_ground_height(motion) < motion->z.w.i) {
         motion->z.w.i = query_ground_height(motion);
-        object->unk_90--;
-        if (object->unk_90 <= 0) {
+        object->work_90--;
+        if (object->work_90 <= 0) {
             motion->velocity_z.v = 0;
             choose_reaction_action_and_heading(object, motion, sprite);
             return;

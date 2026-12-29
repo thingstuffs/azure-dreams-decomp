@@ -9,7 +9,8 @@
 
 
 
-/* Flag blocked records or advance their state, damping motion and fading color when enabled. */
+/* Remove the burst particle when its animation ends or it goes off screen. Otherwise show and animate it, and in
+ * radial mode move it, damp its motion and fade its colour. */
 void update_radial_burst_particle(RadialParticleBurstBody *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     u8 red;

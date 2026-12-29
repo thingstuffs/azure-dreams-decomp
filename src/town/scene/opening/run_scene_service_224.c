@@ -2,6 +2,6 @@
 #include "town/scene/service.h"
 #include "town/data.h"
 
-void run_scene_service_224(void) {
+void set_camera_chase_fix_to_birth_target(void) {
     town_scene_root->services->tcame_chase_fix(&birth_camera_target);
 }

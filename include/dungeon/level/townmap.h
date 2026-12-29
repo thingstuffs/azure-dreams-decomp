@@ -25,11 +25,9 @@ struct ObjectNodeHeader;
 
 void process_pending_resource_load(void);
 #include "town/map/resource.h"
-s32 town_map_set(u8 *entries, s32 entry_count);
 #include "town/map/town_map_calls.h"
-void advance_town_map_countdown_callback(TownMapBody *body, ObjectPosition *position, SpriteFrameState *sprite);
-void lower_town_map_y_rotation_to_input_slowly(TownMapBody *state);
+void lower_town_map_y_rotation_to_input_slowly(TownMapBody *body);
 void lower_town_map_y_rotation_to_input(TownMapBody *body);
-void raise_town_map_x_rotation_to_input(TownMapBody *actor);
+void raise_town_map_x_rotation_to_input(TownMapBody *body);
 void lower_town_map_x_rotation_to_input(TownMapBody *body);
 #endif

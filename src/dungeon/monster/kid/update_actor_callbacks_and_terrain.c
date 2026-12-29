@@ -28,7 +28,17 @@ struct SpriteFrameState;
 
 
 
-/* Updates actor callbacks, movement, animation, and terrain-relative height. */
+#define SWITCH_KID_FRAMES(image, table, angle) \
+if ((table) == kid_alt_direction_frames) { \
+    SELECT_VIEW_FRAMES((image), kid_direction_frames, (angle)); \
+} else if ((table) == kid_direction_frames) { \
+    SELECT_VIEW_FRAMES((image), kid_alt_direction_frames, (angle)); \
+} else if ((table) == kid_spell_direction_frames) { \
+    SELECT_VIEW_FRAMES((image), kid_alt_spell_direction_frames, (angle)); \
+} else if ((table) == kid_alt_spell_direction_frames) { \
+    SELECT_VIEW_FRAMES((image), kid_spell_direction_frames, (angle)); \
+}
+
 /* Runs Kid's callbacks and directional animation, alternates idle sprite tables, and adjusts bobbing
  * height to the terrain. */
 void update_kid_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -47,9 +57,11 @@ void update_kid_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, Sp
     s16 tile_height;
     s32 ground_offset_2;
     s32 ground_offset_4;
-    u16 object_flags;
+    u16 sprite_flags;
     s32 facing;
-    s16 state_or_facing;
+    s16 pending_updates;
+    s16 direction_index;
+
     if (initial_flags & TURN_ACTORS_CHOOSE) {
         if (actor->action_callback.handler == update_kid_behavior) {
             actor->action_callback.handler(actor, motion, sprite, actor);
@@ -58,14 +70,14 @@ void update_kid_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, Sp
         actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
         return;
     }
-    state_or_facing = actor->creature.pending_turn_updates;
+    pending_updates = actor->creature.pending_turn_updates;
     if (refresh_actor_facing_and_lifecycle(actor, motion, sprite, actor) == 0) {
         update_callback = actor->action_callback.handler;
         if (update_callback != NULL) {
             update_callback(actor, motion, sprite, actor);
         }
         kid_callbacks[actor->action_id](actor, motion, sprite, actor);
-        if (state_or_facing != actor->creature.pending_turn_updates) {
+        if (pending_updates != actor->creature.pending_turn_updates) {
             try_move_actor_to_valid_position(actor, motion, sprite, actor);
         }
         motion->x.v += motion->velocity_x.v;
@@ -77,17 +89,17 @@ void update_kid_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, Sp
             actor->fall_ticks = 0;
         }
         actor->height_offset.value += motion->velocity_z.v;
-        object_flags = sprite->flags;
-        if (!(object_flags & SPRITE_OFFSCREEN)) {
+        sprite_flags = sprite->flags;
+        if (!(sprite_flags & SPRITE_OFFSCREEN)) {
             facing = VIEW_DIRECTION(actor_base->creature.facing);
-            state_or_facing = facing;
-            if (actor->sprite_direction != state_or_facing) {
+            direction_index = facing;
+            if (actor->sprite_direction != direction_index) {
                 u8 *facing_frames = sprite->frameTable;
-                set_sprite_group_frame(sprite, facing_frames[state_or_facing],
+                set_sprite_group_frame(sprite, facing_frames[direction_index],
                     sprite->frame_index);
                 actor->sprite_direction = facing;
             }
-            if (dir_sprite_flag[state_or_facing] != 0) {
+            if (dir_sprite_flag[direction_index] != 0) {
                 sprite->flags |= SPRITE_FLIP_X;
             } else {
                 sprite->flags &= ~SPRITE_FLIP_X;
@@ -109,15 +121,7 @@ void update_kid_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, Sp
                     if (actor->action_state_flags & KID_CLIP_ENDED) {
                         actor->action_state_flags &= ~KID_CLIP_ENDED;
                         anim_table = sprite->frameTable;
-                        if (anim_table == kid_alt_direction_frames) {
-                            SELECT_VIEW_FRAMES(sprite, kid_direction_frames, actor_base->creature.facing);
-                        } else if (anim_table == kid_direction_frames) {
-                            SELECT_VIEW_FRAMES(sprite, kid_alt_direction_frames, actor_base->creature.facing);
-                        } else if (anim_table == kid_spell_direction_frames) {
-                            SELECT_VIEW_FRAMES(sprite, kid_alt_spell_direction_frames, actor_base->creature.facing);
-                        } else if (anim_table == kid_alt_spell_direction_frames) {
-                            SELECT_VIEW_FRAMES(sprite, kid_spell_direction_frames, actor_base->creature.facing);
-                        }
+                        SWITCH_KID_FRAMES(sprite, anim_table, actor_base->creature.facing);
                     }
                     if (sprite->flags & SPRITE_ANIM_DONE) {
                         actor->action_state_flags |= KID_CLIP_ENDED;
@@ -153,8 +157,8 @@ void update_kid_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, Sp
                 }
             }
         } else {
-            sprite->flags = (object_flags & SPRITE_ANIM_PAUSED)
-                ? (object_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (object_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
+            sprite->flags = (sprite_flags & SPRITE_ANIM_PAUSED)
+                ? (sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
             actor_base->creature.state_flags &= ~ACTOR_GROUNDED;
             if (!(actor_base->creature.state_flags & ACTOR_HOVERING)) {
                 actor->tail.scratch.kid.bob_frame = 0;
@@ -176,15 +180,7 @@ void update_kid_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, Sp
                     if (actor->action_state_flags & KID_CLIP_ENDED) {
                         actor->action_state_flags &= ~KID_CLIP_ENDED;
                         hidden_anim_table = sprite->frameTable;
-                        if (hidden_anim_table == kid_alt_direction_frames) {
-                            SELECT_VIEW_FRAMES(sprite, kid_direction_frames, actor_base->creature.facing);
-                        } else if (hidden_anim_table == kid_direction_frames) {
-                            SELECT_VIEW_FRAMES(sprite, kid_alt_direction_frames, actor_base->creature.facing);
-                        } else if (hidden_anim_table == kid_spell_direction_frames) {
-                            SELECT_VIEW_FRAMES(sprite, kid_alt_spell_direction_frames, actor_base->creature.facing);
-                        } else if (hidden_anim_table == kid_alt_spell_direction_frames) {
-                            SELECT_VIEW_FRAMES(sprite, kid_spell_direction_frames, actor_base->creature.facing);
-                        }
+                        SWITCH_KID_FRAMES(sprite, hidden_anim_table, actor_base->creature.facing);
                     }
                     if (sprite->flags & SPRITE_ANIM_DONE) {
                         actor->action_state_flags |= KID_CLIP_ENDED;

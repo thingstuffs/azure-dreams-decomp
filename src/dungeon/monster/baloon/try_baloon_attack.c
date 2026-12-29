@@ -20,12 +20,13 @@ typedef struct Ent Ent;
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/effect/camera_follow.h"
 
-/* Checks action readiness and initializes the actor state and directional animation. */
+/* Tries to start Baloon's attack: returns 1 if it starts, 0 if the neighbor cannot be attacked from here and -1 to
+ * try later. */
 s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 result;
     s32 action_ready;
     ActorRecord *neighbor;
-    s32 action_flags;
+    s32 turn_flags;
     u8 *anim_table;
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -43,12 +44,12 @@ s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
     }
 
     result = -1;
-    action_flags = g_dungeon_status.flags;
-    if (action_flags & TURN_ACTORS_CHOOSE) {
+    turn_flags = g_dungeon_status.flags;
+    if (turn_flags & TURN_ACTORS_CHOOSE) {
         return result;
     }
     if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
-        if (action_flags & TURN_PLAYER_STEP) {
+        if (turn_flags & TURN_PLAYER_STEP) {
             return result;
         }
     }

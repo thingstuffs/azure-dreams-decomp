@@ -9,7 +9,7 @@
 #include "engine/window/choice_info.h"
 
 /* Cleans up and unlinks the node when its parent asks for its removal. */
-s32 unlink_cursor_when_finished(WindowNodeHead *window) {
+s32 unlink_window_part_when_asked(WindowNodeHead *window) {
     WindowNodeHead *parent;
     s16 index;
     ObjectNodeHeader *node;

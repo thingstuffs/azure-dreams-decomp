@@ -4,10 +4,6 @@
 #include "shared/object_flags.h"
 #include "engine/runtime.h"
 
-/* object_removal_flags is a global flags word shared by several functions.
- * It is declared as a plain int so that the address is computed twice, once to load and once to store, as in
- * the original. */
-
 /* Releases the menu's entry objects and asks for its removal, if there is a menu. */
 void destroy_animated_selection_menu(ObjectNodeHeader *entity)
 {

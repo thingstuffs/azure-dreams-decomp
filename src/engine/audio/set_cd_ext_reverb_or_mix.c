@@ -2,28 +2,27 @@
 #include "engine/audio.h"
 #include "sdk/libspu.h"
 
-/*
- * Selects a common-attribute type and byte field from the two selectors, then submits the record
- * to SpuSetCommonAttr.
+/* Sets the mix or reverb switch of CD audio (external_input 0) or external audio: use_reverb 0 is the mix, else the
+ * reverb.
  */
-void set_cd_ext_reverb_or_mix(u8 type_group, u8 type_variant, u8 value) {
-    SpuCommonAttr tagged_value;
-    if (type_group == 0) {
-        if (type_variant == 0) {
-            tagged_value.mask = SPU_COMMON_CDMIX;
-            tagged_value.cd.mix = value;
+void set_cd_ext_reverb_or_mix(u8 external_input, u8 use_reverb, u8 enabled) {
+    SpuCommonAttr attributes;
+    if (external_input == 0) {
+        if (use_reverb == 0) {
+            attributes.mask = SPU_COMMON_CDMIX;
+            attributes.cd.mix = enabled;
         } else {
-            tagged_value.mask = SPU_COMMON_CDREV;
-            tagged_value.cd.reverb = value;
+            attributes.mask = SPU_COMMON_CDREV;
+            attributes.cd.reverb = enabled;
         }
     } else {
-        if (type_variant == 0) {
-            tagged_value.mask = SPU_COMMON_EXTMIX;
-            tagged_value.ext.mix = value;
+        if (use_reverb == 0) {
+            attributes.mask = SPU_COMMON_EXTMIX;
+            attributes.ext.mix = enabled;
         } else {
-            tagged_value.mask = SPU_COMMON_EXTREV;
-            tagged_value.ext.reverb = value;
+            attributes.mask = SPU_COMMON_EXTREV;
+            attributes.ext.reverb = enabled;
         }
     }
-    SpuSetCommonAttr(&tagged_value);
+    SpuSetCommonAttr(&attributes);
 }

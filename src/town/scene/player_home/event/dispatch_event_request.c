@@ -22,7 +22,7 @@ void *select_home_event_response_by_person(struct SceneObjectSet *set, s32 entry
     u8 new_code;
     s32 status;
     TownEventState *event;
-    TownEventState *state;
+    TownEventState *same_event;
 
     if (person_id == 0) {
         clear_script_flag_bit(F_sbs01_pad13);
@@ -36,9 +36,9 @@ void *select_home_event_response_by_person(struct SceneObjectSet *set, s32 entry
             new_code = find_first_enabled_entry_id();
             town_event_state->selected_entry = new_code;
         }
-        state = town_event_state;
-        if (state->selected_entry != 0) {
-            return clear_home_ending_and_get_event_response(state->selected_entry);
+        same_event = town_event_state;
+        if (same_event->selected_entry != 0) {
+            return clear_home_ending_and_get_event_response(same_event->selected_entry);
         }
         return home_default_event_response;
     }

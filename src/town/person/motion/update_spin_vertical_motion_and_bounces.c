@@ -17,8 +17,8 @@ void update_spin_vertical_motion_and_bounces(TownObjectRecord *entity, ObjectPos
     motion->z.v += motion->velocity_z.v;
     if (query_ground_height(motion) < motion->z.w.i) {
         motion->z.w.i = query_ground_height(motion);
-        entity->unk_90--;
-        if (entity->unk_90 <= 0) {
+        entity->work_90--;
+        if (entity->work_90 <= 0) {
             motion->velocity_z.v = 0;
             entity->heading = entity->origin_heading;
             func_800CDE9C(entity, motion, sprite);

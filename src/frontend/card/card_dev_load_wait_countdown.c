@@ -5,7 +5,7 @@
 #include "frontend/card/load.h"
 
 /* Decrement the record counter and replace its pointer when the counter becomes negative. */
-void card_dev_wait_before_save_write(CardDevLoadSlotScreen *screen) {
+void card_dev_wait_before_save_write(CardDevSaveDestinationScreen *screen) {
     screen->countdown--;
     if (screen->countdown < 0) {
         NODE_HEADER(screen)->update_callback = card_dev_write_selected_save;

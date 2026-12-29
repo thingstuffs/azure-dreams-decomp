@@ -10,7 +10,7 @@
 void old_mole_fade_tile_on_completion(MenuLineBody *panel)
 {
     s16 state;
-    FallingSceneController *owner;
+    MoleGameController *owner;
 
     state = panel->state;
     owner = panel->owner;

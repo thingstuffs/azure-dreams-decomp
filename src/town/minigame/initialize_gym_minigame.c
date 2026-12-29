@@ -14,7 +14,8 @@
 
 
 
-/* Creates linked town objects at fixed positions and initializes their display data. */
+/* Sets up the gym minigame: its controller, mesh objects and a sprite object, and raises a high score below 20 to
+ * 20. */
 /* The dispatcher passes four explicit zero arguments. */
 s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3)
 {
@@ -24,7 +25,7 @@ s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s
     GymState *parent_link;
     SpriteFrameState *render_record;
     const u8 *interaction_script;
-    GymPhaseSpriteBody *object_data;
+    GymPhaseSpriteBody *phase_sprite;
 
     parent_link = NULL;
     interaction_script = gym_empty_interaction_script;
@@ -61,7 +62,7 @@ s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s
     node = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (node != 0) {
         node->update_callback = &toggle_gym_sprite_by_scene_phase;
-        object_data = NODE_BODY(node);
+        phase_sprite = NODE_BODY(node);
         register_node(node, project_sprite_chain);
 
         render_record = node->sprite;
@@ -70,16 +71,16 @@ s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s
         render_record->frame_index = 0;
         render_record->frame_ticks = 0;
         render_record->color.word = COLOR_NEUTRAL;
-        object_data->interaction_script = interaction_script;
+        phase_sprite->interaction_script = interaction_script;
 
-        init_scene_node_mode_3(&object_data->scene_node,
+        init_scene_node_mode_3(&phase_sprite->scene_node,
                       node->position,
                       &gym_phase_sprite_collision_bounds);
 
         node->position->x.v = WORLD_UNITS(0x380);
         node->position->y.v = WORLD_UNITS(0x3C0);
         node->position->z.v = 0;
-        object_data->controller = parent_link;
+        phase_sprite->controller = parent_link;
     }
 
     return 0;

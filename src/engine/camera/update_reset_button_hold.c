@@ -10,26 +10,27 @@
 #include "engine/scene.h"
 #include "slus.h"
 
-/* Detects a held button combination, waits for sound work, then restores volumes and resets game state. */
+/* When the armed Select and Start hold passes the threshold, stop CD playback and wait for it to go idle. Request
+ * the title scene, restore volumes and reset game state. */
 int reset_to_title_on_select_start_hold(void)
 {
     int trigger_flags;
     int held_flags;
     int flags;
-    int saved_setting;
+    int cd_volume_scale;
     GameWork *input_state;
     input_state = &g_game_work;
     if (runtime_dispatch_state.control_flags & SCENE_RESET_LOCKED) {
         return 0;
     }
-    trigger_flags = input_state->pressed_buttons;
+    trigger_flags = input_state->controller.pressed;
     if (trigger_flags & PAD_SELECT) {
-        if (!(input_state->buttons & PAD_START)) {
+        if (!(input_state->controller.held & PAD_START)) {
             reset_combo_armed = 1;
         }
     }
     else if (trigger_flags & PAD_START) {
-        if (input_state->buttons & PAD_SELECT) {
+        if (input_state->controller.held & PAD_SELECT) {
             reset_combo_armed = 1;
         }
         else {
@@ -38,7 +39,7 @@ int reset_to_title_on_select_start_hold(void)
             return 0;
         }
     }
-    held_flags = input_state->buttons;
+    held_flags = input_state->controller.held;
     if (!(held_flags & PAD_SELECT)) {
         reset_combo_armed = 0;
         reset_combo_hold_ticks = 0;
@@ -72,13 +73,13 @@ int reset_to_title_on_select_start_hold(void)
 
         drain_cd_command_queue();
         request_scene_dispatch_state(SCENE_TITLE);
-        saved_setting = (s16)saved_cd_playback_volume_scale;
+        cd_volume_scale = (s16)saved_cd_playback_volume_scale;
         flags = runtime_dispatch_state.status_flags;
         runtime_state_restore_requested = 0;
         scene_music_hold = 0;
         dungeon_music_restart_pending = 0;
         runtime_dispatch_state.status_flags = flags & ~SCENE_LOADING_STILL;
-        sound_set_cd_playback_volume_scale(saved_setting);
+        sound_set_cd_playback_volume_scale(cd_volume_scale);
         sound_set_sequence_volume_scale(saved_sequence_volume_scale);
         sound_set_voice_gain_scale(saved_voice_gain_scale);
         SD_Call(AUDIO_STOP_ALL);

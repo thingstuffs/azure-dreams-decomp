@@ -3,10 +3,11 @@
 
 #include "common.h"
 #include "town/scene/position_entry.h"
+#include "town/scene/object.h"
 
-extern char casino_initial_scene_data[];
+extern SceneObjectSet casino_object_sets[];
 extern s16 casino_room_required_entry_flags[];
-extern char *casino_current_scene_data;
+extern SceneObjectSet *casino_active_sets;
 
 extern ScenePositionEntry casino_room_response_entries[];
 

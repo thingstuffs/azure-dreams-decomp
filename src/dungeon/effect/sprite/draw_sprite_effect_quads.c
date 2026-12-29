@@ -14,8 +14,8 @@ void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, Spr
     SpriteQuadScratch *scratch;
     s32 index;
     BlockSpriteBody *sprite;
-    SpriteFrameState *part;
-    SpritePartCommand *quad;
+    SpriteFrameState *entry;
+    SpritePartCommand *part_command;
 
     sprite = NULL;
     scratch = SPRITE_SCRATCH;
@@ -29,26 +29,26 @@ void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, Spr
         }
     }
     for (index = 0; index < sprite->entry_count; index++) {
-        part = &sprite->entries[index];
-        quad = part->source;
+        entry = &sprite->entries[index];
+        part_command = entry->source;
         for (;;) {
-            if (!(quad->flags & SPRITE_PART_CALLBACK)) {
+            if (!(part_command->flags & SPRITE_PART_CALLBACK)) {
                 s16 edge_x;
                 s16 placed_x;
                 s16 edge_y;
                 s16 placed_y;
 
-                scratch->uv_u_start = quad->data.texture.u0;
-                scratch->uv_v_start = quad->data.texture.v0;
-                scratch->uv_u_extent = quad->data.texture.width;
-                scratch->uv_v_extent = quad->data.texture.height;
-                if ((quad->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_X) {
-                    edge_x = -quad->offset_x - scratch->extent_x;
+                scratch->uv_u_start = part_command->data.texture.u0;
+                scratch->uv_v_start = part_command->data.texture.v0;
+                scratch->uv_u_extent = part_command->data.texture.width;
+                scratch->uv_v_extent = part_command->data.texture.height;
+                if ((part_command->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_X) {
+                    edge_x = -part_command->offset_x - scratch->extent_x;
                     scratch->vertices[0].vx = scratch->vertices[2].vx = edge_x;
                     edge_x -= scratch->uv_u_extent;
                     scratch->vertices[1].vx = scratch->vertices[3].vx = edge_x;
                 } else {
-                    edge_x = quad->offset_x + scratch->extent_x;
+                    edge_x = part_command->offset_x + scratch->extent_x;
                     scratch->vertices[0].vx = scratch->vertices[2].vx = edge_x;
                     edge_x += scratch->uv_u_extent;
                     scratch->vertices[1].vx = scratch->vertices[3].vx = edge_x;
@@ -64,13 +64,13 @@ void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, Spr
                     placed_x = scratch->vertices[3].vx + placement->offset_x;
                     scratch->vertices[1].vx = scratch->vertices[3].vx = placed_x;
                 }
-                if ((quad->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_Y) {
-                    edge_y = -quad->offset_y - scratch->extent_y;
+                if ((part_command->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_Y) {
+                    edge_y = -part_command->offset_y - scratch->extent_y;
                     scratch->vertices[0].vy = scratch->vertices[1].vy = edge_y;
                     edge_y -= scratch->uv_v_extent;
                     scratch->vertices[2].vy = scratch->vertices[3].vy = edge_y;
                 } else {
-                    edge_y = quad->offset_y - scratch->extent_y;
+                    edge_y = part_command->offset_y - scratch->extent_y;
                     scratch->vertices[0].vy = scratch->vertices[1].vy = edge_y;
                     edge_y += scratch->uv_v_extent;
                     scratch->vertices[2].vy = scratch->vertices[3].vy = edge_y;
@@ -116,13 +116,13 @@ void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, Spr
                     scratch->uv_v_extent <<= 8;
                     scratch->uv_v_start <<= 8;
                     packet->tex0.word = (scratch->uv_v_start + scratch->uv_u_start)
-                        + ((parent->clut + quad->clut) << 16);
+                        + ((parent->clut + part_command->clut) << 16);
                     packet->tex1.halves.uv = scratch->uv_v_start + scratch->uv_u_extent;
                     blend_mode = parent->tpage_abr;
                     if (blend_mode != 0) {
-                        packet->tex1.halves.attr = blend_mode + (quad->tpage & ~BLEND_MASK);
+                        packet->tex1.halves.attr = blend_mode + (part_command->tpage & ~BLEND_MASK);
                     } else {
-                        packet->tex1.halves.attr = quad->tpage;
+                        packet->tex1.halves.attr = part_command->tpage;
                     }
                     packet->tex2.halves.uv = scratch->uv_v_extent + scratch->uv_u_start;
                     packet->tex3.halves.uv = scratch->uv_v_extent + scratch->uv_u_extent;
@@ -134,30 +134,30 @@ void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, Spr
                         packet->tex2.bytes.v--;
                         packet->tex3.bytes.v--;
                     }
-                    part->color.c.code = quad->code;
-                    if (part->flags & SPRITE_SET_SEMI_TRANS) {
-                        if (part->flags & SPRITE_SEMI_TRANS) {
-                            part->color.c.code |= GPU_CODE_SEMI_TRANS;
+                    entry->color.c.code = part_command->code;
+                    if (entry->flags & SPRITE_SET_SEMI_TRANS) {
+                        if (entry->flags & SPRITE_SEMI_TRANS) {
+                            entry->color.c.code |= GPU_CODE_SEMI_TRANS;
                         } else {
-                            part->color.c.code &= ~GPU_CODE_SEMI_TRANS;
+                            entry->color.c.code &= ~GPU_CODE_SEMI_TRANS;
                         }
                     }
-                    if (part->flags & SPRITE_SHADE_TEXTURE) {
-                        part->color.c.code |= GPU_CODE_RAW_TEXTURE;
+                    if (entry->flags & BLOCK_SPRITE_RAW_TEXTURE) {
+                        entry->color.c.code |= GPU_CODE_RAW_TEXTURE;
                     } else {
-                        part->color.c.code &= ~GPU_CODE_RAW_TEXTURE;
+                        entry->color.c.code &= ~GPU_CODE_RAW_TEXTURE;
                     }
-                    packet->color.word = part->color.word;
+                    packet->color.word = entry->color.word;
                     if (!(sprite->flags & BLOCK_SPRITES_HIDDEN)) {
                         addPrim(scratch->ordering_table + scratch->sort_depth, packet);
                     }
                     packet++;
                 }
             }
-            if ((s8) quad->flags < 0) {
+            if ((s8) part_command->flags < 0) {
                 break;
             }
-            quad++;
+            part_command++;
         }
     }
     return packet;

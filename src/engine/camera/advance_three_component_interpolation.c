@@ -6,25 +6,25 @@
 #include "engine/util.h"
 
 /* Initializes three-component interpolation state and its update callback. */
-void initialize_three_component_interpolation(CameraInterpolationBody *state, s16 *target, s32 duration, s16 *current_values) {
+void initialize_three_component_interpolation(CameraInterpolationBody *interpolation, s16 *target, s32 duration, s16 *current_values) {
     s32 delta_z;
 
-    state->progress = 0;
-    state->unk_1C = 0;
+    interpolation->progress = 0;
+    interpolation->unk_1C = 0;
     if (duration != 0) {
-        state->step = 0x400 / duration;
+        interpolation->step = 0x400 / duration;
     } else {
-        state->step = 0x1000;
+        interpolation->step = 0x1000;
     }
     if (target != 0) {
-        state->target[0] = target[0];
-        state->target[1] = target[1];
-        state->target[2] = target[2];
-        state->delta[0] = target[0] - current_values[0];
-        state->delta[1] = target[1] - current_values[1];
+        interpolation->target[0] = target[0];
+        interpolation->target[1] = target[1];
+        interpolation->target[2] = target[2];
+        interpolation->delta[0] = target[0] - current_values[0];
+        interpolation->delta[1] = target[1] - current_values[1];
         delta_z = (u16)target[2] - (u16)current_values[2];
-        state->output = current_values;
-        camera_slot_of_body(state)->callback = advance_camera_interpolation;
-        state->delta[2] = delta_z;
+        interpolation->output = current_values;
+        view_slot_of_work(interpolation)->callback = advance_camera_interpolation;
+        interpolation->delta[2] = delta_z;
     }
 }

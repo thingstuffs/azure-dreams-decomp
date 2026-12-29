@@ -1,4 +1,4 @@
-/* Actor directional action and its file-private helper. */
+/* Healing or recoil for a pending HP change. */
 #include "common.h"
 #include "dungeon/actor/motion.h"
 #include "shared/game_work.h"

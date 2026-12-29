@@ -1,9 +1,5 @@
-/* Event counter reset and threshold */
 #include "town/scene.h"
 #include "town/scene/theater_event_data.h"
-
-/* Private declarations retained from the member sources. */
-/* Event counter reset and threshold */
 
 #include "common.h"
 #include "script_symbols.h"

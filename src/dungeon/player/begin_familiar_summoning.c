@@ -20,25 +20,26 @@ s32 begin_familiar_summoning(PlayerRecord *player, ObjectPosition *unused_positi
     s16 candidate_y;
     s16 checked_x;
     s16 checked_y;
-    u16 status;
-    s32 value;
+    u16 reserve_or_found;
+    s32 species_test;
+    s32 shifted_reserve;
     s32 direction_index;
-    s32 condition;
+    s32 shifted_found;
     s8 next_y;
     ActorRecord *child;
 
-    status = 0;
+    reserve_or_found = 0;
     child = player->carried_or_pushed_object;
     player->actor.action_id = PLAYER_STATE_SUMMON_FAMILIAR;
     player->actor.action_phase = 0;
     player->actor.action_callback.handler = 0;
-    /* BUG: after a lift that could not create its object, unk_124 still holds LIFT_TARGET_NOT_CREATED. The null test
-     * lets it through, and the species is read from address 0x14. */
+    /* BUG: after a lift that could not create its object, carried_or_pushed_object still holds
+     * LIFT_TARGET_NOT_CREATED. The null test lets it through, and the species is read from address 0x14. */
     if (child != 0) {
         /* The carried kind byte is -1 on a dropped-item body: read it signed. */
-        value = (s8)child->creature.species;
-        value = value > 0;
-        status = value;
+        species_test = (s8)child->creature.species;
+        species_test = species_test > 0;
+        reserve_or_found = species_test;
     }
     clear_player_linked_action_flags();
     sprite->frameTable = familiar_summon_frames;
@@ -49,13 +50,13 @@ s32 begin_familiar_summoning(PlayerRecord *player, ObjectPosition *unused_positi
     next_y = sprite->tile_y + dir_step_y[direction_index];
     player->actor.creature.target_tile_y = next_y;
     if (find_valid_nearby_position(0, player->actor.creature.target_tile_x, next_y, &candidate_x, &candidate_y) != 0) {
-        value = status << 0x10;
-        if (value != 0) {
+        shifted_reserve = reserve_or_found << 0x10;
+        if (shifted_reserve != 0) {
             set_tile_flags_or_count_occupant(candidate_x, candidate_y, TILE_BLOCKED);
-            status = find_valid_nearby_position(0, player->actor.creature.target_tile_x, player->actor.creature.target_tile_y, &checked_x, &checked_y);
+            reserve_or_found = find_valid_nearby_position(0, player->actor.creature.target_tile_x, player->actor.creature.target_tile_y, &checked_x, &checked_y);
             update_map_cell_flags_with_item_limit(candidate_x, candidate_y, TILE_BLOCKED);
-            condition = status << 0x10;
-            if (condition != 0) {
+            shifted_found = reserve_or_found << 0x10;
+            if (shifted_found != 0) {
                 player->actor.creature.target_tile_x = checked_x;
                 player->actor.creature.target_tile_y = checked_y;
                 return 1;

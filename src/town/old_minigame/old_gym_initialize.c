@@ -2,10 +2,11 @@
 #include "shared/object_node.h"
 #include "town/scene/resource.h"
 #include "town/devkit/old_minigame_imports.h"
+#include "town/minigame.h"
 
 
 
-/* Initialize the resource pair and assign data to the created object. */
+/* Creates the object that counts up and passes its count on for printing. Returns 0. */
 s32 old_gym_initialize(void) {
     ObjectNodeHeader *object;
 

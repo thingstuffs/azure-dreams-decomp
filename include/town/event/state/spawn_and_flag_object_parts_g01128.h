@@ -1,6 +1,6 @@
 #ifndef TOWN_EVENT_STATE_SPAWN_AND_FLAG_OBJECT_PARTS_G01128_H
 #define TOWN_EVENT_STATE_SPAWN_AND_FLAG_OBJECT_PARTS_G01128_H
-/* Spawn and flag object parts. Shared declarations. */
+/* Declarations for breaking a town object into flying parts. */
 
 #include "common.h"
 #include "engine/node/registration.h"

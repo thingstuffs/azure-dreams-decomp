@@ -8,7 +8,7 @@
 
 /* Reveal a hidden trap on the next tile in the direction, unless it stays hidden. Return its index, or -1 if nothing
  * was revealed. */
-s32 reveal_hidden_trap_in_direction(s32 origin_x, s32 origin_y, u32 direction, s16 search_param) {
+s32 reveal_hidden_trap_in_direction(s32 origin_x, s32 origin_y, u32 direction, s16 ground_height) {
     s32 offset_index;
     s16 record_index;
     DungeonItemEntry *table;
@@ -18,7 +18,7 @@ s32 reveal_hidden_trap_in_direction(s32 origin_x, s32 origin_y, u32 direction, s
     offset_index = (direction >> DIRECTION_SHIFT) & DIRECTION_MASK;
     record_index = find_entry_at_tile_coordinates(
         dir_step_x[offset_index] + origin_x,
-        dir_step_y[offset_index] + origin_y, search_param);
+        dir_step_y[offset_index] + origin_y, ground_height);
     if (record_index >= 0) {
         table = floor_objects;
         record = table + record_index;

@@ -15,7 +15,7 @@
 
 /* Creates a particle at an offset from the parent with a random velocity on all three axes and the given lifetime and
  * color. */
-void create_random_velocity_child_effect(ObjectNodeHeader *parent, s32 state_value, s16 pair_value, s16 offset_x, s16 offset_y, s16 offset_z)
+void create_random_velocity_child_effect(ObjectNodeHeader *parent, s32 color, s16 lifetime, s16 offset_x, s16 offset_y, s16 offset_z)
 {
     DampedFadeBody *effect_data;
     ObjectNodeHeader *effect;
@@ -34,10 +34,10 @@ void create_random_velocity_child_effect(ObjectNodeHeader *parent, s32 state_val
         effect_data = NODE_BODY(effect);
         effect->position->velocity_z.v =
         (((rand() & 0x7FFF) - 0x4000) << 6);
-        effect_data->remaining = pair_value;
-        effect_data->total = pair_value;
+        effect_data->remaining = lifetime;
+        effect_data->total = lifetime;
         register_node(effect, child_particle_draw_address);
-        effect_data->base_color.word = state_value;
-        effect_data->color = state_value;
+        effect_data->base_color.word = color;
+        effect_data->color = color;
     }
 }

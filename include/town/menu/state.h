@@ -14,7 +14,7 @@ void turn_door_mesh_by_negated_heading(DoorDisplayBody *door, ObjectPosition *un
 struct TownObject;
 
 /* initialize_item_menu_state.c */
-void initialize_item_menu_state(ItemMenuObject *object, ItemMenuStateNode *owner);
+void initialize_item_menu_state(ItemMenuObject *object, ObjectNodeHeader *owner);
 
 struct DoorTransitionEffect;
 
@@ -26,7 +26,7 @@ typedef struct DoorProjectionChild {
     struct DoorTransitionEffect *parent;
     u8 pad_14[12];
     s16 index;
-    s16 matrix_index;
+    s16 use_second_matrix;
     s32 x, y, z;
     u8 pad_30[12];
     u32 color_flags; /* Low three bytes select full intensity for red, green and blue. */

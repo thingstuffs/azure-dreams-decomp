@@ -10,26 +10,26 @@
 #include "frontend/libcard.h"
 
 /* Creates or resets the shared object and initializes its data and callbacks. */
-ObjectNodeHeader *card_boot_create_choice_panel(ObjectNodeHeader *owner, s32 stored_value)
+ObjectNodeHeader *card_boot_create_choice_panel(ObjectNodeHeader *owner, s32 selection)
 {
     ObjectNodeHeader *object;
-    CardChoiceOwner *data;
+    CardChoiceOwner *choice;
 
-    object = card_boot_choice_panel_node;
-    data = NODE_BODY(object);
+    object = &card_boot_choice_panel_node.header;
+    choice = NODE_BODY(object);
     if (find_active_list_node(object) == 0) {
         object = initialize_scene_object_in_buffer(0, object, 0x45);
         register_node(object, card_boot_render_panel_hierarchy);
     } else {
         card_boot_mark_node_for_removal(object);
         object->flags &= ~NODE_REMOVE;
-        bzero(data, 0xF0);
+        bzero(choice, 0xF0);
     }
-    init_card_choice_nodes(data, 4);
-    object->sprite = (struct SpriteFrameState *)&data->display;
-    data->display.next = card_boot_link_choice_panel_nodes(data->pointers);
-    data->selection = stored_value;
-    card_boot_initialize_paired_choice_panel(data, owner);
+    init_card_choice_nodes(choice, 4);
+    object->sprite = (struct SpriteFrameState *)&choice->display;
+    choice->display.next = card_boot_link_choice_panel_nodes(choice->pointers);
+    choice->selection = selection;
+    card_boot_initialize_paired_choice_panel(choice, owner);
     object->update_callback = advance_card_boot_stream_pair;
     return object;
 }

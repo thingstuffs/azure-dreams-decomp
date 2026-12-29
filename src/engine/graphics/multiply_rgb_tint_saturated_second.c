@@ -9,6 +9,8 @@
 #include "slus/display_commands.h"
 #include "shared/direction.h"
 
+enum { ELLIPSE_CENTER_Y_MASK = 0xFF00 };
+
 
 /* Builds a tinted flat or shaded triangle fan for an ellipse or quarter ellipse. */
 CommandSlot *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tint_b, FanPacket *primitives,
@@ -27,9 +29,10 @@ CommandSlot *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tin
     FlatFanTriangle *flat_tri;
     ShadedFanTriangle *shaded_tri;
     PacketColorWords *colors;
-    void *field_ptr;
+    void *packet_color;
     u8 flags;
-    u32 copied_word;
+    u32 end_color;
+    u32 center_xy;
 
     first_segment = 1;
     template = &primitives->shaded;
@@ -77,25 +80,25 @@ CommandSlot *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tin
         offset_y_2 = (rsin(0) * radius_y) >> 12;
         edge_pos.vector.vy = offset_y_2 + center_y;
         shaded_tri->center.parts.x = (s8)style->extent + center_x;
-        center_offset_y = (style->extent & 0xFF00) >> 8;
+        center_offset_y = (style->extent & ELLIPSE_CENTER_Y_MASK) >> 8;
         shaded_tri->center.parts.y = center_offset_y + center_y;
         if (shaded == 0) {
             setlen(shaded_tri, GPU_POLY_F3_LENGTH);
         } else {
             setlen(shaded_tri, GPU_POLY_G3_LENGTH);
         }
-        field_ptr = &shaded_tri->center_color;
+        packet_color = &shaded_tri->center_color;
         primitives->shaded.center_color.word = style->center_color;
-        multiply_rgb_tint_saturated(field_ptr, tint_a);
-        multiply_rgb_tint_saturated(field_ptr, tint_b);
+        multiply_rgb_tint_saturated(packet_color, tint_a);
+        multiply_rgb_tint_saturated(packet_color, tint_b);
         shaded_tri->center_color.c.code = style->opcode & 0x7F;
         if (shaded != 0) {
-            field_ptr = &shaded_tri->start_color;
+            packet_color = &shaded_tri->start_color;
             record++;
             colors = &record->colors;
             shaded_tri->start_color.word = colors->vertex1_color;
-            multiply_rgb_tint_saturated(field_ptr, tint_a);
-            multiply_rgb_tint_saturated(field_ptr, tint_b);
+            multiply_rgb_tint_saturated(packet_color, tint_a);
+            multiply_rgb_tint_saturated(packet_color, tint_b);
             shaded_tri->end_color = shaded_tri->start_color;
             for (segment = first_segment; segment <= first_segment + segment_count; segment++, shaded_tri++) {
                 s32 offset_y;
@@ -104,9 +107,9 @@ CommandSlot *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tin
                 shaded_tri->center_color = template->center_color;
                 shaded_tri->center = template->center;
                 shaded_tri->start_color = template->start_color;
-                copied_word = template->end_color.word;
+                end_color = template->end_color.word;
                 shaded_tri->edge_start.word = edge_pos.packed.xy;
-                shaded_tri->end_color.word = copied_word;
+                shaded_tri->end_color.word = end_color;
                 edge_pos.vector.vx = ((rcos(segment * angle_step) * radius_x) >> 12) + center_x;
                 offset_y = (rsin(segment * angle_step) * radius_y) >> 12;
                 edge_pos.vector.vy = offset_y + center_y;
@@ -118,9 +121,9 @@ CommandSlot *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tin
 
                 flat_tri->tag = template->tag;
                 flat_tri->color = template->center_color;
-                copied_word = template->center.word;
+                center_xy = template->center.word;
                 flat_tri->edge_start.word = edge_pos.packed.xy;
-                flat_tri->center.word = copied_word;
+                flat_tri->center.word = center_xy;
                 edge_pos.vector.vx = ((rcos(segment * angle_step) * radius_x) >> 12) + center_x;
                 offset_y = (rsin(segment * angle_step) * radius_y) >> 12;
                 edge_pos.vector.vy = offset_y + center_y;

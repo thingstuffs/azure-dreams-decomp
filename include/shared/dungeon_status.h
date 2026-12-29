@@ -23,7 +23,7 @@ typedef struct DungeonGlobalStatus {
             unsigned short pending_action_count; /* outstanding action work; balanced as item/actor actions begin and complete; unsigned by opposite-sign compile trial (161 unsigned value casts drop, 40 reads keep a signed cast) */
         } parts;
     } activity_counts; /* two counters sharing a word; the player turn controller tests the pair together when waiting for idle */
-    /* 0x0C */ void *active_actor; /* currently selected/active actor pointer, null after reset, or ACTIVE_ACTOR_HELD_FOR_SCENE */
+    /* 0x0C */ void *active_actor; /* currently selected/active actor pointer, or a node or effect that holds back the turns, null when none does, or ACTIVE_ACTOR_HELD_FOR_SCENE */
     /* 0x10 */ struct ObjectNodeHeader *pending_display_owner; /* node header of the actor/object whose display work is pending (bit 31 set while pending), the same without bit 31 when that is done (DISPLAY_OWNER_DONE), or null */
     /* 0x014 */ struct {
         short pending_trap_count; /* outstanding trap work; cleared with the other activity counters */
@@ -48,13 +48,14 @@ typedef struct DungeonGlobalStatus {
 #define ACTIVE_ACTOR_HELD_FOR_SCENE ((void *)1)
 
 /* DungeonGlobalStatus.flags. One turn: ACTORS_DUE, then ACTORS_CHOOSE, ACTORS_MOVE, ACTORS_DONE.
- * Not named: 0x20 (set while TURN_COUNT_DUE is used up) and 0x100 (set with the idle pose); nothing tests them alone. */
+ * Not named: 0x100, set with the idle pose; nothing tests it alone. */
 enum TurnFlags {
     TURN_PASS_BUSY = 0x1, /* set before each pass over the actors, cleared when all were visited and none has turn updates left; the player's next turn waits */
     TURN_COUNT_DUE = 0x2, /* the player acted: count the turn, its spawns and its regeneration */
     TURN_INPUT_HELD = 0x4, /* the player's input is ignored: something of this turn is still pending */
     TURN_PLAYER_STEP = 0x8, /* the player is walking to the next tile */
     TURN_PLAYER_ACTED = 0x10, /* the player's action was committed in this frame; timed tile effects count down */
+    TURN_COUNTED = 0x20, /* set when TURN_COUNT_DUE is used up, cleared with TURN_PLAYER_ACTED; nothing tests it alone */
     TURN_FAST = 0x80, /* run the turn without in-between frames */
     TURN_TIMED_EFFECT_DUE = 0x200, /* TURN_PLAYER_ACTED kept until the turn is over, for one timed effect; the next turn waits for it */
     TURN_PLAYER_ATTACK = 0x400, /* the player's attack, lift, throw or jump runs first; the actors wait */

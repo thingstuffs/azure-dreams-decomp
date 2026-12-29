@@ -24,23 +24,23 @@
 
 /* Uses the MP draining item: a monster that takes it is left with no MP. The player's use is deferred (returns 0),
  * else returns 1. */
-s32 apply_monster_mp_drain_item(ActorRecord *entity, DungeonItemEntry *action, s16 action_param) {
-    s32 saved_flag;
+s32 apply_monster_mp_drain_item(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
+    s32 was_mp_empty;
     s32 flag_test;
 
     if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = action;
+        ((PlayerRecord *)entity)->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
-    if (entity->creature.species >= 1 && entity->creature.species <= MONSTER_FROG && (u32)entity < KSEG1_BASE) {
-        show_item_feeding_or_hit_message(entity, action, action_param);
-        saved_flag = (entity->creature.state_flags >> 3) & 1;
+    if (entity->creature.species >= 1 && entity->creature.species <= MONSTER_FROG && !ITEM_TARGET_IS_RESUMED(entity)) {
+        show_item_feeding_or_hit_message(entity, item, action_type);
+        was_mp_empty = (entity->creature.state_flags >> 3) & 1;
         if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
-            place_actor_item(entity, action);
+            place_actor_item(entity, item);
             return 1;
         }
-        flag_test = saved_flag;
+        flag_test = was_mp_empty;
         if (flag_test != 0) {
             entity->creature.state_flags |= ACTOR_MP_EMPTY;
         }
@@ -56,12 +56,12 @@ s32 apply_monster_mp_drain_item(ActorRecord *entity, DungeonItemEntry *action, s
         if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
             display_message_after_actor_name(entity, familiar_magic_drain_message);
         }
-        clear_item_slot(action);
+        clear_item_slot(item);
     } else if (entity->creature.species == 0) {
         display_formatted_context_message(familiar_magic_drain_player_message);
         play_sound_if_enabled(AUDIO_REFUSED);
     } else {
-        clear_item_slot(action);
+        clear_item_slot(item);
         display_formatted_context_message(familiar_magic_drain_fallback_message);
     }
     g_dungeon_status.activity_counts.parts.pending_action_count--;

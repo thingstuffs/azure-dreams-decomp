@@ -31,22 +31,22 @@
 /* Uses a poison item: poisons the target for 8 turns. The player's use is deferred (returns 0); a refused item is
  * dropped. */
 s32 use_item_to_apply_poison(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
-    SpriteFrameState *tile;
+    SpriteFrameState *sprite;
 
     if (entity == dungeon_player_actor) {
         ((PlayerRecord *)entity)->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
-    if ((u32)entity < KSEG1_BASE) {
+    if (!ITEM_TARGET_IS_RESUMED(entity)) {
         show_item_feeding_or_hit_message(entity, item, action_type);
         if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(entity, item);
             return 1;
         }
     }
-    tile = NODE_HEADER(entity)->sprite;
-    spawn_randomized_particle_burst(tile_origin(tile->tile_x) | TILE_SIZE / 2, tile_origin(tile->tile_y) | TILE_SIZE / 2,
+    sprite = NODE_HEADER(entity)->sprite;
+    spawn_randomized_particle_burst(tile_origin(sprite->tile_x) | TILE_SIZE / 2, tile_origin(sprite->tile_y) | TILE_SIZE / 2,
         entity->creature.ground_height, 0x802080, BLEND_ADD, 1);
     /*
      * BUG: set_or_clear_actor_status_slot returns a slot index (0..3), or -1 when

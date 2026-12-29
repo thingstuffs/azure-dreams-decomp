@@ -23,7 +23,6 @@ extern u16 spawn_cumulative_weights[];
 #include "dungeon/level/floor_object_positions.h"
 #include "dungeon/level/floor_object_sprite_sources.h"
 #include "dungeon/system.h"
-extern void func_80042640(void *, s32);
 extern struct SpritePartCommand *floor_digit_sprite_sources[];
 extern struct SpritePartCommand floor_label_sprite_source[2];
 extern struct SpritePartCommand special_floor_label_sprite_source[4];

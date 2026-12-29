@@ -13,7 +13,7 @@ void initialize_save_heading_draw_state(CardHeadingDrawState *heading, s32 count
         heading->blocks[i].words[1] = display_block_defaults.words[1];
         heading->blocks[i].words[2] = display_block_defaults.words[2];
         heading->blocks[i].words[3] = display_block_defaults.words[3];
-        heading->nodes[i].position = &heading->blocks[i].display;
+        heading->nodes[i].position = &heading->blocks[i].fields;
         heading->nodes[i].vector = &heading->node_vector;
     }
     heading->node_vector.words.rotation_xy = display_vector_defaults.rotation_xy;

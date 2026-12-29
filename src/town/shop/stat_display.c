@@ -6,6 +6,8 @@
 #include "engine/effect.h"
 #include "town/shop.h"
 
+enum { STATUS_EQUIPMENT_ROWS = 3 };
+
 /* Builds a formatted marker string for the object's value, including an odd remainder. */
 char *format_gauge_text(char *text, ActorRecord *actor)
 {
@@ -44,14 +46,14 @@ s32 compare_values_to_display_code(s32 left, s32 right) {
 /* Formats two pairs of stat values with comparison indicators. */
 char *format_compared_stat_pairs(char *text, ActorRecord *actor) {
     char format_buf[12];
-    s32 first_indicator;
-    s32 second_indicator;
+    s32 attack_code;
+    s32 defense_code;
 
     memcpy(text, compared_stats_text_prefix, sizeof(compared_stats_text_prefix));
-    first_indicator = compare_values_to_display_code(actor->creature.base_attack, actor->creature.current_attack);
-    if (first_indicator != 0) {
+    attack_code = compare_values_to_display_code(actor->creature.base_attack, actor->creature.current_attack);
+    if (attack_code != 0) {
         strcat(text, stat_text_format_separator);
-        strcat(text, uint_to_dec_str(first_indicator, format_buf));
+        strcat(text, uint_to_dec_str(attack_code, format_buf));
     }
     strcat(text, compared_attack_value_prefix);
     format_int_space_padded(actor->creature.current_attack, 3, format_buf);
@@ -59,17 +61,17 @@ char *format_compared_stat_pairs(char *text, ActorRecord *actor) {
     strcat(text, stat_text_format_separator);
     strcat(text, uint_to_dec_str(0, format_buf));
     strcat(text, attack_defense_value_separator);
-    second_indicator = compare_values_to_display_code(actor->creature.base_defense, actor->creature.current_defense);
-    if (second_indicator != 0) {
+    defense_code = compare_values_to_display_code(actor->creature.base_defense, actor->creature.current_defense);
+    if (defense_code != 0) {
         strcat(text, stat_text_format_separator);
-        strcat(text, uint_to_dec_str(second_indicator, format_buf));
+        strcat(text, uint_to_dec_str(defense_code, format_buf));
     }
     format_int_space_padded(actor->creature.current_defense, 3, format_buf);
     strcat(text, format_buf);
     strcat(text, stat_text_format_separator);
     strcat(text, uint_to_dec_str(0, format_buf));
     strcat(text, stat_text_newline);
-    strcat(text, &stat_value_default_prefix_text);
+    strcat(text, stat_value_default_prefix_text);
     format_int_space_padded(actor->creature.base_attack, 3, format_buf);
     strcat(text, format_buf);
     strcat(text, attack_defense_value_separator);
@@ -108,37 +110,37 @@ void format_and_display_entity_stats(ActorRecord *actor, ItemMenuPart **panels) 
 /* Collect equipped items and the player's additional display item. */
 void collect_selected_record_values(DungeonItemEntry **output, ActorRecord *actor) {
     DungeonItemEntry **write_ptr;
-    DungeonItemEntry *extra_value;
-    DungeonItemEntry *first_value;
-    DungeonItemEntry *second_value;
+    DungeonItemEntry *additional_item;
+    DungeonItemEntry *weapon;
+    DungeonItemEntry *shield;
 
     write_ptr = output;
-    first_value = actor->creature.weapon;
-    if (first_value != 0) {
-        write_ptr[0] = first_value;
+    weapon = actor->creature.weapon;
+    if (weapon != 0) {
+        write_ptr[0] = weapon;
         write_ptr += 1;
     }
-    second_value = actor->creature.shield;
-    if (second_value != 0) {
-        write_ptr[0] = second_value;
+    shield = actor->creature.shield;
+    if (shield != 0) {
+        write_ptr[0] = shield;
         write_ptr += 1;
     }
     if (actor == primary_actor_record) {
-        extra_value = ((PlayerRecord *)primary_actor_record)->additional_display_item;
-        if (extra_value != 0) {
-            write_ptr[0] = extra_value;
+        additional_item = ((PlayerRecord *)primary_actor_record)->additional_display_item;
+        if (additional_item != 0) {
+            write_ptr[0] = additional_item;
         }
     }
 }
 
 /* Formats a nonzero signed value into text, using default text for zero. */
 u8 *format_optional_signed_value(DungeonItemEntry *item, u8 *text) {
-    s8 value;
+    s8 amount;
 
     memcpy(text, stat_value_default_prefix_text, 4);
-    value = item->amount;
-    if (value != 0) {
-        text[0] = value > 0 ? 0x6B : 0x6C;
+    amount = item->amount;
+    if (amount != 0) {
+        text[0] = amount > 0 ? GLYPH_SMALL_PLUS : GLYPH_SMALL_MINUS;
         format_int_space_padded(item->amount >= 0 ? item->amount : -item->amount,
                       2, text + 1);
         convert_string_digits_to_small_glyphs(text);
@@ -149,7 +151,7 @@ u8 *format_optional_signed_value(DungeonItemEntry *item, u8 *text) {
 /* Populate up to three display rows with entry text and positioned icons. */
 void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display) {
     struct {
-        DungeonItemEntry *entries[3];
+        DungeonItemEntry *entries[STATUS_EQUIPMENT_ROWS];
         s32 pad_0C;
         u8 detail_text[16];
         s32 text_style;
@@ -164,7 +166,7 @@ void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display) {
     bzero(scratch.entries, 0xC);
     collect_selected_record_values(scratch.entries, actor);
     row_index = 0;
-    for (; row_index < 3; row_index++) {
+    for (; row_index < STATUS_EQUIPMENT_ROWS; row_index++) {
         row_display = display + row_index;
         entry = scratch.entries[row_index];
         if (entry == NULL) {

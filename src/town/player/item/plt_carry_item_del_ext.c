@@ -9,30 +9,30 @@
 
 /* plt_carry_item_del_ext: Updates the carried object and detaches it when its type or state matches. */
 void plt_carry_item_del_ext(void) {
-    TownPlayerRecord *base;
-    ObjectNodeHeader *input_values;
+    TownPlayerRecord *player;
+    ObjectNodeHeader *player_node;
     struct ObjectPosition *position;
     struct SpriteFrameState *sprite;
     TownObjectRecord *saved_object;
-    void *context;
+    TownPlayerRecord *player_alias;
 
-    base = &town_player_record;
-    context = base;
-    input_values = NODE_HEADER(base);
-    position = input_values->position;
-    sprite = input_values->sprite;
-    saved_object = base->carried_object;
+    player = &town_player_record;
+    player_alias = player;
+    player_node = NODE_HEADER(player);
+    position = player_node->position;
+    sprite = player_node->sprite;
+    saved_object = player->carried_object;
 
-    if (get_linked_carry_item_data(context, position, sprite) != 0) {
+    if (get_linked_carry_item_data(player_alias, position, sprite) != 0) {
         TownObjectRecord *linked_object;
 
-        save_player_pose_and_schedule_mode_dispatch(base, position, sprite);
+        save_player_pose_and_schedule_mode_dispatch(player, position, sprite);
         do {
-            linked_object = base->carried_object;
+            linked_object = player->carried_object;
         } while (0);
         if (linked_object != 0 && (linked_object->collider.head.mode == 4 || linked_object->item.kind == ITEM_KIND_TOWN_ITEM)) {
             saved_object->state_callback = unlink_and_remove_scene_object;
-            base->carried_object = 0;
+            player->carried_object = 0;
         }
     }
 }

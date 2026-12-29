@@ -1,9 +1,9 @@
 #ifndef DUNGEON_PLAYER_SAVED_HELD_ITEM_DATA_H
 #define DUNGEON_PLAYER_SAVED_HELD_ITEM_DATA_H
 
-#include "common.h"
+#include "shared/dungeon_item_entries.h"
 
-/* Resident dungeon held-item word at 0x800E3540. */
-extern s32 saved_held_item_word;
+/* The held item as it was before its slot was cleared: a thrown or dropped item goes on with this copy. */
+extern DungeonItemEntry saved_held_item;
 
 #endif

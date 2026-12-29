@@ -3,9 +3,8 @@
 
 #include "common.h"
 
-/* Signed mask for the current race track selection.
- * update_race_track_bet_menu updates the selected entries.
- * update_race_track_minigame copies and tests the mask.
+/* The race bet: one bit for each runner chosen, zero for no bet. update_race_track_bet_menu sets it,
+ * update_race_track_minigame compares it with the bits of the first two finishers, and
  * randomize_race_track_payout_factors clears it when setting payouts. */
 extern s16 keima_selection_mask;
 

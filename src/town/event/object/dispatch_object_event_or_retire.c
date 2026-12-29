@@ -11,7 +11,8 @@
 #include "town/player/state_fields.h"
 #include "engine/node.h"
 
-/* Dispatches an object event or cleans up the object when the event check succeeds. */
+/* Removes the object if its flag or view check fails; else runs its state callback and applies the map bounds to its
+ * position. */
 void dispatch_object_event_or_retire(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite)
 {
     void (*update)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);

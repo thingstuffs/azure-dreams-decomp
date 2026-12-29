@@ -7,7 +7,7 @@
 #include "shared/object_node_flags.h"
 
 
-/* Processes the object's two handles and sets the object and global high-bit flags. */
+/* Mark the card chooser, its backdrop and its choices for removal and set the global removal bit. */
 void card_dev_remove_chooser_and_children(ObjectNodeHeader *node) {
     CardChooserBody *menu;
     u16 object_flags;

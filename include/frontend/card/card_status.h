@@ -27,7 +27,7 @@ enum CardOperation {
 /* Result of these requests, and of formatting a card */
 enum CardStatus {
     CARD_STATUS_PENDING = 0,
-    CARD_STATUS_READY = 1, /* the card known from before; formatted */
+    CARD_STATUS_READY = 1, /* the card known from before, or just formatted */
     CARD_STATUS_CHANGED = 2, /* a card not known from before, its directory has been read */
     CARD_STATUS_UNFORMATTED = 3,
     CARD_STATUS_NO_CARD = 4,

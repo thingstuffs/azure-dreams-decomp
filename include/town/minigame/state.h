@@ -13,30 +13,21 @@ struct ObjectPosition;
 struct LitMeshSprite;
 struct SlotMachineBody;
 
-/* The fixed effect creator sets the interaction script and installs the interaction callback. */
-typedef struct FixedInteractionEffectBody {
-    /* 0x00 */ SceneCollider scene;
-    /* 0x18 */ u8 pad_18[0x30];
-    /* 0x48 */ const u8 *interaction_script;
-    /* 0x4C */ u8 pad_4C[0x1C];
-    /* 0x68 */ s16 state;
-    /* 0x6A */ u8 pad_6A[2];
-    /* 0x6C */ s16 ticks_left;
-} FixedInteractionEffectBody;
+struct TurningMeshBody;
 
 /* advance_actor_state_nearby_activation.c */
 struct TownObjectRecord;
 void advance_actor_state_nearby_activation(struct TownObjectRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 /* advance_interaction_state_animating_cursor.c */
-void update_turning_mesh_and_swap_picture(FixedInteractionEffectBody *self, struct ObjectPosition *position, struct LitMeshSprite *cursor_data);
+void update_turning_mesh_and_swap_picture(struct TurningMeshBody *self, struct ObjectPosition *position, struct LitMeshSprite *cursor_data);
 
 /* process_slot_machine_state.c */
-void process_slot_machine_state(struct SlotMachineBody *state, struct ObjectPosition *position);
+void process_slot_machine_state(struct SlotMachineBody *machine, struct ObjectPosition *position);
 
 struct TextGlyphBody;
 /* retire_text_when_linked_removed.c */
-void remove_race_track_menu_text_on_close(struct TextGlyphBody *record);
+void remove_race_track_menu_text_on_close(struct TextGlyphBody *label);
 
 /* retire_tile_when_linked_removed.c */
 void remove_race_track_menu_tile_on_close(struct MenuLineBody *tile);

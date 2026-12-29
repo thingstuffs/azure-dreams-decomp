@@ -23,7 +23,8 @@ struct SpriteFrameState;
 #include "shared/gpu_packets.h"
 #include "dungeon/effect/camera_follow.h"
 
-/* Starts an actor action and selects its directional sprite and adjacent target. */
+/* When Blume gets the action slot, start brainwashing with the sprite for its facing and look for a target one tile
+ * ahead at its height. */
 void begin_blume_brainwash(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 direction;
 

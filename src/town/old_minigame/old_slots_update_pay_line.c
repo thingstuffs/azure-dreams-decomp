@@ -16,9 +16,9 @@ void old_slots_update_pay_line(PairedIndicators *hud, struct ObjectPosition *unu
     u8 frame_pad[32];
     ObjectNodeHeader *obj;
     IndicatorChild *child;
-    SpriteFrameState *part;
+    SpriteFrameState *sprite;
     s32 i;
-    s32 value;
+    s32 target_z;
     s32 init_kind;
 
     switch (hud->state) {
@@ -33,31 +33,31 @@ void old_slots_update_pay_line(PairedIndicators *hud, struct ObjectPosition *unu
         init_kind = hud->pay_line;
         switch (init_kind) {
         case 0:
-            value = -0x60;
-            hud->second_target_z = value;
-            hud->first_target_z = value;
+            target_z = -0x60;
+            hud->second_target_z = target_z;
+            hud->first_target_z = target_z;
             break;
         case 1:
-            value = -0x98;
-            hud->second_target_z = value;
-            hud->first_target_z = value;
+            target_z = -0x98;
+            hud->second_target_z = target_z;
+            hud->first_target_z = target_z;
             break;
         case 2:
-            value = -0x30;
-            hud->second_target_z = value;
-            hud->first_target_z = value;
+            target_z = -0x30;
+            hud->second_target_z = target_z;
+            hud->first_target_z = target_z;
             break;
         case 3:
-            value = -0xB0;
-            hud->first_target_z = value;
-            value = -0x10;
-            hud->second_target_z = value;
+            target_z = -0xB0;
+            hud->first_target_z = target_z;
+            target_z = -0x10;
+            hud->second_target_z = target_z;
             break;
         case 4:
-            value = -0x10;
-            hud->first_target_z = value;
-            value = -0xB0;
-            hud->second_target_z = value;
+            target_z = -0x10;
+            hud->first_target_z = target_z;
+            target_z = -0xB0;
+            hud->second_target_z = target_z;
         }
 
         for (i = 1; i >= 0; i--) {
@@ -65,12 +65,12 @@ void old_slots_update_pay_line(PairedIndicators *hud, struct ObjectPosition *unu
             if (obj != NULL) {
                 obj->update_callback = old_slots_update_pay_line_end;
                 register_node_8003BC18(obj, project_sprite_chain_8003C558);
-                part = obj->sprite;
-                part->scale_x = part->scale_y = ONE / 2;
-                part->source = paired_indicator_sprite_source;
-                part->frame_index = 0;
-                part->frame_ticks = 0;
-                part->color.word = COLOR_NEUTRAL;
+                sprite = obj->sprite;
+                sprite->scale_x = sprite->scale_y = ONE / 2;
+                sprite->source = paired_indicator_sprite_source;
+                sprite->frame_index = 0;
+                sprite->frame_ticks = 0;
+                sprite->color.word = COLOR_NEUTRAL;
                 child = NODE_BODY(obj);
                 child->source = hud;
                 child->use_first = i;
@@ -98,22 +98,22 @@ void old_slots_update_pay_line(PairedIndicators *hud, struct ObjectPosition *unu
     }
 
     if (hud->owner->bet >= hud->threshold) {
-        s32 tx, x, ty, y;
-        tx = hud->first_target_z;
-        x = hud->first.vz;
-        ty = hud->second_target_z;
-        y = hud->second.vz;
-        hud->first.vz = x + ((tx - x) >> 1);
-        hud->second.vz = y + ((ty - y) >> 1);
+        s32 first_target_z, first_z, second_target_z, second_z;
+        first_target_z = hud->first_target_z;
+        first_z = hud->first.vz;
+        second_target_z = hud->second_target_z;
+        second_z = hud->second.vz;
+        hud->first.vz = first_z + ((first_target_z - first_z) >> 1);
+        hud->second.vz = second_z + ((second_target_z - second_z) >> 1);
         hud->flags &= ~INDICATORS_HIDDEN;
     } else {
-        s32 x, y;
-        x = hud->first.vz;
-        y = hud->second.vz;
-        x += (-0x60 - x) >> 1;
-        y += (-0x60 - y) >> 1;
-        hud->first.vz = x;
-        hud->second.vz = y;
+        s32 first_z, second_z;
+        first_z = hud->first.vz;
+        second_z = hud->second.vz;
+        first_z += (-0x60 - first_z) >> 1;
+        second_z += (-0x60 - second_z) >> 1;
+        hud->first.vz = first_z;
+        hud->second.vz = second_z;
         if (abs(hud->second.vz + 0x60) < 2) {
             hud->flags |= INDICATORS_HIDDEN;
         }

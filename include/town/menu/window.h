@@ -51,7 +51,7 @@ typedef struct TownWindowRectangle {
 void update_town_spawns_and_camera(void);
 void reset_town_spawn_lists(void);
 void spawn_town_objects_in_view_rectangles(void);
-s32 spawn_town_entry_object(TownSpawnCallback callback, s32 angle_index, s32 state_94, u8 state_95, u8 state_96, u8 height_mode, s32 state_48, s16 coord_x, s16 coord_z, TownSpawnEntry *entry);
+s32 spawn_town_entry_object(TownSpawnCallback callback, s32 angle_index, s32 state_index, u8 item_slot, u8 variant, u8 height_mode, s32 creation_argument, s16 coord_x, s16 coord_y, TownSpawnEntry *entry);
 void initialize_town_resource_context(TownRectangle **entries);
 void clear_script_entry_statuses(TownRectangle **entries);
 void clear_spawn_entry_active_flags(TownSpawnEntry *records);
@@ -108,8 +108,8 @@ extern TownStateHandler alternate_item_object_state_handlers[];
 extern TownObjectRecord *town_target_record;
 extern s32 item_subtype_script_words[];
 #include "town/data.h"
-extern void *monster_status_window;
-/* Each window opener returns the allocated node. Closing sets its removal flag. */
+extern ObjectNodeHeader *monster_status_window;
+/* Each window opener stores the node it allocates in its handle and returns 0. Closing sets the node's removal flag. */
 extern ObjectNodeHeader *active_item_view;
 extern ObjectNodeHeader *storage_window_handle;
 
@@ -125,5 +125,7 @@ void init_nico_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 void init_child_nico_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 void init_okami_asleep_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 void init_ghosh_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void create_town_spawn_and_camera_controller(void);
+void initialize_projected_sprite_chain_a(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

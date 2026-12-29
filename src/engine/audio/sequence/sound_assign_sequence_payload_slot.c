@@ -2,30 +2,31 @@
 #include "engine/audio.h"
 #include "engine/audio/sequence.h"
 
-/* Reports the low-byte event code and forwards an index for events 0x11, 0x12, 0x14 and 0x18. */
+/* For events 0x11, 0x12, 0x14 and 0x18 (banks 0 to 3): stores the bank payload, then releases its channel and marks
+ * it pending. */
 void assign_sound_payload_and_release_channel(u16 event)
 {
     s32 event_code = event & 0xFF;
-    s32 event_index;
+    s32 bank_slot;
 
     sound_assign_bank_payload(event_code);
 
     switch (event_code) {
     case 0x11:
-        event_index = 0;
+        bank_slot = 0;
         break;
     case 0x12:
-        event_index = 1;
+        bank_slot = 1;
         break;
     case 0x14:
-        event_index = 2;
+        bank_slot = 2;
         break;
     case 0x18:
-        event_index = 3;
+        bank_slot = 3;
         break;
     default:
         return;
     }
 
-    release_sound_channel_and_mark_pending(event_index);
+    release_sound_channel_and_mark_pending(bank_slot);
 }

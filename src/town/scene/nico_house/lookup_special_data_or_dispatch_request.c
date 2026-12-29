@@ -7,9 +7,8 @@
 #include "town/scene/nico_house_scene_data.h"
 
 
-/*
- * Calls update_entry_flags_and_get_response with the two local tables, request, and selector only when the selector has
- * no special data.
+/* Return the special Nico house response for IDs 11 or 28 when the player's Z is below -47. Otherwise pass the local
+ * tables, request and selector to update_entry_flags_and_get_response.
  */
 void *get_high_anchor_or_nico_house_response(SceneObjectSet *request, s32 unused, s32 selector)
 {

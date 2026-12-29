@@ -3,13 +3,13 @@
 
 #include "common.h"
 
-/* A matching tick advances the fade sequence. A zero tick ends the list. The table has seven steps and the end, and its
- * entries hold nothing but the tick: every other byte is zero. */
+/* A matching tick starts the next fade. A zero tick ends the list. */
 typedef struct CdCueVisualStep {
     s16 tick;
-    u8 unk_02[0x0E];
+    /* PAD: Bytes 0x02-0x0F keep the step of the table. They are zero in all eight entries and nothing reads them. */
+    u8 pad_02[0x0E];
 } CdCueVisualStep;
 
-extern CdCueVisualStep cd_cue_effect_visual_data;
+extern const CdCueVisualStep cd_cue_effect_visual_data[8]; /* seven steps and the end */
 
 #endif

@@ -6,7 +6,8 @@
 #include "town/data.h"
 #include "town/person/four_slot_object_owner_g00628.h"
 
-/* Sets up the storage menu's parts and their positions, arranges its columns and updates the shown page. */
+/* Sets up the display parts of a storage menu: frames, strips, cursor pair, item columns and cursor, then refreshes
+ * the display. */
 void initialize_storage_menu_slots(AlternateStorageOwner *menu) {
     s32 slot_index;
 

@@ -1,4 +1,3 @@
-/* Run the operation selected by the global mode. */
 #include "shared/town_person_ids.h"
 #include "town/scene/global_mode_dispatch_g00734.h"
 #include "town/scene.h"
@@ -16,15 +15,15 @@ u8 *select_mode_response_and_mark_entry(s32 unused_context, s32 unused_arg, s32 
 }
 
 /* Runs the handler for scene_cell_dispatch_code 0, 1 or 3; returns 0 for any other code. */
-void *dispatch_by_scene_cell_code(s32 handler_input_a, s32 handler_input_b, s32 handler_input_c, s32 handler_input_d) {
+void *dispatch_by_scene_cell_code(s32 handler_input_a, s32 handler_input_b, s32 person_id, s32 handler_input_d) {
     if (scene_cell_dispatch_code == 0) {
-        return select_mode_response_or_none(handler_input_a, handler_input_b, handler_input_c, handler_input_d);
+        return select_mode_response_or_none(handler_input_a, handler_input_b, person_id, handler_input_d);
     }
     if (scene_cell_dispatch_code == 1) {
         return process_event_ids_and_succeed();
     }
     if (scene_cell_dispatch_code == 3) {
-        return select_mode_response_and_mark_entry(handler_input_a, handler_input_b, handler_input_c);
+        return select_mode_response_and_mark_entry(handler_input_a, handler_input_b, person_id);
     }
     return 0;
 }

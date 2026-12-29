@@ -9,7 +9,7 @@
  * windows per call; a failed lookup shows a failure notice and switches the callbacks, the call after the fifth
  * window installs the highlight.
  */
-void card_dev_build_save_destination_windows(CardDevLoadSlotScreen *screen)
+void card_dev_build_save_destination_windows(CardDevSaveDestinationScreen *screen)
 {
     s32 index;
 

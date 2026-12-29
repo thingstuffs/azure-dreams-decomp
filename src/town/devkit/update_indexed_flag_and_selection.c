@@ -3,19 +3,20 @@
 
 /* Sets an indexed flag on a successful check; otherwise updates or restores the saved selection index. */
 s32 update_flagged_selection_index(s32 initial_index) {
-    s32 value;
+    s32 flag_id;
+    s32 selection_index;
     s32 offset;
     s32 index;
-    u8 *byte_ptr;
+    u8 *flag_bits;
     DevkitPageState *record;
 
     index = initial_index;
     if (find_devkit_callback_value_index() > 0) {
-        value = devkit_overlay_page.leading_flag_ids[index];
-        offset = value / 32;
-        byte_ptr = devkit_state_block_pointer->flag_bits;
-        byte_ptr += offset;
-        *byte_ptr |= 1 << (value % 32);
+        flag_id = devkit_overlay_page.leading_flag_ids[index];
+        offset = flag_id / 32;
+        flag_bits = devkit_state_block_pointer->flag_bits;
+        flag_bits += offset;
+        *flag_bits |= 1 << (flag_id % 32);
         return dispatch_by_leading_id_flags();
     }
     devkit_kind_callback_owner[0]->request(2);
@@ -29,6 +30,6 @@ s32 update_flagged_selection_index(s32 initial_index) {
     } else {
         index = devkit_saved_selection_index;
     }
-    value = index;
-    return value;
+    selection_index = index;
+    return selection_index;
 }

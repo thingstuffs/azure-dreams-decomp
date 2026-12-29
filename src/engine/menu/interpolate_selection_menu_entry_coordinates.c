@@ -8,8 +8,8 @@
 void interpolate_selection_menu_entry_coordinates(AnimatedSelectionMenuBody *menu)
 {
     s32 entry_index;
-    u8 *value_row;
-    AnimatedSelectionEntry *entry;
+    u8 *key_row;
+    ObjectNodeHeader *entry;
     s32 start_value;
     s32 value_delta;
     s32 scaled_weight;
@@ -17,26 +17,26 @@ void interpolate_selection_menu_entry_coordinates(AnimatedSelectionMenuBody *men
     s32 second_offset;
     s32 target_value;
     MenuDisplayBlock *target;
-    MenuDisplayNode *obj;
+    MenuDisplayNode *node;
 
     for (entry_index = 0; entry_index < menu->count; entry_index++) {
         entry = menu->entries[entry_index];
-        value_row = selection_menu_animation_keys[entry_index];
-        start_value = value_row[menu->previous_index];
-        value_delta = value_row[menu->selected_index] - start_value;
+        key_row = selection_menu_animation_keys[entry_index];
+        start_value = key_row[menu->previous_index];
+        value_delta = key_row[menu->selected_index] - start_value;
 
         scaled_weight = menu->transition_tick * 30;
         offset = (value_delta * scaled_weight) / menu->transition_frames;
-        obj = entry->display;
+        node = menu_entry_display_head(entry);
         target_value = start_value * 30;
         second_offset = offset + 0x200;
         target_value += second_offset;
-        obj->block->fields.depth = target_value;
+        node->block->fields.depth = target_value;
 
         scaled_weight = menu->transition_tick * 12;
         second_offset = (value_delta * scaled_weight) / menu->transition_frames;
 
-        target = obj->block;
+        target = node->block;
         target_value = start_value * 12;
         offset = second_offset - 0x40;
         target_value += offset;

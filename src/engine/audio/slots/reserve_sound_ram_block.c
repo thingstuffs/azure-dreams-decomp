@@ -90,7 +90,7 @@ insert_first:
             }
         }
 check_slot:
-        if (slot != 16) {
+        if (slot != SOUND_RAM_BLOCK_COUNT) {
             break;
         }
         return -1;

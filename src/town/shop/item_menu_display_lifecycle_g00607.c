@@ -5,27 +5,27 @@
 #include "town/system_callbacks_api.h"
 
 /* Create a display controller and its child display object. */
-ObjectNodeHeader *create_item_menu_display_controller(ItemMenuStateNode *owner, s32 display_config, s32 x, s32 y, DungeonItemEntry *item) {
-    s32 init_result;
+ObjectNodeHeader *create_item_menu_display_controller(ObjectNodeHeader *owner, s32 item_index, s32 x, s32 y, DungeonItemEntry *item) {
+    s32 entry_count;
     ObjectNodeHeader *display_object;
-    ItemMenuInput *state;
+    ItemMenuInput *menu_input;
     ObjectNodeHeader *object;
 
     object = allocate_flagged_object_node(0);
     if (object != NULL) {
-        state = NODE_BODY(object);
-        state->owner = owner;
-        state->callback_arg = item;
-        state->display_config = display_config;
-        bzero(state->entry_ids, sizeof(state->entry_ids));
-        init_result = set_single_item_menu_entry(state->entry_ids, item);
-        state->entry_count = init_result;
-        if (init_result != 0) {
+        menu_input = NODE_BODY(object);
+        menu_input->owner = owner;
+        menu_input->callback_arg = item;
+        menu_input->display_config = item_index;
+        bzero(menu_input->entry_ids, sizeof(menu_input->entry_ids));
+        entry_count = set_single_item_menu_entry(menu_input->entry_ids, item);
+        menu_input->entry_count = entry_count;
+        if (entry_count != 0) {
             object->update_callback = handle_item_menu_input;
-            display_object = create_item_menu_child_at_position(object, x, y, display_config, state->entry_count, state->entry_ids);
-            state->list_node = display_object;
+            display_object = create_item_menu_child_at_position(object, x, y, item_index, menu_input->entry_count, menu_input->entry_ids);
+            menu_input->list_node = display_object;
             if (display_object == 0) {
-                release_item_menu_display(state);
+                release_item_menu_display(menu_input);
                 object = NULL;
             }
         }
@@ -35,11 +35,11 @@ ObjectNodeHeader *create_item_menu_display_controller(ItemMenuStateNode *owner, 
 
 /* Close the item menu controller: mark it for removal and release its list object. */
 void release_item_menu_display(ItemMenuInput *menu_input) {
-    ObjectNodeHeader *record_value;
+    ObjectNodeHeader *display_object;
 
     NODE_HEADER(menu_input)->flags |= NODE_REMOVE;
-    record_value = menu_input->list_node;
+    display_object = menu_input->list_node;
     object_flag_block.flags |=
         OBJECT_REMOVE_PENDING;
-    release_item_menu_list_object(record_value);
+    release_item_menu_list_object(display_object);
 }

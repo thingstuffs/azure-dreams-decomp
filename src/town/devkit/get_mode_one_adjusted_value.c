@@ -9,13 +9,13 @@
 
 /* Picks the selected table value (or a fixed table's address) and returns it plus the global offset after a mode-one call. */
 s32 get_mode_one_adjusted_value(void) {
-    s32 held;
+    s32 entry_offset;
 
     if (scene_captured_mode == 0) {
-        held = scene_mode_one_entry_offsets[scene_captured_entry_index * 8];
+        entry_offset = scene_mode_one_entry_offsets[scene_captured_entry_index * 8];
     } else {
-        held = (s32)&scene_mode_one_fallback_target[0];
+        entry_offset = (s32)&scene_mode_one_fallback_target[0];
     }
     set_flag_entry_has_bit(scene_captured_entry_index, 1);
-    return held + overlay_work_state.image_base;
+    return entry_offset + overlay_work_state.image_base;
 }

@@ -567,6 +567,9 @@ class Preflight:
     def step_evidence_values(self):
         return self.checked('evidence-values', ['tools/lint/evidence_values.py', self.base, '--root', str(self.root)])
 
+    def step_names_paths(self):
+        return self.checked('names-paths', ['tools/lint/names_paths.py', '--root', str(self.root)])
+
     def step_retail_text(self):
         return self.checked('retail-text', ['tools/lint/retail_text.py', '--root', str(self.root)])
 
@@ -823,7 +826,7 @@ class Preflight:
              ('registry', 'regen'), ('layout-inline', 'regen'), ('module-graph', 'regen'), ('link-graph', 'regen'),
              ('ledger-refresh', 'regen'), ('source-index', 'regen'),
              ('scrub', 'gate'), ('new-ledgers', 'gate'), ('added-tokens', 'gate'), ('bridges', 'gate'),
-             ('evidence-values', 'gate'), ('source-layout', 'gate'), ('debt-scan', 'gate'), ('unions', 'gate'),
+             ('evidence-values', 'gate'), ('names-paths', 'gate'), ('source-layout', 'gate'), ('debt-scan', 'gate'), ('unions', 'gate'),
              ('ledger-public', 'gate'), ('debt', 'gate'), ('publish-scan', 'gate'), ('retail-text', 'gate'),
              ('slot-names', 'gate'), ('slot-copies', 'gate'), ('bare-ids', 'gate'),
              ('decl-agreement', 'gate'), ('decl-coverage', 'gate'), ('header-declarations', 'gate'), ('copy-links', 'gate'), ('docs', 'gate'), ('prototypes', 'gate'), ('integrity', 'gate'), ('extra-gates', 'gate'),

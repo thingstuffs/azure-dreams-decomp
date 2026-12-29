@@ -37,10 +37,10 @@ void decrement_countdown_and_switch_b(MessageWindow *window);
 
 /* end_status_effect_message.c */
 struct ActorRecord;
-void end_actor_status_effect(struct ActorRecord *actor, s16 action);
+void end_actor_status_effect(struct ActorRecord *actor, s16 status_id);
 
 /* entry_ms_mot_accpt_ow.c */
-s32 accept_message_motion_request(s32 entry_value, s32 first_value, s32 second_value, s32 packed_index);
+s32 accept_message_motion_request(s32 motion_param, s32 target_x, s32 target_y, s32 packed_index);
 
 /* entry_sd_call.c */
 s32 fade_or_stop_cd_by_message_mode(s32 mode);

@@ -20,7 +20,7 @@ void update_block_spell_slot_f(struct ActorRecord *body, struct ObjectPosition *
     struct ActorRecord *actor);
 void create_gray_fading_sprite_slot_f(struct RadialBandSegment *unused_context, struct ObjectPosition *source_pos, struct SpriteFrameState *unused_sprite, s16 scale);
 void draw_shaded_effect_quad_slot_f(struct RadialBandSegment *quad, struct ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
-s32 draw_linked_effect_quads_slot_f(struct RadialBandSegment *point, struct ObjectPosition *position, SpriteFrameState *sprite);
+s32 draw_linked_effect_quads_slot_f(struct RadialBandSegment *segment, struct ObjectPosition *position, SpriteFrameState *sprite);
 void update_flashing_effect_segment_slot_f(struct RadialBandSegment *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 void create_segmented_effect_rings_slot_f(ActorRecord *actor, struct ObjectPosition *origin, SpriteFrameState *unused_sprite);
 void begin_block_replacement_slot_f(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_render_state, ActorRecord *entity);

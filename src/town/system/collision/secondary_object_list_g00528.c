@@ -1,4 +1,3 @@
-/* Secondary object list. */
 #include "town/scene/secondary_object_list_g00528.h"
 #include "town/scene.h"
 
@@ -18,7 +17,8 @@ void append_motion_list_collider(SceneCollider *collider) {
     town_motion_list.prev = collider;
 }
 
-/* Links the collider into the secondary list, stores its position and bounds, and makes it active with mode 0. */
+/* Links the collider into the town_motion_list ring, stores its position and bounds, and makes it active
+ * with mode 0. */
 void init_secondary_list_record(SceneCollider *collider, ObjectPosition *position, CollisionBounds *bounds) {
     prepend_motion_list_collider(collider);
     collider->position = position;

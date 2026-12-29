@@ -6,8 +6,8 @@
 #include "town/devkit/page_trace_methods_data.h"
 #include "town/scene/list_setup_data.h"
 
-/* Selects a record list and resolves its indices through the global lookup table. The one caller also passes the
- * page's setup argument, which is not read here. */
+/* Installs the spawn rows of the scene with this index and replaces their callback numbers through the lookup table,
+ * up to the row with flags 0x80. The one caller also passes the page's setup argument, which is not read here. */
 void load_record_list_by_index(s32 list_index, s32 argument) {
     TownSpawnEntry *row;
 
@@ -18,7 +18,7 @@ void load_record_list_by_index(s32 list_index, s32 argument) {
     devkit_indexed_list_entered_flag = 1;
     scale_index_and_add_offset();
     devkit_indexed_list_owner_pointer[0]->rows = devkit_indexed_scene_row_tables[list_index];
-    for (row = devkit_indexed_list_owner_pointer[0]->rows; row->flags != 0x80; row++) {
+    for (row = devkit_indexed_list_owner_pointer[0]->rows; row->flags != TOWN_SPAWN_LIST_END; row++) {
         row->callback.word = devkit_indexed_row_index_lookup_pointer[0][row->callback.word];
     }
 }

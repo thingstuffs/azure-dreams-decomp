@@ -29,61 +29,53 @@ enum SpiralParalysisPhase {
     SPIRAL_PARALYSIS_WAIT_PARTS = 0xFF, /* wait until no part is left, then remove */
 };
 
+#define SET_SPIRAL_ORIGIN(motion, source) { \
+    (motion)->x.v = (source)->position->x.v; \
+    (motion)->y.v = (source)->position->y.v; \
+    (motion)->z.v = (source)->position->z.v; \
+}
+
 /* Moves to a directional target, emits spiraling particles, and attempts a timed target effect before
    cleanup. */
-void update_lebind_spell(TimedSpellBody *effect_arg, ObjectPosition *motion, SpriteFrameState *effect_sprite)
+void update_lebind_spell(TimedSpellBody *body, ObjectPosition *motion, SpriteFrameState *effect_sprite)
 {
     ActorRecord *actor;
     ObjectNodeHeader *actor_base;
-    ObjectNodeHeader *entity;
-    void *target;
+    ObjectNodeHeader *target_or_particle;
+    ActorRecord *target;
     SpriteFrameState *render_state;
     SpiralingSpriteEffectBody *particle;
     SpriteSourceEntry *sprite_set;
-    s32 particles_left;
-    SpriteFrameState *actor_data;
+    s32 particle_index;
+    SpriteFrameState *caster_sprite;
     s32 initial_state;
-    s32 dispatch_state;
     s16 ground_z;
     ActorRecord *found_target;
-    s32 hit_effect;
-    s32 delta_x;
-    s32 origin_x;
-    s32 delta_y;
-    s32 origin_y;
+    s32 chance;
 
-    actor = effect_arg->effect.caster;
-    actor_data = NODE_HEADER(actor)->sprite;
-    initial_state = effect_arg->effect.phase; effect_arg->ticks_left--;
+    actor = body->effect.caster;
+    caster_sprite = NODE_HEADER(actor)->sprite;
+    initial_state = body->effect.phase; body->ticks_left--;
     actor_base = NODE_HEADER(actor);
 
     if (initial_state == SPIRAL_PARALYSIS_SPIRAL) {
         target = actor->creature.target;
         if (target == 0) {
-            motion->x.v =
-                actor_base->position->x.v;
-            motion->y.v =
-                actor_base->position->y.v;
-            motion->z.v =
-                actor_base->position->z.v;
+            SET_SPIRAL_ORIGIN(motion, actor_base);
         } else {
-            entity = NODE_HEADER(target);
-            motion->x.v = entity->position->x.v;
-            motion->y.v = entity->position->y.v;
-            motion->z.v = entity->position->z.v;
+            target_or_particle = NODE_HEADER(target);
+            SET_SPIRAL_ORIGIN(motion, target_or_particle);
         }
 
-        particles_left = 5;
-        sprite_set = directional_effect_entries;
-        while (particles_left >= 0) {
-            entity = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
-            if (entity != 0) {
+        for (particle_index = 5, sprite_set = directional_effect_entries; particle_index >= 0; particle_index--) {
+            target_or_particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
+            if (target_or_particle != 0) {
                 s32 particle_z;
 
-                register_node(entity, project_sprite_chain);
-                render_state = entity->sprite;
-                entity->update_callback = shrink_spiraling_sprite_effect;
-                particle = NODE_BODY(entity);
+                register_node(target_or_particle, project_sprite_chain);
+                render_state = target_or_particle->sprite;
+                target_or_particle->update_callback = shrink_spiraling_sprite_effect;
+                particle = NODE_BODY(target_or_particle);
                 particle->origin.vx = motion->x.w.i;
                 particle->origin.vy = motion->y.w.i;
                 particle_z = (u16)motion->z.w.i;
@@ -100,32 +92,30 @@ void update_lebind_spell(TimedSpellBody *effect_arg, ObjectPosition *motion, Spr
                 render_state->source = sprite_set->source;
                 render_state->frame_index = 0;
                 render_state->frame_ticks = 0;
-                particle->parent = effect_arg;
+                particle->parent = body;
                 particle->initial_state = 0;
             }
-            particles_left -= 1;
         }
     }
 
-    dispatch_state = effect_arg->effect.phase;
-    switch (dispatch_state) {
+    switch (body->effect.phase) {
     case SPIRAL_PARALYSIS_WAIT_RELEASE:
-        if (!(*effect_arg->effect.context & ACTION_SPELL_RELEASED)) {
+        if (!(*body->effect.context & ACTION_SPELL_RELEASED)) {
             return;
         }
         found_target = scan_actor_along_heading(
-            actor, actor_data->tile_x, actor_data->tile_y,
+            actor, caster_sprite->tile_x, caster_sprite->tile_y,
             actor->creature.facing,
             get_spell_range(SPELL_LEBIND));
         actor->creature.target = found_target;
         if (found_target == 0) {
-            actor->creature.target_tile_x = actor_data->tile_x;
-            actor->creature.target_tile_y = actor_data->tile_y;
+            actor->creature.target_tile_x = caster_sprite->tile_x;
+            actor->creature.target_tile_y = caster_sprite->tile_y;
         } else {
             render_state = NODE_HEADER(found_target)->sprite;
             if (render_state->flags & SPRITE_OFFSCREEN) {
                 if (effect_sprite->flags & SPRITE_OFFSCREEN) {
-                    effect_arg->effect.phase = SPIRAL_PARALYSIS_HIT;
+                    body->effect.phase = SPIRAL_PARALYSIS_HIT;
                     return;
                 }
             }
@@ -138,27 +128,18 @@ void update_lebind_spell(TimedSpellBody *effect_arg, ObjectPosition *motion, Spr
             actor_base->position->y.w.i;
         motion->z.w.i =
             actor_base->position->z.w.i;
-        effect_arg->ticks_left = 8;
+        body->ticks_left = 8;
 
-        delta_x = actor->creature.target_tile_x;
-        origin_x = (u16)motion->x.w.i;
-        delta_x <<= TILE_SHIFT;
-        origin_x -= TILE_SIZE / 2;
-        delta_x -= origin_x;
-        motion->velocity_x.w.i = delta_x;
-        motion->velocity_x.v /= effect_arg->ticks_left;
-        delta_y = actor->creature.target_tile_y;
-        origin_y = (u16)motion->y.w.i - TILE_SIZE / 2;
-        delta_y <<= TILE_SHIFT;
-        delta_y -= origin_y;
-        motion->velocity_y.w.i = delta_y;
-        motion->velocity_y.v /= effect_arg->ticks_left;
+        motion->velocity_x.w.i = distance_to_tile_center(actor->creature.target_tile_x, (u16)motion->x.w.i);
+        motion->velocity_x.v /= body->ticks_left;
+        motion->velocity_y.w.i = distance_to_tile_center(actor->creature.target_tile_y, (u16)motion->y.w.i);
+        motion->velocity_y.v /= body->ticks_left;
         ground_z = actor_base->position->z.w.i - 0x30;
         ground_z = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i, ground_z);
         motion->velocity_z.w.i = ground_z - motion->z.w.i;
-        motion->velocity_z.v /= effect_arg->ticks_left;
+        motion->velocity_z.v /= body->ticks_left;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-        effect_arg->effect.phase += 1;
+        body->effect.phase += 1;
         return;
     case SPIRAL_PARALYSIS_FLY:
     {
@@ -166,7 +147,7 @@ void update_lebind_spell(TimedSpellBody *effect_arg, ObjectPosition *motion, Spr
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
-        if (effect_arg->ticks_left > 0) {
+        if (body->ticks_left > 0) {
             return;
         }
         if (actor->creature.target != 0) {
@@ -174,66 +155,62 @@ void update_lebind_spell(TimedSpellBody *effect_arg, ObjectPosition *motion, Spr
         } else {
             next_timer = 10;
         }
-        effect_arg->ticks_left = next_timer;
-        effect_arg->effect.phase += 1;
+        body->ticks_left = next_timer;
+        body->effect.phase += 1;
         return;
     }
     case SPIRAL_PARALYSIS_SPIRAL:
-    {
-        s32 sound_id;
-        void *active_target;
-        if (effect_arg->ticks_left > 0) {
+        if (body->ticks_left > 0) {
             return;
         }
-        active_target = actor->creature.target;
-        sound_id = 8;
-        if (active_target == 0) {
-            effect_arg->ticks_left = 10;
-            effect_arg->effect.phase = SPIRAL_PARALYSIS_WAIT_PARTS;
+        if (actor->creature.target == 0) {
+            body->ticks_left = 10;
+            body->effect.phase = SPIRAL_PARALYSIS_WAIT_PARTS;
             return;
         }
-        start_camera_shake(sound_id, 0x10);
-        effect_arg->ticks_left = 6;
-        effect_arg->effect.phase = SPIRAL_PARALYSIS_HIT;
+        start_camera_shake(8, 0x10);
+        body->ticks_left = 6;
+        body->effect.phase = SPIRAL_PARALYSIS_HIT;
         return;
-    }
     case SPIRAL_PARALYSIS_HIT:
-        select_target_sprite_scale(actor->creature.target, effect_arg->ticks_left);
-        if (effect_arg->ticks_left == 2 &&
+        select_target_sprite_scale(actor->creature.target, body->ticks_left);
+        if (body->ticks_left == 2 &&
             !try_reflect_spell_with_mirror(actor->creature.target, ACTOR_ELEMENT_WATER, actor)) {
             if (actor->creature.target->creature.property_flags & ACTOR_ELEMENT_FIRE) {
                 if (actor->creature.target != 0) {
-                    hit_effect = (current_spell_effect_variant == 0xFF) ? 0xFF : 0x10;
-                    try_apply_paralysis_effect(actor->creature.target, hit_effect, 2);
+                    chance = (current_spell_effect_variant == 0xFF) ? 0xFF : 0x10;
+                    try_apply_paralysis_effect(actor->creature.target, chance, 2);
                 }
             }
         }
-        if (effect_arg->ticks_left > 0) {
+        if (body->ticks_left > 0) {
             return;
         }
-        effect_arg->effect.phase = SPIRAL_PARALYSIS_WAIT_PARTS;
+        body->effect.phase = SPIRAL_PARALYSIS_WAIT_PARTS;
         return;
     case SPIRAL_PARALYSIS_WAIT_PARTS:
-        if (effect_arg->particle_flags & SPELL_PART_ALIVE) {
-            effect_arg->particle_flags &= ~SPELL_PART_ALIVE;
+        if (body->particle_flags & SPELL_PART_ALIVE) {
+            body->particle_flags &= ~SPELL_PART_ALIVE;
             return;
         }
-        if (effect_arg->ticks_left > 0) {
+        if (body->ticks_left > 0) {
             return;
         }
         g_dungeon_status.active_actor = 0;
-        NODE_MARK_REMOVE(effect_arg);
+        NODE_MARK_REMOVE(body);
         return;
     }
 }
+
+#undef SET_SPIRAL_ORIGIN
 
 /* Shrinks and recolors a sprite along a rotated, jittered path, looping its animation until its
    lifetime ends. */
 void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 phase;
-    s32 height_jitter;
-    s16 height;
+    s32 angle_jitter;
+    s16 angle_z;
     s32 z_jitter;
     s32 neg_tick;
     VertexTransformRequest transform;
@@ -247,13 +224,13 @@ void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPos
     size = sprite->scale_y - 0x50;
     sprite->scale_x = sprite->scale_y = size;
 
-    height_jitter = rand() & 0x3F;
+    angle_jitter = rand() & 0x3F;
     phase = effect->ticks * 0x32;
-    height = effect->angles.vz;
+    angle_z = effect->angles.vz;
     phase += 0xC8;
-    height += 0x200;
-    height += height_jitter;
-    effect->angles.vz = height;
+    angle_z += ANGLE_STEP;
+    angle_z += angle_jitter;
+    effect->angles.vz = angle_z;
     offset.vx = rsin(phase) / 80;
     offset.vy = 0;
 

@@ -41,6 +41,23 @@ class DescriptorOwnership(unittest.TestCase):
    if change=='header':(self.root/'owner.h').write_text((self.root/'owner.h').read_text().replace('typedef s32 (*Predicate)(void *, s32);','typedef u32 Predicate;'))
    else:self.m['review_inputs'].remove('consumer.c')
    with self.subTest(change=change),self.assertRaises(ValueError):D.validate(self.slot,self.m,self.root)
+ def with_record(self,field='Entry *value',kind='Entry *',define='typedef struct Entry { union { s32 a; s32 *b; } u; } Entry;',name='value',near=False):
+  old=(self.root/'owner.h').read_text() if not hasattr(self,'plain') else self.plain;self.plain=old
+  (self.root/'include').mkdir(exist_ok=True);(self.root/'include/entry.h').write_text('' if near else define)
+  (self.root/'owner.h').write_text('#include "entry.h"\n'+(define if near else '')+old.replace('typedef u8 *Data; ','').replace('Data value',field))
+  slot=copy.deepcopy(self.slot);slot['fields'][2].update(type=kind,name=name);return slot
+ def test_pointer_to_a_named_record_is_a_data_field(self):
+  for case in [dict(),dict(near=True),dict(field='Entry*value'),dict(field='const Entry *value',kind='const Entry *'),dict(field='struct Entry *value',kind='struct Entry *')]:
+   slot=self.with_record(**case)
+   with self.subTest(case=case):D.validate(slot,self.m,self.root)
+ def test_wrong_layout_of_a_record_pointer_rejected(self):
+  scalar='typedef s32 Entry;';union='typedef union { s32 a; } Entry;';forward='struct Entry; typedef struct Entry Entry;'
+  for case,why in [(dict(field='Other *value'),'layout differs'),(dict(field='Entry *other'),'layout differs'),(dict(field='Entry **value'),'layout differs'),(dict(field='Entry value'),'layout differs'),(dict(field='void *value'),'layout differs'),(dict(field='const Entry *value'),'layout differs'),(dict(field='s32 extra; Entry *value'),'layout differs'),(dict(name='other'),'layout differs'),(dict(field='Entry **value',kind='Entry **'),'named typedef'),(dict(define=scalar),'no record type'),(dict(define=union),'no record type'),(dict(define=forward),'no record type'),(dict(define=''),'no record type'),(dict(define='typedef struct { s32 Entry; } Other;'),'no record type'),(dict(field='struct Entry *value',kind='struct Entry *',define='typedef struct { s32 a; } Entry;'),'no record type')]:
+   slot=self.with_record(**case)
+   with self.subTest(case=case),self.assertRaisesRegex(ValueError,why):D.source_words(slot,self.root)
+ def test_callback_field_cannot_be_a_record_pointer(self):
+  slot=copy.deepcopy(self.slot);slot['fields'][0]['type']='Entry *'
+  with self.assertRaisesRegex(ValueError,'named typedef'):D.source_words(slot,self.root)
  def view(self,scalar=13,relocs=None):
   ptrs=[('.data',i*4,'32',('sym',n),0) for i,n in enumerate(['first','second','text_data'])]
   tokens=[(0,'32',('fn','first',0)),(0,'32',('sym','second',0)),(0,'32',('sym','text_data',0)),(scalar,None,None)]

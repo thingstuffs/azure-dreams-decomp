@@ -13,7 +13,8 @@
 /* Append experience markers and restore the default text style. */
 char *format_cached_gauge_text(char *output, ActorRecord *actor)
 {
-    u32 value;
+    u32 gauge_fill;
+    u32 has_half;
     s32 pair_test;
     s16 count;
     char format_buf[64];
@@ -22,8 +23,8 @@ char *format_cached_gauge_text(char *output, ActorRecord *actor)
 
     memcpy(output, cached_gauge_prefix, 5);
     strcat(output, uint_to_dec_str(1, format_buf));
-    value = calc_gauge_fill(actor);
-    count = value;
+    gauge_fill = calc_gauge_fill(actor);
+    count = gauge_fill;
     pair_test = count / 2;
     pair_index = 0;
     if (pair_test > 0) {
@@ -33,8 +34,8 @@ char *format_cached_gauge_text(char *output, ActorRecord *actor)
             pair_index++;
         } while (pair_index < pair_count);
     }
-    value = count & 1;
-    if (value) {
+    has_half = count & 1;
+    if (has_half) {
         strcat(output, cached_half_gauge_marker);
     }
     strcat(output, cached_gauge_suffix);
@@ -46,11 +47,11 @@ char *format_cached_gauge_text(char *output, ActorRecord *actor)
 char *format_cached_equipment_bonuses(char *output, ActorRecord *actor)
 {
     char digits[64];
-    s16 attack;
+    s16 attack_bonus;
 
     memcpy(output, cached_equipment_prefix, 7);
-    attack = get_clamped_attack_bonus(actor);
-    format_int_space_padded(attack, 3, digits);
+    attack_bonus = get_clamped_attack_bonus(actor);
+    format_int_space_padded(attack_bonus, 3, digits);
     strcat(output, digits);
     strcat(output, cached_equipment_separator);
     format_int_space_padded(get_clamped_defense_bonus(actor), 3, digits);

@@ -7,13 +7,13 @@
 s32 get_capped_dungeon_floor(void)
 {
     if (runtime_dispatch_mode_alias[0] == SCENE_CATEGORY_DUNGEON) {
-        s32 capped_value = 0x28;
-        s32 current_value = floor_generation_state.floor_number;
+        s32 capped_floor = 0x28;
+        s32 floor_number = floor_generation_state.floor_number;
 
-        if (current_value < 0x29) {
-            capped_value = current_value;
+        if (floor_number < 0x29) {
+            capped_floor = floor_number;
         }
-        return capped_value;
+        return capped_floor;
     }
     return 0;
 }

@@ -6,8 +6,8 @@
 
 
 void subtract_money(s32 amount) {
-    GameState *record;
+    GameState *game;
 
-    record = town_scene_root->town_state;
-    record->town_money -= amount;
+    game = town_scene_root->town_state;
+    game->town_money -= amount;
 }

@@ -3,31 +3,31 @@
 #include "shared/sprite_frame_state.h"
 
 /* Moves the slot machine's lever: tilts it down when the pull starts, then brings it back to zero. */
-void animate_slot_lever(MinigameGaugeBody *cycle, ObjectPosition *unused_position, LitMeshSprite *sprite) {
-    u16 reduced_value;
+void animate_slot_lever(SlotGaugeBody *lever, ObjectPosition *unused_position, LitMeshSprite *sprite) {
+    u16 angle;
 
-    cycle->timer--;
-    switch (cycle->state) {
+    lever->ticks--;
+    switch (lever->state) {
     case SLOT_LEVER_WAIT:
-        if (cycle->machine->state == SLOTS_PULL_LEVER) {
-            cycle->timer = 10;
-            cycle->state++;
+        if (lever->machine->state == SLOTS_PULL_LEVER) {
+            lever->ticks = 10;
+            lever->state++;
         }
         break;
 
     case SLOT_LEVER_DOWN:
         sprite->rotation[0] += 64;
-        if (cycle->timer <= 0) {
-            cycle->state++;
+        if (lever->ticks <= 0) {
+            lever->state++;
         }
         break;
 
     case SLOT_LEVER_BACK:
-        reduced_value = sprite->rotation[0] - 24;
-        sprite->rotation[0] = reduced_value;
-        if (reduced_value < 24) {
+        angle = sprite->rotation[0] - 24;
+        sprite->rotation[0] = angle;
+        if (angle < 24) {
             sprite->rotation[0] = 0;
-            cycle->state = SLOT_LEVER_WAIT;
+            lever->state = SLOT_LEVER_WAIT;
         }
         break;
 

@@ -2,7 +2,7 @@
 #include "sdk/libgte.h"
 #include "town/person/position.h"
 
-/* Clamp the fixed-point coordinate deltas to the minimum before passing them to the helper. */
+/* Returns the heading from origin to the point x, y; each difference is kept at -32767 or more. */
 s16 get_heading_to_point(s32 x, s32 y, ObjectPosition *origin) {
     s32 x_delta;
     s32 y_delta;

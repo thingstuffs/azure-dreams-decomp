@@ -36,24 +36,22 @@ const UnalignedDirectionSteps dungeon_18f4800_offsets = { {
     {-16, 0}, {-16, 0xFFF0}, {0, 0xFFF0}, {16, 0xFFF0}
 } };
 
-/* Queue a shaded tile and draw mode packet, then continue the object chain. */
-
 /* Projects linked points and queues visible square particles with color scaled by each point's intensity. */
 s32 draw_actor_effect_points(ReturningParticleBody *particle, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
-    GameWork *state_slot = &g_game_work;
-    GpuContext *state =
+    GameWork *game_work = &g_game_work;
+    GpuContext *draw_buffer =
         g_game_work.draw_buffer;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
-    DR_MODE *prim;
+    DR_MODE *draw_mode_packet;
     PointPacket *tile_prim;
-    u32 draw_mode;
+    u32 tpage;
     ObjectNodeHeader *next_object;
     void *packet_start;
-    GpuContext *final_state;
+    GpuContext *final_draw_buffer;
 
-    packet_start = state->packetCursor;
-    scratch->ordering_table = &state->orderTag[GPU_ORDER_DEPTH_BASE];
+    packet_start = draw_buffer->packetCursor;
+    scratch->ordering_table = &draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->packet_cursor = packet_start;
 
     do {
@@ -78,12 +76,12 @@ s32 draw_actor_effect_points(ReturningParticleBody *particle, ObjectPosition *po
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], tile_prim);
 
-            prim = scratch->packet_cursor;
-            scratch->packet_cursor = prim + 1;
-            draw_mode = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
-            SetDrawMode(prim, 0, 0, draw_mode & 0xFFFF, 0);
+            draw_mode_packet = scratch->packet_cursor;
+            scratch->packet_cursor = draw_mode_packet + 1;
+            tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
+            SetDrawMode(draw_mode_packet, 0, 0, tpage & 0xFFFF, 0);
 
-            addPrim(&scratch->ordering_table[scratch->sort_depth], prim);
+            addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode_packet);
         }
         next_object = NODE_HEADER(particle)->chain_next;
         if (next_object == 0) {
@@ -94,8 +92,8 @@ s32 draw_actor_effect_points(ReturningParticleBody *particle, ObjectPosition *po
         position = next_object->position;
     } while (1);
 
-    final_state = state_slot->draw_buffer;
-    final_state->packetCursor = scratch->packet_cursor;
+    final_draw_buffer = game_work->draw_buffer;
+    final_draw_buffer->packetCursor = scratch->packet_cursor;
     return 0;
 }
 
@@ -104,7 +102,7 @@ s32 draw_actor_effect_points(ReturningParticleBody *particle, ObjectPosition *po
  * out. */
 void accelerate_particle_toward_source(ReturningParticleBody *motion, ObjectPosition *position)
 {
-    s32 updated_value;
+    s32 x_gap_or_near;
 
     position->x.v += motion->velocity_x;
     position->y.v += motion->velocity_y;
@@ -112,10 +110,10 @@ void accelerate_particle_toward_source(ReturningParticleBody *motion, ObjectPosi
     motion->velocity_x += motion->acceleration_x;
     motion->velocity_y += motion->acceleration_y;
     motion->velocity_z += motion->acceleration_z;
-    updated_value = abs(motion->origin_x - position->x.w.i);
-    updated_value = updated_value < 0x10;
+    x_gap_or_near = abs(motion->origin_x - position->x.w.i);
+    x_gap_or_near = x_gap_or_near < 0x10;
     actor_effect_particle_update_flag[0] = 1;
-    if (updated_value) {
+    if (x_gap_or_near) {
         NODE_MARK_REMOVE(motion);
     }
 
@@ -127,9 +125,9 @@ void accelerate_particle_toward_source(ReturningParticleBody *motion, ObjectPosi
 
 /* Creates a particle at an offset from the parent that accelerates back toward it, and lives for at most about an
  * eighth of duration updates. */
-void create_accelerating_return_particle(ObjectNodeHeader *parent, s32 setting_14, s32 setting_08, s32 duration, s32 offset_x, s32 offset_y, s32 offset_z) {
+void create_accelerating_return_particle(ObjectNodeHeader *parent, s32 direction, s32 color, s32 duration, s32 offset_x, s32 offset_y, s32 offset_z) {
     s16 ticks;
-    ReturningParticleBody *state;
+    ReturningParticleBody *point;
     ObjectNodeHeader *effect;
 
     effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
@@ -138,18 +136,18 @@ void create_accelerating_return_particle(ObjectNodeHeader *parent, s32 setting_1
         effect->position->x.w.i = parent->position->x.w.i + offset_x;
         effect->position->y.w.i = parent->position->y.w.i + offset_y;
         effect->position->z.w.i = parent->position->z.w.i + offset_z;
-        state = NODE_BODY(effect);
-        state->origin_x = parent->position->x.w.i;
-        state->origin_y = parent->position->y.w.i;
-        state->origin_z = parent->position->z.w.i;
+        point = NODE_BODY(effect);
+        point->origin_x = parent->position->x.w.i;
+        point->origin_y = parent->position->y.w.i;
+        point->origin_z = parent->position->z.w.i;
         ticks = duration;
-        state->acceleration_x = -(offset_x << 16) / (ticks / 8) / 16;
-        state->acceleration_y = -(offset_y << 16) / (ticks / 8) / 16;
-        state->acceleration_z = -(offset_z << 16) / (ticks / 8) / 16;
-        state->direction = setting_14;
-        state->intensity = ticks;
+        point->acceleration_x = -(offset_x << 16) / (ticks / 8) / 16;
+        point->acceleration_y = -(offset_y << 16) / (ticks / 8) / 16;
+        point->acceleration_z = -(offset_z << 16) / (ticks / 8) / 16;
+        point->direction = direction;
+        point->intensity = ticks;
         register_node(effect, draw_actor_effect_points);
-        state->color = setting_08;
+        point->color = color;
     }
 }
 
@@ -191,56 +189,50 @@ enum BlindSpellPhase {
     BLIND_SPELL_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
     BLIND_SPELL_FLY = 2, /* fly to the target; at a wall or without a target go to the end */
     BLIND_SPELL_GROW = 3, /* grow for four ticks, then shrink, 81 ticks in all */
-    BLIND_SPELL_BLIND = 4, /* turn and draw particles in, then set the status */
-    BLIND_SPELL_TURN_ON = 5, /* shrink and turn on for 20 ticks */
+    BLIND_SPELL_BLIND = 4, /* turn and draw particles in, then try to blind the target */
+    BLIND_SPELL_SHRINK = 5, /* keep turning while it shrinks and dims, for 20 ticks */
     BLIND_SPELL_FINISH = 6, /* wait until no part was updated, then remove */
 };
 
 /* Updates the actor effect through movement, particle emission, fading, and cleanup. */
-void update_loblind_spell(Actor33 *actor, ObjectPosition *motion, SpriteFrameState *sprite)
+void update_loblind_spell(Actor33 *spell, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     SVECTOR position_delta;
     UnalignedDirectionSteps offsets;
     ActorRecord *entity;
     ObjectNodeHeader *owner;
     ObjectPosition *owner_motion;
-    s32 state;
     s32 particle_count;
-    u16 timer;
-    ObjectPosition *linked_pos;
+    ObjectPosition *target_position;
     u32 direction_bits;
     ObjectNodeHeader *callback_owner;
-    s32 aux_coord;
-    SpriteFrameState *aux;
+    s32 caster_tile;
+    SpriteFrameState *caster_sprite;
     s32 distance;
     s16 angle;
     ObjectNodeHeader *task;
     TimedEffectBody *task_body;
-    u32 color_2;
-    s32 more_particles;
+    u32 red;
     s32 shade_2;
     s32 offset_x_2;
     s32 offset_y_2;
     s32 offset_z_2;
 
-    entity = actor->spell.caster;
+    entity = spell->spell.caster;
     offsets = dungeon_18f4800_offsets;
-    timer = actor->timer82;
-    state = actor->spell.phase;
     owner = NODE_HEADER(entity);
     owner_motion = owner->position;
-    timer++;
-    actor->timer82 = timer;
-    switch (state) {
+    spell->timer82++;
+    switch (spell->spell.phase) {
     case BLIND_SPELL_BEGIN:
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = ONE;
-        actor->sprite_part = actor_particle_images;
-        sprite->source = &actor->sprite_part;
+        spell->sprite_part = actor_particle_images;
+        sprite->source = &spell->sprite_part;
         direction_bits = (u16)entity->creature.facing;
         actor_effect_particle_update_flag[0] = 1;
-        actor->direction = FACING_DIRECTION(direction_bits);
-        actor->spell.phase++;
+        spell->direction = FACING_DIRECTION(direction_bits);
+        spell->spell.phase++;
     /* fallthrough */
     case BLIND_SPELL_AT_CASTER:
         if (get_sprite_attachment_vector(owner->sprite->source, owner->sprite, &position_delta, 0) == 0 &&
@@ -257,53 +249,51 @@ void update_loblind_spell(Actor33 *actor, ObjectPosition *motion, SpriteFrameSta
         } else {
             motion->z.w.i -= 0x40;
         }
-        if (!(*actor->spell.context & ACTION_SPELL_RELEASED)) {
+        if (!(*spell->spell.context & ACTION_SPELL_RELEASED)) {
             return;
         }
-        callback_owner = NODE_HEADER(actor);
-        if (!(actor->flags7A & 4)) {
+        callback_owner = NODE_HEADER(spell);
+        if (!(spell->flags7A & 4)) {
             register_node(callback_owner, project_sprite_chain);
             sprite->tpage_abr = BLEND_SUBTRACT;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sprite->scale_x = sprite->scale_y = ONE / 2;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            actor->flags7A |= 4;
+            spell->flags7A |= 4;
         }
         if (entity->creature.target != 0) {
-            linked_pos = NODE_HEADER(entity->creature.target)->position;
-            actor->target_z = linked_pos->z.w.i - 0x40;
+            target_position = NODE_HEADER(entity->creature.target)->position;
+            spell->target_z = target_position->z.w.i - 0x40;
         } else {
-            actor->target_z = entity->creature.ground_height - 0x50;
+            spell->target_z = entity->creature.ground_height - 0x50;
         }
 
-        aux = NODE_HEADER(entity)->sprite;
-        actor->next_tile_x = aux->tile_x + dir_step_x[actor->direction];
-        actor->next_tile_y = aux->tile_y + dir_step_y[actor->direction];
+        caster_sprite = NODE_HEADER(entity)->sprite;
+        spell->next_tile_x = caster_sprite->tile_x + dir_step_x[spell->direction];
+        spell->next_tile_y = caster_sprite->tile_y + dir_step_y[spell->direction];
         distance = entity->creature.target_tile_x;
-        aux_coord = aux->tile_x;
-        if (distance == aux_coord) {
+        caster_tile = caster_sprite->tile_x;
+        if (distance == caster_tile) {
             distance = entity->creature.target_tile_y;
-            aux_coord = aux->tile_y;
+            caster_tile = caster_sprite->tile_y;
         }
-        distance -= aux_coord;
+        distance -= caster_tile;
         if (distance < 0) {
             distance = -distance;
         }
-        actor->countdown = distance * 4 - 3;
+        spell->countdown = distance * 4 - 3;
         {
-            OctantStep *offset_base = offsets.entries;
-            {
-                OctantStep *offset = &offset_base[actor->direction];
-                motion->velocity_x.v = offset->x << 16;
-            }
-            {
-                OctantStep *offset = &offset_base[actor->direction];
-                motion->velocity_y.v = offset->y << 16;
-            }
+            OctantStep *steps = offsets.entries;
+            OctantStep *x_step = &steps[spell->direction];
+            OctantStep *y_step;
+
+            motion->velocity_x.v = x_step->x << 16;
+            y_step = &steps[spell->direction];
+            motion->velocity_y.v = y_step->y << 16;
         }
-        motion->velocity_z.v = ((actor->target_z << 16) - motion->z.v) / actor->countdown;
-        actor->timer82 = 0;
-        actor->spell.phase++;
+        motion->velocity_z.v = ((spell->target_z << 16) - motion->z.v) / spell->countdown;
+        spell->timer82 = 0;
+        spell->spell.phase++;
         return;
 
     case BLIND_SPELL_FLY:
@@ -336,15 +326,15 @@ void update_loblind_spell(Actor33 *actor, ObjectPosition *motion, SpriteFrameSta
             task_body->image_data = actor_particle_images;
             task_render->source = &task_body->image_data;
         }
-        actor->countdown--;
-        if (actor->countdown <= 0) {
+        spell->countdown--;
+        if (spell->countdown <= 0) {
             if (entity->creature.target != 0) {
-                s32 sound_id;
-                sound_id = AUDIO_PLAY_CD_CUE;
-                linked_pos = NODE_HEADER(entity->creature.target)->position;
-                motion->x.w.i = linked_pos->x.w.i;
-                motion->y.w.i = linked_pos->y.w.i;
-                motion->z.w.i = actor->target_z;
+                s32 cue_command;
+                cue_command = AUDIO_PLAY_CD_CUE;
+                target_position = NODE_HEADER(entity->creature.target)->position;
+                motion->x.w.i = target_position->x.w.i;
+                motion->y.w.i = target_position->y.w.i;
+                motion->z.w.i = spell->target_z;
                 sprite->source = actor_effect_impact_sprite_commands;
                 sprite->scale_x = sprite->scale_y = ONE / 4;
                 sprite->tpage_abr = BLEND_SUBTRACT;
@@ -352,19 +342,19 @@ void update_loblind_spell(Actor33 *actor, ObjectPosition *motion, SpriteFrameSta
                 sprite->color.c.r = 0x20;
                 sprite->color.c.g = 0x20;
                 sprite->color.c.b = 0x20;
-                actor->step88 = 600;
-                actor->color_step = 2;
-                actor->angular_velocity = 400;
-                actor->timer84 = 0;
-                actor->spell.phase++;
+                spell->step88 = 600;
+                spell->color_step = 2;
+                spell->angular_velocity = 400;
+                spell->timer84 = 0;
+                spell->spell.phase++;
                 sprite->depth_bias = 100;
-                play_sound_if_enabled(sound_id);
+                play_sound_if_enabled(cue_command);
                 return;
             }
 state1_cleanup:
-            unlink_node(NODE_HEADER(actor));
-            actor->spell.phase = BLIND_SPELL_FINISH;
-            actor->timer82 = actor->timer84 = 0;
+            unlink_node(NODE_HEADER(spell));
+            spell->spell.phase = BLIND_SPELL_FINISH;
+            spell->timer82 = spell->timer84 = 0;
             return;
         }
         motion->x.v += motion->velocity_x.v;
@@ -373,60 +363,55 @@ state1_cleanup:
         return;
 
     case BLIND_SPELL_GROW:
-        actor->timer84++;
-        if (actor->timer84 < 5) {
+        spell->timer84++;
+        if (spell->timer84 < 5) {
             sprite->scale_y += 3000;
             sprite->scale_x = sprite->scale_y;
         }
         else if (sprite->scale_x >= 0x1001) {
             if (sprite->scale_x >= 0x2EE1) {
-                actor->step88 = 700;
+                spell->step88 = 700;
             }
             if (sprite->scale_x >= 0x2711) {
-                actor->step88 = 500;
+                spell->step88 = 500;
             } else if (sprite->scale_x >= 0x2001) {
-                actor->step88 = 200;
+                spell->step88 = 200;
             } else if (sprite->scale_x >= 0x1801) {
-                actor->step88 = 120;
+                spell->step88 = 120;
             } else if (sprite->scale_x >= 0x1001) {
-                actor->step88 = 60;
+                spell->step88 = 60;
             } else if (sprite->scale_x >= 0x801) {
-                actor->step88 = 40;
+                spell->step88 = 40;
             }
-            sprite->scale_x -= actor->step88;
-            sprite->scale_y -= actor->step88;
+            sprite->scale_x -= spell->step88;
+            sprite->scale_y -= spell->step88;
         }
-        sprite->angle_z += actor->angular_velocity;
-        actor->angular_velocity += 20;
-        color_2 = sprite->color.c.r;
-        if (color_2 < 120) {
-            if (color_2 < 60) {
-                actor->color_step = 4;
+        sprite->angle_z += spell->angular_velocity;
+        spell->angular_velocity += 20;
+        red = sprite->color.c.r;
+        if (red < 120) {
+            if (red < 60) {
+                spell->color_step = 4;
             } else {
-                actor->color_step = 1;
+                spell->color_step = 1;
             }
-            sprite->color.c.r += actor->color_step;
-            sprite->color.c.g += actor->color_step;
-            sprite->color.c.b += actor->color_step;
+            sprite->color.c.r += spell->color_step;
+            sprite->color.c.g += spell->color_step;
+            sprite->color.c.b += spell->color_step;
         }
-        particle_count = 0;
-        if (actor->timer84 >= 81) {
-            actor->timer82 = actor->timer84 = 0;
-            actor->spell.phase++;
+        if (spell->timer84 >= 81) {
+            spell->timer82 = spell->timer84 = 0;
+            spell->spell.phase++;
         }
-        do {
-            particle_count++;
+        for (particle_count = 0; particle_count < 2; particle_count++) {
             shade_2 = (rand() & 0xFF) | 0x80;
             offset_x_2 = (s16)((rand() & 0x7F) - 0x40);
             offset_y_2 = (s16)((rand() & 0x7F) - 0x40);
             offset_z_2 = (s16)((rand() & 0x7F) - 0x40);
-            create_accelerating_return_particle(NODE_HEADER(actor), actor->direction, 0xC0C0C0,
+            create_accelerating_return_particle(NODE_HEADER(spell), spell->direction, 0xC0C0C0,
                           shade_2, offset_x_2, offset_y_2, offset_z_2);
-            more_particles = particle_count < 2;
-            if (!more_particles) {
-                return;
-            }
-        } while (1);
+        }
+        return;
 
     case BLIND_SPELL_BLIND:
         for (particle_count = 0; particle_count < 2; particle_count++) {
@@ -438,43 +423,43 @@ state1_cleanup:
             offset_x = (s16)((rand() & 0x7F) - 0x40);
             offset_y = (s16)((rand() & 0x7F) - 0x40);
             offset_z = (s16)((rand() & 0x7F) - 0x40);
-            create_accelerating_return_particle(NODE_HEADER(actor), actor->direction, 0xC0C0C0,
+            create_accelerating_return_particle(NODE_HEADER(spell), spell->direction, 0xC0C0C0,
                           shade, offset_x, offset_y, offset_z);
         }
 
-        sprite->angle_z += actor->angular_velocity;
-        actor->timer84 += 2;
-        if (actor->timer84 >= 61) {
-            s32 effect_type;
-            s32 room_id;
-            actor->timer84 = 40;
-            actor->spell.phase++;
+        sprite->angle_z += spell->angular_velocity;
+        spell->timer84 += 2;
+        if (spell->timer84 >= 61) {
+            s32 duration;
+            s32 chance;
+            spell->timer84 = 40;
+            spell->spell.phase++;
             if (try_reflect_spell_with_mirror(entity->creature.target, ACTOR_ELEMENT_WIND, entity) == 0) {
-                s32 effect_kind;
-                effect_kind = (generate_random_value() & 3) + 4;
-                effect_type = (actor->spell.variant >> 2) + effect_kind;
-                room_id = (current_spell_effect_variant == 0xFF) ? 0xFF : 0x10;
-                try_apply_blind_effect(entity->creature.target, room_id, effect_type);
+                s32 random_bonus;
+                random_bonus = (generate_random_value() & 3) + 4;
+                duration = (spell->spell.variant >> 2) + random_bonus;
+                chance = (current_spell_effect_variant == 0xFF) ? 0xFF : 0x10;
+                try_apply_blind_effect(entity->creature.target, chance, duration);
                 return;
             }
         }
         return;
 
-    case BLIND_SPELL_TURN_ON:
+    case BLIND_SPELL_SHRINK:
         if (sprite->scale_x >= 51) {
-            sprite->scale_x -= actor->step88 * 2;
-            sprite->scale_y -= actor->step88 * 2;
+            sprite->scale_x -= spell->step88 * 2;
+            sprite->scale_y -= spell->step88 * 2;
         }
-        sprite->angle_z += actor->angular_velocity;
+        sprite->angle_z += spell->angular_velocity;
         if (sprite->color.c.r >= 7) {
             sprite->color.c.r -= 4;
             sprite->color.c.g -= 4;
             sprite->color.c.b -= 4;
         }
-        actor->timer84 -= 2;
-        if (actor->timer84 <= 0) {
-            actor->timer82 = actor->timer84 = 0;
-            actor->spell.phase++;
+        spell->timer84 -= 2;
+        if (spell->timer84 <= 0) {
+            spell->timer82 = spell->timer84 = 0;
+            spell->spell.phase++;
             return;
         }
         return;
@@ -482,15 +467,15 @@ state1_cleanup:
     case BLIND_SPELL_FINISH:
         {
             s32 old_timer;
-            old_timer = actor->timer82;
-            actor->timer82 = old_timer + 1;
+            old_timer = spell->timer82;
+            spell->timer82 = old_timer + 1;
             if ((s16)(old_timer + 1) >= 21) {
                 s32 active_flag;
                 active_flag = actor_effect_particle_update_flag[0];
-                actor->timer82 = old_timer;
+                spell->timer82 = old_timer;
                 if (active_flag == 0) {
                     g_dungeon_status.active_actor = 0;
-                    NODE_MARK_REMOVE(actor);
+                    NODE_MARK_REMOVE(spell);
                     return;
                 }
                 actor_effect_particle_update_flag[0] = 0;

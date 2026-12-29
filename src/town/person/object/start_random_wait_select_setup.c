@@ -8,7 +8,7 @@
 #include "town/person.h"
 #include "town/data.h"
 
-// Initializes an object with shared data and a generated value scaled in units of 21.
+// Select the waiting animations and set a random countdown of 21, 42, 63 or 84 before choosing the next action.
 void start_random_wait_select_setup(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     set_direction_animations(object, sprite, person_random_wait_entries);
     object->state_callback = &count_down_and_select_next_setup;

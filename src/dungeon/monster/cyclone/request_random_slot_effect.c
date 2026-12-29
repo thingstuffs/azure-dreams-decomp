@@ -14,23 +14,23 @@
  * took, else 0.
  */
 s32 try_inflict_anorexia(ActorRecord *actor) {
-    s32 seed;
+    s32 roll;
     s32 divisor;
     s32 remainder;
-    s16 slot;
+    s16 luck_roll;
 
     if (actor == dungeon_player_actor) {
         return 0;
     }
-    seed = generate_random_value() & 0xFFFF;
+    roll = generate_random_value() & 0xFFFF;
     if (actor->creature.luck != 0) {
         divisor = actor->creature.luck;
-        remainder = seed % divisor;
-        slot = remainder;
+        remainder = roll % divisor;
+        luck_roll = remainder;
     } else {
-        slot = 0;
+        luck_roll = 0;
     }
-    if (slot < 16) {
+    if (luck_roll < 16) {
         if (set_or_clear_actor_status_slot(actor, STATUS_ANOREXIA,
                 (actor->creature.level >> 2) + 0x20 + (generate_random_value() & 3)) >= 0) {
             return 1;

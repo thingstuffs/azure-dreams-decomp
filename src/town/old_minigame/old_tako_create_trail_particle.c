@@ -9,7 +9,7 @@
 
 /* Spawn a half-size additive trail particle just off the source, with half its x speed and a random vertical speed. */
 void old_tako_create_trail_particle(ObjectPosition *source_motion) {
-    u32 page;
+    u32 color;
     u16 flags;
     void *source_entry;
     SpriteFrameState *sprite;
@@ -27,17 +27,17 @@ void old_tako_create_trail_particle(ObjectPosition *source_motion) {
         motion->z.v = source_motion->z.v;
         motion->velocity_x.v = source_motion->velocity_x.v >> 1;
         motion->velocity_z.v = ((rand_80071494() & 0x1FF) - 0x100) << 0xA;
-        page = 0x00800000;
+        color = 0x00800000;
         sprite->scale_x = sprite->scale_y = ONE / 2;
         sprite->tpage_abr = BLEND_ADD_QUARTER;
         flags = sprite->flags;
         sprite->frame_entry = offset_seed_effect_frames;
         sprite->flags = flags | (SPRITE_FLIP_X | SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS);
         source_entry = offset_seed_effect_frames_source_alias[0];
-        page |= 0x80F0;
+        color |= 0x80F0;
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;
-        sprite->color.word = page;
+        sprite->color.word = color;
         sprite->source = source_entry;
     }
 }

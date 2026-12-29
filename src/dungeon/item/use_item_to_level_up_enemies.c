@@ -29,26 +29,26 @@ struct DroppedObjectMotionBody;
 
 /* Uses the enemy level up item: enemies and confused or brainwashed allies gain a level, but none if the item's user
  * is level 99. */
-s32 use_item_to_level_up_enemies(ActorRecord *target, DungeonItemEntry *action_id, s16 action_type,
-    struct DroppedObjectMotionBody *action_param)
+s32 use_item_to_level_up_enemies(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
+    struct DroppedObjectMotionBody *thrown)
 {
     ActorRecord *head;
     ActorRecord *node;
 
     if (action_type == 13) {
-        return resolve_item_attack(action_id, action_param);
+        return resolve_item_attack(item, thrown);
     }
 
     if (target == dungeon_player_actor) {
-        ((PlayerRecord *)target)->pending_item_action = action_id;
+        ((PlayerRecord *)target)->pending_item_action = item;
         begin_mode_selected_item_action(target, &view_reference_entity, &reference_tile_object, target);
         return 0;
     }
 
-    if ((u32)target < KSEG1_BASE) {
-        display_actor_item_status_message(target, action_id);
-        if (feed_actor_restore_mp(target, species_feed_gains[target->creature.species] & FEED_GAIN_MASK, action_id) == 0) {
-            place_actor_item(target, action_id);
+    if (!ITEM_TARGET_IS_RESUMED(target)) {
+        display_actor_item_status_message(target, item);
+        if (feed_actor_restore_mp(target, species_feed_gains[target->creature.species] & FEED_GAIN_MASK, item) == 0) {
+            place_actor_item(target, item);
             return 1;
         }
     } else {
@@ -71,11 +71,11 @@ s32 use_item_to_level_up_enemies(ActorRecord *target, DungeonItemEntry *action_i
                     node->creature.experience = entity_level_thresholds[node->creature.level];
                     raise_entity_level(node, 0);
                     if ((NODE_HEADER(node)->sprite->flags & SPRITE_OFFSCREEN) == 0) {
-                        s32 effect_id = POPUP_FLASHING | 3;
+                        s32 popup_flags = POPUP_FLASHING | 3;
                         if (node->creature.property_flags & ACTOR_BASE_PLAYER_SIDE) {
-                            effect_id = POPUP_FLASHING | 2;
+                            popup_flags = POPUP_FLASHING | 2;
                         }
-                        create_actor_value_popup(effect_id, node, POPUP_LABEL_LEVEL_UP, 1);
+                        create_actor_value_popup(popup_flags, node, POPUP_LABEL_LEVEL_UP, 1);
                     }
                 }
                 node = NODE_BODY(node->creature.next_actor_header);
@@ -83,7 +83,7 @@ s32 use_item_to_level_up_enemies(ActorRecord *target, DungeonItemEntry *action_i
         }
     }
 
-    clear_item_slot(action_id);
+    clear_item_slot(item);
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }

@@ -32,7 +32,8 @@ void (*const resource17_slot0_entry1)(ActorRecord *actor, ObjectPosition *motion
 #include "shared/sprite_frame_state.h"
 #include "dungeon/level/room_flags.h"
 
-/* Creates a Univern actor and its linked directional display, then initializes status and tile placement. */
+/* Creates Univern, which may start asleep when it has no spawn flags, adds its hidden child sprite and tries to
+ * place it. */
 ActorRecord *spawn_univern(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ObjectNodeHeader *node;
@@ -105,7 +106,7 @@ ActorRecord *spawn_univern(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
                     entry->color.word = COLOR_NEUTRAL;
                     entry->animation_resource = bundle;
                     body->action_data.nodes[child_index]->update_callback = child_object_update_address;
-                    SELECT_VIEW_FRAMES(entry, univern_frame_set, actor->creature.facing);
+                    SELECT_VIEW_FRAMES(entry, univern_spell_effect_direction_frames, actor->creature.facing);
                     block->source_id = 1;
                     set_animation_part_draw_callback_by_id(sprite, draw_sprite_effect_quads, 1);
                     block->owner_flags = &node->flags;
@@ -118,27 +119,37 @@ ActorRecord *spawn_univern(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
 }
 #include "dungeon/monster/univern.h"
 
+/* Lower Z raises Univern when it flies too close to the floor. */
+#define ADJUST_UNIVERN_CLEARANCE(height_offset, floor_offset) { \
+    if ((height_offset) > (floor_offset) - UNIVERN_MIN_CLEARANCE) { \
+        (height_offset) -= HOVER_STEP; \
+    } else if ((floor_offset) - UNIVERN_MAX_CLEARANCE > (height_offset)) { \
+        (height_offset) += HOVER_STEP; \
+    } \
+}
+
 /* Runs actor callbacks and updates facing, animation, bobbing height, movement, and terrain contact. */
-void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *object)
+void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     u16 initial_flags = g_dungeon_status.flags;
     s32 bob = 0;
     ActorRecord *actor_state = actor;
-    s16 previous_index;
+    s16 previous_turn_updates;
     s16 direction;
-    s16 ground;
+    s16 floor_offset;
+    s16 new_ground_height;
     s32 ground_offset;
     s32 bob_wave;
-    s32 height;
     ActorActionHandler callback;
     u8 *animation_table;
-    u16 status_flags;
+    u16 sprite_flags;
+    u16 action_state_flags;
     u16 movement_flags;
 
     if (initial_flags & TURN_ACTORS_CHOOSE) {
         ActorActionHandler early_callback = actor->action_callback.handler;
         if (early_callback == dispatch_univern_actions) {
-            early_callback(actor, motion, object, actor);
+            early_callback(actor, motion, sprite, actor);
             return;
         } else {
             actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -146,18 +157,18 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion
         }
     }
 
-    previous_index = actor->creature.pending_turn_updates;
-    if (refresh_actor_facing_and_lifecycle(actor, motion, object, actor) != 0) {
+    previous_turn_updates = actor->creature.pending_turn_updates;
+    if (refresh_actor_facing_and_lifecycle(actor, motion, sprite, actor) != 0) {
         return;
     }
 
     callback = actor->action_callback.handler;
     if (callback != 0) {
-        callback(actor, motion, object, actor);
+        callback(actor, motion, sprite, actor);
     }
-    univern_callbacks[actor->action_id](actor, motion, object, actor);
-    if (previous_index != actor->creature.pending_turn_updates) {
-        try_move_actor_to_valid_position(actor, motion, object, actor);
+    univern_callbacks[actor->action_id](actor, motion, sprite, actor);
+    if (previous_turn_updates != actor->creature.pending_turn_updates) {
+        try_move_actor_to_valid_position(actor, motion, sprite, actor);
     }
 
     motion->x.v += motion->velocity_x.v;
@@ -171,75 +182,70 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion
         actor->fall_ticks = 0;
     }
     actor->height_offset.value += motion->velocity_z.v;
-    status_flags = object->flags;
+    sprite_flags = sprite->flags;
 
-    if (!(status_flags & SPRITE_OFFSCREEN)) {
+    if (!(sprite_flags & SPRITE_OFFSCREEN)) {
         u32 flip_flags;
 
-        ground_offset = (g_game_work.view.camera_rotation.parts.viewAngle + actor_state->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
-        direction = ground_offset & DIRECTION_MASK;
+        direction = VIEW_DIRECTION(actor_state->creature.facing);
         if (actor->sprite_direction != direction) {
-            u8 *facing_frames = object->frameTable;
-            set_sprite_group_frame(object, facing_frames[direction],
-                          object->frame_index);
+            u8 *facing_frames = sprite->frameTable;
+            set_sprite_group_frame(sprite, facing_frames[direction],
+                          sprite->frame_index);
             actor->sprite_direction = direction;
         }
         if (dir_sprite_flag[direction] != 0) {
-            flip_flags = object->flags | SPRITE_FLIP_X;
+            flip_flags = sprite->flags | SPRITE_FLIP_X;
         } else {
-            flip_flags = object->flags & ~SPRITE_FLIP_X;
+            flip_flags = sprite->flags & ~SPRITE_FLIP_X;
         }
-        object->flags = flip_flags;
+        sprite->flags = flip_flags;
         if (actor->action_id != ACTOR_STATE_DEFEAT) {
-            apply_actor_status_tint(actor_state->creature.state_flags, &object->color);
+            apply_actor_status_tint(actor_state->creature.state_flags, &sprite->color);
         }
 
         if (!(actor_state->creature.state_flags & ACTOR_PARALYZED)) {
-            if (!(object->flags & SPRITE_UPDATED_THIS_FRAME)) {
-                advance_sprite_animation_and_textures(object);
+            if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
+                advance_sprite_animation_and_textures(sprite);
             }
         } else {
-            object->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
+            sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
             actor_state->creature.state_flags &= ~ACTOR_HOVERING;
         }
 
         actor_state->creature.state_flags &= ~ACTOR_GROUNDED;
         if ((actor_state->creature.state_flags & ~ACTOR_GROUNDED) & ACTOR_HOVERING) {
-            if (!(object->flags & SPRITE_UPDATED_THIS_FRAME)) {
-                status_flags = actor->action_state_flags;
-                if (status_flags & UNIVERN_CLIP_ENDED) {
-                    actor->action_state_flags = status_flags & ~UNIVERN_CLIP_ENDED;
-                    animation_table = object->frameTable;
+            if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
+                action_state_flags = actor->action_state_flags;
+                if (action_state_flags & UNIVERN_CLIP_ENDED) {
+                    actor->action_state_flags = action_state_flags & ~UNIVERN_CLIP_ENDED;
+                    animation_table = sprite->frameTable;
                     if (animation_table == univern_alt_direction_frames) {
-                        SELECT_VIEW_FRAMES(object, univern_direction_frames, actor_state->creature.facing);
+                        SELECT_VIEW_FRAMES(sprite, univern_direction_frames, actor_state->creature.facing);
                     }
                     else if (animation_table == univern_direction_frames) {
-                        SELECT_VIEW_FRAMES(object, univern_alt_direction_frames, actor_state->creature.facing);
+                        SELECT_VIEW_FRAMES(sprite, univern_alt_direction_frames, actor_state->creature.facing);
                     }
                 }
-                if (object->flags & SPRITE_ANIM_DONE) {
+                if (sprite->flags & SPRITE_ANIM_DONE) {
                     actor->action_state_flags |= UNIVERN_CLIP_ENDED;
-                    if (object->frameTable == univern_direction_frames) {
+                    if (sprite->frameTable == univern_direction_frames) {
                         actor->tail.scratch.univern.bob_frame = 0;
                     }
                 }
-                bob_wave = rsin((actor->tail.scratch.univern.bob_frame << 12) / 21);
-                bob = bob_wave >> 8;
+                bob_wave = rsin((actor->tail.scratch.univern.bob_frame * ANGLE_FULL_TURN) / UNIVERN_BOB_PERIOD);
+                bob = bob_wave >> UNIVERN_BOB_SHIFT;
                 if (actor->action_id == ACTOR_STATE_SPELL) {
-                    bob = bob_wave >> 10;
+                    bob = bob_wave >> UNIVERN_SPELL_BOB_SHIFT;
                 }
                 actor->tail.scratch.univern.bob_frame++;
             }
 
             if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
-                ground = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+                floor_offset = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                     actor_state->creature.ground_height - HEIGHT_STEP) -
                     actor_state->creature.ground_height;
-                if (actor->height_offset.parts.high > ground - 0x30) {
-                    actor->height_offset.parts.high -= HOVER_STEP;
-                } else if (ground - 0x3A > actor->height_offset.parts.high) {
-                    actor->height_offset.parts.high += HOVER_STEP;
-                }
+                ADJUST_UNIVERN_CLEARANCE(actor->height_offset.parts.high, floor_offset);
             }
         } else {
             movement_flags = actor->action_state_flags;
@@ -258,10 +264,10 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion
             }
         }
     } else {
-        if (!(status_flags & SPRITE_ANIM_PAUSED)) {
-            object->flags = status_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
+        if (!(sprite_flags & SPRITE_ANIM_PAUSED)) {
+            sprite->flags = sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
         } else {
-            object->flags = status_flags & ~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
+            sprite->flags = sprite_flags & ~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED);
         }
         actor_state->creature.state_flags &= ~ACTOR_GROUNDED;
 
@@ -281,40 +287,36 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion
                 }
             }
         } else {
-            if (!(object->flags & SPRITE_UPDATED_THIS_FRAME)) {
-                status_flags = actor->action_state_flags;
-                if (status_flags & UNIVERN_CLIP_ENDED) {
-                    actor->action_state_flags = status_flags & ~UNIVERN_CLIP_ENDED;
-                    animation_table = object->frameTable;
+            if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
+                action_state_flags = actor->action_state_flags;
+                if (action_state_flags & UNIVERN_CLIP_ENDED) {
+                    actor->action_state_flags = action_state_flags & ~UNIVERN_CLIP_ENDED;
+                    animation_table = sprite->frameTable;
                     if (animation_table == univern_alt_direction_frames) {
-                        SELECT_VIEW_FRAMES(object, univern_direction_frames, actor_state->creature.facing);
+                        SELECT_VIEW_FRAMES(sprite, univern_direction_frames, actor_state->creature.facing);
                     } else if (animation_table == univern_direction_frames) {
-                        SELECT_VIEW_FRAMES(object, univern_alt_direction_frames, actor_state->creature.facing);
+                        SELECT_VIEW_FRAMES(sprite, univern_alt_direction_frames, actor_state->creature.facing);
                     }
                 }
-                if (object->flags & SPRITE_ANIM_DONE) {
+                if (sprite->flags & SPRITE_ANIM_DONE) {
                     actor->action_state_flags |= UNIVERN_CLIP_ENDED;
-                    if (object->frameTable == univern_direction_frames) {
+                    if (sprite->frameTable == univern_direction_frames) {
                         actor->tail.scratch.univern.bob_frame = 0;
                     }
                 }
-                bob_wave = rsin((actor->tail.scratch.univern.bob_frame << 12) / 21);
-                bob = bob_wave >> 8;
+                bob_wave = rsin((actor->tail.scratch.univern.bob_frame * ANGLE_FULL_TURN) / UNIVERN_BOB_PERIOD);
+                bob = bob_wave >> UNIVERN_BOB_SHIFT;
                 if (actor->action_id == ACTOR_STATE_SPELL) {
-                    bob = bob_wave >> 10;
+                    bob = bob_wave >> UNIVERN_SPELL_BOB_SHIFT;
                 }
                 actor->tail.scratch.univern.bob_frame++;
             }
 
             if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
-                ground = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
+                floor_offset = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                     actor_state->creature.ground_height - HEIGHT_STEP) -
                     actor_state->creature.ground_height;
-                if (actor->height_offset.parts.high > ground - 0x30) {
-                    actor->height_offset.parts.high -= HOVER_STEP;
-                } else if (ground - 0x3A > actor->height_offset.parts.high) {
-                    actor->height_offset.parts.high += HOVER_STEP;
-                }
+                ADJUST_UNIVERN_CLEARANCE(actor->height_offset.parts.high, floor_offset);
             }
         }
 
@@ -324,39 +326,36 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion
 
     if (actor_state->creature.state_flags & ACTOR_REFRESH_GROUND) {
         actor_state->creature.state_flags = actor_state->creature.state_flags & ~ACTOR_REFRESH_GROUND;
-        ground = (sample_terrain_surface_height(tile_center(object->tile_x), tile_center(object->tile_y),
+        new_ground_height = (sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
             actor_state->creature.ground_height - HEIGHT_STEP));
-        if (ground < TERRAIN_NO_FLOOR) {
-            actor->height_offset.parts.high += actor_state->creature.ground_height - ground;
-            actor_state->creature.ground_height = ground;
+        if (new_ground_height < TERRAIN_NO_FLOOR) {
+            actor->height_offset.parts.high += actor_state->creature.ground_height - new_ground_height;
+            actor_state->creature.ground_height = new_ground_height;
         }
     }
-    height = (u16)actor_state->creature.ground_height +
-        (u16)actor->height_offset.parts.high;
-    height += bob;
-    motion->z.w.i = height;
-    object->flags |= SPRITE_UPDATED_THIS_FRAME;
+    motion->z.w.i = actor_state->creature.ground_height + actor->height_offset.parts.high + bob;
+    sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }
 #include "dungeon/monster/univern.h"
 
 /* Selects movement, attacks, and spells from actor status, MP, and its position relative to the player. */
-void dispatch_univern_actions(ActorRecord *body, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor) {
-    u16 distance;
+void dispatch_univern_actions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+    u16 facing_flags;
     u32 flags;
-    s8 tile_index;
+    s8 room_index;
     u16 action_flags;
     ActorActionHandler resume_handler;
     s16 target_angle;
-    ActorRecord *active_actor;
+    ActorRecord *primary_actor;
 
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         body->action_id = ACTOR_STATE_NO_OP;
-        advance_univern_stored_path(body, context, sprite, actor);
+        advance_univern_stored_path(body, position, sprite, actor);
         return;
     }
 
     if (actor->creature.mp == 0) {
-        begin_actor_out_of_mp(body, context, sprite, actor);
+        begin_actor_out_of_mp(body, position, sprite, actor);
         if (sprite->frameTable == univern_sleep_direction_frames) {
             return;
         }
@@ -372,14 +371,14 @@ void dispatch_univern_actions(ActorRecord *body, ObjectPosition *context, Sprite
             actor->creature.state_flags &= ~ACTOR_HOVERING;
             return;
         }
-        if (try_begin_actor_sleep(body, context, sprite, univern_reset_direction_frames) != 0) {
+        if (try_begin_actor_sleep(body, position, sprite, univern_reset_direction_frames) != 0) {
             return;
         }
     }
 
     if ((g_dungeon_status.flags & TURN_ACTORS_CHOOSE) == 0) {
         if (actor->creature.state_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(body, context, sprite, actor);
+            begin_pushed_actor_move(body, position, sprite, actor);
             return;
         }
 
@@ -400,25 +399,25 @@ void dispatch_univern_actions(ActorRecord *body, ObjectPosition *context, Sprite
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
 
         if (actor->creature.hp_delta != 0) {
-            if (apply_healing_or_begin_recoil(body, context, sprite, univern_hurt_direction_frames) != 0) {
+            if (apply_healing_or_begin_recoil(body, position, sprite, univern_hurt_direction_frames) != 0) {
                 return;
             }
         }
 
         if (actor->creature.state_flags & ACTOR_LIFTED) {
-            begin_carried_actor_state(body, context, sprite, actor);
+            begin_carried_actor_state(body, position, sprite, actor);
             body->tail.scratch.univern.bob_frame = 0;
-            update_univern_parent_motion(body, context, sprite, actor);
+            update_univern_parent_motion(body, position, sprite, actor);
             return;
         }
 
         if (can_entity_gain_level(actor) != 0) {
-            apply_pending_actor_level_up(body, context, sprite, actor);
+            apply_pending_actor_level_up(body, position, sprite, actor);
         }
     }
 
-    tile_index = ((s8)find_active_rect_containing_point((u8)(sprite->tile_x), (u8)(sprite->tile_y)));
-    sprite->room_index = tile_index;
+    room_index = ((s8)find_active_room_at_tile((u8)(sprite->tile_x), (u8)(sprite->tile_y)));
+    sprite->room_index = room_index;
 
     if (actor->creature.pending_turn_updates > 0) {
         if (actor->creature.state_flags & ACTOR_PARALYZED) {
@@ -427,7 +426,7 @@ void dispatch_univern_actions(ActorRecord *body, ObjectPosition *context, Sprite
         }
         if ((sprite->tile_x == reference_tile_object.tile_x &&
             sprite->tile_y == reference_tile_object.tile_y)) {
-            choose_univern_move(body, context, sprite, actor);
+            choose_univern_move(body, position, sprite, actor);
             return;
         }
         action_flags = actor->creature.action_flags;
@@ -438,13 +437,13 @@ void dispatch_univern_actions(ActorRecord *body, ObjectPosition *context, Sprite
                     return;
                 }
             }
-            if (resolve_univern_turn_choice(body, context, sprite, 0) == 0) {
+            if (resolve_univern_turn_choice(body, position, sprite, 0) == 0) {
                 return;
             }
             action_flags = actor->creature.action_flags | ACTOR_ACTION_AUTOMATIC;
             actor->creature.action_flags = action_flags;
             if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
-                choose_univern_move(body, context, sprite, actor);
+                choose_univern_move(body, position, sprite, actor);
                 return;
             }
         }
@@ -453,24 +452,24 @@ void dispatch_univern_actions(ActorRecord *body, ObjectPosition *context, Sprite
 
         case TURN_ACTION_ATTACK:
         case TURN_ACTION_SPECIAL:
-            if (try_univern_attack(body, context, sprite, actor) != 0) {
+            if (try_univern_attack(body, position, sprite, actor) != 0) {
                 return;
             }
-            begin_univern_attack(body, context, sprite, actor);
+            begin_univern_attack(body, position, sprite, actor);
             return;
 
         case TURN_ACTION_COMBINED_1:
         case TURN_ACTION_COMBINED_2:
         case TURN_ACTION_COMBINED_3:
-            target_angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
-            active_actor = primary_actor_record;
+            target_angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
+            primary_actor = primary_actor_record;
             actor->creature.facing = target_angle;
-            if (active_actor->action_id != ACTOR_STATE_ATTACK) {
+            if (primary_actor->action_id != ACTOR_STATE_ATTACK) {
                 update_actor_status_and_mp(actor);
                 return;
             }
             resume_handler = dispatch_univern_actions;
-            begin_actor_spell_action(body, context, sprite, univern_spell_start_direction_frames, resume_handler);
+            begin_actor_spell_action(body, position, sprite, univern_spell_start_direction_frames, resume_handler);
             return;
 
         case TURN_ACTION_WAIT:
@@ -482,14 +481,14 @@ void dispatch_univern_actions(ActorRecord *body, ObjectPosition *context, Sprite
         case TURN_ACTION_ABILITY_3:
             resume_handler = dispatch_univern_actions;
 
-            begin_actor_spell_action(body, context, sprite, univern_spell_start_direction_frames, resume_handler);
+            begin_actor_spell_action(body, position, sprite, univern_spell_start_direction_frames, resume_handler);
             return;
 
         case TURN_ACTION_UNUSED:
         case TURN_ACTION_SPECIAL_2:
         case TURN_ACTION_MOVE:
         default:
-            choose_univern_move(body, context, sprite, actor);
+            choose_univern_move(body, position, sprite, actor);
             return;
         }
     }
@@ -498,8 +497,8 @@ void dispatch_univern_actions(ActorRecord *body, ObjectPosition *context, Sprite
     if (flags & ACTOR_PLAYER_SIDE) {
         return;
     }
-    if (tile_index >= 0) {
-        if (dungeon_rooms[tile_index].flags & ROOM_HOLY_BEAM) {
+    if (room_index >= 0) {
+        if (dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM) {
             return;
         }
     }
@@ -510,12 +509,12 @@ void dispatch_univern_actions(ActorRecord *body, ObjectPosition *context, Sprite
     if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y) == 0) {
         return;
     }
-    actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
+    actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
 }
 #include "dungeon/monster/univern.h"
 
 /* Advances one stored path step, updates occupied tiles and facing, and sets the movement delay. */
-void advance_univern_stored_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *entity, ActorRecord *actor) {
+void advance_univern_stored_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 step_count;
     u8 *direction_table;
     s32 old_x;
@@ -531,28 +530,28 @@ void advance_univern_stored_path(ActorRecord *body, ObjectPosition *unused_posit
         return;
     }
 
-    direction_table = entity->frameTable;
+    direction_table = sprite->frameTable;
     if (direction_table != univern_direction_frames && direction_table != univern_alt_direction_frames) {
-        SELECT_VIEW_FRAMES(entity, univern_alt_direction_frames, actor->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, univern_alt_direction_frames, actor->creature.facing);
         body->tail.scratch.univern.bob_frame = 0;
     }
 
-    old_x = entity->tile_x;
-    old_y = entity->tile_y;
+    old_x = sprite->tile_x;
+    old_y = sprite->tile_y;
     occupancy_mask = TILE_OTHER_SIDE_COUNT_MASK;
     if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
         occupancy_mask = TILE_PLAYER_SIDE_COUNT_MASK;
     }
     update_map_cell_flags_with_item_limit(old_x, old_y, occupancy_mask);
 
-    entity->tile_x =
+    sprite->tile_x =
         actor->creature.path_x[actor->creature.action_param];
-    entity->tile_y =
+    sprite->tile_y =
         actor->creature.path_y[actor->creature.action_param];
     actor->creature.action_param++;
 
-    new_x = entity->tile_x;
-    new_y = entity->tile_y;
+    new_x = sprite->tile_x;
+    new_y = sprite->tile_y;
     occupancy_mask = TILE_OTHER_SIDE_COUNT_MASK;
     if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
         occupancy_mask = TILE_PLAYER_SIDE_COUNT_MASK;
@@ -560,7 +559,7 @@ void advance_univern_stored_path(ActorRecord *body, ObjectPosition *unused_posit
     set_tile_flags_or_count_occupant(new_x, new_y, occupancy_mask);
 
     actor->creature.facing = get_rounded_facing_and_rounding_flag(
-        old_x, old_y, entity->tile_x, entity->tile_y,
+        old_x, old_y, sprite->tile_x, sprite->tile_y,
         &body->action_state_flags);
     actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
     body->action_id = ACTOR_STATE_WALK;
@@ -579,208 +578,124 @@ void advance_univern_stored_path(ActorRecord *body, ObjectPosition *unused_posit
 }
 #include "dungeon/monster/univern.h"
 #include "dungeon/item/actor_target.h"
+#include "dungeon/monster/path_choice.h"
 
-/* Chooses a clear step or attack, records the actor's path, and updates occupied tiles and movement
- * counts. */
-void choose_univern_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
-    ActorRecord *actor_data) {
-    u16 dungeon_flags = g_dungeon_status.flags;
+/* Univern can enter hover-only tiles, in formation and on detours. */
+void choose_univern_move(ActorRecord *body, ObjectPosition *position,
+                         SpriteFrameState *sprite, ActorRecord *actor) {
     s16 limit_detour = 0;
-    s32 actor_flags;
-    s32 trial_angle;
-    s32 facing_or_flags;
-    s16 turn_index;
-    s32 step_offset;
-    ActorRecord *blocker;
+    u32 actor_flags;
+    /* BYTES: The turn, then the floor height. A second local compiles to other code. */
+    s16 turn_or_height;
+    ActorRecord *neighbor;
 
-    if ((dungeon_flags & TURN_ACTORS_DONE) || (s8)actor_data->creature.movement_queue_state >= 0) {
-        if (actor_data->creature.ai_mode >= FAMILIAR_SUPPORTS ||
-            try_univern_attack(body, position, sprite, actor_data) == 0) {
-            update_actor_status_and_mp(actor_data);
-            return;
-        }
-        if (g_dungeon_status.active_actor == actor_data) {
-            actor_data->creature.action_flags = ACTOR_ACTION_PENDING | ACTOR_ACTION_AUTOMATIC | TURN_ACTION_ATTACK;
+    if ((g_dungeon_status.flags & TURN_ACTORS_DONE) || path_choice_closed(actor)) {
+        if (actor->creature.ai_mode >= FAMILIAR_SUPPORTS ||
+            try_univern_attack(body, position, sprite, actor) == 0) {
+            update_actor_status_and_mp(actor);
+        } else {
+            order_attack_if_active(actor);
         }
         return;
     }
-    if (!(dungeon_flags & TURN_ACTORS_CHOOSE)) {
+
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
         return;
     }
 
-    update_actor_proximity_flag(sprite, actor_data, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &body->route_room);
-    actor_flags = actor_data->creature.state_flags;
+    actor_flags = refresh_player_awareness(body, sprite, actor,
+        NOTICE_RANGE_TILES, FORGET_RANGE_TILES);
+
+    /* Confusion looks in all directions. Blindness alone only checks ahead. */
     if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
         if (actor_flags & ACTOR_CONFUSED) {
-            blocker = find_adjacent_actor(actor_data, sprite->tile_x, sprite->tile_y);
-            if (blocker != 0) {
-                SpriteFrameState *blocker_sprite = NODE_HEADER(blocker)->sprite;
-                s16 target_angle = get_rounded_facing_and_rounding_flag(sprite->tile_x,
-                    sprite->tile_y, blocker_sprite->tile_x, blocker_sprite->tile_y,
-                    &body->action_state_flags);
-                actor_data->creature.facing = target_angle;
-                actor_data->creature.movement_queue_state &= PATH_LENGTH_MASK;
+            neighbor = adjacent_actor(actor, sprite);
+            if (neighbor != NULL) {
+                face_neighbor_and_stop(body, sprite, actor, neighbor);
                 return;
             }
-            if (!(actor_data->creature.property_flags & ACTOR_CONFUSION_ROLLED)) {
-                actor_data->creature.property_flags |= ACTOR_CONFUSION_ROLLED;
-                actor_data->creature.facing +=
-                    (generate_random_value() & 7) << 9;
-            }
-        } else {
-            if (probe_directional_neighbor(actor_data, sprite->tile_x, sprite->tile_y,
-                actor_data->creature.facing) != 0) {
-                actor_data->creature.movement_queue_state &= PATH_LENGTH_MASK;
-                return;
-            }
+            roll_confused_turn(actor);
+        } else if (actor_ahead(actor, sprite) != NULL) {
+            close_path_choice(actor);
+            return;
         }
     } else if (actor_flags & ACTOR_PLAYER_SIDE) {
-        if (!(actor_data->creature.action_flags & ACTOR_ACTION_PENDING)) {
+        if (!action_pending(actor)) {
             if (actor_flags & ACTOR_PLAYER_AWARE) {
-                s16 target_angle;
-                u16 target_x;
-                u16 target_y;
-                target_x = reference_tile_object.tile_x +
-                    dir_step_x[(actor_data->creature.approach_direction + (primary_actor_record->creature.facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
-                target_y = reference_tile_object.tile_y +
-                    dir_step_y[(actor_data->creature.approach_direction + (primary_actor_record->creature.facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
+                s32 direction = formation_direction(actor);
+                u16 formation_x = reference_tile_object.tile_x + dir_step_x[direction];
+                u16 formation_y = reference_tile_object.tile_y + dir_step_y[direction];
 
-                if (sprite->tile_x == target_x &&
-                    sprite->tile_y == target_y) {
-                    actor_data->creature.movement_queue_state &= PATH_LENGTH_MASK;
+                if (sprite->tile_x == formation_x && sprite->tile_y == formation_y) {
+                    close_path_choice(actor);
                     return;
                 }
 
-                target_angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                    target_x, target_y, &body->action_state_flags);
-                actor_data->creature.facing = target_angle;
-                if (check_directional_move_and_terrain(target_angle, sprite, actor_data,
-                    HEIGHT_STEP) <= MOVE_BLOCKED) {
-                    actor_data->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
-                        sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y,
-                        &body->action_state_flags);
-                }
-                if (are_tiles_adjacent_no_cross_room_diagonal(
-                        sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
+                if (approach_formation_hovering(body, sprite, actor, formation_x, formation_y)) {
                     limit_detour = 1;
                 }
             } else {
-                select_actor_route_target(sprite, body->route_room, actor_data,
-                              &body->action_state_flags);
+                choose_route_heading(body, sprite, actor);
             }
         }
-    } else if (sprite->room_index >= 0 &&
-               dungeon_rooms[sprite->room_index].flags & ROOM_HOLY_BEAM) {
-        select_actor_route_target(sprite, body->route_room, actor_data,
-                      &body->action_state_flags);
-    } else if (!(actor_data->creature.action_flags & ACTOR_ACTION_PENDING)) {
-        blocker = probe_directional_neighbor(actor_data, sprite->tile_x, sprite->tile_y,
-            actor_data->creature.facing);
-        if (blocker != 0 &&
-            (blocker->creature.state_flags & ACTOR_PLAYER_SIDE) &&
-            get_actor_height_difference(blocker, actor_data) < 0x81) {
-            if (check_diagonal_side_height(
-                    (actor_data->creature.facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
-                        actor_data->creature.ground_height - HEIGHT_STEP) != 0) {
-                actor_data->creature.movement_queue_state &= PATH_LENGTH_MASK;
-                return;
-            }
+    } else if (sprite->room_index >= 0 && has_holy_beam(sprite->room_index)) {
+        /* Holy Beam takes priority even with an action pending. */
+        choose_route_heading(body, sprite, actor);
+    } else if (!action_pending(actor)) {
+        /* Check the current facing before turning toward the player. */
+        neighbor = actor_ahead(actor, sprite);
+        if (neighbor != NULL && (neighbor->creature.state_flags & ACTOR_PLAYER_SIDE) &&
+            within_drop_limit(neighbor, actor) && side_heights_clear(actor, sprite)) {
+            close_path_choice(actor);
+            return;
         }
 
-        if (actor_data->creature.state_flags & ACTOR_PLAYER_AWARE) {
-            SpriteFrameState *target_position = &reference_tile_object;
-            actor_data->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                target_position->tile_x, target_position->tile_y, &body->action_state_flags);
-            if (are_tiles_adjacent_no_cross_room_diagonal(
-                    sprite->tile_x, sprite->tile_y,
-                    target_position->tile_x, target_position->tile_y) != 0) {
-                if (get_actor_height_difference(primary_actor_record, actor_data) < 0x81) {
-                    if (check_diagonal_side_height(
-                            (actor_data->creature.facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
-                                actor_data->creature.ground_height - HEIGHT_STEP) != 0) {
-                        actor_data->creature.movement_queue_state &= PATH_LENGTH_MASK;
-                        return;
-                    }
-                }
+        if (actor->creature.state_flags & ACTOR_PLAYER_AWARE) {
+            face_player(body, sprite, actor);
+            if (beside_player(sprite) && within_drop_limit(primary_actor_record, actor) &&
+                side_heights_clear(actor, sprite)) {
+                close_path_choice(actor);
+                return;
             }
         } else {
-            select_actor_route_target(sprite, body->route_room, actor_data,
-                          &body->action_state_flags);
+            choose_route_heading(body, sprite, actor);
         }
     }
 
-    for (turn_index = 0; turn_index < DIRECTION_COUNT; turn_index++) {
-        facing_or_flags = actor_data->creature.facing;
-        if (body->action_state_flags & ACTION_FACING_ROUNDED_UP) {
-            trial_angle = facing_or_flags - actor_turn_angle_offsets[turn_index];
+    for (turn_or_height = 0; turn_or_height < DIRECTION_COUNT; turn_or_height++) {
+        s32 heading = actor->creature.facing;
+        s16 trial_angle;
+
+        if (rounded_up(body)) {
+            trial_angle = heading - heading_offset(turn_or_height);
         } else {
-            trial_angle = actor_data->creature.facing + actor_turn_angle_offsets[turn_index];
+            trial_angle = heading + heading_offset(turn_or_height);
         }
 
-        if (check_directional_move_and_terrain(trial_angle, sprite, actor_data, HEIGHT_STEP) > MOVE_BLOCKED) {
-            short *x_step;
-
-            if (turn_index >= 3 && limit_detour != 0) {
-                actor_data->creature.movement_queue_state &= PATH_LENGTH_MASK;
+        if (hover_step_clearance(trial_angle, sprite, actor) > MOVE_BLOCKED) {
+            if (turn_or_height >= NEAR_PLAYER_OPTIONS && limit_detour) {
+                close_path_choice(actor);
                 return;
             }
-
-            actor_data->creature.facing = trial_angle;
-            actor_data->creature.path_x[actor_data->creature.movement_queue_state & PATH_LENGTH_MASK] =
-                sprite->tile_x;
-            actor_data->creature.path_y[actor_data->creature.movement_queue_state & PATH_LENGTH_MASK] =
-                sprite->tile_y;
-            actor_data->creature.movement_queue_state++;
-
-            update_map_cell_flags_with_item_limit(
-                sprite->tile_x, sprite->tile_y,
-                (actor_data->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
-
-            x_step = dir_step_x;
-            step_offset = FACING_DIRECTION(actor_data->creature.facing);
-            x_step += step_offset;
-            sprite->tile_x += *x_step;
-            sprite->tile_y += dir_step_y[step_offset];
-
-            set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
-                (actor_data->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+            queue_step(actor, sprite, trial_angle);
             break;
         }
 
-        if (turn_index == 0 &&
-            (reference_tile_object.tile_x != sprite->tile_x ||
-                reference_tile_object.tile_y != sprite->tile_y)) {
-            if (move_actor_after_in_turn_order(actor_data,
-                    NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
-                return;
-            }
+        /* A deferred actor keeps its path open. */
+        if (turn_or_height == 0 && off_player_tile(sprite) &&
+            try_defer_path_choice(actor)) {
+            return;
         }
     }
 
-    if (turn_index >= DIRECTION_COUNT) {
-        s32 progress = actor_data->creature.movement_queue_state;
-        progress &= PATH_LENGTH_MASK;
-        actor_data->creature.movement_queue_state = progress;
-        facing_or_flags = actor_data->creature.action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
-        actor_data->creature.action_flags = facing_or_flags;
-        update_actor_status_and_mp(actor_data);
-        return;
-    }
-
-    actor_data->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-    body->route_room = sprite->room_index;
-    actor_data->creature.pending_turn_updates--;
-    g_dungeon_status.activity_counts.parts.pending_movement_count++;
-    if (actor_data->creature.pending_turn_updates == 0) {
-        actor_data->creature.movement_queue_state &= PATH_LENGTH_MASK;
-        return;
-    }
-
-    turn_index = sample_terrain_surface_height(tile_center(sprite->tile_x),
-        tile_center(sprite->tile_y), actor_data->creature.ground_height - HEIGHT_STEP);
-    if (turn_index < TERRAIN_NO_FLOOR) {
-        actor_data->creature.ground_height = turn_index;
+    if (turn_or_height >= DIRECTION_COUNT) {
+        finish_blocked_path(actor);
+    } else if (spend_path_step(body, sprite, actor) == 0) {
+        close_path_choice(actor);
+    } else {
+        turn_or_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
+            tile_center(sprite->tile_y), actor->creature.ground_height - HEIGHT_STEP);
+        update_path_height(actor, turn_or_height);
     }
 }
 #include "dungeon/monster/univern.h"
@@ -790,12 +705,9 @@ s16 try_univern_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
 {
     ActorRecord *neighbor;
     u16 status_flags;
-    u8 actor_flags;
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
 
-    actor_flags = actor->creature.movement_queue_state;
-    actor_flags &= PATH_LENGTH_MASK;
-    actor->creature.movement_queue_state = actor_flags;
+    close_path_choice(actor);
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
@@ -809,7 +721,7 @@ s16 try_univern_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     if (status_flags & TURN_ACTORS_CHOOSE) {
         return -1;
     }
-    if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING) && (status_flags & TURN_PLAYER_STEP)) {
+    if (!action_pending(actor) && (status_flags & TURN_PLAYER_STEP)) {
         return -1;
     }
     if ((u16)(-get_actor_height_difference(neighbor, actor) + ATTACK_HEIGHT_REACH) > ATTACK_HEIGHT_REACH * 2) {
@@ -835,8 +747,8 @@ s16 try_univern_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
 }
 #include "dungeon/monster/univern.h"
 
-/* Claims an action slot, starts the directional attack animation, and prepares its target and damage
- * state. */
+/* Starts the monster's attack in its current frames with gravity off, once it gets the action slot; a pending turn
+ * is used up. */
 void begin_univern_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     entity->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(entity) == 0)) {
@@ -861,27 +773,28 @@ void begin_univern_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
 }
 #include "dungeon/monster/univern.h"
 
-/* Relinks actor state, updates status or movement as needed, and reports whether a new action may start. */
-s16 resolve_univern_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *secondary_context, s32 force_move) {
-    s16 state_type;
+/* Chooses a monster's turn: does a wait or a move itself and returns 0; returns 1 when the caller should now carry
+ * out the action. */
+s16 resolve_univern_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move) {
+    s16 turn_choice;
     s32 result;
     ActorRecord *entity = actor;   /* the copy is load-bearing: it changes the callee-save order */
 
-    state_type = choose_creature_action_unless_blocked(position, secondary_context, entity, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &entity->route_room);
-    if (state_type < 0) return 0;
+    turn_choice = choose_creature_action_unless_blocked(position, sprite, entity, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &entity->route_room);
+    if (turn_choice < 0) return 0;
     if ((s16)force_move != 0) {
-        choose_univern_move(entity, position, secondary_context, entity);
+        choose_univern_move(entity, position, sprite, entity);
         result = 0;
         return result;
     }
-    switch (state_type) {
+    switch (turn_choice) {
     case TURN_CHOICE_WAIT:
         entity->action_id = ACTOR_STATE_NO_OP;
         update_actor_status_and_mp(entity);
         result = 0;
         return result;
     case TURN_CHOICE_MOVE:
-        choose_univern_move(entity, position, secondary_context, entity);
+        choose_univern_move(entity, position, sprite, entity);
         result = 0;
         return result;
     case TURN_CHOICE_ACT:
@@ -904,17 +817,17 @@ s16 resolve_univern_turn_choice(ActorRecord *actor, ObjectPosition *position, Sp
 }
 #include "dungeon/monster/univern.h"
 
-/*
- * When the actor reaches its tile, pays the step MP, advances status timers and, if the floor trap check is positive,
- * resumes Univern actions. In TURN_FAST, sets hover height during the move and on resuming.
+/* Moves a hovering monster to its tile. On arrival it pays the MP of a step and its status timers run on; unless a
+ * floor trap goes off, it goes back to its behavior. In fast turns it is put at hover height at once.
  */
-void finish_univern_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *source, ActorRecord *actor) {
-    if (update_actor_movement_to_tile(body, motion, source, actor) != 0) {
+void finish_univern_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    if (update_actor_movement_to_tile(body, motion, sprite, actor) != 0) {
         spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
-        if (check_actor_floor_trap(source, actor) > 0) {
+        if (check_actor_floor_trap(sprite, actor) > 0) {
             body->action_callback.handler = dispatch_univern_actions;
-            /* Univern hovers at -0x30: this height is set on a fast turn only and left again in the next frames. */
+            /* In a fast turn the height is set to HOVER_HEIGHT; the hover update moves it back toward its usual
+             * range in later frames. */
             if (g_dungeon_status.flags & TURN_FAST) {
                 body->height_offset.parts.high = HOVER_HEIGHT;
             }
@@ -925,9 +838,7 @@ void finish_univern_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteF
 }
 #include "dungeon/monster/univern.h"
 
-/*
- * Runs update_linked_actor_motion and installs dispatch_univern_actions only when
- * it succeeds and the signed floor-trap check returns positive.
+/* Once a pushed monster's move is over, returns it to its normal behavior unless a floor trap goes off there.
  */
 void finish_univern_linked_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_linked_actor_motion(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
@@ -955,7 +866,8 @@ void update_univern_attack(ActorRecord *action, ObjectPosition *motion, SpriteFr
     s32 state;
     s32 dir_offset;
     s32 rise;
-    s32 target;
+    s32 return_x_speed;
+    s32 return_y_speed;
     s32 current;
     ActorRecord *turn_actor;
     u16 flags;
@@ -1025,7 +937,7 @@ void update_univern_attack(ActorRecord *action, ObjectPosition *motion, SpriteFr
         return;
 
     case UNIVERN_ATTACK_DIVE:
-        action->height_offset.value += 0x80000;
+        action->height_offset.value += WORLD_UNITS(8);
         motion->velocity_x.v += step_x << 18;
         motion->velocity_y.v += step_y << 18;
         if (action->action_timer == 2) {
@@ -1040,7 +952,7 @@ void update_univern_attack(ActorRecord *action, ObjectPosition *motion, SpriteFr
         return;
 
     case UNIVERN_ATTACK_LAND:
-        action->height_offset.value += 0x80000;
+        action->height_offset.value += WORLD_UNITS(8);
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))
             return;
         SELECT_VIEW_FRAMES(sprite, univern_attack_landing_direction_frames, actor->creature.facing);
@@ -1052,20 +964,20 @@ void update_univern_attack(ActorRecord *action, ObjectPosition *motion, SpriteFr
         return;
 
     case UNIVERN_ATTACK_RETURN:
-        target = sprite->tile_x << TILE_SHIFT;
+        return_x_speed = sprite->tile_x << TILE_SHIFT;
         current = motion->x.w.i;
         current -= TILE_SIZE / 2;
-        target -= current;
-        target <<= 15;
-        target >>= 1;
-        motion->velocity_x.v = target;
-        target = sprite->tile_y << TILE_SHIFT;
+        return_x_speed -= current;
+        return_x_speed <<= 15;
+        return_x_speed >>= 1;
+        motion->velocity_x.v = return_x_speed;
+        return_y_speed = sprite->tile_y << TILE_SHIFT;
         current = motion->y.w.i;
         current -= TILE_SIZE / 2;
-        target -= current;
-        target <<= 15;
-        target >>= 1;
-        motion->velocity_y.v = target;
+        return_y_speed -= current;
+        return_y_speed <<= 15;
+        return_y_speed >>= 1;
+        motion->velocity_y.v = return_y_speed;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))
             return;
         motion->velocity_x.v = motion->velocity_y.v = 0;
@@ -1089,131 +1001,126 @@ void update_univern_attack(ActorRecord *action, ObjectPosition *motion, SpriteFr
 }
 #include "dungeon/monster/univern.h"
 
-/* Targets and starts a spell effect, waits for loading and animation, then restores movement and status. */
-void advance_univern_spell_action(ActorRecord *body, ObjectPosition *pos, SpriteFrameState *actor, ActorRecord *ent)
-{
-    ActorAbility *item_slot;
-    s32 state_index;
-    s16 use_main_link;
-    ObjectNodeHeader *actor_parts;
-    BlockSpriteBody *sub_actor;
-    SpriteFrameState *actor_base;
+#define COPY_UNIVERN_TARGET_TILE(caster, target, tile_sprite) \
+    { \
+        (tile_sprite) = NODE_HEADER(target)->sprite; \
+        (caster)->creature.target_tile_x = (tile_sprite)->tile_x; \
+        (caster)->creature.target_tile_y = (tile_sprite)->tile_y; \
+    }
 
-    use_main_link = 0;
+/* Targets and starts a spell effect, waits for loading and animation, then restores movement and status. */
+void advance_univern_spell_action(ActorRecord *body, ObjectPosition *pos, SpriteFrameState *sprite, ActorRecord *actor)
+{
+    ActorAbility *ability;
+    s32 state_index;
+    s16 combined;
+    ObjectNodeHeader *child;
+    BlockSpriteBody *child_body;
+    SpriteFrameState *child_sprite;
+
+    combined = 0;
     state_index = body->action_phase;
-    actor_parts = body->action_data.nodes[0];
-    sub_actor = NODE_BODY(actor_parts);
-    actor_base = &sub_actor->entries[0];
+    child = body->action_data.nodes[0];
+    child_body = NODE_BODY(child);
+    child_sprite = &child_body->entries[0];
 
     switch (state_index) {
     case ACTOR_WIND_UP_SPELL_CAST:
-        if (ent->creature.state_flags & ACTOR_PLAYER_SIDE) {
-            switch (ent->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
+        if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_COMBINED_3:
-                use_main_link = 1;
+                combined = 1;
                 /* fall through */
             case TURN_ACTION_ABILITY_3:
-                item_slot = &ent->creature.abilities[2];
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_COMBINED_2:
-                use_main_link = 1;
+                combined = 1;
                 /* fall through */
             case TURN_ACTION_ABILITY_2:
-                item_slot = &ent->creature.abilities[1];
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_COMBINED_1:
-                use_main_link = 1;
+                combined = 1;
                 /* fall through */
             case TURN_ACTION_ABILITY_1:
-                item_slot = &ent->creature.abilities[0];
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                item_slot = 0;
+                ability = 0;
                 break;
             }
         } else {
-            s32 slot_type;
-
-            slot_type = ent->creature.action_flags & ACTOR_ACTION_CODE_MASK;
-            switch (slot_type) {
+            switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
             case TURN_ACTION_ABILITY_3:
-                item_slot = &ent->creature.abilities[2];
+                ability = &actor->creature.abilities[2];
                 break;
             case TURN_ACTION_ABILITY_2:
-                item_slot = &ent->creature.abilities[1];
+                ability = &actor->creature.abilities[1];
                 break;
             case TURN_ACTION_ABILITY_1:
-                item_slot = &ent->creature.abilities[0];
+                ability = &actor->creature.abilities[0];
                 break;
             default:
-                item_slot = 0;
+                ability = 0;
                 break;
             }
         }
 
-        if (item_slot->id != 0) {
-            s32 main_link_test;
-            u16 state_flags;
+        if (ability->id != 0) {
             ActorRecord *target_actor;
-            SpriteFrameState *target_entity;
+            SpriteFrameState *target_sprite;
 
-            state_flags = body->action_state_flags;
-            state_flags &= ~ACTION_SPELL_RELEASED;
-            body->action_state_flags = state_flags;
-            main_link_test = use_main_link;
-            if (main_link_test) {
-                ent->creature.target = target_actor = primary_actor_record;
-                target_entity = NODE_HEADER(target_actor)->sprite;
-                ent->creature.target_tile_x = target_entity->tile_x;
-                ent->creature.target_tile_y = target_entity->tile_y;
-            } else if (spell_definitions[item_slot->id].aim == SPELL_AIM_TARGET) {
-                if ((target_actor = ent->creature.target) != 0) {
-                    target_entity = NODE_HEADER(target_actor)->sprite;
-                    ent->creature.target_tile_x = target_entity->tile_x;
-                    ent->creature.target_tile_y = target_entity->tile_y;
+            body->action_state_flags &= ~ACTION_SPELL_RELEASED;
+            if (combined) {
+                actor->creature.target = target_actor = primary_actor_record;
+                COPY_UNIVERN_TARGET_TILE(actor, target_actor, target_sprite);
+            } else if (spell_definitions[ability->id].aim == SPELL_AIM_TARGET) {
+                if ((target_actor = actor->creature.target) != 0) {
+                    COPY_UNIVERN_TARGET_TILE(actor, target_actor, target_sprite);
                 }
             } else {
-                s32 offset_y;
-                s32 offset_x;
+                s32 abs_y;
+                s32 abs_x;
 
-                ent->creature.target = scan_actor_along_heading(
-                    ent, actor->tile_x, actor->tile_y, ent->creature.facing, SPELL_CAST_SCAN_TILES);
-                offset_x = __builtin_abs(ent->creature.target_tile_x);
-                offset_y = __builtin_abs(ent->creature.target_tile_y);
-                ent->creature.target_tile_x = offset_x;
-                ent->creature.target_tile_y = offset_y;
+                actor->creature.target = scan_actor_along_heading(
+                    actor, sprite->tile_x, sprite->tile_y, actor->creature.facing, SPELL_CAST_SCAN_TILES);
+                abs_x = __builtin_abs(actor->creature.target_tile_x);
+                abs_y = __builtin_abs(actor->creature.target_tile_y);
+                actor->creature.target_tile_x = abs_x;
+                actor->creature.target_tile_y = abs_y;
             }
 
-            sub_actor->flags &= ~BLOCK_SPRITES_HIDDEN;
-            SELECT_VIEW_FRAMES(actor_base, univern_frame_set, ent->creature.facing);
-            if (!create_actor_spell_effect(ent, item_slot, use_main_link, &body->action_state_flags)) {
+            child_body->flags &= ~BLOCK_SPRITES_HIDDEN;
+            SELECT_VIEW_FRAMES(child_sprite, univern_spell_effect_direction_frames, actor->creature.facing);
+            if (!create_actor_spell_effect(actor, ability, combined, &body->action_state_flags)) {
                 return;
             }
-            actor->flags &= ~SPRITE_ANIM_PAUSED;
+            sprite->flags &= ~SPRITE_ANIM_PAUSED;
             create_scattered_sprite_spawner(pos, 5);
             play_sound_if_enabled(AUDIO_SPELL_CAST);
             body->action_phase++;
             body->action_state_flags |= ACTION_NO_GRAVITY;
-            ent->creature.state_flags &= ~ACTOR_GROUNDED;
-            ent->creature.state_flags &= ~ACTOR_HOVERING;
+            actor->creature.state_flags &= ~ACTOR_GROUNDED;
+            actor->creature.state_flags &= ~ACTOR_HOVERING;
             return;
         }
 
         pos->velocity_x.v = pos->velocity_y.v = pos->velocity_z.v = 0;
-        set_record_integer_tile_center(pos, actor->tile_x, actor->tile_y);
+        set_record_integer_tile_center(pos, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
         primary_actor_record->action_data.halves.high--;
-        advance_status_timers(ent);
-        ent->creature.pending_turn_updates--;
+        advance_status_timers(actor);
+        actor->creature.pending_turn_updates--;
         body->action_callback.handler = dispatch_univern_actions;
-        ent->creature.target_tile_x = ent->creature.target_tile_y = 0;
-        ent->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;
 
     case ACTOR_WIND_UP_SPELL_WIND_UP:
         body->height_offset.parts.high += (-0x60 - body->height_offset.parts.high) >> 3;
-        if (actor->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
-            SELECT_VIEW_FRAMES(actor, univern_spell_cast_direction_frames, ent->creature.facing);
+        if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
+            SELECT_VIEW_FRAMES(sprite, univern_spell_cast_direction_frames, actor->creature.facing);
             body->action_timer = state_index;
             body->action_phase++;
         }
@@ -1221,10 +1128,10 @@ void advance_univern_spell_action(ActorRecord *body, ObjectPosition *pos, Sprite
 
     case ACTOR_WIND_UP_SPELL_WAIT_CD:
         if (get_cd_command_queue_depth()) {
-            actor->flags |= SPRITE_ANIM_PAUSED;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
-        actor->flags &= ~SPRITE_ANIM_PAUSED;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_phase++;
 
     /* fallthrough */
@@ -1232,31 +1139,31 @@ void advance_univern_spell_action(ActorRecord *body, ObjectPosition *pos, Sprite
         body->height_offset.parts.high +=
             (-0x30 - body->height_offset.parts.high) >> 3;
         body->action_timer--;
-        if (body->action_timer <= 0 || (actor->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if (body->action_timer <= 0 || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             body->action_state_flags |= ACTION_SPELL_RELEASED;
         }
-        if ((!(body->action_state_flags & UNIVERN_HOVER_SETTLED) && body->tail.scratch.univern.bob_frame == 2) || (actor->flags & SPRITE_OFFSCREEN)) {
+        if ((!(body->action_state_flags & UNIVERN_HOVER_SETTLED) && body->tail.scratch.univern.bob_frame == 2) || (sprite->flags & SPRITE_OFFSCREEN)) {
             body->action_state_flags |= UNIVERN_HOVER_SETTLED;
         }
-        if (!(actor->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
 
-        sub_actor->flags |= BLOCK_SPRITES_HIDDEN;
+        child_body->flags |= BLOCK_SPRITES_HIDDEN;
         pos->velocity_x.v = pos->velocity_y.v = pos->velocity_z.v = 0;
-        set_record_integer_tile_center(pos, actor->tile_x, actor->tile_y);
+        set_record_integer_tile_center(pos, sprite->tile_x, sprite->tile_y);
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
-        ent->creature.state_flags |= ACTOR_GROUNDED;
-        ent->creature.state_flags |= ACTOR_HOVERING;
+        actor->creature.state_flags |= ACTOR_GROUNDED;
+        actor->creature.state_flags |= ACTOR_HOVERING;
 
-        if (actor->frameTable != univern_direction_frames &&
-            actor->frameTable != univern_alt_direction_frames) {
+        if (sprite->frameTable != univern_direction_frames &&
+            sprite->frameTable != univern_alt_direction_frames) {
             body->tail.scratch.univern.bob_frame = 0;
             body->action_state_flags &= ~UNIVERN_HOVER_SETTLED;
-            actor->frameTable = univern_direction_frames;
+            sprite->frameTable = univern_direction_frames;
             select_sprite_entry(
-                actor,
-                univern_direction_frames[VIEW_DIRECTION(ent->creature.facing)],
+                sprite,
+                univern_direction_frames[VIEW_DIRECTION(actor->creature.facing)],
                 body->tail.scratch.univern.bob_frame);
         }
 
@@ -1267,14 +1174,14 @@ void advance_univern_spell_action(ActorRecord *body, ObjectPosition *pos, Sprite
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        actor->flags &= ~SPRITE_ANIM_PAUSED;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_callback.handler = dispatch_univern_actions;
-        advance_status_timers(ent);
-        if (ent->creature.pending_turn_updates > 0) {
-            ent->creature.pending_turn_updates--;
+        advance_status_timers(actor);
+        if (actor->creature.pending_turn_updates > 0) {
+            actor->creature.pending_turn_updates--;
         }
-        ent->creature.target_tile_x = ent->creature.target_tile_y = 0;
-        ent->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
 
         return;
@@ -1285,7 +1192,8 @@ void advance_univern_spell_action(ActorRecord *body, ObjectPosition *pos, Sprite
 #include "dungeon/monster/univern.h"
 #include "shared/sprite_frame_state.h"
 
-/* Applies a value change and knockback, then returns the actor to its tile and restores movement. */
+/* The monster takes a hit: applies the HP change, makes it slide and returns it to hovering on its tile, or starts
+ * its defeat at zero HP. */
 void update_univern_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s16 flight_timer;
@@ -1447,15 +1355,15 @@ void advance_univern_defeat_removal(ActorRecord *action, ObjectPosition *motion,
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
-        action->action_timer = 0x80;
+        action->action_timer = COLOR_NEUTRAL_LEVEL;
         action->action_phase++;
         return;
     case ACTOR_DEFEAT_FADE_OUT:
     {
-        s32 sound_kind;
+        s32 tile_mask;
         u32 entity_flags;
-        u32 sound_x;
-        u32 sound_y;
+        u32 tile_x;
+        u32 tile_y;
         u8 brightness;
 
         entity->creature.state_flags |= ACTOR_NO_STATUS_TINT;
@@ -1473,13 +1381,13 @@ void advance_univern_defeat_removal(ActorRecord *action, ObjectPosition *motion,
         detach_record_and_update_slot_state(entity);
 
         entity_flags = entity->creature.state_flags;
-        sound_x = sprite->tile_x;
-        sound_y = sprite->tile_y;
-        sound_kind = TILE_OTHER_SIDE_COUNT_MASK;
+        tile_x = sprite->tile_x;
+        tile_y = sprite->tile_y;
+        tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
         if (entity_flags & ACTOR_PLAYER_SIDE) {
-            sound_kind = TILE_PLAYER_SIDE_COUNT_MASK;
+            tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
-        update_map_cell_flags_with_item_limit(sound_x, sound_y, sound_kind);
+        update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
         unlink_entity_node(entity);
         NODE_MARK_REMOVE(entity);
     }
@@ -1514,16 +1422,9 @@ void finish_univern_hop_and_grow(ActorRecord *body, ObjectPosition *motion, Spri
 #include "dungeon/monster/univern.h"
 
 /* Animates status entry and recovery, updates status timers and activity counts, then restores movement. */
-void update_sleeping_univern(ActorRecord *body, ObjectPosition *motion_arg, SpriteFrameState *sprite_arg, ActorRecord *entity_arg) {
-    ActorRecord *actor = body;
-    ObjectPosition *motion = motion_arg;
-    SpriteFrameState *sprite = sprite_arg;
-    ActorRecord *entity = entity_arg;
-    DungeonGlobalStatus *global_state;
-    u8 *anim_table;
+void update_sleeping_univern(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     u32 clear_mask;
     u32 entity_flags;
-    s32 initial_speed;
 
     switch (actor->action_phase) {
     case UNIVERN_SLEEP_BEGIN:
@@ -1540,15 +1441,13 @@ void update_sleeping_univern(ActorRecord *body, ObjectPosition *motion_arg, Spri
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
-        initial_speed = -0x80000;
-        anim_table = univern_rest_direction_frames;
-        motion->velocity_z.v = initial_speed;
-        SELECT_VIEW_FRAMES(sprite, anim_table, entity->creature.facing);
+        motion->velocity_z.v = WORLD_UNITS(-8);
+        SELECT_VIEW_FRAMES(sprite, univern_rest_direction_frames, entity->creature.facing);
         actor->action_phase++;
         return;
 
     case UNIVERN_SLEEP_SINK:
-        if (motion->velocity_z.v <= 0xFFFFF) {
+        if (motion->velocity_z.v < WORLD_UNITS(16)) {
             motion->velocity_z.v += WORLD_UNITS(2);
         }
         if (actor->height_offset.value < 0) {
@@ -1567,24 +1466,19 @@ void update_sleeping_univern(ActorRecord *body, ObjectPosition *motion_arg, Spri
         actor->action_state_flags &= ~ACTION_NO_GRAVITY;
         entity->creature.state_flags |= ACTOR_GROUNDED;
         if (get_entity_effect_value(&entity->creature, STATUS_SLEEP) == 0) {
-            DungeonGlobalStatus *globals;
-
             SELECT_VIEW_FRAMES(sprite, univern_rest_direction_frames, entity->creature.facing);
             entity_flags = entity->creature.state_flags | ACTOR_HOVERING;
             entity->creature.state_flags = entity_flags;
             if (sprite->flags & SPRITE_OFFSCREEN) {
-                clear_mask = ~0x200U;
+                clear_mask = ~ACTOR_ASLEEP;
                 break;
             }
-            globals = &g_dungeon_status;
-            globals->activity_counts.parts.pending_action_count++;
+            g_dungeon_status.activity_counts.parts.pending_action_count++;
             actor->action_phase++;
             return;
-        } else {
-            global_state = &g_dungeon_status;
         }
 
-        if (global_state->flags & TURN_ACTORS_MOVE) {
+        if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
             return;
         }
         if (entity->creature.hp_delta != 0) {
@@ -1593,7 +1487,7 @@ void update_sleeping_univern(ActorRecord *body, ObjectPosition *motion_arg, Spri
             }
         }
         if (entity->creature.mp == 0) {
-            if (global_state->flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
+            if (g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) {
                 return;
             }
             begin_actor_out_of_mp(actor, motion, sprite, entity);
@@ -1626,9 +1520,9 @@ void update_sleeping_univern(ActorRecord *body, ObjectPosition *motion_arg, Spri
         on_actor_status_updated(entity);
         if (get_entity_effect_value(&entity->creature, STATUS_SLEEP) != 0) {
             SpriteFrameState *origin = &reference_tile_object;
-            s8 coordinate = sprite->room_index;
+            s8 room_index = sprite->room_index;
 
-            if ((((coordinate == origin->room_index) && (coordinate >= 0)) ||
+            if ((((room_index == origin->room_index) && (room_index >= 0)) ||
                  (get_tile_chebyshev_distance(origin, sprite) < 2)) &&
                 ((generate_random_value() & 7) == 0)) {
                 end_actor_status_effects(entity, STATUS_SLEEP);
@@ -1642,7 +1536,7 @@ void update_sleeping_univern(ActorRecord *body, ObjectPosition *motion_arg, Spri
         entity_flags = entity->creature.state_flags | ACTOR_HOVERING;
         entity->creature.state_flags = entity_flags;
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            clear_mask = ~0x200U;
+            clear_mask = ~ACTOR_ASLEEP;
             break;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -1652,15 +1546,8 @@ void update_sleeping_univern(ActorRecord *body, ObjectPosition *motion_arg, Spri
     case UNIVERN_SLEEP_WAKE:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
-        } else {
-            sprite->frameTable = univern_reset_direction_frames;
         }
-
-        select_sprite_entry(
-            sprite, univern_reset_direction_frames[VIEW_DIRECTION(entity->creature.facing)],
-            0);
-
-advance_state:
+        SELECT_VIEW_FRAMES(sprite, univern_reset_direction_frames, entity->creature.facing);
         actor->action_phase++;
         return;
 
@@ -1700,15 +1587,14 @@ advance_state:
 #include "dungeon/monster/univern.h"
 
 /* Waits for MP recovery while processing actor status, then restores the normal animation and movement. */
-void wait_univern_mp_recovery(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {
-    ObjectPosition *saved_context;
+void wait_univern_mp_recovery(ActorRecord *action, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
+    ObjectPosition *saved_position;
     DungeonGlobalStatus *dungeon_state;
     ActorRecord *saved_entity;
     u8 state;
     s32 direction;
 
-    saved_context = context;
-#define context saved_context
+    saved_position = position;
 
     state = action->action_phase;
     saved_entity = entity;
@@ -1751,7 +1637,7 @@ void wait_univern_mp_recovery(ActorRecord *action, ObjectPosition *context, Spri
         }
 
         if ((entity->creature.hp_delta != 0) &&
-            apply_healing_or_begin_recoil(action, context, sprite, 0)) {
+            apply_healing_or_begin_recoil(action, saved_position, sprite, 0)) {
             return;
         }
 
@@ -1760,14 +1646,14 @@ void wait_univern_mp_recovery(ActorRecord *action, ObjectPosition *context, Spri
         }
 
         if (entity->creature.state_flags & ACTOR_PUSH_PENDING) {
-            begin_pushed_actor_move(action, context, sprite, entity);
+            begin_pushed_actor_move(action, saved_position, sprite, entity);
             return;
         }
 
         if (entity->creature.state_flags & ACTOR_LIFTED) {
-            begin_carried_actor_state(action, context, sprite, entity);
+            begin_carried_actor_state(action, saved_position, sprite, entity);
             action->tail.scratch.univern.bob_frame = 0;
-            update_univern_parent_motion(action, context, sprite, entity);
+            update_univern_parent_motion(action, saved_position, sprite, entity);
             return;
         }
 
@@ -1776,10 +1662,10 @@ void wait_univern_mp_recovery(ActorRecord *action, ObjectPosition *context, Spri
         }
 
         if (has_pending_actor_or_turn_action(entity) != 0) {
-            ActorRecord *owner = primary_actor_record;
+            ActorRecord *primary_actor = primary_actor_record;
 
             if (move_actor_after_in_turn_order(entity,
-                    NODE_BODY(owner->creature.previous_actor_header)) != 0) {
+                    NODE_BODY(primary_actor->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
@@ -1831,9 +1717,7 @@ void update_univern_parent_motion(ActorRecord *body, ObjectPosition *motion, Spr
 }
 #include "dungeon/monster/univern.h"
 
-/*
- * Runs update_thrown_actor_travel and installs dispatch_univern_actions only when
- * it succeeds and the signed floor-trap check returns positive.
+/* Once a thrown monster's flight is over, returns it to its normal behavior unless a floor trap goes off there.
  */
 void finish_univern_thrown_travel(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_thrown_actor_travel(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
@@ -1890,9 +1774,7 @@ void update_monster_floor_trap(ActorRecord *body, ObjectPosition *motion, Sprite
 #include "shared/tile_object.h"
 #include "dungeon/effect/sprite.h"
 
-/*
- * Runs check_grounded_and_enable_hover and installs dispatch_univern_actions when it
- * returns positive.
+/* Returns the monster to its normal behavior once it has landed, hovering again if it can.
  */
 void finish_monster_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor) {
     if (check_grounded_and_enable_hover(body, motion, position, actor) > 0) {

@@ -9,9 +9,7 @@
 #include "town/data.h"
 #include "town/player/action_initializers.h"
 
-/*
- * Selects short_record_action_direction_frames, clears town_action_reset_byte and entity motion fields, and installs
- * tick_countdown_and_initialize_object with count 7.
+/* Stops the town player, shows short_record_action_direction_frames and launches the player after 7 ticks.
  */
 void init_seven_tick_diagonal_jump_countdown(TownPlayerRecord *player, ObjectPosition *motion_context, struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(short_record_action_direction_frames, player, sprite);

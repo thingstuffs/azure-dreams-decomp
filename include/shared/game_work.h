@@ -2,6 +2,7 @@
 #define SHARED_GAME_WORK_H
 
 #include "sdk/libgte_matrix.h"
+#include "shared/pad_state.h"
 #include "engine/camera/interpolation.h"
 
 struct ObjectNodeHeader;
@@ -10,10 +11,8 @@ struct ObjectNodeHeader;
  * move_view_record transfers all 0x44 bytes and clears the source callback; no separate allocation. */
 /* Work words of the view callbacks that follow a target or copy a position. */
 typedef struct ViewSlotWork {
-    /* 0x000 */ void *vector; /* vector of the callback: the view vector it writes, the target coordinates that follow, or the source copy_view_source_position reads */
-    /* 0x004 */ short target_x;
-    /* 0x006 */ short target_y;
-    /* 0x008 */ short target_z; /* terrain height under the target when the callback samples the terrain */
+    /* 0x000 */ Vec3s *vector; /* vector of the callback: the view vector it writes, the target coordinates that follow, or the source copy_view_source_position reads */
+    /* 0x004 */ Vec3s target_point; /* coordinates of the target; z is the terrain height under it when the callback samples the terrain */
     /* 0x00A */ unsigned char pad_0A[0x2];
     /* 0x00C */ struct ObjectPosition *target; /* position of the tracked object */
     /* 0x010 */ int depth_offset; /* opening approach: extra view distance, reduced by a quarter each frame */
@@ -30,9 +29,10 @@ typedef struct ViewSlotWork {
 } ViewSlotWork;
 
 typedef struct ViewSlot {
-    /* 0x000 */ void (*callback)(); /* active view callback, called with the address of work; null when idle */
+    /* 0x000 */ void (*callback)(ViewSlotWork *work); /* active view callback; null when idle */
     /* UNION: the callback of the slot says which record the words hold: advance_camera_interpolation, installed by
-     * initialize_three_component_interpolation, steps interpolation; every other callback works on tracking.
+     * initialize_three_component_interpolation, steps interpolation (it finds the slot from the work it gets);
+     * every other callback works on tracking.
      * The tracking setters compare the old target and mode whatever the callback was. */
     /* 0x004 */ union {
         ViewSlotWork tracking;
@@ -101,6 +101,9 @@ typedef struct GameView {
     /* 0x0B4 */ ViewSlot slot[4]; /* position active/queued pair [0,1] and rotation active/queued pair [2,3]; runner restores queued work when active is idle */
 } GameView;
 
+/* GameView.slot: the active slot of each pair; the queued one stands behind it. */
+enum { VIEW_SLOT_POSITION = 0, VIEW_SLOT_ROTATION = 2 };
+
 /* One corner of the map geometry (MapGrid.vertices).
  * UNION: the renderers and the height queries copy x and y as one word; the queries and the terrain preview also read them
  * alone. */
@@ -118,9 +121,10 @@ typedef struct MapVertex {
  * is_map_coordinate_out_of_bounds checks x < 1 << shiftX and y < 1 << shiftY. World coordinates are 64 units
  * per cell (ObjectPosition: tile * 64 + 32), so span is the map size in world units. */
 /* Current map descriptor embedded in GameWork; scene setup binds its borrowed cell/geometry data.
- * Width/height shifts give cell bounds; cells span 64 world units and use a six-byte stride. */
+ * Width/height shifts give cell bounds; cells span 64 world units; a cell takes six bytes
+ * in the dungeon and two in town. */
 typedef struct MapGrid {
-    /* 0x00 */ void * cells; /* borrowed six-byte map cells; index = x + (y << shiftX), flag halfword at byte +4 (see dungeon/level/tile_flags.h) */
+    /* 0x00 */ void * cells; /* borrowed map cells, index = x + (y << shiftX): six bytes each in the dungeon, flag halfword at byte +4 (see dungeon/level/tile_flags.h), a halfword each in town */
     /* 0x04 */ struct LitMeshFace **cell_faces; /* relocated face-list pointers in packed geometry, indexed by cell ID */
     /* 0x08 */ MapVertex *vertices; /* corners of the map faces, for the renderers and the surface-height queries */
     /* 0x0C */ SVECTOR *surface_planes; /* normals of the map faces, 4096 to the unit; LitMeshFace.normal_uv2 holds the index */
@@ -148,9 +152,7 @@ typedef struct GameWork {
     /* 0x000 */ struct GpuContext *draw_buffer; /* current frame draw context, one of the two that frame setup swaps (shared/gpu_packets.h) */
     /* 0x004 */ unsigned short frame_counter; /* texture-pack generation token; narrow/wide VRAM packers reset their cursors when their cached token differs */
     /* 0x006 */ unsigned char pad_006[0x2];
-    /* 0x008 */ unsigned int buttons; /* currently held controller buttons, in the PS1 pad bit layout */
-    /* 0x00C */ int previous_buttons; /* previous held-button sample saved before polling the controller */
-    /* 0x010 */ unsigned int pressed_buttons; /* newly pressed controller bits, (buttons ^ previous_buttons) & buttons */
+    /* 0x008 */ ControllerButtonHistory controller; /* held, previous, and newly pressed buttons */
     /* 0x014 */ unsigned char pad_014[0x4];
     /* 0x018 */ GameView view; /* camera, lighting, clipping and view-transition state */
     /* 0x1DC */ MapGrid map; /* current map cell grid and geometry tables */

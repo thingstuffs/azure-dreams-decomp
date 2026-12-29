@@ -13,8 +13,8 @@
 /* Appends the item's name to buffer, with its affixes and, for kinds that show one, its identified amount; a blind
  * player gets the bare name. Returns the new end. */
 u8 *append_item_name_with_value(DungeonItemEntry *item, u8 *buffer) {
-    u8 *prefix_id;
-    u8 *suffix_id;
+    u8 *prefix;
+    u8 *suffix;
     s32 value;
     u8 prefix_kind;
     u8 suffix_kind;
@@ -25,17 +25,17 @@ u8 *append_item_name_with_value(DungeonItemEntry *item, u8 *buffer) {
     out = buffer;
     if (!(dungeon_player_actor->creature.state_flags & ACTOR_BLIND)) {
         prefix_kind = item->kind;
-        prefix_id = item_type_text_prefixes[prefix_kind];
-        if ((prefix_id != 0) && ((prefix_kind != ITEM_KIND_SWORD) || (item->subtype < ITEM_HAMMER))) {
-            out = expand_text_control_codes(prefix_id, out);
+        prefix = item_type_text_prefixes[prefix_kind];
+        if ((prefix != 0) && ((prefix_kind != ITEM_KIND_SWORD) || (item->subtype < ITEM_HAMMER))) {
+            out = expand_text_control_codes(prefix, out);
         }
     }
     out = copy_selected_text_without_terminator(item, out);
     if (!(dungeon_player_actor->creature.state_flags & ACTOR_BLIND)) {
         suffix_kind = item->kind;
-        suffix_id = item_type_text_suffixes[suffix_kind];
-        if ((suffix_id != 0) && ((suffix_kind != ITEM_KIND_SWORD) || (item->subtype < ITEM_HAMMER))) {
-            out = expand_text_control_codes(suffix_id, out);
+        suffix = item_type_text_suffixes[suffix_kind];
+        if ((suffix != 0) && ((suffix_kind != ITEM_KIND_SWORD) || (item->subtype < ITEM_HAMMER))) {
+            out = expand_text_control_codes(suffix, out);
         }
         switch (item->kind) {
         case ITEM_KIND_BALL:

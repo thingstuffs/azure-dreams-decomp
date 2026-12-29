@@ -17,8 +17,6 @@ typedef struct {
     SpellEffectHeader *spell;
 } MirroredSpriteBody;
 
-/* Creates an owner-linked object with the supplied position and appearance. */
-
 extern RECT tiled_fade_initial_tile_rect;
 extern u16 tiled_fade_pixels[0x3F0]; /* one tile of 24 x 21 pixels fills half of it */
 extern SpritePartTexture mirrored_sprite_commands_template;

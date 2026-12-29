@@ -11,6 +11,8 @@
 #include "engine/graphics/lit_mesh.h"
 #include "town/map.h"
 #include "engine/graphics.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/runtime_dispatch.h"
 
 /* Set texture coordinates, page, and palette for a 32-by-32 quad. */
 void set_texture_quad_32_uv(u16 texture_page, u16 palette, u8 texture_u, u8 texture_v) {
@@ -28,720 +30,829 @@ void set_texture_quad_32_uv(u16 texture_page, u16 palette, u8 texture_u, u8 text
     uv->uv0_clut.halves.attr = palette;
 }
 
-/* Render visible town map tiles as shaded polygons in the ordering table. */
+enum TownTileScan {
+    TOWN_CLIP_TOP = -136,
+    TOWN_WIDE_CLIP_TOP = -184,
+    TOWN_CLIP_BOTTOM = 290,
+    TOWN_OUTLINE_EDGES = 4,
+    TOWN_EDGES_OFFSET = 0x1C,
+    TOWN_EDGE_COUNT_OFFSET = 0x174,
+    TOWN_EDGE_WAITING = 0,
+    TOWN_EDGE_ACTIVE = 1,
+    TOWN_EDGE_DONE = -1,
+    TOWN_X_EXTREME_SENTINEL = 0x7FFF,
+    TOWN_REPEAT_MASK = 3
+};
+
+enum TownTileFace {
+    TOWN_INITIAL_NORMAL = 0xFFFF,
+    TOWN_NORMAL_XY_FRACTIONS = 0x0FFF0FFF,
+    TOWN_TILE_DEPTHS = 512,
+    TOWN_FAR_FACE_DEPTH = 449,
+    TOWN_BACKING_DEPTH_BIAS = 4
+};
+
+/* Among the maps of SCENE_PLACE these skip the empty-cell pass. The reason is unknown. */
+enum TownEmptyCellExclusions {
+    TOWN_NO_FILL_FIRST = 0x25,
+    TOWN_NO_FILL_LAST = 0x29,
+    TOWN_NO_FILL_SINGLE = 0x34
+};
+
+#define TOWN_FADE_FLAGS (TOWN_CELL_SEE_THROUGH | TOWN_CELL_CAN_FADE)
+#define TOWN_DRAW_MODE_COMMAND 0xE1000000
+#define TOWN_DRAW_MODE_MASK 0x9FF
+
+/* The face flags are signed, but their scratch copy is unsigned. Test bit 7 in that copy. */
+static __inline__ s32 tile_face_sign(u32 flags) {
+    return flags << 24;
+}
+
+/* Widen the view upward, leaving the lower edge fixed. */
+static __inline__ SVECTOR *build_tile_outline(GameWork *work) {
+    SVECTOR *outline;
+
+    if (map_wide_culling[0] != 0) {
+        work->view.clip_y = TOWN_WIDE_CLIP_TOP;
+        work->view.clip_height = TOWN_CLIP_BOTTOM - TOWN_WIDE_CLIP_TOP;
+    } else {
+        work->view.clip_y = TOWN_CLIP_TOP;
+        work->view.clip_height = TOWN_CLIP_BOTTOM - TOWN_CLIP_TOP;
+    }
+    outline = work->view.outline;
+    build_screen_outline(&work->view, outline, 0);
+    return outline;
+}
+
+/* The scan counts both waiting and active edges. Only positive states contribute to a row. */
+static __inline__ void start_tile_edge(MapScanScratch *scan, s32 i, s32 active) {
+    if (scan->edges[i].state == TOWN_EDGE_WAITING && scan->edges[i].start_y <= scan->scan_y) {
+        scan->edges[i].state = active;
+    }
+}
+
+static __inline__ void include_edge_x(MapScanScratch *scan, s32 x) {
+    scan->edge_x = x;
+    if (scan->edge_x < scan->min_x.word) {
+        scan->min_x.word = scan->edge_x;
+    }
+    if (scan->edge_x > scan->max_x) {
+        scan->max_x = scan->edge_x;
+    }
+}
+
+/* A shallow edge can cross several columns in one row. Either end can widen the span. */
+static __inline__ void include_tile_edge_step(MapScanScratch *scan, s32 i) {
+    include_edge_x(scan, scan->edges[i].x);
+    scan->edges[i].error += scan->edges[i].error_inc;
+    if (scan->edges[i].error >= 0) {
+        do {
+            scan->edges[i].x += scan->edges[i].x_inc;
+            scan->edges[i].remaining_x -= TILE_SIZE;
+            scan->edges[i].error -= scan->edges[i].error_dec;
+        } while (scan->edges[i].remaining_x > 0 && scan->edges[i].error >= 0);
+    }
+    include_edge_x(scan, scan->edges[i].x);
+}
+
+static __inline__ void start_tile_row(MapScanScratch *scan) {
+    /* Expand by half a tile before snapping both ends to the grid. */
+    scan->min_x.word = (scan->min_x.word - TILE_SIZE / 2) & ~(TILE_SIZE - 1);
+    scan->max_x = (scan->max_x + TILE_SIZE / 2) & ~(TILE_SIZE - 1);
+
+    /* Clamp the source row while keeping the world Y for projection. */
+    scan->column = scan->min_x.word / TILE_SIZE;
+    scan->row_base = scan->scan_y / TILE_SIZE;
+    if (scan->row_base < 0) {
+        scan->row_base = 0;
+    } else if (scan->row_base >= scan->row_mask) {
+        scan->row_base = scan->row_mask << scan->x_shift;
+    } else {
+        scan->row_base <<= scan->x_shift;
+    }
+}
+
+/* Beyond each side of the map, repeat that side's four columns. */
+static __inline__ void find_tile_model(MapScanScratch *scan, const u16 *cells) {
+    if (scan->column < 0) {
+        scan->cell_index = scan->row_base + (scan->column & TOWN_REPEAT_MASK);
+    } else if (scan->column >= scan->column_mask) {
+        scan->cell_index = scan->row_base + scan->column_mask
+                         + (scan->column & TOWN_REPEAT_MASK) - TOWN_REPEAT_MASK;
+    } else {
+        scan->cell_index = scan->row_base + scan->column;
+    }
+    scan->tile_index = cells[scan->cell_index] & TOWN_CELL_MODEL_MASK;
+}
+
+static __inline__ void retire_tile_edge(ShadedTileScratch *scratch, s32 i) {
+    if (scratch->scan.edges[i].state > TOWN_EDGE_WAITING) {
+        scratch->scan.edges[i].remaining -= TILE_SIZE;
+        if (scratch->scan.edges[i].remaining <= 0) {
+            scratch->scan.edges[i].state = TOWN_EDGE_DONE;
+            scratch->edge_count--;
+        }
+    }
+}
+
+/* Count the three-corner average three times. Round up with the fourth depth, then bias and clamp. */
+static __inline__ void set_tile_depth(MapScanScratch *scan, s32 bias) {
+    scan->depth = ((scan->depth + scan->depth * 2 + scan->fourth_depth + 3) >> 2) + bias;
+    if ((u32)scan->depth >= TOWN_TILE_DEPTHS) {
+        scan->depth = TOWN_TILE_DEPTHS - 1;
+    }
+}
+
+/* Even a flat quad or a one-word draw command occupies a full textured slot. */
+static __inline__ LitMeshQuadPacket *queue_tile_packet(MapScanScratch *scan, LitMeshQuadPacket *packet) {
+    addPrim(scan->ordering_table + scan->depth, packet);
+    return packet + 1;
+}
+
+/* Project a dark tile at ground level. Bias its depth toward the back of the ordering table. */
+static __inline__ void project_tile_backing(MapScanScratch *scan, LitMeshQuadPacket *packet,
+                                           s32 *first_xy, const MapTileTextureCoords *uvs) {
+    scan->v[0].z = scan->v[1].z = scan->v[2].z = scan->v[3].z = 0;
+    scan->v[0].xy = scan->min_x.parts.x | (scan->scan_y << 16);
+    scan->v[1].xy = (u16)(scan->min_x.parts.x + TILE_SIZE) | (scan->scan_y << 16);
+    scan->v[2].xy = scan->min_x.parts.x | ((scan->scan_y + TILE_SIZE) << 16);
+    scan->v[3].xy = (u16)(scan->min_x.parts.x + TILE_SIZE) | ((scan->scan_y + TILE_SIZE) << 16);
+
+    gte_ldv3(first_xy, &scan->v[1], &scan->v[2]);
+    packet->color.word = GPU_COLOR_WORD(GPU_POLY_FT4, COLOR_NEUTRAL >> 1);
+    gte_rtpt_b();
+    gte_avsz3();
+    gte_stotz(&scan->depth);
+    gte_stsxy3_g3(packet);
+
+    gte_ldv0(&scan->v[3]);
+    packet->uv_clut.word = map_tile_uvs.uv0_clut.word;
+    gte_rtps_b();
+    gte_stsxy(&packet->xy3);
+    packet->uv_page.word = uvs->uv1_tpage.word;
+    packet->uv2 = uvs->uv2.uv;
+    packet->uv3 = uvs->uv3.uv;
+    gte_stszotz(&scan->fourth_depth);
+    set_tile_depth(scan, TOWN_BACKING_DEPTH_BIAS);
+    setlen(packet, GPU_POLY_FT4_LENGTH);
+}
+
+/* The two halves wrap independently. A carry from X must not change Y. */
+static __inline__ u32 translate_corner_xy(MapScanScratch *scan, u32 x, s32 offset_x, s32 offset_y) {
+    s32 y;
+
+    x += offset_x;
+    x &= 0xFFFF;
+    offset_y <<= 16;
+    y = scan->scan_y;
+    offset_y >>= 16;
+    return x | ((y + offset_y) << 16);
+}
+
+static __inline__ void store_tile_triangle(ShadedTileScratch *scratch, const LitMeshFace *face,
+                                           const MapVertex *vertices) {
+    const MapVertex *vertex;
+    s32 vertex_offset;
+    s32 vertex_value;
+    u16 offset_y;
+    s32 y_shift;
+    u32 vertex_xy;
+    u32 offset_x;
+
+    /* Save the normal index with UV2, and the traversal bytes with UV3. */
+    vertex_value = face->normal_uv2.word;
+    vertex_xy = scratch->scan.min_x.parts.x;
+    scratch->face_attr.word = vertex_value;
+    vertex_value = face->vertex_indices[0];
+    vertex_offset = face->uv3_flags.word;
+    *(s32 *)&scratch->face_uv3 = vertex_offset;
+
+    /* Reload the index for Z after staging the XY word in scratch. */
+    vertex_value = vertices[vertex_value].xy.word;
+    vertex_offset = (u16)scratch->scan.cell_height;
+    scratch->vtx.word = vertex_value;
+    vertex_value = face->vertex_indices[0];
+    offset_x = scratch->vtx.parts.x;
+    /* BYTES: Using &vertices[index] for Z compiles to other code. */
+    vertex = (MapVertex *)(vertex_value * sizeof(MapVertex) + (s32)vertices);
+    vertex_xy += offset_x;
+    vertex_value = (u16)vertex->z;
+
+    /* Store corners 0 and 1 in Z, XY order. Read the next index while packing the current Y.
+     * vertex_value holds Z on entry and the next index on exit. */
+    vertex_xy &= 0xFFFF;
+    vertex_value -= vertex_offset;
+    scratch->scan.v[0].z = vertex_value;
+    vertex_value = scratch->vtx.parts.y;
+    vertex_offset = scratch->scan.scan_y;
+    y_shift = vertex_value << 16;
+    vertex_value = face->vertex_indices[1];
+    y_shift >>= 16;
+    vertex_offset += y_shift;
+    vertex_offset <<= 16;
+    vertex_xy |= vertex_offset;
+    scratch->scan.v[0].xy = vertex_xy;
+
+    vertex_xy = scratch->scan.min_x.parts.x;
+    vertex_offset = (u16)scratch->scan.cell_height;
+    vertex_value = vertices[vertex_value].xy.word;
+    scratch->vtx.word = vertex_value;
+    vertex_value = face->vertex_indices[1];
+    offset_x = scratch->vtx.parts.x;
+    vertex = (MapVertex *)(vertex_value * sizeof(MapVertex) + (s32)vertices);
+    vertex_xy += offset_x;
+    vertex_value = (u16)vertex->z;
+
+    vertex_xy &= 0xFFFF;
+    vertex_value -= vertex_offset;
+    scratch->scan.v[1].z = vertex_value;
+    vertex_value = scratch->vtx.parts.y;
+    vertex_offset = scratch->scan.scan_y;
+    y_shift = vertex_value << 16;
+    vertex_value = face->vertex_indices[2];
+    y_shift >>= 16;
+    vertex_offset += y_shift;
+    vertex_offset <<= 16;
+    vertex_xy |= vertex_offset;
+    scratch->scan.v[1].xy = vertex_xy;
+
+    /* Corner 2 completes the triangle. Defer corner 3 until the winding test passes. */
+    vertex_xy = scratch->scan.min_x.parts.x;
+    vertex_value = vertices[vertex_value].xy.word;
+    scratch->vtx.word = vertex_value;
+    vertex_value = scratch->vtx.parts.x;
+    /* BYTES: Plain Y reads here and at corner 3 compile to other code. */
+    offset_y = ((volatile ShadedTileScratch *)scratch)->vtx.parts.y;
+    scratch->scan.v[2].xy = translate_corner_xy(&scratch->scan, vertex_xy, vertex_value, offset_y);
+    scratch->scan.v[2].z = vertices[face->vertex_indices[2]].z - scratch->scan.cell_height;
+}
+
+/* Translate three corners to world coordinates and leave their projected winding in clip_area. */
+static __inline__ void project_tile_triangle(ShadedTileScratch *scratch, const LitMeshFace *face,
+                                            const MapVertex *vertices, s32 *first_xy) {
+    store_tile_triangle(scratch, face, vertices);
+
+    gte_ldv3(first_xy, &scratch->scan.v[1], &scratch->scan.v[2]);
+    gte_rtpt();
+    gte_nclip();
+    gte_stopz(&scratch->scan.clip_area);
+}
+
+/* Faces with the same normal can reuse the last lit color, even across cells. */
+static __inline__ void light_tile_face(MapScanScratch *scan, const SVECTOR *normals, s32 normal_index) {
+    if (scan->last_normal != normal_index) {
+        scan->last_normal = normal_index;
+        gte_ldrgb(&scan->color);
+        gte_ldv0(&normals[scan->last_normal]);
+        gte_nccs();
+        gte_strgb(&scan->lit_color);
+    }
+}
+
+/* Once the winding passes, finish the quad and update its lighting, UVs and depth. */
+static __inline__ void finish_tile_projection(ShadedTileScratch *scratch, const LitMeshFace *face,
+                                              const MapVertex *vertices, const SVECTOR *normals,
+                                              LitMeshQuadPacket *packet) {
+    s32 vertex_index;
+    u32 tile_x;
+    s32 offset_x;
+    u16 offset_y;
+
+    scratch->scan.v[3].z = vertices[face->vertex_indices[3]].z - scratch->scan.cell_height;
+    gte_stsxy3_g3(packet);
+    gte_avsz3();
+    gte_stotz(&scratch->scan.depth);
+    light_tile_face(&scratch->scan, normals, scratch->face_attr.parts.x);
+
+    vertex_index = face->vertex_indices[3];
+    tile_x = scratch->scan.min_x.parts.x;
+    scratch->vtx.word = vertices[vertex_index].xy.word;
+    offset_x = scratch->vtx.parts.x;
+    offset_y = ((volatile ShadedTileScratch *)scratch)->vtx.parts.y;
+    scratch->scan.v[3].xy = translate_corner_xy(&scratch->scan, tile_x, offset_x, offset_y);
+
+    /* Store the CLUT word before the projection of the fourth corner starts, and the other texture words while it runs. */
+    gte_ldv0(&scratch->scan.v[3]);
+    packet->uv_clut.word = face->uv_clut;
+    gte_rtps_b();
+    packet->uv_page.word = face->uv_page;
+    packet->uv2 = scratch->face_attr.parts.y;
+    packet->uv3 = scratch->face_uv3;
+    gte_stsxy(&packet->xy3);
+    gte_stszotz(&scratch->scan.fourth_depth);
+    set_tile_depth(&scratch->scan, 0);
+}
+
+/* Publish the cursor before the optional empty-cell pass takes over the scratchpad. */
+static __inline__ void finish_town_tiles(GameWork *work, LitMeshQuadPacket *packet, ShadedTileScratch *scratch) {
+    MapRuntimeState *scene;
+
+    work->draw_buffer->packetCursor = packet;
+    scene = &map_runtime_state;
+    if (scene->scene_selector == SCENE_PLACE &&
+        (scene->map_index < TOWN_NO_FILL_FIRST || scene->map_index > TOWN_NO_FILL_LAST) &&
+        scene->map_index != TOWN_NO_FILL_SINGLE) {
+        draw_empty_map_cell_quads(scratch->packet_limit);
+    }
+}
+
+/* Scan the camera footprint one tile row at a time and queue the visible faces of each model. */
 void render_shaded_map_tiles(void) {
-    GameView *view_params;
-    GameState *game;
-    MapRuntimeState *scene_state_2;
-    s32 width_shift;
-    s32 height_shift;
-    s32 max_column;
-    s32 max_row;
-    s32 flat_color;
-    s32 base_color;
-    u32 *ordering_table;
-    u8 draw_mode;
-    u32 draw_flags;
     MapVertex *vertices;
     SVECTOR *normals;
-    s32 work_bits;
-    s32 work_value;
-    u16 half_y;
-    s32 y_shift;
-    s32 edge_index;
     u16 *tile_map;
     LitMeshQuadPacket *packet;
-    SVECTOR *view_bounds;
     MapGrid *map_data;
-    const MapTileTextureCoords *tile_uvs;
-    LitMeshFace *polygon;
-    u32 packed_xy;
-    u32 coord_offset;
-    ScanEdge *edges;
-    u16 *edge_count;
-    GpuContext *render_buffer;
-    s32 one;
     ScratchAddress scratch;
-    s32 *vertex_input;
     GameWork *render_state;
 
     render_state = &g_game_work;
     map_data = &render_state->map;
-    tile_map = render_state->map.cells;
+    tile_map = map_data->cells;
     vertices = map_data->vertices;
     normals = map_data->surface_planes;
-    SetColorMatrix(&render_state->view.color_matrix);
-    view_params = &render_state->view;
-    SetFogFar(view_params->fog_far, view_params->projection_distance);
-    scratch = (ScratchAddress) { (ShadedTileScratch *)0x1F800000 };
-    SetLightMatrix(&render_state->view.light_matrix);
-    if (map_wide_culling[0] != 0) {
-        render_state->view.clip_y = -0xB8;
-        render_state->view.clip_height = 0x1DA;
-    } else {
 
-        render_state->view.clip_y = -0x88;
-        render_state->view.clip_height = 0x1AA;
+    /* Load the lighting and fog, build the ground-plane outline and set up the scan. */
+    {
+        GameView *view;
+        SVECTOR *outline;
+        ScanEdge *edges;
+        u16 *edge_count;
+        s32 tint;
+        GpuContext *buffer;
+
+        SetColorMatrix(&render_state->view.color_matrix);
+        view = &render_state->view;
+        SetFogFar(view->fog_far, view->projection_distance);
+        scratch = (ScratchAddress) { (ShadedTileScratch *)0x1F800000 };
+        SetLightMatrix(&render_state->view.light_matrix);
+        outline = build_tile_outline(render_state);
+
+        /* BYTES: Direct member addresses compile to other code. */
+        edges = (ScanEdge *)(scratch.address | TOWN_EDGES_OFFSET);
+        tint = render_state->view.tint.word;
+        edge_count = (u16 *)(scratch.address | TOWN_EDGE_COUNT_OFFSET);
+        scratch.ptr->scan.color = tint;
+
+        /* Snapshot the grid bounds and drawing options before updating the scan. */
+        {
+            u32 *ordering_table = &render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
+            s32 width_shift = map_data->shiftX;
+            s32 height_shift = map_data->shiftY;
+            s32 max_column = map_data->maskX;
+            s32 max_row = map_data->maskY;
+            GameState *game = GAME_STATE;
+            s32 flat_color = game->options.option_color;
+            u8 draw_mode = game->options.draw_mode;
+            u32 blend_enabled = game->options.blend_enabled;
+
+            scratch.ptr->scan.x_shift = width_shift;
+            scratch.ptr->blend_enabled = blend_enabled;
+            scratch.ptr->scan.ordering_table = ordering_table;
+            scratch.ptr->scan.y_shift = height_shift;
+            scratch.ptr->scan.map_width = TILE_SIZE << scratch.ptr->scan.x_shift;
+            scratch.ptr->scan.column_mask = max_column;
+            scratch.ptr->scan.row_mask = max_row;
+            scratch.ptr->scan.flat_color = flat_color;
+            scratch.ptr->draw_mode = draw_mode;
+        }
+
+        buffer = render_state->draw_buffer;
+        scratch.ptr->scan.map_height = TILE_SIZE << scratch.ptr->scan.y_shift;
+
+        packet = buffer->packetCursor;
+        scratch.ptr->scan.last_normal = TOWN_INITIAL_NORMAL;
+        scratch.ptr->edge_count = TOWN_OUTLINE_EDGES;
+        /* The map may use 80 percent of the packet storage from this cursor. */
+        scratch.ptr->packet_limit = (u8 *)packet + sizeof(buffer->packets) * 80 / 100;
+        scratch.ptr->scan.scan_y = init_polygon_edges(outline, edges, edge_count);
     }
-    view_bounds = render_state->view.outline;
-    build_screen_outline(&render_state->view, view_bounds, 0);
-    edges = (ScanEdge *)(scratch.address | 0x1C);
-    base_color = render_state->view.tint.word;
-    edge_count = (u16 *)(scratch.address | 0x174);
-    scratch.ptr->scan.color = base_color;
-    ordering_table = &render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
-    width_shift = map_data->shiftX;
-    height_shift = map_data->shiftY;
-    max_column = map_data->maskX;
-    max_row = map_data->maskY;
-    game = GAME_STATE;
-    flat_color = game->options.option_color;
-    draw_mode = game->options.draw_mode;
-    draw_flags = game->options.blend_enabled;
-    scratch.ptr->scan.x_shift = width_shift;
-    scratch.ptr->blend_enabled = draw_flags;
-    scratch.ptr->scan.ordering_table = ordering_table;
-    scratch.ptr->scan.y_shift = height_shift;
-    scratch.ptr->scan.map_width = 0x40 << scratch.ptr->scan.x_shift;
-    scratch.ptr->scan.column_mask = max_column;
-    scratch.ptr->scan.row_mask = max_row;
-    scratch.ptr->scan.flat_color = flat_color;
-    scratch.ptr->draw_mode = draw_mode;
-    render_buffer = render_state->draw_buffer;
-    scratch.ptr->scan.map_height = 0x40 << scratch.ptr->scan.y_shift;
-    packet = render_buffer->packetCursor;
-    scratch.ptr->scan.last_normal = 0xFFFF;
-    scratch.ptr->edge_count = 4;
-    /* The map may fill 80 per cent of the packet storage from here. */
-    scratch.ptr->packet_limit = (u8 *)packet + sizeof(render_buffer->packets) * 80 / 100;
-    scratch.ptr->scan.scan_y = init_polygon_edges(view_bounds, edges, edge_count);
+
     if (scratch.ptr->edge_count != 0) {
-        one = 1;
-        vertex_input = &scratch.ptr->scan.v[0].xy;
-        tile_uvs = &map_tile_uvs;
+        s32 edge_index;
+
+        /* BYTES: Naming the active state, draw-mode length and group count separately moves this load. */
+        s32 one = 1;
+        s32 *first_xy = &scratch.ptr->scan.v[0].xy;
+        const MapTileTextureCoords *backing_uvs = &map_tile_uvs;
+
         do {
-            for (edge_index = 3; edge_index >= 0; edge_index--) {
-                if (scratch.ptr->scan.edges[edge_index].state == 0) {
-                    if (scratch.ptr->scan.edges[edge_index].start_y <= scratch.ptr->scan.scan_y) {
-                        scratch.ptr->scan.edges[edge_index].state = one;
-                    }
-                }
-            }
-            scratch.ptr->scan.min_x.word = 0x7FFF;
-            scratch.ptr->scan.max_x = -0x7FFF;
-            for (edge_index = 3; edge_index >= 0; edge_index--) {
-                if (scratch.ptr->scan.edges[edge_index].state > 0) {
-                    scratch.ptr->scan.edge_x = scratch.ptr->scan.edges[edge_index].x;
-                    if (scratch.ptr->scan.edge_x < scratch.ptr->scan.min_x.word) {
-                        scratch.ptr->scan.min_x.word = scratch.ptr->scan.edge_x;
-                    }
-                    if (scratch.ptr->scan.edge_x > scratch.ptr->scan.max_x) {
-                        scratch.ptr->scan.max_x = scratch.ptr->scan.edge_x;
-                    }
-                    scratch.ptr->scan.edges[edge_index].error += scratch.ptr->scan.edges[edge_index].error_inc;
-                    if (scratch.ptr->scan.edges[edge_index].error >= 0) {
-                        do {
-                            scratch.ptr->scan.edges[edge_index].x += scratch.ptr->scan.edges[edge_index].x_inc;
-                            scratch.ptr->scan.edges[edge_index].remaining_x -= 0x40;
-                            scratch.ptr->scan.edges[edge_index].error -= scratch.ptr->scan.edges[edge_index].error_dec;
-                        } while (scratch.ptr->scan.edges[edge_index].remaining_x > 0 && scratch.ptr->scan.edges[edge_index].error >= 0);
-                    }
-                    scratch.ptr->scan.edge_x = scratch.ptr->scan.edges[edge_index].x;
-                    if (scratch.ptr->scan.edge_x < scratch.ptr->scan.min_x.word) {
-                        scratch.ptr->scan.min_x.word = scratch.ptr->scan.edge_x;
-                    }
-                    if (scratch.ptr->scan.edge_x > scratch.ptr->scan.max_x) {
-                        scratch.ptr->scan.max_x = scratch.ptr->scan.edge_x;
-                    }
-                }
-            }
-            scratch.ptr->scan.min_x.word = (scratch.ptr->scan.min_x.word - 0x20) & ~0x3F;
-            scratch.ptr->scan.max_x = (scratch.ptr->scan.max_x + 0x20) & ~0x3F;
-            scratch.ptr->scan.column = scratch.ptr->scan.min_x.word / 64;
-            scratch.ptr->scan.row_base = scratch.ptr->scan.scan_y / 64;
-            if (scratch.ptr->scan.row_base < 0) {
-                scratch.ptr->scan.row_base = 0;
-            } else if (scratch.ptr->scan.row_base >= scratch.ptr->scan.row_mask) {
-                scratch.ptr->scan.row_base = scratch.ptr->scan.row_mask << scratch.ptr->scan.x_shift;
-            } else {
-                scratch.ptr->scan.row_base <<= scratch.ptr->scan.x_shift;
+            /* Collect the edges that have reached their first row. */
+            for (edge_index = TOWN_OUTLINE_EDGES - 1; edge_index >= 0; edge_index--) {
+                start_tile_edge(&scratch.ptr->scan, edge_index, one);
             }
 
-            if (scratch.ptr->scan.min_x.word <= scratch.ptr->scan.max_x) {
-                while (1) {
-                    if (scratch.ptr->scan.column < 0) {
-                        scratch.ptr->scan.cell_index = scratch.ptr->scan.row_base + (scratch.ptr->scan.column & 3);
-                    } else if (scratch.ptr->scan.column >= scratch.ptr->scan.column_mask) {
-                        scratch.ptr->scan.cell_index = scratch.ptr->scan.row_base + scratch.ptr->scan.column_mask + (scratch.ptr->scan.column & 3) - 3;
-                    } else {
-                        scratch.ptr->scan.cell_index = scratch.ptr->scan.row_base + scratch.ptr->scan.column;
-                    }
-                    scratch.ptr->scan.tile_index = tile_map[scratch.ptr->scan.cell_index] & TOWN_CELL_MODEL_MASK;
-                    if (scratch.ptr->scan.tile_index != 0) {
-                        scratch.ptr->tile_flags = tile_map[scratch.ptr->scan.cell_index] & (TOWN_CELL_SEE_THROUGH | TOWN_CELL_CAN_FADE);
-                        if (scratch.ptr->tile_flags != 0) {
-                            scratch.ptr->scan.v[0].z = scratch.ptr->scan.v[1].z = scratch.ptr->scan.v[2].z =
-                                scratch.ptr->scan.v[3].z = 0;
-                            scratch.ptr->scan.v[0].xy = (u16) scratch.ptr->scan.min_x.word | (scratch.ptr->scan.scan_y << 0x10);
-                            scratch.ptr->scan.v[1].xy = ((u16) (scratch.ptr->scan.min_x.word + 0x40))
-                                | (scratch.ptr->scan.scan_y << 0x10);
-                            scratch.ptr->scan.v[2].xy = (u16) scratch.ptr->scan.min_x.word | ((scratch.ptr->scan.scan_y + 0x40) << 0x10);
-                            scratch.ptr->scan.v[3].xy = ((u16) (scratch.ptr->scan.min_x.word + 0x40))
-                                | ((scratch.ptr->scan.scan_y + 0x40) << 0x10);
-                            gte_ldv3(vertex_input, &scratch.ptr->scan.v[1], &scratch.ptr->scan.v[2]);
-                            packet->color.word = 0x2C404040;
-                            gte_rtpt_b();
-                            gte_avsz3();
-                            gte_stotz(&scratch.ptr->scan.depth);
-                            gte_stsxy3_g3(packet);
-                            gte_ldv0(&scratch.ptr->scan.v[3]);
-                            packet->uv_clut.word = map_tile_uvs.uv0_clut.word;
-                            gte_rtps_b();
-                            gte_stsxy(&packet->xy3);
-                            packet->uv_page.word = tile_uvs->uv1_tpage.word;
-                            packet->uv2 = tile_uvs->uv2.uv;
-                            packet->uv3 = tile_uvs->uv3.uv;
-                            gte_stszotz(&scratch.ptr->scan.fourth_depth);
-                            scratch.ptr->scan.depth = ((scratch.ptr->scan.depth + scratch.ptr->scan.depth * 2 + scratch.ptr->scan.fourth_depth + 3) >> 2) + 4;
-                            if ((u32)scratch.ptr->scan.depth >= 0x200) {
-                                scratch.ptr->scan.depth = 0x1FF;
-                            }
-                            setlen(packet, GPU_POLY_FT4_LENGTH);
-                            addPrim(scratch.ptr->scan.ordering_table + scratch.ptr->scan.depth, packet);
-                            packet++;
-                        }
-                        scratch.ptr->scan.cell_height = 0;
-                        polygon = map_data->cell_faces[scratch.ptr->scan.tile_index];
-                        for (;;) {
-                            if (polygon->uv_page != 0) {
-                                work_value = polygon->normal_uv2.word;
-                                packed_xy = (u16) scratch.ptr->scan.min_x.word;
-                                scratch.ptr->face_attr.word = work_value;
-                                work_value = polygon->vertex_indices[0];
-                                work_bits = polygon->uv3_flags.word;
-                                *(s32 *)&scratch.ptr->face_uv3 = work_bits;
-                                work_value = vertices[work_value].xy.word;
-                                work_bits = (u16)scratch.ptr->scan.cell_height;
-                                scratch.ptr->vtx.word = work_value;
-                                work_value = polygon->vertex_indices[0];
-                                coord_offset = scratch.ptr->vtx.parts.x;
-                                work_value <<= 3;
-                                work_value += (s32)vertices;
-                                packed_xy += coord_offset;
-                                work_value = (u16)((MapVertex *)work_value)->z;
-                                packed_xy &= 0xFFFF;
-                                work_value -= work_bits;
-                                scratch.ptr->scan.v[0].z = work_value;
-                                work_value = scratch.ptr->vtx.parts.y;
-                                work_bits = scratch.ptr->scan.scan_y;
-                                y_shift = work_value << 0x10;
-                                work_value = polygon->vertex_indices[1];
-                                y_shift >>= 0x10;
-                                work_bits += y_shift;
-                                work_bits <<= 0x10;
-                                packed_xy |= work_bits;
-                                scratch.ptr->scan.v[0].xy = packed_xy;
-                                packed_xy = (u16) scratch.ptr->scan.min_x.word;
-                                work_bits = (u16)scratch.ptr->scan.cell_height;
-                                work_value = vertices[work_value].xy.word;
-                                scratch.ptr->vtx.word = work_value;
-                                work_value = polygon->vertex_indices[1];
-                                coord_offset = scratch.ptr->vtx.parts.x;
-                                work_value <<= 3;
-                                work_value += (s32)vertices;
-                                packed_xy += coord_offset;
-                                work_value = (u16)((MapVertex *)work_value)->z;
-                                packed_xy &= 0xFFFF;
-                                work_value -= work_bits;
-                                scratch.ptr->scan.v[1].z = work_value;
-                                work_value = scratch.ptr->vtx.parts.y;
-                                work_bits = scratch.ptr->scan.scan_y;
-                                y_shift = work_value << 0x10;
-                                work_value = polygon->vertex_indices[2];
-                                y_shift >>= 0x10;
-                                work_bits += y_shift;
-                                work_bits <<= 0x10;
-                                packed_xy |= work_bits;
-                                scratch.ptr->scan.v[1].xy = packed_xy;
-                                packed_xy = (u16) scratch.ptr->scan.min_x.word;
-                                work_value = vertices[work_value].xy.word;
-                                scratch.ptr->vtx.word = work_value;
-                                work_value = scratch.ptr->vtx.parts.x;
-                                half_y = ((volatile ShadedTileScratch *)(scratch.ptr))->vtx.parts.y;
-                                work_bits = half_y;
-                                packed_xy += work_value;
-                                packed_xy &= 0xFFFF;
-                                work_bits <<= 0x10;
-                                work_value = scratch.ptr->scan.scan_y;
-                                work_bits >>= 0x10;
-                                work_value += work_bits;
-                                work_value <<= 0x10;
-                                packed_xy |= work_value;
-                                scratch.ptr->scan.v[2].xy = packed_xy;
-                                scratch.ptr->scan.v[2].z = vertices[polygon->vertex_indices[2]].z - scratch.ptr->scan.cell_height;
-                                gte_ldv3(vertex_input, &scratch.ptr->scan.v[1], &scratch.ptr->scan.v[2]);
-                                gte_rtpt();
-                                gte_nclip();
-                                gte_stopz(&scratch.ptr->scan.clip_area);
-                                if (scratch.ptr->scan.clip_area >= 0) {
-                                    scratch.ptr->scan.v[3].z = vertices[polygon->vertex_indices[3]].z - scratch.ptr->scan.cell_height;
-                                    gte_stsxy3_g3(packet);
-                                    gte_avsz3();
-                                    gte_stotz(&scratch.ptr->scan.depth);
-                                    if (scratch.ptr->scan.last_normal != scratch.ptr->face_attr.parts.x) {
-                                        scratch.ptr->scan.last_normal = scratch.ptr->face_attr.parts.x;
-                                        gte_ldrgb(scratch.ptr);
-                                        gte_ldv0(&normals[scratch.ptr->scan.last_normal]);
-                                        gte_nccs();
-                                        gte_strgb(&scratch.ptr->scan.lit_color);
-                                    }
-                                    work_value = polygon->vertex_indices[3];
-                                    packed_xy = (u16) scratch.ptr->scan.min_x.word;
-                                    work_value = vertices[work_value].xy.word;
-                                    scratch.ptr->vtx.word = work_value;
-                                    work_value = scratch.ptr->vtx.parts.x;
-                                    half_y = ((volatile ShadedTileScratch *)(scratch.ptr))->vtx.parts.y;
-                                    work_bits = half_y;
-                                    packed_xy += work_value;
-                                    packed_xy &= 0xFFFF;
-                                    work_bits <<= 0x10;
-                                    work_value = scratch.ptr->scan.scan_y;
-                                    work_bits >>= 0x10;
-                                    work_value += work_bits;
-                                    work_value <<= 0x10;
-                                    packed_xy |= work_value;
-                                    scratch.ptr->scan.v[3].xy = packed_xy;
-                                    gte_ldv0(&scratch.ptr->scan.v[3]);
-                                    packet->uv_clut.word = polygon->uv_clut;
-                                    gte_rtps_b();
-                                    packet->uv_page.word = polygon->uv_page;
-                                    packet->uv2 = scratch.ptr->face_attr.parts.y;
-                                    packet->uv3 =
-                                        scratch.ptr->face_uv3;
-                                    gte_stsxy(&packet->xy3);
-                                    gte_stszotz(&scratch.ptr->scan.fourth_depth);
-                                    scratch.ptr->scan.depth = (scratch.ptr->scan.depth + scratch.ptr->scan.depth * 2 + scratch.ptr->scan.fourth_depth + 3) >> 2;
-                                    if ((u32)scratch.ptr->scan.depth >= 0x200) {
-                                        scratch.ptr->scan.depth = 0x1FF;
-                                    }
-                                    /* The face is level and looks up: x and y of its normal are 0. */
-                                    /* BYTES: x and y of the normal are tested as one word; two member tests load two halfwords. */
-                                    if (((scratch.ptr->scan.depth < 0x1C1) || ((s32)(scratch.ptr->scan.v[0].z << 0x10) >= 0)
-                                        || (normals[scratch.ptr->scan.last_normal].vz < 0
-                                            && !(*(s32 *)&normals[scratch.ptr->scan.last_normal].vx & 0x0FFF0FFF)))
-                                        && ((u32) scratch.ptr->scan.depth < 0x200U)) {
-                                        setlen(packet, GPU_POLY_FT4_LENGTH);
-                                        packet->color.word =
-                                            scratch.ptr->scan.lit_color;
-                                        if (scratch.ptr->face_flags & 1) {
-                                            packet->color.c.code |= GPU_CODE_SEMI_TRANS;
-                                        } else {
-                                            if ((scratch.ptr->tile_flags & (TOWN_CELL_SEE_THROUGH | TOWN_CELL_CAN_FADE))
-                                                == (TOWN_CELL_SEE_THROUGH | TOWN_CELL_CAN_FADE)) {
-                                                work_value = packet->xy1;
-                                                work_bits = packet->xy2;
-                                                packed_xy = packet->xy3;
-                                                packet->uv_clut.word = work_value;
-                                                packet->xy1 = work_bits;
-                                                packet->uv_page.word = packed_xy;
-                                                work_bits = scratch.ptr->scan.flat_color;
-                                                work_value = 5;
-                                                setlen(packet, work_value);
-                                                packet->color.word =
-                                                    work_bits;
-                                                addPrim(scratch.ptr->scan.ordering_table + scratch.ptr->scan.depth, packet);
-                                                packet++;
-                                                setlen(packet, one);
-                                                packet->color.word = 0xE1000000 | (scratch.ptr->draw_mode & 0x9FF);
-                                            }
-                                        }
+            /* The span covers both ends of every active edge step. */
+            scratch.ptr->scan.min_x.word = TOWN_X_EXTREME_SENTINEL;
+            scratch.ptr->scan.max_x = -TOWN_X_EXTREME_SENTINEL;
+            for (edge_index = TOWN_OUTLINE_EDGES - 1; edge_index >= 0; edge_index--) {
+                if (scratch.ptr->scan.edges[edge_index].state > TOWN_EDGE_WAITING) {
+                    include_tile_edge_step(&scratch.ptr->scan, edge_index);
+                }
+            }
+            start_tile_row(&scratch.ptr->scan);
 
-                                        addPrim(scratch.ptr->scan.ordering_table + scratch.ptr->scan.depth, packet);
-                                        packet++;
-                                        work_bits = scratch.ptr->group_counts;
-                                        if ((work_bits & 0xF) == one) {
-                                            work_value = scratch.ptr->face_flags;
-                                            work_value <<= 0x18;
-                                            if (work_value >= 0) {
-                                                work_bits = (u32) work_bits >> 4;
-                                                polygon += work_bits + 1;
-                                                continue;
-                                            }
-                                            break;
-                                        }
-                                        polygon++;
-                                        continue;
-                                    }
+            while (scratch.ptr->scan.min_x.word <= scratch.ptr->scan.max_x) {
+                find_tile_model(&scratch.ptr->scan, tile_map);
+                if (scratch.ptr->scan.tile_index != 0) {
+                    LitMeshFace *polygon;
+
+                    /* Either flag adds a backing tile. Both together can replace a face with a flat quad. */
+                    scratch.ptr->tile_flags = tile_map[scratch.ptr->scan.cell_index] & TOWN_FADE_FLAGS;
+                    if (scratch.ptr->tile_flags != 0) {
+                        project_tile_backing(&scratch.ptr->scan, packet, first_xy, backing_uvs);
+                        packet = queue_tile_packet(&scratch.ptr->scan, packet);
+                    }
+
+                    /* Place each model at the cell origin with no height adjustment. */
+                    scratch.ptr->scan.cell_height = 0;
+                    polygon = map_data->cell_faces[scratch.ptr->scan.tile_index];
+                    for (;;) {
+                        if (polygon->uv_page != 0) {
+                            s32 group_counts;
+
+                            project_tile_triangle(scratch.ptr, polygon, vertices, first_xy);
+                            if (scratch.ptr->scan.clip_area >= 0) {
+                                finish_tile_projection(scratch.ptr, polygon, vertices, normals, packet);
+
+                                /* At long range, negative Z at corner 0 ends the model unless the face
+                                 * is level and points up. The test checks for negative normal Z and
+                                 * zero fractional bits in X and Y. */
+                                /* BYTES: Separate X and Y tests load two halfwords instead of one word. */
+                                if ((scratch.ptr->scan.depth >= TOWN_FAR_FACE_DEPTH
+                                     && (scratch.ptr->scan.v[0].z << 16) < 0
+                                     && (normals[scratch.ptr->scan.last_normal].vz >= 0
+                                         || (*(s32 *)&normals[scratch.ptr->scan.last_normal].vx & TOWN_NORMAL_XY_FRACTIONS)))
+                                    || (u32)scratch.ptr->scan.depth >= TOWN_TILE_DEPTHS) {
                                     break;
                                 }
-                                if (normals[scratch.ptr->face_attr.parts.x].vz < 0) {
-                                    if (scratch.ptr->group_counts != one
-                                        || (s32) scratch.ptr->face_flags << 0x18 >= 0) {
-                                        polygon++;
-                                        continue;
-                                    }
-                                    break;
+
+                                /* A face's own blend flag takes priority over the cell fade. */
+                                setlen(packet, GPU_POLY_FT4_LENGTH);
+                                packet->color.word = scratch.ptr->scan.lit_color;
+                                if (scratch.ptr->face_flags & LIT_FACE_BLEND) {
+                                    packet->color.c.code |= GPU_CODE_SEMI_TRANS;
+                                } else if ((scratch.ptr->tile_flags & TOWN_FADE_FLAGS) == TOWN_FADE_FLAGS) {
+                                    s32 overlay_color;
+                                    s32 xy1;
+                                    s32 xy2;
+                                    u32 xy3;
+
+                                    /* Save XY1..3 before the flat quad overwrites the texture slots and XY1. */
+                                    xy1 = packet->xy1;
+                                    xy2 = packet->xy2;
+                                    xy3 = packet->xy3;
+                                    packet->uv_clut.word = xy1;
+                                    packet->xy1 = xy2;
+                                    packet->uv_page.word = xy3;
+                                    overlay_color = scratch.ptr->scan.flat_color;
+                                    setlen(packet, GPU_POLY_F4_LENGTH);
+                                    packet->color.word = overlay_color;
+                                    packet = queue_tile_packet(&scratch.ptr->scan, packet);
+
+                                    /* Prepending the mode here makes the GPU see it before the flat quad. */
+                                    setlen(packet, one); /* GPU_DRAW_TPAGE_LENGTH */
+                                    packet->color.word = TOWN_DRAW_MODE_COMMAND
+                                                       | (scratch.ptr->draw_mode & TOWN_DRAW_MODE_MASK);
                                 }
-                                work_bits = scratch.ptr->group_counts;
-                                if ((work_bits & 0xF0) || (s32) scratch.ptr->face_flags << 0x18 >= 0) {
-                                    work_bits &= 0xF;
-                                    polygon += work_bits;
+                                packet = queue_tile_packet(&scratch.ptr->scan, packet);
+
+                                /* Only a drawn face with low nibble 1 uses the high nibble as a skip. */
+                                group_counts = scratch.ptr->group_counts;
+                                if ((group_counts & LIT_GROUP_COUNT_MASK) == one) {
+                                    if (tile_face_sign(scratch.ptr->face_flags) < 0) {
+                                        break;
+                                    }
+                                    polygon += ((u32)group_counts >> LIT_FACES_BEHIND_SHIFT) + 1;
                                     continue;
                                 }
-                                break;
-                            }
-                            if (polygon->uv3_flags.parts.group_counts != one || polygon->uv3_flags.parts.flags >= 0) {
                                 polygon++;
                                 continue;
                             }
+
+                            /* Back faces with negative normal Z take the single-record path. */
+                            if (normals[scratch.ptr->face_attr.parts.x].vz < 0) {
+                                if (scratch.ptr->group_counts == one
+                                    && tile_face_sign(scratch.ptr->face_flags) < 0) {
+                                    break;
+                                }
+                                polygon++;
+                                continue;
+                            }
+
+                            /* Other back faces stop on a last flag with a zero skip count.
+                             * Otherwise they step by the low nibble, even when it is zero. */
+                            group_counts = scratch.ptr->group_counts;
+                            if (!(group_counts & LIT_FACES_BEHIND_MASK)
+                                && tile_face_sign(scratch.ptr->face_flags) < 0) {
+                                break;
+                            }
+                            polygon += group_counts & LIT_GROUP_COUNT_MASK;
+                            continue;
+                        }
+
+                        /* With no UV/page word the scratch copy is stale. Read the face itself. */
+                        if (polygon->uv3_flags.parts.group_counts == one && polygon->uv3_flags.parts.flags < 0) {
                             break;
                         }
-                        if (scratch.ptr->packet_limit < (u8 *)packet) {
-                            MapRuntimeState *scene_state;
+                        polygon++;
+                    }
 
-                            render_state->draw_buffer->packetCursor = packet;
-                            scene_state = &map_runtime_state;
-                            if ((scene_state->scene_selector == 0xC) &&
-                                (scene_state->map_index < 0x25 || scene_state->map_index > 0x29)
-                                && (scene_state->map_index != 0x34)) {
-                                draw_empty_map_cell_quads(scratch.ptr->packet_limit);
-                            }
-                            return;
-                        }
-                    }
-                    scratch.ptr->scan.column++;
-                    scratch.ptr->scan.min_x.word += 0x40;
-                    if (scratch.ptr->scan.min_x.word > scratch.ptr->scan.max_x) {
-                        break;
+                    /* Finish the whole model before checking the packet budget. */
+                    if (scratch.ptr->packet_limit < (u8 *)packet) {
+                        finish_town_tiles(render_state, packet, scratch.ptr);
+                        return;
                     }
                 }
+                scratch.ptr->scan.column++;
+                scratch.ptr->scan.min_x.word += TILE_SIZE;
             }
-            scratch.ptr->scan.scan_y += 0x40;
-            for (edge_index = 3; edge_index >= 0; edge_index--) {
-                if (scratch.ptr->scan.edges[edge_index].state > 0) {
-                    scratch.ptr->scan.edges[edge_index].remaining -= 0x40;
-                    if (scratch.ptr->scan.edges[edge_index].remaining <= 0) {
-                        scratch.ptr->scan.edges[edge_index].state = -1;
-                        scratch.ptr->edge_count--;
-                    }
-                }
+
+            scratch.ptr->scan.scan_y += TILE_SIZE;
+            for (edge_index = TOWN_OUTLINE_EDGES - 1; edge_index >= 0; edge_index--) {
+                retire_tile_edge(scratch.ptr, edge_index);
             }
         } while (scratch.ptr->edge_count != 0);
     }
-    render_state->draw_buffer->packetCursor = packet;
-    scene_state_2 = &map_runtime_state;
-    if ((scene_state_2->scene_selector == 0xC) &&
-        (scene_state_2->map_index < 0x25 || scene_state_2->map_index > 0x29)
-        && (scene_state_2->map_index != 0x34)) {
-        draw_empty_map_cell_quads(scratch.ptr->packet_limit);
+    finish_town_tiles(render_state, packet, scratch.ptr);
+}
+
+enum TownEmptyTiles {
+    EMPTY_TILE_BUCKET = GPU_ORDER_DEPTH_BASE + TOWN_TILE_DEPTHS - 1,
+    FULL_TEXTURE_WINDOW_SIZE = 256,
+    EMPTY_TILE_TEXTURE_SIZE = 64,
+    EMPTY_TILE_PAGE = 0x2D,
+    EMPTY_TILE_CLUT = CLUT_ID(16, 471)
+};
+
+static __inline__ void *prepare_empty_tiles(MapQuadScratch *scratch, GameWork *game_work) {
+    MapGrid *grid = &game_work->map;
+    GpuContext *buffer;
+
+    scratch->normal.vz = -ONE;
+    scratch->normal.vx = 0;
+    scratch->normal.vy = 0;
+
+    /* All quads and both texture windows share the last town tile bucket. */
+    buffer = game_work->draw_buffer;
+    scratch->chain_tag = &buffer->orderTag[EMPTY_TILE_BUCKET];
+
+    /* The masks give the last column and row. world_width and world_height measure the full spans. */
+    scratch->x_shift = grid->shiftX;
+    scratch->y_shift = grid->shiftY;
+    scratch->world_width = TILE_SIZE << scratch->x_shift;
+    scratch->world_height = TILE_SIZE << scratch->y_shift;
+    scratch->column_mask = grid->maskX;
+    scratch->row_mask = grid->maskY;
+
+    scratch->uv_scroll = (game_work->frame_counter >> 1) & (EMPTY_TILE_TEXTURE_SIZE - 1);
+    return buffer->packetCursor;
+}
+
+static __inline__ void *queue_tile_window(MapQuadScratch *scratch, DR_MODE *packet, RECT *window) {
+    SetDrawMode(packet, 0, 0, BLEND_ADD, window);
+    AddPrim(scratch->chain_tag, packet);
+    return packet + 1;
+}
+
+static __inline__ void start_empty_tile_edge(MapQuadScratch *scratch, s32 i) {
+    if (scratch->edges[i].state == TOWN_EDGE_WAITING
+        && scratch->edges[i].start_y <= scratch->scan_y) {
+        scratch->edges[i].state = TOWN_EDGE_ACTIVE;
     }
 }
 
-/* Draw textured quads for empty cells in the visible map region. */
-void draw_empty_map_cell_quads(u8 *packet_limit)
-{
-    MapQuadScratch *scratch;
-    GameWork *state;
-    MapGrid *map_bounds;
-    GpuContext *render_state;
-    u16 *cell_table;
-    s32 edge_active;
-    DungeonVertex *vertices;
-    GpuRectBuffer draw_rect;
-    s32 x_shift;
-    s32 y_shift;
-    s32 map_height;
-    s32 bound_x;
-    s32 bound_y;
-    s32 edge_index;
-    s32 cell_x;
-    s32 uv_bottom;
-    s32 min_x;
-    s32 x;
-    s32 row;
-    s32 row_bound;
-    s32 row_base;
-    s32 col_bound;
-    s32 edge_error;
-    s32 shade_factor;
-    s32 cell_index;
-    s32 tri_avg;
-    s32 twice_avg;
-    s32 last_value;
-    u16 bottom_y;
-    s32 uv_scroll;
-    s32 uv_left;
-    s32 uv_right;
-    s32 uv_top;
-    s32 v_scroll;
-    u32 red;
-    SVECTOR *clip_vertices;
-    s32 vertex_z;
-    s32 top_y;
-    s32 coord_copy;
-    u16 cell_id;
+static __inline__ void include_empty_edge_x(MapQuadScratch *scratch, s32 x) {
+    scratch->edge_x = x;
+    if (scratch->edge_x < scratch->min_x) {
+        scratch->min_x = scratch->edge_x;
+    }
+    if (scratch->edge_x > scratch->max_x) {
+        scratch->max_x = scratch->edge_x;
+    }
+}
+
+/* An edge can cross several columns within one row. Include both ends of the step. */
+static __inline__ void include_empty_edge_step(MapQuadScratch *scratch, s32 i) {
+    include_empty_edge_x(scratch, scratch->edges[i].x);
+    scratch->edges[i].error += scratch->edges[i].error_inc;
+    if (scratch->edges[i].error >= 0) {
+        do {
+            scratch->edges[i].x += scratch->edges[i].x_inc;
+            scratch->edges[i].remaining_x -= TILE_SIZE;
+            scratch->edges[i].error -= scratch->edges[i].error_dec;
+        } while (scratch->edges[i].remaining_x > 0 && scratch->edges[i].error >= 0);
+    }
+    include_empty_edge_x(scratch, scratch->edges[i].x);
+}
+
+static __inline__ void retire_empty_tile_edge(MapQuadScratch *scratch, s32 i) {
+    if (scratch->edges[i].state > TOWN_EDGE_WAITING) {
+        scratch->edges[i].remaining -= TILE_SIZE;
+        if (scratch->edges[i].remaining <= 0) {
+            scratch->edges[i].state = TOWN_EDGE_DONE;
+            scratch->edge_count--;
+        }
+    }
+}
+
+/* Pad the span by half a cell. Clamp the source row and keep world Y for projection. */
+static __inline__ void start_empty_tile_row(MapQuadScratch *scratch) {
+    scratch->min_x = (scratch->min_x - TILE_SIZE / 2) & ~(TILE_SIZE - 1);
+    scratch->max_x = (scratch->max_x + TILE_SIZE / 2) & ~(TILE_SIZE - 1);
+
+    scratch->cell_x = scratch->min_x / TILE_SIZE;
+    scratch->row_base = scratch->scan_y / TILE_SIZE;
+    if (scratch->row_base < 0) {
+        scratch->row_base = 0;
+    } else if (scratch->row_base >= scratch->row_mask) {
+        scratch->row_base = scratch->row_mask << scratch->x_shift;
+    } else {
+        scratch->row_base <<= scratch->x_shift;
+    }
+}
+
+/* Repeat the first or last four columns beyond the corresponding side of the grid. */
+static __inline__ s32 is_town_cell_empty(MapQuadScratch *scratch, const u16 *cells) {
+    if (scratch->cell_x < 0) {
+        scratch->cell_index = scratch->row_base + (scratch->cell_x & TOWN_REPEAT_MASK);
+    } else if (scratch->cell_x >= scratch->column_mask) {
+        scratch->cell_index = scratch->row_base + scratch->column_mask
+                           + (scratch->cell_x & TOWN_REPEAT_MASK) - TOWN_REPEAT_MASK;
+    } else {
+        scratch->cell_index = scratch->row_base + scratch->cell_x;
+    }
+
+    /* The slot is only borrowed here. Even a flag alone makes the cell occupied. */
+    scratch->shade = cells[scratch->cell_index];
+    return scratch->shade == 0;
+}
+
+/* Lay out a ground-level square and test the winding of its first three corners. */
+static __inline__ void project_empty_tile_triangle(MapQuadScratch *scratch) {
     u16 vertex_x;
-    u8 *packet;
-    POLY_FT4 *quad;
-    s32 edge_done;
-    u32 *chain_addr;
+    s32 top_y;
+    u16 bottom_y;
+    s32 coord_copy;
+
+    vertex_x = scratch->min_x;
+    top_y = (u16)scratch->scan_y;
+    scratch->vertices[0].z = scratch->vertices[1].z = scratch->vertices[2].z =
+        scratch->vertices[3].z = 0;
+
+    bottom_y = top_y;
+    /* BYTES: Direct stores give the same corners but drop a Y copy and reverse the Y store order. */
+    coord_copy = top_y;
+    top_y = coord_copy;
+    top_y = coord_copy;
+    top_y = coord_copy;
+    coord_copy = vertex_x;
+    vertex_x = coord_copy;
+    vertex_x = coord_copy;
+    vertex_x = coord_copy;
+    coord_copy = 0;
+
+    scratch->vertices[0].x = scratch->vertices[2].x = vertex_x;
+    vertex_x += TILE_SIZE;
+    bottom_y += TILE_SIZE;
+    scratch->vertices[1].x = scratch->vertices[3].x = vertex_x;
+    scratch->vertices[2].y = scratch->vertices[3].y = bottom_y;
+    scratch->vertices[0].y = scratch->vertices[1].y = top_y;
+
+    gte_ldv3(scratch->vertices, &scratch->vertices[1], &scratch->vertices[2]);
+    gte_rtpt();
+    gte_nclip();
+    gte_stopz(&scratch->clip_area);
+}
+
+static __inline__ s32 empty_quad_average(s32 triangle, s32 fourth, s32 bias) {
+    return (triangle + (triangle << 1) + fourth + bias) >> 2;
+}
+
+static __inline__ void finish_empty_tile_projection(MapQuadScratch *scratch, POLY_FT4 *quad) {
+    /* RTPT leaves the third corner's depth cue in IR0. AVSZ3 averages the three depths. */
+    gte_stsxy3_g3(quad);
+    gte_stdp(&scratch->shade);
+    gte_avsz3();
+    gte_stotz(&scratch->depth);
+
+    gte_ldv0(&scratch->vertices[3]);
+    gte_rtps();
+    gte_stsxy(&quad->x3);
+    gte_stdp(&scratch->last_shade);
+    gte_stszotz(&scratch->last_depth);
+
+    /* Round the average depth up and clamp it. Neither average selects the bucket or controls lighting. */
+    scratch->depth = empty_quad_average(scratch->depth, scratch->last_depth, 3);
+    if (scratch->depth >= GPU_ORDER_DEPTH_COUNT) {
+        scratch->depth = GPU_ORDER_DEPTH_COUNT - 1;
+    }
+    scratch->shade = empty_quad_average(scratch->shade, scratch->last_shade, 0);
+}
+
+static __inline__ void finish_empty_tile_packet(MapQuadScratch *scratch, POLY_FT4 *quad) {
+    s32 vertex_z;
+
+    /* Lighting takes its cue from the fourth corner's signed Z, which this pass sets to zero. */
+    gte_ldv0(&scratch->normal);
+    gte_ldrgb(&scratch->color);
+    vertex_z = (s16)scratch->vertices[3].z;
+    gte_ldir0(vertex_z > 0 ? vertex_z << 2 : 0);
+    setlen(quad, GPU_POLY_FT4_LENGTH);
+    gte_ncds_b();
+    gte_strgb(&quad->color.word);
+
+    /* Every two frames the corners' U advances one texel and their V retreats one, modulo the window. V is a
+     * byte, so past scroll 0 it runs down from 256 - scroll to 63 - scroll across the quad. */
+    quad->u0 = quad->u2 = scratch->uv_scroll;
+    quad->u1 = quad->u3 = scratch->uv_scroll + EMPTY_TILE_TEXTURE_SIZE - 1;
+    quad->v0 = quad->v1 = -scratch->uv_scroll;
+    quad->v2 = quad->v3 = EMPTY_TILE_TEXTURE_SIZE - 1 - scratch->uv_scroll;
+    quad->tpage = EMPTY_TILE_PAGE;
+    quad->clut = EMPTY_TILE_CLUT;
+
+    quad->color.c.r >>= 1;
+    quad->color.c.g >>= 1;
+    quad->color.c.b >>= 1;
+}
+
+/* Scan the camera footprint again to fill empty town cells with half-bright, scrolling quads. */
+void draw_empty_map_cell_quads(u8 *packet_limit) {
+    MapQuadScratch *scratch;
+    GameWork *game_work;
+    u16 *cell_table;
+    GpuRectBuffer window;
+    void *packet;
 
     scratch = (MapQuadScratch *)0x1F800000;
+    game_work = &g_game_work;
+    packet = prepare_empty_tiles(scratch, game_work);
+    scratch->color = game_work->view.tint.word;
 
-    scratch->normal.vz = -0x1000;
+    /* The GPU follows the links in reverse insertion order. This full window comes after the quads. */
+    window.words[0] = 0;
+    window.words[1] = RECT_WORD(FULL_TEXTURE_WINDOW_SIZE, FULL_TEXTURE_WINDOW_SIZE);
+    cell_table = game_work->map.cells;
+    packet = queue_tile_window(scratch, packet, &window.rect);
 
-    state = &g_game_work;
-    map_bounds = &state->map;
-    scratch->normal.vx = 0;
-    scratch->normal.vy = 0;
-    render_state = g_game_work.draw_buffer;
-    x_shift = map_bounds->shiftX;
-    y_shift = map_bounds->shiftY;
-    chain_addr = &render_state->orderTag[527];
-    scratch->chain_tag = chain_addr;
-    scratch->y_shift = y_shift;
-    scratch->x_shift = x_shift;
-    scratch->world_width = 0x40 << x_shift;
-    bound_x = map_bounds->maskX;
-    bound_y = map_bounds->maskY;
-    uv_scroll = (state->frame_counter >> 1) & 0x3F;
-    map_height = 0x40 << y_shift;
-    scratch->world_height = map_height;
-    scratch->column_mask = bound_x;
-    scratch->row_mask = bound_y;
-    scratch->uv_scroll = uv_scroll;
-
-    packet = render_state->packetCursor;
-    scratch->color = state->view.tint.word;
-    draw_rect.words[0] = 0;
-    draw_rect.words[1] = RECT_WORD(0x100, 0x100);
-    cell_table = state->map.cells;
-    SetDrawMode(packet, 0, 0, 0x20, &draw_rect.rect);
-    AddPrim(scratch->chain_tag, packet);
-    packet += sizeof(DR_MODE);
-    scratch->edge_count = 4;
-    clip_vertices = g_game_work.view.outline;
-    scratch->scan_y =
-        init_polygon_edges(clip_vertices,
-                      scratch->edges,
-                      &scratch->edge_count);
+    /* Reuse the model pass outline. Only nonhorizontal edges contribute to the scan. */
+    scratch->edge_count = TOWN_OUTLINE_EDGES;
+    scratch->scan_y = init_polygon_edges(game_work->view.outline, scratch->edges, &scratch->edge_count);
 
     if (scratch->edge_count != 0) {
-        edge_active = 1;
-        vertices = scratch->vertices;
+        s32 edge_index;
+
         do {
-            for (edge_index = 3; edge_index >= 0; edge_index--) {
-                if ((scratch->edges[edge_index].state == 0) &&
-                    (scratch->edges[edge_index].start_y <= scratch->scan_y)) {
-                    scratch->edges[edge_index].state = edge_active;
-                }
+            /* Activate waiting edges before collecting this row's span. */
+            for (edge_index = TOWN_OUTLINE_EDGES - 1; edge_index >= 0; edge_index--) {
+                start_empty_tile_edge(scratch, edge_index);
             }
 
-            scratch->min_x = 0x7FFF;
-            scratch->max_x = -0x7FFF;
-            for (edge_index = 3; edge_index >= 0; edge_index--) {
-                if (scratch->edges[edge_index].state > 0) {
-                    x = scratch->edges[edge_index].x;
-                    scratch->edge_x = x;
-                    if (x < scratch->min_x) {
-                        scratch->min_x = x;
-                    }
-                    x = scratch->edge_x;
-                    if (scratch->max_x < x) {
-                        scratch->max_x = x;
-                    }
-                    edge_error = scratch->edges[edge_index].error + scratch->edges[edge_index].error_inc;
-                    scratch->edges[edge_index].error = edge_error;
-                    if (edge_error >= 0) {
-                        do {
-                            scratch->edges[edge_index].x += scratch->edges[edge_index].x_inc;
-                            scratch->edges[edge_index].remaining_x -= 0x40;
-                            scratch->edges[edge_index].error -= scratch->edges[edge_index].error_dec;
-                        } while ((scratch->edges[edge_index].remaining_x > 0) &&
-                                 (scratch->edges[edge_index].error >= 0));
-                    }
-                    x = scratch->edges[edge_index].x;
-                    scratch->edge_x = x;
-                    if (x < scratch->min_x) {
-                        scratch->min_x = x;
-                    }
-                    x = scratch->edge_x;
-                    if (scratch->max_x < x) {
-                        scratch->max_x = x;
-                    }
+            scratch->min_x = TOWN_X_EXTREME_SENTINEL;
+            scratch->max_x = -TOWN_X_EXTREME_SENTINEL;
+            for (edge_index = TOWN_OUTLINE_EDGES - 1; edge_index >= 0; edge_index--) {
+                if (scratch->edges[edge_index].state > TOWN_EDGE_WAITING) {
+                    include_empty_edge_step(scratch, edge_index);
                 }
             }
+            start_empty_tile_row(scratch);
 
-            scratch->min_x =
-                (scratch->min_x - 0x20) & ~0x3F;
-            scratch->max_x =
-                (scratch->max_x + 0x20) & ~0x3F;
-            min_x = scratch->min_x;
-            if (min_x < 0) {
-                min_x += 0x3F;
-            }
-            row = scratch->scan_y;
-            scratch->cell_x = min_x >> 6;
-            if (row < 0) {
-                row += 0x3F;
-            }
-            row >>= 6;
-            scratch->row_base = row;
-            if (row < 0) {
-                scratch->row_base = 0;
-            } else {
-                row_bound = scratch->row_mask;
-                if (row >= row_bound) {
-                    row_base = row_bound << scratch->x_shift;
-                } else {
-                    row_base = row << scratch->x_shift;
-                }
-                scratch->row_base = row_base;
-            }
+            /* Project empty cells and emit a quad only for strictly positive projected area. */
+            while (scratch->min_x <= scratch->max_x) {
+                if (is_town_cell_empty(scratch, cell_table)) {
+                    project_empty_tile_triangle(scratch);
+                    if (scratch->clip_area > 0) {
+                        POLY_FT4 *quad = packet;
+                        u8 *packet_end;
 
-            edge_index = 3;
-            if (scratch->min_x <= scratch->max_x) {
-                do {
-                    cell_x = scratch->cell_x;
-                    if (cell_x < 0) {
-                        cell_index = scratch->row_base;
-                        cell_x &= 3;
-                        cell_index += cell_x;
-                        scratch->cell_index = cell_index;
-                    } else {
-                        col_bound = scratch->column_mask;
-                        if (cell_x >= col_bound) {
-                            cell_index = scratch->row_base;
-                            cell_x &= 3;
-                            cell_index += col_bound;
-                            cell_index += cell_x;
-                            cell_index -= 3;
-                            scratch->cell_index = cell_index;
-                        } else {
-                            cell_index = scratch->row_base;
-                            cell_index += cell_x;
-                            scratch->cell_index = cell_index;
+                        finish_empty_tile_projection(scratch, quad);
+                        finish_empty_tile_packet(scratch, quad);
+                        addPrim(scratch->chain_tag, quad);
+                        packet = quad + 1;
+
+                        /* Equality still permits another quad. Overrun skips the rest of the scan. */
+                        packet_end = packet;
+                        if (packet_limit < packet_end) {
+                            goto done;
                         }
                     }
-                    cell_id = cell_table[scratch->cell_index];
-                    scratch->shade = cell_id;
-                    if (cell_id == 0) {
-                        vertex_x = scratch->min_x;
-                        top_y = (u16) scratch->scan_y;
-                        scratch->vertices[0].z = scratch->vertices[1].z = scratch->vertices[2].z =
-                            scratch->vertices[3].z = 0;
-                        bottom_y = top_y;
-                        coord_copy = top_y;
-                        top_y = coord_copy;
-                        top_y = coord_copy;
-                        top_y = coord_copy;
-                        coord_copy = vertex_x;
-                        vertex_x = coord_copy;
-                        vertex_x = coord_copy;
-                        vertex_x = coord_copy;
-                        coord_copy = 0;
-                        scratch->vertices[0].x = scratch->vertices[2].x = vertex_x;
-                        vertex_x += 0x40;
-                        bottom_y += 0x40;
-                        scratch->vertices[1].x = scratch->vertices[3].x = vertex_x;
-                        scratch->vertices[2].y = scratch->vertices[3].y = bottom_y;
-                        scratch->vertices[0].y = scratch->vertices[1].y = top_y;
-
-                        gte_ldv3(vertices, &scratch->vertices[1], &scratch->vertices[2]);
-                        gte_rtpt();
-                        gte_nclip();
-                        gte_stopz(&scratch->clip_area);
-                        if (scratch->clip_area > 0) {
-                            quad = (POLY_FT4 *)packet;
-                            gte_stsxy3_g3(packet);
-                            gte_stdp(&scratch->shade);
-                            gte_avsz3();
-                            gte_stotz(&scratch->depth);
-                            gte_ldv0(&scratch->vertices[3]);
-                            gte_rtps();
-                            gte_stsxy(&quad->x3);
-                            gte_stdp(&scratch->last_shade);
-                            gte_stszotz(&scratch->last_depth);
-
-                            tri_avg = scratch->depth;
-                            last_value = scratch->last_depth;
-                            twice_avg = tri_avg << 1;
-                            scratch->depth =
-                                (tri_avg + twice_avg + last_value + 3) >> 2;
-                            if (scratch->depth >= GPU_ORDER_DEPTH_COUNT) {
-                                scratch->depth = 0x1DF;
-                            }
-                            tri_avg = scratch->shade;
-                            last_value = scratch->last_shade;
-                            twice_avg = tri_avg << 1;
-                            scratch->shade =
-                                (tri_avg + twice_avg + last_value) >> 2;
-
-                            gte_ldv0(&scratch->normal);
-                            gte_ldrgb(scratch);
-                            vertex_z = scratch->vertices[3].z;
-                            vertex_z = (s16)vertex_z;
-                            shade_factor = 0;
-                            if (vertex_z > 0) {
-                                shade_factor = vertex_z << 2;
-                            }
-                            gte_ldir0(shade_factor);
-                            setlen(quad, GPU_POLY_FT4_LENGTH);
-                            gte_ncds_b();
-                            gte_strgb(&quad->r0);
-
-                            uv_left = (u8)scratch->uv_scroll;
-                            quad->u0 = quad->u2 = uv_left;
-                            uv_right = (u8)scratch->uv_scroll + 0x3F;
-                            quad->u1 = quad->u3 = uv_right;
-                            uv_top = -(u8)scratch->uv_scroll;
-                            red = quad->r0;
-                            quad->v0 = quad->v1 = uv_top;
-                            v_scroll = (u8)scratch->uv_scroll;
-                            quad->tpage = 0x2D;
-                            quad->clut = CLUT_ID(16, 471);
-                            quad->r0 = red >> 1;
-                            quad->g0 >>= 1;
-                            uv_bottom = 0x3F - v_scroll;
-                            quad->v2 = quad->v3 = uv_bottom;
-                            quad->b0 >>= 1;
-                            addPrim(scratch->chain_tag, packet);
-                            packet += sizeof(POLY_FT4);
-                            if (packet_limit < packet) {
-                                goto done;
-                            }
-                        }
-                    }
-                    scratch->cell_x += 1;
-                    scratch->min_x += 0x40;
-                    if (scratch->max_x < scratch->min_x) {
-                        break;
-                    }
-                } while (1);
-            }
-
-            edge_index = 3;
-            edge_done = -1;
-            scratch->scan_y += 0x40;
-            while (edge_index >= 0) {
-                if (scratch->edges[edge_index].state > 0) {
-                    scratch->edges[edge_index].remaining -= 0x40;
-                    if (scratch->edges[edge_index].remaining <= 0) {
-                        scratch->edges[edge_index].state = edge_done;
-                        scratch->edge_count -= 1;
-                    }
                 }
-                edge_index--;
+                scratch->cell_x++;
+                scratch->min_x += TILE_SIZE;
             }
-            edge_index = 3;
+
+            /* A scanned edge leaves the count after its last row. */
+            scratch->scan_y += TILE_SIZE;
+            for (edge_index = TOWN_OUTLINE_EDGES - 1; edge_index >= 0; edge_index--) {
+                retire_empty_tile_edge(scratch, edge_index);
+            }
         } while (scratch->edge_count != 0);
     }
 
 done:
-    draw_rect.words[1] = RECT_WORD(0x40, 0x40);
-    draw_rect.words[0] = 0;
-    SetDrawMode(packet, 0, 0, 0x20, &draw_rect.rect);
-    AddPrim(scratch->chain_tag, packet);
-    packet += sizeof(DR_MODE);
-    state->draw_buffer->packetCursor = packet;
+    /* Prepend the window of the tile texture on every exit, even if no quad was drawn. */
+    window.words[1] = RECT_WORD(EMPTY_TILE_TEXTURE_SIZE, EMPTY_TILE_TEXTURE_SIZE);
+    window.words[0] = 0;
+    packet = queue_tile_window(scratch, packet, &window.rect);
+    game_work->draw_buffer->packetCursor = packet;
 }

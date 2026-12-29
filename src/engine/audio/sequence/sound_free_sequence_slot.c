@@ -3,7 +3,8 @@
 #include "engine/util.h"
 #include "slus/data.h"
 
-/* Resets a sound sequence slot to its free/default state. */
+/* Frees a sequence slot and restores its full gains, after resetting the sequence tracks and channels that all slots
+ * share. */
 void sound_free_sequence_slot(s32 slot_id)
 {
     s16 slot_index;

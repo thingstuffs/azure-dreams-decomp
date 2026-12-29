@@ -6,7 +6,7 @@
 #include "sdk/libgpu_types.h"
 #include "town/menu.h"
 
-/* Outputs two-byte character codes, advancing the position by two per character. */
+/* Draws a string of two-byte characters by copying their glyphs within VRAM, moving 2 units right in X for each. */
 void draw_vram_glyph_text(u8 *text, s16 start_x, s16 y) {
     RECT glyph;
     s16 x;

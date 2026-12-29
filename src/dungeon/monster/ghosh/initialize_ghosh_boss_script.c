@@ -7,42 +7,41 @@
 #include "shared/action_log_codes.h"
 #include "dungeon/level/floor_flags.h"
 
-/* Activate the boss script and reset the two linked entries.
- * Copy the first word without assuming alignment, then point the log
- * at the original byte stream for subsequent reads.
+/* Starts Selfi's script and log playback, turns on player survival and unlinks the familiars. Copy the first word
+ * without assuming alignment; later reads use the original bytes.
  */
 void start_selfi_scene_and_unlink_familiars(void)
 {
-    GameState *state_page;
-    s32 entry_index;
-    ActorRecord *state_data;
-    ObjectNodeHeader *entry_header;
+    GameState *game;
+    s32 familiar_index;
+    ActorRecord *boss_actor;
+    ObjectNodeHeader *familiar_node;
 
     ghosh_command_stream = ghosh_boss_default_command_stream;
-    state_data = NODE_BODY(ghosh_boss_node);
+    boss_actor = NODE_BODY(ghosh_boss_node);
     ghosh_command_ticks = 0;
 
-    state_data->tail.scratch.ghosh_boss.script_active = 1;
-    state_data->tail.scratch.ghosh_boss.boss_active = 1;
+    boss_actor->tail.scratch.ghosh_boss.script_active = 1;
+    boss_actor->tail.scratch.ghosh_boss.boss_active = 1;
 
     __builtin_memcpy(GAME_STATE->log.entries, ghosh_boss_script_log_data, sizeof ghosh_boss_script_log_data);
 
-    state_page = GAME_STATE;
+    game = GAME_STATE;
     dungeon_floor_flags |= FLOOR_PLAYER_SURVIVES;
-    state_page->log.head.cursor = 0;
-    state_page->log.head.repeat = 0;
-    state_page->log.head.write_index = 0;
-    state_page->log.data = ghosh_boss_script_log_data;
-    state_page->log.head.flags = (state_page->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
+    game->log.head.cursor = 0;
+    game->log.head.repeat = 0;
+    game->log.head.write_index = 0;
+    game->log.data = ghosh_boss_script_log_data;
+    game->log.head.flags = (game->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
 
-    for (entry_index = 0; entry_index < 2; entry_index++) {
-        ActorRecord *entry = dungeon_player_actor->tail.player.familiars[entry_index];
+    for (familiar_index = 0; familiar_index < 2; familiar_index++) {
+        ActorRecord *familiar = dungeon_player_actor->tail.player.familiars[familiar_index];
 
-        if (entry != 0) {
-            clear_actor_pending_update_markers(entry);
-            unlink_entity_node(dungeon_player_actor->tail.player.familiars[entry_index]);
-            entry_header = NODE_HEADER(dungeon_player_actor->tail.player.familiars[entry_index]);
-            *(u32 *)&entry_header->update_callback |= NODE_CALLBACK_RUNS;
+        if (familiar != 0) {
+            clear_actor_pending_update_markers(familiar);
+            unlink_entity_node(dungeon_player_actor->tail.player.familiars[familiar_index]);
+            familiar_node = NODE_HEADER(dungeon_player_actor->tail.player.familiars[familiar_index]);
+            *(u32 *)&familiar_node->update_callback |= NODE_CALLBACK_RUNS;
         }
     }
 }

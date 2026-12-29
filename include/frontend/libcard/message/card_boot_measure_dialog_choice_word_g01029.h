@@ -1,6 +1,6 @@
 #ifndef FRONTEND_LIBCARD_MESSAGE_CARD_BOOT_MEASURE_DIALOG_CHOICE_WORD_G01029_H
 #define FRONTEND_LIBCARD_MESSAGE_CARD_BOOT_MEASURE_DIALOG_CHOICE_WORD_G01029_H
-/* card boot measure dialog choice word g01029. Shared declarations. */
+/* The builder of the highlight packet of a dialog choice. */
 
 #include "common.h"
 #include "frontend/libcard/message.h"
@@ -11,6 +11,6 @@
 #include "slus.h"
 #include "engine/text.h"
 
-ColorCommand *card_boot_build_choice_highlight_packet(CardMessageDialogBody *dialog, ColorCommand *packet, s32 slot_index);
+ColorCommand *card_boot_build_choice_highlight_packet(CardMessageDialogBody *dialog, ColorCommand *packet, s32 glyph_count);
 
 #endif

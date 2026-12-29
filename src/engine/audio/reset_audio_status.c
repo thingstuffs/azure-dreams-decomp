@@ -5,7 +5,7 @@
 #include "engine/audio/data.h"
 #include "slus.h"
 
-/* Initialize the state record's values and two counters. */
+/* Set a sound task's ramp level and mode to their defaults, clear its fade mode and set both fade steps to 10. */
 void initialize_audio_ramp_defaults(SoundTask *task) {
     task->ramp_level = 0x80;
     task->ramp_mode = SOUND_FADE_DONE;

@@ -24,15 +24,13 @@ ItemMenuPart **rebuild_pointer_pool(void **buffer_slot, s32 entry_count, s32 cle
             entries = 0;
         } else {
             for (bank = 0; *buffer_slot != 0; bank++) {
-                banks.parts[bank] = (ItemMenuPart *)*buffer_slot;
-                buffer_slot++;
+                banks.parts[bank] = *buffer_slot++;
             }
             if (alloc_buffer_array(buffer_slot, ((u32) entry_count >> 4) + 1) == 0) {
                 entries = 0;
             } else {
                 for (bank = 0; *buffer_slot != 0; bank++) {
-                    banks.positions[bank] = (ItemMenuPartPosition *)*buffer_slot;
-                    buffer_slot++;
+                    banks.positions[bank] = *buffer_slot++;
                 }
                 if (entry_count > 0) {
                     s32 entry_index = 0;

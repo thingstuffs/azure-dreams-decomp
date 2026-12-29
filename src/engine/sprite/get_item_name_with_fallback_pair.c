@@ -6,13 +6,13 @@
 #include "town/map.h"
 
 
-/* Choose the fallback pair and submit the item name. */
+/* Choose a fallback pair based on the required building slots and submit the item description or its fallback. */
 void submit_item_description_by_building_slots(struct DungeonItemEntry *item)
 {
-    int check_result = check_required_building_slots();
+    int has_required_slots = check_required_building_slots();
     char **selected_array;
 
-    if (check_result) {
+    if (has_required_slots) {
         selected_array = item_text_checked_fallback_pair;
     } else {
         selected_array = item_text_default_fallback_pair;

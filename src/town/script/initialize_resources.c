@@ -14,7 +14,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/timed_stream.h"
 #include "town/data.h"
-/* Initialize town resources and configure the scene. */
+/* Play JO001, enable the display and load the town resources. Reserve characters 6 and 3 and sequence 0x27. */
 void play_movie_and_load_town(void)
 {
     CdReadCommand *resource_data;
@@ -27,5 +27,5 @@ void play_movie_and_load_town(void)
     find_or_load_runtime_resource_key(&town_init_runtime_resource_key_b);
     reserve_twch_load(6);
     reserve_twch_load(3);
-    town_seq_reserve(0x27, 0x200);
+    town_seq_reserve(0x27, AUDIO_PLAY_SEQUENCE);
 }

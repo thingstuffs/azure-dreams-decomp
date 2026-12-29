@@ -5,8 +5,8 @@
 
 /* Pass the shop window and its selected entry to set_shop_slot_colors. */
 void apply_shop_object_slot_colors(ObjectNodeHeader *node) {
-    ShopWindow *data;
+    ShopWindow *window;
 
-    data = NODE_BODY(node);
-    set_shop_slot_colors(data, data->selected_entry);
+    window = NODE_BODY(node);
+    set_shop_slot_colors(window, window->selected_entry);
 }

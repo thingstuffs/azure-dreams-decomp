@@ -8,12 +8,12 @@
 #include "town/scene/event_lookup_data.h"
 
 
-// Returns the applied entry position result while F_oyako_genka is set, or zero otherwise.
-void *select_response_if_oyako_genka(SceneObjectSet *firstInput, s32 unusedInput, s32 secondInput) {
+// If F_oyako_genka is set, update the entry flags and return the selected Cherrl house response. Otherwise return zero.
+void *select_response_if_oyako_genka(SceneObjectSet *set, s32 unusedInput, s32 person_id) {
     void *result;
 
     if (get_script_flag_mask(F_oyako_genka) != 0) {
-        result = update_entry_flags_and_get_response(&cherrl_house_oyako_genka_response_entries, scene_state_required_flags, firstInput, secondInput);
+        result = update_entry_flags_and_get_response(cherrl_house_oyako_genka_response_entries, scene_state_required_flags, set, person_id);
     } else {
         result = 0;
     }

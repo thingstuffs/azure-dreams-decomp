@@ -4,6 +4,6 @@
 
 
 /* Returns the address of home_return_entry_data_a. */
-s32 *get_scene_entry_data_a(void) {
+s32 *get_home_return_entry_data_a(void) {
     return &home_return_entry_data_a;
 }

@@ -32,6 +32,6 @@ typedef struct DriftingEffect {
 } DriftingEffect;
 
 void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void update_drifting_effect(DriftingEffect *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_drifting_effect(DriftingEffect *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 #endif

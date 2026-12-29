@@ -13,7 +13,7 @@
 
 /* Creates a blinking copy of Beldo's sprite with the encounter's frames, offset from the player's position in Y. */
 void create_secondary_encounter_object(void) {
-    s32 data_index;
+    s32 table_index;
     ObjectPosition *position;
     SpriteFrameState *source_data;
     SpriteFrameState *render_data;
@@ -31,9 +31,9 @@ void create_secondary_encounter_object(void) {
         render_data->flags =
             (render_data->flags & ~SPRITE_HIDDEN) | SPRITE_DOUBLE_OFFSETS;
         register_node(object, project_sprite_chain);
-        data_index = *(&encounter_overlay_work[0x3A80]);
+        table_index = *(&encounter_overlay_work[0x3A80]);
         render_data->frameTable = encounter_overlay_work + 0x3A80;
-        select_sprite_entry(render_data, data_index, 0);
+        select_sprite_entry(render_data, table_index, 0);
         render_data->depth_bias = 6;
         render_data->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         position = object->position;

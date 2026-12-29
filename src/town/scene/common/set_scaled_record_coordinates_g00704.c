@@ -1,4 +1,3 @@
-/* Set scaled record coordinates. */
 #include "town/scene/set_scaled_record_coordinates_g00704.h"
 #include "town/scene.h"
 #include "shared/town_root.h"
@@ -14,11 +13,11 @@ void set_scaled_record_coordinates(s32 unused, s32 x, s32 y) {
 /* Stores (value + 1) * 16 in the scene position's script_var_0. */
 void set_scene_var_zero_from_step(s32 value)
 {
-    TownPositionState *value_ptr = town_scene_root->position;
-    value_ptr->script_var_0 = (value + 1) * 0x10;
+    TownPositionState *position = town_scene_root->position;
+    position->script_var_0 = (value + 1) * 0x10;
 }
 
-/* Set the position from coordinates scaled by 64 and the selected entry offsets. */
+/* Sets the position to the center of tile (x, y), counted from the current building's origin. */
 void set_position_from_tile_and_entry_offsets(s32 unused, u32 x, u32 y)
 {
     TownResourceContext *root = town_scene_root;
@@ -38,13 +37,13 @@ void set_position_from_tile_and_entry_offsets(s32 unused, u32 x, u32 y)
     dest->y = y + y_offset;
 }
 
-/* Stores two values scaled by 32 in the current record's auxiliary data. */
-void set_position_from_half_tiles(s32 unused, s32 value_04, s32 value_08) {
-    town_scene_root->position->x = value_04 << 5;
-    town_scene_root->position->y = value_08 << 5;
+/* Sets the town position to the given half-tile coordinates: x and y times 32. */
+void set_position_from_half_tiles(s32 unused, s32 half_tile_x, s32 half_tile_y) {
+    town_scene_root->position->x = half_tile_x << 5;
+    town_scene_root->position->y = half_tile_y << 5;
 }
 
-/* Set position coordinates to the selected entry's offsets plus scaled x and y. */
+/* Sets the script position to the building's origin plus 32 units for each x and y. */
 void set_scene_xy_from_building_origin(s32 unused, s32 x, s32 y)
 {
     TownResourceContext *root = town_scene_root;

@@ -10,7 +10,8 @@
 #include "slus.h"
 #include "engine/graphics/image_scratch.h"
 
-/* Initializes frame data and ordering tables, then enables display output. */
+/* Reset scene nodes, frame callbacks, packet storage and ordering tables. Enable the display and schedule scene
+ * resource loading. */
 void reset_scene_and_begin_resource_loading(void)
 {
     GpuContext *frame_data;

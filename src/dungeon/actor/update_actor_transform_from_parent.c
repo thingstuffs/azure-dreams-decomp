@@ -20,7 +20,8 @@
 
 
 
-/* Updates the actor's position and facing relative to its parent. */
+/* Follow the carrier's attachment point and turn with the carrier. Begin a throw when flagged or look for a place to
+ * set the actor down when released. */
 s32 update_carried_actor(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_body) {
 
     SVECTOR offset;
@@ -41,7 +42,7 @@ s32 update_carried_actor(ActorRecord *body, ObjectPosition *position, SpriteFram
     SpriteFrameState *parent_data;
     ObjectPosition *parent_position;
     void *parent_body;
-    ActorRecord *parent_rotation;
+    ActorRecord *carrier;
 
     sprite->depth_bias = 0;
     phase = body->action_phase;
@@ -112,10 +113,10 @@ s32 update_carried_actor(ActorRecord *body, ObjectPosition *position, SpriteFram
         body->height_offset.parts.high = ((parent_position->z.w.i + offset.vz) - parent_height) + 8;
         sprite->depth_bias = 0x10;
         actor_body->creature.state_flags |= ACTOR_REFRESH_GROUND;
-        parent_rotation = actor_body->creature.target;
+        carrier = actor_body->creature.target;
         prev_parent_angle = actor_body->creature.movement_facing;
-        parent_angle_raw = parent_rotation->creature.facing;
-        parent_angle = parent_rotation->creature.facing;
+        parent_angle_raw = carrier->creature.facing;
+        parent_angle = carrier->creature.facing;
         angle = (u16)actor_body->creature.facing - (prev_parent_angle - parent_angle);
         actor_body->creature.movement_facing = parent_angle_raw;
         actor_body->creature.facing = angle;

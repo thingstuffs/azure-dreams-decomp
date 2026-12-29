@@ -7,7 +7,7 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 
-/* One of the six resident sprite resource slots.  register_sprite_resource and register_and_upload_sprite_resource
+/* One of the six resident sprite resource slots.  register_and_upload_three_slot_sprite_resource and register_and_upload_sprite_resource
  * store the loaded resource block (the get_sprite_resource_slot_buffer block that get_resource_block_index_from_address
  * maps back to the slot index) and its type id; the purge passes set bit 0 of flags, clear_marked_slot_entries zeroes
  * marked slots, retain_sprite_resource_in_cache clears the mark and find_free_sprite_resource_slot looks for an empty
@@ -23,7 +23,7 @@ extern SpriteResourceSlot sprite_resource_slots[6];
 union CommandSlot;
 struct ItemMenuPart;
 union StorageVector;
-void set_menu_part_vectors(struct ItemMenuPart **entries, union StorageVector *value, s32 count);
+void set_menu_part_vectors(struct ItemMenuPart **entries, union StorageVector *vector, s32 count);
 
 struct SpritePartList;
 struct SpriteFrameState;
@@ -41,7 +41,7 @@ void flush_sprite_resource_slots(void);
 /* sprite_resource_slots.c */
 s32 find_free_sprite_resource_slot(void);
 
-s32 find_sprite_resource_slot_by_id(s32 slot_id);
+s32 find_sprite_resource_slot_by_id(s32 resource_id);
 
 /* set_palette_stp_bits.c */
 void set_palette_stp_bits(u16 *palette, s32 groupCount, s32 contiguousMode);
@@ -53,13 +53,13 @@ void mark_sprite_resource_for_purge(s16 lookup_key);
 void mark_sprite_resources_for_purge(void);
 
 /* offset_sprite_part_chains.c */
-void offset_sprite_part_chains(struct SpritePartList *entries, u16 flagged_x_offset, u16 y_offset, u16 x_offset);
+void offset_sprite_part_chains(struct SpritePartList *entries, u16 flagged_tpage_offset, u16 clut_offset, u16 tpage_offset);
 
 /* prepare_uncached_sprite_resource.c */
 SpriteBundle *prepare_uncached_sprite_resource(s16 entity_index);
 
 /* queue_sprite_resource_in_free_slot.c */
-s32 queue_sprite_resource_in_free_slot(s32 value);
+s32 queue_sprite_resource_in_free_slot(s32 resource_id);
 
 /* queue_sprite_resource_slot_reads.c */
 void queue_sprite_resource_slot_reads(int slot_index, int value);
@@ -73,7 +73,7 @@ s32 get_actor_element_index(struct ActorRecord *actor);
 s32 relocate_sprite_metadata_pointers(SpriteBundle *bundle);
 
 /* retain_sprite_resource_in_cache.c */
-s32 retain_sprite_resource_in_cache(s16 slot_id);
+s32 retain_sprite_resource_in_cache(s16 resource_id);
 
 /* upload_resource_queue_tiles.c */
 SpriteBundle **load_and_publish_texture_resource_pair(int resource_id);
@@ -81,7 +81,7 @@ void upload_resource_queue_tiles(u32 unused_state);
 void prepare_resource_queue_sprites(void);
 
 /* select_indirect_table_entry.c */
-void set_sprite_group_frame(SpriteFrameState *state_data, s16 table_index, s16 entry_index);
+void set_sprite_group_frame(SpriteFrameState *sprite, s16 table_index, s16 entry_index);
 
 /* texture_build_a_byte_two_color_swapped_pattern_blocks_returns_base.c */
 struct RECT;

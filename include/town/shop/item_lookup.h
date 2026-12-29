@@ -8,8 +8,8 @@ struct ObjectPosition;
 struct SpriteFrameState;
 struct MovingCollider;
 struct TownObjectRecord;
-int pick_up_item_if_inventory_has_room(struct TownObjectRecord *object, struct MovingCollider *unused_collider, struct ObjectPosition *motion,
-                                struct SpriteFrameState *sprite, int *work);
+int pick_up_item_if_inventory_has_room(struct TownObjectRecord *object, struct MovingCollider *unused_collider, struct ObjectPosition *unused_motion,
+                                struct SpriteFrameState *unused_sprite, int *unused_work);
 DungeonItemEntry *find_carried_item(int item_id, int item_kind);
 s32 sarch_koyaw_free(void);
 
@@ -17,5 +17,6 @@ int find_slot_index_by_address(DungeonItemEntry *target, DungeonItemEntry *slots
 
 /* TownSlotSnapshot (the 84-byte encoded slot snapshot) is declared in shared/game_state.h. */
 extern TownSlotSnapshot town_slot_snapshot;
+s32 func_800B0718(void);
 
 #endif

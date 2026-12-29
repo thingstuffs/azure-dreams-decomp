@@ -20,9 +20,7 @@
 
 
 #include "dungeon/actor/active_action_data.h"
-void update_actor_scripts_and_motion(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite_in);
-
-/* Creates and initializes an entity at the center of the specified tile. */
+void update_actor_scripts_and_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 
 #include "shared/dir_step.h"
 #include "shared/tile_object.h"

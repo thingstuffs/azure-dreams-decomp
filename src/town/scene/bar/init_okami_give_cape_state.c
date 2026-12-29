@@ -16,11 +16,11 @@
 
 /* If the player carries the Blue Cape, sets up Okami's cape event: sets its flags and makes it the default script. */
 void init_okami_give_cape_state(void) {
-    s32 resource_id;
+    s32 cape_index;
 
-    resource_id = find_carried_item_index(ITEM_KIND_TOWN_ITEM, ITEM_BLUE_CAPE);
-    if (resource_id != -1) {
-        remove_carried_item_and_compact_list(resource_id);
+    cape_index = find_carried_item_index(ITEM_KIND_TOWN_ITEM, ITEM_BLUE_CAPE);
+    if (cape_index != -1) {
+        remove_carried_item_and_compact_list(cape_index);
         set_script_flag_bit(F_sbs32_pad02);
         set_script_flag_bit(F_sbs32_pad03);
         set_script_flag_bit(F_sbs32_pad04);

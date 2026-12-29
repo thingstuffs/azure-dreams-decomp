@@ -26,7 +26,7 @@ void advance_actor_along_queued_path(ActorRecord *body, ObjectPosition *unused_p
     s32 new_x;
     s32 new_y;
     s32 occupancy_mask;
-    s32 remaining_offset;
+    s32 ground_height;
 
     if ((s8)actor->creature.movement_queue_state <= 0) {
         return;
@@ -42,8 +42,8 @@ void advance_actor_along_queued_path(ActorRecord *body, ObjectPosition *unused_p
 
     if (sprite->tile_x == actor->creature.path_x[actor->creature.action_param]
         && sprite->tile_y == actor->creature.path_y[actor->creature.action_param]) {
-        remaining_offset = (u16)actor->creature.ground_height; body->height_offset.parts.high += 0x20;
-        actor->creature.ground_height = remaining_offset - 0x20;
+        ground_height = (u16)actor->creature.ground_height; body->height_offset.parts.high += 0x20;
+        actor->creature.ground_height = ground_height - 0x20;
         actor->creature.action_param++;
     } else {
         old_x = sprite->tile_x;

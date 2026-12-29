@@ -9,6 +9,9 @@
 #include "town/scene/score_sprite_data.h"
 #include "town/scene/object/menu_visual_data.h"
 #include "town/devkit/old_minigame_imports.h"
+#include "town/scene/motion.h"
+
+enum { TAKO_TEXT_LABELS = 0 };
 
 
 
@@ -18,20 +21,20 @@
 s32 old_tako_initialize(void)
 {
     RootPair roots[2];
-    TownScoreCounterBody *base;
+    TakoMinigameState *controller;
     ObjectNodeHeader *obj;
     s32 label_y;
-    RisingScorePanel *panel;
+    TakoChildBody *target;
     TextGlyphBody *label;
     MenuLineBody *fade;
     u8 *copy_src;
     s32 i;
     s32 scale;
     s32 y;
-    u8 value;
+    u8 text_char;
 
-    base = 0;
-    roots[0] = old_tako_score_labels;
+    controller = 0;
+    roots[TAKO_TEXT_LABELS] = old_tako_score_labels;
     roots[1] = old_tako_counter_buffers;
     old_tako_create_timed_sound(0x5A);
     func_800351A8(0x3B, 0);
@@ -40,38 +43,39 @@ s32 old_tako_initialize(void)
     copy_src = old_tako_counter_text_template;
     i = 2;
     if (obj != 0) {
-        base = NODE_BODY(obj);
+        controller = NODE_BODY(obj);
         obj->update_callback = old_tako_update_controller;
-        base->timing_pattern = rand_80071494() & 1;
+        controller->timing_pattern = rand_80071494() & 1;
     }
 
     scale = ONE;
     do {
         obj = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
-        /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null counter pointer
-         * here; the low 64 KB is mapped on the console, so the store does not fault. */
-        base->targets[i] = (RisingScorePanelNode *)obj;
+        /* BUG: Nothing here asks whether the counter was allocated. With the node pool exhausted, retail stores
+         * through the null counter pointer here; the low 64 KB is mapped on the console, so the store does not
+         * fault. */
+        controller->targets[i] = (TakoChildNode *)obj;
         if (obj != 0) {
-            SpriteFrameState *part;
+            SpriteFrameState *target_sprite;
             ObjectPosition *position;
 
             obj->update_callback = old_tako_update_target;
             register_node_8003BC18(obj, project_sprite_chain_8003C558);
-            part = obj->sprite;
+            target_sprite = obj->sprite;
             position = obj->position;
-            panel = NODE_BODY(obj);
+            target = NODE_BODY(obj);
             position->x.v = WORLD_UNITS(0x560);
             position->y.v = (i << 22) + 0x03E00000;
             position->z.v = WORLD_UNITS(128);
             position->velocity_z.v = WORLD_UNITS(-4);
-            panel->parent = base;
-            panel->column = i;
-            part->scale_y = scale;
-            part->scale_x = scale;
-            select_record_entry_and_value_80034A1C(part, old_tako_idle_sprite_entries, 0);
-            part->color.word = COLOR_NEUTRAL;
-            panel->interaction_script = old_tako_empty_interaction_script;
-            func_8023FA58(panel->scene, obj->position, old_tako_target_bounds);
+            target->parent = controller;
+            target->throw_index = i;
+            target_sprite->scale_y = scale;
+            target_sprite->scale_x = scale;
+            select_record_entry_and_value_80034A1C(target_sprite, old_tako_idle_sprite_entries, 0);
+            target_sprite->color.word = COLOR_NEUTRAL;
+            target->interaction_script = old_tako_empty_interaction_script;
+            func_8023FA58(&target->scene, obj->position, old_tako_target_bounds);
         }
         i--;
     } while (i >= 0);
@@ -89,8 +93,8 @@ s32 old_tako_initialize(void)
             label->clut = CLUT_ID(0, 498);
             label->y = y;
             label->color = COLOR_NEUTRAL;
-            label->text = roots[0].entries[i];
-            label->owner = base;
+            label->text = roots[TAKO_TEXT_LABELS].entries[i];
+            label->owner = controller;
         }
         i--;
         y -= 0xC;
@@ -102,14 +106,14 @@ s32 old_tako_initialize(void)
         char *dst_first;
         char *dst_second;
 
-        value = copy_src[i];
+        text_char = copy_src[i];
         dst_first = roots[1].entries[0];
         dst_second = roots[1].entries[1];
         dst_first += i;
         dst_second += i;
         i--;
-        *dst_second = value;
-        *dst_first = value;
+        *dst_second = text_char;
+        *dst_first = text_char;
     }
 
     i = 1;
@@ -128,13 +132,13 @@ s32 old_tako_initialize(void)
             label->text = roots[1].entries[i];
             switch (i) {
             case 0:
-                label->number = &base->shots_launched;
+                label->number = &controller->shots_launched;
                 break;
             case 1:
-                label->number = &base->score;
+                label->number = &controller->score;
                 break;
             }
-            label->owner = base;
+            label->owner = controller;
         }
         i--;
         label_y -= 0xC;
@@ -142,21 +146,21 @@ s32 old_tako_initialize(void)
 
     obj = allocate_list_node_800374FC(1, &old_minigame_node_list);
     if (obj != 0) {
-        s32 final_dim;
-        u32 final_color;
+        s32 margin_or_height;
+        u32 initial_color;
 
         fade = NODE_BODY(obj);
         obj->update_callback = old_tako_fade_tile_on_exit;
         register_node_8003BC18(obj, build_menu_line_tile_packets_8005888C);
-        final_color = 0x00404040;
-        final_dim = 0x1C;
-        fade->panel.x = final_dim;
-        fade->panel.y = final_dim;
+        initial_color = 0x00404040;
+        margin_or_height = 0x1C;
+        fade->panel.x = margin_or_height;
+        fade->panel.y = margin_or_height;
         fade->panel.width = 0x48;
-        fade->panel.height = final_dim;
+        fade->panel.height = margin_or_height;
         fade->panel.blend_mode = BLEND_RATE_SUBTRACT;
-        fade->panel.color = final_color;
-        fade->owner = base;
+        fade->panel.color = initial_color;
+        fade->owner = controller;
         fade->panel.flags |= MENU_LINE_SEMI_TRANS;
     }
     return 0;

@@ -23,78 +23,78 @@
 
 struct DroppedObjectMotionBody;
 /* Applies an action to a target or held item and updates the action counter. */
-s32 use_item_to_upgrade_weapon(ActorRecord *target, DungeonItemEntry *action, s16 action_kind,
+s32 use_item_to_upgrade_weapon(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
     struct DroppedObjectMotionBody *thrown) {
-    ActorRecord *state;
-    DungeonItemEntry *item;
-    u8 *action_value;
-    u8 *value;
-    u8 *text_patch;
-    u8 *value_arg;
-    u8 *result_value;
+    ActorRecord *player;
+    DungeonItemEntry *weapon;
+    u8 *message_start;
+    u8 *text_cursor;
+    u8 *article_end;
+    u8 *name_start;
+    u8 *name_end;
     u8 item_type;
 
-    if (action_kind == 0xD) {
-        return resolve_item_attack(action, thrown);
+    if (action_type == 0xD) {
+        return resolve_item_attack(item, thrown);
     }
 
-    state = dungeon_player_actor;
-    if (target == state) {
-        ((PlayerRecord *)state)->pending_item_action = action;
-        begin_mode_selected_item_action(state, &view_reference_entity, &reference_tile_object, state);
-        action->flags &= ~ITEM_IN_USE;
+    player = dungeon_player_actor;
+    if (target == player) {
+        ((PlayerRecord *)player)->pending_item_action = item;
+        begin_mode_selected_item_action(player, &view_reference_entity, &reference_tile_object, player);
+        item->flags &= ~ITEM_IN_USE;
         return 0;
     }
 
-    if ((u32)target < KSEG1_BASE) {
+    if (!ITEM_TARGET_IS_RESUMED(target)) {
 
-        display_actor_item_status_message(target, action);
+        display_actor_item_status_message(target, item);
 
         if (feed_actor_restore_mp(target, species_feed_gains[target->creature.species] & FEED_GAIN_MASK, 0) == 0) {
-            place_actor_item(target, action);
+            place_actor_item(target, item);
             return 1;
         }
     } else {
-        item = state->creature.weapon;
-        if (item != 0) {
-            if (!(action->flags & ITEM_IN_USE)) {
-                ((PlayerRecord *)state)->upgrade_effect_color = 0x202080;
-                begin_player_directed_pose(state, &view_reference_entity, &reference_tile_object, player_facing_camera_direction_frames, 2);
-                action->flags |= ITEM_IN_USE;
+        weapon = player->creature.weapon;
+        if (weapon != 0) {
+            if (!(item->flags & ITEM_IN_USE)) {
+                ((PlayerRecord *)player)->upgrade_effect_color = 0x202080;
+                begin_player_directed_pose((PlayerRecord *)player, &view_reference_entity, &reference_tile_object, player_facing_camera_direction_frames, 2);
+                item->flags |= ITEM_IN_USE;
                 return 0;
             }
 
-            action_value = get_unused_text_buffer();
-            value = action_value;
-            item_type = item->kind;
-            if (item_type == ITEM_KIND_SWORD || (item_type == ITEM_KIND_WAND && item->subtype == ITEM_TRAINED_WAND)) {
-                if (!(item->flags & ITEM_CURSED)) {
-                    value = append_item_name_with_affixes(item, action_value);
-                    if (item->amount < 0x63) {
-                        item->amount++;
+            message_start = get_unused_text_buffer();
+            text_cursor = message_start;
+            item_type = weapon->kind;
+            if (item_type == ITEM_KIND_SWORD || (item_type == ITEM_KIND_WAND && weapon->subtype == ITEM_TRAINED_WAND)) {
+                if (!(weapon->flags & ITEM_CURSED)) {
+                    text_cursor = append_item_name_with_affixes(weapon, message_start);
+                    if (weapon->amount < 0x63) {
+                        weapon->amount++;
                     }
-                    value = append_article_a_and_two_sevens(expand_text_control_codes(weapon_upgrade_lead_text, value));
-                    text_patch = value - 2;
-                    value = expand_text_control_codes(weapon_upgrade_space_text, value);
-                    result_value = append_item_name_with_value(item, value);
-                    value_arg = value;
-                    value = result_value;
-                    append_article_n_before_fullwidth_vowel(text_patch, value_arg);
-                    value = expand_text_control_codes(weapon_upgrade_period, value);
+                    text_cursor = append_article_a_and_two_sevens(expand_text_control_codes(weapon_upgrade_lead_text, text_cursor));
+                    article_end = text_cursor - 2;
+                    text_cursor = expand_text_control_codes(weapon_upgrade_space_text, text_cursor);
+                    name_end = append_item_name_with_value(weapon, text_cursor);
+                    name_start = text_cursor;
+                    text_cursor = name_end;
+                    append_article_n_before_fullwidth_vowel(article_end, name_start);
+                    text_cursor = expand_text_control_codes(weapon_upgrade_period, text_cursor);
                 } else {
-                    value = expand_text_control_codes(weapon_upgrade_cursed_item_message, append_item_name_with_value(item, action_value));
+                    text_cursor = expand_text_control_codes(weapon_upgrade_cursed_item_message, append_item_name_with_value(weapon, message_start));
                 }
             } else {
-                value = expand_text_control_codes(weapon_upgrade_wrong_item_message, append_item_name_with_value(item, value));
+                text_cursor = expand_text_control_codes(weapon_upgrade_wrong_item_message, append_item_name_with_value(weapon, text_cursor));
             }
-            clear_byte_and_advance(value);
-            display_text_with_fullwidth_adjustment(action_value);
+            clear_byte_and_advance(text_cursor);
+            display_text_with_fullwidth_adjustment(message_start);
         } else {
             display_formatted_context_message(weapon_upgrade_no_equipment_message);
         }
     }
 
     g_dungeon_status.activity_counts.parts.pending_action_count--;
-    clear_item_slot(action);
+    clear_item_slot(item);
     return 1;
 }

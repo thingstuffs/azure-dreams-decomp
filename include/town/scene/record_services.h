@@ -3,8 +3,8 @@
 
 #include "common.h"
 
-void call_scene_service_pair_a(void);
+void load_weapon_shop_sound_sequence_11(void);
 void load_scene_sound_sequence_11(void);
-void run_scene_record_service_b(void);
+void change_map_to_town_from_fur_shop(void);
 
 #endif

@@ -19,28 +19,28 @@
 #include "shared/pad_state.h"
 
 /* Moves the player in the air, steered by the pad; on landing or contact starts the next action, else adds gravity. */
-void update_actor_movement_with_radial_effects(TownPlayerRecord *object_id, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_actor_movement_with_radial_effects(TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 update_threshold;
     GameWork *town_state;
 
     town_state = &g_game_work;
     resolve_collision_axis_order(motion);
-    store_input_angle(object_id);
+    store_input_angle(player);
     accelerate_toward_input_with_speed_cap(motion);
-    if (town_state->pressed_buttons & PAD_CROSS) {
-        begin_airborne_player_action(object_id, motion, sprite);
+    if (town_state->controller.pressed & PAD_CROSS) {
+        begin_airborne_player_action(player, motion, sprite);
     }
     update_threshold = query_capped_surface_height(motion, &position_query_scratch);
     if (motion->z.w.i >= update_threshold) {
         play_overlay_height_sound();
         set_height_and_slope_velocity((motion), update_threshold, &position_query_scratch);
         spawn_person_radial_effects(motion);
-        begin_town_player_carry(object_id, motion, sprite);
+        begin_town_player_carry(player, motion, sprite);
     } else if (town_actor_control.collider.contact_counts[1] != 0) {
         play_overlay_height_sound();
         motion->velocity_z.v = 0;
         copy_z_to_collision_motion((motion));
-        begin_town_player_carry(object_id, motion, sprite);
+        begin_town_player_carry(player, motion, sprite);
     } else {
         add_vertical_gravity(motion);
     }

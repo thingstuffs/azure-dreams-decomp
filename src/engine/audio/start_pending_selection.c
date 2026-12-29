@@ -7,23 +7,25 @@
 #include "slus/data.h"
 #include "engine/audio/slots.h"
 
+enum { VAB_HEADER_BYTES = 32 };
+
 /* Sets the playback state's pending selection to -1 and returns -1. */
 int cancel_pending_sound_selection(void) {
-    short *flag = &sound_playback_state.pending_selection;
+    short *pending_selection = &sound_playback_state.pending_selection;
     int disabled;
     disabled = -1;
-    *flag = disabled;
+    *pending_selection = disabled;
     return disabled;
 }
 
 /* Starts playback of the pending selection when available and initializes its mode. */
 void start_pending_selection(void)
 {
-    u8 entry_data[32];
-    s16 note_offset;
+    u8 bank_header[VAB_HEADER_BYTES];
+    s16 volume_offset;
     u16 selection;
     s16 entry_index;
-    s16 entry_value;
+    s16 reverb_depth;
     u16 mode_bits;
     s16 is_ready;
 
@@ -36,9 +38,9 @@ void start_pending_selection(void)
         sound_playback_state.flags04 |= SOUND_SEQUENCE_WAITS_FOR_BANK;
         return;
     }
-    note_offset = -(((u8)sound_playback_state.pending_selection >> 4) << 1);
-    if (copy_sound_slot_info(0, entry_data) == 0) {
-        set_sequence_volume_and_target(entry_data[0x18] + note_offset);
+    volume_offset = -(((u8)sound_playback_state.pending_selection >> 4) << 1);
+    if (copy_sound_slot_info(0, bank_header) == 0) {
+        set_sequence_volume_and_target(bank_header[0x18] + volume_offset);
     } else {
         set_sequence_volume_and_target(0x64);
     }
@@ -47,9 +49,9 @@ void start_pending_selection(void)
     mode_bits = selection & 0xF000;
     entry_index = selection & 0xF;
     sound_playback_state.pending_selection = entry_index;
-    entry_value = selection_reverb_depths[sound_playback_state.bank_index][entry_index];
-    if (entry_value != 0) {
-        set_reverb_depth(entry_value, entry_value);
+    reverb_depth = selection_reverb_depths[sound_playback_state.bank_index][entry_index];
+    if (reverb_depth != 0) {
+        set_reverb_depth(reverb_depth, reverb_depth);
     }
     sound_playback_state.sequence_slot = claim_free_sequence_slot(
         audio_selection_record_pointers[sound_playback_state.bank_index][sound_playback_state.pending_selection], 0);

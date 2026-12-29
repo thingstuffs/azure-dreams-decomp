@@ -1,9 +1,7 @@
 #include "frontend/libcard.h"
 #include "frontend/libcard/message.h"
 
-/* func_80024BB4 is a second placed copy of init_card_choice_templates (same
- * bytes, entry, block, vector); that name binds to the copy at its home, so the
- * call keeps the address.  func_80024ACC is an unregistered code region. */
+/* func_80024BB4 is a second copy of init_card_choice_templates. */
 
 /* Store the owner, link the panel's heading templates, and lay out its display. */
 void card_boot_init_slot_details(CardBootSlotDetails *panel, ObjectNodeHeader *parent)

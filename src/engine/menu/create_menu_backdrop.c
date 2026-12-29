@@ -8,6 +8,7 @@
 #include "slus.h"
 
 #include "engine/menu/backdrop_node_data.h"
+#include "frontend/libcard_callbacks_api.h"
 
 /* Initialize or reset the shared node, link its owner and state, and select its active sub-object. */
 ObjectNodeHeader *create_menu_backdrop(struct ObjectNodeHeader *owner, s32 *selection)
@@ -17,7 +18,7 @@ ObjectNodeHeader *create_menu_backdrop(struct ObjectNodeHeader *owner, s32 *sele
 
     if (find_active_list_node(node) == 0) {
         node = initialize_scene_object_in_buffer(0, node, 0xCF);
-        register_node(node, menu_backdrop_tag);
+        register_node(node, card_boot_render_panel_hierarchy);
     } else {
         set_object_cleanup_flag(node);
         node->flags &= ~NODE_REMOVE;

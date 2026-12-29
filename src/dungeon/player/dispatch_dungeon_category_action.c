@@ -19,11 +19,11 @@ s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *actio
     u32 handler_entry;
     u32 handler_tag;
     s16 result;
-    SpriteFrameState *linked_entity;
+    SpriteFrameState *sprite;
     s32 (*handler)(ActorRecord *, DungeonItemEntry *, s16, struct DroppedObjectMotionBody *);
 
     if (action->kind == ITEM_KIND_EGG) {
-        if (dispatch_mode != 0x15) {
+        if (dispatch_mode != ITEM_ACTION_ON_FAMILIAR) {
             /* The egg effect copies the entry as one word.
              * Retail returns the effect's node address from this path (the call's result is still in the
              * return register), so callers that test the result with >= 0 read it as failure. */
@@ -33,8 +33,8 @@ s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *actio
     type_index = action->kind - 1;
     action_index = action->subtype - 1;
     if (action->kind == ITEM_KIND_TRAP) {
-        linked_entity = NODE_HEADER(actor)->sprite;
-        result = find_entry_at_tile_coordinates(linked_entity->tile_x, linked_entity->tile_y,
+        sprite = NODE_HEADER(actor)->sprite;
+        result = find_entry_at_tile_coordinates(sprite->tile_x, sprite->tile_y,
             actor->creature.ground_height);
         if (result < 0) {
             return -1;
@@ -49,7 +49,7 @@ s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *actio
     if (handler_tag != 0) {
         bank_selector_no_op(handler_tag - 1);
     }
-    if (dispatch_mode != 0x15) {
+    if (dispatch_mode != ITEM_ACTION_ON_FAMILIAR) {
         if (selected_item_record_alias.secondary_item == NULL) {
             result = get_item_slot_number(action);
             if (result != 0x15) {
@@ -61,7 +61,7 @@ s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *actio
             }
         }
     }
-    if (dispatch_mode == 0x15) {
+    if (dispatch_mode == ITEM_ACTION_ON_FAMILIAR) {
         advance_party_turn_fractions(dungeon_player_actor->creature.next_actor_header);
         advance_non_party_turn_fractions(dungeon_player_actor->creature.next_actor_header);
         g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;

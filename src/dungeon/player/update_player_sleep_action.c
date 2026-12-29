@@ -20,7 +20,7 @@
 /* Runs the player's sleep: breathing sounds and passed turns until the sleep status ends, then the waking frames,
  * after which control returns. */
 void update_player_sleep_action(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *actor) {
-    s32 event_code;
+    s32 breath_sound;
     GameWork *scene = &g_game_work;
 
     (void)unused_position;
@@ -37,14 +37,14 @@ void update_player_sleep_action(ActorRecord *body, ObjectPosition *unused_positi
 
     case PLAYER_SLEEP_WAIT:
         if (!(body->action_timer & 0x1F)) {
-            event_code = AUDIO_SLEEP_BREATH_2;
+            breath_sound = AUDIO_SLEEP_BREATH_2;
             if (body->action_timer & 0x20) {
-                event_code = AUDIO_SLEEP_BREATH_1;
+                breath_sound = AUDIO_SLEEP_BREATH_1;
             }
-            play_sound_if_enabled(event_code);
+            play_sound_if_enabled(breath_sound);
         }
         if (!(g_dungeon_status.flags & TURN_INPUT_HELD) && (body->action_work.player.input_flags & PLAYER_ON_GROUND)) {
-            if ((scene->buttons & PAD_CIRCLE) && (check_fast_turn_allowed() != 0)) {
+            if ((scene->controller.held & PAD_CIRCLE) && (check_fast_turn_allowed() != 0)) {
                 g_dungeon_status.flags |= TURN_FAST;
             }
             if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) == 0) {

@@ -3,6 +3,7 @@
 #include "town/scene/flags.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
+#include "town/minigame.h"
 
 /*
  * Counts the timer down and asks for the removal of the object when it reaches zero.

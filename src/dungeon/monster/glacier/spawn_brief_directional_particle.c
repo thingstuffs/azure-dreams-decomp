@@ -11,10 +11,11 @@
 #include "shared/dungeon_moving_views.h"
 #include "engine/node.h"
 #include "sdk/libc.h"
+#include "shared/direction.h"
 
 
 /* Spawn an effect with randomized position and velocity based on the source direction. */
-void spawn_brief_directional_particle(GlacierIceBody *push, ObjectPosition *origin, SpriteFrameState *unused_sprite)
+void spawn_brief_directional_particle(GlacierIceBody *ice, ObjectPosition *origin, SpriteFrameState *unused_sprite)
 {
     ObjectNodeHeader *effect;
     DirectionalEffectBody *motion;
@@ -31,7 +32,7 @@ void spawn_brief_directional_particle(GlacierIceBody *push, ObjectPosition *orig
         sprite = effect->sprite;
         sprite->tpage_abr = BLEND_ADD;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        sprite->angle_z = (rand() & 7) << 9;
+        sprite->angle_z = (rand() & DIRECTION_MASK) << DIRECTION_SHIFT;
         sprite->depth_bias = 0;
 
         position = effect->position;
@@ -44,8 +45,8 @@ void spawn_brief_directional_particle(GlacierIceBody *push, ObjectPosition *orig
 
         motion->velocity_z = -0x60000;
         motion->acceleration_z = 0x20000;
-        motion->velocity_x = glacier_direction_offsets[push->direction].x << 18;
-        motion->velocity_y = glacier_direction_offsets[push->direction].y << 18;
+        motion->velocity_x = glacier_direction_offsets[ice->direction].x << 18;
+        motion->velocity_y = glacier_direction_offsets[ice->direction].y << 18;
 
         motion->velocity_x = motion->velocity_x + (((rand() & 0x3FFF) << 6) - 0x80000);
         motion->velocity_y = motion->velocity_y + (((rand() & 0x3FFF) << 6) - 0x80000);

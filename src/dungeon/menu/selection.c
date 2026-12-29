@@ -10,17 +10,19 @@
 #include "engine/text.h"
 #include "shared/pad_state.h"
 #include "engine/texture.h"
+#include "engine/util.h"
+#include "shared/item_ids.h"
+
+enum { EDITOR_PART_CURSOR = 1 };
+enum { EDITOR_PART_VARIANT = 2 };
 
 
 /* Sets the x offset of part 1's position to index times eight minus 0x18. */
 void position_text_editor_cursor(ItemMenuPart **parts, s32 index) {
-    parts[1]->position->x = (index * 8) - 0x18;
+    parts[EDITOR_PART_CURSOR]->position->x = (index * 8) - 0x18;
 }
 
-/*
- * Calls advance_index_with_single_wrap with target, input_value,
- * text_editor_pair_limits[lookup_index] and returns its result.
- */
+/* Moves the selection by input_value, wrapping at the pair limit of the list. */
 s32 wrap_text_editor_selection(s32 input_value, s32 selection, s32 lookup_index)
 {
     return advance_index_with_single_wrap(selection, input_value, text_editor_pair_limits[lookup_index]);
@@ -42,20 +44,20 @@ void update_menu_selection_from_input(TextEditorChild *menu) {
     s32 repeat_ticks;
     s32 selection;
 
-    if (g_game_work.buttons != 0) {
-        if (g_game_work.pressed_buttons & (PAD_L1 | PAD_R1)) {
+    if (g_game_work.controller.held != 0) {
+        if (g_game_work.controller.pressed & (PAD_L1 | PAD_R1)) {
             menu->repeat_ticks = 0;
-            buttons = g_game_work.pressed_buttons;
+            buttons = g_game_work.controller.pressed;
             if (buttons & PAD_L1) {
                 direction = -1;
             } else if (buttons & PAD_R1) {
                 direction = 1;
             }
-        } else if (g_game_work.buttons & (PAD_L1 | PAD_R1)) {
+        } else if (g_game_work.controller.held & (PAD_L1 | PAD_R1)) {
             repeat_ticks = menu->repeat_ticks;
             if (repeat_ticks >= 9) {
                 menu->repeat_ticks = repeat_ticks - 1;
-                buttons = g_game_work.buttons;
+                buttons = g_game_work.controller.held;
                 if (buttons & PAD_L1) {
                     direction = -1;
                 } else if (buttons & PAD_R1) {
@@ -77,26 +79,26 @@ void update_menu_selection_from_input(TextEditorChild *menu) {
 
 /* Moves the text editor's selection back by one, wrapping around, and places the cursor there. */
 void move_text_editor_selection_back(ObjectNodeHeader *node) {
-    s32 updated_value;
-    TextEditorChild *state;
+    s32 selection;
+    TextEditorChild *editor;
 
-    state = NODE_BODY(node);
-    updated_value = wrap_text_editor_selection(-1, state->selection, state->list_index);
-    state->selection = updated_value;
-    position_text_editor_cursor(state->parts, updated_value);
+    editor = NODE_BODY(node);
+    selection = wrap_text_editor_selection(-1, editor->selection, editor->list_index);
+    editor->selection = selection;
+    position_text_editor_cursor(editor->parts, selection);
 }
 
 /* Clears the edited text, rebuilds its glyphs, and moves the selection and the cursor back to the first character. */
 void clear_object_buffer_and_state(ObjectNodeHeader *objectAddress)
 {
-    TextEditorChild *objectState;
+    TextEditorChild *editor;
 
-    objectState = NODE_BODY(objectAddress);
-    memset(objectState->text, 0,
-           (text_editor_pair_limits[objectState->list_index] * 2) | 1);
-    rebuild_label_glyphs(objectState->parts, objectState->text);
-    objectState->selection = 0;
-    position_text_editor_cursor(objectState->parts, 0);
+    editor = NODE_BODY(objectAddress);
+    memset(editor->text, 0,
+           (text_editor_pair_limits[editor->list_index] * 2) | 1);
+    rebuild_label_glyphs(editor->parts, editor->text);
+    editor->selection = 0;
+    position_text_editor_cursor(editor->parts, 0);
 }
 
 /*
@@ -104,15 +106,15 @@ void clear_object_buffer_and_state(ObjectNodeHeader *objectAddress)
  * at the limit.
  */
 void write_text_and_advance_selection(ObjectNodeHeader *node, char *text) {
-    s32 updatedValue;
-    TextEditorChild *state;
+    s32 selection;
+    TextEditorChild *editor;
 
-    state = NODE_BODY(node);
-    write_char_pair(state->text, text, state->selection);
-    rebuild_label_glyphs(state->parts, state->text);
-    updatedValue = wrap_text_editor_selection(1, state->selection, state->list_index);
-    state->selection = updatedValue;
-    position_text_editor_cursor(state->parts, updatedValue);
+    editor = NODE_BODY(node);
+    write_char_pair(editor->text, text, editor->selection);
+    rebuild_label_glyphs(editor->parts, editor->text);
+    selection = wrap_text_editor_selection(1, editor->selection, editor->list_index);
+    editor->selection = selection;
+    position_text_editor_cursor(editor->parts, selection);
 }
 
 /* Replaces the edited text with the given string and rebuilds the label that shows it. */
@@ -131,28 +133,28 @@ void update_text_editor_selection(TextEditorChild *menu) { update_menu_selection
  * Writes the current step scaled by 0x400 to the display block's vertical scale, then advances it and
  * switches to selection updates after step four. Processes menu input each update.
  */
-void step_menu_open_animation(TextEditorChild *step) {
-    s32 step_value = step->open_step << 10;
+void step_menu_open_animation(TextEditorChild *editor) {
+    s32 scale_y = editor->open_step << 10;
 
-    step->display.block->fields.scale_y = step_value;
-    step->open_step += 1;
-    if (step->open_step >= 5) {
-        step->open_step = 0;
-        NODE_HEADER(step)->update_callback = update_text_editor_selection;
+    editor->display.display->scale_y = scale_y;
+    editor->open_step += 1;
+    if (editor->open_step >= 5) {
+        editor->open_step = 0;
+        NODE_HEADER(editor)->update_callback = update_text_editor_selection;
     }
-    update_menu_selection_from_input(step);
+    update_menu_selection_from_input(editor);
 }
 
 /* Builds the one flat quad of the text editor's variant marker, wider unless the variant is 1, and ends the command
  * list there. */
 ColorCommand *initialize_variant_packet(ColorCommand *packet, s32 variant) {
-    s32 payload;
+    s32 color;
 
     packet->code = GPU_POLY_F4;
-    payload = text_editor_variant_marker_color;
+    color = text_editor_variant_marker_color;
     packet->x = -0x21;
     packet->y = 5;
-    packet->color = payload;
+    packet->color = color;
     packet->width = (variant == 1) ? 0x42 : 0x5A;
     packet->height = 0x16;
     packet->flags = DISPLAY_LAST;
@@ -163,17 +165,17 @@ ColorCommand *initialize_variant_packet(ColorCommand *packet, s32 variant) {
    its end bit. */
 void set_descriptor_fields_and_flag(ColorCommand *packet)
 {
-    s32 saved_settings;
-    s32 settings;
+    s32 color_source;
+    s32 color;
 
-    saved_settings = 0x8040F0;
+    color_source = 0x8040F0;
     packet->code = GPU_POLY_F4;
-    settings = *&saved_settings;
+    color = *&color_source;
     packet->y = 0x18;
     packet->width = 7;
     packet->x = 0;
     packet->height = 2;
-    packet->color = settings;
+    packet->color = color;
     packet->flags |= DISPLAY_LAST;
 }
 
@@ -187,31 +189,31 @@ struct ItemMenuPart *build_menu_selection_chain(struct ItemMenuPart **parts) {
 
 /* Sets up a selection widget's display block and vector from the defaults, placed for the text editor and with no
  * height yet, and clears its draw commands. */
-void copy_display_defaults_to_menu_parts(void *unused, MenuPartsDrawRoot *owner, MenuDisplayBlock *patch_data,
-                   StorageVector *aux_data) {
-    MenuDisplayBlock *patch_defaults = &display_block_defaults;
-    DisplayPositionWords *aux_defaults = &display_vector_defaults;
-    s32 *aux_first_word;
+void copy_display_defaults_to_menu_parts(void *unused, ItemMenuDisplayLinks *owner, MenuDisplayBlock *block,
+                   StorageVector *position) {
+    MenuDisplayBlock *block_defaults = &display_block_defaults;
+    DisplayPositionWords *vector_defaults = &display_vector_defaults;
+    s32 *first_word;
 
-    patch_data->words[0] = patch_defaults->words[0];
-    aux_first_word = &aux_defaults->rotation_xy;
-    patch_data->words[1] = patch_defaults->words[1];
-    patch_data->words[2] = patch_defaults->words[2];
-    patch_data->words[3] = patch_defaults->words[3];
+    block->words[0] = block_defaults->words[0];
+    first_word = &vector_defaults->rotation_xy;
+    block->words[1] = block_defaults->words[1];
+    block->words[2] = block_defaults->words[2];
+    block->words[3] = block_defaults->words[3];
 
-    aux_data->words.rotation_xy = *aux_first_word;
-    aux_data->words.rotation_z_offset_x = aux_defaults->rotation_z_offset_x;
-    aux_data->words.offset_yz = aux_defaults->offset_yz;
+    position->words.rotation_xy = *first_word;
+    position->words.rotation_z_offset_x = vector_defaults->rotation_z_offset_x;
+    position->words.offset_yz = vector_defaults->offset_yz;
 
-    owner->block = patch_data;
-    owner->vector = aux_data;
+    owner->display = &block->fields;
+    owner->position = position;
     owner->draw_commands = 0;
 
-    owner->block->fields.x = -96;
-    owner->block->fields.y = -112;
-    owner->block->fields.depth = 0x200;
-    owner->block->fields.scale_y = 0;
-    owner->block->fields.order = 4;
+    owner->display->x = -96;
+    owner->display->y = -112;
+    owner->display->depth = 0x200;
+    owner->display->scale_y = 0;
+    owner->display->order = 4;
 }
 
 /*
@@ -221,9 +223,9 @@ void copy_display_defaults_to_menu_parts(void *unused, MenuPartsDrawRoot *owner,
 void initialize_text_editor_display_parts(TextEditorChild *child, ItemMenuPart **parts)
 {
     parts[0]->handler = text_editor_window_record_lists[child->list_index];
-    parts[1]->handler = &child->selection_marker;
+    parts[EDITOR_PART_CURSOR]->handler = &child->selection_marker;
     position_text_editor_cursor(parts, 0);
-    parts[2]->handler = &child->variant_marker;
+    parts[EDITOR_PART_VARIANT]->handler = &child->variant_marker;
     parts[3]->handler = func_8004DC14(child->text, 0);
     parts[3]->position->x = 0x68;
     parts[3]->position->y = 0x88;
@@ -234,7 +236,7 @@ void initialize_text_editor_child(TextEditorChild *child, ObjectNodeHeader *pare
     s32 isType13;
 
     child->item_category = type_code;
-    isType13 = type_code == 0x13;
+    isType13 = type_code == ITEM_KIND_FAMILIAR;
     child->list_index = isType13;
     initialize_variant_packet(&child->variant_marker, isType13);
     set_descriptor_fields_and_flag(&child->selection_marker);
@@ -244,8 +246,7 @@ void initialize_text_editor_child(TextEditorChild *child, ObjectNodeHeader *pare
 }
 
 /*
- * Initializes object phase data, binds its three embedded owner blocks, and fills the linked
- * destination fields.
+ * Starts the text editor child, sets up its display block and vector and fills its parts.
  */
 void initialize_selection_child_state(TextEditorChild *child, ObjectNodeHeader *parent, s32 type, char *text) {
     initialize_text_editor_child(child, parent, type, text);
@@ -273,18 +274,18 @@ s32 allocate_text_editor_parts(TextEditorChild *child)
 /* Creates a selection menu child with widget data and drawing, marking failed allocations for removal. */
 ObjectNodeHeader *create_selection_child_object(ObjectNodeHeader *parent_object, s32 type_code, char *text) {
     ObjectNodeHeader *object;
-    TextEditorChild *state;
+    TextEditorChild *editor;
 
     object = allocate_flagged_object_node(0);
-    state = NODE_BODY(object);
+    editor = NODE_BODY(object);
     if (object != 0) {
-        if (allocate_text_editor_parts(state) != 0) {
-            object->sprite = &state->display;
-            state->display.next = build_menu_selection_chain(state->parts);
-            initialize_selection_child_state(state, parent_object, type_code, text);
+        if (allocate_text_editor_parts(editor) != 0) {
+            object->sprite = &editor->display;
+            editor->display.next = build_menu_selection_chain(editor->parts);
+            initialize_selection_child_state(editor, parent_object, type_code, text);
             register_node(object, draw_tinted_node_sprites_scratch);
         } else {
-            flag_object_for_removal(state->part_pool);
+            flag_object_for_removal(editor->part_pool);
             object->flags |= NODE_REMOVE;
             object = 0;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -310,12 +311,12 @@ void release_menu_part_handle(ItemMenuPart **parts) {
  */
 void remove_selection_child_object(ObjectNodeHeader *object)
 {
-    TextEditorChild *cleanup;
+    TextEditorChild *editor;
 
     if (object != 0) {
-        cleanup = NODE_BODY(object);
-        release_menu_part_handle(cleanup->parts);
-        flag_object_for_removal(cleanup->part_pool);
+        editor = NODE_BODY(object);
+        release_menu_part_handle(editor->parts);
+        flag_object_for_removal(editor->part_pool);
         object->flags |= NODE_REMOVE;
         object_removal_flags |= OBJECT_REMOVE_PENDING;
     }
@@ -343,7 +344,7 @@ s32 has_text_editor_content(ObjectNodeHeader *object) {
     if (object != NULL) {
         editor = NODE_BODY(object);
         pair_count = 9;
-        if (editor->item_category == 0x13) {
+        if (editor->item_category == ITEM_KIND_FAMILIAR) {
             pair_count = 6;
         }
         for (i = 0; i < pair_count * 2; i += 2) {

@@ -7,7 +7,7 @@
 #include "town/data.h"
 
 
-// Sets up an object, clears its indexed flag, assigns its state pointer, and runs the follow-up update.
+// Loads the response frames, clears the motion ID, sets install_actor_response_tables as handler and creates the preset object.
 void initialize_actor_response_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     set_direction_animations(object, sprite, person_response_init_entries);
     object_index_slots[object->slot].motion_id = 0;

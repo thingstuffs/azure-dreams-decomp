@@ -16,8 +16,8 @@ void swap_catalog_paired_entries(CatalogDisplay *display) {
     s16 saved_x;
     ItemMenuPart *right;
     ItemMenuPart *left;
-    ItemMenuPartPosition *right_value;
-    ItemMenuPartPosition *left_value;
+    ItemMenuPartPosition *right_position;
+    ItemMenuPartPosition *left_position;
 
     slot_index = 2;
     slots = catalog_display_node_slots;
@@ -31,10 +31,10 @@ void swap_catalog_paired_entries(CatalogDisplay *display) {
     }
     right = catalog_display_node_slots[22];
     left = catalog_display_node_slots[8];
-    right_value = right->position;
-    left_value = left->position;
-    saved_x = left_value->x;
-    left_value->x = right_value->x;
+    right_position = right->position;
+    left_position = left->position;
+    saved_x = left_position->x;
+    left_position->x = right_position->x;
     catalog_display_node_slots[22]->position->x = saved_x;
     display->active_detail_slot ^= 1;
     select_active_and_alternate_catalog_values(display);

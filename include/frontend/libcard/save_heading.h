@@ -1,6 +1,7 @@
 #ifndef FRONTEND_LIBCARD_SAVE_HEADING_H
 #define FRONTEND_LIBCARD_SAVE_HEADING_H
 #include "shared/sprite_part_command.h"
+#include "shared/object_node.h"
 #include "slus/display_commands.h"
 #include "frontend/libcard/display_node.h"
 #include "frontend/libcard/paired_choice.h"
@@ -26,8 +27,14 @@ typedef struct CardHeadingDrawState {
     CardChoiceDisplayNode display;
     ItemMenuPart *links[SAVE_HEADING_COUNT];
     ItemMenuPart nodes[SAVE_HEADING_COUNT];
-    StorageDisplayBlock blocks[SAVE_HEADING_COUNT];
+    MenuDisplayBlock blocks[SAVE_HEADING_COUNT];
 } CardHeadingDrawState;
+
+typedef struct CardSaveHeadingNode {
+    ObjectNodeHeader header;
+    CardHeadingDrawState body;
+} CardSaveHeadingNode;
+extern CardSaveHeadingNode card_save_heading_object;
 
 
 #endif

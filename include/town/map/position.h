@@ -25,16 +25,13 @@ void spawn_minigame_player(void);
 void spawn_paired_radial_effects(struct TownObjectRecord *unused_owner, struct ObjectPosition *position);
 
 struct IntVector3;
-s16 find_smallest_surface_y_at_probe(struct IntVector3 *position, struct TownProbeSample *offsets, s32 offset_index);
 
-/* query_offset_position_minus_x.c */
-s16 query_offset_position_minus_x(struct TownProbeSample *vector, struct TownProbeSample *entries, s32 entry_index);
 
 /* read_map_cell_at_tile_g01115.c */
 s32 read_map_cell_at_tile(s16 tile_x, s16 tile_y);
 u16 read_map_cell_at_world_position(s16 world_x, s16 world_y);
 void write_wrapped_packed_nibble(s32 nibble, s32 index, s32 nibble_count, u8 *packed_data);
-void pack_map_row_nibbles(s32 lookup_key, void *context);
+void pack_map_row_nibbles(s32 tile_y, u8 *packed_row);
 void pack_map_row_into_table(s32 entry_index);
 void upload_packed_town_map(void);
 void pack_next_map_row_and_retire_when_done(TownMapEntryProcessorBody *processor);

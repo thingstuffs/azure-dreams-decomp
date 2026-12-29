@@ -25,12 +25,13 @@
 
 
 
-/* Resolve the owner position and dispatch its handler for the current town state. */
-void position_carried_object_and_dispatch(TownObjectRecord *object, MovingCollider *owner, ObjectPosition *resolved_pos, s32 dispatch_param)
+/* Position the carried object relative to the player and resolve collisions. The player's action determines whether
+ * to run an object handler, remove the object or skip dispatch. */
+void position_carried_object_and_dispatch(TownObjectRecord *object, MovingCollider *collider, ObjectPosition *resolved_pos, s32 sprite)
 {
-    TownPlayerRecord *state = &town_player_record;
-    void *previous_owner = state->carried_object;
-    void (*current_state)();
+    TownPlayerRecord *player = &town_player_record;
+    void *carried_object = player->carried_object;
+    void (*action_callback)();
     s32 target_z;
     s32 dispatched;
     TownStateHandler *handlers;
@@ -40,38 +41,38 @@ void position_carried_object_and_dispatch(TownObjectRecord *object, MovingCollid
     resolved_pos->z.v = view_reference_entity.z.v + view_reference_bounds.offset_z;
 
     get_min_surface_probe_capped(resolved_pos, &position_query_scratch);
-    apply_bound_adjustments(owner, resolved_pos);
-    resolve_collider_overlaps(owner, resolved_pos);
+    apply_bound_adjustments(collider, resolved_pos);
+    resolve_collider_overlaps(collider, resolved_pos);
 
     target_z = view_reference_entity.z.v + view_reference_bounds.offset_z;
     if (target_z - resolved_pos->z.v >= 0x10) {
         resolved_pos->z.v =
-            target_z + owner->head.bounds->size_z;
+            target_z + collider->head.bounds->size_z;
     }
 
-    current_state = town_player_record.action_callback;
+    action_callback = town_player_record.action_callback;
     dispatched = 1;
 
-    if (current_state == update_actor_interaction_actions || current_state == update_airborne_object_until_ground) {
+    if (action_callback == update_actor_interaction_actions || action_callback == update_airborne_object_until_ground) {
         handlers = object->state_handlers;
-        handlers[MOVABLE_INTERACTION](object, owner, resolved_pos, dispatch_param);
-    } else if (current_state == update_player_with_orbit_effect_input) {
+        handlers[MOVABLE_INTERACTION](object, collider, resolved_pos, sprite);
+    } else if (action_callback == update_player_with_orbit_effect_input) {
         handlers = object->state_handlers;
-        handlers[MOVABLE_INPUT_MOTION](object, owner, resolved_pos, dispatch_param);
-    } else if (current_state == slow_player_then_open_pending_item_menu) {
+        handlers[MOVABLE_INPUT_MOTION](object, collider, resolved_pos, sprite);
+    } else if (action_callback == slow_player_then_open_pending_item_menu) {
         handlers = object->state_handlers;
-        handlers[MOVABLE_TIMED_STATE](object, owner, resolved_pos, dispatch_param);
-    } else if (current_state == dispatch_fallback_request) {
-        unlink_and_remove_scene_object(object, owner, resolved_pos, dispatch_param);
+        handlers[MOVABLE_TIMED_STATE](object, collider, resolved_pos, sprite);
+    } else if (action_callback == dispatch_fallback_request) {
+        unlink_and_remove_scene_object(object, collider, resolved_pos, sprite);
     } else {
-        if (!(current_state == update_actor_with_interaction_state || current_state == update_actor_movement_and_interaction ||
-              current_state == update_actor_position_and_interaction || current_state == update_player_slide_until_actions_resume ||
-              current_state == steer_rising_player_and_check_throw || current_state == update_threshold_object_with_interaction ||
-              current_state == update_actor_movement_with_radial_effects || current_state == dispatch_deferred_callback ||
-              current_state == no_op_scene_callback_b || is_runtime_script_or_map_change_pending() != 0) ||
-            previous_owner != owner) {
+        if (!(action_callback == update_actor_with_interaction_state || action_callback == update_actor_movement_and_interaction ||
+              action_callback == update_actor_position_and_interaction || action_callback == update_player_slide_until_actions_resume ||
+              action_callback == steer_rising_player_and_check_throw || action_callback == update_threshold_object_with_interaction ||
+              action_callback == update_actor_movement_with_radial_effects || action_callback == dispatch_deferred_callback ||
+              action_callback == no_op_scene_callback_b || is_runtime_script_or_map_change_pending() != 0) ||
+            carried_object != collider) {
             handlers = object->state_handlers;
-            handlers[MOVABLE_OTHER_ACTION](object, owner, resolved_pos, dispatch_param);
+            handlers[MOVABLE_OTHER_ACTION](object, collider, resolved_pos, sprite);
         } else {
             dispatched = 0;
         }

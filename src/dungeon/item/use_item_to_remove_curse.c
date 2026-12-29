@@ -22,15 +22,15 @@ struct DroppedObjectMotionBody;
 #include "shared/dungeon_floor.h"
 
 /* Applies a curse-removal item effect and reports changes to equipped items. */
-s32 use_item_to_remove_curse(ActorRecord *target, DungeonItemEntry *item, s16 use_mode,
-    struct DroppedObjectMotionBody *use_context)
+s32 use_item_to_remove_curse(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
+    struct DroppedObjectMotionBody *thrown)
 {
     DungeonItemEntry *equipment;
     void *message_buf;
     s32 uncursed;
 
-    if (use_mode == 13) {
-        return resolve_item_attack(item, use_context);
+    if (action_type == 13) {
+        return resolve_item_attack(item, thrown);
     }
 
     if (target == dungeon_player_actor) {
@@ -39,7 +39,7 @@ s32 use_item_to_remove_curse(ActorRecord *target, DungeonItemEntry *item, s16 us
         return 0;
     }
 
-    if ((u32)target < KSEG1_BASE) {
+    if (!ITEM_TARGET_IS_RESUMED(target)) {
         display_actor_item_status_message(target, item);
         if (feed_actor_restore_mp(target,
                           species_feed_gains[target->creature.species] & FEED_GAIN_MASK,

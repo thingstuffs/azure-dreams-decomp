@@ -13,10 +13,22 @@
 #include "town/minigame/pool_palette_data.h"
 #include "town/data.h"
 #include "slus.h"
-extern void set_linked_object_and_global_flags(void);
+
+enum {
+    POOL_CLEAN_BURST = 0,
+    POOL_CLEAN_HIDE = 1,
+    POOL_CLEAN_BRIGHTEN = 2,
+    POOL_CLEAN_RANDOMIZE = 3,
+    POOL_CLEAN_FADE_BACK = 4,
+    POOL_CLEAN_RESTORE = 5
+};
+enum { POOL_CHANNEL_MASK = 0x1F };
+enum { POOL_PARTICLE_GRAY = 0x606060 };
+enum { POOL_PALETTE_INDEX_MASK = 0xF };
 
 
-/* Update motion, spawn particles, and flash then restore the palette. */
+/* Runs the pool cleaning: the thrown object flies in an arc and bursts into up to 16 particles, then the pool's
+ * palette brightens, flickers and returns to its backup. */
 void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *motion, SpriteFrameState *sprite_data)
 {
     u16 colors[16];
@@ -38,7 +50,7 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
     motion->velocity_z.v += gravity;
 
     switch (effect->state) {
-    case 0:
+    case POOL_CLEAN_BURST:
         if (effect->timer > 0) {
             break;
         }
@@ -47,7 +59,7 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
         for (index = 15; index >= 0; index--) {
             particle = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
             if (particle != 0) {
-                particle->update_callback = set_linked_object_and_global_flags;
+                particle->update_callback = retire_finished_town_sprite_effect;
                 register_node(particle, project_sprite_chain);
                 sprite = particle->sprite;
                 particle->position->x.v = motion->x.v + ((rand() & 0x1FF) - 0x100) * 0x2000;
@@ -57,14 +69,14 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
                 sprite->scale_x = sprite->scale_y = ONE;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 select_record_entry_and_value(sprite, map_animation_sprite_entries, 0);
-                sprite->color.word = 0x606060;
+                sprite->color.word = POOL_PARTICLE_GRAY;
             }
         }
         effect->timer = 8;
         effect->state++;
         break;
 
-    case 1:
+    case POOL_CLEAN_HIDE:
         if (effect->timer > 0) {
             break;
         }
@@ -73,7 +85,7 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
         effect->state++;
         break;
 
-    case 2:
+    case POOL_CLEAN_BRIGHTEN:
     {
         s32 channel_max;
         s32 color_bias;
@@ -82,14 +94,14 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
         DrawSync(0);
 
         index = 15;
-        channel_max = 0x1F;
+        channel_max = POOL_CHANNEL_MASK;
         color_bias = -0x8000;
         while (index >= 0) {
             color = colors[index];
             timer = effect->timer;
-            red = channel_max - (((channel_max - (color & 0x1F)) * timer) >> 6);
-            green = channel_max - (((channel_max - ((s16)color >> 5 & 0x1F)) * timer) >> 6);
-            blue = channel_max - (((channel_max - ((s16)color >> 10 & 0x1F)) * timer) >> 6);
+            red = channel_max - (((channel_max - (color & POOL_CHANNEL_MASK)) * timer) >> 6);
+            green = channel_max - (((channel_max - ((s16)color >> 5 & POOL_CHANNEL_MASK)) * timer) >> 6);
+            blue = channel_max - (((channel_max - ((s16)color >> 10 & POOL_CHANNEL_MASK)) * timer) >> 6);
             colors[index] = (blue << 10) + ((green << 5) + color_bias) + red;
             index--;
         }
@@ -101,7 +113,7 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
                 red = (rand() % 3) * 8 + 0xF;
                 green = (rand() % 3) * 8 + 0xF;
                 blue = (rand() % 3) * 8 + 0xF;
-                colors[rand() & 0xF] = (blue << 10) + ((green << 5) - 0x8000) + red;
+                colors[rand() & POOL_PALETTE_INDEX_MASK] = (blue << 10) + ((green << 5) - 0x8000) + red;
             }
         }
 
@@ -114,7 +126,7 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
         break;
     }
 
-    case 3:
+    case POOL_CLEAN_RANDOMIZE:
         for (index = 15; index >= 0; index--) {
             red = (rand() % 3) * 8 + 0xF;
             green = (rand() % 3) * 8 + 0xF;
@@ -129,21 +141,21 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
         }
         break;
 
-    case 4:
+    case POOL_CLEAN_FADE_BACK:
     {
         s32 channel_max;
         s32 color_bias;
 
         index = 15;
-        channel_max = 0x1F;
+        channel_max = POOL_CHANNEL_MASK;
         color_bias = -0x8000;
         original_palette = pool_palette_backup;
         do {
             color = original_palette[index];
             timer = effect->timer;
-            red = color & 0x1F;
-            green = (color >> 5) & 0x1F;
-            blue = (color >> 10) & 0x1F;
+            red = color & POOL_CHANNEL_MASK;
+            green = (color >> 5) & POOL_CHANNEL_MASK;
+            blue = (color >> 10) & POOL_CHANNEL_MASK;
             red += ((channel_max - red) * timer) >> 5;
             green += ((channel_max - green) * timer) >> 5;
             blue += ((channel_max - blue) * timer) >> 5;
@@ -158,7 +170,7 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
         break;
     }
 
-    case 5:
+    case POOL_CLEAN_RESTORE:
         LoadImage(&pool_palette_rect_2, (u32 *)pool_palette_backup);
         DrawSync(0);
         NODE_MARK_REMOVE(effect);

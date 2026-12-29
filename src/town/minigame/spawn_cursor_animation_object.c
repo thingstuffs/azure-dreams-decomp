@@ -19,7 +19,7 @@
 #include "town/minigame/object_setup.h"
 
 void spawn_turning_mesh_with_picture_swap(TownObjectRecord *caller_data, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
-    FixedInteractionEffectBody *transform;
+    TurningMeshBody *body;
     ObjectPosition *position;
     ObjectNodeHeader *object;
     LitMeshSprite *mesh;
@@ -35,9 +35,9 @@ void spawn_turning_mesh_with_picture_swap(TownObjectRecord *caller_data, ObjectP
         mesh = (LitMeshSprite *)object->sprite;
         mesh->scale[0] = ONE;
         mesh->scale[1] = ONE;
-        mesh->scale[2] = 0x1000;
+        mesh->scale[2] = ONE;
         mesh->color.word = color;
-        transform = NODE_BODY(object);
+        body = NODE_BODY(object);
         mesh->rotation[2] = 0;
         mesh->mesh_index = 0x4A;
         position = object->position;
@@ -45,8 +45,8 @@ void spawn_turning_mesh_with_picture_swap(TownObjectRecord *caller_data, ObjectP
         position->y.v = WORLD_UNITS(0x230);
         interaction_script = cursor_animation_interaction_script_pointer[0];
         position->z.v = WORLD_UNITS(-64);
-        transform->interaction_script = interaction_script;
-        init_scene_node_mode_1(&transform->scene, position, cursor_animation_object_bounds);
+        body->interaction_script = interaction_script;
+        init_scene_node_mode_1(&body->scene, position, cursor_animation_object_bounds);
     }
     NODE_MARK_REMOVE(caller_data);
 }

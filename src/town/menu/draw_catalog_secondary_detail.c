@@ -44,7 +44,7 @@ void draw_catalog_secondary_detail(CatalogDisplay *display)
 
     entry_index = display->previous_entry;
     draw_vram_glyph_text(*catalog_glyphs[entry_index].habitat_text_ref,
-                  0x1CF - catalog_glyphs[entry_index].label_width, 0xD0);
+                  0x1CF - catalog_glyphs[entry_index].habitat_text_length, 0xD0);
 
     entry_index = display->previous_entry;
     pos = 0;

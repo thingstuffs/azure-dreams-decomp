@@ -8,7 +8,7 @@
 #include "shared/object_flags.h"
 
 /* Animate image strips and signal completion when the timer expires. */
-void old_slots_cycle_jackpot_palettes(MinigameImageAnimationObject *callback)
+void old_slots_cycle_jackpot_palettes(MinigameImageAnimationObject *anim)
 {
     RECT rect;
     s16 phase;
@@ -18,10 +18,10 @@ void old_slots_cycle_jackpot_palettes(MinigameImageAnimationObject *callback)
     rect.w = 0x10;
     rect.h = 1;
 
-    switch (callback->state) {
+    switch (anim->state) {
     case 0:
-        callback->timer = 0x78;
-        callback->state++;
+        anim->timer = 0x78;
+        anim->state++;
         break;
     case 1:
         break;
@@ -30,7 +30,7 @@ void old_slots_cycle_jackpot_palettes(MinigameImageAnimationObject *callback)
     }
 
     rect.y = 0x1D0;
-    if ((callback->timer >> 1) & 1) {
+    if ((anim->timer >> 1) & 1) {
         image = town_hud_two_phase_strip_backup_second_half_alias;
         rect.x = 0x40;
         LoadImage_8006E854(&rect, image);
@@ -45,7 +45,7 @@ void old_slots_cycle_jackpot_palettes(MinigameImageAnimationObject *callback)
     }
 
     rect.y = 0x1F8;
-    phase = callback->timer % 3;
+    phase = anim->timer % 3;
     switch (phase) {
     case 0:
         image = town_hud_image_data_third_segment_alias;
@@ -72,9 +72,9 @@ void old_slots_cycle_jackpot_palettes(MinigameImageAnimationObject *callback)
         break;
     }
 
-    timer = --callback->timer;
+    timer = --anim->timer;
     if (timer <= 0) {
-        u16 *flags = &NODE_HEADER(callback)->flags;
+        u16 *flags = &NODE_HEADER(anim)->flags;
 
         *flags |= NODE_REMOVE;
         scene_object_flags |= OBJECT_REMOVE_PENDING;

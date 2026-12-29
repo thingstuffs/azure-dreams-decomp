@@ -9,7 +9,8 @@
 #include "main.h"
 
 
-/* Update the record and switch its table when the status reaches four. */
+/* Restore the saved callback once the dialog is done; at card status no card or higher, close it and return to slot
+ * selection. */
 void card_boot_poll_status_and_dismiss_dialog(CardSlotMenuState *menu) {
     card_boot_restore_saved_selection_callback(menu);
     if (card_boot_debounce_card_status_events() >= CARD_STATUS_NO_CARD) {

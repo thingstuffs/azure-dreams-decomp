@@ -5,7 +5,8 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-/* The move action installs the homing callback at 0x80173EC0 on these particles. */
+/* Naplass's spell cast installs update_shrinking_homing_effect at 0x80173EC0 to shrink these particles as they move
+ * toward the casting sprite's attachment point. */
 typedef struct NaplassHomingParticleBody {
     /* PAD: Bytes 0x00-0x0B, 0x12-0x47, 0x4A-0x4B keep the body layout.
      * Nothing uses them after the node is cleared. Observed from creation to removal. */
@@ -35,5 +36,7 @@ void begin_naplass_sleep(ActorRecord *body, ObjectPosition *unused_position, Spr
 
 /* ActorRecord.action_state_flags of this monster. */
 #define NAPLASS_HIT_ASLEEP 0x8000 /* attacked in its sleep: it wakes and turns to the attacker */
+
+struct ActorRecord *spawn_naplass(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 #endif

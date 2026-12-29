@@ -18,7 +18,7 @@ ObjectNodeHeader *create_animated_selection_menu_owner(ObjectNodeHeader *actor, 
         body->menu_node = create_animated_selection_menu(initial_id);
         if (body->menu_node == 0) {
             node->flags |= NODE_REMOVE;
-            D_800814A0_abs |= OBJECT_REMOVE_PENDING;
+            object_removal_flags |= OBJECT_REMOVE_PENDING;
             node = 0;
         }
     }

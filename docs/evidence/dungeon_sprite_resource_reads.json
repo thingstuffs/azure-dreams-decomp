@@ -11,7 +11,7 @@
     "queue_sprite_resource_in_free_slot": "c4b4fa496e0b155ed9984b52167a3e05cb3c676a4ae633d62a4ce614dd19addb",
     "prepare_uncached_sprite_resource": "bcbf7299a2766b0073d6469487a6719e4797af27aa87f1b3be46edf1ca7eae1f",
     "load_cd_resource": "96ba6717ddc5b0d6462b4630417da60b9aacac68b42679825ee99296b5612fe8",
-    "register_sprite_resource": "da1777d1219381617932664a9259cf0fddfd95a94f968a8ea43d9283e380a457",
+    "register_and_upload_three_slot_sprite_resource": "da1777d1219381617932664a9259cf0fddfd95a94f968a8ea43d9283e380a457",
     "load_and_upload_sprite_resource": "e002617d1fb64a6dda76509400743d04d8de8dbc141b17d46ddeb019823d4482"
   },
   "transfers": [

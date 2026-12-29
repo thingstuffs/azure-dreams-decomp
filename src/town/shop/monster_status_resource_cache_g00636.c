@@ -9,14 +9,14 @@
 #include "town/shop/stat_panel_callbacks_api.h"
 
 /* Initialize an entry with a mode-dependent value offset and a fixed data offset. */
-void fill_cd_read_descriptor(s32 mode, s32 value_base, MonsterStatusCdDescriptor *descriptor, s32 data_base) {
-    s32 entry_value;
+void fill_cd_read_descriptor(s32 mode, s32 species_code, CdReadCommand *descriptor, s32 data_base) {
+    s32 sector;
 
-    entry_value = value_base + 0x42E6;
+    sector = species_code + 0x42E6;
     if (mode == 0) {
-        entry_value = value_base + 0x42DB;
+        sector = species_code + 0x42DB;
     }
-    descriptor->sector = entry_value;
+    descriptor->location = sector;
     descriptor->sectors_and_destination = data_base + 0x80800000;
 }
 
@@ -84,7 +84,7 @@ s32 queue_monster_status_reload(ShopFirstCallbackObject *status) {
         cache_row = &display_resource_cache_keys[status->slot_index * 2];
         cache_row[1] = -1;
         clear_monster_status_texture(status->texture);
-        status->read_descriptor.sector = 0;
+        status->read_descriptor.location = 0;
         set_monster_status_cd_read_target(status);
         status->read_handle = Control_CD(CdlReadN, &status->read_descriptor, NULL);
         /* The command stores its callback context in a 32-bit payload word. */

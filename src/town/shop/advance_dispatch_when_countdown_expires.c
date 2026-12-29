@@ -5,16 +5,16 @@
 
 /* After a short countdown, switch to the twin shop input if dispatch_mode is set, else show the item name and switch
  * to grid input. */
-void advance_dispatch_when_countdown_expires(GridMenuObject *state_data) {
+void advance_dispatch_when_countdown_expires(GridMenuObject *grid) {
     void *handler;
 
-    if (--state_data->repeat_ticks == 0) {
-        if (state_data->dispatch_mode != 0) {
+    if (--grid->repeat_ticks == 0) {
+        if (grid->dispatch_mode != 0) {
             handler = handle_twin_shop_input;
         } else {
-            refresh_selected_item_name_with_fallback(state_data);
+            refresh_selected_item_name_with_fallback(grid);
             handler = handle_grid_menu_input;
         }
-        NODE_HEADER(state_data)->update_callback = handler;
+        NODE_HEADER(grid)->update_callback = handler;
     }
 }

@@ -1,14 +1,15 @@
 #include "dungeon/system/quad_turn.h"
 #include "dungeon/system.h"
 #include "shared/direction.h"
+#include "town/map/forward_surface_query_with_argument_g01117.h"
 
 /* Turn check for the corners of a quad.
  * Code of the town program. The copy in DUNGEON.BIN is what the build left in the last sectors of a part of that file:
  * no caller, table or load record of the dungeon was found that enters it (link/leftovers/README.md, "Old copies"). */
 
 
-/* Checks angular gaps between four stored vectors, returning 0 for a gap over half a turn and 1 for a
-   zero vector. */
+/* Tests whether (0,0) lies in the quad of the four corners: 0 at a gap over half a turn, 1 at a corner on that point
+ * or when every gap passes. */
 s32 check_scratch_quad_half_turn_gaps(ScratchQuad *scratch) {
     if (scratch->corners[0].vx == 0 && scratch->corners[0].vy == 0) {
         return 1;

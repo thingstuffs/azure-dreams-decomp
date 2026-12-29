@@ -6,7 +6,7 @@
 #include "town/scene.h"
 
 
-/* Dispatch the current state entry when the event code is 8. */
+/* Returns Patty's response for the current dispatch mode, or its fallback, and 0 for anyone else. */
 #include "town/scene/global_mode_dispatch_g00734.h"
 
 u8 *select_mode_response_or_none(s32 unused_arg_0, s32 unused_arg_1, s32 person_id, s32 unused_arg_3) {

@@ -7,6 +7,6 @@
 struct ObjectNodeHeader;
 struct ShopWindow;
 
-void set_shop_change_indicator_color(struct ShopWindow *window, s32 target_value);
+void set_shop_change_indicator_color(struct ShopWindow *window, s32 new_page);
 
 #endif

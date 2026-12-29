@@ -23,7 +23,7 @@ void begin_actor_defeat_with_frames(ActorRecord *actor, ObjectPosition *unused_p
     actor->creature.state_flags |= ACTOR_OUT_OF_ACTION;
     end_actor_status_effects(actor, STATUS_PARALYSIS);
     if (get_entity_effect_value(&actor->creature, STATUS_FROG) != 0) {
-        actor->creature.species = actor->tail.scratch.common.unk_A8;
+        actor->creature.species = actor->tail.scratch.frog.saved_species;
         take_status_slot_value(actor, STATUS_FROG);
     }
     actor->action_timer = 0x40;

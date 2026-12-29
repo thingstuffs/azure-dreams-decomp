@@ -22,7 +22,7 @@ typedef struct HikewneExpandingFadeBody {
     /* PAD: Bytes 0x00-0x95, 0x98-0xA9, 0xAC-0xAF keep the body layout.
      * Nothing uses them after the node is cleared. Observed from creation to removal. */
     u8 pad_00[0x96];
-    u16 ticks_left;
+    s16 ticks_left;
     u8 pad_98[0x12];
     s16 duration;
     u8 pad_AC[0x4];
@@ -46,5 +46,4 @@ extern u8 hikewne_tracking_fade_direction_frames[8];
 
 
 
-/* Creates an effect from a sprite template and sets its directional frame and position. */
 #endif

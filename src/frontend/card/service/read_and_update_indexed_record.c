@@ -8,15 +8,15 @@
 
 /* Reads a selected card file and, after a successful data check, writes its cached slot header. */
 s32 card_dev_read_save_and_rewrite_header(s32 index, CardDevSaveWork *save) {
-    u8 buffer[32];
+    u8 slot_path[32];
     s32 result;
 
-    card_dev_build_slot_path(buffer, index);
-    result = card_dev_read_file_units_128(buffer, save, 0xC0, 0);
+    card_dev_build_slot_path(slot_path, index);
+    result = card_dev_read_file_units_128(slot_path, save, 0xC0, 0);
     if (result != 0) {
         result = card_dev_verify_save_xor_checksum(save);
         if (result != 0) {
-            result = card_dev_write_file_units_128(buffer, &card_slot_header_cache[index], 1, 4,
+            result = card_dev_write_file_units_128(slot_path, &card_slot_header_cache[index], 1, 4,
                                    card_slot_header_cache[index].marker);
         } else {
             puts_8007BF18(dev_card_invalid_data_message);

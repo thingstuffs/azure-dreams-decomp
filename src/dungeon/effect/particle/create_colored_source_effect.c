@@ -19,7 +19,7 @@ void create_colored_source_effect(ObjectNodeHeader *source, u32 color)
     effect = func_7003CF18(NODE_WITH_SPRITE);
     if (effect != 0) {
         render = effect->header.sprite;
-        effect->header.update_callback = D_8010AC34;
+        effect->header.update_callback = update_emitter_and_spawn_particles;
         effect->body.anchor = source;
         effect->body.lifetime = 0x3C;
         render->tpage_abr = BLEND_ADD;

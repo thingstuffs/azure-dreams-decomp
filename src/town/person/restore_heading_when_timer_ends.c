@@ -7,7 +7,8 @@
 #include "town/person/object_setup.h"
 #include "town/person.h"
 #include "town/person/object.h"
-/* Decrement the countdown, then restore unk_72 from unk_6E and call reset_person_animation_and_script_handler when it expires. */
+/* Counts the timer down; when it has run out, turns the object back to origin_heading and calls
+ * reset_person_animation_and_script_handler. */
 void restore_heading_when_timer_ends(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     object->timer--;
     if (object->timer <= 0) {

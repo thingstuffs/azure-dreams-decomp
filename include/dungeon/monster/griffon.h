@@ -1,5 +1,6 @@
 #ifndef DUNGEON_RESOURCE08_SLOT0_H
 #define DUNGEON_RESOURCE08_SLOT0_H
+#include "engine/scene/command_words.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "engine/node.h"
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
@@ -53,7 +54,7 @@ struct ObjectPosition;
 
 
 
-/* Lifetime stored in the body of the positioned black sprite effect. */
+/* The hidden black sprite counts down from 45, emitting a tinted sprite above it on each update until removal. */
 typedef struct PositionedSpriteEffectBody {
     /* PAD: Bytes 0x00-0x19 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x1A];
@@ -82,7 +83,7 @@ struct ObjectNodeHeader;
 extern u8 griffon_direction_frames[];
 extern u8 griffon_sleep_direction_frames[];
 extern ActorActionHandler griffon_behavior_handlers[];
-extern u8 griffon_frame_set_4[];
+extern u8 griffon_alt_direction_frames[];
 extern u8 griffon_hurt_direction_frames[];
 extern u8 griffon_reset_direction_frames[];
 extern u8 griffon_move_direction_frames[];
@@ -95,24 +96,24 @@ extern u8 griffon_spell_direction_frames[];
 extern u8 griffon_defeat_direction_frames[];
 extern s16 griffon_sprite_vertex_y_offset[];
 extern u8 griffon_tinted_sprite_commands[];
-extern void *griffon_transition_sprite_source[];
-extern u32 griffon_image_commands[];
+extern struct SpritePartCommand *griffon_transition_sprite_source[];
+extern CdReadCommand griffon_image_commands;
 extern s32 griffon_cd_effect_resource_offsets[];
 extern u8 griffon_image_load_done[];
 extern u8 griffon_cue_seek_done[];
 struct ActorRecord *spawn_griffon(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
-void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *object, ActorRecord *actor_data);
-void advance_griffon_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor);
+void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite_or_node, ActorRecord *actor_data);
+void advance_griffon_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_griffon_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *display, ActorRecord *actor);
 s16 try_griffon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_griffon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-s16 resolve_griffon_turn_choice(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
-void finish_griffon_tile_move(ActorRecord *body, ObjectPosition *context, SpriteFrameState *source, ActorRecord *actor);
+s16 resolve_griffon_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);
+void finish_griffon_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void hop_griffon_to_tile(ActorRecord *body, ObjectPosition *motion,SpriteFrameState *sprite, ActorRecord *actor);
-void finish_griffon_linked_motion(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
+void finish_griffon_linked_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_griffon_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_griffon_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_griffon_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_griffon_recoil(ActorRecord *body, struct ObjectPosition *motion,struct SpriteFrameState *sprite, ActorRecord *entity);
 void remove_defeated_griffon(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void shrink_hopping_griffon(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
@@ -120,13 +121,13 @@ void advance_griffon_removal(ActorRecord *body, ObjectPosition *motion, SpriteFr
 void finish_griffon_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_sleeping_griffon(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void wait_for_griffon_mp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
-void update_griffon_parent_motion(ActorRecord *body, ObjectPosition *action, SpriteFrameState *entity, ActorRecord *map_object);
-void finish_griffon_thrown_travel(ActorRecord *state, ObjectPosition *entity, SpriteFrameState *position, ActorRecord *graphic);
+void update_griffon_parent_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void finish_griffon_thrown_travel(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_griffon_terrain_settle(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_griffon_random_warp(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_griffon_fade_in(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 s32 project_griffon_sprite_chain(MonsterTintTransition *initial_payload, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void spin_and_grow_sprite(u16 *record_data, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void spin_and_grow_sprite(u16 *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void create_tinted_rotated_sprite(PositionedSpriteEffectBody *unused_0, ObjectPosition *source_pos, SpriteFrameState *unused_sprite, s8 green, u8 red_blue);
 void emit_tinted_sprites_and_expire(PositionedSpriteEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void create_tinted_sprite_emitter(ActorRecord *unused_actor, ObjectPosition *source_pos, SpriteFrameState *unused_sprite);

@@ -28,6 +28,7 @@
 #include "dungeon/actor/awareness.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/room_flags.h"
+#include "shared/actor_property_flags.h"
 
 /*
  * Chooses Cyclone's next step and moves it to that tile. The steps are those of choose_monster_move_reaiming_while_pending,
@@ -43,7 +44,7 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
     s16 angle;
     u16 state_flags;
     ActorRecord *target_record;
-    SpriteFrameState *target_tile;
+    SpriteFrameState *target_sprite;
     state_flags = state->flags;
     limit_turn = 0;
     if ((state_flags & TURN_ACTORS_DONE) || (s8)actor->creature.movement_queue_state >= 0) {
@@ -70,20 +71,20 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
 
             target_record = find_adjacent_actor(actor, sprite->tile_x, sprite->tile_y);
             if (target_record != 0) {
-                target_tile = NODE_HEADER(target_record)->sprite;
+                target_sprite = NODE_HEADER(target_record)->sprite;
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                    target_tile->tile_x, target_tile->tile_y, &body->action_state_flags);
+                    target_sprite->tile_x, target_sprite->tile_y, &body->action_state_flags);
                 actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
             actor_state = actor->creature.property_flags;
-            base_angle = 0x80000000;
+            base_angle = ACTOR_CONFUSION_ROLLED;
             if (actor_state >= 0) {
                 actor_state = base_angle | actor_state;
                 actor->creature.property_flags = actor_state;
 
                 random_turn = generate_random_value();
-                actor->creature.facing = (actor->creature.facing + ((random_turn & 7) << 9));
+                actor->creature.facing = actor->creature.facing + ((random_turn & DIRECTION_MASK) << DIRECTION_SHIFT);
             }
         }
         else {
@@ -115,9 +116,8 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                     target_y, &body->action_state_flags);
                 actor->creature.facing = next_angle;
                 if (check_directional_move_and_terrain(next_angle, sprite, actor, HEIGHT_STEP) <= MOVE_BLOCKED) {
-                    SpriteFrameState *retry_goal = &reference_tile_object;
                     actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                        retry_goal->tile_x, retry_goal->tile_y, &body->action_state_flags);
+                        reference_tile_object.tile_x, reference_tile_object.tile_y, &body->action_state_flags);
                 }
                 if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
                     reference_tile_object.tile_y) != 0) {
@@ -127,8 +127,8 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
         }
     }
     else {
-        s8 tile_kind = sprite->room_index;
-        if ((tile_kind >= 0) && (dungeon_rooms[tile_kind].flags & ROOM_HOLY_BEAM)) {
+        s8 room_index = sprite->room_index;
+        if ((room_index >= 0) && (dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
             select_actor_route_target(sprite, body->route_room, actor, &body->action_state_flags);
         }
         else {
@@ -150,9 +150,8 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                 select_actor_route_target(sprite, body->route_room, actor, &body->action_state_flags);
             }
             else {
-                u16 *angle_flags = &body->action_state_flags;
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_x, reference_tile_object.tile_y, angle_flags);
+                    reference_tile_object.tile_x, reference_tile_object.tile_y, &body->action_state_flags);
                 if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                     if (get_actor_height_difference(primary_actor_record, actor) < 0x81) {
                         if (check_diagonal_side_height((actor->creature.facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x,
@@ -180,14 +179,10 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
         }
         if (check_directional_move_and_terrain(angle, sprite, actor, HEIGHT_STEP) > MOVE_BLOCKED) {
             s32 direction;
-            short *step_x;
 
-            if (turn_index >= 3) {
-                s32 turn_limited = limit_turn;
-                if (turn_limited) {
-                    actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
-                    return;
-                }
+            if (turn_index >= 3 && limit_turn) {
+                actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
+                return;
             }
             actor->creature.facing = angle;
             actor->creature.path_x[actor->creature.movement_queue_state & PATH_LENGTH_MASK] = sprite->tile_x;
@@ -196,9 +191,7 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
             update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
                 ? (TILE_PLAYER_SIDE_COUNT_MASK) : (TILE_OTHER_SIDE_COUNT_MASK));
             direction = FACING_DIRECTION(actor->creature.facing);
-            step_x = dir_step_x;
-            step_x += direction;
-            sprite->tile_x += *step_x;
+            sprite->tile_x += dir_step_x[direction];
             sprite->tile_y += dir_step_y[direction];
             set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
                 ? (TILE_PLAYER_SIDE_COUNT_MASK) : (TILE_OTHER_SIDE_COUNT_MASK));

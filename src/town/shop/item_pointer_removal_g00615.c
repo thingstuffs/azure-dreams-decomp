@@ -4,15 +4,15 @@
 #include "shared/game_state.h"
 
 /* Return the first matching value index, or the number of entries searched. */
-s32 find_value_index_or_count(DungeonItemEntry **values, DungeonItemEntry *target_value, s32 count) {
-    DungeonItemEntry **current_value;
+s32 find_value_index_or_count(DungeonItemEntry **items, DungeonItemEntry *target_item, s32 count) {
+    DungeonItemEntry **item_cursor;
     s32 index;
 
-    current_value = values;
+    item_cursor = items;
     index = 0;
-    while (index < count && target_value != *current_value) {
+    while (index < count && target_item != *item_cursor) {
         index += 1;
-        current_value += 1;
+        item_cursor += 1;
     }
     return index;
 }

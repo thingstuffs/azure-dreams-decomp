@@ -9,23 +9,23 @@
 #include "shared/object_node.h"
 
 /* Selects the response by the target region of the player, the first visit, and the flag of the object set. */
-u8 *select_theater_response_by_region_and_visit(SceneObjectSet *set, s32 unused, s32 unused_entry_index) {
-    const TownFlagDependency *pos;
+u8 *select_theater_response_by_region_and_visit(SceneObjectSet *set, s32 unused, s32 unused_person_id) {
+    const TownFlagDependency *dependency;
 
     if (is_player_in_target_region() != 0) {
         return theater_in_region_response;
     }
 
-    pos = set->flag_dependencies;
-    update_dependent_script_flags(pos->source_flag, pos->repeat_flag, pos->target_flag);
+    dependency = set->flag_dependencies;
+    update_dependent_script_flags(dependency->source_flag, dependency->repeat_flag, dependency->target_flag);
 
     if (get_script_flag_mask(F_sbs11_pad30) == 0) {
         set_script_flag_bit(F_sbs11_pad30);
         return theater_first_entry_response;
     }
 
-    pos = set->flag_dependencies;
-    if (get_script_flag_mask(pos->repeat_flag) == 0) {
+    dependency = set->flag_dependencies;
+    if (get_script_flag_mask(dependency->repeat_flag) == 0) {
         return theater_position_flag_clear_response;
     }
 

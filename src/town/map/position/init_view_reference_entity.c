@@ -25,13 +25,13 @@
 /* Initializes the town object and sets its position from the current position entry. */
 void spawn_minigame_player(void) {
     TownRectangle *position_entry;
-    ProjectileObject *object;
+    ObjectNodeHeader *player_node;
 
     town_scene_init_callback = 0;
-    object = initialize_scene_object_in_buffer(0, &scene_object_list_anchor.next, 0x22);
-    object->update_callback = &init_minigame_player_actor;
-    object->sprite = &reference_tile_object;
-    object->position = &view_reference_entity;
+    player_node = initialize_scene_object_in_buffer(0, &scene_object_list_anchor.next, 0x22);
+    player_node->update_callback = &init_minigame_player_actor;
+    player_node->sprite = &reference_tile_object;
+    player_node->position = &view_reference_entity;
     initialize_circular_list_head();
     init_scene_list_node(&town_actor_control.collider.head, &view_reference_entity, &view_reference_bounds);
     init_town_motion_list();

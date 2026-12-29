@@ -12,7 +12,7 @@
 /* Sets up a door transition child: a translucent additive sprite placed and colored by its index. */
 void initialize_door_projection_sprite(DoorProjectionChild *object, ObjectPosition *unused_position, SpriteFrameState *render_state)
 {
-    u16 initial_state;
+    u16 matrix_index;
     s32 index;
 
     index = object->index;
@@ -27,7 +27,7 @@ void initialize_door_projection_sprite(DoorProjectionChild *object, ObjectPositi
     object->y = 0;
     object->z = rcos(door_projection_initial_angles[index]);
     object->color_flags = door_projection_color_flags[index];
-    initial_state = door_projection_matrix_indices[index];
+    matrix_index = door_projection_matrix_indices[index];
     object->update = decrement_sprite_angle_y;
-    object->matrix_index = initial_state;
+    object->use_second_matrix = matrix_index;
 }

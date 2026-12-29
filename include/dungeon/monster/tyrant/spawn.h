@@ -13,8 +13,5 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-/* The slot F spawner installs this placement of update_dungeon_actor_behavior. */
-void tyrant_slot_f_action_callback(struct ActorRecord *body, struct ObjectPosition *position,
-                                   struct SpriteFrameState *sprite, struct ActorRecord *actor);
 
 #endif

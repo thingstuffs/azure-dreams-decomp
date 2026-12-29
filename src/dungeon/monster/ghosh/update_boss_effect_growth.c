@@ -9,6 +9,12 @@
 #include "dungeon/monster/ghosh_frames.h"
 #include "shared/direction.h"
 
+enum {
+    GHOSH_TRACK_BRIGHTEN = 0,
+    GHOSH_TRACK_FOLLOW = 1,
+    GHOSH_TRACK_FADE = 2
+};
+
 /* Brighten and rotate the sprite, track its source position, then fade it out. */
 void spin_and_fade_u_boat_effect(GhoshTrackedFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
@@ -16,24 +22,24 @@ void spin_and_fade_u_boat_effect(GhoshTrackedFadeBody *effect, ObjectPosition *p
     SpriteFrameState *owner;
     s16 duration;
     s16 mode;
-    s32 grow_scale;
-    s32 shrink_scale;
+    s32 fade_in_level;
+    s32 fade_out_level;
     u16 angle;
     u16 current_mode;
     u16 next_angle;
-    u16 grow_step;
-    u16 shrink_step;
-    u16 owner_value;
+    u16 fade_in_tick;
+    u16 fade_out_tick;
+    u16 depth_bias;
     ObjectNodeHeader *parent;
 
     parent = NODE_HEADER(effect->owner);
     source = effect->source_position;
     owner = parent->sprite;
     angle = sprite->angle_z;
-    owner_value = owner->depth_bias;
+    depth_bias = owner->depth_bias;
     next_angle = angle + 0x190;
     sprite->angle_z = next_angle;
-    sprite->depth_bias = owner_value;
+    sprite->depth_bias = depth_bias;
     if (next_angle > ANGLE_FULL_TURN) {
         sprite->angle_z = next_angle - ANGLE_FULL_TURN;
     }
@@ -41,20 +47,20 @@ void spin_and_fade_u_boat_effect(GhoshTrackedFadeBody *effect, ObjectPosition *p
     mode = effect->phase;
     current_mode = effect->phase;
     switch (mode) {
-    case 0:
-        grow_step = effect->phase_ticks + 1;
+    case GHOSH_TRACK_BRIGHTEN:
+        fade_in_tick = effect->phase_ticks + 1;
         duration = effect->phase_duration;
-        grow_scale = ((grow_step << 16) >> 9) / duration;
-        effect->phase_ticks = grow_step;
-        sprite->color.c.r = grow_scale;
-        sprite->color.c.g = grow_scale;
-        sprite->color.c.b = grow_scale;
+        fade_in_level = ((fade_in_tick << 16) >> 9) / duration;
+        effect->phase_ticks = fade_in_tick;
+        sprite->color.c.r = fade_in_level;
+        sprite->color.c.g = fade_in_level;
+        sprite->color.c.b = fade_in_level;
         if (effect->phase_ticks >= 5) {
             effect->phase++;
             return;
         }
         return;
-    case 1:
+    case GHOSH_TRACK_FOLLOW:
     {
         if (ghosh_scripted_actor == 0) {
             effect->phase = current_mode + 1;
@@ -71,13 +77,13 @@ void spin_and_fade_u_boat_effect(GhoshTrackedFadeBody *effect, ObjectPosition *p
         position->z.v = source->z.v;
         return;
     }
-    case 2:
-        shrink_step = effect->phase_ticks - 1;
-        shrink_scale = ((shrink_step << 16) >> 9) / effect->phase_duration;
-        effect->phase_ticks = shrink_step;
-        sprite->color.c.r = shrink_scale;
-        sprite->color.c.g = shrink_scale;
-        sprite->color.c.b = shrink_scale;
+    case GHOSH_TRACK_FADE:
+        fade_out_tick = effect->phase_ticks - 1;
+        fade_out_level = ((fade_out_tick << 16) >> 9) / effect->phase_duration;
+        effect->phase_ticks = fade_out_tick;
+        sprite->color.c.r = fade_out_level;
+        sprite->color.c.g = fade_out_level;
+        sprite->color.c.b = fade_out_level;
         if (effect->phase_ticks <= 0) {
             NODE_MARK_REMOVE(effect);
         }

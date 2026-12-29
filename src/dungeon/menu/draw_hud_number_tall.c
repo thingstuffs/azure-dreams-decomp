@@ -5,7 +5,7 @@
 #include "dungeon/data.h"
 
 /* Draws the first formatted number with 4-by-16 HUD glyphs and mode-dependent padding. */
-void draw_hud_number_tall(s32 first_number, s32 second_number, u16 width, s16 y, u16 x, s16 mode)
+void draw_hud_number_tall(s32 first_number, s32 second_number, u16 width, s16 dest_x, u16 dest_y, s16 mode)
 {
     RECT record;
     char first_buf[16];
@@ -15,7 +15,7 @@ void draw_hud_number_tall(s32 first_number, s32 second_number, u16 width, s16 y,
     char_ptr = first_buf;
     format_reversed_decimal_space_padded(first_number, width, first_buf);
     format_reversed_decimal_space_padded(second_number, width, second_buf);
-    for (; *char_ptr != 0; char_ptr++, y -= 4) {
+    for (; *char_ptr != 0; char_ptr++, dest_x -= 4) {
         u8 character;
 
         if (mode != 0 &&
@@ -30,6 +30,6 @@ void draw_hud_number_tall(s32 first_number, s32 second_number, u16 width, s16 y,
         record.y = 0x1B0;
         record.w = 4;
         record.h = 16;
-        MoveImage(&record, y, (s16)x);
+        MoveImage(&record, dest_x, (s16)dest_y);
     }
 }

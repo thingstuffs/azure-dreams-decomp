@@ -13,7 +13,7 @@ s16 render_screen_fade_increasing_intensity(TransitionSlot *fade)
     u32 color;
     DR_MODE *tpage;
     POLY_F4 *poly;
-    GameWork *main_state;
+    GameWork *game_work;
     s32 blend_mode;
     s32 done;
     s32 elapsed;
@@ -22,7 +22,7 @@ s16 render_screen_fade_increasing_intensity(TransitionSlot *fade)
     tpage = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = tpage + 1;
     done = 0;
-    main_state = &g_game_work;
+    game_work = &g_game_work;
     poly = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = poly + 1;
     blend_mode = BLEND_RATE_ADD;
@@ -53,7 +53,7 @@ s16 render_screen_fade_increasing_intensity(TransitionSlot *fade)
     poly->x0 = poly->x1 = 0;
     poly->y0 = poly->y2 = 0;
     poly->y1 = poly->y3 = 224;
-    addPrim(&main_state->draw_buffer->orderTag[0], poly);
-    addPrim(&main_state->draw_buffer->orderTag[0], tpage);
+    addPrim(&game_work->draw_buffer->orderTag[0], poly);
+    addPrim(&game_work->draw_buffer->orderTag[0], tpage);
     return done;
 }

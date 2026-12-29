@@ -22,8 +22,8 @@ void ease_paired_objects_to_presets(ItemMenuInputObject *pair_state)
     SpriteColor *shades;
 
     index = 0;
-    presets = shop_display_presets;
-    shades = shop_display_shade_presets;
+    presets = item_move_menu_order_presets;
+    shades = item_move_menu_shade_presets;
     depth_offset = index;
     for (; index < 2; index++) {
         links = (ItemMenuDisplayLinks *)pair_state->menus[index]->sprite;

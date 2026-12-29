@@ -28,5 +28,6 @@ void no_op_secondary_effect_callback(TownObjectRecord *unused_object, ObjectPosi
 
 /* update_projected_effect_points.c */
 void update_projected_effect_points(SpriteLinkedScratch *ring, s32 phase, ObjectPosition *position, SpriteFrameState *sprite);
+void map_particle_child_update_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #endif

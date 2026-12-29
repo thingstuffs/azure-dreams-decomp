@@ -6,7 +6,7 @@
 #include "shared/entity.h"
 
 
-/* Clear slots of the requested type and notify the owner after each match. */
+/* Clear every status with the given ID on the actor and run the status-ending handling for each one cleared. */
 void end_actor_status_effects(ActorRecord *owner, s8 match_type)
 {
     s32 slot_index;

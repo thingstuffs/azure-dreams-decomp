@@ -1,4 +1,4 @@
-/* Actor display resource and its file-private helper. */
+/* The item menu child and the allocation of its display parts. */
 #include "common.h"
 #include "shared/menu_display.h"
 #include "town/shop/item_menu_actions.h"
@@ -16,7 +16,7 @@
 
 #include "engine/node/registration.h"
 
-/* Allocates actor display entries, shares a default vector across 40 entries, and reports success. */
+/* Allocates the menu's display parts, gives 40 of them a shared vector and returns 1, or 0 on failure. */
 static s32 allocate_item_menu_display_parts(ItemMenuObject *object, s32 entry_count) {
     s32 success = 0;
     ItemMenuPart **parts = rebuild_pointer_pool(object->allocations, entry_count, 12);
@@ -33,7 +33,7 @@ static s32 allocate_item_menu_display_parts(ItemMenuObject *object, s32 entry_co
 }
 
 /* Allocates and initializes an item menu object, releasing its entries if display setup fails. */
-ItemMenuObjectNode *create_item_menu_child_object(ItemMenuStateNode *owner)
+ItemMenuObjectNode *create_item_menu_child_object(ObjectNodeHeader *owner)
 {
     ItemMenuObjectNode *object;
     ItemMenuObject *menu;
@@ -43,7 +43,7 @@ ItemMenuObjectNode *create_item_menu_child_object(ItemMenuStateNode *owner)
     if (object != 0) {
         if (allocate_item_menu_display_parts(menu, 0x28) != 0) {
             object->header.sprite = (struct SpriteFrameState *)&object->menu.links;
-            menu->chain = link_item_menu_object_entries(menu->parts);
+            menu->links.next = link_item_menu_object_entries(menu->parts);
             initialize_item_menu_state(menu, owner);
             register_node(&object->header, draw_tinted_node_sprites_scratch);
             return object;

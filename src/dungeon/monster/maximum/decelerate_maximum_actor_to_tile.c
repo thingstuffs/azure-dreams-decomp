@@ -13,7 +13,8 @@
 #include "shared/direction.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Updates directional movement, then returns the actor to its tile position. */
+/* Runs Maximum's recoil from a hit: applies the pending HP change, slides Maximum along and returns it to its tile;
+ * at 0 HP starts its defeat. */
 void update_maximum_recoil(ActorRecord *body, ObjectPosition *motion,
                    SpriteFrameState *sprite, ActorRecord *actor) {
     s16 timer;
@@ -75,17 +76,17 @@ void update_maximum_recoil(ActorRecord *body, ObjectPosition *motion,
         break;
     case ACTOR_RECOIL_DELAY_SETTLE:
         if (timer != 0) {
-            s32 tile_x;
+            s32 target_x;
             s32 origin_x;
-            s32 tile_y;
+            s32 target_y;
             s32 origin_y;
 
-            tile_x = tile_origin(sprite->tile_x);
+            target_x = tile_origin(sprite->tile_x);
             origin_x = motion->x.w.i - TILE_SIZE / 2;
-            motion->velocity_x.v = (tile_x - origin_x) << 15;
-            tile_y = tile_origin(sprite->tile_y);
+            motion->velocity_x.v = (target_x - origin_x) << 15;
+            target_y = tile_origin(sprite->tile_y);
             origin_y = motion->y.w.i - TILE_SIZE / 2;
-            motion->velocity_y.v = (tile_y - origin_y) << 15;
+            motion->velocity_y.v = (target_y - origin_y) << 15;
             if (body->action_timer > 0) {
                 return;
             }

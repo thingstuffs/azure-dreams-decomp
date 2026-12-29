@@ -35,7 +35,7 @@ void create_jittered_countdown_effect(
     s16 x_offset, s16 y_offset, s16 z_offset)
 {
     ObjectNodeHeader *object;
-    JitteredCountdownParticleBody *state;
+    JitteredCountdownParticleBody *point;
 
     object = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (object != NULL) {
@@ -60,16 +60,16 @@ void create_jittered_countdown_effect(
         y_dest = object->position;
         y_dest->y.w.i = jitter_by_sixteen(y_pos, y_offset, y_jitter);
 
-        state = NODE_BODY(object);
+        point = NODE_BODY(object);
         z_jitter = rand() & 0x1F;
         z_pos = (u16)parent->position->z.w.i;
         z_dest = object->position;
         z_dest->z.w.i = jitter_by_sixteen(z_pos, z_offset, z_jitter);
-        state->direction = direction;
-        state->brightness = brightness;
+        point->direction = direction;
+        point->brightness = brightness;
         register_node(object, draw_linked_shaded_tiles);
-        state->rise_step = -0x2000;
-        state->color.word = color;
+        point->rise_step = -0x2000;
+        point->color.word = color;
     }
 }
 

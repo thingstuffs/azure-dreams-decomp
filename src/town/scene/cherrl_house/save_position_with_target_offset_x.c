@@ -6,7 +6,7 @@
 
 
 
-/* Run two callbacks and initialize offset and saved coordinates from the current position. */
+/* Saves the player's position, X plus 32, in script variables 4 and 5, then Cherrl's position in 6 and 7. */
 void save_position_with_target_offset_x(void) {
     TownPositionState *offset_x_state;
     TownPositionState *offset_y_state;

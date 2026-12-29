@@ -5,38 +5,39 @@
 
 
 
-/* Runs object callbacks and adjusts a type-3 state value if it lies within the saved-value window. */
+/* If the player faces direction 3 and is less than 64 in X from Fon, sets the position's X to Fon's minus 64 and
+ * returns 1; else 0. */
 #include "town/scene/entry_requests.h"
 
 s32 snap_player_beside_actor(void) {
-    TownResourceContext *object;
+    TownResourceContext *root;
     TownServiceTable *methods;
-    TownResourceContext **object_slot;
-    TownPositionState *initial_state;
-    TownPositionState *updated_state;
-    s32 saved_value;
-    s32 current_value;
+    TownResourceContext **root_ptr;
+    TownPositionState *position;
+    TownPositionState *same_position;
+    s32 target_x;
+    s32 player_x;
 
-    object_slot = &town_scene_root;
-    (*object_slot)->services->anyone_now_pos_get(TOWN_PERSON_FON);
+    root_ptr = &town_scene_root;
+    (*root_ptr)->services->anyone_now_pos_get(TOWN_PERSON_FON);
 
-    object = *object_slot;
-    methods = object->services;
-    initial_state = object->position;
-    saved_value = initial_state->x;
+    root = *root_ptr;
+    methods = root->services;
+    position = root->position;
+    target_x = position->x;
     methods->player_now_pos_get(1);
 
-    (*object_slot)->services->player_now_ang_get(1);
+    (*root_ptr)->services->player_now_ang_get(1);
 
-    updated_state = (*object_slot)->position;
-    if (updated_state->script_var_0 != 3) {
+    same_position = (*root_ptr)->position;
+    if (same_position->script_var_0 != 3) {
         return 0;
     }
 
-    current_value = updated_state->x;
-    saved_value -= 0x40;
-    if ((saved_value < current_value) && (current_value < saved_value + 0x80)) {
-        updated_state->x = saved_value;
+    player_x = same_position->x;
+    target_x -= 0x40;
+    if ((target_x < player_x) && (player_x < target_x + 0x80)) {
+        same_position->x = target_x;
         return 1;
     }
     return 0;

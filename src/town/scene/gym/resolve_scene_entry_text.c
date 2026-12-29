@@ -9,9 +9,9 @@
 
 
 /* Resolve the scene entry, using its alternate text when its flag is set. */
-char *resolve_scene_entry_text(SceneObjectSet *set, s32 unused, s32 person_id)
+u8 *resolve_scene_entry_text(SceneObjectSet *set, s32 unused, s32 person_id)
 {
-    char *result;
+    u8 *result;
     ScenePositionEntry *entries = gym_entry_response_entries;
 
     result = update_entry_flags_and_get_response(entries, gym_required_entry_flags, set, person_id);

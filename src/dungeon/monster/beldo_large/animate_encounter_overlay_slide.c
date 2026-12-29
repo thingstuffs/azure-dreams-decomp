@@ -5,6 +5,16 @@
 #include "shared/object_node.h"
 #include "dungeon/monster/beldo_large_overlay_object_data.h"
 
+enum {
+    BELDO_OVERLAY_IDLE = 0,
+    BELDO_OVERLAY_SET_DEPTH = 1,
+    BELDO_OVERLAY_START_ROUND_TRIP = 2,
+    BELDO_OVERLAY_SLIDE_UP = 3,
+    BELDO_OVERLAY_RETURN_AND_REMOVE = 4,
+    BELDO_OVERLAY_BEGIN_EXIT = 10,
+    BELDO_OVERLAY_SLIDE_UP_AND_REMOVE = 11
+};
+
 /*
  * Advances the encounter overlay's slide phases, moving its target in y, and clears the overlay's
  * object slot and flags the node for removal when the animation ends.
@@ -14,20 +24,20 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition, ObjectPos
     u32 next_timer;
 
     switch (transition->phase) {
-    case 0:
+    case BELDO_OVERLAY_IDLE:
     default:
         return;
 
-    case 1:
+    case BELDO_OVERLAY_SET_DEPTH:
         position->z.w.i = 1;
         return;
 
-    case 2:
+    case BELDO_OVERLAY_START_ROUND_TRIP:
         next_timer = 0x11;
         transition->slide_timer = next_timer; transition->phase++;
         return;
 
-    case 3:
+    case BELDO_OVERLAY_SLIDE_UP:
         position->y.w.i -= 8;
         transition->slide_timer--;
         if (transition->slide_timer > 0) {
@@ -38,7 +48,7 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition, ObjectPos
         position->z.w.i = 3;
         return;
 
-    case 4:
+    case BELDO_OVERLAY_RETURN_AND_REMOVE:
         position->y.w.i += 8;
         transition->slide_timer--;
         if (transition->slide_timer > 0) {
@@ -52,12 +62,12 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition, ObjectPos
         NODE_MARK_REMOVE(transition);
         return;
 
-    case 10:
+    case BELDO_OVERLAY_BEGIN_EXIT:
         next_timer = 0x14;
         transition->slide_timer = next_timer; transition->phase++;
         return;
 
-    case 11:
+    case BELDO_OVERLAY_SLIDE_UP_AND_REMOVE:
         position->y.w.i -= 8;
         transition->slide_timer--;
         if (transition->slide_timer > 0) {

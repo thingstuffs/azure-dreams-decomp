@@ -1,6 +1,6 @@
 #ifndef TOWN_PERSON_FOUR_SLOT_OBJECT_OWNER_G00628_H
 #define TOWN_PERSON_FOUR_SLOT_OBJECT_OWNER_G00628_H
-/* Four slot object owner. */
+/* Set-up of the storage owner menu: its owner and opening update, its display parts and its cursor. */
 
 #include "common.h"
 #include "town/shop/storage_menu.h"

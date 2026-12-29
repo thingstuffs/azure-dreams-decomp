@@ -11,7 +11,10 @@
 
 /* Initialize the object with its state, resource data, and callback. */
 void initialize_effect_object(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
+    TownAnimationSource source;
+
     NODE_HEADER(object)->update_callback = &finalize_checked_object_or_fallback;
-    clear_animation_hold_and_select_sprite_frame(object, sprite, checked_effect_object_sprite_sources, 0);
+    source.frames = checked_effect_object_sprite_sources;
+    clear_animation_hold_and_select_sprite_frame(object, sprite, source, 0);
     register_node_if_unregistered(object, project_sprite_chain);
 }

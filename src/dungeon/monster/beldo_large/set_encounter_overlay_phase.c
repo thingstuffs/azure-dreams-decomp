@@ -3,10 +3,10 @@
 #include "dungeon/monster/beldo_large_overlay_object_data.h"
 
 /* Sets the selected overlay phase and clears its timer. */
-void set_encounter_overlay_phase(s32 state_selector, s32 phase) {
+void set_encounter_overlay_phase(s32 overlay_slot, s32 phase) {
     EncounterOverlayBody *overlay;
 
-    if (state_selector == 0) {
+    if (overlay_slot == 0) {
         overlay = NODE_BODY(encounter_object_slots[0]);
     } else {
         overlay = NODE_BODY(encounter_object_slots[1]);

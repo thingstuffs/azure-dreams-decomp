@@ -15,14 +15,14 @@ struct Elem;
  * confusion, sleep and paralysis. */
 void begin_player_frog_hit_reaction(ActorRecord *object, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *actor) {
         /* The table is held in a local to match the original. */
-    void **table;
+    SpriteSourceEntry **table;
     object->action_id = PLAYER_STATE_FROG_HIT;
     object->action_phase = 0;
     object->action_callback.handler = 0;
     if (!(generate_random_value() & 3)) {
         actor->creature.state_flags &= ~(ACTOR_CONFUSED | ACTOR_ASLEEP | ACTOR_PARALYZED);
     }
-    table = actor_alternate_frames;
+    table = player_frog_jump_direction_frames;
     animation->frameTable = table;
     select_record_entry_and_value(animation,
         table[VIEW_DIRECTION(actor->creature.facing)], 0);

@@ -6,12 +6,12 @@
 #include "town/map/camera.h"
 
 
-/* Set the record parameter and handler when the global value check is below 0xE0000. */
-void restore_view_depth_when_player_slows(MapSecondaryCallbackState *state) {
-    ObjectPosition *base = &town_position_reference_state;
+/* Goes back to the normal camera Z of 0x400 once the player moves at less than 14 units a tick. */
+void restore_view_depth_when_player_slows(MapSecondaryCallbackState *view_state) {
+    ObjectPosition *reference_position = &town_position_reference_state;
 
-    if (estimate_vector_length(base->velocity_x.v, base->velocity_y.v) <= 0xDFFFF) {
-        state->target_z = 0x400;
-        state->update_view_target = choose_view_offset_for_player_state;
+    if (estimate_vector_length(reference_position->velocity_x.v, reference_position->velocity_y.v) <= 0xDFFFF) {
+        view_state->target_z = 0x400;
+        view_state->update_view_target = choose_view_offset_for_player_state;
     }
 }

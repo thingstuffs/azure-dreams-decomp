@@ -5,13 +5,11 @@
 #include "sdk/libgte.h"
 #include "town/person.h"
 
-/* Retail writes +0x19..+0x1B; the asset allocation extent is not established here. */
-
 /* Initialize town projection, lighting, view bounds, and color state. */
 void init_town_projection_and_lighting(void) {
     GameView *view_state;
     GameWork *render_data;
-    s32 screen_distance;
+    s32 distance_or_color;
     s32 light_negative;
     s32 light_positive;
     s32 ambient_red;
@@ -20,9 +18,9 @@ void init_town_projection_and_lighting(void) {
 
     render_data = &g_game_work;
     view_state = &render_data->view;
-    screen_distance = 0x200;
-    view_state->projection_distance = screen_distance;
-    SetGeomScreen(screen_distance);
+    distance_or_color = 0x200;
+    view_state->projection_distance = distance_or_color;
+    SetGeomScreen(distance_or_color);
     view_state->far_color_r = 0;
     view_state->far_color_g = 0;
     view_state->far_color_b = 0;
@@ -52,9 +50,9 @@ void init_town_projection_and_lighting(void) {
         ambient_red = 0xA0;
         ambient_green = ambient_red;
         ambient_blue = ambient_red;
-        view_state->color_matrix.m[0][0] = screen_distance;
-        view_state->color_matrix.m[1][0] = screen_distance;
-        view_state->color_matrix.m[2][0] = screen_distance;
+        view_state->color_matrix.m[0][0] = distance_or_color;
+        view_state->color_matrix.m[1][0] = distance_or_color;
+        view_state->color_matrix.m[2][0] = distance_or_color;
     } else {
         ambient_red = 0xB0;
         ambient_green = ambient_red;

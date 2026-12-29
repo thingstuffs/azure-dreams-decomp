@@ -16,7 +16,7 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
 {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GpuContext *render_state = g_game_work.draw_buffer;
-    u32 draw_flags;
+    u32 sprite_code;
     GameWork *work;
     FlatLinePacket *packet;
     DR_MODE *mode;
@@ -70,11 +70,11 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
         render_flags = scratch->render_flags;
         if (render_flags & SPRITE_SET_SEMI_TRANS) {
             if (render_flags & SPRITE_SEMI_TRANS) {
-                draw_flags = sprite->color.c.code | GPU_CODE_SEMI_TRANS;
+                sprite_code = sprite->color.c.code | GPU_CODE_SEMI_TRANS;
             } else {
-                draw_flags = sprite->color.c.code & ~GPU_CODE_SEMI_TRANS;
+                sprite_code = sprite->color.c.code & ~GPU_CODE_SEMI_TRANS;
             }
-            sprite->color.c.code = draw_flags;
+            sprite->color.c.code = sprite_code;
         }
 
         color = geometry->colors[0].word;

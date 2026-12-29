@@ -28,7 +28,7 @@ void drain_audio_commands_and_service_channels(void) {
         case AUDIO_PLAY_CD_CUE:
             audio_dispatch_stream_request(command_code);
             break;
-        case 0x200:
+        case AUDIO_PLAY_SEQUENCE:
             dispatch_audio_command(command_code);
             break;
         case 0x500:

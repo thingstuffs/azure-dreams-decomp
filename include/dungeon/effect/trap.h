@@ -63,13 +63,13 @@ void update_bomb_trap_flash(TrapFadeWork *fade, ObjectPosition *unused_position,
 typedef struct TrapOwnedTimedEffectBody {
     ActorRecord *owner;
     u8 pad_04[2];
-    s16 ticks_remaining;
+    s16 ticks;
 } TrapOwnedTimedEffectBody;
 void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct ObjectPosition *motion_state, struct SpriteFrameState *sprite);
 void apply_frog_status_after_delay(TrapOwnedTimedEffectBody *body);
 void advance_reversal_trap_view(s16 *transition);
 
-/* Position and direction carried by each segment of the five-part target effect. */
+/* Body of each of the five parts of the bomb trap's explosion: its center and four rays, which alone use direction. */
 typedef struct FivePartTargetEffectBody {
     u16 x;
     u16 y;

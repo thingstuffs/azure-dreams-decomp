@@ -5,10 +5,13 @@
 #include "town/player/pending_record_values_g00577.h"
 
 /*
- * Part callback: stores the command in pending_sprite_part_commands and returns the sprite-source offset minus 12 with its
- * sign bit cleared.
+ * Part callback: stores the command in pending_sprite_part_commands and sends the drawer to the
+ * place before the first command of reference_tile_object.
  */
 void *store_pending_value_and_get_source(void *unused_0, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, SpritePartCommand *part) {
+    SpritePartCommand *commands;
+
     pending_sprite_part_commands[0] = part;
-    return (void *)(((u32)reference_tile_object.source - sizeof(SpritePartCommand)) & 0x7FFFFFFF);
+    commands = reference_tile_object.source;
+    return SPRITE_PART_JUMP(commands - 1);
 }

@@ -14,15 +14,15 @@
  * player's velocity, and play sound 0x519. */
 void start_player_directional_step_with_sound(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
     ObjectIndexSlot *entries;
-    u16 entry_value;
+    u16 facing;
 
     dispatch_selected_entry_if_nonzero(periodic_action_direction_frames, player, sprite);
     entries = object_index_slots;
     entries[1].motion_id = 0;
-    entry_value = town_facing_angles[entries[player->slot].motion_param];
+    facing = town_facing_angles[entries[player->slot].motion_param];
     player->sub_callback = move_entity_in_current_direction;
     player->timer = 3;
-    player->facing = entry_value;
+    player->facing = facing;
     clear_object_velocity(position);
     SD_Call(0x519);
 }

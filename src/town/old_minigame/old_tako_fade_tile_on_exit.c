@@ -7,7 +7,7 @@
 
 /* Waits for linked flag 8, then darkens the panel until the object is marked for removal. */
 void old_tako_fade_tile_on_exit(MenuLineBody *effect) {
-    TownScoreCounterBody *controller;
+    TakoMinigameState *controller;
     s32 state;
 
     state = effect->state;

@@ -7,48 +7,47 @@
  * Only the first byte of that entry is read as the store address, unlike the load opcode 0x4F which assembles
  * all four; no shipped script uses this opcode. */
 void script_store_indirect_by_variable(MessageWindow *window) {
-    u8 *read_ptr;
+    u8 *cursor;
+    u32 source_entry;
+    u32 index;
+    u32 dest_offset;
+    u32 dest_lookup;
     u8 *addr_bytes;
-    ScriptController *table;
-    u32 source_slot;
-    u32 lookup_addr;
-    u32 index_slot;
-    u32 element_offset;
-    u32 addr_byte_1;
-    u32 addr_byte_2;
-    u32 addr_byte_3;
+    u32 addr_byte1;
+    u32 addr_byte2;
+    u32 addr_byte3;
+    ScriptController *controller;
     u8 *entry;
     s32 *destination;
+    s32 *value;
 
-    read_ptr = window->cursor;
-    source_slot = read_ptr[0];
-    read_ptr++;
-    window->cursor = read_ptr;
-    index_slot = read_ptr[0];
-    table = window->controller;
-    element_offset = table->variables[index_slot];
-    addr_bytes = read_ptr + 1;
+    cursor = window->cursor;
+    source_entry = cursor[0];
+    cursor++;
+    window->cursor = cursor;
+    index = cursor[0];
+    controller = window->controller;
+    dest_offset = controller->variables[index];
+    addr_bytes = cursor + 1;
     window->cursor = addr_bytes;
-    lookup_addr = read_ptr[1];
-    read_ptr += 5;
-    source_slot <<= 2;
-    addr_byte_1 = addr_bytes[1];
-    addr_byte_2 = addr_bytes[2];
-    addr_byte_3 = addr_bytes[3];
-    source_slot += (u32)table;
-    window->cursor = read_ptr;
+    dest_lookup = cursor[1];
+    addr_byte1 = addr_bytes[1];
+    addr_byte2 = addr_bytes[2];
+    addr_byte3 = addr_bytes[3];
+    value = &controller->variables[source_entry];
+    window->cursor = cursor + 5;
+    dest_offset <<= 2;
+    addr_byte1 <<= 8;
+    dest_lookup += addr_byte1;
+    addr_byte2 <<= 16;
+    dest_lookup += addr_byte2;
+    addr_byte3 <<= 24;
+    dest_lookup += addr_byte3;
     /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
     do {
-        element_offset <<= 2;
+        dest_lookup += dest_offset;
     } while (0);
-    addr_byte_1 <<= 8;
-    lookup_addr += addr_byte_1;
-    addr_byte_2 <<= 16;
-    lookup_addr += addr_byte_2;
-    addr_byte_3 <<= 24;
-    lookup_addr += addr_byte_3;
-    lookup_addr += element_offset;
-    entry = script_address_from_word(lookup_addr);
+    entry = script_address_from_word(dest_lookup);
     destination = script_address_from_word(*entry);
-    *destination = *(s32 *)(source_slot + 0x48);
+    *destination = *value;
 }

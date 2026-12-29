@@ -26,69 +26,69 @@
 
 /* Creates a U-Boat actor, initializes its status and tile placement, and creates a linked directional
  * display. */
-ActorRecord *spawn_u_boat(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_u_boat(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s8 saved_tile_x = tile_x;
     s8 saved_tile_y = tile_y;
-    s32 kind;
-    u16 saved_x;
-    u16 saved_y;
+    s32 spawn_side;
+    u16 saved_scale_x;
+    u16 saved_scale_y;
     ObjectNodeHeader *object;
-    ObjectPosition *part_a;
-    SpriteFrameState *part_b;
-    ActorRecord *work;
-    ActorRecord *work_copy;
+    ObjectPosition *position;
+    SpriteFrameState *sprite;
+    ActorRecord *spawned_actor;
+    ActorRecord *actor;
 
-    work = 0;
+    spawned_actor = 0;
     object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != 0) {
-        work = NODE_BODY(object);
+        spawned_actor = NODE_BODY(object);
         object->update_callback = update_actor_visual_motion;
-        work->creature.species = MONSTER_U_BOAT;
+        spawned_actor->creature.species = MONSTER_U_BOAT;
         register_node(object, project_sprite_chain);
 
-        part_a = object->position;
-        kind = mode & MONSTER_SPAWN_SIDE_MASK;
-        part_a->z.w.i = spawn_height;
-        part_b = object->sprite;
-        work_copy = work;
-        part_b->frameTable = uboat_default_frames;
-        part_b->tile_x = saved_tile_x;
-        part_b->tile_y = saved_tile_y;
+        position = object->position;
+        spawn_side = spawn_flags & MONSTER_SPAWN_SIDE_MASK;
+        position->z.w.i = spawn_height;
+        sprite = object->sprite;
+        actor = spawned_actor;
+        sprite->frameTable = uboat_direction_frames;
+        sprite->tile_x = saved_tile_x;
+        sprite->tile_y = saved_tile_y;
 
-        if (kind == MONSTER_SPAWN_FAMILIAR) {
-            work->creature.property_flags |= (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-            work->creature.state_flags |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
-        } else if (kind >= MONSTER_SPAWN_HELPER) {
-            work->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
-            work->creature.state_flags |= ACTOR_PLAYER_SIDE;
-        } else if ((mode & -4) == 0) {
-            if ((work->creature.property_flags & ACTOR_RESIST_SLEEP) == 0) {
+        if (spawn_side == MONSTER_SPAWN_FAMILIAR) {
+            spawned_actor->creature.property_flags |= (ACTOR_BASE_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            spawned_actor->creature.state_flags |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+        } else if (spawn_side >= MONSTER_SPAWN_HELPER) {
+            spawned_actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
+            spawned_actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
+        } else if ((spawn_flags & -4) == 0) {
+            if ((spawned_actor->creature.property_flags & ACTOR_RESIST_SLEEP) == 0) {
                 if (generate_random_value() & 1) {
-                    set_or_clear_actor_status_slot(work, STATUS_SLEEP,
+                    set_or_clear_actor_status_slot(spawned_actor, STATUS_SLEEP,
                                   NEW_MONSTER_SLEEP_TIME());
-                    part_b->frameTable = uboat_sleep_direction_frames;
+                    sprite->frameTable = uboat_sleep_direction_frames;
                 }
             }
         }
 
-        initialize_actor_sprite_and_animation(object, part_a, part_b, mode);
-        work_copy->action_id = ACTOR_STATE_NONE;
-        work_copy->route_room = -1;
-        work_copy->action_callback.handler = update_actor_turn_and_action;
-        work->creature.state_flags |= ACTOR_HOVERING;
-        work_copy->height_offset.parts.high = HOVER_HEIGHT;
-        try_move_actor_to_valid_position(work_copy, part_a, part_b, work);
+        initialize_actor_sprite_and_animation(object, position, sprite, spawn_flags);
+        actor->action_id = ACTOR_STATE_NONE;
+        actor->route_room = -1;
+        actor->action_callback.handler = update_actor_turn_and_action;
+        spawned_actor->creature.state_flags |= ACTOR_HOVERING;
+        actor->height_offset.parts.high = HOVER_HEIGHT;
+        try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
 
-        work_copy->tail.scratch.u_boat.submerged = 0;
-        saved_x = part_b->scale_x;
-        saved_y = part_b->scale_y;
-        part_b->scale_x = 0;
-        part_b->scale_y = 0;
-        create_owner_linked_directional_object(work_copy, part_a, part_b);
-        part_b->scale_x = saved_x;
-        part_b->scale_y = saved_y;
+        actor->tail.scratch.u_boat.submerged = 0;
+        saved_scale_x = sprite->scale_x;
+        saved_scale_y = sprite->scale_y;
+        sprite->scale_x = 0;
+        sprite->scale_y = 0;
+        create_owner_linked_directional_object(actor, position, sprite);
+        sprite->scale_x = saved_scale_x;
+        sprite->scale_y = saved_scale_y;
     }
 
-    return work;
+    return spawned_actor;
 }

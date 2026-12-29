@@ -14,16 +14,16 @@
 s32 begin_return_magic_for_player_and_familiars(void)
 {
     s32 slot_index;
-    ActorRecord *object;
+    ActorRecord *familiar;
 
     if (create_return_magic_ascent_effect(&scene_object_list_anchor) == 0) {
         return 0;
     }
 
     for (slot_index = 1; slot_index >= 0; slot_index--) {
-        object = dungeon_player_actor->tail.player.familiars[slot_index];
-        if (object != 0) {
-            create_orbiting_teleport_effect(object, teleport_hue_by_class[get_entity_class(object)],
+        familiar = dungeon_player_actor->tail.player.familiars[slot_index];
+        if (familiar != 0) {
+            create_orbiting_teleport_effect(familiar, teleport_hue_by_class[get_entity_class(familiar)],
                           slot_index, 0);
         }
     }

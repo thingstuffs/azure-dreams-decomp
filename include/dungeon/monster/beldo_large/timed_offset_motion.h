@@ -2,6 +2,7 @@
 #define DUNGEON_MONSTER_BELDO_LARGE_TIMED_OFFSET_MOTION_H
 
 #include "common.h"
+#include "shared/sprite_part_command.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
@@ -15,7 +16,7 @@ typedef struct TimedOffsetMotionBody {
     s16 target_y; /* 0x1E */
     s16 target_z; /* 0x20 */
     u8 pad_22[6];
-    u8 sprite_commands[12]; /* 0x28 */
+    SpritePartCommand sprite_commands[1]; /* 0x28 */
     u8 pad_34[0x28];
     s32 velocity_x; /* 0x5C */
     s32 velocity_y; /* 0x60 */

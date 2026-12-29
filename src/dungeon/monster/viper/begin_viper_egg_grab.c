@@ -13,8 +13,8 @@
 #include "dungeon/monster/viper.h"
 
 /* Starts Viper's egg grab once no activity is pending; a confused Viper first turns at random. */
-void begin_viper_egg_grab(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *part_b, ActorRecord *actor) {
-    s32 value;
+void begin_viper_egg_grab(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+    s32 property_flags;
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (has_pending_dungeon_activity(actor) == 0)) {
@@ -22,16 +22,16 @@ void begin_viper_egg_grab(ActorRecord *body, ObjectPosition *unused_position, Sp
         body->action_id = VIPER_STATE_GRAB_EGG;
         body->action_phase = 0;
         if (actor->creature.state_flags & ACTOR_CONFUSED) {
-            value = actor->creature.property_flags;
-            if (!(value & ACTOR_CONFUSION_ROLLED)) {
-                value |= ACTOR_CONFUSION_ROLLED;
-                actor->creature.property_flags = value;
+            property_flags = actor->creature.property_flags;
+            if (!(property_flags & ACTOR_CONFUSION_ROLLED)) {
+                property_flags |= ACTOR_CONFUSION_ROLLED;
+                actor->creature.property_flags = property_flags;
                 actor->creature.facing = (actor->creature.facing + ((generate_random_value() & 7) << 9));
             }
         }
         body->action_timer = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         actor->creature.pending_turn_updates--;
-        SELECT_VIEW_FRAMES(part_b, viper_egg_grab_direction_frames, actor->creature.facing);
+        SELECT_VIEW_FRAMES(sprite, viper_egg_grab_direction_frames, actor->creature.facing);
     }
 }

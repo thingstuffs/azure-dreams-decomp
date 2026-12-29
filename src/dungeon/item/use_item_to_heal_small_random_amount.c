@@ -27,7 +27,7 @@
 
 /* Uses a healing item: queues 7 to 10 HP up to what is missing, with a message for party members. The player's use is
  * deferred. */
-s32 use_item_to_heal_small_random_amount(ActorRecord *target, DungeonItemEntry *item, s16 effect_mode) {
+s32 use_item_to_heal_small_random_amount(ActorRecord *target, DungeonItemEntry *item, s16 action_type) {
     s16 stat_gap;
     s16 feed_result;
     s32 stat_gain;
@@ -39,8 +39,8 @@ s32 use_item_to_heal_small_random_amount(ActorRecord *target, DungeonItemEntry *
         return 0;
     }
 
-    if ((u32)target < KSEG1_BASE) {
-        show_item_feeding_or_hit_message(target, item, effect_mode);
+    if (!ITEM_TARGET_IS_RESUMED(target)) {
+        show_item_feeding_or_hit_message(target, item, action_type);
         feed_result = feed_actor_restore_mp(target,
                           (species_feed_gains[target->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
                           item);
@@ -63,18 +63,18 @@ s32 use_item_to_heal_small_random_amount(ActorRecord *target, DungeonItemEntry *
 
     if (target->creature.property_flags & ACTOR_PARTY_MEMBER) {
         void *message_target;
-        void *context_arg;
+        void *message_start;
 
         effect_text = get_unused_text_buffer();
 
         message_target = target;
-        context_arg = effect_text;
-        effect_text = append_entity_display_text(message_target, context_arg);
+        message_start = effect_text;
+        effect_text = append_entity_display_text(message_target, message_start);
         clear_byte_and_advance(expand_text_control_codes(
             small_heal_period,
             format_fullwidth_decimal(target->creature.hp_delta,
                           expand_text_control_codes(small_heal_recovery_lead_text, effect_text))));
-        display_text_with_fullwidth_adjustment(context_arg);
+        display_text_with_fullwidth_adjustment(message_start);
     }
 
     create_timed_paired_particle_emitter(NODE_HEADER(target)->position, 0x20E020, target);

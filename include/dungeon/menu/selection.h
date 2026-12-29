@@ -27,20 +27,18 @@ typedef struct TextEditorChild {
     MenuDisplayBlock block;
     StorageVector vector;
     ItemMenuDisplayPosition part_vector;
-    MenuPartsDrawRoot display;
+    ItemMenuDisplayLinks display;
     struct ItemMenuPart **parts;
     void *part_pool; /* the parts' pool handle: func_80048EE4 stores it, flag_object_for_removal releases it */
 } TextEditorChild;
 #include "slus.h"
 extern u8 text_editor_pair_limits[9];
-void *func_8004DC14(const char *text, s32 glyph_style);
 #include "shared/audio_commands.h"
 #include "engine/text.h"
 extern s32 text_editor_variant_marker_color;
 extern u8 menu_selection_chain_indices[5];
 
 extern void *text_editor_window_record_lists[2];
-extern void *func_80048EE4(void **pool, s32 record_count);
 #include "engine/graphics.h"
 #include "dungeon/menu.h"
 extern u8 text_editor_empty_pair[12];
@@ -50,12 +48,12 @@ void rebuild_label_glyphs(struct ItemMenuPart **parts, char *text);
 void update_menu_selection_from_input(TextEditorChild *menu);
 void move_text_editor_selection_back(ObjectNodeHeader *node);
 void clear_object_buffer_and_state(ObjectNodeHeader *objectAddress);
-void step_menu_open_animation(TextEditorChild *step);
+void step_menu_open_animation(TextEditorChild *editor);
 ColorCommand *initialize_variant_packet(ColorCommand *packet, s32 variant);
 void set_descriptor_fields_and_flag(ColorCommand *packet);
 struct ItemMenuPart *build_menu_selection_chain(struct ItemMenuPart **parts);
-void copy_display_defaults_to_menu_parts(void *unused, MenuPartsDrawRoot *owner, MenuDisplayBlock *patch_data,
-                   StorageVector *aux_data);
+void copy_display_defaults_to_menu_parts(void *unused, ItemMenuDisplayLinks *owner, MenuDisplayBlock *block,
+                   StorageVector *position);
 void initialize_text_editor_display_parts(TextEditorChild *child, struct ItemMenuPart **parts);
 void initialize_text_editor_child(TextEditorChild *child, ObjectNodeHeader *parent, s32 type_code, char *text);
 void initialize_selection_child_state(TextEditorChild *child, ObjectNodeHeader *parent, s32 type, char *text);

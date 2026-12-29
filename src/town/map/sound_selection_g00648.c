@@ -21,7 +21,7 @@ void copy_selected_sound_pair(s16 *output) {
 /* Builds a four-value town entry result using table data or a fallback lookup. */
 s16 *build_town_sound_selection(s32 unused, s32 index) {
     s32 entry_index;
-    s16 entry_code;
+    s16 sequence_command;
     s16 *output;
     MapSoundSetting *copy_entries;
     s16 *copy_dest;
@@ -45,8 +45,8 @@ s16 *build_town_sound_selection(s32 unused, s32 index) {
         if (entry->map_index != 0) {
             town_sound_selection_scratch[0] = entry->sound_effect_bank;
             output[1] = entry->sound_command;
-            entry_code = entry->sequence_command;
-            switch (entry_code) {
+            sequence_command = entry->sequence_command;
+            switch (sequence_command) {
             case -4:
                 output[2] = town_saved_sound[2];
                 output[3] = town_saved_sound[3];
@@ -75,8 +75,8 @@ s16 *build_town_sound_selection(s32 unused, s32 index) {
 
 /* Loads a four-value record and applies the pending override to its first value. */
 void load_town_sound_selection(void) {
-    s16 *record_values;
-    s16 *current_values;
+    s16 *selection;
+    s16 *active;
 
     SD_Call(AUDIO_STOP_EFFECTS);
     drain_audio_commands_and_service_channels();
@@ -85,12 +85,12 @@ void load_town_sound_selection(void) {
     audio_load_sound_effect_bank(2);
     load_sound_set(0);
 
-    record_values = build_town_sound_selection(map_runtime_state.scene_selector, map_runtime_state.map_index);
-    town_sound_selection[0] = record_values[0];
-    current_values = town_sound_selection;
-    current_values[1] = record_values[1];
-    current_values[2] = record_values[2];
-    current_values[3] = record_values[3];
+    selection = build_town_sound_selection(map_runtime_state.scene_selector, map_runtime_state.map_index);
+    town_sound_selection[0] = selection[0];
+    active = town_sound_selection;
+    active[1] = selection[1];
+    active[2] = selection[2];
+    active[3] = selection[3];
 
     if (town_pending_sound.sound_effect_bank == -5) {
         town_pending_sound.sound_effect_bank = -1;
@@ -107,16 +107,16 @@ void load_town_sound_selection(void) {
 /* Apply pending selections, update playback, and save the active state. */
 void apply_town_sound_selection(void)
 {
-    u16 saved_slot_1;
-    u16 saved_selection;
-    u16 saved_floor;
+    u16 saved_command;
+    u16 saved_stream;
+    u16 saved_sequence;
     TownPendingSound *pending;
     s16 *active;
     s16 *previous;
     s16 *snapshot;
-    s32 selection;
+    s32 stream_or_command;
     s16 unset;
-    u16 saved_slot_0;
+    u16 saved_effect_bank;
 
     pending = &town_pending_sound;
     if (pending->sound_command == -5) {
@@ -140,28 +140,28 @@ void apply_town_sound_selection(void)
         town_sequence_command[0] = pending->sequence_command;
 
     active = town_sound_selection;
-    selection = active[2];
-    if (selection != unset) {
+    stream_or_command = active[2];
+    if (stream_or_command != unset) {
         previous = town_saved_sound;
-        if (previous[2] != selection) {
+        if (previous[2] != stream_or_command) {
             SD_Call(AUDIO_STOP_SEQUENCE);
             drain_audio_commands_and_service_channels();
             load_sound_stream_and_sound_set(active[2], 0);
             if (active[3] != unset) {
-                selection = (u16)active[3];
-                SD_Call(selection);
+                stream_or_command = (u16)active[3];
+                SD_Call(stream_or_command);
             }
         } else if (active[3] != unset) {
             if (previous[3] != active[3]) {
                 SD_Call(AUDIO_STOP_SEQUENCE);
                 drain_audio_commands_and_service_channels();
-                selection = (u16)active[3];
-                SD_Call(selection);
+                stream_or_command = (u16)active[3];
+                SD_Call(stream_or_command);
             } else if (scene_music_hold == 0) {
                 SD_Call(AUDIO_STOP_SEQUENCE);
                 drain_audio_commands_and_service_channels();
-                selection = (u16)active[3];
-                SD_Call(selection);
+                stream_or_command = (u16)active[3];
+                SD_Call(stream_or_command);
             }
         } else {
             SD_Call(AUDIO_STOP_SEQUENCE);
@@ -170,9 +170,9 @@ void apply_town_sound_selection(void)
     } else {
         SD_Call(AUDIO_STOP_SEQUENCE);
         drain_audio_commands_and_service_channels();
-        if (active[3] != selection) {
-            selection = (u16)active[3];
-            SD_Call(selection);
+        if (active[3] != stream_or_command) {
+            stream_or_command = (u16)active[3];
+            SD_Call(stream_or_command);
         }
     }
 
@@ -184,14 +184,14 @@ void apply_town_sound_selection(void)
     town_pending_sound.sound_command = unset;
     town_pending_sound.stream_index = unset;
     town_pending_sound.sequence_command = unset;
-    saved_slot_0 = town_sound_selection[0];
+    saved_effect_bank = town_sound_selection[0];
     scene_music_hold = 0;
-    town_saved_sound[0] = saved_slot_0;
-    saved_slot_1 = active[1];
-    saved_selection = active[2];
-    saved_floor = active[3];
+    town_saved_sound[0] = saved_effect_bank;
+    saved_command = active[1];
+    saved_stream = active[2];
+    saved_sequence = active[3];
     snapshot = town_saved_sound;
-    snapshot[1] = saved_slot_1;
-    snapshot[2] = saved_selection;
-    snapshot[3] = saved_floor;
+    snapshot[1] = saved_command;
+    snapshot[2] = saved_stream;
+    snapshot[3] = saved_sequence;
 }

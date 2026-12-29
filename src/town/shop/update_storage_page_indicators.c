@@ -5,22 +5,22 @@
 /* Shows or hides the previous/next page indicators (parts 38 and 39) and updates the edge flags. */
 void update_storage_page_indicators(StorageOwner *control)
 {
-    StorageSource *range_state;
+    ItemMenuInputObject *range_state;
 
-    if (control->owner->page.current > 0) {
+    if (control->owner->groups[ITEM_MOVE_MENU_STORAGE].current > 0) {
         control->parts[38]->handler = menu_left_marker_commands;
-        control->edge_flags = control->edge_flags & -3;
+        control->edge_flags = control->edge_flags & ~SHOP_PAGE_IS_FIRST;
     } else {
         control->parts[38]->handler = 0;
-        control->edge_flags |= 2;
+        control->edge_flags |= SHOP_PAGE_IS_FIRST;
     }
 
     range_state = control->owner;
-    if (range_state->page.current < range_state->page.last) {
-        control->edge_flags = control->edge_flags & -2;
+    if (range_state->groups[ITEM_MOVE_MENU_STORAGE].current < range_state->groups[ITEM_MOVE_MENU_STORAGE].last) {
+        control->edge_flags = control->edge_flags & ~SHOP_PAGE_IS_LAST;
         control->parts[39]->handler = menu_right_marker_commands;
     } else {
-        control->edge_flags |= 1;
+        control->edge_flags |= SHOP_PAGE_IS_LAST;
         control->parts[39]->handler = 0;
     }
 }

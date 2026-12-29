@@ -37,21 +37,21 @@ s32 initialize_nine_record_tables(MenuTableSetup *setup, MenuDisplayNode *nodes)
 /* Create the dungeon menu object, showing the tower display style; return it, or 0 when an allocation fails. */
 void *create_dungeon_menu_object(void) {
     MenuDisplayNode *nodes;
-    DungeonMenuSetupBody *header;
-    MenuTableSetup *data;
+    DungeonMenuSetupBody *menu;
+    MenuTableSetup *tables;
     ObjectNodeHeader *object;
 
     object = allocate_flagged_object_node(0);
     if (object != 0) {
         dungeon_menu_object = object;
         nodes = allocate_node_body(0x100);
-        header = NODE_BODY(object);
+        menu = NODE_BODY(object);
         if (nodes != 0) {
-            data = &header->tables;
-            initialize_nine_record_tables(data, nodes);
-            header->cycle_index_ptr = &GAME_STATE->tower_display_style;
+            tables = &menu->tables;
+            initialize_nine_record_tables(tables, nodes);
+            menu->cycle_index_ptr = &GAME_STATE->tower_display_style;
             /* The head display node sits in the node's sprite slot; draw_tinted_node_sprites reads it back as a node. */
-            object->sprite = (SpriteFrameState *)link_menu_nodes_and_copy_vram_block(data, *header->cycle_index_ptr);
+            object->sprite = (SpriteFrameState *)link_menu_nodes_and_copy_vram_block(tables, *menu->cycle_index_ptr);
             invalidate_hud_cache(object);
             object->update_callback = update_dungeon_menu_object;
             register_node(object, draw_tinted_node_sprites_scratch);

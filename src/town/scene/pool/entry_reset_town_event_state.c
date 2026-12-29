@@ -16,23 +16,23 @@
 /* Reset the town events and set the default script, preferring a saved one for this entry; calls two services first
  * unless Fp_pool_open is set. */
 void restore_pending_town_event(void) {
-    void *pending;
-    TownResourceContext *state;
+    u8 *pending;
+    TownResourceContext *root;
 
     if (get_script_flag_mask(Fp_pool_open) == 0) {
         town_scene_root->services->pool_clut_store(0);
         town_scene_root->services->town_se_reserve(-1, -5);
     }
     clear_pool_event_flags();
-    state = town_scene_root;
-    state->position->default_script = pending_event_default_script;
+    root = town_scene_root;
+    root->position->default_script = pending_event_default_script;
     /* In the pool scene the saved entry holds the place where a pool script goes on at the next visit: the script
      * stores it through set_current_entry_value and this routine takes it. TownResourceContext.entry_index selects
      * the entry. */
-    pending = *(void **)&state->event_data[state->entry_index];
+    pending = root->event_data[root->entry_index].pending_script;
     if (pending != NULL) {
-        state->position->default_script = pending;
-        *(void **)&state->event_data[state->entry_index] = NULL;
+        root->position->default_script = pending;
+        root->event_data[root->entry_index].pending_script = NULL;
     }
     pending_event_active_sets = scene_pending_event_reset_data;
 }

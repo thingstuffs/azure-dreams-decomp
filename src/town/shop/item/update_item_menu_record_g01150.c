@@ -33,10 +33,10 @@ ObjectNodeHeader *open_selected_item_display(ItemMenuObject *menu) {
 }
 
 /* Store the selected-entry display controller and restore the saved update callback once it exists. */
-void retry_open_item_display(ItemMenuObject *record_data) {
-    record_data->menu->display_controller = open_selected_item_display(record_data);
-    if (record_data->menu->display_controller != 0) {
-        ITEM_MENU_OBJECT_NODE(record_data)->header.update_callback = record_data->saved_update;
+void retry_open_item_display(ItemMenuObject *menu) {
+    menu->menu->display_controller = open_selected_item_display(menu);
+    if (menu->menu->display_controller != 0) {
+        ITEM_MENU_OBJECT_NODE(menu)->header.update_callback = menu->saved_update;
     }
 }
 
@@ -46,13 +46,13 @@ void update_item_menu_selection(ItemMenuObject *obj)
     s32 held_buttons;
     s32 move_step;
     s32 next_position;
-    s32 next_band;
+    s32 next_page;
     ItemMenuState *action_inner;
     ItemMenuState *move_inner;
     ItemMenuState *selection;
     ItemMenuState *refreshed_inner;
 
-    held_buttons = g_game_work.buttons;
+    held_buttons = g_game_work.controller.held;
     move_step = 0;
     if (held_buttons == 0) {
         return;
@@ -61,19 +61,19 @@ void update_item_menu_selection(ItemMenuObject *obj)
         return;
     }
     if (obj->menu->count == 0) {
-        if (g_game_work.pressed_buttons & PAD_CIRCLE) {
+        if (g_game_work.controller.pressed & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             set_item_menu_release_callback(obj->owner);
         }
         return;
     }
 
-    if (g_game_work.pressed_buttons & PAD_CIRCLE) {
+    if (g_game_work.controller.pressed & PAD_CIRCLE) {
         SD_Call(AUDIO_CANCEL);
         set_item_menu_release_callback(obj->owner);
         return;
     }
-    if (g_game_work.pressed_buttons & PAD_CROSS) {
+    if (g_game_work.controller.pressed & PAD_CROSS) {
         SD_Call(AUDIO_ACCEPT);
         obj->menu->display_controller = open_selected_item_display(obj);
         if (obj->menu->display_controller != 0) {
@@ -82,7 +82,7 @@ void update_item_menu_selection(ItemMenuObject *obj)
         obj->saved_update = ITEM_MENU_OBJECT_NODE(obj)->header.update_callback;
         ITEM_MENU_OBJECT_NODE(obj)->header.update_callback = retry_open_item_display;
         return;
-    } else if (g_game_work.pressed_buttons & PAD_TRIANGLE) {
+    } else if (g_game_work.controller.pressed & PAD_TRIANGLE) {
         SD_Call(AUDIO_MENU_CONFIRM);
         sort_entries_by_category(GAME_STATE->item_list);
         refresh_item_menu_page(obj);
@@ -94,15 +94,15 @@ void update_item_menu_selection(ItemMenuObject *obj)
     if (!(held_buttons & PAD_DIRECTIONS)) {
         return;
     }
-    if (g_game_work.pressed_buttons & PAD_DIRECTIONS) {
+    if (g_game_work.controller.pressed & PAD_DIRECTIONS) {
         obj->repeat_delay = 0;
-        if (g_game_work.pressed_buttons & PAD_LEFT)
+        if (g_game_work.controller.pressed & PAD_LEFT)
             move_step = -5;
-        else if (g_game_work.pressed_buttons & PAD_RIGHT)
+        else if (g_game_work.controller.pressed & PAD_RIGHT)
             move_step = 5;
-        else if (g_game_work.pressed_buttons & PAD_UP)
+        else if (g_game_work.controller.pressed & PAD_UP)
             move_step = -1;
-        else if (g_game_work.pressed_buttons & PAD_DOWN)
+        else if (g_game_work.controller.pressed & PAD_DOWN)
             move_step = 1;
     } else {
         if (obj->repeat_delay >= 5) {
@@ -133,19 +133,19 @@ void update_item_menu_selection(ItemMenuObject *obj)
     }
     SD_Call(AUDIO_CURSOR_MOVE);
     obj->menu->position = next_position;
-    next_band = obj->menu->position / 10;
+    next_page = obj->menu->position / 10;
     position_item_menu_cursors(obj);
     refreshed_inner = obj->menu;
     submit_item_description(refreshed_inner->entries[refreshed_inner->position]);
-    if (next_band == obj->menu->page) {
+    if (next_page == obj->menu->page) {
         return;
     }
-    if (next_band < obj->menu->page) {
+    if (next_page < obj->menu->page) {
         obj->parts[38]->position->color.word = item_menu_page_indicator_flash_color;
     } else {
         obj->parts[39]->position->color.word = item_menu_page_indicator_flash_color;
     }
-    obj->menu->page = next_band;
+    obj->menu->page = next_page;
     refresh_item_menu_page(obj);
 }
 

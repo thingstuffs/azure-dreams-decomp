@@ -42,15 +42,17 @@ struct SpriteBundle;
 #define SPRITE_OWN_CLUT 0x100 /* use the sprite palette alone instead of adding it to the palette of the part */
 #define SPRITE_ANIM_PAUSED 0x800 /* the animation does not advance */
 #define SPRITE_ANIM_STEPPED 0x1000 /* the animation took a step in this update, to a new frame or to its end marker */
-#define SPRITE_ANIM_LOOPED 0x2000 /* the animation went back to its first frame in this update */
-#define SPRITE_ANIM_ENDED 0x4000 /* the animation reached its last frame */
+#define SPRITE_ANIM_LOOPED 0x2000 /* the animation followed a jump in this update, and frame_index starts at 0 again */
+#define SPRITE_ANIM_ENDED 0x4000 /* the animation reached the end marker after its last frame */
 #define SPRITE_ANIM_DONE 0x6000 /* the animation looped or ended */
 #define SPRITE_OFFSCREEN 0x8000 /* no part of the sprite was visible when it was last projected */
 #define SPRITE_SHADE_TEXTURE 0x10 /* the sprite colour shades the texture */
-#define SPRITE_UPLOAD_ONCE 0x20 /* the texture is uploaded at the next animation step, then the bit is cleared */
+#define SPRITE_UPLOAD_ONCE 0x20 /* the next step_actor_animation call asks for the texture upload and clears the bit; in
+                                 * a numbered slot the upload follows when the slots are flushed */
 #define SPRITE_UPDATED_THIS_FRAME 0x40 /* the update of this frame is done: animation, bob and boss script steps wait until the next frame or until a frame is selected again */
 #define SPRITE_HIDDEN 0x80 /* the draw chains skip the sprite */
-#define SPRITE_UPLOAD_ALWAYS 0x200 /* the texture is uploaded at every animation step */
+#define SPRITE_UPLOAD_ALWAYS 0x200 /* every call of step_actor_animation asks for the texture upload; in a numbered slot
+                                    * it follows when the slots are flushed */
 #define SPRITE_DOUBLE_OFFSETS 0x400 /* the part offsets are doubled, and pack_sprite_textures_for_scene uploads the textures */
 
 /* Sprite selection, transform and map-location state referenced by an object header.
@@ -59,7 +61,7 @@ typedef struct SpriteFrameState {
     /* 0x00 */ void *frame_entry; /* selected frame/source entry; set_sprite_animation_frame reads its leading halfword for the rate */
     /* 0x04 */ signed char frame_index; /* current source/frame entry index, stored by the selection helpers */
     /* 0x05 */ signed char frame_ticks; /* updates left until the next frame; frame selection divides by animation_tick_scale, source selection copies the table-base byte */
-    /* 0x06 */ short depth_bias; /* signed depth-sort bias subtracted from projected depth before ordering-table selection */
+    /* 0x06 */ short depth_bias; /* signed depth-sort bias subtracted from projected depth before ordering-table selection. The gradient lines of the ring effects keep here how much of the line is drawn: n / 256 from the end in the velocity words, or from the position if negative */
     /* 0x08 */ void *source; /* sprite command/attachment source referenced by the renderer */
     /* 0x0C */ SpriteColor color; /* packed red, green, blue and GPU command byte; 0x80 is neutral per color channel */
     /* 0x10 */ unsigned short tpage_abr; /* texture-page blend override; nonzero values replace tpage bits 5..6 */
@@ -70,7 +72,7 @@ typedef struct SpriteFrameState {
     /* 0x1A */ unsigned short angle_z; /* Z rotation supplied to RotMatrix; 0x1000 units per turn */
     /* 0x1C */ unsigned short scale_x; /* horizontal scale supplied to ScaleMatrix; 0x1000 = 1.0 */
     /* 0x1E */ unsigned short scale_y; /* vertical scale supplied to ScaleMatrix; 0x1000 = 1.0 */
-    /* 0x20 */ unsigned short offset_x; /* x offset: a projected sprite turns and scales about this point; draw_sprite_parts adds it to the screen x */
+    /* 0x20 */ unsigned short offset_x; /* x offset: a projected sprite turns and scales about this point; draw_sprite_parts adds it to the screen x. In a LitMeshSprite this is scale[2], the scale along z */
     /* 0x22 */ unsigned short offset_y; /* y offset: a projected sprite turns and scales about this point; draw_sprite_parts adds it to the screen y */
     /* 0x24 */ unsigned char tile_x; /* current map column, in tiles; distinct from ActorRecord MP at +0x24 */
     /* 0x25 */ unsigned char tile_y; /* current map row, in tiles; distinct from ActorRecord MP at +0x25 */
@@ -80,9 +82,10 @@ typedef struct SpriteFrameState {
     /* 0x2C */ void *frameTable; /* borrowed action/direction table; handlers index it with ((viewAngle + facing + 0x100) >> 9) & 7 */
 } SpriteFrameState;
 
-/* The sprite part of a node drawn by draw_linked_lit_meshes, which indexes the map face table with mesh_index.
- * A creator that registers that routine converts the node's sprite slot to this record; all other nodes hold a
- * SpriteFrameState there. The two agree up to +0x07 and from +0x0C to +0x1E. */
+/* The sprite part of a node drawn by draw_linked_lit_meshes, which indexes the map face table with mesh_index. A
+ * creator that registers that routine converts the node's sprite slot to this record; sprite nodes hold a
+ * SpriteFrameState there (menu nodes put their display links in the slot). The two agree up to +0x07 and from +0x0C
+ * to +0x1E. */
 typedef struct LitMeshSprite {
     void *frame_entry;
     signed char frame_index;

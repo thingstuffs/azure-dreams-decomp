@@ -6,7 +6,7 @@
 
 extern u8 baloon_anchored_frames[ ];
 extern u8 baloon_attack_frames[];
-extern u8 baloon_default_frames[];
+extern u8 baloon_direction_frames[];
 extern u8 baloon_sleep_direction_frames[];
 extern u8 baloon_hop_frames[ ];
 

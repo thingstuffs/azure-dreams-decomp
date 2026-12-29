@@ -21,46 +21,46 @@
 
 /* Uses an attack item: raises attack by 1 if it is not lowered, and restores 1 point of lowered attack. The player's
  * use is deferred. */
-s32 use_item_to_increase_attack(ActorRecord *entity, DungeonItemEntry *action_id, s16 action_param)
+s32 use_item_to_increase_attack(ActorRecord *entity, DungeonItemEntry *item, s16 action_type)
 {
-    u32 progress_value;
-    u8 progress;
-    u8 completion_count;
+    u32 current_stat_copy;
+    u8 current_stat;
+    u8 stat;
 
     if (entity == dungeon_player_actor) {
-        ((PlayerRecord *)entity)->pending_item_action = action_id;
+        ((PlayerRecord *)entity)->pending_item_action = item;
         begin_player_eating(entity, &view_reference_entity, &reference_tile_object, entity);
         return 0;
     }
 
-    if ((u32)entity < KSEG1_BASE) {
-        show_item_feeding_or_hit_message(entity, action_id, action_param);
+    if (!ITEM_TARGET_IS_RESUMED(entity)) {
+        show_item_feeding_or_hit_message(entity, item, action_type);
         if (feed_actor_restore_mp(
                 entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
-            place_actor_item(entity, action_id);
+            place_actor_item(entity, item);
             return 1;
         }
     }
 
     if (entity->creature.current_attack == entity->creature.base_attack) {
-        completion_count = entity->creature.attack;
-        if (completion_count < 0xFF) {
-            entity->creature.attack = completion_count + 1;
+        stat = entity->creature.attack;
+        if (stat < 0xFF) {
+            entity->creature.attack = stat + 1;
             apply_entity_effects(&entity->creature);
         }
     }
 
-    progress = entity->creature.current_attack;
-    progress_value = progress & 0xFF;
-    if (progress_value < 0xFF && progress_value < entity->creature.base_attack) {
-        entity->creature.current_attack = progress + 1;
+    current_stat = entity->creature.current_attack;
+    current_stat_copy = current_stat & 0xFF;
+    if (current_stat_copy < 0xFF && current_stat_copy < entity->creature.base_attack) {
+        entity->creature.current_attack = current_stat + 1;
     }
 
     if (entity->creature.property_flags & ACTOR_PARTY_MEMBER) {
         display_message_after_actor_name(entity, attack_increase_message);
     }
     create_colored_effect_with_sound(NODE_HEADER(entity), 0x2020F0, 0x616);
-    clear_item_slot(action_id);
+    clear_item_slot(item);
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }

@@ -4,7 +4,7 @@
 #include "town/scene/data_access.h"
 #include "town.h"
 
-/* Point scene_entry_a_active_sets at scene_entry_a_initial_word. */
+/* Makes the object sets of this scene the active ones. */
 void initialize_scene_entry_data_a(void) {
-    scene_entry_a_active_sets = &scene_entry_a_initial_word;
+    hospital_active_sets = hospital_object_sets;
 }
