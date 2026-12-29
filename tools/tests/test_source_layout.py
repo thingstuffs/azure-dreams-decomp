@@ -159,10 +159,10 @@ class LayoutTest(unittest.TestCase):
 
     def test_library_routine_in_c_has_a_folder_of_its_own(self):
         old = self.root / "src/slus/w_B.c"
-        new = self.root / "src/sdk/libspu/set_voice_attr.c"
+        new = self.root / "src/sdk/libspu/spu_set_voice_attr.c"
         new.parent.mkdir(parents=True)
         old.rename(new)
-        self.layout([{"id": "slus/w_B", "path": "src/sdk/libspu/set_voice_attr.c"}])
+        self.layout([{"id": "slus/w_B", "path": "src/sdk/libspu/spu_set_voice_attr.c"}])
         self.assertEqual(L.row_path("slus/w_B", self.root), new)
 
     def test_symlink_escape_and_unmanaged_projection(self):

@@ -186,7 +186,7 @@
       ]
     },
     {
-      "source": "src/town/shop/set_storage_entry_text.c",
+      "source": "src/town/shop/monster_status/set_menu_part_text_at.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "set_storage_entry_text",
@@ -291,7 +291,7 @@
       ]
     },
     {
-      "source": "src/town/shop/build_encoded_display_sequence.c",
+      "source": "src/town/shop/monster_status/format_ability_level_text.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "build_encoded_display_sequence",
@@ -309,7 +309,7 @@
       ]
     },
     {
-      "source": "src/town/shop/populate_action_display_row.c",
+      "source": "src/town/shop/monster_status/populate_spell_display_row.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "populate_spell_display_row",
@@ -354,7 +354,7 @@
       ]
     },
     {
-      "source": "src/town/shop/fill_display_slots.c",
+      "source": "src/town/shop/monster_status/fill_actor_ability_and_item_slots.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "fill_display_slots",
@@ -374,7 +374,7 @@
       ]
     },
     {
-      "source": "src/town/shop/state/set_monster_status_panel_height.c",
+      "source": "src/town/shop/monster_status/set_monster_status_panel_height.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "set_monster_status_panel_height",
@@ -391,7 +391,7 @@
       ]
     },
     {
-      "source": "src/town/shop/state/set_monster_status_panel_height.c",
+      "source": "src/town/shop/monster_status/set_monster_status_panel_height.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "set_monster_status_panel_height_at_5290",
@@ -408,7 +408,7 @@
       ]
     },
     {
-      "source": "src/town/shop/event_fountain_chk.c",
+      "source": "src/town/shop/monster_status/initialize_positioned_display_templates.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "event_fountain_chk",
@@ -443,7 +443,7 @@
       ]
     },
     {
-      "source": "src/town/shop/position/set_monster_status_display_position.c",
+      "source": "src/town/shop/monster_status/set_monster_status_display_position.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "set_monster_status_display_position",
@@ -458,7 +458,7 @@
       ]
     },
     {
-      "source": "src/town/shop/monster_status_resource_cache_g00636.c",
+      "source": "src/engine/menu/monster_status_portrait_cache.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "monster_status_resource_cache_g00636",
@@ -510,7 +510,7 @@
       ]
     },
     {
-      "source": "src/town/shop/state/release_monster_status_request_handles.c",
+      "source": "src/town/shop/monster_status/release_monster_status_request_handles.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "release_monster_status_request_handles",
@@ -527,7 +527,7 @@
       ]
     },
     {
-      "source": "src/town/shop/item/layout_item_menu_lower_pair_columns.c",
+      "source": "src/town/shop/item_menu/layout_item_menu_lower_pair_columns.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "layout_item_menu_lower_pair_columns",
@@ -542,7 +542,7 @@
       ]
     },
     {
-      "source": "src/town/shop/item/layout_item_menu_upper_pair_columns.c",
+      "source": "src/town/shop/item_menu/layout_item_menu_upper_pair_columns.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "layout_item_menu_upper_pair_columns",
@@ -557,7 +557,7 @@
       ]
     },
     {
-      "source": "src/town/shop/item/layout_item_menu_lower_item_columns.c",
+      "source": "src/town/shop/item_menu/layout_item_menu_lower_item_columns.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "layout_item_menu_lower_item_columns",
@@ -572,7 +572,7 @@
       ]
     },
     {
-      "source": "src/town/shop/position/position_item_menu_side_indicators.c",
+      "source": "src/town/shop/item_menu/position_item_menu_side_indicators.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "position_item_menu_side_indicators",
@@ -587,7 +587,7 @@
       ]
     },
     {
-      "source": "src/town/shop/item/initialize_item_menu_panel_rectangle.c",
+      "source": "src/town/shop/item_menu/initialize_item_menu_panel_rectangle.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "initialize_item_menu_panel_rectangle",
@@ -605,7 +605,7 @@
       ]
     },
     {
-      "source": "src/town/shop/item/initialize_item_menu_linked_blocks.c",
+      "source": "src/town/shop/item_menu/initialize_item_menu_linked_blocks.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "initialize_item_menu_linked_blocks",
@@ -623,7 +623,7 @@
       ]
     },
     {
-      "source": "src/town/shop/item/clear_item_menu_entry_groups.c",
+      "source": "src/town/shop/item_menu/clear_item_menu_entry_groups.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "clear_item_menu_entry_groups",
@@ -640,7 +640,7 @@
       ]
     },
     {
-      "source": "src/town/menu/motion/invoke_menu_motion_handler.c",
+      "source": "src/engine/menu/invoke_body_update.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "invoke_menu_motion_handler",
@@ -655,7 +655,7 @@
       ]
     },
     {
-      "source": "src/town/shop/item/link_item_menu_display_entries.c",
+      "source": "src/town/shop/item_menu/link_item_menu_display_entries.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "link_item_menu_display_entries",
@@ -673,7 +673,7 @@
       ]
     },
     {
-      "source": "src/town/shop/item/init_item_menu_list_position.c",
+      "source": "src/town/shop/item_menu/init_item_menu_list_position.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "init_item_menu_list_position",
@@ -948,7 +948,7 @@
       ]
     },
     {
-      "source": "src/town/shop/attenuate_effect_scale_and_brightness.c",
+      "source": "src/town/shop/monster_status/noop_monster_status_idle.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
       "placement": "noop_monster_status_idle",
@@ -1098,7 +1098,7 @@
       ]
     },
     {
-      "source": "src/dungeon/menu/cache_item_links.c",
+      "source": "src/dungeon/menu/link_item_display_entries.c",
       "header": "include/dungeon/menu_cache.h",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",

@@ -10,7 +10,7 @@
     {
       "row": "dungeon/func_81810040",
       "home": "dungeon/func_81810040",
-      "tu": "src/dungeon/menu/copy_indexed_menu_string.c",
+      "tu": "src/dungeon/item_view/copy_indexed_menu_string.c",
       "foff": "0x1830040",
       "vma": "0x80025040",
       "size": 64,

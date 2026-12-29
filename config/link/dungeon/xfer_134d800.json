@@ -18,7 +18,7 @@
     },
     {
       "row": "dungeon/func_8132DBC4",
-      "tu": "src/dungeon/effect/mesh/queue_projected_mesh_points_and_texture_packets.c",
+      "tu": "src/dungeon/monster/common/queue_projected_points_with_additive_blend.c",
       "home": "dungeon/func_800D1194",
       "foff": "0x134DBC4",
       "vma": "0x80164BC4",
@@ -30,7 +30,7 @@
     },
     {
       "row": "dungeon/func_8132DDA4",
-      "tu": "src/dungeon/effect/shade/advance_damped_effect_and_expire.c",
+      "tu": "src/dungeon/monster/common/advance_damped_effect_and_expire.c",
       "home": "dungeon/func_800D0540",
       "foff": "0x134DDA4",
       "vma": "0x80164DA4",
@@ -46,7 +46,7 @@
     },
     {
       "row": "dungeon/func_8132E580",
-      "tu": "src/dungeon/monster/golem/remove_golem_effect_after_animation.c",
+      "tu": "src/dungeon/effect/sprite/retire_finished_sprite_effect.c",
       "home": "dungeon/func_81087200",
       "foff": "0x134E580",
       "vma": "0x80165580",
@@ -61,7 +61,7 @@
     {
       "row": "dungeon/func_8132F3AC",
       "home": "dungeon/func_8132F3AC",
-      "tu": "src/dungeon/effect/particle/draw_gouraud_textured_ribbon_quad.c",
+      "tu": "src/dungeon/monster/beldo_large/draw_gouraud_textured_ribbon_quad.c",
       "foff": "0x0134F3AC",
       "vma": "0x801663AC",
       "size": 1384
@@ -101,7 +101,7 @@
     },
     {
       "row": "dungeon/func_81330088",
-      "tu": "src/dungeon/monster/baloon/random_below_limit.c",
+      "tu": "src/dungeon/monster/common/random_below_limit.c",
       "home": "dungeon/func_80D65E5C",
       "foff": "0x1350088",
       "vma": "0x80167088",
@@ -116,7 +116,7 @@
     },
     {
       "row": "dungeon/func_81330A2C",
-      "tu": "src/dungeon/monster/golem/remove_golem_effect_after_animation.c",
+      "tu": "src/dungeon/effect/sprite/retire_finished_sprite_effect.c",
       "home": "dungeon/func_81087200",
       "foff": "0x1350A2C",
       "vma": "0x80167A2C",
@@ -130,7 +130,7 @@
     },
     {
       "row": "dungeon/func_81330C30",
-      "tu": "src/dungeon/effect/particle/expire_ribbon_segment.c",
+      "tu": "src/dungeon/monster/beldo_large/expire_ribbon_segment.c",
       "home": "dungeon/func_81330C30",
       "foff": "0x1350C30",
       "vma": "0x80167C30",
@@ -162,7 +162,7 @@
     },
     {
       "row": "dungeon/func_81335BF8",
-      "tu": "src/dungeon/effect/state/update_hop_and_shrink_callback.c",
+      "tu": "src/dungeon/monster/common/update_hop_and_shrink_callback.c",
       "home": "dungeon/func_800AD90C",
       "foff": "0x1355BF8",
       "vma": "0x8016CBF8",
@@ -178,7 +178,7 @@
     },
     {
       "row": "dungeon/func_81335C18",
-      "tu": "src/dungeon/effect/advance_actor_removal_callback.c",
+      "tu": "src/dungeon/monster/common/advance_actor_removal_callback.c",
       "home": "dungeon/func_800AD92C",
       "foff": "0x1355C18",
       "vma": "0x8016CC18",
@@ -279,7 +279,7 @@
     {
       "row": "dungeon/func_81336EE8",
       "home": "dungeon/func_8132F3AC",
-      "tu": "src/dungeon/effect/particle/draw_gouraud_textured_ribbon_quad.c",
+      "tu": "src/dungeon/monster/beldo_large/draw_gouraud_textured_ribbon_quad.c",
       "foff": "0x01356EE8",
       "vma": "0x8016DEE8",
       "size": 1384,
@@ -304,7 +304,7 @@
     },
     {
       "row": "dungeon/func_81337450",
-      "tu": "src/dungeon/effect/shade/draw_linked_depth_sliced_quads.c",
+      "tu": "src/dungeon/monster/common/draw_linked_effect_quads.c",
       "home": "dungeon/func_800D1050",
       "foff": "0x1357450",
       "vma": "0x8016E450",
@@ -320,7 +320,7 @@
     },
     {
       "row": "dungeon/func_813374A4",
-      "tu": "src/dungeon/effect/particle/expire_ribbon_segment.c",
+      "tu": "src/dungeon/monster/beldo_large/expire_ribbon_segment.c",
       "home": "dungeon/func_81330C30",
       "foff": "0x13574A4",
       "vma": "0x8016E4A4",
@@ -335,7 +335,7 @@
     },
     {
       "row": "dungeon/func_81337BA8",
-      "tu": "src/dungeon/monster/beldo/no_op_beldo_hook.c",
+      "tu": "src/dungeon/monster/common/no_op_monster_hook.c",
       "home": "dungeon/func_812540F0",
       "foff": "0x1357BA8",
       "vma": "0x8016EBA8",
@@ -350,7 +350,7 @@
     },
     {
       "row": "dungeon/func_81337BB0",
-      "tu": "src/dungeon/monster/beldo/reset_beldo_effect_state_for_entry.c",
+      "tu": "src/dungeon/monster/common/start_scene_script.c",
       "home": "dungeon/func_812540F8",
       "foff": "0x1357bb0",
       "vma": "0x8016ebb0",
@@ -362,7 +362,7 @@
     },
     {
       "row": "dungeon/func_81337BEC",
-      "tu": "src/dungeon/monster/beldo/is_beldo_effect_enabled.c",
+      "tu": "src/dungeon/monster/common/has_scene_script_ended.c",
       "home": "dungeon/func_81254134",
       "foff": "0x1357bec",
       "vma": "0x8016ebec",
@@ -374,7 +374,7 @@
     },
     {
       "row": "dungeon/func_81337CFC",
-      "tu": "src/dungeon/monster/beldo/remove_beldo_active_entity.c",
+      "tu": "src/dungeon/monster/common/remove_scene_actor.c",
       "home": "dungeon/func_81254248",
       "foff": "0x1357cfc",
       "vma": "0x8016ecfc",
@@ -390,7 +390,7 @@
     },
     {
       "row": "dungeon/func_81338344",
-      "tu": "src/dungeon/monster/ghosh/release_scripted_ghosh_actor.c",
+      "tu": "src/dungeon/scene/common/release_scripted_actor.c",
       "home": "dungeon/func_8132943C",
       "foff": "0x1358344",
       "vma": "0x8016F344",
@@ -444,7 +444,7 @@
     },
     {
       "row": "dungeon/func_81339510",
-      "tu": "src/dungeon/monster/beldo_large/advance_secondary_object_state.c",
+      "tu": "src/dungeon/monster/beldo_large/advance_blink_effect_phase.c",
       "home": "dungeon/func_81339510",
       "foff": "0x1359510",
       "vma": "0x80170510",
@@ -452,7 +452,7 @@
     },
     {
       "row": "dungeon/func_81339838",
-      "tu": "src/dungeon/monster/beldo_large/advance_secondary_object_state.c",
+      "tu": "src/dungeon/monster/beldo_large/advance_blink_effect_phase.c",
       "home": "dungeon/func_81339510",
       "foff": "0x1359838",
       "vma": "0x80170838",
@@ -467,7 +467,7 @@
     },
     {
       "row": "dungeon/func_8133A768",
-      "tu": "src/dungeon/monster/beldo_large/advance_secondary_object_state.c",
+      "tu": "src/dungeon/monster/beldo_large/advance_blink_effect_phase.c",
       "home": "dungeon/func_81339510",
       "foff": "0x135A768",
       "vma": "0x80171768",

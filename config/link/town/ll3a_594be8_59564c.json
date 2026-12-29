@@ -40,7 +40,7 @@
     {
       "row": "town/func_80615130",
       "home": "town/func_80615130",
-      "tu": "src/town/scene/hospital/clear_hospital_first_flags_run_callback.c",
+      "tu": "src/town/scene/hospital/clear_hospital_first_flags_reserve_stream.c",
       "foff": "0x00595130",
       "vma": "0x80016930",
       "size": 76
@@ -77,7 +77,7 @@
     },
     {
       "row": "town/func_806152B4",
-      "tu": "src/town/scene/common/hooks/forward_request_with_tables_d.c",
+      "tu": "src/town/scene/common/hooks/dispatch_scene_alt_tables.c",
       "home": "town/func_806C5968",
       "foff": "0x5952B4",
       "vma": "0x80016ab4",
@@ -91,7 +91,7 @@
     },
     {
       "row": "town/func_806153B0",
-      "tu": "src/town/scene/common/hooks/forward_request_with_tables_d.c",
+      "tu": "src/town/scene/common/hooks/dispatch_scene_alt_tables.c",
       "home": "town/func_806C5968",
       "foff": "0x5953B0",
       "vma": "0x80016bb0",
@@ -105,7 +105,7 @@
     },
     {
       "row": "town/func_8061547C",
-      "tu": "src/town/scene/common/hooks/forward_request_with_tables_d.c",
+      "tu": "src/town/scene/common/hooks/dispatch_scene_alt_tables.c",
       "home": "town/func_806C5968",
       "foff": "0x59547C",
       "vma": "0x80016c7c",
@@ -120,7 +120,7 @@
     {
       "row": "town/func_806154B4",
       "home": "town/func_80615130",
-      "tu": "src/town/scene/hospital/clear_hospital_first_flags_run_callback.c",
+      "tu": "src/town/scene/hospital/clear_hospital_first_flags_reserve_stream.c",
       "foff": "0x005954B4",
       "vma": "0x80016CB4",
       "size": 76,

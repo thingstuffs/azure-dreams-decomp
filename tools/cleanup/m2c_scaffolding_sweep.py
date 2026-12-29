@@ -12,7 +12,7 @@ import sys
 
 COMMON = 'include/common.h'
 COMPAT = 'include/m2c_compat.h'
-SPIRAL = 'src/dungeon/effect/sprite/create_expanding_spiral_effect.c'
+SPIRAL = 'src/dungeon/spell/poison/create_expanding_spiral_effect.c'
 
 COMMENT_OR_LITERAL = re.compile(
     r"""/\*[\s\S]*?\*/|//(?:\\\r?\n|[^\r\n])*|"(?:\\(?:\r?\n|[^\r\n])|[^"\\\r\n])*"|'(?:\\(?:\r?\n|[^\r\n])|[^'\\\r\n])*'"""

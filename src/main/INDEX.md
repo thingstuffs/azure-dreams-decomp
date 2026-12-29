@@ -7,16 +7,16 @@ No C lives in src/main/: every row below has its file in another folder (src/fro
 | file | function | bytes | compiler | level | module | pins |
 |---|---|---:|---|---:|---|---:|
 | ../frontend/card/no_op_card_stub.c | func_7FDD1968 | 8 | 2.7.2-cdk-G0 | -1 |  | 0 |
-| ../frontend/card/run_flag_handler_set_flags.c | func_7FDD1970 | 96 | 2.7.2-cdk-G0 | 3 | ovl_7fdd1970.c | 0 |
-| ../frontend/libcard/assign_object_descriptor_check.c | func_7FDD19D0 | 60 | 2.7.2-cdk-G0 | 3 | ovl_7fdd1970.c | 0 |
-| ../frontend/settings/queue_settings_sprite_grid.c | func_7FDD1A0C | 476 | 2.7.2-cdk-G0 | 3 | ovl_80066f60.c | 0 |
-| ../frontend/card/sync_settings_object_with_child.c | func_7FDD1BE8 | 136 | 2.7.2-cdk-G0 | 3 | ovl_80066f60.c | 0 |
-| ../frontend/settings/create_settings_controller.c | func_7FDD1C70 | 780 | 2.7.2-cdk-G0 | 3 | ovl_80066f60.c | 0 |
-| ../frontend/settings/update_settings_effect_object.c | func_7FDD1F7C | 528 | 2.7.2-cdk-G0 | 3 | ovl_80066f60.c | 0 |
-| ../frontend/settings/update_settings_menu_animation.c | func_7FDD218C | 1308 | 2.7.2-cdk-G0 | 3 | ovl_80066f60.c | 0 |
+| ../frontend/settings/create_title_menu_when_task_done.c | func_7FDD1970 | 96 | 2.7.2-cdk-G0 | 3 | ovl_7fdd1970.c | 0 |
+| ../frontend/title/start_title_menu_after_transition.c | func_7FDD19D0 | 60 | 2.7.2-cdk-G0 | 3 | ovl_7fdd1970.c | 0 |
+| ../frontend/title/draw_title_background.c | func_7FDD1A0C | 476 | 2.7.2-cdk-G0 | 3 | ovl_80066f60.c | 0 |
+| ../frontend/title/update_title_menu_highlight.c | func_7FDD1BE8 | 136 | 2.7.2-cdk-G0 | 3 | ovl_80066f60.c | 0 |
+| ../frontend/title/create_title_menu.c | func_7FDD1C70 | 780 | 2.7.2-cdk-G0 | 3 | ovl_80066f60.c | 0 |
+| ../frontend/title/update_title_menu_item.c | func_7FDD1F7C | 528 | 2.7.2-cdk-G0 | 3 | ovl_80066f60.c | 0 |
+| ../frontend/title/update_title_menu.c | func_7FDD218C | 1308 | 2.7.2-cdk-G0 | 3 | ovl_80066f60.c | 0 |
 | ../frontend/settings/update_settings_effect.c | func_7FDD26A8 | 1036 | 2.7.2-cdk-G0 | 3 | ovl_80066f60.c | 0 |
 | ../frontend/card/mark_node_for_removal.c | func_7FDD2AB4 | 36 | 2.7.2-cdk-G0 | 3 | ovl_80066f60.c | 0 |
-| ../frontend/settings/update_settings_phase_motion.c | func_7FDD2AD8 | 492 | 2.7.2-cdk-G0 | 3 | ovl_80066f60.c | 0 |
+| ../frontend/title/update_title_menu_cursor.c | func_7FDD2AD8 | 492 | 2.7.2-cdk-G0 | 3 | ovl_80066f60.c | 0 |
 | ../frontend/settings/initialize_settings_screen.c | func_7FDD2CC4 | 1636 | 2.7.2-cdk-G0 | 3 | ovl_80066f60.c | 0 |
 | ../frontend/settings/handle_settings_menu_input.c | func_7FDD3328 | 1292 | 2.7.2-cdk-G0 | 3 | ovl_80066f60.c | 0 |
 | ../frontend/settings/build_settings_sprite_tiles.c | func_7FDD3834 | 504 | 2.7.2-cdk-G0 | 3 | ovl_80066f60.c | 0 |
@@ -45,7 +45,7 @@ No C lives in src/main/: every row below has its file in another folder (src/fro
 | ../frontend/card/server_events.c | func_8000DF18 | 456 | 2.7.2-cdk-G0 | 5 | server_events.c | 0 |
 | ../frontend/libcard/state/card_boot_get_operation_state.c | func_8000E0E0 | 16 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_advance_selected_operation.c | func_8000E0F0 | 300 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
-| ../frontend/libcard/state/card_boot_poll_state_two_transition.c | func_8000E21C | 124 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
+| ../frontend/libcard/state/card_boot_start_load_after_clear.c | func_8000E21C | 124 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/state/card_poll_selected_operation_state.c | func_8000E298 | 228 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/card/card_boot_timeout_operation.c | func_8000E37C | 36 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_fail_operation.c | func_8000E3A0 | 36 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
@@ -58,46 +58,46 @@ No C lives in src/main/: every row below has its file in another folder (src/fro
 | ../frontend/libcard/state/card_boot_debounce_card_status_events.c | func_8000E68C | 328 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_debounce_card_presence.c | func_8000E7D4 | 304 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/card/no_op_card_stub.c | func_8000E904 | 8 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
-| ../frontend/libcard/card_boot_has_selected_channel.c | func_8000E90C | 16 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
-| ../frontend/card/card_directory_operations_g00377.c | func_8000E91C | 156 | 2.7.2-cdk-G0 | 5 | card_directory_operations_g00377.c | 0 |
-| ../frontend/card/card_directory_operations_g00377.c | func_8000E9B8 | 76 | 2.7.2-cdk-G0 | 5 | card_directory_operations_g00377.c | 0 |
-| ../frontend/card/card_directory_operations_g00377.c | func_8000EA04 | 128 | 2.7.2-cdk-G0 | 5 | card_directory_operations_g00377.c | 0 |
-| ../frontend/card/card_directory_operations_g00377.c | func_8000EA84 | 148 | 2.7.2-cdk-G0 | 5 | card_directory_operations_g00377.c | 0 |
-| ../frontend/card/card_directory_operations_g00377.c | func_8000EB18 | 128 | 2.7.2-cdk-G0 | 5 | card_directory_operations_g00377.c | 0 |
+| ../frontend/libcard/card_boot_get_selected_channel_index.c | func_8000E90C | 16 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
+| ../frontend/libcard/card_boot_directory_and_format.c | func_8000E91C | 156 | 2.7.2-cdk-G0 | 5 | card_directory_operations_g00377.c | 0 |
+| ../frontend/libcard/card_boot_directory_and_format.c | func_8000E9B8 | 76 | 2.7.2-cdk-G0 | 5 | card_directory_operations_g00377.c | 0 |
+| ../frontend/libcard/card_boot_directory_and_format.c | func_8000EA04 | 128 | 2.7.2-cdk-G0 | 5 | card_directory_operations_g00377.c | 0 |
+| ../frontend/libcard/card_boot_directory_and_format.c | func_8000EA84 | 148 | 2.7.2-cdk-G0 | 5 | card_directory_operations_g00377.c | 0 |
+| ../frontend/libcard/card_boot_directory_and_format.c | func_8000EB18 | 128 | 2.7.2-cdk-G0 | 5 | card_directory_operations_g00377.c | 0 |
 | ../frontend/libcard/card_boot_read_file_units_128.c | func_8000EB98 | 180 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_write_file_units_128.c | func_8000EC4C | 236 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_get_slot_marker.c | func_8000ED38 | 28 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/resource/card_boot_load_slot_metadata.c | func_8000ED54 | 160 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_cache_save_header.c | func_8000EDF4 | 196 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_store_save_xor_checksum.c | func_8000EEB8 | 40 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
-| ../frontend/card/save_file_updates_g00378.c | func_8000EEE0 | 56 | 2.7.2-cdk-G0 | 5 | save_file_updates_g00378.c | 0 |
-| ../frontend/card/save_file_updates_g00378.c | func_8000EF18 | 216 | 2.7.2-cdk-G0 | 5 | save_file_updates_g00378.c | 0 |
-| ../frontend/card/save_file_updates_g00378.c | func_8000EFF0 | 236 | 2.7.2-cdk-G0 | 5 | save_file_updates_g00378.c | 0 |
+| ../frontend/libcard/save_file_load_and_write.c | func_8000EEE0 | 56 | 2.7.2-cdk-G0 | 5 | save_file_updates_g00378.c | 0 |
+| ../frontend/libcard/save_file_load_and_write.c | func_8000EF18 | 216 | 2.7.2-cdk-G0 | 5 | save_file_updates_g00378.c | 0 |
+| ../frontend/libcard/save_file_load_and_write.c | func_8000EFF0 | 236 | 2.7.2-cdk-G0 | 5 | save_file_updates_g00378.c | 0 |
 | ../frontend/libcard/card_boot_refresh_directory_summary.c | func_8000F0DC | 92 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_get_remaining_block_summary.c | func_8000F138 | 40 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_count_cached_slots.c | func_8000F160 | 60 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_erase_slot_file.c | func_8000F19C | 160 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_erase_temporary_file.c | func_8000F23C | 32 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
-| ../frontend/libcard/message/card_boot_measure_dialog_choice_word_g01029.c | func_8000F25C | 164 | 2.7.2-cdk-G0 | 5 | card_boot_measure_dialog_choice_word_g01029.c | 0 |
-| ../frontend/libcard/message/card_boot_measure_dialog_choice_word_g01029.c | func_8000F300 | 60 | 2.7.2-cdk-G0 | 5 | card_boot_measure_dialog_choice_word_g01029.c | 0 |
-| ../frontend/libcard/message/card_boot_measure_dialog_choice_word_g01029.c | func_8000F33C | 120 | 2.7.2-cdk-G0 | 5 | card_boot_measure_dialog_choice_word_g01029.c | 0 |
-| ../frontend/libcard/message/card_boot_measure_dialog_choice_word_g01029.c | func_8000F3B4 | 212 | 2.7.2-cdk-G0 | 5 | card_boot_measure_dialog_choice_word_g01029.c | 0 |
-| ../frontend/libcard/message/card_boot_measure_dialog_choice_word_g01029.c | func_8000F488 | 156 | 2.7.2-cdk-G0 | 5 | card_boot_measure_dialog_choice_word_g01029.c | 0 |
+| ../frontend/libcard/message/dialog_choice_highlight.c | func_8000F25C | 164 | 2.7.2-cdk-G0 | 5 | card_boot_measure_dialog_choice_word_g01029.c | 0 |
+| ../frontend/libcard/message/dialog_choice_highlight.c | func_8000F300 | 60 | 2.7.2-cdk-G0 | 5 | card_boot_measure_dialog_choice_word_g01029.c | 0 |
+| ../frontend/libcard/message/dialog_choice_highlight.c | func_8000F33C | 120 | 2.7.2-cdk-G0 | 5 | card_boot_measure_dialog_choice_word_g01029.c | 0 |
+| ../frontend/libcard/message/dialog_choice_highlight.c | func_8000F3B4 | 212 | 2.7.2-cdk-G0 | 5 | card_boot_measure_dialog_choice_word_g01029.c | 0 |
+| ../frontend/libcard/message/dialog_choice_highlight.c | func_8000F488 | 156 | 2.7.2-cdk-G0 | 5 | card_boot_measure_dialog_choice_word_g01029.c | 0 |
 | ../frontend/libcard/card_boot_handle_message_dialog_input.c | func_8000F524 | 388 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/message/card_boot_close_dialog_when_response_clears.c | func_8000F6A8 | 56 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/message/card_boot_initialize_message_render_templates.c | func_8000F6E0 | 148 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/message/card_boot_build_message_window_packets.c | func_8000F774 | 408 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/message/card_boot_center_message_dialog_display.c | func_8000F90C | 40 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_layout_five_entry_list.c | func_8000F934 | 252 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
-| ../frontend/libcard/dialog_packet_setup_g00380.c | func_8000FA30 | 184 | 2.7.2-cdk-G0 | 5 | dialog_packet_setup_g00380.c | 0 |
-| ../frontend/libcard/dialog_packet_setup_g00380.c | func_8000FAE8 | 56 | 2.7.2-cdk-G0 | 5 | dialog_packet_setup_g00380.c | 0 |
+| ../frontend/libcard/message/dialog_frame_setup.c | func_8000FA30 | 184 | 2.7.2-cdk-G0 | 5 | dialog_packet_setup_g00380.c | 0 |
+| ../frontend/libcard/message/dialog_frame_setup.c | func_8000FAE8 | 56 | 2.7.2-cdk-G0 | 5 | dialog_packet_setup_g00380.c | 0 |
 | ../frontend/libcard/message/card_boot_link_message_display_entries.c | func_8000FB20 | 40 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/message/card_boot_initialize_dialog_draw_nodes.c | func_8000FB48 | 160 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
-| ../frontend/libcard/message_dialog_lifecycle_g00381.c | func_8000FBE8 | 96 | 2.7.2-cdk-G0 | 5 | message_dialog_lifecycle_g00381.c | 0 |
-| ../frontend/libcard/message_dialog_lifecycle_g00381.c | func_8000FC48 | 72 | 2.7.2-cdk-G0 | 5 | message_dialog_lifecycle_g00381.c | 0 |
-| ../frontend/libcard/message_dialog_lifecycle_g00381.c | func_8000FC90 | 72 | 2.7.2-cdk-G0 | 5 | message_dialog_lifecycle_g00381.c | 0 |
-| ../frontend/libcard/message_dialog_lifecycle_g00381.c | func_8000FCD8 | 136 | 2.7.2-cdk-G0 | 5 | message_dialog_lifecycle_g00381.c | 0 |
-| ../frontend/libcard/message_dialog_lifecycle_g00381.c | func_8000FD60 | 276 | 2.7.2-cdk-G0 | 5 | message_dialog_lifecycle_g00381.c | 0 |
+| ../frontend/libcard/message_dialog_lifecycle.c | func_8000FBE8 | 96 | 2.7.2-cdk-G0 | 5 | message_dialog_lifecycle_g00381.c | 0 |
+| ../frontend/libcard/message_dialog_lifecycle.c | func_8000FC48 | 72 | 2.7.2-cdk-G0 | 5 | message_dialog_lifecycle_g00381.c | 0 |
+| ../frontend/libcard/message_dialog_lifecycle.c | func_8000FC90 | 72 | 2.7.2-cdk-G0 | 5 | message_dialog_lifecycle_g00381.c | 0 |
+| ../frontend/libcard/message_dialog_lifecycle.c | func_8000FCD8 | 136 | 2.7.2-cdk-G0 | 5 | message_dialog_lifecycle_g00381.c | 0 |
+| ../frontend/libcard/message_dialog_lifecycle.c | func_8000FD60 | 276 | 2.7.2-cdk-G0 | 5 | message_dialog_lifecycle_g00381.c | 0 |
 | ../frontend/libcard/card_boot_show_format_confirmation.c | func_8000FE74 | 40 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_show_no_memory_card_notice.c | func_8000FE9C | 40 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_show_please_wait_notice.c | func_8000FEC4 | 40 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
@@ -137,9 +137,9 @@ No C lives in src/main/: every row below has its file in another folder (src/fro
 | ../frontend/libcard/card_boot_begin_selected_value_transition.c | func_80010A50 | 40 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_initialize_slot_window_frame.c | func_80010A78 | 160 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/message/card_boot_layout_empty_slot_window.c | func_80010B18 | 204 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
-| ../frontend/libcard/occupied_slot_window_g00386.c | func_80010C44 | 288 | 2.7.2-cdk-G0 | 5 | occupied_slot_window_g00386.c | 0 |
-| ../frontend/libcard/occupied_slot_window_g00386.c | func_80010D64 | 176 | 2.7.2-cdk-G0 | 5 | occupied_slot_window_g00386.c | 0 |
-| ../frontend/libcard/occupied_slot_window_g00386.c | func_80010E14 | 176 | 2.7.2-cdk-G0 | 5 | occupied_slot_window_g00386.c | 0 |
+| ../frontend/libcard/message/slot_window_layout.c | func_80010C44 | 288 | 2.7.2-cdk-G0 | 5 | occupied_slot_window_g00386.c | 0 |
+| ../frontend/libcard/message/slot_window_layout.c | func_80010D64 | 176 | 2.7.2-cdk-G0 | 5 | occupied_slot_window_g00386.c | 0 |
+| ../frontend/libcard/message/slot_window_layout.c | func_80010E14 | 176 | 2.7.2-cdk-G0 | 5 | occupied_slot_window_g00386.c | 0 |
 | ../frontend/libcard/message/card_boot_stop_slot_window_updates.c | func_80010EC4 | 8 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/message/card_boot_link_slot_window_entries.c | func_80010ECC | 40 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/message/init_card_slot_list_nodes.c | func_80010EF4 | 160 | 2.7.2-cdk-G0 | -1 |  | 0 |
@@ -149,13 +149,13 @@ No C lives in src/main/: every row below has its file in another folder (src/fro
 | ../frontend/libcard/card_boot_release_slot_window_texts.c | func_800110EC | 116 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_clear_ten_display_slots.c | func_80011160 | 36 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_set_slot_selection_marker.c | func_800111D4 | 80 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
-| ../frontend/card/card_slot_refresh.c | func_80011274 | 36 | 2.7.2-cdk-G0 | 3 | card_slot_refresh.c | 0 |
-| ../frontend/card/card_slot_refresh.c | func_80011298 | 64 | 2.7.2-cdk-G0 | 3 | card_slot_refresh.c | 0 |
+| ../frontend/card/slot_window_refresh.c | func_80011274 | 36 | 2.7.2-cdk-G0 | 3 | card_slot_refresh.c | 0 |
+| ../frontend/card/slot_window_refresh.c | func_80011298 | 64 | 2.7.2-cdk-G0 | 3 | card_slot_refresh.c | 0 |
 | ../frontend/libcard/card_boot_build_shaded_panel_packets.c | func_800112D8 | 184 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_format_saved_slot_details.c | func_80011390 | 1160 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
-| ../frontend/libcard/slot_detail_refresh_g00388.c | func_80011818 | 412 | 2.7.2-cdk-G0 | 5 | slot_detail_refresh_g00388.c | 0 |
-| ../frontend/libcard/slot_detail_refresh_g00388.c | func_800119B4 | 156 | 2.7.2-cdk-G0 | 5 | slot_detail_refresh_g00388.c | 0 |
-| ../frontend/libcard/slot_detail_refresh_g00388.c | func_80011A50 | 124 | 2.7.2-cdk-G0 | 5 | slot_detail_refresh_g00388.c | 0 |
+| ../frontend/libcard/slot_detail_refresh.c | func_80011818 | 412 | 2.7.2-cdk-G0 | 5 | slot_detail_refresh_g00388.c | 0 |
+| ../frontend/libcard/slot_detail_refresh.c | func_800119B4 | 156 | 2.7.2-cdk-G0 | 5 | slot_detail_refresh_g00388.c | 0 |
+| ../frontend/libcard/slot_detail_refresh.c | func_80011A50 | 124 | 2.7.2-cdk-G0 | 5 | slot_detail_refresh_g00388.c | 0 |
 | ../frontend/libcard/card_boot_configure_slot_details_pieces.c | func_80011ACC | 232 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/message/init_card_choice_templates.c | func_80011BB4 | 148 | 2.7.2-cdk-G0 | -1 |  | 0 |
 | ../frontend/libcard/card_boot_link_slot_details_entries.c | func_80011C48 | 40 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
@@ -175,33 +175,33 @@ No C lives in src/main/: every row below has its file in another folder (src/fro
 | ../frontend/libcard/resource/card_boot_load_selected_slot.c | func_80012230 | 116 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_wait_before_loading_slot.c | func_800122A4 | 40 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/resource/card_boot_begin_selected_slot_load.c | func_800122CC | 140 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
-| ../frontend/card/save_copy_completion_g00392.c | func_80012358 | 64 | 2.7.2-cdk-G0 | 5 | save_copy_completion_g00392.c | 0 |
-| ../frontend/card/save_copy_completion_g00392.c | func_80012398 | 212 | 2.7.2-cdk-G0 | 5 | save_copy_completion_g00392.c | 0 |
+| ../frontend/libcard/card_boot_save_slot_copy.c | func_80012358 | 64 | 2.7.2-cdk-G0 | 5 | save_copy_completion_g00392.c | 0 |
+| ../frontend/libcard/card_boot_save_slot_copy.c | func_80012398 | 212 | 2.7.2-cdk-G0 | 5 | save_copy_completion_g00392.c | 0 |
 | ../frontend/libcard/card_boot_wait_before_loading_slot.c | func_8001246C | 40 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
-| ../frontend/libcard/card_boot_enter_copying_progress.c | func_80012494 | 80 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
-| ../frontend/libcard/message/card_boot_prepare_copy_destination_message.c | func_800124E4 | 160 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
+| ../frontend/libcard/enter_card_write_progress.c | func_80012494 | 80 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
+| ../frontend/libcard/card_boot_check_copy_destination.c | func_800124E4 | 160 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_update_copy_destination_selection.c | func_80012584 | 392 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_select_copy_source_slot.c | func_8001270C | 124 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_apply_slot_deletion_response.c | func_80012788 | 192 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_confirm_selected_slot_deletion.c | func_80012848 | 128 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_dispatch_selected_menu_action.c | func_800128C8 | 100 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
-| ../frontend/libcard/set_record_pair_to_one.c | func_8001292C | 16 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
+| ../frontend/libcard/card_boot_focus_slot_list.c | func_8001292C | 16 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_handle_slot_selection_input.c | func_8001293C | 508 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
-| ../frontend/card/card_slot_menu_request.c | func_80012B38 | 8 | 2.7.2-cdk-G0 | 3 | card_slot_menu_request.c | 0 |
-| ../frontend/card/card_slot_menu_request.c | func_80012B40 | 32 | 2.7.2-cdk-G0 | 3 | card_slot_menu_request.c | 0 |
+| ../frontend/libcard/slot_menu_request.c | func_80012B38 | 8 | 2.7.2-cdk-G0 | 3 | card_slot_menu_request.c | 0 |
+| ../frontend/libcard/slot_menu_request.c | func_80012B40 | 32 | 2.7.2-cdk-G0 | 3 | card_slot_menu_request.c | 0 |
 | ../frontend/libcard/card_boot_enter_slot_selection_input.c | func_80012B60 | 60 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_return_from_slot_menu.c | func_80012B9C | 56 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/create_next_card_slot_window.c | func_80012BD4 | 168 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_create_slot_selection_menu.c | func_80012C7C | 184 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_destroy_slot_selection_menu.c | func_80012D34 | 148 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
-| ../frontend/libcard/resource/card_boot_highlight_selected_load_slot.c | func_80012DC8 | 140 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
+| ../frontend/libcard/card_boot_highlight_selected_save_slot.c | func_80012DC8 | 140 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_build_resident_bit_mask.c | func_80012E54 | 120 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_sum_slot_lookup_values.c | func_80012ECC | 64 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_build_save_description.c | func_80012F0C | 240 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/message/card_boot_store_save_icon_clut_and_frames.c | func_80012FFC | 300 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_prepare_save_buffer.c | func_80013128 | 152 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
-| ../frontend/card/card_slot_records.c | func_80013240 | 48 | 2.7.2-cdk-G0 | 3 | card_slot_records.c | 0 |
-| ../frontend/card/card_slot_records.c | func_80013270 | 76 | 2.7.2-cdk-G0 | 3 | card_slot_records.c | 0 |
+| ../frontend/libcard/save_menu_completion.c | func_80013240 | 48 | 2.7.2-cdk-G0 | 3 | card_slot_records.c | 0 |
+| ../frontend/libcard/save_menu_completion.c | func_80013270 | 76 | 2.7.2-cdk-G0 | 3 | card_slot_records.c | 0 |
 | ../frontend/libcard/card_boot_save_selected_slot.c | func_800132BC | 220 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_wait_before_loading_slot.c | func_80013398 | 40 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_handle_overwrite_answer.c | func_80013410 | 60 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
@@ -214,19 +214,19 @@ No C lives in src/main/: every row below has its file in another folder (src/fro
 | ../frontend/libcard/enter_save_slot_menu_input.c | func_80013748 | 60 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_return_from_save_menu.c | func_80013784 | 60 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_create_save_slot_menu.c | func_80013868 | 184 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
-| ../frontend/libcard/release_card_record_handles.c | func_80013920 | 148 | 2.7.2-cdk-G0 | -1 |  | 0 |
+| ../frontend/libcard/card_boot_remove_save_menu.c | func_80013920 | 148 | 2.7.2-cdk-G0 | -1 |  | 0 |
 | ../frontend/libcard/card_boot_refresh_paired_choice_labels.c | func_800139B4 | 304 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/advance_card_boot_stream_pair.c | func_80013AE4 | 52 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_set_paired_choice_animations.c | func_80013B18 | 232 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/message/init_card_choice_templates.c | func_80013C00 | 148 | 2.7.2-cdk-G0 | -1 |  | 0 |
 | ../frontend/libcard/card_boot_layout_left_right_labels.c | func_80013C94 | 92 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
-| ../frontend/libcard/set_entry_destination_and_value.c | func_80013CF0 | 136 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
+| ../frontend/libcard/position_paired_choice_items.c | func_80013CF0 | 136 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_initialize_paired_choice_layout.c | func_80013D78 | 80 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_link_choice_panel_nodes.c | func_80013DC8 | 40 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/message/init_card_choice_nodes.c | func_80013DF0 | 160 | 2.7.2-cdk-G0 | -1 |  | 0 |
 | ../frontend/libcard/card_boot_initialize_paired_choice_panel.c | func_80013E90 | 64 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_create_choice_panel.c | func_80013ED0 | 228 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
-| ../frontend/libcard/card_boot_mark_object_complete.c | func_80013FB4 | 32 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
+| ../frontend/libcard/card_boot_mark_node_for_removal.c | func_80013FB4 | 32 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/card/card_choice_state.c | func_80013FD4 | 36 | 2.7.2-cdk-G0 | 3 | card_choice_state.c | 0 |
 | ../frontend/card/card_choice_state.c | func_80013FF8 | 32 | 2.7.2-cdk-G0 | 3 | card_choice_state.c | 0 |
 | ../frontend/libcard/card_boot_bind_save_heading.c | func_80014018 | 60 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
@@ -239,29 +239,29 @@ No C lives in src/main/: every row below has its file in another folder (src/fro
 | ../frontend/libcard/prepare_save_heading_layout.c | func_80014324 | 64 | 2.7.2-cdk-G0 | -1 |  | 0 |
 | ../frontend/libcard/create_save_heading.c | func_80014364 | 200 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/message/release_save_heading_text.c | func_8001442C | 44 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
-| ../frontend/libcard/state/card_boot_restore_chooser_mode.c | func_800144A8 | 48 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
+| ../frontend/libcard/state/card_boot_resume_input_when_task_done.c | func_800144A8 | 48 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_open_selected_request_menu.c | func_80014528 | 92 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_format_card_with_retry.c | func_80014584 | 216 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_wait_before_formatting_card.c | func_8001465C | 40 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_handle_format_answer.c | func_80014684 | 104 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/state/card_boot_poll_card_chooser_status.c | func_800147BC | 224 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_update_card_chooser_input.c | func_8001489C | 460 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
-| ../frontend/libcard/entry_card_boot_has_selected_channel.c | func_80014A68 | 52 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
+| ../frontend/libcard/card_boot_init_channel_record.c | func_80014A68 | 52 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_create_menu_child_panels.c | func_80014A9C | 96 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/init_card_boot_request_object.c | func_80014AFC | 196 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_start_hardware_counter.c | func_80014BC0 | 52 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_close_events_and_resume_timer.c | func_80014BF4 | 108 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
-| ../frontend/libcard/card_boot_stop_timer_and_init_server_g01041.c | func_80014C60 | 48 | 2.7.2-cdk-G0 | 5 | card_boot_stop_timer_and_init_server_g01041.c | 0 |
-| ../frontend/libcard/card_boot_stop_timer_and_init_server_g01041.c | func_80014C90 | 124 | 2.7.2-cdk-G0 | 5 | card_boot_stop_timer_and_init_server_g01041.c | 0 |
-| ../frontend/libcard/card_boot_stop_timer_and_init_server_g01041.c | func_80014D0C | 52 | 2.7.2-cdk-G0 | 5 | card_boot_stop_timer_and_init_server_g01041.c | 0 |
-| ../frontend/libcard/card_boot_stop_timer_and_init_server_g01041.c | func_80014D40 | 60 | 2.7.2-cdk-G0 | 5 | card_boot_stop_timer_and_init_server_g01041.c | 0 |
-| ../frontend/libcard/card_boot_stop_timer_and_init_server_g01041.c | func_80014D7C | 84 | 2.7.2-cdk-G0 | 5 | card_boot_stop_timer_and_init_server_g01041.c | 0 |
+| ../frontend/libcard/card_chooser_open_and_close.c | func_80014C60 | 48 | 2.7.2-cdk-G0 | 5 | card_boot_stop_timer_and_init_server_g01041.c | 0 |
+| ../frontend/libcard/card_chooser_open_and_close.c | func_80014C90 | 124 | 2.7.2-cdk-G0 | 5 | card_boot_stop_timer_and_init_server_g01041.c | 0 |
+| ../frontend/libcard/card_chooser_open_and_close.c | func_80014D0C | 52 | 2.7.2-cdk-G0 | 5 | card_boot_stop_timer_and_init_server_g01041.c | 0 |
+| ../frontend/libcard/card_chooser_open_and_close.c | func_80014D40 | 60 | 2.7.2-cdk-G0 | 5 | card_boot_stop_timer_and_init_server_g01041.c | 0 |
+| ../frontend/libcard/card_chooser_open_and_close.c | func_80014D7C | 84 | 2.7.2-cdk-G0 | 5 | card_boot_stop_timer_and_init_server_g01041.c | 0 |
 | ../frontend/libcard/card_boot_render_panel_hierarchy.c | func_80014DD0 | 36 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/libcard/card_boot_set_menu_choice.c | func_80014DF4 | 44 | 2.7.2-cdk-G0 | 3 | c_server.c | 0 |
 | ../frontend/card/set_card_selection_state.c | func_800198A0 | 104 | 2.6.3-G0 | -1 |  | 0 |
-| ../frontend/card/reset_card_selection_state.c | func_80019908 | 64 | 2.6.3-G0 | 3 | c_server.c | 0 |
+| ../frontend/card/service/card_dev_recheck_selected_channel.c | func_80019908 | 64 | 2.6.3-G0 | 3 | c_server.c | 0 |
 | ../frontend/card/toggle_card_selection_state.c | func_80019948 | 80 | 2.6.3-G0 | 3 | c_server_tail_stock.c | 0 |
-| ../frontend/card/clear_card_selection_flag.c | func_80019998 | 40 | 2.6.3-G0 | 3 | c_server_tail_stock.c | 0 |
+| ../frontend/card/service/card_dev_reset_operation_and_drain_events.c | func_80019998 | 40 | 2.6.3-G0 | 3 | c_server_tail_stock.c | 0 |
 | ../frontend/card/card_dev_event_ioe_handler.c | func_800199C0 | 20 | 2.6.3-G0 | 3 | c_server_tail_stock.c | 0 |
 | ../frontend/card/card_dev_event_error_handler.c | func_800199D4 | 20 | 2.6.3-G0 | 3 | c_server_tail_stock.c | 0 |
 | ../frontend/card/card_dev_event_timeout_handler.c | func_800199E8 | 20 | 2.6.3-G0 | 3 | c_server_tail_stock.c | 0 |
@@ -271,24 +271,24 @@ No C lives in src/main/: every row below has its file in another folder (src/fro
 | ../frontend/card/card_dev_close_events.c | func_80019EF8 | 488 | 2.6.3-G0 | 3 | c_server_tail_stock.c | 0 |
 | ../frontend/card/card_dev_get_op_state.c | func_8001A0E0 | 16 | 2.6.3-G0 | 3 | c_server_tail_stock.c | 0 |
 | ../frontend/card/service/poll_selected_card_slot.c | func_8001A0F0 | 316 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
-| ../frontend/card/card_dev_advance_boot_step.c | func_8001A22C | 132 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
-| ../frontend/card/service/process_selection.c | func_8001A2B0 | 248 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
-| ../frontend/card/card_dev_clear_op_busy.c | func_8001A3A8 | 40 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
+| ../frontend/card/service/card_dev_start_load_after_clear.c | func_8001A22C | 132 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
+| ../frontend/card/service/card_dev_advance_selected_operation.c | func_8001A2B0 | 248 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
+| ../frontend/card/service/card_dev_clear_op_no_card.c | func_8001A3A8 | 40 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
 | ../frontend/card/card_dev_clear_op_failed.c | func_8001A3D0 | 40 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
-| ../frontend/card/card_dev_wait_poll_ready.c | func_8001A3F8 | 76 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
+| ../frontend/card/service/card_dev_start_info_request.c | func_8001A3F8 | 76 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
 | ../frontend/card/service/card_devkit_poll_first_software_event.c | func_8001A444 | 160 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
-| ../frontend/card/card_dev_drain_hw_events.c | func_8001A4E4 | 88 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
+| ../frontend/card/card_dev_drain_software_events.c | func_8001A4E4 | 88 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
 | ../frontend/libcard/state/card_boot_take_hardware_status.c | func_8001A53C | 60 | 2.6.3-G0 | -1 |  | 0 |
-| ../frontend/card/card_dev_drain_sw_events.c | func_8001A578 | 96 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
+| ../frontend/card/service/card_dev_drain_hardware_events.c | func_8001A578 | 96 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
 | ../frontend/card/service/card_devkit_dispatch_polled_event.c | func_8001A5D8 | 248 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
-| ../frontend/card/service/card_devkit_poll_stable_slot_state.c | func_8001A6D0 | 284 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
+| ../frontend/card/service/card_devkit_poll_and_debounce_slot_state.c | func_8001A6D0 | 284 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
 | ../frontend/card/service/card_devkit_debounce_channel_status.c | func_8001A7EC | 272 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
 | ../frontend/card/card_dev_print_status.c | func_8001A8FC | 168 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
-| ../frontend/card/card_dev_has_selected_channel.c | func_8001A9A4 | 16 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
+| ../frontend/card/service/card_dev_get_selected_channel_index.c | func_8001A9A4 | 16 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
 | ../frontend/card/service/count_dev_card_entries_matching_search_path.c | func_8001A9B4 | 156 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
 | ../frontend/card/card_dev_calc_remaining_8k_blocks.c | func_8001AA50 | 84 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
 | ../frontend/card/service/card_devkit_has_directory_name_prefix.c | func_8001AAA4 | 140 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
-| ../frontend/card/service/card_dev_run_selected_operation.c | func_8001AB30 | 196 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
+| ../frontend/card/service/card_dev_format_card_and_wait.c | func_8001AB30 | 196 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
 | ../frontend/card/card_dev_build_slot_path.c | func_8001ABF4 | 124 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
 | ../frontend/card/card_dev_read_file_units_128.c | func_8001AC70 | 184 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
 | ../frontend/card/card_dev_write_file_units_128.c | func_8001AD28 | 236 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
@@ -298,12 +298,12 @@ No C lives in src/main/: every row below has its file in another folder (src/fro
 | ../frontend/card/card_dev_store_save_xor_checksum.c | func_8001AF98 | 84 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
 | ../frontend/card/card_dev_verify_save_xor_checksum.c | func_8001AFEC | 152 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
 | ../frontend/card/card_dev_write_save_via_temporary_path.c | func_8001B084 | 208 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
-| ../frontend/card/service/read_and_update_indexed_record.c | func_8001B154 | 192 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
+| ../frontend/card/service/card_dev_read_save_and_rewrite_header.c | func_8001B154 | 192 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
 | ../frontend/card/card_dev_cache_slot_summary.c | func_8001B214 | 84 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
 | ../frontend/card/card_dev_get_remaining_block_summary.c | func_8001B268 | 40 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
 | ../frontend/card/card_dev_count_cached_slots.c | func_8001B290 | 56 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
 | ../frontend/card/service/card_dev_run_slot_operation.c | func_8001B2C8 | 252 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
-| ../frontend/card/card_dev_run_temp_slot_operation.c | func_8001B3C4 | 32 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
+| ../frontend/card/service/card_dev_erase_temp_slot_file.c | func_8001B3C4 | 32 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
 | ../frontend/card/update_card_object_and_linked_value.c | func_8001B3E4 | 68 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
 | ../frontend/card/create_card_object.c | func_8001B428 | 124 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
 | ../frontend/card/refresh_object_value.c | func_8001B4A4 | 100 | 2.6.3-G0 | 3 | c_server_seg2.c | 0 |
@@ -313,10 +313,10 @@ No C lives in src/main/: every row below has its file in another folder (src/fro
 | ../frontend/card/message/store_first_coord.c | func_8001B670 | 220 | 2.6.3-G0 | 3 | card_mes.c | 0 |
 | ../frontend/card/layout_last_row_item.c | func_8001B74C | 172 | 2.6.3-G0 | 3 | card_mes.c | 0 |
 | ../frontend/card/message/card_boot_handle_menu_actions_and_repeat.c | func_8001B7F8 | 324 | 2.6.3-G0 | 3 | card_mes.c | 0 |
-| ../frontend/card/clear_global_if_value_zero.c | func_8001B93C | 56 | 2.6.3-G0 | 3 | card_mes.c | 0 |
+| ../frontend/card/message/dismiss_card_message_when_result_zero.c | func_8001B93C | 56 | 2.6.3-G0 | 3 | card_mes.c | 0 |
 | ../frontend/card/card_dev_init_view_defaults.c | func_8001B974 | 168 | 2.6.3-G0 | 3 | card_mes.c | 0 |
 | ../frontend/card/message/card_boot_build_four_layout_command_groups.c | func_8001BA1C | 412 | 2.6.3-G0 | 3 | card_mes.c | 0 |
-| ../frontend/card/center_view_on_object.c | func_8001BBB8 | 40 | 2.6.3-G0 | 3 | card_mes.c | 0 |
+| ../frontend/card/message/center_card_dialog_frame.c | func_8001BBB8 | 40 | 2.6.3-G0 | 3 | card_mes.c | 0 |
 | ../frontend/card/message/card_boot_position_four_display_items.c | func_8001BBE0 | 244 | 2.6.3-G0 | 3 | card_mes.c | 0 |
 | ../frontend/card/init_frame_primitive_pairs.c | func_8001BCD4 | 188 | 2.6.3-G0 | 3 | card_mes.c | 0 |
 | ../frontend/card/init_dialog_object.c | func_8001BD90 | 56 | 2.6.3-G0 | 3 | card_mes.c | 0 |
@@ -324,7 +324,7 @@ No C lives in src/main/: every row below has its file in another folder (src/fro
 | ../frontend/card/init_menu_entry_pointers.c | func_8001BDF0 | 180 | 2.6.3-G0 | 3 | card_mes.c | 0 |
 | ../frontend/card/set_layout_params.c | func_8001BEA4 | 24 | 2.6.3-G0 | 3 | card_mes.c | 0 |
 | ../frontend/card/card_dev_initialize_message_dialog_layout.c | func_8001BEBC | 72 | 2.6.3-G0 | -1 |  | 0 |
-| ../frontend/card/init_menu_object.c | func_8001BF04 | 128 | 2.6.3-G0 | 3 | card_mes.c | 0 |
+| ../frontend/card/message/initialize_card_dialog_layout_and_input.c | func_8001BF04 | 128 | 2.6.3-G0 | 3 | card_mes.c | 0 |
 | ../frontend/card/message/init_card_message_object.c | func_8001BF84 | 328 | 2.6.3-G0 | 3 | card_mes.c | 0 |
 | ../frontend/card/card_dev_show_format_confirmation.c | func_8001C0CC | 40 | 2.6.3-G0 | 3 | card_mes.c | 0 |
 | ../frontend/card/card_dev_show_no_memory_card_notice.c | func_8001C0F4 | 40 | 2.6.3-G0 | 3 | card_mes.c | 0 |
@@ -346,8 +346,8 @@ No C lives in src/main/: every row below has its file in another folder (src/fro
 | ../frontend/card/card_dev_show_overwrite_protected_notice.c | func_8001C374 | 40 | 2.6.3-G0 | 3 | card_mes.c | 0 |
 | ../frontend/card/card_dev_show_delete_confirmation.c | func_8001C39C | 40 | 2.6.3-G0 | 3 | card_mes.c | 0 |
 | ../frontend/card/card_dev_show_delete_failure_notice.c | func_8001C3C4 | 40 | 2.6.3-G0 | 3 | card_mes.c | 0 |
-| ../frontend/card/fade_four_entries.c | func_8001C3EC | 80 | 2.6.3-G0 | 3 | card_mes.c | 0 |
-| ../frontend/card/refresh_card_message_object.c | func_8001C43C | 156 | 2.6.3-G0 | 3 | card_mes.c | 0 |
+| ../frontend/card/message/card_dev_release_dialog_texts.c | func_8001C3EC | 80 | 2.6.3-G0 | 3 | card_mes.c | 0 |
+| ../frontend/card/message/close_card_message_and_return_selection.c | func_8001C43C | 156 | 2.6.3-G0 | 3 | card_mes.c | 0 |
 | ../frontend/card/card_animate_selection_marker_rows.c | func_8001C4D8 | 448 | 2.6.3-G0 | 3 | card_opt.c | 0 |
 | ../frontend/card/card_dev_init_row_tables.c | func_8001C698 | 160 | 2.6.3-G0 | 3 | card_opt.c | 0 |
 | ../frontend/card/card_dev_init_row_layout.c | func_8001C738 | 188 | 2.6.3-G0 | 3 | card_opt.c | 0 |
@@ -360,29 +360,29 @@ No C lives in src/main/: every row below has its file in another folder (src/fro
 | ../frontend/card/card_dev_set_word.c | func_8001CB7C | 8 | 2.6.3-G0 | 3 | card_opt.c | 0 |
 | ../frontend/card/card_dev_initialize_command_panel.c | func_8001CB84 | 64 | 2.6.3-G0 | -1 |  | 0 |
 | ../frontend/card/init_card_options_object.c | func_8001CBC4 | 272 | 2.6.3-G0 | 3 | card_opt.c | 0 |
-| ../frontend/card/card_dev_fade_four_values.c | func_8001CCD4 | 80 | 2.6.3-G0 | -1 |  | 0 |
-| ../frontend/card/card_dev_refresh_options_object.c | func_8001CD24 | 88 | 2.6.3-G0 | 3 | card_opt.c | 0 |
-| ../frontend/card/card_dev_begin_value_transition.c | func_8001CD7C | 36 | 2.6.3-G0 | 3 | card_win.c | 0 |
+| ../frontend/card/card_dev_release_command_panel_text.c | func_8001CCD4 | 80 | 2.6.3-G0 | -1 |  | 0 |
+| ../frontend/card/card_dev_destroy_command_panel.c | func_8001CD24 | 88 | 2.6.3-G0 | 3 | card_opt.c | 0 |
+| ../frontend/card/card_dev_begin_option_row_transition.c | func_8001CD7C | 36 | 2.6.3-G0 | 3 | card_win.c | 0 |
 | ../frontend/card/card_dev_init_row_view.c | func_8001CDA0 | 180 | 2.6.3-G0 | 3 | card_win.c | 0 |
 | ../frontend/card/card_dev_layout_title_entries.c | func_8001CE54 | 200 | 2.6.3-G0 | 3 | card_win.c | 0 |
 | ../frontend/libcard/card_boot_set_centered_rectangle.c | func_8001CF1C | 96 | 2.6.3-G0 | -1 |  | 0 |
-| ../frontend/card/card_dev_layout_selected_slot_entries.c | func_8001CF7C | 332 | 2.6.3-G0 | 3 | card_win.c | 0 |
+| ../frontend/card/card_dev_layout_occupied_slot_entries.c | func_8001CF7C | 332 | 2.6.3-G0 | 3 | card_win.c | 0 |
 | ../frontend/card/card_dev_layout_option_entries.c | func_8001D0C8 | 176 | 2.6.3-G0 | 3 | card_win.c | 0 |
 | ../frontend/card/layout_slot_window_entries.c | func_8001D178 | 172 | 2.6.3-G0 | 3 | card_win.c | 0 |
 | ../frontend/card/card_dev_clear_object_state.c | func_8001D224 | 8 | 2.6.3-G0 | 3 | card_win.c | 0 |
-| ../frontend/card/card_background_bind_template.c | func_8001D22C | 40 | 2.6.3-G0 | 3 | card_win.c | 0 |
+| ../frontend/card/card_dev_bind_slot_window_template.c | func_8001D22C | 40 | 2.6.3-G0 | 3 | card_win.c | 0 |
 | ../frontend/card/card_dev_init_slot_window_menu_entries.c | func_8001D254 | 180 | 2.6.3-G0 | -1 |  | 0 |
 | ../frontend/libcard/card_boot_set_slot_index_and_owner.c | func_8001D308 | 12 | 2.6.3-G0 | 2 |  | 0 |
 | ../frontend/card/card_dev_initialize_slot_window.c | func_8001D314 | 80 | 2.6.3-G0 | -1 |  | 0 |
 | ../frontend/card/init_card_window_slot_object.c | func_8001D364 | 372 | 2.6.3-G0 | 3 | card_win.c | 0 |
-| ../frontend/card/card_dev_clear_slot_window_words.c | func_8001D4D8 | 116 | 2.6.3-G0 | -1 |  | 0 |
-| ../frontend/card/card_dev_clear_ten_values.c | func_8001D54C | 36 | 2.6.3-G0 | 3 | card_win.c | 0 |
-| ../frontend/card/card_dev_refresh_options_object.c | func_8001D570 | 88 | 2.6.3-G0 | 2 |  | 0 |
+| ../frontend/card/card_dev_release_slot_window_texts.c | func_8001D4D8 | 116 | 2.6.3-G0 | -1 |  | 0 |
+| ../frontend/card/card_dev_clear_window_draw_commands.c | func_8001D54C | 36 | 2.6.3-G0 | 3 | card_win.c | 0 |
+| ../frontend/card/card_dev_destroy_command_panel.c | func_8001D570 | 88 | 2.6.3-G0 | 2 |  | 0 |
 | ../frontend/card/card_devkit_set_window_selection_marker.c | func_8001D5C8 | 80 | 2.6.3-G0 | 3 | card_win.c | 0 |
-| ../frontend/card/card_devkit_set_window_saved_marker.c | func_8001D618 | 80 | 2.6.3-G0 | -1 |  | 0 |
+| ../frontend/card/card_devkit_set_copy_source_marker.c | func_8001D618 | 80 | 2.6.3-G0 | -1 |  | 0 |
 | ../frontend/card/card_dev_reset_object_tint.c | func_8001D668 | 32 | 2.6.3-G0 | 3 | card_win.c | 0 |
-| ../frontend/card/card_slot_refresh.c | func_8001D688 | 64 | 2.6.3-G0 | 2 |  | 0 |
-| ../frontend/card/card_dev_select_sub_block.c | func_8001D6C8 | 64 | 2.6.3-G0 | 3 | cardbk.c | 0 |
+| ../frontend/card/slot_window_refresh.c | func_8001D688 | 64 | 2.6.3-G0 | 2 |  | 0 |
+| ../frontend/card/card_dev_select_background_draw_commands.c | func_8001D6C8 | 64 | 2.6.3-G0 | 3 | cardbk.c | 0 |
 | ../town/menu/initialize_menu_primitive_settings.c | func_8001D708 | 168 | 2.6.3-G0 | -1 |  | 0 |
 | ../frontend/card/card_background_init_prims.c | func_8001D7B0 | 104 | 2.6.3-G0 | 3 | cardbk.c | 0 |
 | ../frontend/card/card_background_init_overlay_prims.c | func_8001D818 | 112 | 2.6.3-G0 | 3 | cardbk.c | 0 |
@@ -393,85 +393,85 @@ No C lives in src/main/: every row below has its file in another folder (src/fro
 | ../frontend/card/card_background_bind_dialog_template.c | func_8001DB5C | 40 | 2.6.3-G0 | 3 | cardbk.c | 0 |
 | ../frontend/card/card_background_init_entry_tables.c | func_8001DB84 | 184 | 2.6.3-G0 | 3 | cardbk.c | 0 |
 | ../frontend/card/card_background_set_word.c | func_8001DC3C | 8 | 2.6.3-G0 | 3 | cardbk.c | 0 |
-| ../frontend/card/card_dev_initialize_option_panel.c | func_8001DC44 | 64 | 2.6.3-G0 | -1 |  | 0 |
+| ../frontend/card/card_dev_initialize_background.c | func_8001DC44 | 64 | 2.6.3-G0 | -1 |  | 0 |
 | ../frontend/card/init_card_background_object.c | func_8001DC84 | 312 | 2.6.3-G0 | 3 | cardbk.c | 0 |
-| ../frontend/card/card_dev_flag_object_dirty.c | func_8001DDBC | 48 | 2.6.3-G0 | 3 | cardbk.c | 0 |
+| ../frontend/card/card_dev_mark_node_for_removal.c | func_8001DDBC | 48 | 2.6.3-G0 | 3 | cardbk.c | 0 |
 | ../frontend/card/card_background_build_border_packets.c | func_8001DDEC | 180 | 2.6.3-G0 | 3 | cardinfo.c | 0 |
 | ../frontend/card/card_build_selected_slot_details.c | func_8001DEA0 | 1280 | 2.6.3-G0 | 3 | cardinfo.c | 0 |
-| ../frontend/card/build_memory_task_text.c | func_8001E3A0 | 328 | 2.6.3-G0 | 3 |  | 0 |
+| ../frontend/card/card_dev_build_remaining_saves_text.c | func_8001E3A0 | 328 | 2.6.3-G0 | 3 |  | 0 |
 | ../frontend/card/select_memory_task_exit.c | func_8001E4E8 | 84 | 2.6.3-G0 | 3 |  | 0 |
 | ../town/menu/initialize_menu_item_positions.c | func_8001E53C | 232 | 2.6.3-G0 | -1 |  | 0 |
 | ../town/menu/initialize_menu_primitive_settings.c | func_8001E624 | 168 | 2.6.3-G0 | -1 |  | 0 |
 | ../frontend/card/card_info_bind_template.c | func_8001E6CC | 40 | 2.6.3-G0 | 3 | cardinfo.c | 0 |
 | ../town/menu/initialize_menu_primitive_entries.c | func_8001E6F4 | 180 | 2.6.3-G0 | -1 |  | 0 |
 | ../frontend/card/card_info_set_word.c | func_8001E7A8 | 8 | 2.6.3-G0 | 3 | cardinfo.c | 0 |
-| ../town/menu/initialize_menu_overlay_objects.c | func_8001E7B0 | 64 | 2.6.3-G0 | -1 |  | 0 |
+| ../frontend/card/card_dev_initialize_slot_details.c | func_8001E7B0 | 64 | 2.6.3-G0 | -1 |  | 0 |
 | ../frontend/card/init_card_info_object.c | func_8001E7F0 | 272 | 2.6.3-G0 | 3 | cardinfo.c | 0 |
-| ../frontend/card/card_dev_clear_slot_words.c | func_8001E900 | 168 | 2.6.3-G0 | -1 |  | 0 |
-| ../frontend/card/card_dev_refresh_options_object.c | func_8001E9A8 | 88 | 2.6.3-G0 | 2 |  | 0 |
+| ../frontend/card/card_dev_release_slot_detail_texts.c | func_8001E900 | 168 | 2.6.3-G0 | -1 |  | 0 |
+| ../frontend/card/card_dev_destroy_command_panel.c | func_8001E9A8 | 88 | 2.6.3-G0 | 2 |  | 0 |
 | ../frontend/card/card_info_set_value_and_refresh.c | func_8001EA00 | 60 | 2.6.3-G0 | 3 | cardinfo.c | 0 |
 | ../frontend/card/install_pending_completion_callback.c | func_8001EA3C | 40 | 2.6.3-G0 | 3 | card_save.c | 0 |
 | ../frontend/libcard/state/card_boot_poll_status_and_dismiss_dialog.c | func_8001EA64 | 80 | 2.6.3-G0 | 2 |  | 0 |
-| ../frontend/card/save/refresh_save_slot_selection_and_resume_menu_input.c | func_8001EAB4 | 52 | 2.6.3-G0 | 3 | card_save.c | 0 |
-| ../frontend/card/save/card_devkit_refresh_save_slot_selection.c | func_8001EAE8 | 176 | 2.6.3-G0 | 3 | card_save.c | 0 |
-| ../frontend/card/save/card_devkit_refresh_save_slot_pair_highlights.c | func_8001EB98 | 172 | 2.6.3-G0 | 3 | card_save.c | 0 |
+| ../frontend/card/load/refresh_save_slot_selection_and_resume_menu_input.c | func_8001EAB4 | 52 | 2.6.3-G0 | 3 | card_save.c | 0 |
+| ../frontend/card/load/card_devkit_refresh_save_slot_selection.c | func_8001EAE8 | 176 | 2.6.3-G0 | 3 | card_save.c | 0 |
+| ../frontend/card/load/card_devkit_refresh_save_slot_pair_highlights.c | func_8001EB98 | 172 | 2.6.3-G0 | 3 | card_save.c | 0 |
 | ../frontend/card/card_dev_no_op_save.c | func_8001EC44 | 8 | 2.6.3-G0 | 3 | card_save.c | 0 |
-| ../frontend/card/card_dev_start_next_screen.c | func_8001EC4C | 108 | 2.6.3-G0 | 3 | card_save.c | 0 |
-| ../frontend/card/save/finish_save_slot_check.c | func_8001ECB8 | 116 | 2.6.3-G0 | 3 | card_save.c | 0 |
-| ../frontend/card/card_dev_save_wait_countdown.c | func_8001ED2C | 40 | 2.6.3-G0 | 3 | card_save.c | 0 |
-| ../frontend/card/handle_object_menu_input.c | func_8001ED54 | 140 | 2.6.3-G0 | 3 | card_save.c | 0 |
-| ../frontend/card/save/commit_save_and_refresh_slots.c | func_8001EDE0 | 204 | 2.6.3-G0 | 3 | card_save.c | 0 |
-| ../frontend/card/card_dev_save_wait_countdown.c | func_8001EEAC | 40 | 2.6.3-G0 | 3 | card_save.c | 0 |
-| ../frontend/libcard/card_boot_enter_copying_progress.c | func_8001EED4 | 80 | 2.6.3-G0 | 2 |  | 0 |
-| ../frontend/card/save/select_save_slot_callback.c | func_8001EF24 | 160 | 2.6.3-G0 | 3 | card_save.c | 0 |
+| ../frontend/card/load/card_dev_start_loaded_game_scene.c | func_8001EC4C | 108 | 2.6.3-G0 | 3 | card_save.c | 0 |
+| ../frontend/card/load/card_dev_load_selected_save.c | func_8001ECB8 | 116 | 2.6.3-G0 | 3 | card_save.c | 0 |
+| ../frontend/card/load/card_dev_wait_before_slot_load.c | func_8001ED2C | 40 | 2.6.3-G0 | 3 | card_save.c | 0 |
+| ../frontend/card/load/card_dev_start_slot_load_or_report_empty.c | func_8001ED54 | 140 | 2.6.3-G0 | 3 | card_save.c | 0 |
+| ../frontend/card/load/copy_save_between_slots_and_refresh.c | func_8001EDE0 | 204 | 2.6.3-G0 | 3 | card_save.c | 0 |
+| ../frontend/card/load/card_dev_wait_before_slot_load.c | func_8001EEAC | 40 | 2.6.3-G0 | 3 | card_save.c | 0 |
+| ../frontend/libcard/enter_card_write_progress.c | func_8001EED4 | 80 | 2.6.3-G0 | 2 |  | 0 |
+| ../frontend/card/load/card_dev_check_copy_destination.c | func_8001EF24 | 160 | 2.6.3-G0 | 3 | card_save.c | 0 |
 | ../frontend/card/card_dev_update_menu_input.c | func_8001EFC4 | 396 | 2.6.3-G0 | 3 | card_save.c | 0 |
-| ../frontend/card/save/select_slot_menu_callback.c | func_8001F150 | 116 | 2.6.3-G0 | 3 | card_save.c | 0 |
-| ../frontend/card/save/finish_save_slot_operation.c | func_8001F1C4 | 176 | 2.6.3-G0 | 3 | card_save.c | 0 |
-| ../frontend/card/card_dev_select_slot_callback.c | func_8001F274 | 128 | 2.6.3-G0 | 3 | card_save.c | 0 |
-| ../frontend/card/card_dev_dispatch_callback_by_index.c | func_8001F2F4 | 100 | 2.6.3-G0 | 3 | card_save.c | 0 |
-| ../frontend/libcard/set_record_pair_to_one.c | func_8001F358 | 16 | 2.6.3-G0 | 2 |  | 0 |
-| ../frontend/card/save/handle_object_menu_input.c | func_8001F368 | 512 | 2.6.3-G0 | 3 | card_save.c | 0 |
+| ../frontend/card/load/card_dev_select_copy_source.c | func_8001F150 | 116 | 2.6.3-G0 | 3 | card_save.c | 0 |
+| ../frontend/card/load/card_dev_handle_delete_answer.c | func_8001F1C4 | 176 | 2.6.3-G0 | 3 | card_save.c | 0 |
+| ../frontend/card/load/card_dev_prompt_delete_or_report_empty_slot.c | func_8001F274 | 128 | 2.6.3-G0 | 3 | card_save.c | 0 |
+| ../frontend/card/load/card_dev_dispatch_save_option.c | func_8001F2F4 | 100 | 2.6.3-G0 | 3 | card_save.c | 0 |
+| ../frontend/libcard/card_boot_focus_slot_list.c | func_8001F358 | 16 | 2.6.3-G0 | 2 |  | 0 |
+| ../frontend/card/load/card_dev_handle_load_and_manage_input.c | func_8001F368 | 512 | 2.6.3-G0 | 3 | card_save.c | 0 |
 | ../frontend/card/card_dev_set_object_value.c | func_8001F568 | 8 | 2.6.3-G0 | 3 | card_save.c | 0 |
 | ../frontend/card/card_dev_run_init_hook.c | func_8001F570 | 32 | 2.6.3-G0 | 3 | card_save.c | 0 |
 | ../frontend/card/card_dev_update_save_slot_selection.c | func_8001F590 | 60 | 2.6.3-G0 | 3 | card_save.c | 0 |
-| ../frontend/card/save/card_devkit_build_save_slot_windows.c | func_8001F5CC | 172 | 2.6.3-G0 | 3 | card_save.c | 0 |
-| ../frontend/card/card_dev_create_save_screen.c | func_8001F678 | 168 | 2.6.3-G0 | 3 | card_save.c | 0 |
-| ../frontend/card/card_dev_refresh_save_screen.c | func_8001F720 | 156 | 2.6.3-G0 | 3 | card_save.c | 0 |
-| ../frontend/card/load/card_devkit_highlight_selected_load_slot.c | func_8001F7BC | 136 | 2.6.3-G0 | 3 | card_load.c | 0 |
-| ../frontend/card/load/init_save_header_buffer.c | func_8001F844 | 440 | 2.6.3-G0 | 3 | card_load.c | 0 |
+| ../frontend/card/load/card_devkit_build_save_slot_windows.c | func_8001F5CC | 172 | 2.6.3-G0 | 3 | card_save.c | 0 |
+| ../frontend/card/load/card_dev_create_load_and_manage_screen.c | func_8001F678 | 168 | 2.6.3-G0 | 3 | card_save.c | 0 |
+| ../frontend/card/load/release_card_screen_parts.c | func_8001F720 | 156 | 2.6.3-G0 | 3 | card_save.c | 0 |
+| ../frontend/card/save/card_devkit_highlight_save_destination.c | func_8001F7BC | 136 | 2.6.3-G0 | 3 | card_load.c | 0 |
+| ../frontend/card/save/init_save_header_buffer.c | func_8001F844 | 440 | 2.6.3-G0 | 3 | card_load.c | 0 |
 | ../frontend/card/install_pending_completion_callback.c | func_8001F9FC | 40 | 2.6.3-G0 | 2 |  | 0 |
 | ../frontend/libcard/state/card_boot_poll_status_and_dismiss_dialog.c | func_8001FA24 | 80 | 2.6.3-G0 | 2 |  | 0 |
-| ../frontend/card/card_dev_start_default_screen.c | func_8001FA74 | 52 | 2.6.3-G0 | 3 | card_load.c | 0 |
-| ../frontend/card/load/finish_load_slot_check.c | func_8001FAA8 | 204 | 2.6.3-G0 | 3 | card_load.c | 0 |
-| ../frontend/card/card_dev_load_wait_countdown.c | func_8001FB74 | 40 | 2.6.3-G0 | 3 | card_load.c | 0 |
-| ../frontend/libcard/card_boot_enter_copying_progress.c | func_8001FB9C | 80 | 2.6.3-G0 | 2 |  | 0 |
-| ../frontend/card/load/resume_load_menu_input.c | func_8001FBEC | 64 | 2.6.3-G0 | 3 | card_load.c | 0 |
+| ../frontend/card/save/card_dev_close_events_and_return_to_title.c | func_8001FA74 | 52 | 2.6.3-G0 | 3 | card_load.c | 0 |
+| ../frontend/card/save/card_dev_write_selected_save.c | func_8001FAA8 | 204 | 2.6.3-G0 | 3 | card_load.c | 0 |
+| ../frontend/card/save/card_dev_wait_before_save_write.c | func_8001FB74 | 40 | 2.6.3-G0 | 3 | card_load.c | 0 |
+| ../frontend/libcard/enter_card_write_progress.c | func_8001FB9C | 80 | 2.6.3-G0 | 2 |  | 0 |
+| ../frontend/card/save/card_dev_handle_save_confirm_answer.c | func_8001FBEC | 64 | 2.6.3-G0 | 3 | card_load.c | 0 |
 | ../frontend/libcard/card_boot_enter_overwrite_confirmation.c | func_8001FC2C | 72 | 2.6.3-G0 | 2 |  | 0 |
 | ../frontend/libcard/card_boot_enter_insufficient_space_advice.c | func_8001FC74 | 68 | 2.6.3-G0 | 2 |  | 0 |
 | ../frontend/libcard/card_boot_enter_insufficient_space_advice.c | func_8001FCB8 | 68 | 2.6.3-G0 | 2 |  | 0 |
-| ../frontend/card/load/select_load_slot_callback.c | func_8001FCFC | 164 | 2.6.3-G0 | 3 | card_load.c | 0 |
-| ../frontend/card/load/handle_menu_selection_input.c | func_8001FDA0 | 364 | 2.6.3-G0 | 3 | card_load.c | 0 |
+| ../frontend/card/save/route_save_destination_choice.c | func_8001FCFC | 164 | 2.6.3-G0 | 3 | card_load.c | 0 |
+| ../frontend/card/save/handle_menu_selection_input.c | func_8001FDA0 | 364 | 2.6.3-G0 | 3 | card_load.c | 0 |
 | ../frontend/card/card_dev_load_set_object_value.c | func_8001FF0C | 8 | 2.6.3-G0 | 3 | card_load.c | 0 |
 | ../frontend/card/card_dev_load_forward_object_value.c | func_8001FF14 | 32 | 2.6.3-G0 | 3 | card_load.c | 0 |
-| ../frontend/card/card_dev_update_load_slot_highlight.c | func_8001FF34 | 60 | 2.6.3-G0 | 3 | card_load.c | 0 |
-| ../frontend/card/card_dev_build_load_slot_windows.c | func_8001FF70 | 172 | 2.6.3-G0 | -1 |  | 0 |
-| ../frontend/card/card_dev_create_load_screen.c | func_8002001C | 168 | 2.6.3-G0 | 3 | card_load.c | 0 |
-| ../frontend/card/card_dev_release_load_screen_parts.c | func_800200C4 | 156 | 2.6.3-G0 | -1 |  | 0 |
-| ../frontend/card/card_dev_update_slot_pair_rows.c | func_80020160 | 312 | 2.6.3-G0 | 3 | cardslot.c | 0 |
-| ../frontend/card/card_dev_init_two_rows.c | func_80020298 | 52 | 2.6.3-G0 | 3 | cardslot.c | 0 |
+| ../frontend/card/save/card_dev_update_save_destination_highlight.c | func_8001FF34 | 60 | 2.6.3-G0 | 3 | card_load.c | 0 |
+| ../frontend/card/save/card_dev_build_save_destination_windows.c | func_8001FF70 | 172 | 2.6.3-G0 | -1 |  | 0 |
+| ../frontend/card/save/card_dev_create_save_destination_screen.c | func_8002001C | 168 | 2.6.3-G0 | 3 | card_load.c | 0 |
+| ../frontend/card/save/card_dev_release_save_destination_parts.c | func_800200C4 | 156 | 2.6.3-G0 | -1 |  | 0 |
+| ../frontend/card/card_dev_refresh_slot_pair_display.c | func_80020160 | 312 | 2.6.3-G0 | 3 | cardslot.c | 0 |
+| ../frontend/card/menu/card_dev_advance_slot_stream_pair.c | func_80020298 | 52 | 2.6.3-G0 | 3 | cardslot.c | 0 |
 | ../frontend/card/card_boot_update_slot_outputs.c | func_800202CC | 228 | 2.6.3-G0 | 3 | cardslot.c | 0 |
 | ../town/menu/initialize_menu_primitive_settings.c | func_800203B0 | 168 | 2.6.3-G0 | -1 |  | 0 |
-| ../frontend/card/card_dev_layout_two_rows_callbacks.c | func_80020458 | 108 | 2.6.3-G0 | 3 | cardslot.c | 0 |
-| ../frontend/card/card_dev_layout_two_rows.c | func_800204C4 | 148 | 2.6.3-G0 | 3 | cardslot.c | 0 |
-| ../frontend/card/card_dev_init_slot_rows.c | func_80020558 | 80 | 2.6.3-G0 | 3 | cardslot.c | 0 |
+| ../frontend/card/menu/card_dev_layout_choice_pair_sprites.c | func_80020458 | 108 | 2.6.3-G0 | 3 | cardslot.c | 0 |
+| ../frontend/card/menu/card_dev_layout_choice_pair_cursors.c | func_800204C4 | 148 | 2.6.3-G0 | 3 | cardslot.c | 0 |
+| ../frontend/card/menu/card_dev_init_slot_pair.c | func_80020558 | 80 | 2.6.3-G0 | 3 | cardslot.c | 0 |
 | ../frontend/card/card_dev_bind_slot_rows_template.c | func_800205A8 | 40 | 2.6.3-G0 | 3 | cardslot.c | 0 |
 | ../frontend/card/card_dev_init_slot_entry_tables.c | func_800205D0 | 184 | 2.6.3-G0 | -1 |  | 0 |
 | ../frontend/libcard/card_boot_initialize_paired_choice_panel.c | func_80020688 | 64 | 2.6.3-G0 | 2 |  | 0 |
 | ../frontend/card/init_card_slot_object.c | func_800206C8 | 268 | 2.6.3-G0 | 3 | cardslot.c | 0 |
-| ../frontend/card/card_dev_flag_slot_dirty.c | func_800207D4 | 92 | 2.6.3-G0 | 3 | cardslot.c | 0 |
+| ../frontend/card/menu/card_dev_mark_required_node_for_removal.c | func_800207D4 | 92 | 2.6.3-G0 | 3 | cardslot.c | 0 |
 | ../frontend/card/card_dev_set_slot_value_checked.c | func_80020830 | 76 | 2.6.3-G0 | 3 | cardslot.c | 0 |
 | ../frontend/card/card_dev_refresh_slot_outputs.c | func_8002087C | 32 | 2.6.3-G0 | 3 | cardslot.c | 0 |
-| ../frontend/card/card_dev_init_output_pointers.c | func_8002089C | 60 | 2.6.3-G0 | 3 | cardsme.c | 0 |
+| ../frontend/card/save/card_dev_bind_row_draw_commands.c | func_8002089C | 60 | 2.6.3-G0 | 3 | cardsme.c | 0 |
 | ../frontend/card/card_dev_bind_slot_label.c | func_800208D8 | 44 | 2.6.3-G0 | 3 | cardsme.c | 0 |
 | ../frontend/libcard/card_boot_set_centered_rectangle.c | func_80020904 | 96 | 2.6.3-G0 | -1 |  | 0 |
 | ../frontend/libcard/card_boot_initialize_save_heading_layout.c | func_80020964 | 224 | 2.6.3-G0 | 2 |  | 0 |
@@ -482,33 +482,33 @@ No C lives in src/main/: every row below has its file in another folder (src/fro
 | ../frontend/libcard/prepare_save_heading_layout.c | func_80020BD0 | 64 | 2.6.3-G0 | -1 |  | 0 |
 | ../frontend/card/init_card_sme_object.c | func_80020C10 | 252 | 2.6.3-G0 | 3 | cardsme.c | 0 |
 | ../frontend/card/card_sme_fade_entry.c | func_80020D0C | 44 | 2.6.3-G0 | 3 | cardsme.c | 0 |
-| ../frontend/card/card_dev_refresh_options_object.c | func_80020D38 | 88 | 2.6.3-G0 | 2 |  | 0 |
-| ../frontend/card/card_sme_commit_pending_value.c | func_80020D90 | 40 | 2.6.3-G0 | 3 | cardsme.c | 0 |
+| ../frontend/card/card_dev_destroy_command_panel.c | func_80020D38 | 88 | 2.6.3-G0 | 2 |  | 0 |
+| ../frontend/card/menu/card_sme_resume_input_when_task_done.c | func_80020D90 | 40 | 2.6.3-G0 | 3 | cardsme.c | 0 |
 | ../frontend/libcard/state/card_boot_poll_status_and_dismiss_dialog.c | func_80020DB8 | 80 | 2.6.3-G0 | 2 |  | 0 |
-| ../frontend/card/menu/card_boot_clear_menu_state.c | func_80020E08 | 92 | 2.6.3-G0 | 3 | card_menu.c | 0 |
-| ../frontend/card/menu/card_boot_poll_status_and_select_context.c | func_80020E64 | 220 | 2.6.3-G0 | 3 | card_menu.c | 0 |
-| ../frontend/card/menu/menu.c | func_80020F40 | 40 | 2.6.3-G0 | 3 | card_menu.c | 0 |
-| ../frontend/card/menu/card_boot_init_chooser_callback.c | func_80020F68 | 108 | 2.6.3-G0 | 3 | card_menu.c | 0 |
+| ../frontend/card/menu/card_boot_open_save_or_load_screen.c | func_80020E08 | 92 | 2.6.3-G0 | 3 | card_menu.c | 0 |
+| ../frontend/card/menu/card_boot_format_card_and_show_result.c | func_80020E64 | 220 | 2.6.3-G0 | 3 | card_menu.c | 0 |
+| ../frontend/card/menu/decrement_card_menu_countdown.c | func_80020F40 | 40 | 2.6.3-G0 | 3 | card_menu.c | 0 |
+| ../frontend/card/menu/card_dev_handle_format_answer.c | func_80020F68 | 108 | 2.6.3-G0 | 3 | card_menu.c | 0 |
 | ../frontend/card/menu/card_dev_open_format_confirmation_dialog.c | func_80020FD4 | 72 | 2.6.3-G0 | -1 |  | 0 |
 | ../frontend/card/menu/card_dev_open_no_memory_card_dialog.c | func_8002101C | 68 | 2.6.3-G0 | -1 |  | 0 |
 | ../frontend/card/menu/card_dev_open_damaged_card_dialog.c | func_80021060 | 68 | 2.6.3-G0 | -1 |  | 0 |
-| ../frontend/card/menu/card_boot_update_object_state_and_callback.c | func_800210A4 | 264 | 2.6.3-G0 | 3 | card_menu.c | 0 |
+| ../frontend/card/menu/card_boot_poll_card_status_and_dispatch.c | func_800210A4 | 264 | 2.6.3-G0 | 3 | card_menu.c | 0 |
 | ../frontend/card/menu/card_boot_handle_menu_selection_input.c | func_800211AC | 488 | 2.6.3-G0 | 3 | card_menu.c | 0 |
-| ../frontend/card/card_dev_set_record_fields.c | func_80021394 | 12 | 2.6.3-G0 | 3 | card_menu.c | 0 |
+| ../frontend/card/menu/card_dev_set_chooser_request_and_mode.c | func_80021394 | 12 | 2.6.3-G0 | 3 | card_menu.c | 0 |
 | ../frontend/card/card_dev_create_slot_screen_objects.c | func_800213A0 | 92 | 2.6.3-G0 | 3 |  | 0 |
-| ../frontend/libcard/create_card_dev_slot_screen_effect.c | func_800213FC | 224 | 2.6.3-G0 | 3 |  | 0 |
+| ../frontend/card/menu/create_card_dev_chooser.c | func_800213FC | 224 | 2.6.3-G0 | 3 |  | 0 |
 | ../frontend/libcard/release_devkit_node_handles.c | func_800214DC | 128 | 2.6.3-G0 | 3 |  | 0 |
-| ../frontend/card/card_dev_enter_mode_first_effect.c | func_8002155C | 64 | 2.6.3-G0 | 3 |  | 0 |
-| ../frontend/card/card_dev_enter_mode_second_effect.c | func_8002159C | 64 | 2.6.3-G0 | 3 |  | 0 |
-| ../frontend/card/card_dev_enter_mode_default_effect.c | func_800215DC | 64 | 2.6.3-G0 | 3 |  | 0 |
-| ../frontend/libcard/libcard_query_status.c | func_8002161C | 40 | 2.6.3-G0 | 3 |  | 0 |
+| ../frontend/card/menu/card_dev_open_normal_save_chooser.c | func_8002155C | 64 | 2.6.3-G0 | 3 |  | 0 |
+| ../frontend/card/menu/card_dev_open_dungeon_save_chooser.c | func_8002159C | 64 | 2.6.3-G0 | 3 |  | 0 |
+| ../frontend/card/menu/card_dev_open_file_management_chooser.c | func_800215DC | 64 | 2.6.3-G0 | 3 |  | 0 |
+| ../frontend/card/card_dev_render_panel_hierarchy.c | func_8002161C | 40 | 2.6.3-G0 | 3 |  | 0 |
 | ../frontend/libcard/card_boot_set_centered_rectangle.c | func_80240BE4 | 96 | 2.7.2-cdk-G0 | 3 |  | 0 |
 | ../frontend/libcard/card_boot_destroy_command_panel.c | func_80241184 | 80 | 2.7.2-cdk-G0 | 3 |  | 0 |
 | ../frontend/libcard/card_boot_set_copy_source_marker.c | func_80241224 | 80 | 2.7.2-cdk-G0 | -1 |  | 0 |
 | ../frontend/libcard/card_boot_destroy_command_panel.c | func_80241EEC | 80 | 2.7.2-cdk-G0 | 3 |  | 0 |
 | ../frontend/libcard/card_boot_restore_saved_selection_callback.c | func_802431C0 | 48 | 2.7.2-cdk-G0 | 3 |  | 0 |
 | ../frontend/libcard/state/card_boot_poll_status_and_dismiss_dialog.c | func_802431F0 | 80 | 2.7.2-cdk-G0 | 3 |  | 0 |
-| ../frontend/libcard/card_boot_enter_copying_progress.c | func_802433C0 | 80 | 2.7.2-cdk-G0 | 3 |  | 0 |
+| ../frontend/libcard/enter_card_write_progress.c | func_802433C0 | 80 | 2.7.2-cdk-G0 | 3 |  | 0 |
 | ../frontend/libcard/card_boot_enter_insufficient_space_advice.c | func_802434D8 | 68 | 2.7.2-cdk-G0 | 3 |  | 0 |
 | ../frontend/libcard/create_next_save_slot_window.c | func_802437C0 | 168 | 2.7.2-cdk-G0 | -1 |  | 0 |
 | ../frontend/libcard/card_boot_set_centered_rectangle.c | func_80244080 | 96 | 2.7.2-cdk-G0 | 3 |  | 0 |

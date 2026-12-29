@@ -57,7 +57,7 @@ objects: eight of the twelve bytes lie in five gaps (0x00A2 2, 0x083B 1, 0xE821 
 0xE90F 1, 0xEB03 1). Each gap ends on a four-byte boundary but
 holds non-zero bytes, which reads as alignment fill with retail residue (0x00A2 0x76 0x69,
 0x083B 0x0F, 0xE821 0x46 0x55 0x53, 0xE90F 0x2C, 0xEB03 0x45). The three trimmed ranges
-match their objects: the `.rodata` sections of `cache_item_links.c` (44 bytes,
+match their objects: the `.rodata` sections of `link_item_display_entries.c` (44 bytes,
 trimmed to 41), `cache_fusion_result.c` (16 to 15) and `cache_selection_panel.c`
 (20 to 19) have no relocations and end in zero padding of exactly 3, 1 and 1
 bytes, so those gaps are the tail padding of those sections, but the compiler
@@ -81,7 +81,7 @@ The stat panel placement resolves its status text call through the dungeon
 engine's `select_status_text` at 0x800A652C. At that address the town
 engine image contains an interior address of
 `create_owned_bicycle`. Two callers in the town engine, in
-`stat_panel.c` and `build_display_entry_string.c`, retain that ordinary overlay
+`stat_panel.c` and `show_player_name_title_and_status.c`, retain that ordinary overlay
 call as an exception. Their encoded call address alone
 supplies no town-side identity for the callee.
 

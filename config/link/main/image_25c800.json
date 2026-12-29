@@ -1093,7 +1093,7 @@
     },
     {
       "row": "main/func_80012494",
-      "tu": "src/frontend/libcard/card_boot_enter_copying_progress.c",
+      "tu": "src/frontend/libcard/enter_card_write_progress.c",
       "home": "main/func_80012494",
       "foff": "0x262494",
       "vma": "0x80025494",
@@ -1292,7 +1292,7 @@
     },
     {
       "row": "main/func_802433C0",
-      "tu": "src/frontend/libcard/card_boot_enter_copying_progress.c",
+      "tu": "src/frontend/libcard/enter_card_write_progress.c",
       "home": "main/func_80012494",
       "foff": "0x2633C0",
       "vma": "0x800263C0",
@@ -1392,7 +1392,7 @@
     {
       "row": "main/func_80013920",
       "home": "main/func_80013920",
-      "tu": "src/frontend/libcard/release_card_record_handles.c",
+      "tu": "src/frontend/libcard/card_boot_remove_save_menu.c",
       "foff": "0x263920",
       "vma": "0x80026920",
       "size": 148,

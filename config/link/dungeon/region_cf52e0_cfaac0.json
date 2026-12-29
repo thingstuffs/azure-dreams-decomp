@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_80CD77A0",
-      "tu": "src/dungeon/actor/forward_actor_defeat_removal.c",
+      "tu": "src/dungeon/monster/common/forward_actor_defeat_removal.c",
       "home": "dungeon/func_8097DD68",
       "foff": "0xCF77A0",
       "vma": "0x8015AFA0",
@@ -147,7 +147,7 @@
     {
       "row": "dungeon/func_80CDA828",
       "home": "dungeon/func_80CC2828",
-      "tu": "src/dungeon/monster/pulunpa/advance_actor_transition_state.c",
+      "tu": "src/dungeon/monster/pulunpa/update_pulunpa_familiar_takeover.c",
       "foff": "0xcfa828",
       "vma": "0x8015e028",
       "size": 664,

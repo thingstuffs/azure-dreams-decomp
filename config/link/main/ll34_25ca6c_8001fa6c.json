@@ -44,7 +44,7 @@
     },
     {
       "row": "main/func_80011298",
-      "tu": "src/frontend/card/card_slot_refresh.c",
+      "tu": "src/frontend/card/slot_window_refresh.c",
       "home": "main/func_80011298",
       "foff": "0x261298",
       "vma": "0x80024298",
@@ -98,7 +98,7 @@
     },
     {
       "row": "main/func_8001292C",
-      "tu": "src/frontend/libcard/set_record_pair_to_one.c",
+      "tu": "src/frontend/libcard/card_boot_focus_slot_list.c",
       "home": "main/func_8001292C",
       "foff": "0x26292C",
       "vma": "0x8002592C",

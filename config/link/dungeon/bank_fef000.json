@@ -11,7 +11,7 @@
     {
       "row": "dungeon/func_80FCF0A4",
       "home": "dungeon/func_80FB1000",
-      "tu": "src/dungeon/monster/mandara/create_mandara_actor.c",
+      "tu": "src/dungeon/monster/mandara/spawn_mandara.c",
       "foff": "0xFEF0A4",
       "vma": "0x801528A4",
       "size": 668,
@@ -124,7 +124,7 @@
     },
     {
       "row": "dungeon/func_80FD0B14",
-      "tu": "src/dungeon/monster/mandara/validate_transition_and_update_action.c",
+      "tu": "src/dungeon/monster/mandara/try_begin_mandara_attack_or_spin.c",
       "home": "dungeon/func_80FB2B14",
       "foff": "0xFF0B14",
       "vma": "0x80154314",
@@ -136,7 +136,7 @@
     },
     {
       "row": "dungeon/func_80FD0D14",
-      "tu": "src/dungeon/monster/mandara/reset_action_and_select_facing_animation.c",
+      "tu": "src/dungeon/monster/mandara/begin_mandara_attack_or_spin.c",
       "home": "dungeon/func_80FB2D14",
       "foff": "0xFF0D14",
       "vma": "0x80154514",
@@ -148,7 +148,7 @@
     },
     {
       "row": "dungeon/func_80FD0E58",
-      "tu": "src/dungeon/monster/hikewne/relink_hikewne_path.c",
+      "tu": "src/dungeon/monster/common/resolve_monster_turn_choice.c",
       "home": "dungeon/func_80976E28",
       "foff": "0xFF0E58",
       "vma": "0x80154658",
@@ -160,7 +160,7 @@
     },
     {
       "row": "dungeon/func_80FD0F9C",
-      "tu": "src/dungeon/actor/walk_actor_to_tile_and_reset_height.c",
+      "tu": "src/dungeon/monster/common/walk_actor_to_tile_and_reset_height.c",
       "home": "dungeon/func_800D4124",
       "foff": "0xFF0F9C",
       "vma": "0x8015479C",
@@ -178,7 +178,7 @@
     },
     {
       "row": "dungeon/func_80FD1034",
-      "tu": "src/dungeon/monster/mandara/update_jump_motion.c",
+      "tu": "src/dungeon/monster/mandara/update_mandara_jump_to_tile.c",
       "home": "dungeon/func_80FB3034",
       "foff": "0xFF1034",
       "vma": "0x80154834",
@@ -202,7 +202,7 @@
     },
     {
       "row": "dungeon/func_80FD13FC",
-      "tu": "src/dungeon/monster/mandara/advance_actor_action_animation_to_completion.c",
+      "tu": "src/dungeon/monster/mandara/update_mandara_attack.c",
       "home": "dungeon/func_80FB33FC",
       "foff": "0xFF13FC",
       "vma": "0x80154BFC",
@@ -214,7 +214,7 @@
     },
     {
       "row": "dungeon/func_80FD15EC",
-      "tu": "src/dungeon/monster/mandara/advance_action_through_recovery.c",
+      "tu": "src/dungeon/monster/mandara/update_mandara_spell_cast.c",
       "home": "dungeon/func_80FB35EC",
       "foff": "0xFF15EC",
       "vma": "0x80154DEC",
@@ -227,7 +227,7 @@
     },
     {
       "row": "dungeon/func_80FD1AB4",
-      "tu": "src/dungeon/monster/mandara/update_motion_and_recenter_entity.c",
+      "tu": "src/dungeon/monster/mandara/update_mandara_recoil.c",
       "home": "dungeon/func_80FB3AB4",
       "foff": "0xFF1AB4",
       "vma": "0x801552B4",
@@ -239,7 +239,7 @@
     },
     {
       "row": "dungeon/func_80FD1DB8",
-      "tu": "src/dungeon/monster/mandara/fade_remove_entity_and_update_tile.c",
+      "tu": "src/dungeon/monster/mandara/update_mandara_defeat.c",
       "home": "dungeon/func_80FB3DB8",
       "foff": "0xFF1DB8",
       "vma": "0x801555B8",
@@ -251,7 +251,7 @@
     },
     {
       "row": "dungeon/func_80FD1FB4",
-      "tu": "src/dungeon/effect/state/update_hop_and_shrink_callback.c",
+      "tu": "src/dungeon/monster/common/update_hop_and_shrink_callback.c",
       "home": "dungeon/func_800AD90C",
       "foff": "0xFF1FB4",
       "vma": "0x801557B4",
@@ -269,7 +269,7 @@
     },
     {
       "row": "dungeon/func_80FD1FD4",
-      "tu": "src/dungeon/effect/advance_actor_removal_callback.c",
+      "tu": "src/dungeon/monster/common/advance_actor_removal_callback.c",
       "home": "dungeon/func_800AD92C",
       "foff": "0xFF1FD4",
       "vma": "0x801557D4",
@@ -300,7 +300,7 @@
     {
       "row": "dungeon/func_80FD202C",
       "home": "dungeon/func_80FB402C",
-      "tu": "src/dungeon/monster/mandara/advance_actor_entry_active_exit_states.c",
+      "tu": "src/dungeon/monster/mandara/update_sleeping_mandara.c",
       "foff": "0x00FF202C",
       "vma": "0x8015582C",
       "size": 1768,
@@ -353,7 +353,7 @@
     },
     {
       "row": "dungeon/func_80FD2A50",
-      "tu": "src/dungeon/monster/kewne/update_kewne_parent_motion.c",
+      "tu": "src/dungeon/monster/common/update_carried_monster.c",
       "home": "dungeon/func_809A2D74",
       "foff": "0xFF2A50",
       "vma": "0x80156250",
@@ -461,7 +461,7 @@
     },
     {
       "row": "dungeon/func_80FD3320",
-      "tu": "src/dungeon/monster/mandara/advance_actor_replacement_sequence.c",
+      "tu": "src/dungeon/monster/mandara/fade_out_timed_effect.c",
       "home": "dungeon/func_80FB5320",
       "foff": "0xFF3320",
       "vma": "0x80156B20",
@@ -474,7 +474,7 @@
     {
       "row": "dungeon/func_80FD3398",
       "home": "dungeon/func_80FB5398",
-      "tu": "src/dungeon/monster/mandara/advance_phase.c",
+      "tu": "src/dungeon/monster/mandara/draw_layered_wavy_object_strips.c",
       "foff": "0x00FF3398",
       "vma": "0x80156B98",
       "size": 1500,
@@ -496,7 +496,7 @@
     },
     {
       "row": "dungeon/func_80FD3974",
-      "tu": "src/dungeon/monster/golem/remove_golem_effect_after_animation.c",
+      "tu": "src/dungeon/effect/sprite/retire_finished_sprite_effect.c",
       "home": "dungeon/func_81087200",
       "foff": "0xFF3974",
       "vma": "0x80157174",

@@ -25,7 +25,7 @@
     },
     {
       "row": "town/func_8065C11C",
-      "tu": "src/town/scene/common/register_command_records.c",
+      "tu": "src/town/scene/common/open_meal_menu_shop.c",
       "home": "town/func_805D3B14",
       "foff": "0x5DC11C",
       "vma": "0x8001691C",
@@ -71,7 +71,7 @@
     },
     {
       "row": "town/func_8065C44C",
-      "tu": "src/town/scene/common/select_status_code_from_callback.c",
+      "tu": "src/town/scene/common/choose_event_building.c",
       "home": "town/func_8032E254",
       "foff": "0x5DC44C",
       "vma": "0x80016C4C",
@@ -84,7 +84,7 @@
     },
     {
       "row": "town/func_8065C4B4",
-      "tu": "src/town/scene/common/match_input_low_bits_to_state.c",
+      "tu": "src/town/scene/common/is_object_set_in_chosen_building.c",
       "home": "town/func_8032E2BC",
       "foff": "0x5DC4B4",
       "vma": "0x80016CB4",
@@ -97,7 +97,7 @@
     },
     {
       "row": "town/func_8065C4E4",
-      "tu": "src/town/scene/common/event/invoke_callback_event.c",
+      "tu": "src/town/scene/common/event/reserve_town_stream_11.c",
       "home": "town/func_8032E2EC",
       "foff": "0x5DC4E4",
       "vma": "0x80016CE4",
@@ -201,7 +201,7 @@
     },
     {
       "row": "town/func_8065CBCC",
-      "tu": "src/town/scene/library_of_scenes/apply_selected_entry_values.c",
+      "tu": "src/town/scene/library_of_scenes/apply_choice_flag_if_unblocked.c",
       "home": "town/func_8032F354",
       "foff": "0x5DCBCC",
       "vma": "0x800173CC",
@@ -232,7 +232,7 @@
     {
       "row": "town/func_8065CD50",
       "home": "town/func_8032F4D8",
-      "tu": "src/town/scene/library_of_scenes/all_entries_pass_check.c",
+      "tu": "src/town/scene/library_of_scenes/are_all_script_flags_set.c",
       "foff": "0x5dcd50",
       "vma": "0x80017550",
       "size": 108,
@@ -258,7 +258,7 @@
     },
     {
       "row": "town/func_8065CE74",
-      "tu": "src/town/scene/library_of_scenes/apply_entry_position.c",
+      "tu": "src/town/scene/library_of_scenes/update_entry_flags_and_get_response.c",
       "home": "town/func_8032F5FC",
       "foff": "0x5DCE74",
       "vma": "0x80017674",
@@ -362,7 +362,7 @@
     },
     {
       "row": "town/func_8065D7EC",
-      "tu": "src/town/player/sum_enabled_record_weights.c",
+      "tu": "src/town/scene/common/sum_enabled_building_weights.c",
       "home": "town/func_8033077C",
       "foff": "0x5DD7EC",
       "vma": "0x80017FEC",
@@ -376,7 +376,7 @@
     },
     {
       "row": "town/func_8065D8A8",
-      "tu": "src/town/player/record_value_table_contains.c",
+      "tu": "src/town/scene/common/has_pending_building.c",
       "home": "town/func_80330838",
       "foff": "0x5DD8A8",
       "vma": "0x800180A8",
@@ -390,7 +390,7 @@
     {
       "row": "town/func_8065D8F0",
       "home": "town/func_804737B0",
-      "tu": "src/town/scene/common/town_pair_table_has_first.c",
+      "tu": "src/town/scene/common/is_building_in_slot_first_byte.c",
       "foff": "0x5dd8f0",
       "vma": "0x800180f0",
       "size": 72,

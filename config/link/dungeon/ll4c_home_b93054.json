@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_80B73054",
-      "tu": "src/dungeon/monster/battnel/create_dungeon_actor_from_spawn_flags.c",
+      "tu": "src/dungeon/monster/battnel/spawn_battnel.c",
       "home": "dungeon/func_80B73054",
       "foff": "0xB93054",
       "vma": "0x8016A854",

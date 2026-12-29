@@ -1,4 +1,4 @@
 # Routines of a monster that still have more than one source for its seven slots (tools/lint/slot_copies.py). The offset is the
 # end of the routine in the program of the monster. The list may only shrink: take a row out when its routine has one source.
 monster	name	offset	sources
-38	zu	0x3DE0	src/dungeon/monster/zu/update_zu_bark_slot_copy.c src/dungeon/monster/zu/update_zu_movement.c
+38	zu	0x3DE0	src/dungeon/monster/zu/update_zu_bark_slot_f.c src/dungeon/monster/zu/update_zu_movement.c

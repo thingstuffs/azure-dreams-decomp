@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_81254060",
-      "tu": "src/dungeon/monster/beldo/cancel_beldo_effect_on_button.c",
+      "tu": "src/dungeon/monster/beldo/queue_beldo_script_on_second_pad_circle.c",
       "home": "dungeon/func_81254060",
       "foff": "0x1274060",
       "vma": "0x80173860",

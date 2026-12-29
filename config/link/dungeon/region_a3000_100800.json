@@ -17,7 +17,7 @@
     },
     {
       "row": "dungeon/func_800ADA2C",
-      "tu": "src/dungeon/effect/advance_actor_removal_callback.c",
+      "tu": "src/dungeon/monster/common/advance_actor_removal_callback.c",
       "home": "dungeon/func_800AD92C",
       "foff": "0xCDA2C",
       "vma": "0x800B318C",
@@ -75,7 +75,7 @@
     },
     {
       "row": "dungeon/func_800CC978",
-      "tu": "src/dungeon/actor/advance_actor_status_turn.c",
+      "tu": "src/dungeon/monster/wall/update_turn_and_hp_decay.c",
       "home": "dungeon/func_800CD184",
       "foff": "0xEC978",
       "vma": "0x800d20d8",
@@ -106,7 +106,7 @@
     },
     {
       "row": "dungeon/func_800CD184",
-      "tu": "src/dungeon/actor/advance_actor_status_turn.c",
+      "tu": "src/dungeon/monster/wall/update_turn_and_hp_decay.c",
       "home": "dungeon/func_800CD184",
       "foff": "0xED184",
       "vma": "0x800d28e4",
@@ -146,7 +146,7 @@
     },
     {
       "row": "dungeon/func_800CD9E0",
-      "tu": "src/dungeon/actor/advance_actor_status_turn.c",
+      "tu": "src/dungeon/monster/wall/update_turn_and_hp_decay.c",
       "home": "dungeon/func_800CD184",
       "foff": "0xED9E0",
       "vma": "0x800d3140",
@@ -199,7 +199,7 @@
     },
     {
       "row": "dungeon/func_800D0360",
-      "tu": "src/dungeon/effect/mesh/queue_projected_mesh_points_and_texture_packets.c",
+      "tu": "src/dungeon/monster/common/queue_projected_points_with_additive_blend.c",
       "home": "dungeon/func_800D1194",
       "foff": "0xF0360",
       "vma": "0x800d5ac0",
@@ -211,7 +211,7 @@
     },
     {
       "row": "dungeon/func_800D1194",
-      "tu": "src/dungeon/effect/mesh/queue_projected_mesh_points_and_texture_packets.c",
+      "tu": "src/dungeon/monster/common/queue_projected_points_with_additive_blend.c",
       "home": "dungeon/func_800D1194",
       "foff": "0xF1194",
       "vma": "0x800d68f4",
@@ -219,7 +219,7 @@
     },
     {
       "row": "dungeon/func_800D483C",
-      "tu": "src/dungeon/actor/update_actor_defeat_removal_callback.c",
+      "tu": "src/dungeon/monster/common/update_actor_defeat_removal_callback.c",
       "home": "dungeon/func_800D481C",
       "foff": "0xF483C",
       "vma": "0x800D9F9C",
@@ -232,7 +232,7 @@
     },
     {
       "row": "dungeon/func_800D485C",
-      "tu": "src/dungeon/effect/advance_actor_removal_callback.c",
+      "tu": "src/dungeon/monster/common/advance_actor_removal_callback.c",
       "home": "dungeon/func_800AD92C",
       "foff": "0xF485C",
       "vma": "0x800D9FBC",

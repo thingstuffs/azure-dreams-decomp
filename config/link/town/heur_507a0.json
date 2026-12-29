@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "town/func_800D07A0",
-      "tu": "src/town/person/state/initialize_actor_reaction_and_fixed_state.c",
+      "tu": "src/town/person/state/start_actor_reaction_jump.c",
       "home": "town/func_800D07A0",
       "foff": "0x507a0",
       "vma": "0x800cdf00",

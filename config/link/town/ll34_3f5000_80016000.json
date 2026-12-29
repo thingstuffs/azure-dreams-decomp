@@ -142,7 +142,7 @@
     },
     {
       "row": "town/func_80478940",
-      "tu": "src/town/player/sum_enabled_record_weights.c",
+      "tu": "src/town/scene/common/sum_enabled_building_weights.c",
       "home": "town/func_8033077C",
       "foff": "0x3F8940",
       "vma": "0x80019940",
@@ -158,7 +158,7 @@
     },
     {
       "row": "town/func_804789FC",
-      "tu": "src/town/player/record_value_table_contains.c",
+      "tu": "src/town/scene/common/has_pending_building.c",
       "home": "town/func_80330838",
       "foff": "0x3F89FC",
       "vma": "0x800199FC",
@@ -173,7 +173,7 @@
     },
     {
       "row": "town/func_80478A8C",
-      "tu": "src/town/player/get_linked_record_field.c",
+      "tu": "src/town/scene/common/get_deepest_floor.c",
       "home": "town/func_803308C8",
       "foff": "0x3F8A8C",
       "vma": "0x80019A8C",

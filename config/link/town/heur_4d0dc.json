@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "town/func_8004D0DC",
-      "tu": "src/town/person/initialize_actor_slot_eleven_countdown.c",
+      "tu": "src/town/person/begin_timed_reaction.c",
       "home": "town/func_800CCE0C",
       "foff": "0x4d0dc",
       "vma": "0x800ca83c",

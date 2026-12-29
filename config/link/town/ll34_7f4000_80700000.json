@@ -23,7 +23,7 @@
     {
       "row": "town/func_80874C9C",
       "home": "town/func_80874C9C",
-      "tu": "src/town/devkit/check_devkit_secondary_condition.c",
+      "tu": "src/town/devkit/test_page_flag_with_targets_clear.c",
       "foff": "0x7F4C9C",
       "vma": "0x80700C9C",
       "size": 136,
@@ -68,7 +68,7 @@
     {
       "row": "town/func_80874F4C",
       "home": "town/func_80874F4C",
-      "tu": "src/town/devkit/update_input_flag_and_selection.c",
+      "tu": "src/town/devkit/update_selection_mask_and_status.c",
       "foff": "0x7F4F4C",
       "vma": "0x80700F4C",
       "size": 240,
@@ -122,7 +122,7 @@
     {
       "row": "town/func_80875238",
       "home": "town/func_80875238",
-      "tu": "src/town/devkit/entry_pass_indexed_table.c",
+      "tu": "src/town/devkit/set_stage_flag_one_if_ready.c",
       "foff": "0x7F5238",
       "vma": "0x80701238",
       "size": 148,
@@ -185,7 +185,7 @@
     {
       "row": "town/func_808755AC",
       "home": "town/func_808755AC",
-      "tu": "src/town/devkit/handle_devkit_page_value.c",
+      "tu": "src/town/devkit/set_stage_bit_four_and_dispatch_page_two.c",
       "foff": "0x7F55AC",
       "vma": "0x807015AC",
       "size": 108,
@@ -194,7 +194,7 @@
     {
       "row": "town/func_80875618",
       "home": "town/func_80875618",
-      "tu": "src/town/devkit/handle_devkit_page_2_clear.c",
+      "tu": "src/town/devkit/set_stage_bit_five_and_dispatch_page_two.c",
       "foff": "0x7f5618",
       "vma": "0x80701618",
       "size": 108,
@@ -288,7 +288,7 @@
     {
       "row": "town/func_8087590C",
       "home": "town/func_8087590C",
-      "tu": "src/town/devkit/copy_indexed_flag_words.c",
+      "tu": "src/town/scene/draft/keep_flag_test_call.c",
       "foff": "0x7F590C",
       "vma": "0x8070190C",
       "size": 88,

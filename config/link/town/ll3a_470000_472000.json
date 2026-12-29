@@ -19,7 +19,7 @@
     {
       "row": "town/func_804F0274",
       "home": "town/func_800B0DB0",
-      "tu": "src/town/shop/item/item_menu_return_zero.c",
+      "tu": "src/town/shop/item_menu/item_menu_return_zero.c",
       "foff": "0x00470274",
       "vma": "0x80016274",
       "size": 8,
@@ -47,7 +47,7 @@
     {
       "row": "town/func_804F03A0",
       "home": "town/func_8032EDB8",
-      "tu": "src/town/scene/library_of_scenes/find_entry_index_assert_b.c",
+      "tu": "src/town/scene/library_of_scenes/find_entry_28_index_or_assert.c",
       "foff": "0x004703A0",
       "vma": "0x800163A0",
       "size": 240,
@@ -61,7 +61,7 @@
     {
       "row": "town/func_804F0490",
       "home": "town/func_8032EEA8",
-      "tu": "src/town/scene/library_of_scenes/find_entry_by_paired_key.c",
+      "tu": "src/town/scene/library_of_scenes/find_resource_by_packed_key.c",
       "foff": "0x00470490",
       "vma": "0x80016490",
       "size": 60,
@@ -100,7 +100,7 @@
     {
       "row": "town/func_804F0648",
       "home": "town/func_8032F060",
-      "tu": "src/town/scene/library_of_scenes/update_dependent_entry_ids.c",
+      "tu": "src/town/scene/library_of_scenes/update_dependent_script_flags.c",
       "foff": "0x00470648",
       "vma": "0x80016648",
       "size": 148,
@@ -115,7 +115,7 @@
     {
       "row": "town/func_804F06DC",
       "home": "town/func_8032F0F4",
-      "tu": "src/town/scene/library_of_scenes/apply_entry_keyed_values.c",
+      "tu": "src/town/scene/library_of_scenes/update_script_flags_by_key.c",
       "foff": "0x004706DC",
       "vma": "0x800166DC",
       "size": 100,
@@ -205,7 +205,7 @@
     {
       "row": "town/func_804F093C",
       "home": "town/func_8032F354",
-      "tu": "src/town/scene/library_of_scenes/apply_selected_entry_values.c",
+      "tu": "src/town/scene/library_of_scenes/apply_choice_flag_if_unblocked.c",
       "foff": "0x0047093C",
       "vma": "0x8001693C",
       "size": 108,
@@ -250,7 +250,7 @@
     {
       "row": "town/func_804F0A50",
       "home": "town/func_8032F468",
-      "tu": "src/town/scene/library_of_scenes/process_checked_entry.c",
+      "tu": "src/town/scene/library_of_scenes/apply_choice_flag_if_entry_flagged.c",
       "foff": "0x00470A50",
       "vma": "0x80016A50",
       "size": 112,
@@ -265,7 +265,7 @@
     {
       "row": "town/func_804F0AC0",
       "home": "town/func_8032F4D8",
-      "tu": "src/town/scene/library_of_scenes/all_entries_pass_check.c",
+      "tu": "src/town/scene/library_of_scenes/are_all_script_flags_set.c",
       "foff": "0x00470AC0",
       "vma": "0x80016AC0",
       "size": 108,
@@ -291,7 +291,7 @@
     },
     {
       "row": "town/func_804F0B88",
-      "tu": "src/town/scene/library_of_scenes/query_referenced_flag_table_entry.c",
+      "tu": "src/town/scene/library_of_scenes/query_referenced_flag_for_table_entry.c",
       "home": "town/func_80481B84",
       "foff": "0x470B88",
       "vma": "0x80016b88",
@@ -305,7 +305,7 @@
     {
       "row": "town/func_804F0BE4",
       "home": "town/func_8032F5FC",
-      "tu": "src/town/scene/library_of_scenes/apply_entry_position.c",
+      "tu": "src/town/scene/library_of_scenes/update_entry_flags_and_get_response.c",
       "foff": "0x00470BE4",
       "vma": "0x80016BE4",
       "size": 172,
@@ -321,7 +321,7 @@
     {
       "row": "town/func_804F0C90",
       "home": "town/func_8032F6A8",
-      "tu": "src/town/scene/library_of_scenes/process_town_records.c",
+      "tu": "src/town/scene/library_of_scenes/update_flag_dependencies_and_clear_sources.c",
       "foff": "0x00470C90",
       "vma": "0x80016C90",
       "size": 220,
@@ -373,7 +373,7 @@
     {
       "row": "town/func_804F118C",
       "home": "town/func_8032FBA4",
-      "tu": "src/town/scene/library_of_scenes/mark_indexed_records.c",
+      "tu": "src/town/scene/common/mark_indexed_records_8000.c",
       "foff": "0x0047118C",
       "vma": "0x8001718C",
       "size": 88,
@@ -422,7 +422,7 @@
     {
       "row": "town/func_804F12FC",
       "home": "town/func_800B0DB0",
-      "tu": "src/town/shop/item/item_menu_return_zero.c",
+      "tu": "src/town/shop/item_menu/item_menu_return_zero.c",
       "foff": "0x004712FC",
       "vma": "0x800172FC",
       "size": 8,

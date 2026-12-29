@@ -11,7 +11,7 @@
     {
       "row": "dungeon/func_8104D0D4",
       "home": "dungeon/func_80AC5820",
-      "tu": "src/dungeon/monster/saber/update_saber_effect_depth_and_lifetime.c",
+      "tu": "src/dungeon/monster/common/update_timed_effect_depth_against_owner.c",
       "foff": "0x106D0D4",
       "vma": "0x801528D4",
       "size": 312,
@@ -36,7 +36,7 @@
     {
       "row": "dungeon/func_8104D348",
       "home": "dungeon/func_8102F348",
-      "tu": "src/dungeon/monster/glacier/glacier.c",
+      "tu": "src/dungeon/monster/glacier/grow_terrain_colliding_sprite.c",
       "foff": "0x0106D348",
       "vma": "0x80152B48",
       "size": 648,
@@ -68,7 +68,7 @@
     },
     {
       "row": "dungeon/func_8104D674",
-      "tu": "src/dungeon/monster/glacier/spawn_glacier_actor.c",
+      "tu": "src/dungeon/monster/glacier/spawn_glacier.c",
       "home": "dungeon/func_8102F674",
       "foff": "0x106D674",
       "vma": "0x80152E74",
@@ -174,7 +174,7 @@
     },
     {
       "row": "dungeon/func_8104EDC8",
-      "tu": "src/dungeon/monster/glacier/set_action_sprite_frame.c",
+      "tu": "src/dungeon/monster/glacier/begin_glacier_hop_to_tile.c",
       "home": "dungeon/func_81030DC8",
       "foff": "0x106EDC8",
       "vma": "0x801545C8",
@@ -210,7 +210,7 @@
     },
     {
       "row": "dungeon/func_8104F118",
-      "tu": "src/dungeon/monster/hikewne/relink_hikewne_path.c",
+      "tu": "src/dungeon/monster/common/resolve_monster_turn_choice.c",
       "home": "dungeon/func_80976E28",
       "foff": "0x106F118",
       "vma": "0x80154918",
@@ -222,7 +222,7 @@
     },
     {
       "row": "dungeon/func_8104F25C",
-      "tu": "src/dungeon/monster/saber/finish_saber_tile_move.c",
+      "tu": "src/dungeon/monster/common/walk_monster_to_tile_and_reset_height.c",
       "home": "dungeon/func_80AC7330",
       "foff": "0x106F25C",
       "vma": "0x80154A5C",
@@ -270,7 +270,7 @@
     },
     {
       "row": "dungeon/func_8104F704",
-      "tu": "src/dungeon/monster/glacier/advance_attack_animation.c",
+      "tu": "src/dungeon/monster/glacier/update_glacier_attack.c",
       "home": "dungeon/func_81031704",
       "foff": "0x106F704",
       "vma": "0x80154F04",
@@ -283,7 +283,7 @@
     {
       "row": "dungeon/func_8104F8E4",
       "home": "dungeon/func_810318E4",
-      "tu": "src/dungeon/monster/glacier/advance_selected_item_action.c",
+      "tu": "src/dungeon/monster/glacier/advance_glacier_spell_action.c",
       "foff": "0x0106F8E4",
       "vma": "0x801550E4",
       "size": 1612,
@@ -328,7 +328,7 @@
     },
     {
       "row": "dungeon/func_810501F8",
-      "tu": "src/dungeon/actor/forward_actor_defeat_removal.c",
+      "tu": "src/dungeon/monster/common/forward_actor_defeat_removal.c",
       "home": "dungeon/func_8097DD68",
       "foff": "0x10701F8",
       "vma": "0x801559F8",
@@ -337,7 +337,7 @@
     },
     {
       "row": "dungeon/func_81050218",
-      "tu": "src/dungeon/effect/state/update_hop_and_shrink_callback.c",
+      "tu": "src/dungeon/monster/common/update_hop_and_shrink_callback.c",
       "home": "dungeon/func_800AD90C",
       "foff": "0x1070218",
       "vma": "0x80155A18",
@@ -360,7 +360,7 @@
     },
     {
       "row": "dungeon/func_81050238",
-      "tu": "src/dungeon/effect/advance_actor_removal_callback.c",
+      "tu": "src/dungeon/monster/common/advance_actor_removal_callback.c",
       "home": "dungeon/func_800AD92C",
       "foff": "0x1070238",
       "vma": "0x80155A38",
@@ -393,7 +393,7 @@
     {
       "row": "dungeon/func_81050290",
       "home": "dungeon/func_80AC854C",
-      "tu": "src/dungeon/monster/saber/advance_actor_action_and_direction.c",
+      "tu": "src/dungeon/monster/common/update_sleeping_grounded_monster.c",
       "foff": "0x01070290",
       "vma": "0x80155A90",
       "size": 912,
@@ -428,7 +428,7 @@
     },
     {
       "row": "dungeon/func_81050620",
-      "tu": "src/dungeon/monster/saber/update_actor_directional_animation.c",
+      "tu": "src/dungeon/monster/common/wait_monster_mp_recovery.c",
       "home": "dungeon/func_80AC88DC",
       "foff": "0x1070620",
       "vma": "0x80155E20",
@@ -443,7 +443,7 @@
     },
     {
       "row": "dungeon/func_8105092C",
-      "tu": "src/dungeon/monster/kewne/update_kewne_parent_motion.c",
+      "tu": "src/dungeon/monster/common/update_carried_monster.c",
       "home": "dungeon/func_809A2D74",
       "foff": "0x107092C",
       "vma": "0x8015612C",
@@ -554,7 +554,7 @@
     },
     {
       "row": "dungeon/func_81051200",
-      "tu": "src/dungeon/monster/glacier/find_species_actor_on_tile.c",
+      "tu": "src/dungeon/monster/glacier/find_wall_or_rock_on_tile.c",
       "home": "dungeon/func_81033200",
       "foff": "0x1071200",
       "vma": "0x80156A00",
@@ -607,7 +607,7 @@
     },
     {
       "row": "dungeon/func_81051EE0",
-      "tu": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
+      "tu": "src/dungeon/monster/common/begin_monster_special_action.c",
       "home": "dungeon/func_80AC9128",
       "foff": "0x1071EE0",
       "vma": "0x801576E0",

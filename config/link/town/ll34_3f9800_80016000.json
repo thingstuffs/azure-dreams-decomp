@@ -10,7 +10,7 @@
     {
       "row": "town/func_8047AA18",
       "home": "town/func_80476218",
-      "tu": "src/town/scene/unloaded_home/hooks/dispatch_scene_request_with_flag_20_template.c",
+      "tu": "src/town/scene/unloaded_home/hooks/get_response_from_local_rows_and_flags.c",
       "foff": "0x3faa18",
       "vma": "0x80017218",
       "size": 128,
@@ -21,7 +21,7 @@
     },
     {
       "row": "town/func_8047AD30",
-      "tu": "src/town/scene/unloaded_home/get_data_pointer_16400.c",
+      "tu": "src/town/scene/unloaded_home/get_paired_scene_second_object_sets.c",
       "home": "town/func_80476530",
       "foff": "0x3FAD30",
       "vma": "0x80017530",
@@ -30,7 +30,7 @@
     },
     {
       "row": "town/func_8047ADA4",
-      "tu": "src/town/scene/unloaded_home/get_data_pointer_c_b.c",
+      "tu": "src/town/scene/unloaded_home/get_paired_scene_fourth_object_sets.c",
       "home": "town/func_804765A4",
       "foff": "0x3FADA4",
       "vma": "0x800175A4",
@@ -126,7 +126,7 @@
     },
     {
       "row": "town/func_8047D140",
-      "tu": "src/town/player/sum_enabled_record_weights.c",
+      "tu": "src/town/scene/common/sum_enabled_building_weights.c",
       "home": "town/func_8033077C",
       "foff": "0x3FD140",
       "vma": "0x80019940",
@@ -140,7 +140,7 @@
     },
     {
       "row": "town/func_8047D1FC",
-      "tu": "src/town/player/record_value_table_contains.c",
+      "tu": "src/town/scene/common/has_pending_building.c",
       "home": "town/func_80330838",
       "foff": "0x3FD1FC",
       "vma": "0x800199FC",
@@ -153,7 +153,7 @@
     },
     {
       "row": "town/func_8047D28C",
-      "tu": "src/town/player/get_linked_record_field.c",
+      "tu": "src/town/scene/common/get_deepest_floor.c",
       "home": "town/func_803308C8",
       "foff": "0x3FD28C",
       "vma": "0x80019A8C",

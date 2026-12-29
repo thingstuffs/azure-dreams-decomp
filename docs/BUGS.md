@@ -32,7 +32,7 @@ The signed C branch begins at 32,768; the guide’s reported crash range starts 
 
 [adrando entry: Mazarr and an exhausted U-Boat](https://adrando.com/guide/bugs.html).
 
-- **B017**: Feeding a Mazarr seed to an exhausted U-Boat restores 3 MP and queues a level-up, but its exhausted-state handler then waits on its own pending EXP owner. Source: [wait_u_boat_mp_recovery](../src/dungeon/monster/u_boat/advance_actor_action_animation.c).
+- **B017**: Feeding a Mazarr seed to an exhausted U-Boat restores 3 MP and queues a level-up, but its exhausted-state handler then waits on its own pending EXP owner. Source: [wait_u_boat_mp_recovery](../src/dungeon/monster/u_boat/wait_u_boat_mp_recovery.c).
 
 ### Off-screen Salamander kill softlock
 
@@ -46,7 +46,7 @@ A sufficient code path needs the Salamander’s last action and at least 8 EXP f
 
 [adrando entry: Oleem and an item-form Manoeva](https://adrando.com/guide/bugs.html).
 
-- **B024**: Oleem on an item-form Manoeva starts two completions against one pending action, leaving -1 until the watchdog resets it. Source: [update_manoeva_stand_in_and_restore](../src/dungeon/monster/manoeva/linked_entity_state_g00259.c).
+- **B024**: Oleem on an item-form Manoeva starts two completions against one pending action, leaving -1 until the watchdog resets it. Source: [update_manoeva_stand_in_and_restore](../src/dungeon/monster/manoeva/manoeva_transform_and_restore.c).
 
 The Oleem route reserves one completion, but the pentagram and the returning Manoeva each consume one. The signed action counter reaches −1 until the watchdog clears it after 901 unchanged updates.
 
@@ -54,7 +54,7 @@ The Oleem route reserves one completion, but the pentagram and the returning Man
 
 [adrando entry: Golem idle animation and Select](https://adrando.com/guide/bugs.html).
 
-- **B028**: Select keeps the Golem's idle reservation and null callback armed. After watchdog recovery, Koh's movement check admits a ready familiar's tile even though this Golem cannot move away, allowing both actors onto the same tile. Source: [update_golem_idle_pose](../src/dungeon/monster/golem/update_directional_transition_state.c), [classify_adjacent_tile_height](../src/dungeon/level/tile.c), [update_golem_motion_and_facing](../src/dungeon/monster/golem/update_golem_motion_and_facing.c).
+- **B028**: Select keeps the Golem's idle reservation and null callback armed. After watchdog recovery, Koh's movement check admits a ready familiar's tile even though this Golem cannot move away, allowing both actors onto the same tile. Source: [update_golem_idle_pose](../src/dungeon/monster/golem/update_golem_idle_pose.c), [classify_adjacent_tile_height](../src/dungeon/level/tile.c), [update_golem_motion_and_facing](../src/dungeon/monster/golem/update_golem_motion_and_facing.c).
 
 The collared Golem starts idle state 23 after 61 eligible idle updates. Completion requires nonzero input with Select clear, so Select keeps its normal callback null. After Koh leaves idle, 901 unchanged busy updates let the watchdog clear the pending count. With ordinary turn scale 0x100 and Golem scale 0x100, the movement classifier permits Koh to enter a healthy familiar's occupied tile because it expects the familiar to move away. The Golem's ready-pass wrapper instead skips its null callback, and Select still blocks idle completion. This proves a sufficient overlap route after watchdog recovery without clearing occupancy. Separate host executions check the actual button handler and the actual movement classifier; no emulator replay is claimed.
 
@@ -62,7 +62,7 @@ The collared Golem starts idle state 23 after 61 eligible idle updates. Completi
 
 [adrando entry: The Strength increased talent](https://adrando.com/guide/bugs.html).
 
-- **B010**: Collared Ashra/Arachne's Strength increased talent gives Koh none of its intended one-eighth attack bonus. Source: [count_familiars_for_strength_talent](../src/dungeon/actor/object/count_occupied_entity_slots.c).
+- **B010**: Collared Ashra/Arachne's Strength increased talent gives Koh none of its intended one-eighth attack bonus. Source: [count_familiars_for_strength_talent](../src/dungeon/player/count_familiars_for_strength_talent.c).
 
 ### Salamander attacks that miss
 
@@ -76,7 +76,7 @@ The Salamander attacks a monster sharing its tile with distance zero. When facin
 
 [adrando entry: Gaia Shoot uses water](https://adrando.com/guide/bugs.html).
 
-- **B018**: DeoRock's Gaia Shoot passes water damage flags (0xA) instead of wind (0xC), changing affinity and the impact effect. Source: [update_warp_projectile_and_water_hits](../src/dungeon/effect/travel/warp.c).
+- **B018**: DeoRock's Gaia Shoot passes water damage flags (0xA) instead of wind (0xC), changing affinity and the impact effect. Source: [update_warp_projectile_and_water_hits](../src/dungeon/spell/gaia_shoot.c).
 
 ### Barong item rarity
 
@@ -116,7 +116,7 @@ Theft stores the item word at actor +0x48. The transformed actor and hidden nati
 
 - **B015**: Recalling a lifted familiar clears Koh's occupied tile, allowing another actor to enter it. Source: [store_recalled_familiar](../src/dungeon/player/store_recalled_familiar.c).
 - **B015F**: When a lifted familiar stops being a frog, reattaching the replacement clears Koh's tile occupancy after its constructor set it. The turn-back itself takes a count off Koh's tile once more, although the lift had already taken the familiar off its own tile. Source: [end_actor_status_effect](../src/engine/message/end_status_effect_message.c).
-- **B015T**: Feeding Tumna to an already lifted familiar restarts lift setup on Koh's shared tile, clearing Koh's occupancy. Source: [update_idle_actor_turn](../src/dungeon/actor/movement_path_g00371.c).
+- **B015T**: Feeding Tumna to an already lifted familiar restarts lift setup on Koh's shared tile, clearing Koh's occupancy. Source: [update_idle_actor_turn](../src/dungeon/monster/frog/turns_movement_and_floor_contact.c).
 - **B015E**: Feeding Roche to a lifted familiar turns it into an egg and clears occupancy at Koh's tile. Source: [apply_monster_egg_reversion_item](../src/dungeon/item/apply_monster_egg_reversion_item.c).
 - **B015V**: Freeing a lifted familiar clears actor occupancy at its cached sprite tile, which still names Koh's tile after the carry flag is cleared. Source: [advance_actor_removal](../src/dungeon/actor/advance_actor_removal.c).
 
@@ -132,7 +132,7 @@ Recall, Free, Tumna, Roche and frog expiry are mapped. Free selects removal stat
 
 [adrando entry: Fusion while frogged](https://adrando.com/guide/bugs.html).
 
-- **B026**: Fusing a frogged donor leaks its native familiar resource slot; a different third species cannot be deployed while both slots stay occupied. Source: [merge_creature_abilities_and_state](../src/dungeon/actor/state/merge_creature_abilities_and_state.c).
+- **B026**: Fusing a frogged donor leaks its native familiar resource slot; a different third species cannot be deployed while both slots stay occupied. Source: [merge_creature_abilities_and_state](../src/dungeon/fusion/merge_creature_abilities_and_state.c).
 - **B026H**: A frogged Hikewne can accept Ovum and survive a fusion that normally absorbs it. Source: [fix_monster_fusion_appearance](../src/dungeon/item/fix_monster_fusion_appearance.c).
 
 The verified parts are Hikewne survival through the frog/Ovum restriction bypass and a leaked native sprite slot that blocks another species from being deployed. Recalling the survivor restores its own species. The additional report of a different monster receiving a parent’s appearance still needs a complete sprite-resource trace. The failed-allocation path also leaves the earlier load-completion fields untouched before the upload phase; the later constructor still requires a nonnull allocation. This is a trace point, not proof that a third species gets another sprite.
@@ -188,7 +188,7 @@ These entries are **not on the adrando list (may be known elsewhere)**. “Likel
 
 Fusion loses 128 MP from the average when the two fixed-point MP values sum to at least 256 MP; two full 128-MP creatures can produce a zero-MP result.
 
-Source: [merge_creature_abilities_and_state](../src/dungeon/actor/state/merge_creature_abilities_and_state.c).
+Source: [merge_creature_abilities_and_state](../src/dungeon/fusion/merge_creature_abilities_and_state.c).
 
 ### B003 — an exact 256-MP food total wraps to zero
 
@@ -242,7 +242,7 @@ Source: [raise_entity_level](../src/dungeon/player/object/can_entity_gain_level.
 
 Fusing two frogged familiars masks both saved talent words with the frog's zero native-talent mask. An Arachne can permanently lose its doubled-attack talent after reverting.
 
-Source: [merge_creature_abilities_and_state](../src/dungeon/actor/state/merge_creature_abilities_and_state.c).
+Source: [merge_creature_abilities_and_state](../src/dungeon/fusion/merge_creature_abilities_and_state.c).
 
 ### Dungeon audit DB001-DB007
 
@@ -282,16 +282,16 @@ sites of the slot-index return-value defect described in DB003-DB006.
   message if the target belongs to Koh's party. Updating an existing status in slot 0 does the same.
   With all four slots holding IDs 2, 3, 5 and 6, insertion of status 18, 19 or 20 fails and
   instead prints the success message. Insertion into slot 3 reports success normally.
-  Sources: [try_apply_fire_protect_status](../src/dungeon/effect/particle/view_parameter_transition.c),
-  [apply_water_protect_status](../src/dungeon/effect/particle/project_textured_quad_or_callback.c),
-  [try_apply_wind_protection](../src/dungeon/effect/mesh/transform_and_queue_mesh_primitives.c).
+  Sources: [try_apply_fire_protect_status](../src/dungeon/spell/deawall.c),
+  [apply_water_protect_status](../src/dungeon/spell/dewall.c),
+  [try_apply_wind_protection](../src/dungeon/spell/deowall.c).
 - **DB011-DB013 — three more spells suppress success and announce rejected statuses.**
   The handlers for status IDs 21, 22 and 23 also treat the returned slot index as a
   Boolean: success in slot 0 loses its message, and rejected insertion returns -1
   and announces success. The status operation itself still follows the allocator's result.
   Sources: [try_apply_fire_mirror_status](../src/dungeon/effect/travel/tint_and_advance_effect.c),
-  [apply_timed_status_to_target](../src/dungeon/effect/sprite/create_radial_effect_from_source.c),
-  [try_apply_wind_mirror_status](../src/dungeon/effect/shade/apply_conditional_target_effect.c).
+  [apply_timed_status_to_target](../src/dungeon/spell/demirror.c),
+  [try_apply_wind_mirror_status](../src/dungeon/spell/deomirror/try_apply_wind_mirror_status.c).
 
 ### Dungeon audit DB014
 
@@ -299,8 +299,8 @@ sites of the slot-index return-value defect described in DB003-DB006.
   from all four slots, the lookup returns -1. The transfer uses that index for both
   stores. The new actor pointer overwrites the player's attack spell fields and the
   second store clears the word immediately before the alternate menu slots.
-  See [update_manoeva_stand_in_and_restore](../src/dungeon/monster/manoeva/linked_entity_state_g00259.c) and
-  [find_player_familiar_slot](../src/dungeon/item/find_linked_object_slot_index.c).
+  See [update_manoeva_stand_in_and_restore](../src/dungeon/monster/manoeva/manoeva_transform_and_restore.c) and
+  [find_player_familiar_slot](../src/dungeon/player/find_player_familiar_slot.c).
 
 ## Found while the names were settled
 
@@ -317,11 +317,11 @@ bit of the target's current HP is set. DeaForth heals twice as much when the HP 
 for bit 2, and two more spells add half for odd HP. The bits 1, 2 and 4 are also the marks of the three elements, so the
 element of the target was probably meant.
 
-Sources: [apply_random_hp_gain](../src/dungeon/effect/travel/cycle_seven_color_fade.c),
-[apply_random_wind_hp_gain](../src/dungeon/effect/mesh/follow_brighten.c),
-[apply_large_random_water_hp_gain](../src/dungeon/effect/travel/update_rotating_fading_effect.c),
-[apply_large_random_wind_hp_gain](../src/dungeon/effect/shade/apply_random_value_gain.c),
-[apply_small_random_fire_hp_gain](../src/dungeon/effect/sprite/create_coordinate_sprite_effect.c).
+Sources: [apply_random_hp_gain](../src/dungeon/spell/deaforth.c),
+[apply_random_wind_hp_gain](../src/dungeon/spell/deoheal.c),
+[apply_large_random_water_hp_gain](../src/dungeon/spell/deheal.c),
+[apply_large_random_wind_hp_gain](../src/dungeon/spell/deoforth/apply_large_random_wind_hp_gain.c),
+[apply_small_random_fire_hp_gain](../src/dungeon/spell/deaheal/ring_sprites_and_fire_healing.c).
 
 #### B031: the shaking of the picture does not fade
 
@@ -329,8 +329,8 @@ Sources: [apply_random_hp_gain](../src/dungeon/effect/travel/cycle_seven_color_f
 with 16 binary places, but the loss per update is worked out without them. A shake of strength 24 for 12 updates loses
 about 0.00003 an update instead of 2. A den trap shows it well.
 
-Sources: [start_camera_shake](../src/engine/resource/advance_timed_entity_motion.c),
-[apply_camera_shake](../src/engine/resource/advance_timed_entity_motion.c).
+Sources: [start_camera_shake](../src/engine/camera/camera_shake.c),
+[apply_camera_shake](../src/engine/camera/camera_shake.c).
 
 #### B032: two Wind Crystals replace one on floor 40
 
@@ -357,7 +357,7 @@ turns the aim away, and nothing is hit.
 
 Sources: [begin_actor_attack](../src/dungeon/actor/begin_actor_attack.c),
 [prepare_directional_attack](../src/dungeon/effect/screen/change.c),
-[update_player_frog_attack](../src/dungeon/actor/motion/update_airborne_actor_motion.c).
+[update_player_frog_attack](../src/dungeon/player/frog/update_player_frog_attack.c).
 
 #### B035: a frog's other ailments last one count longer
 
@@ -393,14 +393,14 @@ Source: [render_map_cell_mesh](../src/dungeon/effect/mesh/render_map_cell_mesh.c
 - **Neabrid:** when the spell hits, the sparks of the burst flash blue before they go out. Blue fades twice as fast as
   red and green and has no lower limit, so it runs below zero and starts again near full strength for five updates.
   The trail of the same spell uses the same routine without this fault, because its sparks begin with much more blue.
-  Source: [advance_delayed_fading_sprite](../src/dungeon/effect/particle/advance_delayed_fading_sprite.c).
+  Source: [advance_delayed_fading_sprite](../src/dungeon/spell/neabrid.c).
 - **Fire Shoot:** the first light should fly outward and turn for 16 updates before it comes to Koh. It stands still. Its
   step is put into the upper half of a word, and the rotation reads only the lower half.
-  Sources: [build_offset_transform](../src/dungeon/effect/sprite/build_offset_transform.c),
-  [update_following_color_blend_effect](../src/dungeon/effect/sprite/update_following_color_blend_effect.c).
+  Sources: [build_offset_transform](../src/dungeon/spell/fire_shoot/build_offset_transform.c),
+  [update_following_color_blend_effect](../src/dungeon/spell/fire_shoot/returning_trail_and_ring_launch.c).
 - **Wind Cutter:** the swing leaves three strips of light. The first one gets no colours. It is black and is added to the
   picture, so it cannot be seen.
-  Source: [update_wind_cutter_spell](../src/dungeon/effect/particle/draw_linked_effect_chain.c).
+  Source: [update_wind_cutter_spell](../src/dungeon/spell/wind_cutter.c).
 
 ### In town
 
@@ -419,7 +419,7 @@ Source: [update_bouncing_pickup](../src/town/minigame/update_bouncing_pickup.c).
 Circle, which is tested next, returns the money. The prize stays set. If the pair wins, it is paid: 10
 tickets that cost nothing brought 2,000 G in the PC build. If another pair wins, nothing is lost (read).
 
-Source: [update_race_track_bet_menu](../src/town/minigame/update_keima_selection_menu.c).
+Source: [update_race_track_bet_menu](../src/town/minigame/keima/update_race_track_bet_menu.c).
 
 #### B041: the last mark in a shop cannot be taken back
 
@@ -428,7 +428,7 @@ Source: [update_race_track_bet_menu](../src/town/minigame/update_keima_selection
 answers that the bag is full. Paying or leaving with Circle still works.
 
 Sources: [confirm_selected_entry](../src/town/shop/confirm_selected_entry.c),
-[has_room_for_shop_item](../src/town/shop/check_entry_limit_or_combined_value.c).
+[has_room_for_shop_item](../src/town/shop/has_room_for_shop_item.c).
 
 #### B042: clearing the furniture also removes what is on the same bill
 
@@ -460,7 +460,7 @@ Source: [process_slot_machine_state](../src/town/minigame/state/process_slot_mac
 stands at 42, that moment is missed and the next one is 82. One gap measured there was 82 updates between gaps of 42 and
 41.
 
-Source: [update_mole_game_controller](../src/town/minigame/object/update_spawn_controller.c).
+Source: [update_mole_game_controller](../src/town/minigame/mole/update_mole_game_controller.c).
 
 #### B046: a weak spin of the snowball works better to one side
 
@@ -469,7 +469,7 @@ and divided by 16 when the ball rolls. The division rounds down, also below zero
 do nothing, and the same three to the other side bend the ball a little, about 3.6 degrees over the whole roll.
 
 Sources: [update_snowball_minigame_actor](../src/town/minigame/update_snowball_minigame_actor.c),
-[update_snowball_minigame](../src/town/minigame/update_collection_cutscene_step.c).
+[update_snowball_minigame](../src/town/minigame/snowball/update_snowball_minigame.c).
 
 #### B047: a throw in the moment of landing is lost
 
@@ -492,7 +492,7 @@ Source: [update_airborne_object_until_ground](../src/town/player/object/update_a
 a half. The routine that draws them never reads the size, so all of them appear at the normal one.
 
 Sources: [create_shaded_primitive_object](../src/town/menu/object/create_shaded_primitive_object.c),
-[create_gray_sprite_following_owner](../src/town/person/object/initialize_object_resources_g01178.c),
+[create_gray_sprite_following_owner](../src/town/person/angel/flight_and_camera.c),
 [draw_sprites_with_dimmed_copies](../src/engine/object/draw_sprites_with_dimmed_copies.c).
 
 #### B051: two moving backgrounds are not seamless
@@ -508,14 +508,14 @@ Sources: [create_shaded_primitive_object](../src/town/menu/object/create_shaded_
   but the first the numbers run 193 rows the other way, so the pattern is squeezed to about a third and upside down (that
   it is upside down is only read). Once in a round of 128 updates, about four seconds in town, it has its proper shape for a moment.
   The pattern is faint and hard to make out.
-  Source: [draw_empty_map_cell_quads](../src/town/map/shaded_tile_rendering_g00594.c).
+  Source: [draw_empty_map_cell_quads](../src/town/map/shaded_tile_rendering.c).
 
 #### B052: in the race a bump moves only Koh
 
 **READ.** It may be meant. When two other runners touch, both are pushed. When Koh touches a runner, only Koh is pushed,
 because the loop ends before the push of the partner. It also ends before the other runners are tested against Koh in that update.
 
-Source: [update_race_track_minigame](../src/town/minigame/update_keima_minigame.c).
+Source: [update_race_track_minigame](../src/town/minigame/keima/update_race_track_minigame.c).
 
 #### B057: a slow bump in the race pushes Koh the wrong way
 
@@ -524,7 +524,7 @@ direction in which Koh looks and works out the push from it. It takes cosine for
 movement uses them the other way round. So Koh, standing on the track, jerks forward and back instead. The made-up speed
 is also written into Koh's own, so Koh slides a little to the side. From 4 units per update on, the push is right.
 
-Sources: [update_race_track_minigame](../src/town/minigame/update_keima_minigame.c),
+Sources: [update_race_track_minigame](../src/town/minigame/keima/update_race_track_minigame.c),
 [update_player_minigame_motion](../src/town/map/motion/update_player_minigame_motion.c).
 
 ### Films and memory card
@@ -536,7 +536,7 @@ button. The buttons "of the picture before" start as "none", so a button that wa
 first picture. The sound fades out and the film ends within about ten pictures: with Cross held from before it ended after picture 11,
 without a button it ran to picture 81. The films at the start of the game accept a held button on purpose.
 
-Source: [play_movie_stream](../src/ovmovie/game_movie_playback_g01063.c).
+Source: [play_movie_stream](../src/ovmovie/movie_player.c).
 
 #### B054: Circle and Cross together still copy a save
 
@@ -554,13 +554,13 @@ Source: [card_boot_update_copy_destination_selection](../src/frontend/libcard/ca
   Source: [card_boot_erase_slot_file](../src/frontend/libcard/card_boot_erase_slot_file.c).
 - **Saving:** a save is written under a temporary name and then renamed. The result of the renaming is not looked at, so the
   game reports a good save even if the last step failed.
-  Source: [card_boot_write_save_via_temporary_path](../src/frontend/card/save_file_updates_g00378.c).
+  Source: [card_boot_write_save_via_temporary_path](../src/frontend/libcard/save_file_load_and_write.c).
 
 #### B056: the number of tower visits differs from the 1000th on
 
 **READ.** In the list of saves the number has room for four digits. The details of the same save stop at 999.
 
-Sources: [card_boot_format_occupied_slot_window](../src/frontend/libcard/occupied_slot_window_g00386.c),
+Sources: [card_boot_format_occupied_slot_window](../src/frontend/libcard/message/slot_window_layout.c),
 [card_boot_format_saved_slot_details](../src/frontend/libcard/card_boot_format_saved_slot_details.c).
 
 ### Faults that nobody notices
@@ -569,7 +569,7 @@ Sources: [card_boot_format_occupied_slot_window](../src/frontend/libcard/occupie
 
 - **A random number below 1 is always 0.** The Aura Bike should raise extra dust when it speeds up or turns. The number of dust
   clouds is a random number below 1, so there are none.
-  Source: [update_camera_steered_bicycle](../src/town/player/effect/initialize_effect_and_adjust_value_g01140.c).
+  Source: [update_camera_steered_bicycle](../src/town/player/bicycle/riding_controls_and_dismount.c).
 - **A test that cannot be true.** In the same routine a second brake asks for "Circle without Triangle" inside the part for
   "Triangle is held".
 - **A value that is filled in and never read.** The landing dust in town is given an upward pull that its routine ignores.
@@ -578,14 +578,14 @@ Sources: [card_boot_format_occupied_slot_window](../src/frontend/libcard/occupie
   stays at 0.96. Source: [update_three_axis_scale_effect](../src/town/menu/effect/update_three_axis_scale_effect.c).
 - **Two table sizes mixed up.** Lodown wipes the picture with 48 columns and 44 rows in random order. In the last three
   updates six rows are read from behind the row table.
-  Source: [update_shuffled_rect_clear_effect](../src/dungeon/effect/motion/raise_position_toward_height.c).
+  Source: [update_shuffled_rect_clear_effect](../src/dungeon/spell/lodown.c).
 - **A ring that starts one step late.** In the second band of the DeaForth light the first of eight pieces has no width at its
   outer edge, and the last one is twice as wide.
-  Source: [draw_two_radial_effect_bands](../src/dungeon/effect/travel/cycle_seven_color_fade.c).
+  Source: [draw_two_radial_effect_bands](../src/dungeon/spell/deaforth.c).
 - **Once becomes thirty times.** After a win at the wheel a routine should put Koh back to standing once. Its counter
   falls below zero again in every update, so it does this until a wait of 30 updates is over: 30 times with the
   smallest stake, fewer times with a larger one. The older wheel in the unused town games does it once.
-  Sources: [update_wheel_betting_round](../src/town/minigame/effect/update_betting_effect.c),
+  Sources: [update_wheel_betting_round](../src/town/minigame/wheel/update_wheel_betting_round.c),
   [old_wheel_update_controller](../src/town/old_minigame/old_wheel_update_controller.c).
 - **Counted out twice.** A wild monster that turns back from a frog is taken off the number of monsters on the floor,
   though it is still there (**SEEN**: 9 before, 8 after, all monsters alive). For a familiar under an enemy's control
@@ -609,16 +609,16 @@ belongs to its kernel and always holds the same few values. The column "on a con
 
 | Routine | Address | When | On a console |
 |---|---|---|---|
-| [equip_or_remove_weapon](../src/dungeon/player/equipment_status_g00319.c) | 1 | a weapon is taken off | reads 0, "not a wand": nothing wrong |
-| [get_weapon_spell_id, resolve_spell_effect_resource_id](../src/dungeon/actor/spell_resource_ids_g01008.c) | 1 | a finger spell is cast without a weapon | reads 0, which happens to mean "bare hand": nothing wrong |
+| [equip_or_remove_weapon](../src/dungeon/player/equip_or_remove_weapon_or_shield.c) | 1 | a weapon is taken off | reads 0, "not a wand": nothing wrong |
+| [get_weapon_spell_id, resolve_spell_effect_resource_id](../src/dungeon/spell/casting_and_effect_loading.c) | 1 | a finger spell is cast without a weapon | reads 0, which happens to mean "bare hand": nothing wrong |
 | [use_item_to_increase_ball_charges](../src/dungeon/item/use_item_to_increase_ball_charges.c) | 1 | the item is used and no second item is chosen | reads 0, "not a ball": nothing wrong |
 | [count_carried_items](../src/dungeon/system/util.c) | 0 | items are counted; once for each empty place in the bag | reads 3, which is no item: nothing wrong |
 | [retire_effect_when_owner_or_value_ends](../src/dungeon/effect/screen/menu.c) | 0 | an item is dropped, thrown, used or held up | reads 3: the shadow of the item stays, as it should. With a 0 there the shadow would vanish at once |
 | [place_at_owner_sprite_offset](../src/town/person/position/place_at_owner_sprite_offset.c) | 3 | in town, the owner of an attached sprite has no picture yet | reads 0: no offset |
 | [town_map_mod_yorozu_item](../src/town/map/town_map_mod_yorozu_item.c) | 0, 2 | Koh's home is set up, and one of the goods is of a kind that has no place of its own there | reads 3 and 0 and takes them for the place |
-| [emit_particles_then_expire](../src/dungeon/effect/shade/emit_particles_until_expired.c) | 0x13 | coloured dust rises after an item for level, attack, defence, luck, speed or genus is used; no creature is noted as its source | not known; it changes only the height at which the dust starts |
+| [emit_particles_then_expire](../src/dungeon/item/effect/emit_particles_then_expire.c) | 0x13 | coloured dust rises after an item for level, attack, defence, luck, speed or genus is used; no creature is noted as its source | not known; it changes only the height at which the dust starts |
 | [select_creature_action_and_target](../src/dungeon/actor/select_creature_action_and_target.c) | 0x13 | a Baloon chooses its action with nobody in front of it | not known; with a 0 it may use its special on nobody |
-| [end_selfi_scene_and_relink_familiars](../src/dungeon/monster/ghosh/teardown_boss_secondary_state.c) | 0x66 | **write**: the scripted scene with Selfi and Ghosh ends; why the pointer is empty then is not known | clears a bit that is already 0 |
+| [end_selfi_scene_and_relink_familiars](../src/dungeon/monster/selfi/end_selfi_scene_and_relink_familiars.c) | 0x66 | **write**: the scripted scene with Selfi and Ghosh ends; why the pointer is empty then is not known | clears a bit that is already 0 |
 
 More places can do the same by the code. They were read, not watched:
 
@@ -627,7 +627,7 @@ More places can do the same by the code. They were read, not watched:
 - [initialize_menu_pair](../src/dungeon/menu/cache_menu_pair.c), at the start of an item menu, looks at address 1 when nothing
   lies on the tile and nothing is in Koh's hands. The 0 means "no item", so no extra page is added.
 - Several routines make an object and, when there was no room for it, still go on with an
-  empty pointer later. The [title menu](../src/frontend/settings/create_settings_controller.c), the
+  empty pointer later. The [title menu](../src/frontend/title/create_title_menu.c), the
   [gym](../src/town/minigame/update_gym_minigame.c) and the [snowball game](../src/town/minigame/initialize_snowball_minigame.c)
   are examples. Whether the room ever runs out there is not known.
 

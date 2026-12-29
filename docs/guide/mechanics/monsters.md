@@ -103,7 +103,7 @@ Verified by reading the following effect bodies:
   copies an adjacent kind-18 egg into the actor's held-item group, removes
   the ground record, animates the lunge and return, then charges `0x100`
   raw MP (one MP) and advances statuses.
-- [Kraken's constructor](../../../src/dungeon/monster/kraken/update_actor_action_controller.c)
+- [Kraken's constructor](../../../src/dungeon/monster/kraken/spawn_kraken.c)
   explicitly assigns the Kraken species ID and distinguishes familiar/side
   spawn modes. The ordinary unforced spawn can install sleep with duration
   `(random & 63) | 32` when its resistance check permits it. This is a spawn

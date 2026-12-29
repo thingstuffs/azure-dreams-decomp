@@ -10,7 +10,7 @@
     {
       "row": "town/func_804682E8",
       "home": "town/func_804682E8",
-      "tu": "src/town/scene/player_home/service/play_event08_sound_1703.c",
+      "tu": "src/town/scene/player_home/service/stop_event08_sound_703.c",
       "foff": "0x3e82e8",
       "vma": "0x800192e8",
       "size": 56,
@@ -19,7 +19,7 @@
     {
       "row": "town/func_804686F8",
       "home": "town/func_806D4E68",
-      "tu": "src/town/scene/common/service/call_scene_service_zero.c",
+      "tu": "src/town/scene/common/service/set_camera_chase.c",
       "foff": "0x3e86f8",
       "vma": "0x800196f8",
       "size": 56,
@@ -28,7 +28,7 @@
     {
       "row": "town/func_80469150",
       "home": "town/func_80469150",
-      "tu": "src/town/scene/player_home/call_scene_service_one.c",
+      "tu": "src/town/scene/player_home/store_player_position_in_script_variables.c",
       "foff": "0x3E9150",
       "vma": "0x8001A150",
       "size": 56,
@@ -170,7 +170,7 @@
     {
       "row": "town/func_8046B740",
       "home": "town/func_8046B740",
-      "tu": "src/town/scene/player_home/service/play_event08_and_09_sound_d1.c",
+      "tu": "src/town/scene/player_home/service/start_slow_event08_and_09_sequence_fade.c",
       "foff": "0x3eb740",
       "vma": "0x8001c740",
       "size": 56,
@@ -274,7 +274,7 @@
     },
     {
       "row": "town/func_8046D6E0",
-      "tu": "src/town/player/sum_enabled_record_weights.c",
+      "tu": "src/town/scene/common/sum_enabled_building_weights.c",
       "home": "town/func_8033077C",
       "foff": "0x3ED6E0",
       "vma": "0x8001E6E0",
@@ -288,7 +288,7 @@
     },
     {
       "row": "town/func_8046D79C",
-      "tu": "src/town/player/record_value_table_contains.c",
+      "tu": "src/town/scene/common/has_pending_building.c",
       "home": "town/func_80330838",
       "foff": "0x3ED79C",
       "vma": "0x8001E79C",
@@ -301,7 +301,7 @@
     },
     {
       "row": "town/func_8046D82C",
-      "tu": "src/town/player/get_linked_record_field.c",
+      "tu": "src/town/scene/common/get_deepest_floor.c",
       "home": "town/func_803308C8",
       "foff": "0x3ED82C",
       "vma": "0x8001E82C",

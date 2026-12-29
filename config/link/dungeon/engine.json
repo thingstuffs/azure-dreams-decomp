@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_800AD90C",
-      "tu": "src/dungeon/effect/state/update_hop_and_shrink_callback.c",
+      "tu": "src/dungeon/monster/common/update_hop_and_shrink_callback.c",
       "home": "dungeon/func_800AD90C",
       "foff": "0xCD90C",
       "vma": "0x800B306C",
@@ -17,7 +17,7 @@
     },
     {
       "row": "dungeon/func_800AD92C",
-      "tu": "src/dungeon/effect/advance_actor_removal_callback.c",
+      "tu": "src/dungeon/monster/common/advance_actor_removal_callback.c",
       "home": "dungeon/func_800AD92C",
       "foff": "0xCD92C",
       "vma": "0x800B308C",
@@ -93,7 +93,7 @@
     },
     {
       "row": "dungeon/func_800CDF70",
-      "tu": "src/dungeon/actor/state/render_actor_part_chain.c",
+      "tu": "src/dungeon/actor/effect/render_visible_sprite_chain.c",
       "home": "dungeon/func_800CDF70",
       "foff": "0xEDF70",
       "vma": "0x800D36D0",
@@ -117,7 +117,7 @@
     },
     {
       "row": "dungeon/func_800D0540",
-      "tu": "src/dungeon/effect/shade/advance_damped_effect_and_expire.c",
+      "tu": "src/dungeon/monster/common/advance_damped_effect_and_expire.c",
       "home": "dungeon/func_800D0540",
       "foff": "0xF0540",
       "vma": "0x800D5CA0",
@@ -125,7 +125,7 @@
     },
     {
       "row": "dungeon/func_800D1050",
-      "tu": "src/dungeon/effect/shade/draw_linked_depth_sliced_quads.c",
+      "tu": "src/dungeon/monster/common/draw_linked_effect_quads.c",
       "home": "dungeon/func_800D1050",
       "foff": "0xF1050",
       "vma": "0x800D67B0",
@@ -133,7 +133,7 @@
     },
     {
       "row": "dungeon/func_800D4124",
-      "tu": "src/dungeon/actor/walk_actor_to_tile_and_reset_height.c",
+      "tu": "src/dungeon/monster/common/walk_actor_to_tile_and_reset_height.c",
       "home": "dungeon/func_800D4124",
       "foff": "0xF4124",
       "vma": "0x800D9884",
@@ -141,7 +141,7 @@
     },
     {
       "row": "dungeon/func_800D481C",
-      "tu": "src/dungeon/actor/update_actor_defeat_removal_callback.c",
+      "tu": "src/dungeon/monster/common/update_actor_defeat_removal_callback.c",
       "home": "dungeon/func_800D481C",
       "foff": "0xF481C",
       "vma": "0x800D9F7C",

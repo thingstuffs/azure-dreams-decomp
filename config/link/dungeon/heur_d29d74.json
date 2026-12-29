@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_80D29D74",
-      "tu": "src/dungeon/monster/troll/update_actor_activity_state.c",
+      "tu": "src/dungeon/monster/troll/troll_sleep_mp_recovery_and_carried_motion.c",
       "home": "dungeon/func_80CEBD74",
       "foff": "0xd29d74",
       "vma": "0x80157574",

@@ -10,7 +10,7 @@
     {
       "row": "dungeon/D_81826800",
       "home": "dungeon/D_81826800",
-      "tu": "src/dungeon/effect/directional_spell_bank_header.c",
+      "tu": "src/dungeon/spell/sled/sled_bank_header.c",
       "foff": "0x1846800",
       "vma": "0x80024000",
       "size": 4,
@@ -19,7 +19,7 @@
     {
       "row": "dungeon/func_81826804",
       "home": "dungeon/func_81826804",
-      "tu": "src/dungeon/effect/update_directional_spell_sprites.c",
+      "tu": "src/dungeon/spell/sled/update_sled_spell.c",
       "foff": "0x1846804",
       "vma": "0x80024004",
       "size": 2440,
@@ -28,7 +28,7 @@
     {
       "row": "dungeon/func_8182718C",
       "home": "dungeon/func_8182718C",
-      "tu": "src/dungeon/effect/motion/advance_delayed_sprite_animation.c",
+      "tu": "src/dungeon/spell/sled/advance_delayed_sprite_animation.c",
       "foff": "0x184718c",
       "vma": "0x8002498c",
       "size": 264,

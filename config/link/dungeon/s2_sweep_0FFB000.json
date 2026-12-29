@@ -45,7 +45,7 @@
     },
     {
       "row": "dungeon/func_80FDD1A0",
-      "tu": "src/dungeon/monster/killer/update_item_use.c",
+      "tu": "src/dungeon/monster/killer/update_killer_spell_cast.c",
       "home": "dungeon/func_80FDD1A0",
       "foff": "0xFFD1A0",
       "vma": "0x801729a0",
@@ -53,7 +53,7 @@
     },
     {
       "row": "dungeon/func_80FDDB14",
-      "tu": "src/dungeon/actor/forward_actor_defeat_removal.c",
+      "tu": "src/dungeon/monster/common/forward_actor_defeat_removal.c",
       "home": "dungeon/func_8097DD68",
       "foff": "0xFFDB14",
       "vma": "0x80173314",

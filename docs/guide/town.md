@@ -17,11 +17,11 @@ starting points for connecting town interactions to the data they inspect.
 | `scene/` | Routines of the scene programs, in one folder for each place ([list below](#the-folders-of-the-scenes)): [`select_next_dialogue_line`](../../src/town/scene/player_home/dialogue/select_next_dialogue_line.c), [`has_money_at_least`](../../src/town/scene/pool/has_money_at_least.c) |
 | `person/` | Actor lookup and behavior: [`anyone_now_pos_get`](../../src/town/person/anyone_now_pos_get.c) reads an indexed object's position into script variables |
 | `player/` | Input and interaction: [`update_actor_input_and_interaction`](../../src/town/player/input/update_actor_input_and_interaction.c) combines motion/collision work with action dispatch |
-| `shop/` | Shop-entry and display helpers: [`release_lshop_entry` and `compact_lshop_entry_list`](../../src/town/shop/object/lshop_g00008.c) clear one entry slot, then compact the list |
+| `shop/` | Shops, item menus and storage: [`has_room_for_shop_item`](../../src/town/shop/has_room_for_shop_item.c) tells whether one more item can be bought |
 | `menu/` | Catalog UI: [`handle_catalog_grid_input`](../../src/town/menu/input/handle_catalog_grid_input.c) handles selection and exit actions |
-| `minigame/` | Separate game controllers; [`initialize_mole_minigame`](../../src/town/minigame/initialize_mogura_minigame.c) initializes state and linked display objects |
-| `event/` | Action/object helpers, such as [`position_carried_object_and_dispatch`](../../src/town/event/resolve_owner_position_and_dispatch.c) |
-| `system/` | Shared town support; [`create_item_menu_child_object`](../../src/town/system/actor_display_resource.c) allocates a child object and attaches display resources |
+| `minigame/` | Separate game controllers; [`initialize_mole_minigame`](../../src/town/minigame/mole/initialize_mole_minigame.c) initializes state and linked display objects |
+| `event/` | Action/object helpers, such as [`position_carried_object_and_dispatch`](../../src/town/event/object/position_carried_object_and_dispatch.c) |
+| `system/` | Shared town support; [`refresh_active_slot_snapshots`](../../src/town/system/refresh_familiar_snapshots.c) refills the HP and MP of the familiars that stay in town |
 | `devkit/` | Retained diagnostic paths; [`dev_report_kind_mode_sno`](../../src/town/devkit/dev_report_kind_mode_sno.c) prints the kind, the shop selection and the selected shop row |
 
 The `animation`, `motion`, `object`, `position`, `state` and other feature

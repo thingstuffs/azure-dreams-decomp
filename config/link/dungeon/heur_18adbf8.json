@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_818ADBF8",
-      "tu": "src/dungeon/effect/sprite/create_radial_effect_from_source.c",
+      "tu": "src/dungeon/spell/demirror.c",
       "home": "dungeon/func_81888068",
       "foff": "0x18adbf8",
       "vma": "0x800253f8",

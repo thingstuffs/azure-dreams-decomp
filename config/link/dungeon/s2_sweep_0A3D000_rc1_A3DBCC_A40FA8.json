@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_80A1F0C4",
-      "tu": "src/dungeon/monster/ifrit/advance_item_use_with_impact_effect.c",
+      "tu": "src/dungeon/monster/ifrit/update_ifrit_spell_cast.c",
       "home": "dungeon/func_80A1F0C4",
       "foff": "0xA3F0C4",
       "vma": "0x801728c4",

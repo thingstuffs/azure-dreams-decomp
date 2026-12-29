@@ -116,7 +116,7 @@
     {
       "row": "town/func_804BA1BC",
       "home": "town/func_80330650",
-      "tu": "src/town/player/invoke_callback_c.c",
+      "tu": "src/town/scene/common/service/start_town_sequence_fade.c",
       "foff": "0x43A1BC",
       "vma": "0x800189BC",
       "size": 60,
@@ -128,7 +128,7 @@
     {
       "row": "town/func_804BA234",
       "home": "town/func_803306C8",
-      "tu": "src/town/player/invoke_callback_c_b.c",
+      "tu": "src/town/scene/common/service/call_town_sequence_again_9000.c",
       "foff": "0x43A234",
       "vma": "0x80018A34",
       "size": 60,

@@ -72,7 +72,7 @@
     {
       "row": "town/func_8048090C",
       "home": "town/func_8046C414",
-      "tu": "src/town/scene/common/event/query_priority_event_state.c",
+      "tu": "src/town/scene/common/history/get_goods_history_variant.c",
       "foff": "0x0040090C",
       "vma": "0x8001690C",
       "size": 60,
@@ -129,7 +129,7 @@
     {
       "row": "town/func_80480A38",
       "home": "town/func_8032E364",
-      "tu": "src/town/scene/common/motion/copy_and_terminate_coordinate_entries.c",
+      "tu": "src/town/scene/common/copy_item_list_and_mark_unavailable.c",
       "foff": "0x00400A38",
       "vma": "0x80016A38",
       "size": 232,
@@ -145,7 +145,7 @@
     {
       "row": "town/func_80480BE8",
       "home": "town/func_8032E514",
-      "tu": "src/town/shop/object/lshop_g00008.c",
+      "tu": "src/town/scene/common/carried_item_list.c",
       "foff": "0x00400BE8",
       "vma": "0x80016BE8",
       "size": 288,
@@ -161,7 +161,7 @@
     {
       "row": "town/func_80480D08",
       "home": "town/func_8032E634",
-      "tu": "src/town/shop/object/lshop_g00008.c",
+      "tu": "src/town/scene/common/carried_item_list.c",
       "foff": "0x00400D08",
       "vma": "0x80016D08",
       "size": 116,
@@ -177,7 +177,7 @@
     {
       "row": "town/func_80480D7C",
       "home": "town/func_8032E6A8",
-      "tu": "src/town/shop/object/lshop_g00008.c",
+      "tu": "src/town/scene/common/carried_item_list.c",
       "foff": "0x00400D7C",
       "vma": "0x80016D7C",
       "size": 120,
@@ -192,7 +192,7 @@
     {
       "row": "town/func_80480DF4",
       "home": "town/func_8032E720",
-      "tu": "src/town/shop/object/lshop_g00008.c",
+      "tu": "src/town/scene/common/carried_item_list.c",
       "foff": "0x00400DF4",
       "vma": "0x80016DF4",
       "size": 416,
@@ -209,7 +209,7 @@
     {
       "row": "town/func_80480F94",
       "home": "town/func_8032E8C0",
-      "tu": "src/town/shop/object/lshop_g00008.c",
+      "tu": "src/town/scene/common/carried_item_list.c",
       "foff": "0x00400F94",
       "vma": "0x80016F94",
       "size": 260,
@@ -226,7 +226,7 @@
     },
     {
       "row": "town/func_80481098",
-      "tu": "src/town/scene/common/select_handler_state_code.c",
+      "tu": "src/town/shop/remove_carried_item_and_compact_list.c",
       "home": "town/func_80481098",
       "foff": "0x401098",
       "vma": "0x80017098",
@@ -235,7 +235,7 @@
     {
       "row": "town/func_804810C0",
       "home": "town/func_8032E9EC",
-      "tu": "src/town/shop/state/set_lshop_special_flag_g00699.c",
+      "tu": "src/town/scene/common/shop_transactions.c",
       "foff": "0x004010C0",
       "vma": "0x800170C0",
       "size": 64,
@@ -248,7 +248,7 @@
     {
       "row": "town/func_80481100",
       "home": "town/func_8032EA2C",
-      "tu": "src/town/shop/state/set_lshop_special_flag_g00699.c",
+      "tu": "src/town/scene/common/shop_transactions.c",
       "foff": "0x00401100",
       "vma": "0x80017100",
       "size": 188,
@@ -265,7 +265,7 @@
     },
     {
       "row": "town/func_804811BC",
-      "tu": "src/town/scene/common/flagged_entry_followup_g00725.c",
+      "tu": "src/town/scene/common/buy_and_sell_selected_items.c",
       "home": "town/func_804811BC",
       "foff": "0x4011BC",
       "vma": "0x800171BC",
@@ -273,7 +273,7 @@
     },
     {
       "row": "town/func_804811DC",
-      "tu": "src/town/scene/common/flagged_entry_followup_g00725.c",
+      "tu": "src/town/scene/common/buy_and_sell_selected_items.c",
       "home": "town/func_804811DC",
       "foff": "0x4011DC",
       "vma": "0x800171DC",

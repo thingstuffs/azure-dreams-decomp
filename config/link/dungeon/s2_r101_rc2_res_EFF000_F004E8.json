@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_80EDF000",
-      "tu": "src/dungeon/monster/weadog/update_weadog_flight.c",
+      "tu": "src/dungeon/monster/weadog/advance_item_flight_to_floor.c",
       "home": "dungeon/func_80EDF000",
       "foff": "0xEFF0BC",
       "vma": "0x801708bc",
@@ -17,7 +17,7 @@
     },
     {
       "row": "dungeon/func_80EDF6D8",
-      "tu": "src/dungeon/effect/mesh/queue_projected_mesh_points_and_texture_packets.c",
+      "tu": "src/dungeon/monster/common/queue_projected_points_with_additive_blend.c",
       "home": "dungeon/func_800D1194",
       "foff": "0xEFF6D8",
       "vma": "0x80170ED8",
@@ -29,7 +29,7 @@
     },
     {
       "row": "dungeon/func_80EDFC98",
-      "tu": "src/dungeon/monster/weadog/steer_effect_toward_target_g00278.c",
+      "tu": "src/dungeon/monster/weadog/spell_charge_particles.c",
       "home": "dungeon/func_80EDFC98",
       "foff": "0xeffc98",
       "vma": "0x80171498",

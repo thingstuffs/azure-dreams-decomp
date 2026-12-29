@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_81254134",
-      "tu": "src/dungeon/monster/beldo/is_beldo_effect_enabled.c",
+      "tu": "src/dungeon/monster/common/has_scene_script_ended.c",
       "home": "dungeon/func_81254134",
       "foff": "0x1274134",
       "vma": "0x80173934",

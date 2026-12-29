@@ -10,7 +10,7 @@
     {
       "row": "town/func_8070E240",
       "home": "town/func_8070E240",
-      "tu": "src/town/scene/bar/advance_town_scene_flag_step.c",
+      "tu": "src/town/scene/bar/try_okami_cape_choice_or_reserve_sequence.c",
       "foff": "0x0068E240",
       "vma": "0x80017240",
       "size": 156
@@ -18,7 +18,7 @@
     {
       "row": "town/func_8070E3E0",
       "home": "town/func_8070E240",
-      "tu": "src/town/scene/bar/advance_town_scene_flag_step.c",
+      "tu": "src/town/scene/bar/try_okami_cape_choice_or_reserve_sequence.c",
       "foff": "0x0068E3E0",
       "vma": "0x800173E0",
       "size": 156,

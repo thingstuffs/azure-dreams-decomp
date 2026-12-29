@@ -80,7 +80,7 @@
     {
       "row": "dungeon/func_80BA513C",
       "home": "dungeon/func_80B9913C",
-      "tu": "src/dungeon/monster/nyuel/run_selected_item_action.c",
+      "tu": "src/dungeon/monster/nyuel/update_nyuel_spell_cast.c",
       "foff": "0x00BC513C",
       "vma": "0x8016693C",
       "size": 1144,

@@ -10,7 +10,7 @@
   "entries": [
     {
       "row": "dungeon/func_80B8B054",
-      "tu": "src/dungeon/monster/battnel/create_dungeon_actor_from_spawn_flags.c",
+      "tu": "src/dungeon/monster/battnel/spawn_battnel.c",
       "home": "dungeon/func_80B73054",
       "foff": "0xBAB054",
       "vma": "0x80152854",
@@ -36,7 +36,7 @@
     },
     {
       "row": "dungeon/func_80B8B65C",
-      "tu": "src/dungeon/monster/battnel/update_actor_behavior_facing_and_animation.c",
+      "tu": "src/dungeon/monster/battnel/update_battnel_turn_action.c",
       "home": "dungeon/func_80B6D65C",
       "foff": "0xBAB65C",
       "vma": "0x80152E5C",
@@ -129,7 +129,7 @@
     },
     {
       "row": "dungeon/func_80B8C8B4",
-      "tu": "src/dungeon/monster/hikewne/relink_hikewne_path.c",
+      "tu": "src/dungeon/monster/common/resolve_monster_turn_choice.c",
       "home": "dungeon/func_80976E28",
       "foff": "0xBAC8B4",
       "vma": "0x801540B4",
@@ -140,7 +140,7 @@
     },
     {
       "row": "dungeon/func_80B8C9F8",
-      "tu": "src/dungeon/actor/walk_actor_to_tile_and_reset_height.c",
+      "tu": "src/dungeon/monster/common/walk_actor_to_tile_and_reset_height.c",
       "home": "dungeon/func_800D4124",
       "foff": "0xBAC9F8",
       "vma": "0x801541F8",
@@ -217,7 +217,7 @@
     },
     {
       "row": "dungeon/func_80B8DB70",
-      "tu": "src/dungeon/effect/state/update_hop_and_shrink_callback.c",
+      "tu": "src/dungeon/monster/common/update_hop_and_shrink_callback.c",
       "home": "dungeon/func_800AD90C",
       "foff": "0xBADB70",
       "vma": "0x80155370",
@@ -230,7 +230,7 @@
     },
     {
       "row": "dungeon/func_80B8DB90",
-      "tu": "src/dungeon/effect/advance_actor_removal_callback.c",
+      "tu": "src/dungeon/monster/common/advance_actor_removal_callback.c",
       "home": "dungeon/func_800AD92C",
       "foff": "0xBADB90",
       "vma": "0x80155390",
@@ -274,7 +274,7 @@
     },
     {
       "row": "dungeon/func_80B8E2C0",
-      "tu": "src/dungeon/monster/kewne/update_kewne_parent_motion.c",
+      "tu": "src/dungeon/monster/common/update_carried_monster.c",
       "home": "dungeon/func_809A2D74",
       "foff": "0xBAE2C0",
       "vma": "0x80155AC0",

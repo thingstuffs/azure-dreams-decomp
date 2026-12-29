@@ -44,7 +44,7 @@ matching check before charging. Another helper and dialogue selector read
 
 Verified by reading
 [`CheckBuildBuildingLand`](../../../src/town/map/check_build_building_land.c)
-and [`CheckBuildBuildingLandNo`](../../../src/town/map/building.c).
+and [`CheckBuildBuildingLandNo`](../../../src/town/map/check_build_building_land_no.c).
 These functions first require the resident progress bit named by the
 building record's +8 halfword. They then test the building's kind:
 
@@ -75,7 +75,7 @@ real-time building timer or an automatic money deduction in the setter.
 
 ## The tower door is the clock of the town
 
-Verified by reading [`into_dn_door_jobs` and `start_door_entry_or_wait`](../../../src/town/map/door.c).
+Verified by reading [`into_dn_door_jobs` and `start_door_entry_or_wait`](../../../src/town/map/door/entry_and_transitions.c).
 Nothing in the town waits for hours or nights. When Koh goes through the tower door,
 flags that hold for one visit are cleared, ordered buildings are finished, and flags
 that wait for "another day" are passed on. One floor and back is enough. The door opens
@@ -85,7 +85,7 @@ only while Koh carries fewer than six things.
 
 Verified by reading
 [`find_first_eligible_entry`](../../../src/town/scene/library_of_scenes/find_first_eligible_entry.c)
-and [`apply_choice_flag_if_unblocked`](../../../src/town/scene/library_of_scenes/apply_selected_entry_values.c).
+and [`apply_choice_flag_if_unblocked`](../../../src/town/scene/library_of_scenes/apply_choice_flag_if_unblocked.c).
 Each person or group of persons of a place has a list of scenes in a fixed order. When the place is built,
 the game goes down the list, steps over every scene that is marked as done or whose
 own test says that it is over, and plays the first one that is left. So
@@ -131,7 +131,7 @@ predicate to its invoking event and the resulting state changes.
 [`build_current_event_entry_list`](../../../src/town/map/build_current_event_entry_list.c)
 selects a null-terminated list of one or three entries based on the current
 event code, while
-[`request_town_run_with_toggled_flag`](../../../src/town/map/request_event_with_toggled_selector.c)
+[`request_town_run_with_toggled_flag`](../../../src/town/map/request_town_run_with_toggled_flag.c)
 requests scene code `0x16` with a toggled selector bit. These are concrete
 examples of event plumbing separate from story prerequisites. No town-specific
 bug is asserted here without an entry and supporting source in the current

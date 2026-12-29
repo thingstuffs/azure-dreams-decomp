@@ -11,7 +11,7 @@
     {
       "row": "dungeon/func_80E13090",
       "home": "dungeon/func_80E0D090",
-      "tu": "src/dungeon/monster/cyclone/spawn_cyclone_actor.c",
+      "tu": "src/dungeon/monster/cyclone/spawn_cyclone.c",
       "foff": "0xE33090",
       "vma": "0x8016A890",
       "size": 600,
@@ -47,7 +47,7 @@
     },
     {
       "row": "dungeon/func_80E147FC",
-      "tu": "src/dungeon/monster/nyuel/check_movement_and_initialize_action.c",
+      "tu": "src/dungeon/monster/common/try_begin_monster_front_attack.c",
       "home": "dungeon/func_80B98600",
       "foff": "0xE347FC",
       "vma": "0x8016BFFC",
@@ -67,7 +67,7 @@
     },
     {
       "row": "dungeon/func_80E14AE4",
-      "tu": "src/dungeon/monster/cyclone/face_target_and_start_action_g00250.c",
+      "tu": "src/dungeon/monster/cyclone/cyclone_appetite_change.c",
       "home": "dungeon/func_80E0EAE4",
       "foff": "0xE34AE4",
       "vma": "0x8016C2E4",
@@ -75,7 +75,7 @@
     },
     {
       "row": "dungeon/func_80E14C38",
-      "tu": "src/dungeon/monster/cyclone/face_target_and_start_action_g00250.c",
+      "tu": "src/dungeon/monster/cyclone/cyclone_appetite_change.c",
       "home": "dungeon/func_80E0EC38",
       "foff": "0xE34C38",
       "vma": "0x8016C438",
@@ -83,7 +83,7 @@
     },
     {
       "row": "dungeon/func_80E14F2C",
-      "tu": "src/dungeon/monster/cyclone/face_target_and_start_action_g00250.c",
+      "tu": "src/dungeon/monster/cyclone/cyclone_appetite_change.c",
       "home": "dungeon/func_80E0EF2C",
       "foff": "0xE34F2C",
       "vma": "0x8016c72c",
@@ -95,7 +95,7 @@
     },
     {
       "row": "dungeon/func_80E1503C",
-      "tu": "src/dungeon/monster/cyclone/face_target_and_start_action_g00250.c",
+      "tu": "src/dungeon/monster/cyclone/cyclone_appetite_change.c",
       "home": "dungeon/func_80E0F03C",
       "foff": "0xE3503C",
       "vma": "0x8016C83C",
@@ -103,7 +103,7 @@
     },
     {
       "row": "dungeon/func_80E1514C",
-      "tu": "src/dungeon/monster/cyclone/face_target_and_start_action_g00250.c",
+      "tu": "src/dungeon/monster/cyclone/cyclone_appetite_change.c",
       "home": "dungeon/func_80E0F14C",
       "foff": "0xE3514C",
       "vma": "0x8016C94C",
@@ -111,7 +111,7 @@
     },
     {
       "row": "dungeon/func_80E1525C",
-      "tu": "src/dungeon/monster/hikewne/relink_hikewne_path.c",
+      "tu": "src/dungeon/monster/common/resolve_monster_turn_choice.c",
       "home": "dungeon/func_80976E28",
       "foff": "0xE3525C",
       "vma": "0x8016CA5C",
@@ -119,7 +119,7 @@
     },
     {
       "row": "dungeon/func_80E153A0",
-      "tu": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
+      "tu": "src/dungeon/monster/common/walk_hovering_monster_to_tile.c",
       "home": "dungeon/func_80976F6C",
       "foff": "0xE353A0",
       "vma": "0x8016CBA0",
@@ -144,7 +144,7 @@
     },
     {
       "row": "dungeon/func_80E15F70",
-      "tu": "src/dungeon/monster/cyclone/slow_and_align_motion.c",
+      "tu": "src/dungeon/monster/cyclone/update_cyclone_recoil.c",
       "home": "dungeon/func_80E0FF70",
       "foff": "0xE35F70",
       "vma": "0x8016D770",
@@ -152,7 +152,7 @@
     },
     {
       "row": "dungeon/func_80E1623C",
-      "tu": "src/dungeon/monster/cyclone/fade_reshape_and_remove_entity.c",
+      "tu": "src/dungeon/monster/cyclone/update_cyclone_defeat.c",
       "home": "dungeon/func_80E1023C",
       "foff": "0xE3623C",
       "vma": "0x8016DA3C",
@@ -168,7 +168,7 @@
     },
     {
       "row": "dungeon/func_80E1657C",
-      "tu": "src/dungeon/effect/advance_actor_removal_callback.c",
+      "tu": "src/dungeon/monster/common/advance_actor_removal_callback.c",
       "home": "dungeon/func_800AD92C",
       "foff": "0xE3657C",
       "vma": "0x8016DD7C",
@@ -189,7 +189,7 @@
     },
     {
       "row": "dungeon/func_80E165D4",
-      "tu": "src/dungeon/monster/cyclone/wait_cyclone_status_and_animate.c",
+      "tu": "src/dungeon/monster/cyclone/update_sleeping_cyclone.c",
       "home": "dungeon/func_80E105D4",
       "foff": "0xE365D4",
       "vma": "0x8016DDD4",
@@ -205,7 +205,7 @@
     },
     {
       "row": "dungeon/func_80E16D20",
-      "tu": "src/dungeon/monster/kewne/update_kewne_parent_motion.c",
+      "tu": "src/dungeon/monster/common/update_carried_monster.c",
       "home": "dungeon/func_809A2D74",
       "foff": "0xE36D20",
       "vma": "0x8016E520",
@@ -260,7 +260,7 @@
     },
     {
       "row": "dungeon/func_80E16F64",
-      "tu": "src/dungeon/monster/cyclone/advance_target_interaction.c",
+      "tu": "src/dungeon/monster/cyclone/update_cyclone_appetite_change.c",
       "home": "dungeon/func_80E10F64",
       "foff": "0xE36F64",
       "vma": "0x8016E764",
@@ -272,7 +272,7 @@
     },
     {
       "row": "dungeon/func_80E172F4",
-      "tu": "src/dungeon/monster/cyclone/advance_source_adjusted_motion_action.c",
+      "tu": "src/dungeon/monster/cyclone/update_cyclone_appetite_no_effect.c",
       "home": "dungeon/func_80E112F4",
       "foff": "0xE372F4",
       "vma": "0x8016EAF4",
@@ -312,7 +312,7 @@
     },
     {
       "row": "dungeon/func_80E17C80",
-      "tu": "src/dungeon/monster/cyclone/update_cyclone_frame_effect.c",
+      "tu": "src/dungeon/monster/cyclone/advance_cyclone_frame_effect.c",
       "home": "dungeon/func_80E11C80",
       "foff": "0xE37C80",
       "vma": "0x8016F480",
@@ -344,7 +344,7 @@
     },
     {
       "row": "dungeon/func_80E182F4",
-      "tu": "src/dungeon/monster/cyclone/spawn_cyclone_effect.c",
+      "tu": "src/dungeon/monster/cyclone/create_cyclone_sprite_traveling_to_target.c",
       "home": "dungeon/func_80E122F4",
       "foff": "0xE382F4",
       "vma": "0x8016FAF4",
@@ -352,7 +352,7 @@
     },
     {
       "row": "dungeon/func_80E18504",
-      "tu": "src/dungeon/monster/cyclone/create_source_adjusted_motion_object.c",
+      "tu": "src/dungeon/monster/cyclone/create_cyclone_travel_effect.c",
       "home": "dungeon/func_80E12504",
       "foff": "0xE38504",
       "vma": "0x8016FD04",
@@ -368,7 +368,7 @@
     },
     {
       "row": "dungeon/func_80E189AC",
-      "tu": "src/dungeon/monster/cyclone/request_random_slot_effect.c",
+      "tu": "src/dungeon/monster/cyclone/try_inflict_anorexia.c",
       "home": "dungeon/func_80E129AC",
       "foff": "0xE389AC",
       "vma": "0x801701AC",
@@ -397,7 +397,7 @@
     },
     {
       "row": "dungeon/func_80E18B30",
-      "tu": "src/dungeon/monster/cyclone/show_entity_message_with_prefix.c",
+      "tu": "src/dungeon/monster/cyclone/show_anorexia_result_message.c",
       "home": "dungeon/func_80E12B30",
       "foff": "0xE38B30",
       "vma": "0x80170330",

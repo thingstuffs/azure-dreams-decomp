@@ -107,7 +107,7 @@
     },
     {
       "row": "dungeon/func_810C6998",
-      "tu": "src/dungeon/monster/hikewne/relink_hikewne_path.c",
+      "tu": "src/dungeon/monster/common/resolve_monster_turn_choice.c",
       "home": "dungeon/func_80976E28",
       "foff": "0x10E6998",
       "vma": "0x8015A198",
@@ -149,7 +149,7 @@
     },
     {
       "row": "dungeon/func_810C6EC4",
-      "tu": "src/dungeon/monster/maximum/advance_maximum_attack_animation.c",
+      "tu": "src/dungeon/monster/maximum/update_maximum_attack.c",
       "home": "dungeon/func_810AEEC4",
       "foff": "0x10E6EC4",
       "vma": "0x8015A6C4",
@@ -171,7 +171,7 @@
     },
     {
       "row": "dungeon/func_810C765C",
-      "tu": "src/dungeon/monster/maximum/decelerate_maximum_actor_to_tile.c",
+      "tu": "src/dungeon/monster/maximum/update_maximum_recoil.c",
       "home": "dungeon/func_810AF65C",
       "foff": "0x10E765C",
       "vma": "0x8015AE5C",
@@ -182,7 +182,7 @@
     },
     {
       "row": "dungeon/func_810C796C",
-      "tu": "src/dungeon/actor/forward_actor_defeat_removal.c",
+      "tu": "src/dungeon/monster/common/forward_actor_defeat_removal.c",
       "home": "dungeon/func_8097DD68",
       "foff": "0x10E796C",
       "vma": "0x8015B16C",
@@ -191,7 +191,7 @@
     },
     {
       "row": "dungeon/func_810C798C",
-      "tu": "src/dungeon/effect/state/update_hop_and_shrink_callback.c",
+      "tu": "src/dungeon/monster/common/update_hop_and_shrink_callback.c",
       "home": "dungeon/func_800AD90C",
       "foff": "0x10E798C",
       "vma": "0x8015B18C",
@@ -203,7 +203,7 @@
     },
     {
       "row": "dungeon/func_810C79AC",
-      "tu": "src/dungeon/effect/advance_actor_removal_callback.c",
+      "tu": "src/dungeon/monster/common/advance_actor_removal_callback.c",
       "home": "dungeon/func_800AD92C",
       "foff": "0x10E79AC",
       "vma": "0x8015B1AC",
@@ -224,7 +224,7 @@
     },
     {
       "row": "dungeon/func_810C7A04",
-      "tu": "src/dungeon/monster/maximum/update_entity_animation_and_color_fade.c",
+      "tu": "src/dungeon/monster/maximum/update_sleeping_maximum.c",
       "home": "dungeon/func_810AFA04",
       "foff": "0x10E7A04",
       "vma": "0x8015B204",
@@ -247,7 +247,7 @@
     },
     {
       "row": "dungeon/func_810C8220",
-      "tu": "src/dungeon/monster/kewne/update_kewne_parent_motion.c",
+      "tu": "src/dungeon/monster/common/update_carried_monster.c",
       "home": "dungeon/func_809A2D74",
       "foff": "0x10E8220",
       "vma": "0x8015BA20",

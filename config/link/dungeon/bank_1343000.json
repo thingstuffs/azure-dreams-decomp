@@ -23,7 +23,7 @@
     },
     {
       "row": "dungeon/func_813235B8",
-      "tu": "src/dungeon/monster/baloon/random_below_limit.c",
+      "tu": "src/dungeon/monster/common/random_below_limit.c",
       "home": "dungeon/func_80D65E5C",
       "foff": "0x13435B8",
       "vma": "0x8016ADB8",
@@ -44,7 +44,7 @@
     },
     {
       "row": "dungeon/func_81324E98",
-      "tu": "src/dungeon/monster/saber/initialize_actor_facing_sprite.c",
+      "tu": "src/dungeon/monster/common/begin_monster_hop_to_tile_from_ground.c",
       "home": "dungeon/func_80AC6E88",
       "foff": "0x1344E98",
       "vma": "0x8016C698",
@@ -74,7 +74,7 @@
     },
     {
       "row": "dungeon/func_81325E78",
-      "tu": "src/dungeon/effect/state/update_hop_and_shrink_callback.c",
+      "tu": "src/dungeon/monster/common/update_hop_and_shrink_callback.c",
       "home": "dungeon/func_800AD90C",
       "foff": "0x1345E78",
       "vma": "0x8016D678",
@@ -88,7 +88,7 @@
     },
     {
       "row": "dungeon/func_81325E98",
-      "tu": "src/dungeon/effect/advance_actor_removal_callback.c",
+      "tu": "src/dungeon/monster/common/advance_actor_removal_callback.c",
       "home": "dungeon/func_800AD92C",
       "foff": "0x1345E98",
       "vma": "0x8016D698",
@@ -194,7 +194,7 @@
     },
     {
       "row": "dungeon/func_81326484",
-      "tu": "src/dungeon/monster/beldo/no_op_beldo_hook.c",
+      "tu": "src/dungeon/monster/common/no_op_monster_hook.c",
       "home": "dungeon/func_812540F0",
       "foff": "0x1346484",
       "vma": "0x8016DC84",
@@ -209,7 +209,7 @@
     },
     {
       "row": "dungeon/func_8132648C",
-      "tu": "src/dungeon/monster/beldo/reset_beldo_effect_state_for_entry.c",
+      "tu": "src/dungeon/monster/common/start_scene_script.c",
       "home": "dungeon/func_812540F8",
       "foff": "0x134648c",
       "vma": "0x8016dc8c",
@@ -229,7 +229,7 @@
     },
     {
       "row": "dungeon/func_81326A64",
-      "tu": "src/dungeon/monster/beldo/remove_beldo_active_entity.c",
+      "tu": "src/dungeon/monster/common/remove_scene_actor.c",
       "home": "dungeon/func_81254248",
       "foff": "0x1346a64",
       "vma": "0x8016e264",
@@ -271,7 +271,7 @@
     },
     {
       "row": "dungeon/func_81328C18",
-      "tu": "src/dungeon/monster/saber/initialize_actor_facing_sprite.c",
+      "tu": "src/dungeon/monster/common/begin_monster_hop_to_tile_from_ground.c",
       "home": "dungeon/func_80AC6E88",
       "foff": "0x1348C18",
       "vma": "0x80170418",
@@ -286,7 +286,7 @@
     },
     {
       "row": "dungeon/func_81328FD4",
-      "tu": "src/dungeon/monster/ghosh/install_boss_action_handler.c",
+      "tu": "src/dungeon/monster/selfi/install_selfi_action_handler.c",
       "home": "dungeon/func_81328FD4",
       "foff": "0x1348FD4",
       "vma": "0x801707D4",
@@ -295,7 +295,7 @@
     {
       "row": "dungeon/func_81328FF4",
       "home": "dungeon/func_81328FD4",
-      "tu": "src/dungeon/monster/ghosh/install_boss_action_handler.c",
+      "tu": "src/dungeon/monster/selfi/install_selfi_action_handler.c",
       "foff": "0x01348FF4",
       "vma": "0x801707F4",
       "size": 32,
@@ -310,7 +310,7 @@
     },
     {
       "row": "dungeon/func_81329014",
-      "tu": "src/dungeon/monster/ghosh/install_boss_action_handler.c",
+      "tu": "src/dungeon/monster/selfi/install_selfi_action_handler.c",
       "home": "dungeon/func_81328FD4",
       "foff": "0x1349014",
       "vma": "0x80170814",
@@ -323,7 +323,7 @@
     },
     {
       "row": "dungeon/func_81329034",
-      "tu": "src/dungeon/monster/ghosh/install_boss_action_handler.c",
+      "tu": "src/dungeon/monster/selfi/install_selfi_action_handler.c",
       "home": "dungeon/func_81328FD4",
       "foff": "0x1349034",
       "vma": "0x80170834",
@@ -336,7 +336,7 @@
     },
     {
       "row": "dungeon/func_81329054",
-      "tu": "src/dungeon/monster/ghosh/install_boss_action_handler.c",
+      "tu": "src/dungeon/monster/selfi/install_selfi_action_handler.c",
       "home": "dungeon/func_81328FD4",
       "foff": "0x1349054",
       "vma": "0x80170854",
@@ -349,7 +349,7 @@
     },
     {
       "row": "dungeon/func_81329074",
-      "tu": "src/dungeon/monster/ghosh/install_boss_action_handler.c",
+      "tu": "src/dungeon/monster/selfi/install_selfi_action_handler.c",
       "home": "dungeon/func_81328FD4",
       "foff": "0x1349074",
       "vma": "0x80170874",
@@ -362,7 +362,7 @@
     },
     {
       "row": "dungeon/func_81329094",
-      "tu": "src/dungeon/monster/ghosh/install_boss_action_handler.c",
+      "tu": "src/dungeon/monster/selfi/install_selfi_action_handler.c",
       "home": "dungeon/func_81328FD4",
       "foff": "0x1349094",
       "vma": "0x80170894",
@@ -390,7 +390,7 @@
     },
     {
       "row": "dungeon/func_813290EC",
-      "tu": "src/dungeon/monster/ghosh/install_boss_action_handler.c",
+      "tu": "src/dungeon/monster/selfi/install_selfi_action_handler.c",
       "home": "dungeon/func_81328FD4",
       "foff": "0x13490EC",
       "vma": "0x801708EC",
@@ -403,7 +403,7 @@
     },
     {
       "row": "dungeon/func_8132910C",
-      "tu": "src/dungeon/monster/ghosh/install_boss_action_handler.c",
+      "tu": "src/dungeon/monster/selfi/install_selfi_action_handler.c",
       "home": "dungeon/func_81328FD4",
       "foff": "0x134910C",
       "vma": "0x8017090C",
@@ -416,7 +416,7 @@
     },
     {
       "row": "dungeon/func_8132912C",
-      "tu": "src/dungeon/monster/ghosh/install_boss_action_handler.c",
+      "tu": "src/dungeon/monster/selfi/install_selfi_action_handler.c",
       "home": "dungeon/func_81328FD4",
       "foff": "0x134912C",
       "vma": "0x8017092C",
@@ -429,7 +429,7 @@
     },
     {
       "row": "dungeon/func_8132914C",
-      "tu": "src/dungeon/monster/ghosh/install_boss_action_handler.c",
+      "tu": "src/dungeon/monster/selfi/install_selfi_action_handler.c",
       "home": "dungeon/func_81328FD4",
       "foff": "0x134914C",
       "vma": "0x8017094C",
@@ -454,7 +454,7 @@
     },
     {
       "row": "dungeon/func_813291A4",
-      "tu": "src/dungeon/monster/ghosh/install_boss_action_handler.c",
+      "tu": "src/dungeon/monster/selfi/install_selfi_action_handler.c",
       "home": "dungeon/func_81328FD4",
       "foff": "0x13491A4",
       "vma": "0x801709A4",
@@ -467,7 +467,7 @@
     },
     {
       "row": "dungeon/func_813291C4",
-      "tu": "src/dungeon/monster/ghosh/install_boss_action_handler.c",
+      "tu": "src/dungeon/monster/selfi/install_selfi_action_handler.c",
       "home": "dungeon/func_81328FD4",
       "foff": "0x13491C4",
       "vma": "0x801709C4",
@@ -507,7 +507,7 @@
     },
     {
       "row": "dungeon/func_813293AC",
-      "tu": "src/dungeon/monster/beldo/is_beldo_effect_enabled.c",
+      "tu": "src/dungeon/monster/common/has_scene_script_ended.c",
       "home": "dungeon/func_81254134",
       "foff": "0x13493ac",
       "vma": "0x80170bac",
@@ -519,7 +519,7 @@
     },
     {
       "row": "dungeon/func_8132943C",
-      "tu": "src/dungeon/monster/ghosh/release_scripted_ghosh_actor.c",
+      "tu": "src/dungeon/scene/common/release_scripted_actor.c",
       "home": "dungeon/func_8132943C",
       "foff": "0x134943C",
       "vma": "0x80170C3C",
@@ -527,7 +527,7 @@
     },
     {
       "row": "dungeon/func_813294E0",
-      "tu": "src/dungeon/monster/ghosh/release_scripted_ghosh_actor.c",
+      "tu": "src/dungeon/scene/common/release_scripted_actor.c",
       "home": "dungeon/func_8132943C",
       "foff": "0x13494E0",
       "vma": "0x80170CE0",
@@ -540,7 +540,7 @@
     },
     {
       "row": "dungeon/func_81329560",
-      "tu": "src/dungeon/monster/golem/remove_golem_effect_after_animation.c",
+      "tu": "src/dungeon/effect/sprite/retire_finished_sprite_effect.c",
       "home": "dungeon/func_81087200",
       "foff": "0x1349560",
       "vma": "0x80170D60",
@@ -567,7 +567,7 @@
     },
     {
       "row": "dungeon/func_81329C88",
-      "tu": "src/dungeon/effect/sprite/play_transition_sound_and_reset_status.c",
+      "tu": "src/dungeon/scene/common/fade_cd_and_reset_spell_selector.c",
       "home": "dungeon/func_809217A4",
       "foff": "0x1349C88",
       "vma": "0x80171488",
@@ -581,7 +581,7 @@
     },
     {
       "row": "dungeon/func_81329F04",
-      "tu": "src/dungeon/effect/mesh/queue_projected_mesh_points_and_texture_packets.c",
+      "tu": "src/dungeon/monster/common/queue_projected_points_with_additive_blend.c",
       "home": "dungeon/func_800D1194",
       "foff": "0x1349F04",
       "vma": "0x80171704",
@@ -593,7 +593,7 @@
     },
     {
       "row": "dungeon/func_8132A0E4",
-      "tu": "src/dungeon/effect/shade/advance_damped_effect_and_expire.c",
+      "tu": "src/dungeon/monster/common/advance_damped_effect_and_expire.c",
       "home": "dungeon/func_800D0540",
       "foff": "0x134A0E4",
       "vma": "0x801718E4",
@@ -634,7 +634,7 @@
     },
     {
       "row": "dungeon/func_8132C6D0",
-      "tu": "src/dungeon/monster/beldo/remove_beldo_active_entity.c",
+      "tu": "src/dungeon/monster/common/remove_scene_actor.c",
       "home": "dungeon/func_81254248",
       "foff": "0x134c6d0",
       "vma": "0x80173ed0",

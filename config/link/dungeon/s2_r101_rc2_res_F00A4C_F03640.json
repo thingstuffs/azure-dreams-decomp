@@ -21,7 +21,7 @@
     },
     {
       "row": "dungeon/func_80EE1D14",
-      "tu": "src/dungeon/monster/weadog/advance_timed_sprite_flashing_sequence.c",
+      "tu": "src/dungeon/monster/weadog/update_weadog_attack.c",
       "home": "dungeon/func_80EE1D14",
       "foff": "0xF01D14",
       "vma": "0x80173514",
@@ -29,7 +29,7 @@
     },
     {
       "row": "dungeon/func_80EE1FB0",
-      "tu": "src/dungeon/monster/weadog/update_actor_targeted_action.c",
+      "tu": "src/dungeon/monster/weadog/update_weadog_spell_cast.c",
       "home": "dungeon/func_80EE1FB0",
       "foff": "0xF01FB0",
       "vma": "0x801737b0",
@@ -37,7 +37,7 @@
     },
     {
       "row": "dungeon/func_80EE271C",
-      "tu": "src/dungeon/actor/forward_actor_defeat_removal.c",
+      "tu": "src/dungeon/monster/common/forward_actor_defeat_removal.c",
       "home": "dungeon/func_8097DD68",
       "foff": "0xF0271C",
       "vma": "0x80173F1C",

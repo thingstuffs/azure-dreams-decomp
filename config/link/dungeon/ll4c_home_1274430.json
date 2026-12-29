@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_81254430",
-      "tu": "src/dungeon/monster/beldo/reset_beldo_effect_state.c",
+      "tu": "src/dungeon/monster/beldo/start_beldo_entry_log_playback.c",
       "home": "dungeon/func_81254430",
       "foff": "0x1274430",
       "vma": "0x80173C30",

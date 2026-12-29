@@ -25,7 +25,7 @@
     },
     {
       "row": "dungeon/func_8188DCFC",
-      "tu": "src/dungeon/effect/sprite/create_radial_effect_from_source.c",
+      "tu": "src/dungeon/spell/demirror.c",
       "home": "dungeon/func_8188816C",
       "foff": "0x18ADCFC",
       "vma": "0x800254FC",

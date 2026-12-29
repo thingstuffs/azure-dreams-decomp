@@ -6,7 +6,7 @@
 
 Verified by reading
 [`init_random_floor_item_parameters`, `populate_floor_item_records`](../../../src/dungeon/level/spawn.c)
-and [`update_player_egg_hatching`](../../../src/dungeon/effect/advance_item_interaction_and_save_creature.c).
+and [`update_player_egg_hatching`](../../../src/dungeon/player/update_player_egg_hatching.c).
 Eggs are kind `0x12`; carried familiar entries are kind `0x13`.
 Ordinary newly parameterized floor eggs start with byte[2] in 60..99,
 computed as `(random16 % 40) + 60`. A pending egg override samples one of
@@ -87,8 +87,8 @@ bag when the scene began, and after the unforgiving answer was gone from the hut
 ## Choosing the fusion body and element
 
 Verified by reading
-[`choose_fusion_form_and_element`](../../../src/dungeon/actor/object/select_object_by_flags_and_keys.c)
-and [`merge_creature_abilities_and_state`](../../../src/dungeon/actor/state/merge_creature_abilities_and_state.c).
+[`choose_fusion_form_and_element`](../../../src/dungeon/fusion/choose_fusion_form_and_element.c)
+and [`merge_creature_abilities_and_state`](../../../src/dungeon/fusion/merge_creature_abilities_and_state.c).
 Fusion chooses one existing participant as the result body, optionally copying
 it into a supplied destination for a preview. It does not generally average
 the participants' levels or all their stats.
@@ -119,7 +119,7 @@ unverified native flag to every species.
 ## Inheriting spells and talents
 
 Verified by reading `merge_creature_abilities_and_state`,
-[`find_actor_slot_by_initial_ability_group`](../../../src/dungeon/actor/find_matching_initial_stat_slot.c)
+[`find_actor_slot_by_initial_ability_group`](../../../src/dungeon/fusion/find_actor_slot_by_initial_ability_group.c)
 and [`apply_entity_effects`](../../../src/engine/entity/apply_entity_effects.c).
 Spell IDs are grouped by `(id - 1) / 3`. Fusion first considers the survivor's
 initial-stat spell group, then the donor's, matching by group and keeping the
@@ -168,7 +168,7 @@ that live removal. Frogged donor cleanup can leak its native resource slot:
 ## Evolution after leveling
 
 Verified by reading
-[`apply_pending_actor_level_up`](../../../src/dungeon/actor/process_selected_actor_record.c),
+[`apply_pending_actor_level_up`](../../../src/dungeon/actor/apply_pending_actor_level_up.c),
 [`Kid's level-up caller`](../../../src/dungeon/monster/kid/update_kid_behavior.c),
 [`advance_actor_replacement_sequence`](../../../src/dungeon/monster/kid/advance_actor_replacement_sequence.c)
 and [`load_and_replace_actor`](../../../src/dungeon/actor/entity_spawn_load.c).

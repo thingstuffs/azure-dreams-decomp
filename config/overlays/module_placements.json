@@ -9105,7 +9105,7 @@
        "consumers": [
         "func_80172FFC"
        ],
-       "source": "src/dungeon/monster/noise/advance_action_and_spawn_random_effects.c"
+       "source": "src/dungeon/monster/noise/update_noise_attack.c"
       }
      ]
     },
@@ -9296,7 +9296,7 @@
        "consumers": [
         "func_80172FFC"
        ],
-       "source": "src/dungeon/monster/noise/advance_action_and_spawn_random_effects.c"
+       "source": "src/dungeon/monster/noise/update_noise_attack.c"
       }
      ]
     },
@@ -9487,7 +9487,7 @@
        "consumers": [
         "func_80172FFC"
        ],
-       "source": "src/dungeon/monster/noise/advance_action_and_spawn_random_effects.c"
+       "source": "src/dungeon/monster/noise/update_noise_attack.c"
       }
      ]
     },
@@ -9678,7 +9678,7 @@
        "consumers": [
         "func_80172FFC"
        ],
-       "source": "src/dungeon/monster/noise/advance_action_and_spawn_random_effects.c"
+       "source": "src/dungeon/monster/noise/update_noise_attack.c"
       }
      ]
     },
@@ -9869,7 +9869,7 @@
        "consumers": [
         "func_80172FFC"
        ],
-       "source": "src/dungeon/monster/noise/advance_action_and_spawn_random_effects.c"
+       "source": "src/dungeon/monster/noise/update_noise_attack.c"
       }
      ]
     },
@@ -10060,7 +10060,7 @@
        "consumers": [
         "func_80172FFC"
        ],
-       "source": "src/dungeon/monster/noise/advance_action_and_spawn_random_effects.c"
+       "source": "src/dungeon/monster/noise/update_noise_attack.c"
       }
      ]
     },

@@ -10,7 +10,7 @@
     {
       "row": "town/func_806DB0F8",
       "home": "town/func_800B0DB0",
-      "tu": "src/town/shop/item/item_menu_return_zero.c",
+      "tu": "src/town/shop/item_menu/item_menu_return_zero.c",
       "foff": "0x0065B0F8",
       "vma": "0x800160F8",
       "size": 8,

@@ -89,7 +89,7 @@
     {
       "row": "main/func_8001CCD4",
       "home": "main/func_8001CCD4",
-      "tu": "src/frontend/card/card_dev_fade_four_values.c",
+      "tu": "src/frontend/card/card_dev_release_command_panel_text.c",
       "foff": "0x26CCD4",
       "vma": "0x80403CD4",
       "size": 80,
@@ -97,7 +97,7 @@
     },
     {
       "row": "main/func_8001CD24",
-      "tu": "src/frontend/card/card_dev_refresh_options_object.c",
+      "tu": "src/frontend/card/card_dev_destroy_command_panel.c",
       "home": "main/func_8001CD24",
       "foff": "0x26CD24",
       "vma": "0x80403D24",
@@ -148,7 +148,7 @@
     {
       "row": "main/func_8001D4D8",
       "home": "main/func_8001D4D8",
-      "tu": "src/frontend/card/card_dev_clear_slot_window_words.c",
+      "tu": "src/frontend/card/card_dev_release_slot_window_texts.c",
       "foff": "0x26d4d8",
       "vma": "0x804044d8",
       "size": 116,
@@ -156,7 +156,7 @@
     },
     {
       "row": "main/func_8001D570",
-      "tu": "src/frontend/card/card_dev_refresh_options_object.c",
+      "tu": "src/frontend/card/card_dev_destroy_command_panel.c",
       "home": "main/func_8001CD24",
       "foff": "0x26D570",
       "vma": "0x80404570",
@@ -171,7 +171,7 @@
     {
       "row": "main/func_8001D618",
       "home": "main/func_8001D618",
-      "tu": "src/frontend/card/card_devkit_set_window_saved_marker.c",
+      "tu": "src/frontend/card/card_devkit_set_copy_source_marker.c",
       "foff": "0x26d618",
       "vma": "0x80404618",
       "size": 80,
@@ -179,7 +179,7 @@
     },
     {
       "row": "main/func_8001D688",
-      "tu": "src/frontend/card/card_slot_refresh.c",
+      "tu": "src/frontend/card/slot_window_refresh.c",
       "home": "main/func_80011298",
       "foff": "0x26D688",
       "vma": "0x80404688",
@@ -222,7 +222,7 @@
     {
       "row": "main/func_8001DC44",
       "home": "main/func_8001DC44",
-      "tu": "src/frontend/card/card_dev_initialize_option_panel.c",
+      "tu": "src/frontend/card/card_dev_initialize_background.c",
       "foff": "0x26DC44",
       "vma": "0x80404C44",
       "size": 64,
@@ -230,7 +230,7 @@
     },
     {
       "row": "main/func_8001E3A0",
-      "tu": "src/frontend/card/build_memory_task_text.c",
+      "tu": "src/frontend/card/card_dev_build_remaining_saves_text.c",
       "home": "main/func_8001E3A0",
       "foff": "0x26E3A0",
       "vma": "0x804053a0",
@@ -287,7 +287,7 @@
     {
       "row": "main/func_8001E7B0",
       "home": "town/func_802EE7B0",
-      "tu": "src/town/menu/initialize_menu_overlay_objects.c",
+      "tu": "src/frontend/card/card_dev_initialize_slot_details.c",
       "foff": "0x26E7B0",
       "vma": "0x804057B0",
       "size": 64,
@@ -301,7 +301,7 @@
     {
       "row": "main/func_8001E900",
       "home": "main/func_8001E900",
-      "tu": "src/frontend/card/card_dev_clear_slot_words.c",
+      "tu": "src/frontend/card/card_dev_release_slot_detail_texts.c",
       "foff": "0x26E900",
       "vma": "0x80405900",
       "size": 168,
@@ -309,7 +309,7 @@
     },
     {
       "row": "main/func_8001E9A8",
-      "tu": "src/frontend/card/card_dev_refresh_options_object.c",
+      "tu": "src/frontend/card/card_dev_destroy_command_panel.c",
       "home": "main/func_8001CD24",
       "foff": "0x26E9A8",
       "vma": "0x804059A8",
@@ -347,7 +347,7 @@
     },
     {
       "row": "main/func_8001ED2C",
-      "tu": "src/frontend/card/card_dev_save_wait_countdown.c",
+      "tu": "src/frontend/card/load/card_dev_wait_before_slot_load.c",
       "home": "main/func_8001ED2C",
       "foff": "0x26ED2C",
       "vma": "0x80405d2c",
@@ -355,7 +355,7 @@
     },
     {
       "row": "main/func_8001EEAC",
-      "tu": "src/frontend/card/card_dev_save_wait_countdown.c",
+      "tu": "src/frontend/card/load/card_dev_wait_before_slot_load.c",
       "home": "main/func_8001ED2C",
       "foff": "0x26EEAC",
       "vma": "0x80405eac",
@@ -367,7 +367,7 @@
     },
     {
       "row": "main/func_8001EED4",
-      "tu": "src/frontend/libcard/card_boot_enter_copying_progress.c",
+      "tu": "src/frontend/libcard/enter_card_write_progress.c",
       "home": "main/func_80012494",
       "foff": "0x26EED4",
       "vma": "0x80405ED4",
@@ -381,7 +381,7 @@
     },
     {
       "row": "main/func_8001F358",
-      "tu": "src/frontend/libcard/set_record_pair_to_one.c",
+      "tu": "src/frontend/libcard/card_boot_focus_slot_list.c",
       "home": "main/func_8001292C",
       "foff": "0x26F358",
       "vma": "0x80406358",
@@ -421,7 +421,7 @@
     },
     {
       "row": "main/func_8001FB9C",
-      "tu": "src/frontend/libcard/card_boot_enter_copying_progress.c",
+      "tu": "src/frontend/libcard/enter_card_write_progress.c",
       "home": "main/func_80012494",
       "foff": "0x26FB9C",
       "vma": "0x80406B9C",
@@ -484,7 +484,7 @@
     {
       "row": "main/func_8001FF70",
       "home": "main/func_8001FF70",
-      "tu": "src/frontend/card/card_dev_build_load_slot_windows.c",
+      "tu": "src/frontend/card/save/card_dev_build_save_destination_windows.c",
       "foff": "0x26FF70",
       "vma": "0x80406F70",
       "size": 172,
@@ -493,7 +493,7 @@
     {
       "row": "main/func_800200C4",
       "home": "main/func_800200C4",
-      "tu": "src/frontend/card/card_dev_release_load_screen_parts.c",
+      "tu": "src/frontend/card/save/card_dev_release_save_destination_parts.c",
       "foff": "0x2700C4",
       "vma": "0x804070C4",
       "size": 156,
@@ -622,7 +622,7 @@
     },
     {
       "row": "main/func_80020D38",
-      "tu": "src/frontend/card/card_dev_refresh_options_object.c",
+      "tu": "src/frontend/card/card_dev_destroy_command_panel.c",
       "home": "main/func_8001CD24",
       "foff": "0x270D38",
       "vma": "0x80407D38",
@@ -687,7 +687,7 @@
     },
     {
       "row": "main/func_8002159C",
-      "tu": "src/frontend/card/card_dev_enter_mode_second_effect.c",
+      "tu": "src/frontend/card/menu/card_dev_open_dungeon_save_chooser.c",
       "home": "main/func_8002159C",
       "foff": "0x27159c",
       "vma": "0x8040859c",
@@ -696,7 +696,7 @@
     },
     {
       "row": "main/func_8002161C",
-      "tu": "src/frontend/libcard/libcard_query_status.c",
+      "tu": "src/frontend/card/card_dev_render_panel_hierarchy.c",
       "home": "main/func_8002161C",
       "foff": "0x27161C",
       "vma": "0x8040861c",

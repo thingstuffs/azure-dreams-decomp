@@ -10,7 +10,7 @@
     {
       "row": "dungeon/func_81814DBC",
       "home": "dungeon/func_8190AC70",
-      "tu": "src/dungeon/effect/motion/raise_position_toward_height.c",
+      "tu": "src/dungeon/spell/lodown.c",
       "foff": "0x1834DBC",
       "vma": "0x800245BC",
       "size": 288,

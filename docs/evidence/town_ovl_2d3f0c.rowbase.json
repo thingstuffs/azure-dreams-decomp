@@ -5483,7 +5483,7 @@
     },
     {
       "container": "slus",
-      "source": "src/engine/script/vm/vm_op_call_absolute_function.c",
+      "source": "src/engine/script/vm/script_call_native.c",
       "source_sha256": "89c2f8fc3c8c04d64ec1aa4a9d2ab4a2bca5b7084f74150218c27306bb4bae00",
       "vma": 2147720520,
       "foff": 54600,
@@ -6017,7 +6017,7 @@
     },
     {
       "container": "slus",
-      "source": "src/engine/cd/start_cd_read.c",
+      "source": "src/engine/cd/cd_read_requests.c",
       "source_sha256": "b03b967d6f165608e12a159474bc55dbcc9165dfa484bc0c906e69d890d2123c",
       "vma": 2147826940,
       "foff": 161020,
@@ -26591,7 +26591,7 @@
     },
     {
       "container": "town",
-      "source": "src/town/scene/outside/event/initialize_active_event_data.c",
+      "source": "src/town/scene/outside/event/init_town_map_sets_building_and_doors.c",
       "source_sha256": "719dbe2b61cad7724c304686ab85328ee5b6d27cb3faa3c0d8e730595cbc8ca8",
       "vma": 2147575624,
       "foff": 2801480,

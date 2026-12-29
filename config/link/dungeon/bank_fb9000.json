@@ -319,7 +319,7 @@
     },
     {
       "row": "dungeon/func_80F9CA60",
-      "tu": "src/dungeon/monster/zu/update_zu_bark_slot_copy.c",
+      "tu": "src/dungeon/monster/zu/update_zu_bark_slot_f.c",
       "home": "dungeon/func_80F90A60",
       "foff": "0xFBCA60",
       "vma": "0x80162260",
@@ -361,7 +361,7 @@
     {
       "row": "dungeon/func_80F9CE88",
       "home": "dungeon/func_80F90E88",
-      "tu": "src/dungeon/monster/zu/entry_transform_rotated_vertices.c",
+      "tu": "src/dungeon/monster/zu/draw_linked_gradient_quads.c",
       "foff": "0x00FBCE88",
       "vma": "0x80162688",
       "size": 980,

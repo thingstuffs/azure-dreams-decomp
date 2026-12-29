@@ -21,16 +21,16 @@ import score
 ACCESS = re.compile(r'(?:\b[A-Za-z_]\w*\s*)?(?:\.|->)\s*([A-Za-z_]\w*)(?:\s*(?:\.|->)\s*[A-Za-z_]\w*)*')
 ID = re.compile(r'^[A-Za-z_]\w*$')
 R118_ZERO_SITES = {
-    'src/dungeon/menu/select.c': {
+    'src/dungeon/menu/familiar_formation_menu.c': {
         'cell_y', 'mesh_index', 'packed0', 'x1', 'packed1', 'vert0_addr',
         'vert1_addr', 'vert2_addr', 'vert2_ref', 'vert3_addr', 'index1',
         'index1_xy', 'index2', 'index3', 'y0_high', 'facing',
     },
-    'src/dungeon/menu/draw_nearby_map_markers.c': {
+    'src/dungeon/menu/draw_floor_map_dots.c': {
         'entryFlag', 'entryType', 'markerKind', 'kind', 'object',
     },
-    'src/dungeon/effect/particle/update_staged_color_flash_effect.c': {'effect'},
-    'src/dungeon/effect/travel/cycle_seven_color_fade.c': {'fade_out_red'},
+    'src/dungeon/spell/noabrid.c': {'effect'},
+    'src/dungeon/spell/deaforth.c': {'fade_out_red'},
     'src/dungeon/monster/kewne/update_ellipse_ring_effect.c': {'segment_limit'},
     'src/town/old_minigame/old_slots_initialize.c': {'rgb', 'state'},
 }

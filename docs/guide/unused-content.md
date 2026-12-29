@@ -47,11 +47,11 @@ such as "title menu" does not describe the file.
 
 | Game | Old start | Released start |
 | --- | --- | --- |
-| Mole game | [old_mole_initialize](../../src/town/old_minigame/old_mole_initialize.c) | [initialize_mole_minigame](../../src/town/minigame/initialize_mogura_minigame.c) |
+| Mole game | [old_mole_initialize](../../src/town/old_minigame/old_mole_initialize.c) | [initialize_mole_minigame](../../src/town/minigame/mole/initialize_mole_minigame.c) |
 | Tako (octopus) game | [old_tako_initialize](../../src/town/old_minigame/old_tako_initialize.c) | [initialize_tako_minigame](../../src/town/minigame/initialize_tako_minigame.c) |
 | Snowball | [old_snowball_initialize](../../src/town/old_minigame/old_snowball_initialize.c) | [initialize_snowball_minigame](../../src/town/minigame/initialize_snowball_minigame.c) |
 | Casino wheel | [old_wheel_initialize](../../src/town/old_minigame/old_wheel_initialize.c) | [initialize_casino_minigame](../../src/town/minigame/initialize_casino_minigame.c) |
-| Slot machine | [old_slots_initialize](../../src/town/old_minigame/old_slots_initialize.c) | [create_slot_machine_objects](../../src/town/minigame/create_minigame_display_objects.c) |
+| Slot machine | [old_slots_initialize](../../src/town/old_minigame/old_slots_initialize.c) | [create_slot_machine_objects](../../src/town/minigame/slots/create_slot_machine_objects.c) |
 | Gym | [old_gym_initialize](../../src/town/old_minigame/old_gym_initialize.c), only a beginning: it counts up and has no game | [initialize_gym_minigame](../../src/town/minigame/initialize_gym_minigame.c) |
 
 The monster race is not in the older image.
@@ -60,7 +60,7 @@ The monster race is not in the older image.
 
 | | Older build | Released game |
 | --- | --- | --- |
-| Step of a wheel bet | [1,000](../../src/town/old_minigame/old_wheel_update_controller.c) | [100, up to 10,000](../../src/town/minigame/effect/update_betting_effect.c) |
+| Step of a wheel bet | [1,000](../../src/town/old_minigame/old_wheel_update_controller.c) | [100, up to 10,000](../../src/town/minigame/wheel/update_wheel_betting_round.c) |
 | Value of one slot machine unit | [1,000](../../src/town/old_minigame/old_slots_update_machine.c) | [100](../../src/town/minigame/state/process_slot_machine_state.c) |
 | Button that acts in the games | Circle | Cross |
 | Address of the records in the save | `0x339C`, `0x339E`, `0x33A0` | `0x35BC`, `0x35BE`, `0x35C0` |
@@ -70,7 +70,7 @@ table of the snowball game, the reels and the payouts of the slot machine are
 equal byte for byte in both builds. The start time of the mole game and the
 formula for its speed are also equal
 ([old](../../src/town/old_minigame/old_mole_update_controller.c),
-[released](../../src/town/minigame/object/update_spawn_controller.c)).
+[released](../../src/town/minigame/mole/update_mole_game_controller.c)).
 
 ### What a test run showed
 

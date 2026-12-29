@@ -38,7 +38,7 @@ a complete mapping of every subtype to its callback is not established here.
 Many handlers defer the player to an action callback first. A creature target
 may instead refuse/eat the item through its species food preference; refusal
 can put the item back. A global/item target can take another branch entirely.
-[`use_item_without_own_effect`](../../../src/dungeon/item/use_item_without_effect.c)
+[`use_item_without_own_effect`](../../../src/dungeon/item/use_item_without_own_effect.c)
 selects preference bits 0..1 or 4..5 depending on item-definition flag `0x8000`.
 See [MP feeding amounts](leveling.md#mp-is-an-88-quantity).
 
@@ -74,7 +74,7 @@ rejected -1 as true (DB003-DB006):
 Verified by reading
 [`identify_selected_item`](../../../src/dungeon/item/identify_selected_item.c),
 [`unmark_selected_item`](../../../src/dungeon/actor/effect/effect.c),
-[`get_dungeon_item_identification_flags`](../../../src/engine/item/get_item_category_flags.c)
+[`get_dungeon_item_identification_flags`](../../../src/engine/item/get_dungeon_item_identification_flags.c)
 and [`submit_item_description_or_fallback`](../../../src/engine/item/get_item_name_text.c).
 Identification has both instance and category state. The selected-item path
 clears entry flag `0x80`, clears the recorded category/subtype pair and clears
@@ -84,7 +84,7 @@ balls/equipment differently from ordinary definition flags; do not collapse
 these into one global identified Boolean.
 
 Verified by reading
-[`equip_or_remove_weapon`, `equip_or_remove_shield`](../../../src/dungeon/player/equipment_status_g00319.c).
+[`equip_or_remove_weapon`, `equip_or_remove_shield`](../../../src/dungeon/player/equip_or_remove_weapon_or_shield.c).
 Equipment flag `0x40` blocks replacing/removing the current item. Equipping
 clears the parameter-hidden flag `0x80`, sets equipped flag `0x20`, and cursed
 equipment sets the actor's curse flag. The de-curse handler clears the Cursed

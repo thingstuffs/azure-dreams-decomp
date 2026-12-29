@@ -14,7 +14,7 @@ Each candidate was checked against the current home object: every nonrelocation 
 
 | Destination | File offset | Bytes | Shared home source | Retail SHA-256 |
 | --- | --- | ---: | --- | --- |
-| func_8070021C | 0x832a1c | 136 | `src/town/devkit/check_devkit_secondary_condition.c` | `6e4ea97857169ee3d6e94c3f668c72301b4ed438a487c0824975114650ffbcf2` |
+| func_8070021C | 0x832a1c | 136 | `src/town/devkit/test_page_flag_with_targets_clear.c` | `6e4ea97857169ee3d6e94c3f668c72301b4ed438a487c0824975114650ffbcf2` |
 | func_80700C7C | 0x80347c | 96 | `src/town/shop/state/shop_test_indexed_flag.c` | `767953293570435b06a50bc3834ba0d20e110554ea4a9661628d07bb3d213bd7` |
 | func_80700CD0 | 0x8014d0 | 80 | `src/town/shop/state/shop_set_indexed_flag.c` | `a93fc0c1dd48dd0e765915683744989703e7935cdabdc96aec45570a00ecb4f3` |
 | func_80700CE8 | 0x7ffce8 | 112 | `src/town/scene/is_next_entry_zero_after_skipping_b.c` | `c9e8f0004b73119152a51a6c0a6110de91eaca4baee38dd687c218d437ac2f71` |

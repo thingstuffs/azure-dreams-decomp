@@ -10,7 +10,7 @@
     {
       "row": "dungeon/func_81814824",
       "home": "dungeon/func_81814824",
-      "tu": "src/dungeon/effect/motion/draw_ball_effect_points.c",
+      "tu": "src/dungeon/spell/breath/draw_ball_effect_points.c",
       "foff": "0x1834824",
       "vma": "0x80024024",
       "size": 604,

@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_808B16A0",
-      "tu": "src/town/system/flag_test_pair_actions.c",
+      "tu": "src/town/scene/common/flag_pairs/copy_and_clear_flag_pairs.c",
       "home": "town/func_806D2FB4",
       "foff": "0x8D16A0",
       "vma": "0x800166A0",

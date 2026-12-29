@@ -9,7 +9,7 @@
     "0xa0700904"
   ],
   "callback_sources": [
-    "src/town/devkit/refresh_status_when_gate_and_counter_pass.c",
+    "src/town/devkit/dispatch_scene_stage_if_counter_positive.c",
     "src/town/devkit/refresh_status_when_alt_gate_passes.c",
     "src/town/devkit/refresh_status_when_second_gate_passes.c",
     "src/town/devkit/return_argument_b.c"

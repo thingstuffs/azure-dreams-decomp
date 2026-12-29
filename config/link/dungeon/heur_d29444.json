@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_80D29444",
-      "tu": "src/dungeon/monster/troll/advance_actor_timed_tile_motion.c",
+      "tu": "src/dungeon/monster/troll/update_troll_recoil.c",
       "home": "dungeon/func_80CEB444",
       "foff": "0xd29444",
       "vma": "0x80156c44",

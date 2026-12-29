@@ -13,7 +13,7 @@
   "entries": [
     {
       "row": "town/func_808B7D44",
-      "tu": "src/town/devkit/print_scene_sequence_number_sno.c",
+      "tu": "src/town/devkit/print_selection_trace.c",
       "home": "town/func_808B7D44",
       "foff": "0x837D44",
       "vma": "0x80003544",
@@ -55,7 +55,7 @@
     },
     {
       "row": "town/func_808B7ED8",
-      "tu": "src/town/devkit/state/shop_set_entry_step_flag.c",
+      "tu": "src/town/devkit/state/set_entry_bit_flag.c",
       "home": "town/func_80878180",
       "foff": "0x837ED8",
       "vma": "0x800036D8",
@@ -75,7 +75,7 @@
     },
     {
       "row": "town/func_808B7F20",
-      "tu": "src/town/devkit/shop_advance_entry_step.c",
+      "tu": "src/town/devkit/advance_selected_flag_row.c",
       "home": "town/func_808781C8",
       "foff": "0x837F20",
       "vma": "0x80003720",
@@ -116,7 +116,7 @@
     },
     {
       "row": "town/func_808B8014",
-      "tu": "src/town/devkit/shop_process_entry_pairs.c",
+      "tu": "src/town/devkit/clear_three_flag_pairs.c",
       "home": "town/func_808782BC",
       "foff": "0x838014",
       "vma": "0x80003814",
@@ -136,7 +136,7 @@
     },
     {
       "row": "town/func_808B806C",
-      "tu": "src/town/devkit/get_selected_flag_state.c",
+      "tu": "src/town/devkit/get_devkit_guard_flag_pair_state.c",
       "home": "town/func_80878314",
       "foff": "0x83806C",
       "vma": "0x8000386C",
@@ -157,7 +157,7 @@
     },
     {
       "row": "town/func_808B8108",
-      "tu": "src/town/devkit/select_entry_and_run_setup.c",
+      "tu": "src/town/devkit/select_devkit_flag_row_and_load_records.c",
       "home": "town/func_808B8108",
       "foff": "0x838108",
       "vma": "0x80003908",
@@ -193,7 +193,7 @@
     },
     {
       "row": "town/func_808B8360",
-      "tu": "src/town/devkit/call_adjustment_add_base.c",
+      "tu": "src/town/devkit/set_flag_and_return_offset_sum.c",
       "home": "town/func_808B8360",
       "foff": "0x838360",
       "vma": "0x80003B60",
@@ -262,7 +262,7 @@
     },
     {
       "row": "town/func_808B85CC",
-      "tu": "src/town/devkit/scale_stored_value_and_base.c",
+      "tu": "src/town/devkit/scale_index_and_add_offset.c",
       "home": "town/func_80878A54",
       "foff": "0x8385CC",
       "vma": "0x80003DCC",

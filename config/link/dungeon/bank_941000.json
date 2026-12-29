@@ -21,7 +21,7 @@
     },
     {
       "row": "dungeon/func_809217A4",
-      "tu": "src/dungeon/effect/sprite/play_transition_sound_and_reset_status.c",
+      "tu": "src/dungeon/scene/common/fade_cd_and_reset_spell_selector.c",
       "home": "dungeon/func_809217A4",
       "foff": "0x9417A4",
       "vma": "0x800F67A4",
@@ -29,7 +29,7 @@
     },
     {
       "row": "dungeon/func_809217CC",
-      "tu": "src/dungeon/actor/no_op_hook_third.c",
+      "tu": "src/dungeon/scene/common/no_op_hook_third.c",
       "home": "dungeon/func_809217CC",
       "foff": "0x9417CC",
       "vma": "0x800F67CC",

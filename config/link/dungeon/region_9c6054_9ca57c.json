@@ -63,7 +63,7 @@
     {
       "row": "dungeon/func_809A7D60",
       "home": "dungeon/func_809A1D60",
-      "tu": "src/dungeon/monster/kewne/advance_item_action_and_cleanup.c",
+      "tu": "src/dungeon/monster/kewne/update_kewne_spell_cast.c",
       "foff": "0x9c7d60",
       "vma": "0x8016d560",
       "size": 1400,

@@ -27,7 +27,7 @@
     },
     {
       "row": "dungeon/func_80AC50A4",
-      "tu": "src/dungeon/effect/mesh/queue_projected_mesh_points_and_texture_packets.c",
+      "tu": "src/dungeon/monster/common/queue_projected_points_with_additive_blend.c",
       "home": "dungeon/func_800D1194",
       "foff": "0xAE50A4",
       "vma": "0x801708A4",
@@ -64,7 +64,7 @@
     {
       "row": "dungeon/func_80AC5820",
       "home": "dungeon/func_80AC5820",
-      "tu": "src/dungeon/monster/saber/update_saber_effect_depth_and_lifetime.c",
+      "tu": "src/dungeon/monster/common/update_timed_effect_depth_against_owner.c",
       "foff": "0x00AE5820",
       "vma": "0x80171020",
       "size": 312
@@ -79,7 +79,7 @@
     },
     {
       "row": "dungeon/func_80AC5B20",
-      "tu": "src/dungeon/monster/saber/update_entity_callbacks_and_floor_motion.c",
+      "tu": "src/dungeon/monster/common/update_entity_callbacks_and_floor_motion.c",
       "home": "dungeon/func_80AC5B20",
       "foff": "0xAE5B20",
       "vma": "0x80171320",
@@ -87,7 +87,7 @@
     },
     {
       "row": "dungeon/func_80AC5F28",
-      "tu": "src/dungeon/monster/saber/update_creature_behavior_and_animation.c",
+      "tu": "src/dungeon/monster/saber/saber_turn_dispatch.c",
       "home": "dungeon/func_80AC5F28",
       "foff": "0xAE5F28",
       "vma": "0x80171728",
@@ -114,7 +114,7 @@
     },
     {
       "row": "dungeon/func_80AC6E88",
-      "tu": "src/dungeon/monster/saber/initialize_actor_facing_sprite.c",
+      "tu": "src/dungeon/monster/common/begin_monster_hop_to_tile_from_ground.c",
       "home": "dungeon/func_80AC6E88",
       "foff": "0xAE6E88",
       "vma": "0x80172688",
@@ -145,7 +145,7 @@
     },
     {
       "row": "dungeon/func_80AC71EC",
-      "tu": "src/dungeon/monster/hikewne/relink_hikewne_path.c",
+      "tu": "src/dungeon/monster/common/resolve_monster_turn_choice.c",
       "home": "dungeon/func_80976E28",
       "foff": "0xAE71EC",
       "vma": "0x801729EC",
@@ -156,7 +156,7 @@
     },
     {
       "row": "dungeon/func_80AC7330",
-      "tu": "src/dungeon/monster/saber/finish_saber_tile_move.c",
+      "tu": "src/dungeon/monster/common/walk_monster_to_tile_and_reset_height.c",
       "home": "dungeon/func_80AC7330",
       "foff": "0xAE7330",
       "vma": "0x80172B30",
@@ -183,7 +183,7 @@
     },
     {
       "row": "dungeon/func_80AC77D8",
-      "tu": "src/dungeon/monster/saber/advance_timed_animation_and_cleanup.c",
+      "tu": "src/dungeon/monster/saber/update_saber_attack.c",
       "home": "dungeon/func_80AC77D8",
       "foff": "0xAE77D8",
       "vma": "0x80172FD8",
@@ -191,7 +191,7 @@
     },
     {
       "row": "dungeon/func_80AC7A30",
-      "tu": "src/dungeon/monster/saber/advance_item_use_and_recovery.c",
+      "tu": "src/dungeon/monster/saber/update_saber_spell_cast.c",
       "home": "dungeon/func_80AC7A30",
       "foff": "0xAE7A30",
       "vma": "0x80173230",
@@ -207,7 +207,7 @@
     },
     {
       "row": "dungeon/func_80AC84B4",
-      "tu": "src/dungeon/actor/forward_actor_defeat_removal.c",
+      "tu": "src/dungeon/monster/common/forward_actor_defeat_removal.c",
       "home": "dungeon/func_8097DD68",
       "foff": "0xAE84B4",
       "vma": "0x80173CB4",
@@ -216,7 +216,7 @@
     },
     {
       "row": "dungeon/func_80AC84D4",
-      "tu": "src/dungeon/effect/state/update_hop_and_shrink_callback.c",
+      "tu": "src/dungeon/monster/common/update_hop_and_shrink_callback.c",
       "home": "dungeon/func_800AD90C",
       "foff": "0xAE84D4",
       "vma": "0x80173CD4",
@@ -227,7 +227,7 @@
     },
     {
       "row": "dungeon/func_80AC84F4",
-      "tu": "src/dungeon/effect/advance_actor_removal_callback.c",
+      "tu": "src/dungeon/monster/common/advance_actor_removal_callback.c",
       "home": "dungeon/func_800AD92C",
       "foff": "0xAE84F4",
       "vma": "0x80173CF4",
@@ -249,7 +249,7 @@
     },
     {
       "row": "dungeon/func_80AC854C",
-      "tu": "src/dungeon/monster/saber/advance_actor_action_and_direction.c",
+      "tu": "src/dungeon/monster/common/update_sleeping_grounded_monster.c",
       "home": "dungeon/func_80AC854C",
       "foff": "0xAE854C",
       "vma": "0x80173D4C",
@@ -257,7 +257,7 @@
     },
     {
       "row": "dungeon/func_80AC88DC",
-      "tu": "src/dungeon/monster/saber/update_actor_directional_animation.c",
+      "tu": "src/dungeon/monster/common/wait_monster_mp_recovery.c",
       "home": "dungeon/func_80AC88DC",
       "foff": "0xAE88DC",
       "vma": "0x801740DC",
@@ -265,7 +265,7 @@
     },
     {
       "row": "dungeon/func_80AC8BE8",
-      "tu": "src/dungeon/monster/kewne/update_kewne_parent_motion.c",
+      "tu": "src/dungeon/monster/common/update_carried_monster.c",
       "home": "dungeon/func_809A2D74",
       "foff": "0xAE8BE8",
       "vma": "0x801743E8",
@@ -314,7 +314,7 @@
     },
     {
       "row": "dungeon/func_80AC8DBC",
-      "tu": "src/dungeon/monster/saber/resolve_saber_hits_on_target_tile.c",
+      "tu": "src/dungeon/monster/common/strike_actors_and_obstacles_on_tile.c",
       "home": "dungeon/func_80AC8DBC",
       "foff": "0xAE8DBC",
       "vma": "0x801745BC",
@@ -322,7 +322,7 @@
     },
     {
       "row": "dungeon/func_80AC9000",
-      "tu": "src/dungeon/monster/saber/saber_attack_actors_on_target_tile.c",
+      "tu": "src/dungeon/monster/common/prepare_attack_on_actors_on_tile.c",
       "home": "dungeon/func_80AC9000",
       "foff": "0xAE9000",
       "vma": "0x80174800",
@@ -330,7 +330,7 @@
     },
     {
       "row": "dungeon/func_80AC9128",
-      "tu": "src/dungeon/monster/saber/begin_saber_break_obstacles.c",
+      "tu": "src/dungeon/monster/common/begin_monster_special_action.c",
       "home": "dungeon/func_80AC9128",
       "foff": "0xAE9128",
       "vma": "0x80174928",

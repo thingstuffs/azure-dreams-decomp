@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "town/func_800CCEAC",
-      "tu": "src/town/person/initialize_actor_primary_handler.c",
+      "tu": "src/town/person/nico/start_nico_leaving_screen.c",
       "home": "town/func_800CCEAC",
       "foff": "0x4ceac",
       "vma": "0x800ca60c",

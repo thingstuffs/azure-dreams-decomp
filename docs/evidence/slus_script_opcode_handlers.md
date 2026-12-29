@@ -11,7 +11,7 @@ saw only an `extern`.
 
 | owner | member | symbol | asset offset | VMA | size |
 |---|---|---|---|---|---|
-| script_opcode_handlers | src/engine/script/vm/script_interpreter.c | D_8006AA90 (`script_opcode_handlers`) | 0x278 | 0x8006AA90 | 356 |
+| script_opcode_handlers | src/engine/script/vm/interpret_script_opcodes.c | D_8006AA90 (`script_opcode_handlers`) | 0x278 | 0x8006AA90 | 356 |
 
 The table is defined in the interpreter's source with designated initializers
 indexed by the opcode enum (a GNU C extension GCC 2.7.2 accepts). The wrapper

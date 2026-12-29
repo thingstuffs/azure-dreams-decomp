@@ -14,9 +14,9 @@ builds settings labels, panels and sliders and installs input/drawing callbacks.
 
 | Folder under `src/frontend/` | Concrete example |
 | --- | --- |
-| `card/` | Card UI and retained devkit paths: [`card_dev_create_save_destination_screen`](../../src/frontend/card/card_dev_create_load_screen.c) allocates a screen object, installs its callback and creates background/info components |
-| `card/load/` | The screen that chooses where to save, in spite of the folder name: [`handle_menu_selection_input`](../../src/frontend/card/load/handle_menu_selection_input.c) processes a menu selection |
-| `card/save/` | The screen that loads, copies or deletes saves, in spite of the folder name: [`card_devkit_build_save_slot_windows`](../../src/frontend/card/save/card_devkit_build_save_slot_windows.c) constructs slot windows |
+| `card/` | Card UI and retained devkit paths: [`card_dev_create_save_destination_screen`](../../src/frontend/card/save/card_dev_create_save_destination_screen.c) allocates a screen object, installs its callback and creates background/info components |
+| `card/save/` | The screen that chooses where to save: [`handle_menu_selection_input`](../../src/frontend/card/save/handle_menu_selection_input.c) processes a menu selection |
+| `card/load/` | The screen that loads, copies or deletes saves: [`card_devkit_build_save_slot_windows`](../../src/frontend/card/load/card_devkit_build_save_slot_windows.c) constructs slot windows |
 | `card/menu/`, `card/message/`, `card/service/` | Further UI and operation helpers; use their [folder headers](../../include/frontend/card/) and follow calls from the selected screen |
 | `libcard/` and its `message/`, `resource/`, `state/` folders | Another card-menu cohort: [`card_boot_create_slot_selection_menu`](../../src/frontend/libcard/card_boot_create_slot_selection_menu.c) and [`card_boot_handle_overwrite_answer`](../../src/frontend/libcard/card_boot_handle_overwrite_answer.c) |
 | `settings/` | [`initialize_settings_screen`](../../src/frontend/settings/initialize_settings_screen.c) and [`handle_settings_menu_input`](../../src/frontend/settings/handle_settings_menu_input.c) |

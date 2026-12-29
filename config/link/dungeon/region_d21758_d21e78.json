@@ -10,7 +10,7 @@
     {
       "row": "dungeon/func_80D01758",
       "home": "dungeon/func_80CE9758",
-      "tu": "src/dungeon/monster/troll/advance_actor_stored_path.c",
+      "tu": "src/dungeon/monster/troll/troll_moves_and_attack.c",
       "foff": "0xd21758",
       "vma": "0x8015af58",
       "size": 1824,

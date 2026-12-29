@@ -10,7 +10,7 @@
     {
       "row": "dungeon/D_818A4800",
       "home": "dungeon/D_818A4800",
-      "tu": "src/dungeon/effect/orbit_ring_bank_header.c",
+      "tu": "src/dungeon/spell/deaheal/deaheal_bank_header.c",
       "foff": "0x18c4800",
       "vma": "0x80024000",
       "size": 8,
@@ -19,7 +19,7 @@
     {
       "row": "dungeon/func_818A4FD4",
       "home": "dungeon/func_818A4FD4",
-      "tu": "src/dungeon/effect/update_orbit_ring_spell.c",
+      "tu": "src/dungeon/spell/deaheal/update_deaheal_spell.c",
       "foff": "0x18c4fd4",
       "vma": "0x800247d4",
       "size": 2624,

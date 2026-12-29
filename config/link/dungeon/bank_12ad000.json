@@ -142,7 +142,7 @@
     },
     {
       "row": "dungeon/func_8128D92C",
-      "tu": "src/dungeon/monster/beldo/update_actor_movement_and_height.c",
+      "tu": "src/dungeon/monster/beldo/update_beldo_motion_and_facing.c",
       "home": "dungeon/func_8125192C",
       "foff": "0x12AD92C",
       "vma": "0x8015E12C",
@@ -259,7 +259,7 @@
     },
     {
       "row": "dungeon/func_8128EB30",
-      "tu": "src/dungeon/monster/hikewne/relink_hikewne_path.c",
+      "tu": "src/dungeon/monster/common/resolve_monster_turn_choice.c",
       "home": "dungeon/func_80976E28",
       "foff": "0x12AEB30",
       "vma": "0x8015F330",
@@ -318,7 +318,7 @@
     },
     {
       "row": "dungeon/func_8128ED6C",
-      "tu": "src/dungeon/monster/beldo/advance_actor_action_and_target.c",
+      "tu": "src/dungeon/monster/beldo/update_beldo_spell_cast.c",
       "home": "dungeon/func_81252D6C",
       "foff": "0x12AED6C",
       "vma": "0x8015f56c",
@@ -336,7 +336,7 @@
     },
     {
       "row": "dungeon/func_8128F34C",
-      "tu": "src/dungeon/monster/hikewne/update_hikewne_recoil.c",
+      "tu": "src/dungeon/monster/common/update_monster_recoil_toward_attacker.c",
       "home": "dungeon/func_80977A94",
       "foff": "0x12AF34C",
       "vma": "0x8015FB4C",
@@ -357,7 +357,7 @@
     },
     {
       "row": "dungeon/func_8128F620",
-      "tu": "src/dungeon/actor/update_actor_defeat_removal_callback.c",
+      "tu": "src/dungeon/monster/common/update_actor_defeat_removal_callback.c",
       "home": "dungeon/func_800D481C",
       "foff": "0x12AF620",
       "vma": "0x8015FE20",
@@ -390,7 +390,7 @@
     },
     {
       "row": "dungeon/func_8128F640",
-      "tu": "src/dungeon/monster/hikewne/update_hikewne_hop_and_shrink.c",
+      "tu": "src/dungeon/monster/common/update_hovering_monster_recall.c",
       "home": "dungeon/func_80977D88",
       "foff": "0x12AF640",
       "vma": "0x8015FE40",
@@ -449,7 +449,7 @@
     },
     {
       "row": "dungeon/func_8128F6C4",
-      "tu": "src/dungeon/monster/hikewne/update_sleeping_hikewne.c",
+      "tu": "src/dungeon/monster/common/update_hovering_monster_sleep_with_landing.c",
       "home": "dungeon/func_80977E0C",
       "foff": "0x12AF6C4",
       "vma": "0x8015fec4",
@@ -479,7 +479,7 @@
     },
     {
       "row": "dungeon/func_8128FB64",
-      "tu": "src/dungeon/monster/hikewne/wait_for_hikewne_mp_recovery.c",
+      "tu": "src/dungeon/monster/common/wait_for_hovering_monster_mp.c",
       "home": "dungeon/func_809782AC",
       "foff": "0x12afb64",
       "vma": "0x80160364",
@@ -605,7 +605,7 @@
     },
     {
       "row": "dungeon/func_81290060",
-      "tu": "src/dungeon/monster/beldo/cancel_beldo_effect_on_button.c",
+      "tu": "src/dungeon/monster/beldo/queue_beldo_script_on_second_pad_circle.c",
       "home": "dungeon/func_81254060",
       "foff": "0x12b0060",
       "vma": "0x80160860",
@@ -632,7 +632,7 @@
     },
     {
       "row": "dungeon/func_812900F0",
-      "tu": "src/town/player/motion/noop_at_ffc.c",
+      "tu": "src/town/player/no_op_town_player_update.c",
       "home": "town/func_80092860",
       "foff": "0x12B00F0",
       "vma": "0x801608f0",
@@ -641,7 +641,7 @@
     },
     {
       "row": "dungeon/func_812900F8",
-      "tu": "src/dungeon/monster/beldo/reset_beldo_effect_state_for_entry.c",
+      "tu": "src/dungeon/monster/common/start_scene_script.c",
       "home": "dungeon/func_812540F8",
       "foff": "0x12b00f8",
       "vma": "0x801608f8",
@@ -653,7 +653,7 @@
     },
     {
       "row": "dungeon/func_81290134",
-      "tu": "src/dungeon/monster/beldo/is_beldo_effect_enabled.c",
+      "tu": "src/dungeon/monster/common/has_scene_script_ended.c",
       "home": "dungeon/func_81254134",
       "foff": "0x12b0134",
       "vma": "0x80160934",
@@ -681,7 +681,7 @@
     },
     {
       "row": "dungeon/func_81290248",
-      "tu": "src/dungeon/monster/beldo/remove_beldo_active_entity.c",
+      "tu": "src/dungeon/monster/common/remove_scene_actor.c",
       "home": "dungeon/func_81254248",
       "foff": "0x12b0248",
       "vma": "0x80160a48",
@@ -697,7 +697,7 @@
     },
     {
       "row": "dungeon/func_812902E4",
-      "tu": "src/dungeon/monster/beldo/release_beldo_effect_slots.c",
+      "tu": "src/dungeon/monster/beldo/relink_familiars_and_clear_beldo_action.c",
       "home": "dungeon/func_812542E4",
       "foff": "0x12b02e4",
       "vma": "0x80160ae4",
@@ -727,7 +727,7 @@
     },
     {
       "row": "dungeon/func_812903C0",
-      "tu": "src/dungeon/effect/sprite/play_transition_sound_and_reset_status.c",
+      "tu": "src/dungeon/scene/common/fade_cd_and_reset_spell_selector.c",
       "home": "dungeon/func_809217A4",
       "foff": "0x12B03C0",
       "vma": "0x80160BC0",
@@ -757,7 +757,7 @@
     },
     {
       "row": "dungeon/func_812903E8",
-      "tu": "src/town/player/motion/noop_at_ffc.c",
+      "tu": "src/town/player/no_op_town_player_update.c",
       "home": "town/func_80092860",
       "foff": "0x12B03E8",
       "vma": "0x80160be8",
@@ -781,7 +781,7 @@
     },
     {
       "row": "dungeon/func_81290430",
-      "tu": "src/dungeon/monster/beldo/reset_beldo_effect_state.c",
+      "tu": "src/dungeon/monster/beldo/start_beldo_entry_log_playback.c",
       "home": "dungeon/func_81254430",
       "foff": "0x12b0430",
       "vma": "0x80160c30",
@@ -793,7 +793,7 @@
     },
     {
       "row": "dungeon/func_81290460",
-      "tu": "src/dungeon/monster/beldo/reset_and_release_beldo_effect_slots.c",
+      "tu": "src/dungeon/monster/beldo/start_beldo_scene_unlink_familiars.c",
       "home": "dungeon/func_81254460",
       "foff": "0x12B0460",
       "vma": "0x80160C60",
@@ -811,7 +811,7 @@
     },
     {
       "row": "dungeon/func_8129056C",
-      "tu": "src/dungeon/monster/beldo/entry_update_actor_status_and_food.c",
+      "tu": "src/dungeon/monster/beldo/replay_actor_direction_commands.c",
       "home": "dungeon/func_8125456C",
       "foff": "0x12B056C",
       "vma": "0x80160D6C",

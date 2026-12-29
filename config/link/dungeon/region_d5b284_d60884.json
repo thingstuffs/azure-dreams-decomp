@@ -10,7 +10,7 @@
     {
       "row": "dungeon/func_80D3B79C",
       "home": "dungeon/func_80D3B79C",
-      "tu": "src/dungeon/monster/u_boat/create_configured_actor_sprite.c",
+      "tu": "src/dungeon/monster/u_boat/spawn_u_boat.c",
       "foff": "0xd5b79c",
       "vma": "0x80170f9c",
       "size": 532
@@ -42,7 +42,7 @@
     {
       "row": "dungeon/func_80D3DD10",
       "home": "dungeon/func_80D3DD10",
-      "tu": "src/dungeon/monster/u_boat/advance_staged_actor_movement.c",
+      "tu": "src/dungeon/monster/u_boat/update_u_boat_charge_attack.c",
       "foff": "0xd5dd10",
       "vma": "0x80173510",
       "size": 1360
@@ -50,14 +50,14 @@
     {
       "row": "dungeon/func_80D3E260",
       "home": "dungeon/func_80D3E260",
-      "tu": "src/dungeon/monster/u_boat/advance_actor_item_action.c",
+      "tu": "src/dungeon/monster/u_boat/update_u_boat_spell_cast.c",
       "foff": "0xd5e260",
       "vma": "0x80173a60",
       "size": 1540
     },
     {
       "row": "dungeon/func_80D3EB38",
-      "tu": "src/dungeon/actor/forward_actor_defeat_removal.c",
+      "tu": "src/dungeon/monster/common/forward_actor_defeat_removal.c",
       "home": "dungeon/func_8097DD68",
       "foff": "0xD5EB38",
       "vma": "0x80174338",
@@ -71,7 +71,7 @@
     {
       "row": "dungeon/func_80D3F268",
       "home": "dungeon/func_80D3F268",
-      "tu": "src/dungeon/monster/u_boat/update_actor_action_transition.c",
+      "tu": "src/dungeon/monster/u_boat/update_u_boat_parent_motion.c",
       "foff": "0xd5f268",
       "vma": "0x80174a68",
       "size": 240

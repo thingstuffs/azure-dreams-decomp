@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_80EF76D8",
-      "tu": "src/dungeon/effect/mesh/queue_projected_mesh_points_and_texture_packets.c",
+      "tu": "src/dungeon/monster/common/queue_projected_points_with_additive_blend.c",
       "home": "dungeon/func_800D1194",
       "foff": "0xF176D8",
       "vma": "0x80158ED8",

@@ -63,7 +63,7 @@
     },
     {
       "row": "dungeon/func_810960F8",
-      "tu": "src/dungeon/monster/nyuel/update_actor_movement_and_tile_position.c",
+      "tu": "src/dungeon/monster/common/choose_monster_move_reaiming_while_pending.c",
       "home": "dungeon/func_80B97C10",
       "foff": "0x10B60F8",
       "vma": "0x8015F8F8",
@@ -75,7 +75,7 @@
     },
     {
       "row": "dungeon/func_81096840",
-      "tu": "src/dungeon/monster/golem/initialize_directional_action_state.c",
+      "tu": "src/dungeon/monster/golem/begin_golem_hop_to_tile.c",
       "home": "dungeon/func_81084840",
       "foff": "0x10B6840",
       "vma": "0x80160040",
@@ -87,7 +87,7 @@
     },
     {
       "row": "dungeon/func_81096850",
-      "tu": "src/dungeon/monster/golem/actor_action_display_g00034.c",
+      "tu": "src/dungeon/monster/golem/golem_front_attack.c",
       "home": "dungeon/func_81084850",
       "foff": "0x10B6850",
       "vma": "0x80160050",
@@ -99,7 +99,7 @@
     },
     {
       "row": "dungeon/func_81096A18",
-      "tu": "src/dungeon/monster/golem/actor_action_display_g00034.c",
+      "tu": "src/dungeon/monster/golem/golem_front_attack.c",
       "home": "dungeon/func_81084A18",
       "foff": "0x10B6A18",
       "vma": "0x80160218",
@@ -111,7 +111,7 @@
     },
     {
       "row": "dungeon/func_81096B34",
-      "tu": "src/dungeon/monster/golem/advance_timed_directional_reset.c",
+      "tu": "src/dungeon/monster/golem/begin_golem_idle_pose_after_delay.c",
       "home": "dungeon/func_81084B34",
       "foff": "0x10B6B34",
       "vma": "0x80160334",
@@ -147,7 +147,7 @@
     },
     {
       "row": "dungeon/func_81096FD8",
-      "tu": "src/dungeon/monster/hikewne/relink_hikewne_path.c",
+      "tu": "src/dungeon/monster/common/resolve_monster_turn_choice.c",
       "home": "dungeon/func_80976E28",
       "foff": "0x10B6FD8",
       "vma": "0x801607D8",
@@ -159,7 +159,7 @@
     },
     {
       "row": "dungeon/func_8109711C",
-      "tu": "src/dungeon/monster/golem/finish_successful_actor_action.c",
+      "tu": "src/dungeon/monster/golem/finish_golem_tile_move.c",
       "home": "dungeon/func_8108511C",
       "foff": "0x10B711C",
       "vma": "0x8016091C",
@@ -201,7 +201,7 @@
     },
     {
       "row": "dungeon/func_81097508",
-      "tu": "src/dungeon/monster/golem/advance_actor_height_arc.c",
+      "tu": "src/dungeon/monster/golem/update_golem_jump_attack.c",
       "home": "dungeon/func_81085508",
       "foff": "0x10b7508",
       "vma": "0x80160d08",
@@ -263,7 +263,7 @@
     },
     {
       "row": "dungeon/func_810980B4",
-      "tu": "src/dungeon/monster/golem/advance_actor_item_use_sequence.c",
+      "tu": "src/dungeon/monster/golem/update_golem_spell_cast.c",
       "home": "dungeon/func_810860B4",
       "foff": "0x10B80B4",
       "vma": "0x801618B4",
@@ -275,7 +275,7 @@
     },
     {
       "row": "dungeon/func_81098588",
-      "tu": "src/dungeon/monster/nyuel/update_decaying_movement_and_alignment.c",
+      "tu": "src/dungeon/monster/common/update_monster_recoil_fast.c",
       "home": "dungeon/func_80B995B4",
       "foff": "0x10B8588",
       "vma": "0x80161D88",
@@ -287,7 +287,7 @@
     },
     {
       "row": "dungeon/func_81098878",
-      "tu": "src/dungeon/actor/forward_actor_defeat_removal.c",
+      "tu": "src/dungeon/monster/common/forward_actor_defeat_removal.c",
       "home": "dungeon/func_8097DD68",
       "foff": "0x10B8878",
       "vma": "0x80162078",
@@ -296,7 +296,7 @@
     },
     {
       "row": "dungeon/func_81098898",
-      "tu": "src/dungeon/effect/state/update_hop_and_shrink_callback.c",
+      "tu": "src/dungeon/monster/common/update_hop_and_shrink_callback.c",
       "home": "dungeon/func_800AD90C",
       "foff": "0x10B8898",
       "vma": "0x80162098",
@@ -315,7 +315,7 @@
     },
     {
       "row": "dungeon/func_810988B8",
-      "tu": "src/dungeon/effect/advance_actor_removal_callback.c",
+      "tu": "src/dungeon/monster/common/advance_actor_removal_callback.c",
       "home": "dungeon/func_800AD92C",
       "foff": "0x10B88B8",
       "vma": "0x801620B8",
@@ -369,7 +369,7 @@
     },
     {
       "row": "dungeon/func_81098E98",
-      "tu": "src/dungeon/monster/kewne/update_kewne_parent_motion.c",
+      "tu": "src/dungeon/monster/common/update_carried_monster.c",
       "home": "dungeon/func_809A2D74",
       "foff": "0x10B8E98",
       "vma": "0x80162698",
@@ -445,7 +445,7 @@
     },
     {
       "row": "dungeon/func_810990DC",
-      "tu": "src/dungeon/monster/golem/update_directional_transition_state.c",
+      "tu": "src/dungeon/monster/golem/update_golem_idle_pose.c",
       "home": "dungeon/func_810870DC",
       "foff": "0x10B90DC",
       "vma": "0x801628DC",
@@ -457,7 +457,7 @@
     },
     {
       "row": "dungeon/func_81099200",
-      "tu": "src/dungeon/monster/golem/remove_golem_effect_after_animation.c",
+      "tu": "src/dungeon/effect/sprite/retire_finished_sprite_effect.c",
       "home": "dungeon/func_81087200",
       "foff": "0x10B9200",
       "vma": "0x80162A00",
@@ -494,7 +494,7 @@
     },
     {
       "row": "dungeon/func_81099524",
-      "tu": "src/dungeon/monster/golem/update_copied_render_object.c",
+      "tu": "src/dungeon/monster/golem/update_golem_charge_sprite.c",
       "home": "dungeon/func_81087524",
       "foff": "0x10B9524",
       "vma": "0x80162D24",
@@ -506,7 +506,7 @@
     },
     {
       "row": "dungeon/func_810996B4",
-      "tu": "src/dungeon/monster/golem/create_copied_render_object.c",
+      "tu": "src/dungeon/monster/golem/create_golem_charge_sprite.c",
       "home": "dungeon/func_810876B4",
       "foff": "0x10B96B4",
       "vma": "0x80162EB4",
@@ -518,7 +518,7 @@
     },
     {
       "row": "dungeon/func_81099818",
-      "tu": "src/dungeon/monster/golem/update_line_effect_toward_target.c",
+      "tu": "src/dungeon/monster/golem/update_golem_punch_line_and_damage.c",
       "home": "dungeon/func_81087818",
       "foff": "0x10b9818",
       "vma": "0x80163018",
@@ -542,7 +542,7 @@
     },
     {
       "row": "dungeon/func_8109A09C",
-      "tu": "src/dungeon/monster/golem/create_randomized_offset_object.c",
+      "tu": "src/dungeon/monster/golem/create_golem_punch_line_effect.c",
       "home": "dungeon/func_8108809C",
       "foff": "0x10ba09c",
       "vma": "0x8016389c",
@@ -582,7 +582,7 @@
     },
     {
       "row": "dungeon/func_8109A6D4",
-      "tu": "src/dungeon/monster/golem/consume_pending_flag.c",
+      "tu": "src/dungeon/monster/golem/consume_golem_charge.c",
       "home": "dungeon/func_810886D4",
       "foff": "0x10BA6D4",
       "vma": "0x80163ED4",

@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_7FFE7BE8",
-      "tu": "src/dungeon/effect/particle/initialize_source_position_object.c",
+      "tu": "src/dungeon/effect/particle/initialize_emitter_colored_particle.c",
       "home": "dungeon/func_7FFE7BE8",
       "foff": "0x7be8",
       "vma": "0x7ffe7be8",

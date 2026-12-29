@@ -9,7 +9,7 @@
     {
       "row": "town/func_80330650",
       "home": "town/func_80330650",
-      "tu": "src/town/player/invoke_callback_c.c",
+      "tu": "src/town/scene/common/service/start_town_sequence_fade.c",
       "foff": "0x2b0650",
       "vma": "0x8001ae50",
       "size": 60,

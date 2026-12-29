@@ -18,7 +18,7 @@ the module at `+3E5000`), opcode `0x15` at `+415A3C` calls `0x800161BA`. That ad
 the module image at `0x80016000`, below the replaceable event buffer, so it is file offset
 `+3E51BA`, not a byte of any event file. The routine there sets flag 22 (`0x0C`), calls service 121
 (`0x2E`) and returns (`0x16`); `into_dn_door_jobs` in
-[`src/town/map/door.c`](../../src/town/map/door.c) clears flag 22 when it prepares the first
+[`src/town/map/door/entry_and_transitions.c`](../../src/town/map/door/entry_and_transitions.c) clears flag 22 when it prepares the first
 dungeon floor.
 
 - [1. Two layers](#1-two-layers)
@@ -45,7 +45,7 @@ call table (section 5). The list of modules, their file offsets and entry points
 
 **The byte-code interpreter.** Dialogue and the logic around it (which line to say, menus, flag
 checks, money checks, camera moves between lines) are byte-code scripts run by the interpreter in the
-resident executable, [`interpret_script_opcodes`](../../src/engine/script/vm/script_interpreter.c),
+resident executable, [`interpret_script_opcodes`](../../src/engine/script/vm/interpret_script_opcodes.c),
 through an 89-slot handler table at `0x8006AA90`. The opcode numbers and handler names are the
 [`enum ScriptOpcode`](../../include/engine/script/opcodes.h); the handlers are in
 [`src/engine/script/`](../../src/engine/script/) and [`src/engine/script/vm/`](../../src/engine/script/vm/).
@@ -160,7 +160,7 @@ the same `F_*` values the compiled modules test, so the names in
 
 ## 4. Opcode reference
 
-Names are the handler names from [`opcodes.h`](../../include/engine/script/opcodes.h) and the [handler table](../../src/engine/script/vm/script_interpreter.c) (drop `script_` for a
+Names are the handler names from [`opcodes.h`](../../include/engine/script/opcodes.h) and the [handler table](../../src/engine/script/vm/interpret_script_opcodes.c) (drop `script_` for a
 mnemonic). Operands are listed in script order.
 
 ### Text and the message window
@@ -311,10 +311,10 @@ mnemonic). Operands are listed in script order.
 for choice prompts), then Kewne, Guy and the rest of the cast. When a `0x0F` actor command precedes
 the page, the two numbers usually agree. First the byte decides about the CD stream: a page without
 a speaker leaves it alone, a prompt of the player fades it out, every other speaker stops it. Then
-[`read_message_camera_target_and_cue_param`](../../src/engine/message/read_message_byte.c) stores it in
+[`read_message_camera_target_and_cue_param`](../../src/engine/message/read_message_camera_target_and_cue_param.c) stores it in
 `speaker_id` of the script controller. It is used from there:
 
-- [`display_speaker_name_plate`](../../src/engine/window/grow_window_extent.c) draws the name on the
+- [`display_speaker_name_plate`](../../src/engine/window/message/display_speaker_name_plate.c) draws the name on the
   name plate; with 0 it does nothing. `get_speaker_name` takes the name from entry `n` of
   `speaker_name_table` at `0x8006AC5C` (entry 1 is at `0x8006AC60`). The player and
   Kewne, and Mia until the flag `Ft_mia_new` is set, get their names from elsewhere.
@@ -485,7 +485,7 @@ on a multiple of four.
   [`initialize_town_resource_context`](../../src/town/menu/window.c) fills in the pointer
   and starts it. Its C routine sets the scene up. It can also store the address of an
   opening script in `default_script`; that one is started as the last step
-  ([an example in the restaurant](../../src/town/scene/restaurant/init_entry_pointers.c)).
+  ([an example in the restaurant](../../src/town/scene/restaurant/init_restaurant_entries_and_default_script.c)).
 - The **talk script** runs when the player talks to someone, unless what Koh carries
   gets an answer of its own. The module gives the persons that it places the
   offset `0x10`
@@ -509,7 +509,7 @@ A module and its scripts work together:
   functions that move people, give items, start a minigame or return a value in `v15` for the script
   to branch on.
 - Both sides share the **flags**: a module tests a flag directly (for example with
-  [`test_event_flag_bit`](../../src/town/scene/draft/test_object_bitmap_bit.c)), a script sets it
+  [`test_event_flag_bit`](../../src/town/scene/common/flag_pairs/test_event_flag_bit.c)), a script sets it
   with `0x0C`. `S_flgtst` is no such test: it was made to start a draft
   scene, and in the released game it cannot work.
 
@@ -615,12 +615,12 @@ These are in the shipped code; the decompiled C keeps them and says so in commen
 - **`0x4E` and `0x50` store through one byte.** The pointer-table stores read only the first byte of
   the table entry as the store address (`lbu`), where the matching loads `0x4D` / `0x4F` assemble all
   four. A script using them would write to a low address. No shipped script does.
-  ([`0x4E`](../../src/engine/script/opcode_78_store_word_indirect_immediate.c),
-  [`0x50`](../../src/engine/script/opcode_80_store_word_indirect_indexed.c))
+  ([`0x4E`](../../src/engine/script/vm/script_store_indirect.c),
+  [`0x50`](../../src/engine/script/vm/script_store_indirect_by_variable.c))
 - **`0x25` reads its call number back as signed.** The handler stores the number and the polling
   action reads it with a signed load, so numbers `0x80`-`0xFF` would index before the start of the
   table. No script on the disc does this: only the Japanese drafts use the opcode, with numbers
-  from 0 to 7. ([source](../../src/engine/script/opcode_37_read_handler_arg.c))
+  from 0 to 7. ([source](../../src/engine/script/script_poll_service.c))
 - **Duplicate opcodes.** `0x44` repeats `0x33`, `0x45` repeats `0x34`, `0x46` repeats `0x36`, and
   `0x37` is `0x33` with its operands swapped. The second copies are rarely or never used.
 - **Slot `0x58`** holds `dispatch_town_transition`, a function that game code also calls directly; it
@@ -647,13 +647,13 @@ These are in the shipped code; the decompiled C keeps them and says so in commen
 
 | Topic | Source |
 | --- | --- |
-| Interpreter loop and byte format | [`script_interpreter.c`](../../src/engine/script/vm/script_interpreter.c) |
+| Interpreter loop and byte format | [`interpret_script_opcodes.c`](../../src/engine/script/vm/interpret_script_opcodes.c) |
 | Opcode enum and names | [`include/engine/script/opcodes.h`](../../include/engine/script/opcodes.h) |
 | Opcode handlers | [`src/engine/script/`](../../src/engine/script/), [`src/engine/script/vm/`](../../src/engine/script/vm/) |
 | Starting scripts | [`start_script.c`](../../src/engine/script/start_script.c), [`call_script.c`](../../src/engine/script/call_script.c), [`set_script_address.c`](../../src/engine/script/set_script_address.c) |
-| Numbered calls and calls by address | [`vm_op_call_function_table.c`](../../src/engine/script/vm/vm_op_call_function_table.c) (`0x2E`), [`vm_op_call_absolute_function.c`](../../src/engine/script/vm/vm_op_call_absolute_function.c) (`0x4C`) |
-| System variables | [`vm_op_load_table_pointer_value.c`](../../src/engine/script/vm/vm_op_load_table_pointer_value.c), [`vm_op_store_table_pointer_value.c`](../../src/engine/script/vm/vm_op_store_table_pointer_value.c) |
-| Page start and sound modes | [`vm_op_install_terminator_action.c`](../../src/engine/script/vm/vm_op_install_terminator_action.c), [`select_message_wait_handler.c`](../../src/engine/message/select_message_wait_handler.c), [`entry_sd_call.c`](../../src/engine/message/entry_sd_call.c) |
+| Numbered calls and calls by address | [`script_call_service.c`](../../src/engine/script/vm/script_call_service.c) (`0x2E`), [`script_call_native.c`](../../src/engine/script/vm/script_call_native.c) (`0x4C`) |
+| System variables | [`script_load_system_variable.c`](../../src/engine/script/vm/script_load_system_variable.c), [`script_store_system_variable.c`](../../src/engine/script/vm/script_store_system_variable.c) |
+| Page start and sound modes | [`script_page_break.c`](../../src/engine/script/vm/script_page_break.c), [`select_message_wait_handler.c`](../../src/engine/message/select_message_wait_handler.c), [`fade_or_stop_cd_by_message_mode.c`](../../src/engine/message/fade_or_stop_cd_by_message_mode.c) |
 | Developer symbols | [`script_symbols.h`](../../include/script_symbols.h), [`script_symbols.tsv`](../evidence/script_symbols.tsv), [`EVIDENCE.md`](../EVIDENCE.md#names-present-on-the-disc) |
 | Call table research | [`script_call_table_20260908.md`](../evidence/script_call_table_20260908.md) |
 | Scene modules | [`town_script_modules.json`](../evidence/town_script_modules.json), [town guide](town.md), [engine guide](engine.md) |

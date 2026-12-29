@@ -22,7 +22,7 @@ both channels and requests information for the selected one.
 | `src/frontend/card/`, `src/frontend/settings/` | Card menus and settings, also MAIN code; read the [frontend guide](frontend.md) |
 
 To understand the operation state machine, start at
-[`card_boot_start_load_after_clear`](../../src/frontend/libcard/state/card_boot_poll_state_two_transition.c): it
+[`card_boot_start_load_after_clear`](../../src/frontend/libcard/state/card_boot_start_load_after_clear.c): it
 checks operation state 2, starts the load of the selected channel and either resets to state
 0 with result 5 or advances to state 3. The surrounding prototypes are in
 [`include/main.h`](../../include/main.h); the cohort's callback and storage

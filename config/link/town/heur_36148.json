@@ -9,7 +9,7 @@
  "entries": [
   {
    "row": "town/func_80036148",
-   "tu": "src/town/system/actor_display_resource.c",
+   "tu": "src/town/shop/item_menu/item_menu_child_creation.c",
    "home": "town/func_800B2A38",
    "foff": "0x36148",
    "vma": "0x800b38a8",

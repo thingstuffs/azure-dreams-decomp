@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_812CAD10",
-      "tu": "src/dungeon/monster/kewne/advance_actor_path_and_facing.c",
+      "tu": "src/dungeon/monster/common/advance_actor_path_and_facing.c",
       "home": "dungeon/func_8099FE9C",
       "foff": "0x12ead10",
       "vma": "0x8014e510",
@@ -45,7 +45,7 @@
     },
     {
       "row": "dungeon/func_812CBC08",
-      "tu": "src/dungeon/monster/kewne_uncached/update_jump_movement_and_landing.c",
+      "tu": "src/dungeon/monster/kewne_uncached/advance_kewne_uncached_trail_attack.c",
       "home": "dungeon/func_812A7C08",
       "foff": "0x12ebc08",
       "vma": "0x8014f408",
@@ -72,7 +72,7 @@
     },
     {
       "row": "dungeon/func_812CC130",
-      "tu": "src/dungeon/monster/kewne_uncached/update_staged_movement_height_and_animation.c",
+      "tu": "src/dungeon/monster/kewne_uncached/advance_kewne_uncached_ellipse_attack.c",
       "home": "dungeon/func_812A8130",
       "foff": "0x12ec130",
       "vma": "0x8014f930",
@@ -98,7 +98,7 @@
     },
     {
       "row": "dungeon/func_812CD0B0",
-      "tu": "src/dungeon/actor/forward_actor_defeat_removal.c",
+      "tu": "src/dungeon/monster/common/forward_actor_defeat_removal.c",
       "home": "dungeon/func_8097DD68",
       "foff": "0x12ED0B0",
       "vma": "0x801508B0",

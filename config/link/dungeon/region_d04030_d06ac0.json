@@ -110,7 +110,7 @@
     {
       "row": "dungeon/func_80CE6828",
       "home": "dungeon/func_80CC2828",
-      "tu": "src/dungeon/monster/pulunpa/advance_actor_transition_state.c",
+      "tu": "src/dungeon/monster/pulunpa/update_pulunpa_familiar_takeover.c",
       "foff": "0xd06828",
       "vma": "0x80152028",
       "size": 664,

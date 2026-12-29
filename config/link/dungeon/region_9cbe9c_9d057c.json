@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_809ABE9C",
-      "tu": "src/dungeon/monster/kewne/advance_actor_path_and_facing.c",
+      "tu": "src/dungeon/monster/common/advance_actor_path_and_facing.c",
       "home": "dungeon/func_8099FE9C",
       "foff": "0x9cbe9c",
       "vma": "0x8016569c",
@@ -81,7 +81,7 @@
     {
       "row": "dungeon/func_809ADD60",
       "home": "dungeon/func_809A1D60",
-      "tu": "src/dungeon/monster/kewne/advance_item_action_and_cleanup.c",
+      "tu": "src/dungeon/monster/kewne/update_kewne_spell_cast.c",
       "foff": "0x9cdd60",
       "vma": "0x80167560",
       "size": 1400,

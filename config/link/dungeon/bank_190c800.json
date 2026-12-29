@@ -18,7 +18,7 @@
     {
       "row": "dungeon/func_818EDDB4",
       "home": "dungeon/func_818EDDB4",
-      "tu": "src/dungeon/effect/update_pulsing_orb_spell.c",
+      "tu": "src/dungeon/spell/lasleep/update_lasleep_spell.c",
       "foff": "0x190ddb4",
       "vma": "0x800255b4",
       "size": 3628,

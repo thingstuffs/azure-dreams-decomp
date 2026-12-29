@@ -10,7 +10,7 @@
     {
       "row": "dungeon/func_81887B40",
       "home": "dungeon/func_81887B40",
-      "tu": "src/dungeon/effect/sprite/create_radial_effect_from_source.c",
+      "tu": "src/dungeon/spell/demirror.c",
       "foff": "0x18a7b40",
       "vma": "0x80025340",
       "size": 860

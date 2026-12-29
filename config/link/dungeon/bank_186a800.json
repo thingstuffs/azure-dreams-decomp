@@ -10,7 +10,7 @@
     {
       "row": "dungeon/D_8184A800",
       "home": "dungeon/D_8184A800",
-      "tu": "src/dungeon/effect/orbit_burst_bank_header.c",
+      "tu": "src/dungeon/spell/rise/rise_bank_header.c",
       "foff": "0x186a800",
       "vma": "0x80024000",
       "size": 8,
@@ -19,7 +19,7 @@
     {
       "row": "dungeon/func_8184A848",
       "home": "dungeon/func_8184A848",
-      "tu": "src/dungeon/effect/motion/advance_random_rotation_flight_sprite.c",
+      "tu": "src/dungeon/spell/rise/advance_sprite_random_number_of_frames.c",
       "foff": "0x186a848",
       "vma": "0x80024048",
       "size": 232,
@@ -27,7 +27,7 @@
     },
     {
       "row": "dungeon/func_8184AB74",
-      "tu": "src/dungeon/monster/golem/remove_golem_effect_after_animation.c",
+      "tu": "src/dungeon/effect/sprite/retire_finished_sprite_effect.c",
       "home": "dungeon/func_81087200",
       "foff": "0x186AB74",
       "vma": "0x80024374",
@@ -40,7 +40,7 @@
     {
       "row": "dungeon/func_8184ABE0",
       "home": "dungeon/func_8184ABE0",
-      "tu": "src/dungeon/effect/motion/create_effect_sprite_at.c",
+      "tu": "src/dungeon/spell/rise/create_effect_sprite_at.c",
       "foff": "0x186abe0",
       "vma": "0x800243e0",
       "size": 196
@@ -48,7 +48,7 @@
     {
       "row": "dungeon/func_8184B890",
       "home": "dungeon/func_8184B890",
-      "tu": "src/dungeon/effect/update_orbit_burst_spell.c",
+      "tu": "src/dungeon/spell/rise/update_rise_spell.c",
       "foff": "0x186b890",
       "vma": "0x80025090",
       "size": 2836,

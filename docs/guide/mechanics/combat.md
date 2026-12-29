@@ -38,8 +38,8 @@ There is no universal accuracy percentage in this function.
 ## Physical damage
 
 Verified by reading
-[`get_clamped_attack_bonus`](../../../src/dungeon/player/get_clamped_adjusted_value.c),
-[`get_clamped_defense_bonus`](../../../src/dungeon/actor/get_shield_defense_bonus.c),
+[`get_clamped_attack_bonus`](../../../src/dungeon/actor/get_clamped_attack_bonus.c),
+[`get_clamped_defense_bonus`](../../../src/dungeon/actor/get_clamped_defense_bonus.c),
 `prepare_directional_attack` and `resolve_attack_damage_and_effects`.
 For a hit, before elements and height:
 
@@ -87,10 +87,10 @@ intermediate attack, defense and HP delta in 16-bit fields. Critical therefore
 scales the post-defense delta, with rounding, rather than multiplying the
 initial attack by 1.5. Damage guard makes the damage display zero and suppresses
 negative HP application in
-[`apply_actor_hp_delta`](../../../src/dungeon/actor/apply_clamped_actor_value_delta.c).
+[`apply_actor_hp_delta`](../../../src/dungeon/actor/apply_actor_hp_delta.c).
 
 The extra eighths are limited by
-[`count_familiars_for_strength_talent`](../../../src/dungeon/actor/object/count_occupied_entity_slots.c):
+[`count_familiars_for_strength_talent`](../../../src/dungeon/player/count_familiars_for_strength_talent.c):
 it only counts for the player and tests the player's talent word for each
 occupied familiar slot. It does not successfully implement the familiar's
 advertised Strength increased bonus; see
@@ -149,7 +149,7 @@ cover every special effect's independently supplied damage or HP delta.
 Verified by reading
 [`set_or_clear_actor_status_slot` and `advance_status_timers`](../../../src/dungeon/actor/ability_eligibility.c),
 [`get_entity_effect_value`](../../../src/engine/entity/get_entity_effect_value.c),
-[`apply_actor_status_effect`](../../../src/dungeon/actor/object/apply_entity_action_flags.c)
+[`apply_actor_status_effect`](../../../src/dungeon/actor/state/apply_actor_status_effect.c)
 and [`apply_entity_effects`](../../../src/engine/entity/apply_entity_effects.c).
 Actors have four signed-byte ID/value pairs beginning at +0x2c.
 
@@ -189,9 +189,9 @@ example, from Noise's flute, a trap or the Seal Wand.
 
 | Spell | Works on | Counter | Turns that pass |
 | --- | --- | ---: | ---: |
-| LaBind ([source](../../../src/dungeon/effect/particle/advance_target_growth_and_fade.c)) | wind only | 2 | 1 |
-| LeBind ([source](../../../src/dungeon/effect/directional_actor.c)) | fire only | 2 | 1 |
-| LoBind ([source](../../../src/dungeon/effect/particle/update_directional_actor_effect.c)) | every element | 4 | 3 |
+| LaBind ([source](../../../src/dungeon/spell/labind/update_labind_spell.c)) | wind only | 2 | 1 |
+| LeBind ([source](../../../src/dungeon/spell/lebind/paralysis_and_spiraling_sprites.c)) | fire only | 2 | 1 |
+| LoBind ([source](../../../src/dungeon/spell/lobind/update_lobind_spell.c)) | every element | 4 | 3 |
 
 LaBind and LeBind do nothing at all to a creature of another element, and no
 message says so. The elements and the turns were also watched, with spells cast by a

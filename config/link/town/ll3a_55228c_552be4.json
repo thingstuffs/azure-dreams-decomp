@@ -26,7 +26,7 @@
     {
       "row": "town/func_805D240C",
       "home": "town/func_805D240C",
-      "tu": "src/town/scene/restaurant/process_entry_and_clear_cell_code.c",
+      "tu": "src/town/scene/restaurant/apply_flagged_choice_and_reset_progress.c",
       "foff": "0x0055240C",
       "vma": "0x8001640C",
       "size": 116
@@ -88,7 +88,7 @@
     {
       "row": "town/func_805D25F8",
       "home": "town/func_805D240C",
-      "tu": "src/town/scene/restaurant/process_entry_and_clear_cell_code.c",
+      "tu": "src/town/scene/restaurant/apply_flagged_choice_and_reset_progress.c",
       "foff": "0x005525F8",
       "vma": "0x800165F8",
       "size": 116,

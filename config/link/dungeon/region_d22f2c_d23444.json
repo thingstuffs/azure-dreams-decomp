@@ -10,7 +10,7 @@
     {
       "row": "dungeon/func_80D02F2C",
       "home": "dungeon/func_80CEAF2C",
-      "tu": "src/dungeon/monster/troll/advance_actor_targeted_action.c",
+      "tu": "src/dungeon/monster/troll/update_troll_spell_cast.c",
       "foff": "0xd22f2c",
       "vma": "0x8015C72C",
       "size": 1304,

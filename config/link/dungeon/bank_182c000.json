@@ -10,7 +10,7 @@
     {
       "row": "dungeon/func_8180C34C",
       "home": "dungeon/func_8180C34C",
-      "tu": "src/dungeon/player/begin_targeted_player_action.c",
+      "tu": "src/dungeon/fusion/begin_player_familiar_fusion.c",
       "foff": "0x182c34c",
       "vma": "0x8002534c",
       "size": 116,

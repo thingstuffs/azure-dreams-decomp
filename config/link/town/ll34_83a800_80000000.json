@@ -13,7 +13,7 @@
   "entries": [
     {
       "row": "town/func_808BAEC4",
-      "tu": "src/town/devkit/print_scene_sequence_number_sno.c",
+      "tu": "src/town/devkit/print_selection_trace.c",
       "home": "town/func_808B7D44",
       "foff": "0x83AEC4",
       "vma": "0x800006C4",
@@ -99,7 +99,7 @@
     },
     {
       "row": "town/func_808BB238",
-      "tu": "src/town/devkit/dispatch_first_rejected_entry.c",
+      "tu": "src/town/devkit/dispatch_first_clear_flag_row.c",
       "home": "town/func_8088134C",
       "foff": "0x83B238",
       "vma": "0x80000A38",
@@ -126,7 +126,7 @@
     {
       "row": "town/func_808BB310",
       "home": "town/func_80881424",
-      "tu": "src/town/devkit/reset_cursor_and_redraw_list.c",
+      "tu": "src/town/devkit/reset_devkit_cursor_and_prepare_list.c",
       "foff": "0x83b310",
       "vma": "0x80000b10",
       "size": 84,
@@ -142,7 +142,7 @@
     },
     {
       "row": "town/func_808BB364",
-      "tu": "src/town/devkit/get_table_entry_plus_global.c",
+      "tu": "src/town/devkit/propagate_flag_pair_and_get_entry_address.c",
       "home": "town/func_808BB364",
       "foff": "0x83B364",
       "vma": "0x80000B64",
@@ -205,7 +205,7 @@
     },
     {
       "row": "town/func_808BB5C8",
-      "tu": "src/town/devkit/scale_stored_value_and_base.c",
+      "tu": "src/town/devkit/scale_index_and_add_offset.c",
       "home": "town/func_80878A54",
       "foff": "0x83B5C8",
       "vma": "0x80000DC8",
@@ -219,7 +219,7 @@
     {
       "row": "town/func_808BB5EC",
       "home": "town/func_808BB5EC",
-      "tu": "src/town/devkit/setup_data_and_resolve_record_indices.c",
+      "tu": "src/town/devkit/bind_setup_scene_rows_and_remap_ids.c",
       "foff": "0x83b5ec",
       "vma": "0x80000dec",
       "size": 236,

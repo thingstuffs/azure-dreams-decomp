@@ -72,7 +72,7 @@
     },
     {
       "row": "town/func_8067F52C",
-      "tu": "src/town/scene/common/service/run_scene_service_218_g.c",
+      "tu": "src/town/scene/common/service/change_map_to_town_scene.c",
       "home": "town/func_806C50F8",
       "foff": "0x5FF52C",
       "vma": "0x8001652c",
@@ -85,7 +85,7 @@
     },
     {
       "row": "town/func_8067F564",
-      "tu": "src/town/shop/check_shop_value_threshold.c",
+      "tu": "src/town/scene/common/check_player_y_threshold.c",
       "home": "town/func_8067F564",
       "foff": "0x5FF564",
       "vma": "0x80016564",

@@ -34,7 +34,7 @@ and a picture that starts at the top line instead of 15 lines lower (16 is asked
 | Location | Responsibility and reading entry point |
 | --- | --- |
 | `src/engine/movie/`, `src/engine/scene/` | [`town_movie_exe`](../../src/engine/movie/town_movie_exe.c) records sector and control values; [`play_scene_movie`](../../src/engine/scene/play_scene_movie.c) plays the movie of a dispatch entry and goes on to the next |
-| `src/ovmovie/game_movie_playback_g01063.c` | The player: [`play_selected_movie_and_restore_display`, `play_movie_stream`](../../src/ovmovie/game_movie_playback_g01063.c) and their helpers. Types and declarations are in [`movie_player.h`](../../include/ovmovie/movie_player.h) |
+| `src/ovmovie/movie_player.c` | The player: [`play_selected_movie_and_restore_display`, `play_movie_stream`](../../src/ovmovie/movie_player.c) and their helpers. Types and declarations are in [`movie_player.h`](../../include/ovmovie/movie_player.h) |
 | [`include/sdk/libpress.h`](../../include/sdk/libpress.h) | Sony's decoder library: `DecDCTReset`, `DecDCTin`, `DecDCTout` and `DecDCTvlc`. It is [library code](../evidence/ovmovie_libpress.md) and has no C here |
 
 The player's file is called original on weak evidence: its routines stand
@@ -68,12 +68,12 @@ shape buttons, newly pressed. An opened lid ends the movie too.
 
 The type-4 branch of
 [`load_scene_resource_group`](../../src/engine/scene/load_scene_resource_group.c)
-calls [`load_movie_overlay_once`](../../src/engine/scene/load_shared_resource_once.c)
+calls [`load_movie_overlay_once`](../../src/engine/movie/load_movie_overlay_once.c)
 and selects movie sector/control data. The latter queues the shared descriptor
 once and marks it loaded after draining the CD queue. Inside playback,
 `start_movie_cd_read` moves the drive to the first sector and starts the
 stream in the
-[game file](../../src/ovmovie/game_movie_playback_g01063.c).
+[game file](../../src/ovmovie/movie_player.c).
 
 These branches distinguish preparing the shared resource from starting the
 movie stream. For the OVMOVIE load image and imported-byte accounting, use

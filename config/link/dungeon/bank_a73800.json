@@ -51,7 +51,7 @@
     },
     {
       "row": "dungeon/func_80A54D50",
-      "tu": "src/dungeon/monster/hikewne/relink_hikewne_path.c",
+      "tu": "src/dungeon/monster/common/resolve_monster_turn_choice.c",
       "home": "dungeon/func_80976E28",
       "foff": "0xA74D50",
       "vma": "0x80166550",
@@ -59,7 +59,7 @@
     },
     {
       "row": "dungeon/func_80A54E94",
-      "tu": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
+      "tu": "src/dungeon/monster/common/walk_hovering_monster_to_tile.c",
       "home": "dungeon/func_80976F6C",
       "foff": "0xA74E94",
       "vma": "0x80166694",
@@ -116,7 +116,7 @@
     },
     {
       "row": "dungeon/func_80A55C58",
-      "tu": "src/dungeon/effect/advance_actor_removal_callback.c",
+      "tu": "src/dungeon/monster/common/advance_actor_removal_callback.c",
       "home": "dungeon/func_800AD92C",
       "foff": "0xA75C58",
       "vma": "0x80167458",
@@ -148,7 +148,7 @@
     },
     {
       "row": "dungeon/func_80A56434",
-      "tu": "src/dungeon/monster/kewne/update_kewne_parent_motion.c",
+      "tu": "src/dungeon/monster/common/update_carried_monster.c",
       "home": "dungeon/func_809A2D74",
       "foff": "0xA76434",
       "vma": "0x80167C34",
@@ -191,7 +191,7 @@
     },
     {
       "row": "dungeon/func_80A56608",
-      "tu": "src/dungeon/monster/kid/project_kid_sprite_chain.c",
+      "tu": "src/dungeon/monster/common/project_replacement_sprite_chain.c",
       "home": "dungeon/func_809F6D74",
       "foff": "0xA76608",
       "vma": "0x80167E08",
@@ -199,7 +199,7 @@
     },
     {
       "row": "dungeon/func_80A5709C",
-      "tu": "src/dungeon/effect/shade/draw_linked_depth_sliced_quads.c",
+      "tu": "src/dungeon/monster/common/draw_linked_effect_quads.c",
       "home": "dungeon/func_800D1050",
       "foff": "0xA7709C",
       "vma": "0x8016889C",
@@ -215,7 +215,7 @@
     },
     {
       "row": "dungeon/func_80A57868",
-      "tu": "src/dungeon/monster/kid/wait_for_kid_action_slot.c",
+      "tu": "src/dungeon/monster/common/wait_to_begin_monster_replacement.c",
       "home": "dungeon/func_809F7148",
       "foff": "0xA77868",
       "vma": "0x80169068",

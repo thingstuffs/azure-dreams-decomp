@@ -10,7 +10,7 @@
     {
       "row": "town/func_809531C8",
       "home": "town/func_808166F4",
-      "tu": "src/town/minigame/object/create_scene_object_with_byte_payload.c",
+      "tu": "src/town/minigame/object/create_text_sprite_object.c",
       "foff": "0x8D31C8",
       "vma": "0x800201C8",
       "size": 148,
@@ -27,7 +27,7 @@
     },
     {
       "row": "town/func_808B408C",
-      "tu": "src/town/minigame/object/create_scene_object_with_byte_payload.c",
+      "tu": "src/town/minigame/object/create_text_sprite_object.c",
       "home": "town/func_808166F4",
       "foff": "0x8D408C",
       "vma": "0x8002108C",
@@ -44,7 +44,7 @@
     {
       "row": "town/func_80955484",
       "home": "town/func_80955484",
-      "tu": "src/town/minigame/fade_completed_keima_color.c",
+      "tu": "src/town/minigame/keima/fade_completed_race_track_color.c",
       "foff": "0x8D5484",
       "vma": "0x80022484",
       "size": 144,
@@ -53,7 +53,7 @@
     {
       "row": "town/func_809555F0",
       "home": "town/func_809555F0",
-      "tu": "src/town/minigame/remove_completed_keima_object.c",
+      "tu": "src/town/minigame/keima/remove_completed_race_track_object.c",
       "foff": "0x8D55F0",
       "vma": "0x800225F0",
       "size": 76,

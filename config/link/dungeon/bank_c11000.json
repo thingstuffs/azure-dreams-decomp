@@ -19,7 +19,7 @@
     },
     {
       "row": "dungeon/func_80BF1D74",
-      "tu": "src/dungeon/monster/death/advance_entity_path_state.c",
+      "tu": "src/dungeon/monster/common/advance_entity_path_state.c",
       "home": "dungeon/func_80BC27C8",
       "foff": "0xC11D74",
       "vma": "0x8016B574",
@@ -27,7 +27,7 @@
     },
     {
       "row": "dungeon/func_80BF1F84",
-      "tu": "src/dungeon/monster/hikewne/choose_hikewne_move.c",
+      "tu": "src/dungeon/monster/common/choose_hovering_monster_move.c",
       "home": "dungeon/func_80976434",
       "foff": "0xC11F84",
       "vma": "0x8016B784",
@@ -51,7 +51,7 @@
     },
     {
       "row": "dungeon/func_80BF29B4",
-      "tu": "src/dungeon/monster/hikewne/relink_hikewne_path.c",
+      "tu": "src/dungeon/monster/common/resolve_monster_turn_choice.c",
       "home": "dungeon/func_80976E28",
       "foff": "0xC129B4",
       "vma": "0x8016C1B4",
@@ -59,7 +59,7 @@
     },
     {
       "row": "dungeon/func_80BF2AF8",
-      "tu": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
+      "tu": "src/dungeon/monster/common/walk_hovering_monster_to_tile.c",
       "home": "dungeon/func_80976F6C",
       "foff": "0xC12AF8",
       "vma": "0x8016C2F8",
@@ -92,7 +92,7 @@
     },
     {
       "row": "dungeon/func_80BF31D8",
-      "tu": "src/dungeon/monster/hikewne/update_hikewne_recoil.c",
+      "tu": "src/dungeon/monster/common/update_monster_recoil_toward_attacker.c",
       "home": "dungeon/func_80977A94",
       "foff": "0xC131D8",
       "vma": "0x8016C9D8",
@@ -100,7 +100,7 @@
     },
     {
       "row": "dungeon/func_80BF34AC",
-      "tu": "src/dungeon/actor/forward_actor_defeat_removal.c",
+      "tu": "src/dungeon/monster/common/forward_actor_defeat_removal.c",
       "home": "dungeon/func_8097DD68",
       "foff": "0xC134AC",
       "vma": "0x8016CCAC",
@@ -109,7 +109,7 @@
     },
     {
       "row": "dungeon/func_80BF34CC",
-      "tu": "src/dungeon/monster/hikewne/update_hikewne_hop_and_shrink.c",
+      "tu": "src/dungeon/monster/common/update_hovering_monster_recall.c",
       "home": "dungeon/func_80977D88",
       "foff": "0xC134CC",
       "vma": "0x8016CCCC",
@@ -117,7 +117,7 @@
     },
     {
       "row": "dungeon/func_80BF34F8",
-      "tu": "src/dungeon/effect/advance_actor_removal_callback.c",
+      "tu": "src/dungeon/monster/common/advance_actor_removal_callback.c",
       "home": "dungeon/func_800AD92C",
       "foff": "0xC134F8",
       "vma": "0x8016CCF8",
@@ -140,7 +140,7 @@
     },
     {
       "row": "dungeon/func_80BF3550",
-      "tu": "src/dungeon/monster/kewne/update_sleeping_kewne.c",
+      "tu": "src/dungeon/monster/common/update_sleeping_hovering_monster.c",
       "home": "dungeon/func_809A2650",
       "foff": "0xC13550",
       "vma": "0x8016CD50",
@@ -148,7 +148,7 @@
     },
     {
       "row": "dungeon/func_80BF3914",
-      "tu": "src/dungeon/monster/hikewne/wait_for_hikewne_mp_recovery.c",
+      "tu": "src/dungeon/monster/common/wait_for_hovering_monster_mp.c",
       "home": "dungeon/func_809782AC",
       "foff": "0xC13914",
       "vma": "0x8016D114",
@@ -156,7 +156,7 @@
     },
     {
       "row": "dungeon/func_80BF3C68",
-      "tu": "src/dungeon/monster/kewne/update_kewne_parent_motion.c",
+      "tu": "src/dungeon/monster/common/update_carried_monster.c",
       "home": "dungeon/func_809A2D74",
       "foff": "0xC13C68",
       "vma": "0x8016D468",
@@ -224,7 +224,7 @@
     },
     {
       "row": "dungeon/func_80BF3EAC",
-      "tu": "src/dungeon/monster/kid/project_kid_sprite_chain.c",
+      "tu": "src/dungeon/monster/common/project_replacement_sprite_chain.c",
       "home": "dungeon/func_809F6D74",
       "foff": "0xC13EAC",
       "vma": "0x8016D6AC",
@@ -268,7 +268,7 @@
     },
     {
       "row": "dungeon/func_80BF42E8",
-      "tu": "src/dungeon/monster/kid/wait_for_kid_action_slot.c",
+      "tu": "src/dungeon/monster/common/wait_to_begin_monster_replacement.c",
       "home": "dungeon/func_809F7148",
       "foff": "0xC142E8",
       "vma": "0x8016DAE8",

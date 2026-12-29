@@ -9,7 +9,7 @@
     {
       "row": "dungeon/func_812A524C",
       "home": "dungeon/func_812A524C",
-      "tu": "src/dungeon/monster/kewne_uncached/create_entity_at_tile_center.c",
+      "tu": "src/dungeon/monster/kewne_uncached/kewne_tutorial_actor.c",
       "foff": "0x12c524c",
       "vma": "0x80170a4c",
       "size": 5464,

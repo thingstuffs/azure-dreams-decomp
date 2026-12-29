@@ -10,7 +10,7 @@
     {
       "row": "dungeon/func_809BD0B4",
       "home": "dungeon/func_8099F0B4",
-      "tu": "src/dungeon/monster/kewne/spawn_kewne_actor.c",
+      "tu": "src/dungeon/monster/kewne/spawn_kewne.c",
       "foff": "0x9DD0B4",
       "vma": "0x801528B4",
       "size": 480,
@@ -48,7 +48,7 @@
     },
     {
       "row": "dungeon/func_809BD8EC",
-      "tu": "src/dungeon/monster/kewne/update_actor_animation_and_behavior.c",
+      "tu": "src/dungeon/monster/kewne/dispatch_kewne_actions.c",
       "home": "dungeon/func_8099F8EC",
       "foff": "0x9DD8EC",
       "vma": "0x801530EC",
@@ -72,7 +72,7 @@
     },
     {
       "row": "dungeon/func_809BDE9C",
-      "tu": "src/dungeon/monster/kewne/advance_actor_path_and_facing.c",
+      "tu": "src/dungeon/monster/common/advance_actor_path_and_facing.c",
       "home": "dungeon/func_8099FE9C",
       "foff": "0x9dde9c",
       "vma": "0x8015369c",

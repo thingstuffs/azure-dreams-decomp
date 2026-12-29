@@ -13,7 +13,7 @@
   "entries": [
     {
       "row": "town/func_802EE3A0",
-      "tu": "src/frontend/card/build_memory_task_text.c",
+      "tu": "src/frontend/card/card_dev_build_remaining_saves_text.c",
       "home": "main/func_8001E3A0",
       "foff": "0x26E3A0",
       "vma": "0x804053a0",
@@ -50,7 +50,7 @@
     {
       "row": "town/func_802EE7B0",
       "home": "town/func_802EE7B0",
-      "tu": "src/town/menu/initialize_menu_overlay_objects.c",
+      "tu": "src/frontend/card/card_dev_initialize_slot_details.c",
       "foff": "0x26e7b0",
       "vma": "0x804057b0",
       "size": 64,
@@ -68,7 +68,7 @@
     {
       "row": "town/func_802F159C",
       "home": "main/func_8002159C",
-      "tu": "src/frontend/card/card_dev_enter_mode_second_effect.c",
+      "tu": "src/frontend/card/menu/card_dev_open_dungeon_save_chooser.c",
       "foff": "0x27159c",
       "vma": "0x8040859c",
       "size": 64,
@@ -76,7 +76,7 @@
     },
     {
       "row": "town/func_802F161C",
-      "tu": "src/frontend/libcard/libcard_query_status.c",
+      "tu": "src/frontend/card/card_dev_render_panel_hierarchy.c",
       "home": "main/func_8002161C",
       "foff": "0x27161C",
       "vma": "0x8040861c",

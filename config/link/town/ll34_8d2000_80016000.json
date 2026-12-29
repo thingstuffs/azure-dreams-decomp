@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "town/func_80952124",
-      "tu": "src/town/shop/item/item_menu_return_zero.c",
+      "tu": "src/town/shop/item_menu/item_menu_return_zero.c",
       "home": "town/func_800B0DB0",
       "foff": "0x8D2124",
       "vma": "0x80016124",
@@ -50,7 +50,7 @@
     },
     {
       "row": "town/func_80952390",
-      "tu": "src/town/scene/library_of_scenes/find_entry_by_paired_key.c",
+      "tu": "src/town/scene/library_of_scenes/find_resource_by_packed_key.c",
       "home": "town/func_8032EEA8",
       "foff": "0x8D2390",
       "vma": "0x80016390",
@@ -146,7 +146,7 @@
     },
     {
       "row": "town/func_809526BC",
-      "tu": "src/town/system/flag_test_pair_actions.c",
+      "tu": "src/town/scene/common/flag_pairs/copy_and_clear_flag_pairs.c",
       "home": "town/func_806D2F0C",
       "foff": "0x8D26BC",
       "vma": "0x800166BC",
@@ -163,7 +163,7 @@
     },
     {
       "row": "town/func_80952764",
-      "tu": "src/town/system/flag_test_pair_actions.c",
+      "tu": "src/town/scene/common/flag_pairs/copy_and_clear_flag_pairs.c",
       "home": "town/func_806D2FB4",
       "foff": "0x8D2764",
       "vma": "0x80016764",
@@ -190,7 +190,7 @@
     },
     {
       "row": "town/func_80952834",
-      "tu": "src/town/scene/draft/build_object_set_and_select_lists_rev_b_second.c",
+      "tu": "src/town/scene/common/flag_pairs/build_flag_pair_object_set_and_select_lists.c",
       "home": "town/func_806D30B4",
       "foff": "0x8D2834",
       "vma": "0x80016834",
@@ -213,7 +213,7 @@
     },
     {
       "row": "town/func_80952B00",
-      "tu": "src/town/scene/draft/mark_indexed_records_rev_b.c",
+      "tu": "src/town/scene/common/flag_pairs/hide_flag_pair_object_sets.c",
       "home": "town/func_806D3380",
       "foff": "0x8D2B00",
       "vma": "0x80016B00",
@@ -225,7 +225,7 @@
     },
     {
       "row": "town/func_80952B54",
-      "tu": "src/town/scene/draft/dispatch_flag_test_state.c",
+      "tu": "src/town/scene/common/flag_pairs/dispatch_current_choice_text.c",
       "home": "town/func_806D33D4",
       "foff": "0x8D2B54",
       "vma": "0x80016B54",
@@ -239,7 +239,7 @@
     },
     {
       "row": "town/func_80952BB4",
-      "tu": "src/town/scene/draft/init_runtime_pointers_from_shared_buffer.c",
+      "tu": "src/town/scene/common/flag_pairs/initialize_scene_object_lists_and_resources.c",
       "home": "town/func_806D3434",
       "foff": "0x8D2BB4",
       "vma": "0x80016BB4",
@@ -262,7 +262,7 @@
     },
     {
       "row": "town/func_80952C34",
-      "tu": "src/town/scene/draft/get_shared_entry_buffer_ab.c",
+      "tu": "src/town/scene/common/hooks/get_scene_shared_buffer_ab.c",
       "home": "town/func_8094EB74",
       "foff": "0x8D2C34",
       "vma": "0x80016C34",
@@ -275,7 +275,7 @@
     },
     {
       "row": "town/func_80952C44",
-      "tu": "src/town/shop/item/item_menu_return_zero.c",
+      "tu": "src/town/shop/item_menu/item_menu_return_zero.c",
       "home": "town/func_800B0DB0",
       "foff": "0x8D2C44",
       "vma": "0x80016C44",
@@ -287,7 +287,7 @@
     },
     {
       "row": "town/func_80952C4C",
-      "tu": "src/town/scene/draft/set_object_bitmap_bit.c",
+      "tu": "src/town/scene/common/flag_pairs/set_event_flag_bit.c",
       "home": "town/func_806D34CC",
       "foff": "0x8D2C4C",
       "vma": "0x80016C4C",
@@ -300,7 +300,7 @@
     },
     {
       "row": "town/func_80952CA0",
-      "tu": "src/town/scene/draft/clear_indexed_flag_unless_identifier_second.c",
+      "tu": "src/town/scene/common/flag_pairs/clear_event_flag_unless_flag_one.c",
       "home": "town/func_806D3520",
       "foff": "0x8D2CA0",
       "vma": "0x80016CA0",
@@ -313,7 +313,7 @@
     },
     {
       "row": "town/func_80952CF8",
-      "tu": "src/town/scene/draft/test_object_bitmap_bit.c",
+      "tu": "src/town/scene/common/flag_pairs/test_event_flag_bit.c",
       "home": "town/func_806D3578",
       "foff": "0x8D2CF8",
       "vma": "0x80016CF8",
@@ -326,7 +326,7 @@
     },
     {
       "row": "town/func_80952D5C",
-      "tu": "src/town/scene/draft/copy_words_rev_b.c",
+      "tu": "src/town/scene/common/flag_pairs/copy_forward_word_span.c",
       "home": "town/func_806D35DC",
       "foff": "0x8D2D5C",
       "vma": "0x80016D5C",

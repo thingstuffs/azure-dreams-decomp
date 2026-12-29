@@ -14,7 +14,7 @@
     {
       "row": "town/func_808B91B4",
       "home": "town/func_808B7D44",
-      "tu": "src/town/devkit/print_scene_sequence_number_sno.c",
+      "tu": "src/town/devkit/print_selection_trace.c",
       "foff": "0x8391b4",
       "vma": "0xa07001b4",
       "size": 144,
@@ -111,7 +111,7 @@
     },
     {
       "row": "town/func_808B95A4",
-      "tu": "src/town/devkit/run_indexed_operation_plus_base.c",
+      "tu": "src/town/devkit/propagate_flag_pair_and_get_overlay_address.c",
       "home": "town/func_808B95A4",
       "foff": "0x8395A4",
       "vma": "0xA07005A4",
@@ -120,7 +120,7 @@
     },
     {
       "row": "town/func_808B95EC",
-      "tu": "src/town/devkit/call_helper_fixed_id.c",
+      "tu": "src/town/devkit/call_helper_with_fixed_id_1.c",
       "home": "town/func_8087FFD0",
       "foff": "0x8395EC",
       "vma": "0xA07005EC",
@@ -140,7 +140,7 @@
     },
     {
       "row": "town/func_808B960C",
-      "tu": "src/town/devkit/call_helper_fixed_id_b.c",
+      "tu": "src/town/devkit/call_helper_with_fixed_id_2.c",
       "home": "town/func_8087FFF0",
       "foff": "0x83960C",
       "vma": "0xA070060C",
@@ -160,7 +160,7 @@
     },
     {
       "row": "town/func_808B962C",
-      "tu": "src/town/devkit/call_helper_fixed_id_c.c",
+      "tu": "src/town/devkit/call_helper_with_fixed_id_3.c",
       "home": "town/func_80880010",
       "foff": "0x83962C",
       "vma": "0xA070062C",
@@ -180,7 +180,7 @@
     },
     {
       "row": "town/func_808B964C",
-      "tu": "src/town/devkit/call_helper_fixed_id_d.c",
+      "tu": "src/town/devkit/call_helper_with_fixed_id_4.c",
       "home": "town/func_80880030",
       "foff": "0x83964C",
       "vma": "0xA070064C",
@@ -200,7 +200,7 @@
     },
     {
       "row": "town/func_808B966C",
-      "tu": "src/town/devkit/call_helper_fixed_id_e.c",
+      "tu": "src/town/devkit/call_helper_with_fixed_id_5.c",
       "home": "town/func_80880050",
       "foff": "0x83966C",
       "vma": "0xA070066C",
@@ -220,7 +220,7 @@
     },
     {
       "row": "town/func_808B968C",
-      "tu": "src/town/devkit/call_helper_fixed_id_f.c",
+      "tu": "src/town/devkit/call_helper_with_fixed_id_6.c",
       "home": "town/func_80880070",
       "foff": "0x83968C",
       "vma": "0xA070068C",
@@ -289,7 +289,7 @@
     },
     {
       "row": "town/func_808B98AC",
-      "tu": "src/town/devkit/scale_stored_value_and_base.c",
+      "tu": "src/town/devkit/scale_index_and_add_offset.c",
       "home": "town/func_80878A54",
       "foff": "0x8398AC",
       "vma": "0xA07008AC",

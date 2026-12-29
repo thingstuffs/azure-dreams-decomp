@@ -10,7 +10,7 @@
     {
       "row": "dungeon/func_80D008B4",
       "home": "dungeon/func_80AC5B20",
-      "tu": "src/dungeon/monster/saber/update_entity_callbacks_and_floor_motion.c",
+      "tu": "src/dungeon/monster/common/update_entity_callbacks_and_floor_motion.c",
       "foff": "0xd208b4",
       "vma": "0x8015a0b4",
       "size": 1032,

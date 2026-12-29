@@ -1,2 +1,2 @@
 # relink_lint ratchet (tools/relink_lint.py): files still carrying relink text. Only ever shrinks.
-src/dungeon/monster/zu/update_zu_bark_slot_copy.c	define
+src/dungeon/monster/zu/update_zu_bark_slot_f.c	define

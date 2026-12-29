@@ -10,7 +10,7 @@
     {
       "row": "dungeon/func_818DAF14",
       "home": "dungeon/func_818DAF14",
-      "tu": "src/dungeon/effect/draw_rippled_screen_strips.c",
+      "tu": "src/dungeon/spell/labind/draw_rippled_screen_strips.c",
       "foff": "0x18faf14",
       "vma": "0x80024714",
       "size": 2708,

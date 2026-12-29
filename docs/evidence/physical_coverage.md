@@ -428,9 +428,9 @@ subtype 16 the three elements select three abilities
 (`src/dungeon/item/use_magic_ball.c:69-95`). Hikewne gets a separate initial ability
 from the resident stat table (`src/engine/entity/init_monster_from_stats.c`). Its action
 handler uses the first slot for both normal and coordinated casting
-(`src/dungeon/monster/hikewne/advance_item_use_and_cleanup.c:46-89,128-143`). The census
+(`src/dungeon/monster/hikewne/update_hikewne_spell_cast.c:46-89,128-143`). The census
 checks the normal and equipped alternate mappings, the 12-sector extent and the entry
-word returned by `src/dungeon/actor/spell_resource_ids_g01008.c:17-34,200-248`. The
+word returned by `src/dungeon/spell/casting_and_effect_loading.c:17-34,200-248`. The
 entry must point at compiled C. Where the first unit owns the entry and switch tables,
 its registered body offset must agree and every case must point into compiled text in
 the bank. This checks additional transfer extents. It leaves individual payload field
@@ -447,8 +447,8 @@ inventory and snapshot prefixes, and the four-byte repetitions at the ends of 84
 snapshots as structural observations. The separately checked carry indices start at
 +0x2234 and refer to a layout with 136-byte records. The title, nonempty icons, log
 bounds and text index help identify the layout. Counted actions follow the coalescing
-rule in `src/dungeon/item/append_packed_action_record.c:35-65`, but the rule cannot
-recover their counts or tags. Leave these observations unclassed without separate
+rule in `src/dungeon/action_log/append_packed_action_record.c:35-65`, but the rule
+cannot recover their counts or tags. Leave these observations unclassed without separate
 evidence. No checksum validity or Town disc read is inferred. `--check` rejects 512
 snapshot shuffles per image. Both Town state checks pair consecutive images at 12-sector
 stride, using the preceding image for an odd final member. The comparison requires 95%
@@ -475,10 +475,10 @@ without establishing ownership. Alignment bytes are omitted.
 
 **`relinked_scene_script` (0 bytes checked, 23,246 structural only).** The table passed
 in `src/town/script/flgtst.c` bounds a set of Town draft scenes. For scripts beginning
-with two absolute jumps (`src/engine/script/vm/vm_op_jump_absolute.c:5-9`), the check
-seeks a unique separate sector with the same target pair linked at zero. Every 32-bit
-address on page 0x8070, including unaligned words, must point inside the image and equal
-the corresponding offset after rebasing. At least eight different targets are required.
+with two absolute jumps (`src/engine/script/vm/script_jump.c:5-9`), the check seeks a
+unique separate sector with the same target pair linked at zero. Every 32-bit address on
+page 0x8070, including unaligned words, must point inside the image and equal the
+corresponding offset after rebasing. At least eight different targets are required.
 Through the last such word, at least 97% of bytes must agree after rebasing and a marker
 substitution (0xF9 to 5 with the same index below 64). These matches locate
 corresponding fields. The remaining edits and suffix are excluded. `--check` shifts each
@@ -510,9 +510,9 @@ shuffles the 34 pairs 512 times per image. The word at +0x22C predicts both pair
 empty indices inside the cleared carry area. Both Town layouts compare the 80 bytes
 starting at +0x2D0C and +0x2D60, the preceding words separately and the last two bytes
 of each of 17 speaker records
-(`src/engine/script/vm/vm_op_set_entry_byte_pair.c:13-19`). With no pending palette
-update, require equal palette pairs. With one, require its ID followed by the previous
-ID (`src/town/map/build_land_building.c:10-37`,
+(`src/engine/script/vm/script_set_speaker_resource_and_fallback.c:13-19`). With no
+pending palette update, require equal palette pairs. With one, require its ID followed
+by the previous ID (`src/town/map/build_land_building.c:10-37`,
 `src/town/map/apply_building_pending_updates.c`). A building byte counts only if the
 slot tables and all the other slot bytes determine it uniquely. Also count active
 pointers and fixed viewport fields. The name padding, vacant slots, cleared areas,
@@ -534,13 +534,14 @@ matches in 1,536 trials over the three pairs.
 
 **`home_side_room_read` (286 bytes checked).** The home event handler selects either of
 two tables through service 0x2D4
-(`src/town/scene/player_home/flags/call_reset_dispatch_state_flags_g01229.c:28-46,82-89`).
-It calls `src/town/shop/get_player_homerank.c:9-23` using the building in slot 11. Both
+(`src/town/scene/player_home/event/home_event_phases_and_object_sets.c:28-46,82-89`). It
+calls `src/town/shop/get_player_homerank.c:9-23` using the building in slot 11. Both
 tables agree on a direct spawn list for each rank. Each has a single variant-0 interior
-door with a constant true bitmap entry. `src/town/map/door.c:235-275` passes its map
-record directly to the same scene loader as the hut. Check all three transfers, plus the
-short cache at rank 1 through the object-set reader. Two empty choice lists provide no
-such cache evidence.
+door with a constant true bitmap entry.
+`src/town/map/door/entry_and_transitions.c:235-275` passes its map record directly to
+the same scene loader as the hut. Check all three transfers, plus the short cache at
+rank 1 through the object-set reader. Two empty choice lists provide no such cache
+evidence.
 
 **`relative_script_sector` (1,394 bytes checked including 928 opaque, 231 structural
 only).** The optional selectors in
@@ -721,11 +722,11 @@ park. No rotation by one to 512 bytes of the five bodies validated. These stubs 
 extra register in the records are evidence of draft layout only.
 
 **`ability_label_ending` (2 bytes checked).** Resolve 19 labels and their separator from
-the compiled addresses in
-`src/dungeon/actor/state/build_status_effect_name_list.c:17-145`. Validate the direct
-double-byte form read by `src/dungeon/item/message/expand_text_control_codes.c:14-48`.
-Every terminator rounds up to the next label. The final one aligns to the start of the
-following compiled text. Count that last terminator and its zero alignment.
+the compiled addresses in `src/dungeon/fusion/build_actor_talent_name_list.c:17-145`.
+Validate the direct double-byte form read by
+`src/dungeon/item/message/expand_text_control_codes.c:14-48`. Every terminator rounds up
+to the next label. The final one aligns to the start of the following compiled text.
+Count that last terminator and its zero alignment.
 
 **`sequence_alignment` (3 bytes checked).** Two directory offsets relative to byte 16
 resolve to verified sequences. Check the event grammar including variable-length deltas,
@@ -822,18 +823,19 @@ in an independently read sprite resource. None of 2,560 shuffles passed with
 transparency, brightest and darkest entries held fixed.
 
 **`paired_card_cursors` (112 bytes checked).**
-`src/frontend/card/card_dev_update_slot_pair_rows.c:21-42` loads two row mappings,
+`src/frontend/card/card_dev_refresh_slot_pair_display.c:21-42` loads two row mappings,
 brightness values and frame pointers. Check both permutations, the two levels and the
 stationary and animated lists. Each closes at its own start by the tag rules in
 `src/engine/graphics/advance_timed_tagged_stream.c:20-42`. The eight moving frames
 follow two identical timing cycles and point to consecutive centered parts sharing one
 palette and disjoint texture rectangles. The stationary cursor uses the first part. Both
-slots start selected but disabled (`src/frontend/card/card_dev_init_slot_rows.c:10-13`,
+slots start selected but disabled
+(`src/frontend/card/menu/card_dev_init_slot_pair.c:10-13`,
 `src/frontend/card/card_boot_update_slot_outputs.c:14-28`). None of 512 shuffles of the
 eight rows kept that order.
 
 **`card_header_template` (269 bytes checked including 2 opaque).**
-`src/frontend/card/load/init_save_header_buffer.c:11-21` copies 512 bytes and then
+`src/frontend/card/save/init_save_header_buffer.c:11-21` copies 512 bytes and then
 replaces the title with 39 bytes. Resolve both addresses from the compiled copies and
 check them against their linked symbols. Check the three-block header, title lengths,
 terminators, reserved bytes and palette. The glyphs in the header and replacement title
@@ -888,7 +890,7 @@ independently regenerated fill. Rotating the data before the gap by 1 to 512 byt
 is inferred for these copies.
 
 **`monster_factory_slot_read` (790 bytes checked).** The normal path in
-`src/dungeon/item/load_monster_resource_data.c:42-76` selects twelve sectors from the
+`src/dungeon/monster/load_monster_code_module.c:42-76` selects twelve sectors from the
 resource and cache slot and reads the first word as a factory pointer. Exclude both
 fixed-read cases. Require three previously authenticated slots, then check all seven
 disc windows. Each first pointer must reach the start of compiled text or a registered
@@ -950,8 +952,8 @@ trials over nine sections.
 
 **`indexed_script_draft` (0 bytes checked, 1,523 structural only).** Within two
 identical sector-aligned drafts, a table load by variable is followed by a jump through
-the same variable (`src/engine/script/vm/vm_op_load_value_indexed_word.c:6-41`,
-`src/engine/script/vm/vm_op_jump_to_value.c:4-9`). Two tables independently give the
+the same variable (`src/engine/script/vm/script_load_table_word_by_variable.c:6-41`,
+`src/engine/script/vm/script_jump_to_variable.c:4-9`). Two tables independently give the
 case count and each target returns its argument through variable 15. Two others select
 aligned message handlers in ascending order with a common block index per table, then
 optional parked cases. Validate all targets jointly with both opening jumps. Allow at
@@ -985,13 +987,14 @@ eight-byte position records. The lookup in
 `src/town/scene/library_of_scenes/find_eight_byte_entry_or_assert.c:14-34` returns an
 index. Use the corresponding result field as a candidate cache address. Parse both sides
 of branches, subroutine calls and inline choice tables
-(`include/engine/script.h:16-108`, `src/engine/script/vm/script_interpreter.c:121-172`
-and `src/engine/message/render_message_glyphs.c:18-40`). Require at least two distinct
+(`include/engine/script.h:16-108`,
+`src/engine/script/vm/interpret_script_opcodes.c:121-172` and
+`src/engine/message/render_message_glyphs.c:18-40`). Require at least two distinct
 direct destinations, a choice table, no overlapping instructions and complete coverage
 from entry to native call. Opcode 0x4C reads the function address
-(`src/engine/script/vm/vm_op_call_absolute_function.c`, `script_call_native`). Each
-linked wrapper calls service 0x218 with a local map record
-(`src/town/scene/common/service/run_scene_service_218_g.c:6`). Check its area,
+(`src/engine/script/vm/script_call_native.c`, `script_call_native`). Each linked wrapper
+calls service 0x218 with a local map record
+(`src/town/scene/common/service/change_map_to_town_scene.c:6`). Check its area,
 descriptor, load window and any supported child cache as for the home doors. Replay only
 the descriptor reads and installed bytes. Event reachability depends on the selector and
 game state. Keeping the cache ID fixed and rotating the rest of each payload gave 0
@@ -999,10 +1002,11 @@ matches over all 58,537 nonzero shifts of the three payloads.
 
 **`town_hut_scene_read` (4,353 bytes checked).** From the verified room 1 image, both
 direct home object sets have a variant-1 door
-(`src/town/menu/window.c:357-373,613-645`). `src/town/map/door.c:256-275` indexes the
-destination table using the capacity-building ID in slot 33
-(`src/town/shop/find_target_index_in_list.c:7-31`). The five IDs match the possible
-upgrades. All five maps name the same sector transfer to the scene base, via
+(`src/town/menu/window.c:357-373,613-645`).
+`src/town/map/door/entry_and_transitions.c:256-275` indexes the destination table using
+the capacity-building ID in slot 33
+(`src/town/scene/monster_hut/get_monster_hut_size_index.c:7-31`). The five IDs match the
+possible upgrades. All five maps name the same sector transfer to the scene base, via
 `src/engine/object/change_map.c:50-68`,
 `src/engine/resource/optional_map_resource.c:10-14,17-24`. The five hut tables selected
 by `src/town/scene/monster_hut/select_scene_data_table_by_entry_index.c:11-26` also
@@ -1023,14 +1027,14 @@ count from the end pointer and buffer origin. The sector address comes from the 
 descriptor word. The first payload word must match the descriptor ordinal starting at
 eight. The check follows the cache allocation (`src/dungeon/system/resource.c:105-148`)
 up to the installed byte count, excluding extra bytes transferred by
-`src/engine/cd/start_cd_read.c:19-25`. Reject choices blocked by flag 1
+`src/engine/cd/cd_read_requests.c:19-25`. Reject choices blocked by flag 1
 (`src/town/player/state/get_script_flag_mask.c`). Which other choice is active depends
 on game state.
 
 **`status_portrait_payload` (31,452 bytes checked).** The decoded menu selects a player
 status code or a species for each status slot.
-`src/town/shop/monster_status_resource_cache_g00636.c:11-41,65-90` supplies the two
-sector formulas and queues the transfer. The census follows the player mapping
+`src/engine/menu/monster_status_portrait_cache.c:11-41,65-90` supplies the two sector
+formulas and queues the transfer. The census follows the player mapping
 (`src/engine/menu/display_icons.c:45-61`) and four texture pointers from the reproduced
 menu. Each slot uploads 32 by 32 four-bit pixels. Nonzero slots can also upload one of
 three 16-color palettes at byte 512 (`src/town/shop/stat_panel.c:21-54`,

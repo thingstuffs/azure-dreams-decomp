@@ -34,7 +34,7 @@
     },
     {
       "row": "town/func_8096B268",
-      "tu": "src/town/menu/initialize_linked_value_records.c",
+      "tu": "src/town/menu/bind_catalog_detail_parts_turned_away.c",
       "home": "town/func_8096B268",
       "foff": "0x8EB268",
       "vma": "0x80123700",
@@ -42,7 +42,7 @@
     },
     {
       "row": "town/func_8096B2BC",
-      "tu": "src/town/menu/reset_linked_value_records.c",
+      "tu": "src/town/menu/bind_catalog_detail_parts_facing_front.c",
       "home": "town/func_8096B2BC",
       "foff": "0x8EB2BC",
       "vma": "0x80123754",
@@ -50,7 +50,7 @@
     },
     {
       "row": "town/func_8096B30C",
-      "tu": "src/town/menu/select_paired_value_tables.c",
+      "tu": "src/town/menu/select_active_and_alternate_catalog_values.c",
       "home": "town/func_8096B30C",
       "foff": "0x8EB30C",
       "vma": "0x801237A4",
@@ -66,7 +66,7 @@
     },
     {
       "row": "town/func_8096B400",
-      "tu": "src/town/menu/backup_and_clear_linked_values.c",
+      "tu": "src/town/menu/save_and_hide_catalog_detail_handlers.c",
       "home": "town/func_8096B400",
       "foff": "0x8EB400",
       "vma": "0x80123898",
@@ -74,7 +74,7 @@
     },
     {
       "row": "town/func_8096B44C",
-      "tu": "src/town/menu/restore_linked_values_from_backup.c",
+      "tu": "src/town/menu/restore_catalog_detail_handlers.c",
       "home": "town/func_8096B44C",
       "foff": "0x8EB44C",
       "vma": "0x801238E4",

@@ -127,7 +127,7 @@ levels; it does not refill current HP or MP to those limits.
 
 Verified by reading
 [`spend_actor_mp`](../../../src/dungeon/actor/spend_actor_mp.c),
-[`update_actor_status_and_mp`](../../../src/dungeon/actor/state/update_actor_status_and_food.c)
+[`update_actor_status_and_mp`](../../../src/dungeon/actor/state/update_actor_status_and_mp.c)
 and [`feed_actor_restore_mp`](../../../src/dungeon/actor/feed_actor_restore_mp.c).
 The integer MP byte is +0x25, the fraction byte +0x24, and maximum MP +0x66:
 `raw_MP = 256 * MP + fraction`. These are actor stats, not sprite coordinates.

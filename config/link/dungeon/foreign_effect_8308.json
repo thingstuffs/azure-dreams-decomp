@@ -10,7 +10,7 @@
     {
       "row": "dungeon/func_7FFE8308",
       "home": "dungeon/func_7FFE7BE8",
-      "tu": "src/dungeon/effect/particle/initialize_source_position_object.c",
+      "tu": "src/dungeon/effect/particle/initialize_emitter_colored_particle.c",
       "foff": "0x8308",
       "vma": "0x8010b30c",
       "size": 212,

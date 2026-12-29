@@ -10,7 +10,7 @@
     {
       "row": "dungeon/func_80DD77D8",
       "home": "dungeon/func_800CDF70",
-      "tu": "src/dungeon/actor/state/render_actor_part_chain.c",
+      "tu": "src/dungeon/actor/effect/render_visible_sprite_chain.c",
       "foff": "0xdf77d8",
       "vma": "0x80152fd8",
       "size": 104,
@@ -94,7 +94,7 @@
     },
     {
       "row": "dungeon/func_80DDA940",
-      "tu": "src/dungeon/actor/forward_actor_defeat_removal.c",
+      "tu": "src/dungeon/monster/common/forward_actor_defeat_removal.c",
       "home": "dungeon/func_8097DD68",
       "foff": "0xDFA940",
       "vma": "0x80156140",
@@ -112,7 +112,7 @@
     },
     {
       "row": "dungeon/func_80DDB3EC",
-      "tu": "src/dungeon/monster/blume/spawn_directional_particles_and_reset_actor.c",
+      "tu": "src/dungeon/monster/blume/update_blume_brainwash.c",
       "home": "dungeon/func_80DBD3EC",
       "foff": "0xdfb3ec",
       "vma": "0x80156bec",

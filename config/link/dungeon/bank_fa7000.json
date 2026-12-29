@@ -197,7 +197,7 @@
     {
       "row": "dungeon/func_80F8AE88",
       "home": "dungeon/func_80F90E88",
-      "tu": "src/dungeon/monster/zu/entry_transform_rotated_vertices.c",
+      "tu": "src/dungeon/monster/zu/draw_linked_gradient_quads.c",
       "foff": "0x00FAAE88",
       "vma": "0x80174688",
       "size": 980,

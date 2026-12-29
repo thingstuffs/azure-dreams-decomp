@@ -34,7 +34,7 @@ format belongs to the console, not to this game, and is not described here.
 | `0x5C84` | 892 | Unused tail. It is saved and it counts for the checksum, but nothing uses it |
 
 Sources:
-[the writer and the reader](../../src/frontend/card/save_file_updates_g00378.c),
+[the writer and the reader](../../src/frontend/libcard/save_file_load_and_write.c),
 [preparation of the header](../../src/frontend/libcard/card_boot_prepare_save_buffer.c),
 [file layout](../../include/frontend/card/save_image.h).
 
@@ -88,7 +88,7 @@ exist yet. Of the floor the save holds only a seed, and loading
 same one.
 
 A save made in the tower sets both `0x0208` and `0x020A` to 1. When the game
-loads it, it [writes to the card](../../src/frontend/card/save_file_updates_g00378.c):
+loads it, it [writes to the card](../../src/frontend/libcard/save_file_load_and_write.c):
 it clears `0x0208`, computes the checksum again and stores the fifth and then the
 first 128-byte unit of the file. Only an error of the second write is reported. In memory the marker is put back, so the visit
 continues.
@@ -160,8 +160,8 @@ that was found in the source. Leave them as they are.
 
 | Offset | Size | Type | Meaning | Limits, writers, traps |
 | --- | ---: | --- | --- | --- |
-| `0x2D5C` | 4 | **u32** | Money | The game limits it to 1,000,000,000, but [only when you come back from the tower](../../src/engine/runtime/refresh_items_and_add_counter.c). Prices compare it without a sign, so a "negative" value is a very large sum |
-| `0x2D60` | 4 | u32 | Deepest floor reached | Up to 99. Town talk [reads it](../../src/town/player/get_linked_record_field.c) |
+| `0x2D5C` | 4 | **u32** | Money | The game limits it to 1,000,000,000, but [only when you come back from the tower](../../src/engine/runtime/refresh_items_and_bank_dungeon_money.c). Prices compare it without a sign, so a "negative" value is a very large sum |
+| `0x2D60` | 4 | u32 | Deepest floor reached | Up to 99. Town talk [reads it](../../src/town/scene/common/get_deepest_floor.c) |
 | `0x2D64` | 4 | | unknown | |
 | `0x2D68` | 4 | u32 | An amount that Koh's home compares with 10,000 and 20,000 | Only the reset to 0 was found, no code that adds to it; see [Oddities](oddities.md) |
 | `0x2D6C` | 2 | u8 × 2 | Two state bytes of the familiar slots | The first is 1 in a new game |
@@ -177,7 +177,7 @@ that was found in the source. Leave them as they are.
 | `0x3398` | 4 | | unknown | |
 | `0x339C` | 2 | s16 | **not used** by the released game | Record of the mole game in an older build, see [Unused content](unused-content.md) |
 | `0x339E` | 2 | s16 | **not used** by the released game | Record of the tako game in the older build |
-| `0x33A0` | 4 | s32 | Display style of the tower screen | 0, 1 or 2; changed in the tower with Triangle + R2 ([code](../../src/dungeon/menu/callback_position_updates_g00373.c)) |
+| `0x33A0` | 4 | s32 | Display style of the tower screen | 0, 1 or 2; changed in the tower with Triangle + R2 ([code](../../src/dungeon/hud/display_updates.c)) |
 
 The volume settings are **not** in the save file. They live in the program and
 last until the console is switched off.
@@ -196,7 +196,7 @@ last until the console is switched off.
 | `0x35C0` | 2 | s16 | Best score, snowball | Raised to 30 by its scene; 64 is a perfect game |
 | `0x35C2` | 2 | s16 | Best score, gym | Raised to 20 when the game starts; the score stops at 9,999. **A higher record makes the game faster**, see [Oddities](oddities.md) |
 | `0x35C4` | 68 | 4 bytes × 17 | One record for each group of speakers | Byte 0 counts questions about an item (0 to 3), byte 2 is the current voice, byte 3 the voice to go back to |
-| `0x3608` | 2 | u8 × 2 | The two newest finished buildings, homes and huts not counted | [Sets event flags](../../src/town/scene/grandpa_house/set_event_flags_for_entry_codes.c) for the town |
+| `0x3608` | 2 | u8 × 2 | The two newest finished buildings, homes and huts not counted | [Sets event flags](../../src/town/scene/grandpa_house/set_sbs35_flags_by_recent_buildings.c) for the town |
 | `0x360A` | 2 | u8 × 2 | The two newest orders, homes and huts not counted | Copied to `0x3608` together with the lots |
 | `0x360C` | 4 | u8 × 4 | The first byte counts Selfi's meetings on tower floor 2, the second the later talks with Selfi there (read in the scripts of that floor on the disc); the other two are unknown | Of three small routines of the Ghosh program one stores a byte, one adds 1 and one compares |
 | `0x3610` | 2 | u16 **high byte first** | Wins against Ghosh | Up to 9,999. Raises Ghosh to level (this number / 4), at most 25 |
@@ -274,7 +274,7 @@ creatures, the hut, and the player in the floor copy.
 | `0x34` | 13 | Name |
 | `0x41` | 2 | Experience that waits, high byte first in the live record |
 | `0x43` | 1 | Entry in the monster hut; 253 to 255 mark creatures without one |
-| `0x44` | 1 | 1 while this familiar is [out of the hut](../../src/town/shop/position/update_position_displacement_dispatch_active_entity_handler_g01131.c), 0 again when [all are back](../../src/engine/scene/entry_find_target_byte_index_in_list.c) |
+| `0x44` | 1 | 1 while this familiar is [out of the hut](../../src/town/scene/monster_hut/item_pickup_and_egg_hatching.c), 0 again when [all are back](../../src/engine/town/clear_town_monster_taken_from_hut_flags.c) |
 | `0x45` | 7 | Rest of the live record |
 | `0x4C` | 2 | Index of the weapon and the shield in the items, 255 for none. Written for every creature, used for the player only |
 | `0x4E` | 2 | padding |
@@ -372,7 +372,7 @@ its size must be the size of the lot:
 | 11 | engei (theater, inferred) | 4802 | 16 × 14 |
 | 12 | bowling | 4810 | 16 × 14 |
 
-[The rule](../../src/town/map/building.c) for a free lot: the flag is on; the
+[The rule](../../src/town/map/check_build_building_land_no.c) for a free lot: the flag is on; the
 building stands nowhere and is ordered nowhere (the hut's lot 33 is not looked at); the size is equal; byte 0 is 45
 or more but not 48; byte 1 is 0. Number 48 is a lot that is not free yet.
 

@@ -47,7 +47,7 @@
   },
   "identities": [
     [
-      "src/dungeon/effect/particle/fade_effect_sprite_to_black.c",
+      "src/dungeon/spell/neasled.c",
       "update_neasled_spell",
       "-Wcast-function-type",
       "cast between incompatible function types from 's32 (*)(s32)' {aka 'int (*)(int)'} to 's32 (*)(s32,  s32)' {aka 'int (*)(int,  int)'}"
@@ -59,25 +59,25 @@
       "cast between incompatible function types from 'void (*)(void *, void *, void *, void *)' to 's32 (*)(void *, void *, void *, void *)' {aka 'int (*)(void *, void *, void *, void *)'}"
     ],
     [
-      "src/engine/script/vm/script_interpreter.c",
+      "src/engine/script/vm/interpret_script_opcodes.c",
       "<global>",
       "-Wcast-function-type",
       "cast between incompatible function types from 's32 (*)(struct Func8003A904State *)' {aka 'int (*)(struct Func8003A904State *)'} to 'void (*)()'"
     ],
     [
-      "src/engine/script/vm/script_interpreter.c",
+      "src/engine/script/vm/interpret_script_opcodes.c",
       "<global>",
       "-Wcast-function-type",
       "cast between incompatible function types from 's32 (*)(struct ScriptReader *)' {aka 'int (*)(struct ScriptReader *)'} to 'void (*)()'"
     ],
     [
-      "src/engine/script/vm/script_interpreter.c",
+      "src/engine/script/vm/interpret_script_opcodes.c",
       "<global>",
       "-Wcast-function-type",
       "cast between incompatible function types from 'u32 (*)(struct ScriptReader *)' {aka 'unsigned int (*)(struct ScriptReader *)'} to 'void (*)()'"
     ],
     [
-      "src/engine/script/vm/script_interpreter.c",
+      "src/engine/script/vm/interpret_script_opcodes.c",
       "<global>",
       "-Wcast-function-type",
       "cast between incompatible function types from 'u8 * (*)(struct Func8003AA84State *)' {aka 'unsigned char * (*)(struct Func8003AA84State *)'} to 'void (*)()'"
@@ -89,13 +89,13 @@
       "cast between incompatible function types from 'int (*)()' to 'void (*)(s32)' {aka 'void (*)(int)'}"
     ],
     [
-      "src/town/scene/theater/enter_scene.c",
+      "src/town/scene/theater/set_sbs11_flags_and_change_map.c",
       "set_sbs11_flags_and_change_map",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(s32)' {aka 'void (*)(int)'}"
     ],
     [
-      "src/town/scene/theater/enter_scene.c",
+      "src/town/scene/theater/set_sbs11_flags_and_change_map.c",
       "set_sbs11_flags_and_change_map",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(void *)'"
@@ -131,7 +131,7 @@
       "cast between incompatible function types from 'int (*)()' to 'void (*)(s32 *, s32 *, s32)' {aka 'void (*)(int *, int *, int)'}"
     ],
     [
-      "src/town/scene/bar/entry_update_entry_flags.c",
+      "src/town/scene/bar/update_and_test_pending_entry_flags.c",
       "update_and_test_pending_entry_flags",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(s32,  s32)' {aka 'void (*)(int,  int)'}"
@@ -155,37 +155,37 @@
       "cast between incompatible function types from 'int (*)()' to 'void (*)(s32)' {aka 'void (*)(int)'}"
     ],
     [
-      "src/town/scene/draft/build_object_set_and_select_lists_rev_b_second.c",
+      "src/town/scene/common/flag_pairs/build_flag_pair_object_set_and_select_lists.c",
       "build_object_set_and_select_lists_rev_b",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(void *, void *, u32)' {aka 'void (*)(void *, void *, unsigned int)'}"
     ],
     [
-      "src/town/scene/pool/call_scene_service_220_d_2.c",
+      "src/town/scene/pool/give_water_medal.c",
       "give_water_medal",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(s32,  s32,  s32,  s32)' {aka 'void (*)(int,  int,  int,  int)'}"
     ],
     [
-      "src/town/shop/object/lshop_g00008.c",
+      "src/town/scene/common/carried_item_list.c",
       "append_town_item",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(s32)' {aka 'void (*)(int)'}"
     ],
     [
-      "src/town/shop/object/lshop_g00008.c",
+      "src/town/scene/common/carried_item_list.c",
       "append_town_item",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(void *, void *, s32)' {aka 'void (*)(void *, void *, int)'}"
     ],
     [
-      "src/town/shop/object/lshop_g00008.c",
+      "src/town/scene/common/carried_item_list.c",
       "find_unused_item_slot",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(s32)' {aka 'void (*)(int)'}"
     ],
     [
-      "src/town/shop/object/lshop_g00008.c",
+      "src/town/scene/common/carried_item_list.c",
       "find_unused_item_slot",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(void *, void *, s32)' {aka 'void (*)(void *, void *, int)'}"
@@ -193,7 +193,7 @@
   ],
   "identity_counts": [
     [
-      "src/dungeon/effect/particle/fade_effect_sprite_to_black.c",
+      "src/dungeon/spell/neasled.c",
       "update_neasled_spell",
       "-Wcast-function-type",
       "cast between incompatible function types from 's32 (*)(s32)' {aka 'int (*)(int)'} to 's32 (*)(s32,  s32)' {aka 'int (*)(int,  int)'}",
@@ -207,28 +207,28 @@
       1
     ],
     [
-      "src/engine/script/vm/script_interpreter.c",
+      "src/engine/script/vm/interpret_script_opcodes.c",
       "<global>",
       "-Wcast-function-type",
       "cast between incompatible function types from 's32 (*)(struct Func8003A904State *)' {aka 'int (*)(struct Func8003A904State *)'} to 'void (*)()'",
       1
     ],
     [
-      "src/engine/script/vm/script_interpreter.c",
+      "src/engine/script/vm/interpret_script_opcodes.c",
       "<global>",
       "-Wcast-function-type",
       "cast between incompatible function types from 's32 (*)(struct ScriptReader *)' {aka 'int (*)(struct ScriptReader *)'} to 'void (*)()'",
       1
     ],
     [
-      "src/engine/script/vm/script_interpreter.c",
+      "src/engine/script/vm/interpret_script_opcodes.c",
       "<global>",
       "-Wcast-function-type",
       "cast between incompatible function types from 'u32 (*)(struct ScriptReader *)' {aka 'unsigned int (*)(struct ScriptReader *)'} to 'void (*)()'",
       1
     ],
     [
-      "src/engine/script/vm/script_interpreter.c",
+      "src/engine/script/vm/interpret_script_opcodes.c",
       "<global>",
       "-Wcast-function-type",
       "cast between incompatible function types from 'u8 * (*)(struct Func8003AA84State *)' {aka 'unsigned char * (*)(struct Func8003AA84State *)'} to 'void (*)()'",
@@ -242,14 +242,14 @@
       1
     ],
     [
-      "src/town/scene/theater/enter_scene.c",
+      "src/town/scene/theater/set_sbs11_flags_and_change_map.c",
       "set_sbs11_flags_and_change_map",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(s32)' {aka 'void (*)(int)'}",
       1
     ],
     [
-      "src/town/scene/theater/enter_scene.c",
+      "src/town/scene/theater/set_sbs11_flags_and_change_map.c",
       "set_sbs11_flags_and_change_map",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(void *)'",
@@ -291,7 +291,7 @@
       1
     ],
     [
-      "src/town/scene/bar/entry_update_entry_flags.c",
+      "src/town/scene/bar/update_and_test_pending_entry_flags.c",
       "update_and_test_pending_entry_flags",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(s32,  s32)' {aka 'void (*)(int,  int)'}",
@@ -319,42 +319,42 @@
       1
     ],
     [
-      "src/town/scene/draft/build_object_set_and_select_lists_rev_b_second.c",
+      "src/town/scene/common/flag_pairs/build_flag_pair_object_set_and_select_lists.c",
       "build_object_set_and_select_lists_rev_b",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(void *, void *, u32)' {aka 'void (*)(void *, void *, unsigned int)'}",
       3
     ],
     [
-      "src/town/scene/pool/call_scene_service_220_d_2.c",
+      "src/town/scene/pool/give_water_medal.c",
       "give_water_medal",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(s32,  s32,  s32,  s32)' {aka 'void (*)(int,  int,  int,  int)'}",
       1
     ],
     [
-      "src/town/shop/object/lshop_g00008.c",
+      "src/town/scene/common/carried_item_list.c",
       "append_town_item",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(s32)' {aka 'void (*)(int)'}",
       1
     ],
     [
-      "src/town/shop/object/lshop_g00008.c",
+      "src/town/scene/common/carried_item_list.c",
       "append_town_item",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(void *, void *, s32)' {aka 'void (*)(void *, void *, int)'}",
       1
     ],
     [
-      "src/town/shop/object/lshop_g00008.c",
+      "src/town/scene/common/carried_item_list.c",
       "find_unused_item_slot",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(s32)' {aka 'void (*)(int)'}",
       2
     ],
     [
-      "src/town/shop/object/lshop_g00008.c",
+      "src/town/scene/common/carried_item_list.c",
       "find_unused_item_slot",
       "-Wcast-function-type",
       "cast between incompatible function types from 'int (*)()' to 'void (*)(void *, void *, s32)' {aka 'void (*)(void *, void *, int)'}",

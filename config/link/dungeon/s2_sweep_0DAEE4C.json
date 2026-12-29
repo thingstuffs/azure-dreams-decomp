@@ -29,7 +29,7 @@
     },
     {
       "row": "dungeon/func_80D918A4",
-      "tu": "src/dungeon/actor/forward_actor_defeat_removal.c",
+      "tu": "src/dungeon/monster/common/forward_actor_defeat_removal.c",
       "home": "dungeon/func_8097DD68",
       "foff": "0xDB18A4",
       "vma": "0x801730A4",

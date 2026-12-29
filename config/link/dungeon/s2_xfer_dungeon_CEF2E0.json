@@ -29,7 +29,7 @@
     },
     {
       "row": "dungeon/func_80CD4828",
-      "tu": "src/dungeon/monster/pulunpa/advance_actor_transition_state.c",
+      "tu": "src/dungeon/monster/pulunpa/update_pulunpa_familiar_takeover.c",
       "home": "dungeon/func_80CC2828",
       "foff": "0xcf4828",
       "vma": "0x80164028",

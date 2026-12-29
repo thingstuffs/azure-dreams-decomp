@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_812DA898",
-      "tu": "src/dungeon/monster/kewne/advance_item_action_and_cleanup.c",
+      "tu": "src/dungeon/monster/kewne/update_kewne_spell_cast.c",
       "home": "dungeon/func_809A1D60",
       "foff": "0x12da898",
       "vma": "0x80162098",

@@ -54,7 +54,7 @@
     },
     {
       "row": "dungeon/func_80E3F884",
-      "tu": "src/dungeon/actor/forward_actor_defeat_removal.c",
+      "tu": "src/dungeon/monster/common/forward_actor_defeat_removal.c",
       "home": "dungeon/func_8097DD68",
       "foff": "0xE5F884",
       "vma": "0x8016D084",
@@ -94,7 +94,7 @@
     {
       "row": "dungeon/func_80E414CC",
       "home": "dungeon/func_80E3B4CC",
-      "tu": "src/dungeon/monster/manoeva/update_knockback_travel_object.c",
+      "tu": "src/dungeon/monster/manoeva/update_manoeva_split_and_spawn_child.c",
       "foff": "0x00E614CC",
       "vma": "0x8016ECCC",
       "size": 928,

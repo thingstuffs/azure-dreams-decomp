@@ -47,7 +47,7 @@
     },
     {
       "row": "dungeon/func_80D5FFD0",
-      "tu": "src/dungeon/monster/u_boat/prepare_actor_directional_action.c",
+      "tu": "src/dungeon/monster/u_boat/begin_u_boat_spell_or_join_attack.c",
       "home": "dungeon/func_80D3BFD0",
       "foff": "0xD7FFD0",
       "vma": "0x8014D7D0",
@@ -120,7 +120,7 @@
     },
     {
       "row": "dungeon/func_80D613B0",
-      "tu": "src/dungeon/monster/u_boat/try_turn_actor_toward_target.c",
+      "tu": "src/dungeon/monster/u_boat/try_u_boat_attack_or_surface.c",
       "home": "dungeon/func_80D3D3B0",
       "foff": "0xD813B0",
       "vma": "0x8014EBB0",
@@ -136,7 +136,7 @@
     },
     {
       "row": "dungeon/func_80D616A8",
-      "tu": "src/dungeon/monster/hikewne/relink_hikewne_path.c",
+      "tu": "src/dungeon/monster/common/resolve_monster_turn_choice.c",
       "home": "dungeon/func_80976E28",
       "foff": "0xD816A8",
       "vma": "0x8014EEA8",
@@ -144,7 +144,7 @@
     },
     {
       "row": "dungeon/func_80D617EC",
-      "tu": "src/dungeon/monster/u_boat/update_actor_movement_state.c",
+      "tu": "src/dungeon/monster/u_boat/finish_u_boat_tile_move.c",
       "home": "dungeon/func_80D3D7EC",
       "foff": "0xD817EC",
       "vma": "0x8014EFEC",
@@ -160,7 +160,7 @@
     },
     {
       "row": "dungeon/func_80D62864",
-      "tu": "src/dungeon/monster/hikewne/update_hikewne_recoil.c",
+      "tu": "src/dungeon/monster/common/update_monster_recoil_toward_attacker.c",
       "home": "dungeon/func_80977A94",
       "foff": "0xD82864",
       "vma": "0x80150064",
@@ -168,7 +168,7 @@
     },
     {
       "row": "dungeon/func_80D62B58",
-      "tu": "src/dungeon/monster/hikewne/update_hikewne_hop_and_shrink.c",
+      "tu": "src/dungeon/monster/common/update_hovering_monster_recall.c",
       "home": "dungeon/func_80977D88",
       "foff": "0xD82B58",
       "vma": "0x80150358",
@@ -176,7 +176,7 @@
     },
     {
       "row": "dungeon/func_80D62B84",
-      "tu": "src/dungeon/effect/advance_actor_removal_callback.c",
+      "tu": "src/dungeon/monster/common/advance_actor_removal_callback.c",
       "home": "dungeon/func_800AD92C",
       "foff": "0xD82B84",
       "vma": "0x80150384",
@@ -205,7 +205,7 @@
     },
     {
       "row": "dungeon/func_80D62BDC",
-      "tu": "src/dungeon/monster/u_boat/advance_u_boat_action.c",
+      "tu": "src/dungeon/monster/u_boat/update_sleeping_u_boat.c",
       "home": "dungeon/func_80D3EBDC",
       "foff": "0xD82BDC",
       "vma": "0x801503DC",
@@ -213,7 +213,7 @@
     },
     {
       "row": "dungeon/func_80D62F88",
-      "tu": "src/dungeon/monster/u_boat/advance_actor_action_animation.c",
+      "tu": "src/dungeon/monster/u_boat/wait_u_boat_mp_recovery.c",
       "home": "dungeon/func_80D3EF88",
       "foff": "0xD82F88",
       "vma": "0x80150788",

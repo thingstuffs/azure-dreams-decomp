@@ -36,7 +36,7 @@
     },
     {
       "row": "dungeon/func_80F4B694",
-      "tu": "src/dungeon/monster/blume/dispatch_blume_actions.c",
+      "tu": "src/dungeon/monster/common/dispatch_monster_actions_with_special.c",
       "home": "dungeon/func_80DBA620",
       "foff": "0xF6B694",
       "vma": "0x80158E94",
@@ -142,7 +142,7 @@
     },
     {
       "row": "dungeon/func_80F4C9F8",
-      "tu": "src/dungeon/monster/hikewne/relink_hikewne_path.c",
+      "tu": "src/dungeon/monster/common/resolve_monster_turn_choice.c",
       "home": "dungeon/func_80976E28",
       "foff": "0xF6C9F8",
       "vma": "0x8015A1F8",
@@ -155,7 +155,7 @@
     },
     {
       "row": "dungeon/func_80F4CB3C",
-      "tu": "src/dungeon/actor/walk_actor_to_tile_and_reset_height.c",
+      "tu": "src/dungeon/monster/common/walk_actor_to_tile_and_reset_height.c",
       "home": "dungeon/func_800D4124",
       "foff": "0xF6CB3C",
       "vma": "0x8015A33C",
@@ -168,7 +168,7 @@
     },
     {
       "row": "dungeon/func_80F4CBD4",
-      "tu": "src/dungeon/monster/pulunpa/hop_pulunpa_to_tile_and_finish_move.c",
+      "tu": "src/dungeon/monster/common/hop_monster_to_tile_and_finish_move.c",
       "home": "dungeon/func_80CC1724",
       "foff": "0xF6CBD4",
       "vma": "0x8015A3D4",
@@ -193,7 +193,7 @@
     },
     {
       "row": "dungeon/func_80F4CFB4",
-      "tu": "src/dungeon/monster/viper/update_staged_movement_and_restore_actor.c",
+      "tu": "src/dungeon/monster/viper/update_viper_attack.c",
       "home": "dungeon/func_80F34FB4",
       "foff": "0xF6CFB4",
       "vma": "0x8015A7B4",
@@ -205,7 +205,7 @@
     },
     {
       "row": "dungeon/func_80F4D75C",
-      "tu": "src/dungeon/monster/viper/advance_motion_and_reset_action.c",
+      "tu": "src/dungeon/monster/viper/update_viper_spell_cast.c",
       "home": "dungeon/func_80F3575C",
       "foff": "0xF6D75C",
       "vma": "0x8015AF5C",
@@ -220,7 +220,7 @@
     {
       "row": "dungeon/func_80F4DC5C",
       "home": "dungeon/func_80F35C5C",
-      "tu": "src/dungeon/monster/viper/update_viper_dash_motion.c",
+      "tu": "src/dungeon/monster/viper/update_viper_recoil.c",
       "foff": "0x00F6DC5C",
       "vma": "0x8015B45C",
       "size": 788,
@@ -240,7 +240,7 @@
     },
     {
       "row": "dungeon/func_80F4DF70",
-      "tu": "src/dungeon/monster/picket/update_picket_item_drop_effect.c",
+      "tu": "src/dungeon/monster/common/update_carried_item_drop_effect.c",
       "home": "dungeon/func_80E8F178",
       "foff": "0xF6DF70",
       "vma": "0x8015B770",
@@ -253,7 +253,7 @@
     },
     {
       "row": "dungeon/func_80F4E10C",
-      "tu": "src/dungeon/monster/viper/spawn_appearance_object.c",
+      "tu": "src/dungeon/monster/viper/drop_carried_item_and_fade_defeated_actor.c",
       "home": "dungeon/func_80F3610C",
       "foff": "0xF6E10C",
       "vma": "0x8015B90C",
@@ -266,7 +266,7 @@
     },
     {
       "row": "dungeon/func_80F4E328",
-      "tu": "src/dungeon/effect/state/update_hop_and_shrink_callback.c",
+      "tu": "src/dungeon/monster/common/update_hop_and_shrink_callback.c",
       "home": "dungeon/func_800AD90C",
       "foff": "0xF6E328",
       "vma": "0x8015BB28",
@@ -279,7 +279,7 @@
     },
     {
       "row": "dungeon/func_80F4E348",
-      "tu": "src/dungeon/effect/advance_actor_removal_callback.c",
+      "tu": "src/dungeon/monster/common/advance_actor_removal_callback.c",
       "home": "dungeon/func_800AD92C",
       "foff": "0xF6E348",
       "vma": "0x8015BB48",
@@ -330,7 +330,7 @@
     },
     {
       "row": "dungeon/func_80F4EA78",
-      "tu": "src/dungeon/monster/kewne/update_kewne_parent_motion.c",
+      "tu": "src/dungeon/monster/common/update_carried_monster.c",
       "home": "dungeon/func_809A2D74",
       "foff": "0xF6EA78",
       "vma": "0x8015C278",
@@ -379,7 +379,7 @@
     },
     {
       "row": "dungeon/func_80F4EBE8",
-      "tu": "src/dungeon/monster/viper/update_timed_effect_size_and_position.c",
+      "tu": "src/dungeon/monster/viper/update_viper_swallowed_egg.c",
       "home": "dungeon/func_80F36BE8",
       "foff": "0xF6EBE8",
       "vma": "0x8015C3E8",

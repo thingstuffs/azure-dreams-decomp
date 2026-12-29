@@ -9,7 +9,7 @@
     {
       "row": "dungeon/func_8189ECF0",
       "home": "dungeon/func_8189ECF0",
-      "tu": "src/dungeon/effect/update_transform_spell.c",
+      "tu": "src/dungeon/spell/deorock/update_deorock_spell.c",
       "foff": "0x18BECF0",
       "vma": "0x800244F0",
       "size": 1928,

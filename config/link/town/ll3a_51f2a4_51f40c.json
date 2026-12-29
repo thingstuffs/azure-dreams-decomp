@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "town/func_8059F2A4",
-      "tu": "src/town/scene/common/select_handler_state_code.c",
+      "tu": "src/town/shop/remove_carried_item_and_compact_list.c",
       "home": "town/func_80481098",
       "foff": "0x51F2A4",
       "vma": "0x800172A4",
@@ -24,7 +24,7 @@
     {
       "row": "town/func_8059F2CC",
       "home": "town/func_8032E9EC",
-      "tu": "src/town/shop/state/set_lshop_special_flag_g00699.c",
+      "tu": "src/town/scene/common/shop_transactions.c",
       "foff": "0x0051F2CC",
       "vma": "0x800172CC",
       "size": 64,
@@ -37,7 +37,7 @@
     {
       "row": "town/func_8059F30C",
       "home": "town/func_8032EA2C",
-      "tu": "src/town/shop/state/set_lshop_special_flag_g00699.c",
+      "tu": "src/town/scene/common/shop_transactions.c",
       "foff": "0x0051F30C",
       "vma": "0x8001730C",
       "size": 188,
@@ -52,7 +52,7 @@
     },
     {
       "row": "town/func_8059F3C8",
-      "tu": "src/town/scene/common/flagged_entry_followup_g00725.c",
+      "tu": "src/town/scene/common/buy_and_sell_selected_items.c",
       "home": "town/func_804811BC",
       "foff": "0x51F3C8",
       "vma": "0x800173C8",
@@ -65,7 +65,7 @@
     },
     {
       "row": "town/func_8059F3E8",
-      "tu": "src/town/scene/common/flagged_entry_followup_g00725.c",
+      "tu": "src/town/scene/common/buy_and_sell_selected_items.c",
       "home": "town/func_804811DC",
       "foff": "0x51F3E8",
       "vma": "0x800173E8",

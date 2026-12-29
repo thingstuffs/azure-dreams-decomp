@@ -118,7 +118,7 @@
       "basis": "Existing upper_draw_context runtime draw environment. reset_scene_and_begin_resource_loading selects this address and clears its ordering table. The merged reader only compares its base address; retain its original 16-byte partial declaration view, not an allocation claim.",
       "review_inputs": [
         "include/engine/scene/gp_shared_slots.h",
-        "src/engine/graphics/init_frame_buffers.c",
+        "src/engine/scene/reset_scene_and_begin_resource_loading.c",
         "config/names.tsv"
       ]
     }

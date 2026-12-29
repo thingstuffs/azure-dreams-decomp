@@ -128,7 +128,7 @@
     },
     {
       "row": "dungeon/func_80EAAB64",
-      "tu": "src/dungeon/monster/hikewne/relink_hikewne_path.c",
+      "tu": "src/dungeon/monster/common/resolve_monster_turn_choice.c",
       "home": "dungeon/func_80976E28",
       "foff": "0xECAB64",
       "vma": "0x80154364",
@@ -196,7 +196,7 @@
     {
       "row": "dungeon/func_80EABC20",
       "home": "dungeon/func_80E8DC20",
-      "tu": "src/dungeon/monster/picket/update_picket_dash_motion.c",
+      "tu": "src/dungeon/monster/picket/update_picket_recoil.c",
       "foff": "0x00ECBC20",
       "vma": "0x80155420",
       "size": 716,
@@ -227,7 +227,7 @@
     },
     {
       "row": "dungeon/func_80EAC008",
-      "tu": "src/dungeon/effect/state/update_hop_and_shrink_callback.c",
+      "tu": "src/dungeon/monster/common/update_hop_and_shrink_callback.c",
       "home": "dungeon/func_800AD90C",
       "foff": "0xECC008",
       "vma": "0x80155808",
@@ -241,7 +241,7 @@
     },
     {
       "row": "dungeon/func_80EAC028",
-      "tu": "src/dungeon/effect/advance_actor_removal_callback.c",
+      "tu": "src/dungeon/monster/common/advance_actor_removal_callback.c",
       "home": "dungeon/func_800AD92C",
       "foff": "0xECC028",
       "vma": "0x80155828",
@@ -264,7 +264,7 @@
     },
     {
       "row": "dungeon/func_80EAC080",
-      "tu": "src/dungeon/monster/picket/advance_picket_status_action.c",
+      "tu": "src/dungeon/monster/picket/update_sleeping_picket.c",
       "home": "dungeon/func_80E8E080",
       "foff": "0xECC080",
       "vma": "0x80155880",
@@ -286,7 +286,7 @@
     },
     {
       "row": "dungeon/func_80EAC860",
-      "tu": "src/dungeon/monster/kewne/update_kewne_parent_motion.c",
+      "tu": "src/dungeon/monster/common/update_carried_monster.c",
       "home": "dungeon/func_809A2D74",
       "foff": "0xECC860",
       "vma": "0x80156060",
@@ -377,7 +377,7 @@
     },
     {
       "row": "dungeon/func_80EAD178",
-      "tu": "src/dungeon/monster/picket/update_picket_item_drop_effect.c",
+      "tu": "src/dungeon/monster/common/update_carried_item_drop_effect.c",
       "home": "dungeon/func_80E8F178",
       "foff": "0xECD178",
       "vma": "0x80156978",

@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_80CE9F34",
-      "tu": "src/dungeon/monster/troll/advance_actor_stored_path.c",
+      "tu": "src/dungeon/monster/troll/troll_moves_and_attack.c",
       "home": "dungeon/func_80CE9F34",
       "foff": "0xd09f34",
       "vma": "0x80173734",

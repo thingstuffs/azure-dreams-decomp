@@ -19,7 +19,7 @@ when the flag `F_end_ending` is set and the camera can be moved, L1 or R1 on con
 per second and L2 or R2 goes back to the normal 30.
 In play: the tower should move more smoothly, and things that count updates
 instead of time may run faster (inferred).
-[Source](../../src/dungeon/player/update_sound_settings_from_pad.c)
+[Source](../../src/dungeon/player/input/update_dungeon_camera_from_pad.c)
 
 **2. The second controller moves the town map.** Up and Down on controller 2
 shift the height of the map picture by 16 units. This was probably used to
@@ -30,25 +30,25 @@ adjust the picture (inferred).
 of controller 2, counts through 67 numbers, and enters the place with the chosen
 number with Triangle + Cross. It looks like a test tool (inferred). What
 starts it is not known: no C code does.
-[Source](../../src/town/map/map_cursor_input_g00641.c),
+[Source](../../src/town/map/building_cursor_input.c),
 [its start](../../src/town/map/object/create_map_cursor_input_object.c)
 
 **4. Circle on controller 2 ends a Beldo effect.** The routine is in Beldo's
 shipped program and looks at controller 2 only. No C code names it as a
 callback; whether a data table does is not settled, so it may never run.
-[Source](../../src/dungeon/monster/beldo/cancel_beldo_effect_on_button.c)
+[Source](../../src/dungeon/monster/beldo/queue_beldo_script_on_second_pad_circle.c)
 
 **5. Triangle changes the view in the tower.** Triangle + L1 changes
 the distance, Triangle + L2 the angle, and Triangle + R2 the style of the
 screen display. All three choices are saved.
-[Source](../../src/dungeon/player/update_sound_settings_from_pad.c),
-[display style](../../src/dungeon/menu/callback_position_updates_g00373.c)
+[Source](../../src/dungeon/player/input/update_dungeon_camera_from_pad.c),
+[display style](../../src/dungeon/hud/display_updates.c)
 
 **6. Reset without the reset button.** Hold Select first, then Start too, for
 about one second, or about two on the settings screen. If
 Start was down first, let go of Start and press it again. While a memory card
 screen is open the game does not listen. The game stops the sound and returns to the start.
-[Source](../../src/engine/camera/update_reset_button_hold.c)
+[Source](../../src/engine/scene/reset_to_title_on_select_start_hold.c)
 
 **7. The window shade has no row in the options menu.** There, hold L2 + R1 and
 press R2 to step through four shades.
@@ -66,7 +66,7 @@ game renames the old file to a temporary name, writes the new data **into that
 file**, and renames it back. Both card menus delete a file that still has the
 temporary name. In play: if the power fails during the write, the old save is
 not kept.
-[Writer](../../src/frontend/card/save_file_updates_g00378.c),
+[Writer](../../src/frontend/libcard/save_file_load_and_write.c),
 [deletion](../../src/frontend/libcard/card_boot_erase_temporary_file.c)
 
 **10. A tower save holds no floor.** You can only save at the elevator, after the
@@ -80,7 +80,7 @@ from this source, not on a console, and only in the first tower.)
 current floor take one entry of two bytes. Equal steps, waits, blows and lifts in a
 row share one entry, up to 127; using an item takes two. Recording
 stops after about 3,840 entries.
-[Source](../../src/dungeon/item/append_packed_action_record.c)
+[Source](../../src/dungeon/action_log/append_packed_action_record.c)
 
 **12. The demos are save states with such a recording.** When the title screen
 waits, it starts four different tower demos between other scenes. Each demo is
@@ -88,7 +88,7 @@ an image of 24,576 bytes that is read over the real game state;
 then the recorded actions are played. In play: the demo is the real game that
 plays itself.
 [Loading](../../src/dungeon/level/setup.c),
-[choice](../../src/frontend/settings/update_settings_menu_animation.c)
+[choice](../../src/frontend/title/update_title_menu.c)
 
 **13. Your gym record makes the gym harder.** The time between two targets is
 32 minus a tenth of the **record**, never less than 1. In play: a good result
@@ -100,10 +100,10 @@ game 20, tako 40, snowball 30, gym 20. The race starts at 20 seconds. You must
 beat these to get a "new record"; in the gym an equal
 number already gets the sound of a record, and in the snowball game a full 64 always counts as one.
 [Mole](../../src/town/scene/monster_bash/init_sbs09_scene.c),
-[tako](../../src/town/scene/monster_bash/init_town_event_counter.c),
-[snowball](../../src/town/scene/bowling/invoke_callback_and_set_shared_pointer_second.c),
+[tako](../../src/town/scene/monster_bash/init_sbs42_scene_and_tako_score_floor.c),
+[snowball](../../src/town/scene/bowling/init_sbs12_scene.c),
 [gym](../../src/town/minigame/initialize_gym_minigame.c),
-[race](../../src/town/minigame/initialize_keima_interface.c)
+[race](../../src/town/minigame/keima/start_race_track_minigame.c)
 
 **15. Equal can be a record.** In the gym an equal score counts as a new record.
 In the snowball game this is true only for a perfect 64.
@@ -160,7 +160,7 @@ Off the screen Tyrant leaves the hops out.
 compares an amount with 10,000 and 20,000. The only code found that writes this
 amount sets it to 0, so the lines seem out of reach (inferred).
 [Dialogue](../../src/town/scene/player_home/dialogue/select_next_dialogue_line.c),
-[reset](../../src/engine/entity/reset_state_defaults.c)
+[reset](../../src/engine/runtime/reset_money_and_view_defaults.c)
 
 **23. The first visit is special by number.** Visit number 1 starts on a guided
 first floor. The game looks at the counter of visits and not at a flag for the
@@ -242,16 +242,16 @@ give the same program.
 place of `&`. The result is always true, or in two files always false, so the
 mark is never really tested. In play: some effects always use the direction of
 Koh, even when they were meant to use their own.
-[Travel effects](../../src/dungeon/effect/travel/random_rotation_sprite_effects.c),
-[transformation spell](../../src/dungeon/effect/update_transform_spell.c),
-[particles](../../src/dungeon/effect/particle/create_randomly_rotated_sprite_object.c),
-[Cyclone](../../src/dungeon/monster/cyclone/advance_source_adjusted_motion_action.c)
+[Travel effects](../../src/dungeon/spell/derock.c),
+[transformation spell](../../src/dungeon/spell/deorock/update_deorock_spell.c),
+[particles](../../src/dungeon/spell/dearock.c),
+[Cyclone](../../src/dungeon/monster/cyclone/update_cyclone_appetite_no_effect.c)
 
 **29. X used for Y.** When the spell `SPELL_SLED` has no target, its end point
 is calculated from the X position for both axes. In play: nothing. Without a
 target the wrong value goes only into a height that is not used again. The trail
 of sparks and its length come from the right tile.
-[Source](../../src/dungeon/effect/update_directional_spell_sprites.c)
+[Source](../../src/dungeon/spell/sled/update_sled_spell.c)
 
 **30. A step back of the wrong length.** When some flying effects hit a wall, the
 code takes back the next step and not the last one. In most of them, as in the
@@ -260,8 +260,8 @@ steps are equal and nobody sees it. At least two monsters have puffs that do slo
 down, and there the step back is too short. The puff ends a little nearer the wall
 than where it stood: Baloon's by less than one unit, Blume's by less than six. A tile
 has 64.
-[Source](../../src/dungeon/effect/particle/propagate_target_flags_effect.c),
-[second place](../../src/dungeon/effect/sprite/route.c),
+[Source](../../src/dungeon/spell/ice_finger.c),
+[second place](../../src/dungeon/spell/leblind.c),
 [Baloon](../../src/dungeon/monster/baloon/update_effect_collision_and_lifetime.c),
 [Blume](../../src/dungeon/monster/blume/update_growing_colliding_effect.c)
 
@@ -275,30 +275,30 @@ random number is 0 to 3 but the code has a case for 4.
 **32. Kewne's lost sound.** The code has a CD sound for a spell of two casters. It
 is played only if a mark is **not** set, but the mark is set a few lines
 earlier. In play: the sound is never heard.
-[Source](../../src/dungeon/monster/kewne/advance_item_action_and_cleanup.c)
+[Source](../../src/dungeon/monster/kewne/update_kewne_spell_cast.c)
 
 **33. The width that stays the same.** The movie player multiplies a width by
 `3 / 2`. In whole numbers that is 1, so nothing changes.
-[Source](../../src/ovmovie/game_movie_playback_g01063.c)
+[Source](../../src/ovmovie/movie_player.c)
 
 **34. Reading and writing at address 0.** Some routines use an empty pointer. The
 end of the scene with Selfi and Ghosh, for example, clears a bit near address 0. On the
 console this does no harm, because low memory exists. It matters for a port to
 another system. The places are listed in
 [Known bugs](../BUGS.md#b058-reads-and-one-write-through-empty-pointers).
-[Selfi and Ghosh](../../src/dungeon/monster/ghosh/teardown_boss_secondary_state.c),
+[Selfi and Ghosh](../../src/dungeon/monster/selfi/end_selfi_scene_and_relink_familiars.c),
 [item sorting](../../src/engine/menu/category_sort.c)
 
 **35. A mark that nobody reads.** The programs of the monster Kid set and clear a
 bit that no code tests.
-[Source](../../src/dungeon/monster/kid/create_kid_actor_with_animation.c)
+[Source](../../src/dungeon/monster/kid/spawn_kid.c)
 
 **36. A call number that can be negative.** The script opcode `0x25` keeps the
 number of the routine that it calls in a signed byte. A number from 128 up
 would be read as negative, and the game would take an address from in front of
 its table. No script on the disc does this. Only Japanese drafts that the game never
 loads use the opcode, with numbers from 0 to 7.
-[Source](../../src/engine/script/opcode_37_read_handler_arg.c)
+[Source](../../src/engine/script/script_poll_service.c)
 
 ## How it was built
 

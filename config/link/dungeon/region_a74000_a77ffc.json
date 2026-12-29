@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_80A54164",
-      "tu": "src/dungeon/monster/kewne/advance_actor_path_and_facing.c",
+      "tu": "src/dungeon/monster/common/advance_actor_path_and_facing.c",
       "home": "dungeon/func_8099FE9C",
       "foff": "0xa74164",
       "vma": "0x80165964",
@@ -27,7 +27,7 @@
     },
     {
       "row": "dungeon/func_80A56694",
-      "tu": "src/dungeon/effect/particle/render_textured_effect_parts.c",
+      "tu": "src/dungeon/spell/neabreath.c",
       "home": "dungeon/func_8181A9EC",
       "foff": "0xa76694",
       "vma": "0x80167e94",

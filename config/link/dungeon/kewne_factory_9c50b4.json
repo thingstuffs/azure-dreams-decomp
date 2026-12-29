@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_809A50B4",
-      "tu": "src/dungeon/monster/kewne/spawn_kewne_actor.c",
+      "tu": "src/dungeon/monster/kewne/spawn_kewne.c",
       "home": "dungeon/func_8099F0B4",
       "foff": "0x9c50b4",
       "vma": "0x8016a8b4",

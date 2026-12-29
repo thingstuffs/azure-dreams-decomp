@@ -10,7 +10,7 @@
     {
       "row": "dungeon/func_818F37A4",
       "home": "dungeon/func_818F37A4",
-      "tu": "src/dungeon/effect/update_pulsing_bolt_spell.c",
+      "tu": "src/dungeon/spell/lesleep/update_lesleep_spell.c",
       "foff": "0x19137a4",
       "vma": "0x80024fa4",
       "size": 2508,

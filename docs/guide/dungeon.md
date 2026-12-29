@@ -7,7 +7,7 @@ it initializes records, clears the list of loaded monster banks, chooses or
 restores the floor and prepares resources. The monster tables of a story floor
 come later, from [`load_floor_spawn_tables`](../../src/dungeon/level/generate.c);
 the second tower draws its own. Then compare
-[`update_sleeping_actor`](../../src/dungeon/actor/advance_actor_action_controller.c),
+[`update_sleeping_actor`](../../src/dungeon/monster/frog/update_sleeping_actor.c),
 whose state switch advances actor actions and directional animation. Together
 they connect floor setup to the per-actor update path without assuming that a
 filename is itself a runtime entry point.
@@ -17,19 +17,20 @@ filename is itself a runtime entry point.
 | Folder under `src/dungeon/` | Feature and concrete implementation |
 | --- | --- |
 | `level/` | [`initialize_map_and_build_dungeon_floor`, `initialize_dungeon_floor_state`](../../src/dungeon/level/setup.c); [`clear_generation_cell_grid`, `mask_generation_cell_rect`, `load_floor_spawn_tables`](../../src/dungeon/level/generate.c) |
-| `actor/` | Shared actor actions and status: [`update_sleeping_actor`](../../src/dungeon/actor/advance_actor_action_controller.c), [`spend_actor_mp`](../../src/dungeon/actor/spend_actor_mp.c) |
+| `actor/` | Shared actor actions and status: [`spend_actor_mp`](../../src/dungeon/actor/spend_actor_mp.c) |
 | `player/` | Player/familiar commands: [`begin_familiar_summoning`](../../src/dungeon/player/begin_familiar_summoning.c) sets action state and searches for a valid nearby position |
 | `monster/<name>/` | Monster-specific action callbacks; [`start_kewne_attack_action`](../../src/dungeon/monster/kewne/start_kewne_attack_action.c) selects animation and prepares a directional attack |
 | `item/` | Item-action dispatch, e.g. [`use_wind_crystal_to_return`](../../src/dungeon/item/use_wind_crystal_to_return.c), whose branches distinguish target kinds and actor state |
-| `effect/` | Visual processing, e.g. [`transform_and_queue_mesh_primitives`](../../src/dungeon/effect/mesh/transform_and_queue_mesh_primitives.c) |
+| `spell/` | The spells, a file or a folder for a spell or a group of spells, e.g. [`transform_and_queue_mesh_primitives`](../../src/dungeon/spell/deowall.c) |
+| `effect/` | Visual effects that no single spell owns, e.g. [`create_actor_value_popup`](../../src/dungeon/effect/create_actor_value_popup.c) |
 | `menu/` | Dungeon menus; start by following [`process_dungeon_menu_selection`](../../src/dungeon/player/process_dungeon_menu_selection.c) into the selected handlers |
-| `system/`, `modules/` | Supporting routines and retained cohorts; [`read_cd_and_reset_spell_selector`](../../src/dungeon/system/submit_control_and_reset_status.c) is a small CD-control example |
+| `system/` | Supporting routines; [`read_cd_and_reset_spell_selector`](../../src/dungeon/system/menu_and_floor_cd_reads.c) is a small CD-control example |
 
 The `motion`, `position`, `object`, `state`, `mesh`, `particle` and other
 subfolders separate those kinds of work. Use the
 [dungeon row index](../../src/dungeon/INDEX.md) for row membership and the
 [source resolver](../LAYOUT.md#find-the-file-of-a-row) for merged files and shared homes.
-[`update_zu_bark_slot_copy.c`](../../src/dungeon/monster/zu/update_zu_bark_slot_copy.c) is a second copy
+[`update_zu_bark_slot_f.c`](../../src/dungeon/monster/zu/update_zu_bark_slot_f.c) is a second copy
 of the bark of Zu; only the symbols it refers to differ.
 For the variants and load slots of the monsters see
 [Monster banks](../MONSTER_BANKS.md); a directory name alone
@@ -47,7 +48,7 @@ movement counts, active actor, monster spawn table and turn counter.
 The actor body is [`ActorRecord`](../../include/shared/entity.h); position and
 sprite records are separate [`ObjectPosition`](../../include/shared/entity.h)
 and [`SpriteFrameState`](../../include/shared/sprite_frame_state.h).
-[`update_sleeping_actor`](../../src/dungeon/actor/advance_actor_action_controller.c)
+[`update_sleeping_actor`](../../src/dungeon/monster/frog/update_sleeping_actor.c)
 accepts both sprite and actor pointers and uses view angle plus actor facing
 for animation selection. The player extends the actor prefix as `PlayerRecord`.
 Actor MP is stored at +0x24/+0x25 and capped by +0x66; compare

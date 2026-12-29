@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "town/func_800C6D54",
-      "tu": "src/town/person/reset_actor_handler_from_linked_entries.c",
+      "tu": "src/town/person/motion/start_timed_step_toward_negative_y.c",
       "home": "town/func_800C6D54",
       "foff": "0x46d54",
       "vma": "0x800c44b4",

@@ -10,7 +10,7 @@
     {
       "row": "dungeon/func_809FF0DC",
       "home": "dungeon/func_809F30DC",
-      "tu": "src/dungeon/monster/kid/create_kid_actor_with_animation.c",
+      "tu": "src/dungeon/monster/kid/spawn_kid.c",
       "foff": "0xA1F0DC",
       "vma": "0x801648DC",
       "size": 796,
@@ -25,7 +25,7 @@
     {
       "row": "dungeon/func_809FF3F8",
       "home": "dungeon/func_809F33F8",
-      "tu": "src/dungeon/monster/kid/update_actor_callbacks_and_terrain.c",
+      "tu": "src/dungeon/monster/kid/update_kid_motion_and_facing.c",
       "foff": "0xA1F3F8",
       "vma": "0x80164BF8",
       "size": 2056,

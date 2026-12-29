@@ -34,7 +34,7 @@
     },
     {
       "row": "dungeon/func_809933B0",
-      "tu": "src/dungeon/monster/hikewne/spawn_hikewne_actor.c",
+      "tu": "src/dungeon/monster/hikewne/spawn_hikewne.c",
       "home": "dungeon/func_809753B0",
       "foff": "0x9B33B0",
       "vma": "0x80152BB0",
@@ -58,7 +58,7 @@
     },
     {
       "row": "dungeon/func_80994434",
-      "tu": "src/dungeon/monster/hikewne/choose_hikewne_move.c",
+      "tu": "src/dungeon/monster/common/choose_hovering_monster_move.c",
       "home": "dungeon/func_80976434",
       "foff": "0x9B4434",
       "vma": "0x80153C34",
@@ -82,7 +82,7 @@
     },
     {
       "row": "dungeon/func_80994E28",
-      "tu": "src/dungeon/monster/hikewne/relink_hikewne_path.c",
+      "tu": "src/dungeon/monster/common/resolve_monster_turn_choice.c",
       "home": "dungeon/func_80976E28",
       "foff": "0x9B4E28",
       "vma": "0x80154628",
@@ -90,7 +90,7 @@
     },
     {
       "row": "dungeon/func_80994F6C",
-      "tu": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
+      "tu": "src/dungeon/monster/common/walk_hovering_monster_to_tile.c",
       "home": "dungeon/func_80976F6C",
       "foff": "0x9B4F6C",
       "vma": "0x8015476C",
@@ -107,7 +107,7 @@
     },
     {
       "row": "dungeon/func_80995064",
-      "tu": "src/dungeon/monster/hikewne/advance_hikewne_attack_animation.c",
+      "tu": "src/dungeon/monster/hikewne/update_hikewne_attack.c",
       "home": "dungeon/func_80977064",
       "foff": "0x9B5064",
       "vma": "0x80154864",
@@ -115,7 +115,7 @@
     },
     {
       "row": "dungeon/func_80995248",
-      "tu": "src/dungeon/monster/hikewne/advance_item_use_and_cleanup.c",
+      "tu": "src/dungeon/monster/hikewne/update_hikewne_spell_cast.c",
       "home": "dungeon/func_80977248",
       "foff": "0x9B5248",
       "vma": "0x80154A48",
@@ -123,7 +123,7 @@
     },
     {
       "row": "dungeon/func_80995A94",
-      "tu": "src/dungeon/monster/hikewne/update_hikewne_recoil.c",
+      "tu": "src/dungeon/monster/common/update_monster_recoil_toward_attacker.c",
       "home": "dungeon/func_80977A94",
       "foff": "0x9B5A94",
       "vma": "0x80155294",
@@ -131,7 +131,7 @@
     },
     {
       "row": "dungeon/func_80995D68",
-      "tu": "src/dungeon/actor/forward_actor_defeat_removal.c",
+      "tu": "src/dungeon/monster/common/forward_actor_defeat_removal.c",
       "home": "dungeon/func_8097DD68",
       "foff": "0x9B5D68",
       "vma": "0x80155568",
@@ -140,7 +140,7 @@
     },
     {
       "row": "dungeon/func_80995D88",
-      "tu": "src/dungeon/monster/hikewne/update_hikewne_hop_and_shrink.c",
+      "tu": "src/dungeon/monster/common/update_hovering_monster_recall.c",
       "home": "dungeon/func_80977D88",
       "foff": "0x9B5D88",
       "vma": "0x80155588",
@@ -148,7 +148,7 @@
     },
     {
       "row": "dungeon/func_80995DB4",
-      "tu": "src/dungeon/effect/advance_actor_removal_callback.c",
+      "tu": "src/dungeon/monster/common/advance_actor_removal_callback.c",
       "home": "dungeon/func_800AD92C",
       "foff": "0x9B5DB4",
       "vma": "0x801555B4",
@@ -166,7 +166,7 @@
     {
       "row": "dungeon/func_80995E0C",
       "home": "dungeon/func_80977E0C",
-      "tu": "src/dungeon/monster/hikewne/update_sleeping_hikewne.c",
+      "tu": "src/dungeon/monster/common/update_hovering_monster_sleep_with_landing.c",
       "foff": "0x009B5E0C",
       "vma": "0x8015560C",
       "size": 1184,
@@ -201,7 +201,7 @@
     },
     {
       "row": "dungeon/func_809962AC",
-      "tu": "src/dungeon/monster/hikewne/wait_for_hikewne_mp_recovery.c",
+      "tu": "src/dungeon/monster/common/wait_for_hovering_monster_mp.c",
       "home": "dungeon/func_809782AC",
       "foff": "0x9B62AC",
       "vma": "0x80155AAC",
@@ -209,7 +209,7 @@
     },
     {
       "row": "dungeon/func_80996600",
-      "tu": "src/dungeon/monster/hikewne/update_directional_sprite_state_and_signals.c",
+      "tu": "src/dungeon/monster/hikewne/update_hikewne_parent_motion.c",
       "home": "dungeon/func_80978600",
       "foff": "0x9B6600",
       "vma": "0x80155E00",

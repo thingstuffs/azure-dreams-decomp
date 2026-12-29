@@ -19,7 +19,7 @@
     {
       "row": "town/func_8081FA2C",
       "home": "town/func_808105EC",
-      "tu": "src/town/old_minigame/fall_to_height_capped_at_zero.c",
+      "tu": "src/town/minigame/wheel/apply_gravity_and_clamp_to_nonpositive_z.c",
       "foff": "0x79FA2C",
       "vma": "0x8002222C",
       "size": 100,
@@ -55,7 +55,7 @@
     {
       "row": "town/func_8081FC4C",
       "home": "town/func_808166F4",
-      "tu": "src/town/minigame/object/create_scene_object_with_byte_payload.c",
+      "tu": "src/town/minigame/object/create_text_sprite_object.c",
       "foff": "0x0079FC4C",
       "vma": "0x8002244C",
       "size": 148,

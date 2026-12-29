@@ -104,7 +104,7 @@
     },
     {
       "row": "town/func_8088332C",
-      "tu": "src/town/devkit/reset_cursor_and_redraw_list.c",
+      "tu": "src/town/devkit/reset_devkit_cursor_and_prepare_list.c",
       "home": "town/func_80881424",
       "foff": "0x80332C",
       "vma": "0x80700B2C",
@@ -118,7 +118,7 @@
     },
     {
       "row": "town/func_80883380",
-      "tu": "src/town/devkit/read_selected_table_value.c",
+      "tu": "src/town/devkit/propagate_flag_pair_and_get_cursor_value.c",
       "home": "town/func_80881478",
       "foff": "0x803380",
       "vma": "0x80700B80",
@@ -181,7 +181,7 @@
     },
     {
       "row": "town/func_80883524",
-      "tu": "src/town/devkit/scale_stored_value_and_base.c",
+      "tu": "src/town/devkit/scale_index_and_add_offset.c",
       "home": "town/func_80878A54",
       "foff": "0x803524",
       "vma": "0x80700D24",
@@ -194,7 +194,7 @@
     },
     {
       "row": "town/func_80883548",
-      "tu": "src/town/devkit/redraw_busy_entry_list.c",
+      "tu": "src/town/devkit/mark_devkit_list_busy_and_remap_callbacks.c",
       "home": "town/func_808816D8",
       "foff": "0x803548",
       "vma": "0x80700D48",

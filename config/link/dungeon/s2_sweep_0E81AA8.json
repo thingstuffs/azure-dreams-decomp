@@ -29,7 +29,7 @@
     },
     {
       "row": "dungeon/func_80E639C8",
-      "tu": "src/dungeon/monster/barong/update_item_use_action.c",
+      "tu": "src/dungeon/monster/barong/update_barong_spell_cast.c",
       "home": "dungeon/func_80E639C8",
       "foff": "0xe839c8",
       "vma": "0x801731c8",
@@ -37,7 +37,7 @@
     },
     {
       "row": "dungeon/func_80E643D8",
-      "tu": "src/dungeon/actor/forward_actor_defeat_removal.c",
+      "tu": "src/dungeon/monster/common/forward_actor_defeat_removal.c",
       "home": "dungeon/func_8097DD68",
       "foff": "0xE843D8",
       "vma": "0x80173BD8",

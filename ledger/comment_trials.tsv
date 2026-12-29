@@ -10,7 +10,7 @@ src/dungeon/actor/effect/render_actor_sprite_parts.c	render_actor_sprite_parts	P
 src/dungeon/actor/effect/render_actor_sprite_parts.c	render_actor_sprite_parts	P20-7b	BYTES: A temporary changes the UV store.
 src/dungeon/actor/effect/render_actor_sprite_parts.c	render_actor_sprite_parts	P20-8b	BYTES: A temporary changes the UV store.
 src/dungeon/actor/effect/render_actor_sprite_parts.c	render_actor_sprite_parts	P20-9b	BYTES: Copying zero changes the color clear.
-src/dungeon/actor/textured_quad_batches_g00338.c	transform_linked_quad_batches	B20-277a	BYTES: Packing the three screen points from their components changes the facing test.
+src/dungeon/menu/textured_quad_batches.c	transform_linked_quad_batches	B20-277a	BYTES: Packing the three screen points from their components changes the facing test.
 src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	B20-113a B20-113b	BYTES: Separate U and V stores change the texture setup.
 src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	B20-114a	BYTES: Separate U and V stores change the texture setup.
 src/dungeon/level/render_active_sprite_parts_and_shadows.c	render_active_sprite_parts_and_shadows	B20-115a	BYTES: Separate U and V stores change the texture setup.

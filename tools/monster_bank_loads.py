@@ -18,7 +18,7 @@ import re
 from tools.build.retail_spans import check_span, hash_extent, validate_span
 
 MANIFEST = 'docs/evidence/dungeon_monster_bank_loads.json'
-LOADER = 'src/dungeon/item/load_monster_resource_data.c'
+LOADER = 'src/dungeon/monster/load_monster_code_module.c'
 WITNESS = re.compile(r'dungeon_(?:slot_[a-z0-9_]+\.load|[a-z0-9_]+\.slot_load)\.json\Z')
 PLACEMENT = re.compile(r'dungeon_resource_(\d{2})_slot_([0-6])\.placement\.json\Z')
 LOADER_RECEIPT = 'docs/evidence/dungeon_normal_resource_loader.json'

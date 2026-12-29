@@ -10,7 +10,7 @@
   "entries": [
     {
       "row": "dungeon/func_80EBB06C",
-      "tu": "src/dungeon/monster/kraken/update_actor_action_controller.c",
+      "tu": "src/dungeon/monster/kraken/spawn_kraken.c",
       "home": "dungeon/func_80EB506C",
       "foff": "0xEDB06C",
       "vma": "0x8016A86C",
@@ -41,7 +41,7 @@
     },
     {
       "row": "dungeon/func_80EBBECC",
-      "tu": "src/dungeon/monster/kewne/advance_actor_path_and_facing.c",
+      "tu": "src/dungeon/monster/common/advance_actor_path_and_facing.c",
       "home": "dungeon/func_8099FE9C",
       "foff": "0xedbecc",
       "vma": "0x8016b6cc",
@@ -59,7 +59,7 @@
     },
     {
       "row": "dungeon/func_80EBC084",
-      "tu": "src/dungeon/monster/hikewne/choose_hikewne_move.c",
+      "tu": "src/dungeon/monster/common/choose_hovering_monster_move.c",
       "home": "dungeon/func_80976434",
       "foff": "0xEDC084",
       "vma": "0x8016B884",
@@ -83,7 +83,7 @@
     },
     {
       "row": "dungeon/func_80EBCAB8",
-      "tu": "src/dungeon/monster/hikewne/relink_hikewne_path.c",
+      "tu": "src/dungeon/monster/common/resolve_monster_turn_choice.c",
       "home": "dungeon/func_80976E28",
       "foff": "0xEDCAB8",
       "vma": "0x8016C2B8",
@@ -91,7 +91,7 @@
     },
     {
       "row": "dungeon/func_80EBCBFC",
-      "tu": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
+      "tu": "src/dungeon/monster/common/walk_hovering_monster_to_tile.c",
       "home": "dungeon/func_80976F6C",
       "foff": "0xEDCBFC",
       "vma": "0x8016C3FC",
@@ -108,7 +108,7 @@
     },
     {
       "row": "dungeon/func_80EBCCF4",
-      "tu": "src/dungeon/monster/kraken/update_directional_movement_and_settle.c",
+      "tu": "src/dungeon/monster/kraken/update_kraken_charge_attack.c",
       "home": "dungeon/func_80EB6CF4",
       "foff": "0xEDCCF4",
       "vma": "0x8016C4F4",
@@ -116,7 +116,7 @@
     },
     {
       "row": "dungeon/func_80EBCFC8",
-      "tu": "src/dungeon/monster/kraken/update_actor_action_target_and_animation.c",
+      "tu": "src/dungeon/monster/kraken/update_kraken_spell_cast.c",
       "home": "dungeon/func_80EB6FC8",
       "foff": "0xEDCFC8",
       "vma": "0x8016C7C8",
@@ -124,7 +124,7 @@
     },
     {
       "row": "dungeon/func_80EBD51C",
-      "tu": "src/dungeon/monster/kraken/update_actor_movement_and_emit_particles.c",
+      "tu": "src/dungeon/monster/kraken/update_kraken_recoil.c",
       "home": "dungeon/func_80EB751C",
       "foff": "0xedd51c",
       "vma": "0x8016cd1c",
@@ -159,7 +159,7 @@
     },
     {
       "row": "dungeon/func_80EBDCB4",
-      "tu": "src/dungeon/effect/state/update_hop_and_shrink_callback.c",
+      "tu": "src/dungeon/monster/common/update_hop_and_shrink_callback.c",
       "home": "dungeon/func_800AD90C",
       "foff": "0xEDDCB4",
       "vma": "0x8016D4B4",
@@ -173,7 +173,7 @@
     },
     {
       "row": "dungeon/func_80EBDCD4",
-      "tu": "src/dungeon/effect/advance_actor_removal_callback.c",
+      "tu": "src/dungeon/monster/common/advance_actor_removal_callback.c",
       "home": "dungeon/func_800AD92C",
       "foff": "0xEDDCD4",
       "vma": "0x8016D4D4",
@@ -195,7 +195,7 @@
     },
     {
       "row": "dungeon/func_80EBDD2C",
-      "tu": "src/dungeon/monster/kraken/update_actor_animation_timers_and_transitions.c",
+      "tu": "src/dungeon/monster/kraken/update_sleeping_kraken.c",
       "home": "dungeon/func_80EB7D2C",
       "foff": "0xeddd2c",
       "vma": "0x8016d52c",
@@ -227,7 +227,7 @@
     },
     {
       "row": "dungeon/func_80EBE1D0",
-      "tu": "src/dungeon/monster/kid/wait_for_kid_mp_recovery.c",
+      "tu": "src/dungeon/monster/common/wait_for_hovering_monster_mp_and_restart_bob.c",
       "home": "dungeon/func_809F66D8",
       "foff": "0xEDE1D0",
       "vma": "0x8016D9D0",
@@ -235,7 +235,7 @@
     },
     {
       "row": "dungeon/func_80EBE510",
-      "tu": "src/dungeon/monster/kewne/update_kewne_parent_motion.c",
+      "tu": "src/dungeon/monster/common/update_carried_monster.c",
       "home": "dungeon/func_809A2D74",
       "foff": "0xEDE510",
       "vma": "0x8016DD10",

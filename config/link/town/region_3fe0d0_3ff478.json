@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "town/func_8047E398",
-      "tu": "src/town/scene/common/object/configure_active_object_two.c",
+      "tu": "src/town/scene/common/service/stop_town_sound_700.c",
       "home": "town/func_8047E398",
       "foff": "0x3FE398",
       "vma": "0x80016398",
@@ -31,7 +31,7 @@
     {
       "row": "town/func_8047E7BC",
       "home": "town/func_8032F060",
-      "tu": "src/town/scene/library_of_scenes/update_dependent_entry_ids.c",
+      "tu": "src/town/scene/library_of_scenes/update_dependent_script_flags.c",
       "foff": "0x3fe7bc",
       "vma": "0x800167bc",
       "size": 148,
@@ -99,7 +99,7 @@
     {
       "row": "town/func_8047EAB0",
       "home": "town/func_8032F354",
-      "tu": "src/town/scene/library_of_scenes/apply_selected_entry_values.c",
+      "tu": "src/town/scene/library_of_scenes/apply_choice_flag_if_unblocked.c",
       "foff": "0x003FEAB0",
       "vma": "0x80016AB0",
       "size": 108,
@@ -140,7 +140,7 @@
     {
       "row": "town/func_8047EBC4",
       "home": "town/func_8032F468",
-      "tu": "src/town/scene/library_of_scenes/process_checked_entry.c",
+      "tu": "src/town/scene/library_of_scenes/apply_choice_flag_if_entry_flagged.c",
       "foff": "0x3febc4",
       "vma": "0x80016bc4",
       "size": 112,
@@ -154,7 +154,7 @@
     {
       "row": "town/func_8047EC34",
       "home": "town/func_8032F4D8",
-      "tu": "src/town/scene/library_of_scenes/all_entries_pass_check.c",
+      "tu": "src/town/scene/library_of_scenes/are_all_script_flags_set.c",
       "foff": "0x3fec34",
       "vma": "0x80016c34",
       "size": 108,
@@ -179,7 +179,7 @@
     {
       "row": "town/func_8047ED58",
       "home": "town/func_8032F5FC",
-      "tu": "src/town/scene/library_of_scenes/apply_entry_position.c",
+      "tu": "src/town/scene/library_of_scenes/update_entry_flags_and_get_response.c",
       "foff": "0x3fed58",
       "vma": "0x80016d58",
       "size": 172,
@@ -194,7 +194,7 @@
     {
       "row": "town/func_8047EE04",
       "home": "town/func_8032F6A8",
-      "tu": "src/town/scene/library_of_scenes/process_town_records.c",
+      "tu": "src/town/scene/library_of_scenes/update_flag_dependencies_and_clear_sources.c",
       "foff": "0x3fee04",
       "vma": "0x80016e04",
       "size": 220,

@@ -15,7 +15,7 @@ example, row `w_8003D5A4` lives in engine/scene as `initialize_hardware_and_game
 | `src/engine/util/word_operations.c` | [`zero_words`, `copy_words_forward`](../../src/engine/util/word_operations.c) clear and copy whole words |
 | `src/engine/scene/`, `src/engine/resource/`, `src/engine/runtime/` | [`main`](../../src/engine/scene/main.c) holds the scene and frame loops; [`set_scene_phase_callback`](../../src/engine/resource/load_scene_resource_and_clear_views.c) sets the scene callback; [`reset_scene_frame_callback_list`](../../src/engine/runtime/runtime_callbacks.c) empties the frame callback list |
 | `src/engine/cd/cd_command_queue.c` | [`Control_CD`](../../src/engine/cd/cd_command_queue.c) queues CD commands and `service_cd_command_queue` in the same file advances them; the file also defines a part of the state of the queue |
-| Sound library | Sony library code (LIBSPU), taken from the executable as library spans and declared in [`sdk/libspu.h`](../../include/sdk/libspu.h); two of its routines are in a state between two releases and stay in C under `src/sdk/libspu/`: [`_SpuSetAnyVoice`](../../src/sdk/libspu/set_any_voice.c) and [`SpuSetVoiceAttr`](../../src/sdk/libspu/set_voice_attr.c) |
+| Sound library | Sony library code (LIBSPU), taken from the executable as library spans and declared in [`sdk/libspu.h`](../../include/sdk/libspu.h); two of its routines are in a state between two releases and stay in C under `src/sdk/libspu/`: [`_SpuSetAnyVoice`](../../src/sdk/libspu/spu_set_any_voice.c) and [`SpuSetVoiceAttr`](../../src/sdk/libspu/spu_set_voice_attr.c) |
 | `src/engine/scene/`, `src/engine/audio/` | Named resident routines such as [`initialize_hardware_and_game_state`](../../src/engine/scene/initialize_hardware_and_game_state.c) and [`init_audio_subsystem`](../../src/engine/audio/init_audio_subsystem.c) |
 
 These are reading entry points, not a claim that every C file is an original
@@ -53,9 +53,9 @@ or [`render_object_scene_frame`](../../src/engine/scene/render_object_scene_fram
 
 | Phase | Tower | Town and title | What it does |
 | --- | --- | --- | --- |
-| Empty the frame | [`reset_scene_and_begin_resource_loading`](../../src/engine/graphics/init_frame_buffers.c) | [`reset_scene_and_begin_object_loading`](../../src/engine/graphics/init_frame_buffers_for_scene.c) | marks the scene as loading; empties the object pool, the frame callbacks and the ordering tables |
-| Empty the work buffer | [`begin_scene_dispatch_resource_loading`](../../src/engine/resource/entry_set_scene_phase_callback.c) | [`begin_object_scene_resource_loading`](../../src/engine/scene/begin_object_scene_resource_loading.c) | puts the write pointer of the scratch buffer back to its start |
-| Load | [`load_scene_dispatch_resources`](../../src/engine/scene/slot_transition.c) | [`load_object_scene_dispatch_resources`](../../src/engine/scene/slot_transition_secondary.c) | uploads the pictures of the scene, reads its files, runs its setup routines, starts the fade in |
+| Empty the frame | [`reset_scene_and_begin_resource_loading`](../../src/engine/scene/reset_scene_and_begin_resource_loading.c) | [`reset_scene_and_begin_object_loading`](../../src/engine/scene/reset_scene_and_begin_object_loading.c) | marks the scene as loading; empties the object pool, the frame callbacks and the ordering tables |
+| Empty the work buffer | [`begin_scene_dispatch_resource_loading`](../../src/engine/scene/begin_scene_dispatch_resource_loading.c) | [`begin_object_scene_resource_loading`](../../src/engine/scene/begin_object_scene_resource_loading.c) | puts the write pointer of the scratch buffer back to its start |
+| Load | [`load_scene_dispatch_resources`](../../src/engine/scene/timed_scene_transition.c) | [`load_object_scene_dispatch_resources`](../../src/engine/scene/object_scene_transition.c) | uploads the pictures of the scene, reads its files, runs its setup routines, starts the fade in |
 | Fade in | `render_scene_until_slot_idle` | `render_object_scene_until_slot_idle` | draws frames until the fade is over |
 | Play | `render_scene_until_fade_out_requested` | `render_object_scene_until_fade_out_requested` | draws a frame each turn until another scene is asked for, then starts the fade out, in the tower only if none is running yet |
 | Fade out | `finish_scene_when_slot_idle` | `finish_object_scene_when_slot_idle` | draws frames until the fade is over, then changes the scene |
@@ -65,7 +65,7 @@ Play is by far the longest phase: a whole floor of the tower is one stay in it.
 The next floor is the same scene, asked for again.
 
 Another scene is asked for with
-[`request_scene_dispatch_state`](../../src/engine/resource/entry_sd_call.c). It
+[`request_scene_dispatch_state`](../../src/engine/scene/request_scene_dispatch_state.c). It
 notes the number of the scene, sets `transition_requested` and, in most cases, lets the
 sound fade. Once the title is asked for, no other request counts. The change comes after the fade out:
 [`load_scene_resource_and_clear_views`](../../src/engine/resource/load_scene_resource_and_clear_views.c)

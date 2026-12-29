@@ -87,7 +87,7 @@
     {
       "row": "town/func_8088134C",
       "home": "town/func_8088134C",
-      "tu": "src/town/devkit/dispatch_first_rejected_entry.c",
+      "tu": "src/town/devkit/dispatch_first_clear_flag_row.c",
       "foff": "0x80134C",
       "vma": "0x80700B4C",
       "size": 128,
@@ -105,7 +105,7 @@
     {
       "row": "town/func_80881424",
       "home": "town/func_80881424",
-      "tu": "src/town/devkit/reset_cursor_and_redraw_list.c",
+      "tu": "src/town/devkit/reset_devkit_cursor_and_prepare_list.c",
       "foff": "0x801424",
       "vma": "0x80700C24",
       "size": 84,
@@ -114,7 +114,7 @@
     {
       "row": "town/func_80881478",
       "home": "town/func_80881478",
-      "tu": "src/town/devkit/read_selected_table_value.c",
+      "tu": "src/town/devkit/propagate_flag_pair_and_get_cursor_value.c",
       "foff": "0x801478",
       "vma": "0x80700C78",
       "size": 88,
@@ -159,7 +159,7 @@
     {
       "row": "town/func_808815D4",
       "home": "town/func_80880194",
-      "tu": "src/town/devkit/copy_trace_overlay_work_record.c",
+      "tu": "src/town/devkit/copy_and_trace_overlay_work_record.c",
       "foff": "0x8015d4",
       "vma": "0x80700dd4",
       "size": 224,
@@ -176,7 +176,7 @@
     },
     {
       "row": "town/func_808816B4",
-      "tu": "src/town/devkit/scale_stored_value_and_base.c",
+      "tu": "src/town/devkit/scale_index_and_add_offset.c",
       "home": "town/func_80878A54",
       "foff": "0x8016B4",
       "vma": "0x80700EB4",
@@ -190,7 +190,7 @@
     {
       "row": "town/func_808816D8",
       "home": "town/func_808816D8",
-      "tu": "src/town/devkit/redraw_busy_entry_list.c",
+      "tu": "src/town/devkit/mark_devkit_list_busy_and_remap_callbacks.c",
       "foff": "0x8016D8",
       "vma": "0x80700ED8",
       "size": 236,

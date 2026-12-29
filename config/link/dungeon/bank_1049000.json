@@ -19,7 +19,7 @@
     },
     {
       "row": "dungeon/func_81029000",
-      "tu": "src/dungeon/monster/garuda/spawn_garuda_actor.c",
+      "tu": "src/dungeon/monster/garuda/spawn_garuda.c",
       "home": "dungeon/func_8100508C",
       "foff": "0x104908C",
       "vma": "0x8014C88C",
@@ -48,7 +48,7 @@
     },
     {
       "row": "dungeon/func_81029858",
-      "tu": "src/dungeon/monster/garuda/update_creature_animation_action.c",
+      "tu": "src/dungeon/monster/garuda/dispatch_garuda_actions.c",
       "home": "dungeon/func_81005858",
       "foff": "0x1049858",
       "vma": "0x8014d058",
@@ -131,7 +131,7 @@
     },
     {
       "row": "dungeon/func_8102AC14",
-      "tu": "src/dungeon/monster/hikewne/relink_hikewne_path.c",
+      "tu": "src/dungeon/monster/common/resolve_monster_turn_choice.c",
       "home": "dungeon/func_80976E28",
       "foff": "0x104AC14",
       "vma": "0x8014E414",
@@ -142,7 +142,7 @@
     },
     {
       "row": "dungeon/func_8102AD58",
-      "tu": "src/dungeon/actor/position/walk_hovering_monster_to_tile.c",
+      "tu": "src/dungeon/monster/common/walk_hovering_monster_to_tile.c",
       "home": "dungeon/func_80976F6C",
       "foff": "0x104AD58",
       "vma": "0x8014E558",
@@ -162,7 +162,7 @@
     },
     {
       "row": "dungeon/func_8102AE50",
-      "tu": "src/dungeon/monster/garuda/complete_garuda_attack_animation.c",
+      "tu": "src/dungeon/monster/garuda/update_garuda_attack.c",
       "home": "dungeon/func_81006E50",
       "foff": "0x104AE50",
       "vma": "0x8014E650",
@@ -183,7 +183,7 @@
     {
       "row": "dungeon/func_8102B4E0",
       "home": "dungeon/func_810074E0",
-      "tu": "src/dungeon/monster/garuda/return_actor_to_tile_center.c",
+      "tu": "src/dungeon/monster/garuda/update_garuda_recoil.c",
       "foff": "0x0104B4E0",
       "vma": "0x8014ECE0",
       "size": 816,
@@ -228,7 +228,7 @@
     },
     {
       "row": "dungeon/func_8102B85C",
-      "tu": "src/dungeon/effect/advance_actor_removal_callback.c",
+      "tu": "src/dungeon/monster/common/advance_actor_removal_callback.c",
       "home": "dungeon/func_800AD92C",
       "foff": "0x104B85C",
       "vma": "0x8014F05C",
@@ -252,7 +252,7 @@
     },
     {
       "row": "dungeon/func_8102B8B4",
-      "tu": "src/dungeon/monster/garuda/actor_status_events_g00019.c",
+      "tu": "src/dungeon/monster/garuda/garuda_sleep_and_mp_recovery.c",
       "home": "dungeon/func_810078B4",
       "foff": "0x104B8B4",
       "vma": "0x8014F0B4",
@@ -263,7 +263,7 @@
     },
     {
       "row": "dungeon/func_8102BCE0",
-      "tu": "src/dungeon/monster/garuda/actor_status_events_g00019.c",
+      "tu": "src/dungeon/monster/garuda/garuda_sleep_and_mp_recovery.c",
       "home": "dungeon/func_81007CE0",
       "foff": "0x104BCE0",
       "vma": "0x8014F4E0",
@@ -274,7 +274,7 @@
     },
     {
       "row": "dungeon/func_8102C034",
-      "tu": "src/dungeon/monster/kewne/update_kewne_parent_motion.c",
+      "tu": "src/dungeon/monster/common/update_carried_monster.c",
       "home": "dungeon/func_809A2D74",
       "foff": "0x104C034",
       "vma": "0x8014F834",

@@ -356,7 +356,7 @@
     },
     {
       "row": "dungeon/func_7FFEEC58",
-      "tu": "src/town/map/dot_sign_with_truncated_q_coefficients.c",
+      "tu": "src/town/map/sign_of_q12_dot_product.c",
       "home": "town/func_8008EC58",
       "foff": "0xEC58",
       "vma": "0x8008C3B8",
@@ -374,7 +374,7 @@
     },
     {
       "row": "dungeon/func_7FFEED68",
-      "tu": "src/town/map/position/evaluate_summed_vector_minus_base.c",
+      "tu": "src/town/map/position/find_smallest_surface_x_at_probe.c",
       "home": "town/func_8008ED68",
       "foff": "0xED68",
       "vma": "0x8008C4C8",
@@ -392,7 +392,7 @@
     },
     {
       "row": "dungeon/func_7FFEEEB0",
-      "tu": "src/town/map/position/evaluate_summed_position_minus_y_offset.c",
+      "tu": "src/town/map/position/find_smallest_surface_y_at_probe.c",
       "home": "town/func_8008EEB0",
       "foff": "0xEEB0",
       "vma": "0x8008C610",
@@ -401,7 +401,7 @@
     },
     {
       "row": "dungeon/func_7FFEEF58",
-      "tu": "src/town/map/position/adjust_summed_vector_by_entry_component.c",
+      "tu": "src/town/map/position/find_greatest_surface_y_at_probe.c",
       "home": "town/func_8008EF58",
       "foff": "0xEF58",
       "vma": "0x8008C6B8",
@@ -499,7 +499,7 @@
     },
     {
       "row": "dungeon/func_7FFFE25C",
-      "tu": "src/town/event/resolve_owner_position_and_dispatch.c",
+      "tu": "src/town/event/object/position_carried_object_and_dispatch.c",
       "home": "town/func_8009E25C",
       "foff": "0x1E25C",
       "vma": "0x8009B9BC",
@@ -564,7 +564,7 @@
     },
     {
       "row": "dungeon/func_8002DD14",
-      "tu": "src/town/person/apply_setup_timeout_variant_c.c",
+      "tu": "src/town/person/scene/apply_setup_on_timeout_variant_3.c",
       "home": "town/func_800CDD14",
       "foff": "0x4DD14",
       "vma": "0x800CB474",

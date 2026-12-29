@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "dungeon/func_80D08F2C",
-      "tu": "src/dungeon/monster/troll/advance_actor_targeted_action.c",
+      "tu": "src/dungeon/monster/troll/update_troll_spell_cast.c",
       "home": "dungeon/func_80CEAF2C",
       "foff": "0xd28f2c",
       "vma": "0x8015672c",

@@ -119,7 +119,7 @@
         "Address-only CD image scratch buffer. queue_cd_resource passes this exact base to queue_entity_resource_descriptor_pair; load_and_replace_actor assigns it to D_80080A90, the image destination consumed by queue_sprite_resource_slot_reads and register_and_upload_sprite_resource. No contents, extent, allocation, or initialization claim."
       ],
       "review_inputs": [
-        "src/engine/resource/cd_resource_queue.c",
+        "src/engine/node/allocate_node_body.c",
         "src/engine/texture/queue_sprite_resource_slot_reads.c",
         "src/engine/texture/register_and_upload_sprite_resource.c"
       ]
