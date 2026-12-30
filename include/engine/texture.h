@@ -53,7 +53,8 @@ void mark_sprite_resource_for_purge(s16 lookup_key);
 void mark_sprite_resources_for_purge(void);
 
 /* offset_sprite_part_chains.c */
-void offset_sprite_part_chains(struct SpritePartList *entries, u16 flagged_tpage_offset, u16 clut_offset, u16 tpage_offset);
+void offset_sprite_part_chains(struct SpritePartList *entries, u16 flagged_tpage_offset, u16 clut_offset,
+                               u16 tpage_offset);
 
 /* prepare_uncached_sprite_resource.c */
 SpriteBundle *prepare_uncached_sprite_resource(s16 resource_id);
@@ -91,13 +92,15 @@ union CommandSlot *build_panel_rectangle_packets(union CommandSlot *slot, const 
 void expand_six_bit_runs(u8 *source, u8 *output);
 
 /* texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags.c */
-void texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(SpriteFrameState *sprite, s16 animation_index, s16 frame_index, s32 unused_context);
+void texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(
+    SpriteFrameState *sprite, s16 animation_index, s16 frame_index, s32 unused_context);
 
 /* set_sprite_parts_texture_page.c */
 void set_sprite_parts_texture_page(struct SpritePartList *entries);
 
 /* init_slot_end_record.c */
-struct AnimationFrameEntry *init_slot_end_record(struct SpriteFrameState *sprite, s16 slot_index, s16 base_index, s16 entry_index);
+struct AnimationFrameEntry *init_slot_end_record(struct SpriteFrameState *sprite, s16 slot_index, s16 base_index,
+                                                 s16 entry_index);
 
 /* set_animation_part_draw_callback_by_id.c */
 void set_animation_part_draw_callback_by_id(SpriteFrameState *sprite, SpritePartCallback callback, s32 entry_id);

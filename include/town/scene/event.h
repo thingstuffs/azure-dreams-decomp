@@ -83,7 +83,8 @@ u8 *select_bar_text_by_person_and_set_pad14(struct SceneObjectSet *unused_set, s
 /* Map-exit callback (MapChangeCallback) that change_map stores and calls. */
 struct MapRuntimeState;
 struct CdReadCommand;
-void advance_dispatch_state_on_request(struct MapRuntimeState *unused_transition, struct CdReadCommand *unused_map_data);
+void advance_dispatch_state_on_request(struct MapRuntimeState *unused_transition,
+                                       struct CdReadCommand *unused_map_data);
 
 /* The scene choice table calls the predicate before the selected entry action. */
 s32 check_open_end_script_flag(struct SceneObjectSet *unused_0, s32 unused_1);

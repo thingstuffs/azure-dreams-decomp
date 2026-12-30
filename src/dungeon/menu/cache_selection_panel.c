@@ -56,8 +56,8 @@ void animate_selection_rows(CachedSelectionPanel *panel) {
         s32 level = panel->row_highlight[index];
 
         panel->row_highlight[index] = index == panel->selected_row
-            ? level + (6 - level) / (panel->duration - panel->progress + 1)
-            : fade_cached_menu_highlight(level);
+                                          ? level + (6 - level) / (panel->duration - panel->progress + 1)
+                                          : fade_cached_menu_highlight(level);
         slide_offset = (panel->row_highlight[index] * 8) / 6;
         panel->parts[index + SELECTION_PANEL_BASE]->position->x = slide_offset + 65;
         panel->parts[index + SELECTION_TEXT_BASE]->position->x = slide_offset + 143;
@@ -124,7 +124,8 @@ void process_selection_input(CachedSelectionPanel *panel) {
                 SD_Call(AUDIO_CURSOR_MOVE);
                 panel->progress = 0;
                 panel->previous_row = panel->selected_row;
-                panel->selected_row = advance_index_with_single_wrap(panel->selected_row, direction, PARTY_COMMAND_ROW_COUNT);
+                panel->selected_row =
+                    advance_index_with_single_wrap(panel->selected_row, direction, PARTY_COMMAND_ROW_COUNT);
             }
         }
     }
@@ -173,7 +174,7 @@ void populate_selection_parts(CachedSelectionPanel *panel) {
 
 /* Copy the shared display defaults and position the closed panel. */
 void init_selection_display(CachedSelectionPanel *panel, ItemMenuDisplayLinks *links,
-                                         MenuDisplayBlock *display, ItemMenuDisplayPosition *position) {
+                            MenuDisplayBlock *display, ItemMenuDisplayPosition *position) {
     MenuDisplayBlock *display_defaults = &display_block_defaults;
     DisplayPositionWords *position_defaults = &display_vector_defaults;
     s32 *first_position_word = &position_defaults->rotation_xy;
@@ -274,9 +275,9 @@ void schedule_selection_panel_open(ObjectNodeHeader *node) {
 }
 
 /* The command panel uses a centered rectangle and ten linked display entries. */
-const RECT cached_selection_panel_rectangle = {-56, -8, 112, 16};
-const u8 cached_selection_panel_draw_order[] = {SELECTION_COUNT_DISPLAY, SELECTION_CURSOR_PART, SELECTION_PANEL_BASE, 3,
-                                                SELECTION_LEFT_BASE, 5, SELECTION_MIDDLE_BASE, 7, SELECTION_TEXT_BASE, 9, SELECTION_PART_COUNT};
+const RECT cached_selection_panel_rectangle = { -56, -8, 112, 16 };
+const u8 cached_selection_panel_draw_order[] = { SELECTION_COUNT_DISPLAY, SELECTION_CURSOR_PART, SELECTION_PANEL_BASE, 3,
+                                                 SELECTION_LEFT_BASE, 5, SELECTION_MIDDLE_BASE, 7, SELECTION_TEXT_BASE, 9, SELECTION_PART_COUNT };
 
 ItemMenuPart *link_selection_panel_entries(ItemMenuPart **parts) {
     return build_reverse_indexed_chain(parts, cached_selection_panel_draw_order, SELECTION_PART_COUNT);

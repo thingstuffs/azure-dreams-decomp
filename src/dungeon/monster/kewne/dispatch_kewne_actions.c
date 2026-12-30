@@ -69,7 +69,7 @@ static __inline__ void carry_out_kewne_action(enum TurnActionCode action,
 
 /* Only player-side Kewne charges while the player holds the idle pose. */
 void update_kewne_turn(ActorRecord *body, ObjectPosition *position,
-                                         SpriteFrameState *sprite, ActorRecord *actor) {
+                       SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_actor_path_and_facing);
         return;

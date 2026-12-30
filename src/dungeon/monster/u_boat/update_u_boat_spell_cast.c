@@ -33,7 +33,8 @@
 
 /* Runs U-Boat's spell: casts the chosen ability, adds a sprite copy on the third tick, lets the spell go at the
  * nineteenth or when the frames end, then ends the action. */
-void update_u_boat_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_u_boat_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor) {
     s16 combined_cast;
     ActorAbility *ability;
     s32 tile_y;
@@ -110,9 +111,9 @@ void update_u_boat_spell_cast(ActorRecord *body, ObjectPosition *position, Sprit
 
                 s32 abs_x;
                 actor->creature.target = scan_actor_along_heading(actor,
-                                       sprite->tile_x,
-                                       sprite->tile_y,
-                                       actor->creature.facing, SPELL_CAST_SCAN_TILES);
+                                                                  sprite->tile_x,
+                                                                  sprite->tile_y,
+                                                                  actor->creature.facing, SPELL_CAST_SCAN_TILES);
                 abs_x = abs(actor->creature.target_tile_x);
                 abs_y = abs(actor->creature.target_tile_y);
                 actor->creature.target_tile_x = abs_x;
@@ -120,7 +121,7 @@ void update_u_boat_spell_cast(ActorRecord *body, ObjectPosition *position, Sprit
             }
 
             if (create_actor_spell_effect(actor, ability, combined_cast,
-                              &body->action_state_flags) == NULL) {
+                                          &body->action_state_flags) == NULL) {
                 return;
             }
             body->action_timer = 0;

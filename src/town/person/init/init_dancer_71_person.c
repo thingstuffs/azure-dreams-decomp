@@ -11,8 +11,9 @@
  */
 
 void init_dancer_71_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
-    register_object_slot_with_tables(object, TOWN_PERSON_DANCER_71, mee_kay_dancer_state_handlers, mee_kay_dancer_script_action_handlers, mee_kay_dancer_animation_lists,
-                  mee_kay_dancer_descriptor);
+    register_object_slot_with_tables(object, TOWN_PERSON_DANCER_71, mee_kay_dancer_state_handlers,
+                                     mee_kay_dancer_script_action_handlers, mee_kay_dancer_animation_lists,
+                                     mee_kay_dancer_descriptor);
     sprite->clut = 0x4;
     sprite->flags &= ~SPRITE_OWN_CLUT;
 }

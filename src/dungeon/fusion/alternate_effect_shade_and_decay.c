@@ -5,7 +5,8 @@
 #include "dungeon/actor/alternating_shade.h"
 
 /* Alternate the effect shade, decay its intensity, and flag expiration. */
-void alternate_effect_shade_and_decay(AlternatingShadeBody *effect, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
+void alternate_effect_shade_and_decay(AlternatingShadeBody *effect, struct ObjectPosition *unused_position,
+                                      struct SpriteFrameState *sprite) {
     s16 intensity;
     u32 shade;
     s32 decay;

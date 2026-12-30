@@ -15,7 +15,8 @@
 
 /* Start Death's next queued path step, moving it on the tile map and timing the walk; a step onto its own tile raises
  * its ground height. */
-void advance_entity_path_state(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void advance_entity_path_state(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     s32 tile_mask;
     s32 actor_flags;
     s32 old_x;
@@ -36,8 +37,10 @@ void advance_entity_path_state(ActorRecord *body, ObjectPosition *unused_positio
 
     if (sprite->tile_x == actor->creature.path_x[actor->creature.action_param] &&
         sprite->tile_y == actor->creature.path_y[actor->creature.action_param]) {
-        ground_height = actor->creature.ground_height; body->height_offset.parts.high += 32;
-        actor->creature.ground_height = ground_height - 32; actor->creature.action_param++;
+        ground_height = actor->creature.ground_height;
+        body->height_offset.parts.high += 32;
+        actor->creature.ground_height = ground_height - 32;
+        actor->creature.action_param++;
     } else {
         actor_flags = actor->creature.state_flags;
         old_x = sprite->tile_x;
@@ -54,11 +57,13 @@ void advance_entity_path_state(ActorRecord *body, ObjectPosition *unused_positio
         actor->creature.action_param += 1;
 
         set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
-                      (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                         (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                             ? TILE_PLAYER_SIDE_COUNT_MASK
+                                             : TILE_OTHER_SIDE_COUNT_MASK);
 
         actor->creature.facing =
             get_rounded_facing_and_rounding_flag(old_x, old_y, sprite->tile_x,
-                          sprite->tile_y, &body->action_state_flags);
+                                                 sprite->tile_y, &body->action_state_flags);
     }
 
     body->action_id = ACTOR_STATE_WALK;
@@ -75,5 +80,4 @@ void advance_entity_path_state(ActorRecord *body, ObjectPosition *unused_positio
     if (step_count > 0) {
         body->action_timer = 8 / step_count;
     }
-
 }

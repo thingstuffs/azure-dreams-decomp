@@ -45,7 +45,7 @@ void init_selection_panel_packets(struct OutlinedGradientCommands *packets);
 void populate_selection_parts(CachedSelectionPanel *panel);
 void style_selection_rows(CachedSelectionPanel *panel);
 void init_selection_display(CachedSelectionPanel *panel, ItemMenuDisplayLinks *links,
-                                         MenuDisplayBlock *display, ItemMenuDisplayPosition *position);
+                            MenuDisplayBlock *display, ItemMenuDisplayPosition *position);
 void prepare_selection_rows(CachedSelectionPanel *panel, ObjectNodeHeader *owner);
 void configure_selection_panel(CachedSelectionPanel *panel, ObjectNodeHeader *owner);
 void release_selection_indicators(CachedSelectionPanel *panel);

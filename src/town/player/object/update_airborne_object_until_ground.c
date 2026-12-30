@@ -11,7 +11,8 @@ struct SVECTOR;
 
 /* Steers the airborne player under gravity and returns to standing on reaching the surface or when contact_counts[1]
  * of the collider is not zero. */
-void update_airborne_object_until_ground(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void update_airborne_object_until_ground(TownPlayerRecord *player, ObjectPosition *position,
+                                         struct SpriteFrameState *sprite) {
     s16 threshold;
     struct SVECTOR **slope_vector;
 

@@ -38,8 +38,10 @@ enum NaplassSpellFrame {
 
 /* Cast Naplass's spell: emit batches of up to ten particles that start ahead and home in on the sprite's attachment
  * point. Then stop and recenter Naplass, resume action selection and advance the status timers. */
-void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    void (*particle_callback)(NaplassHomingParticleBody *, ObjectPosition *, SpriteFrameState *) = update_shrinking_homing_effect;
+void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
+    void (*particle_callback)(NaplassHomingParticleBody *, ObjectPosition *, SpriteFrameState *) =
+        update_shrinking_homing_effect;
     ActorAbility *ability;
     s16 is_combined;
     SVECTOR origin;
@@ -58,8 +60,7 @@ void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
     direction_x = dir_step_x[index];
     direction_y = dir_step_y[index];
     switch (body->action_phase) {
-    case ACTOR_SPELL_CAST:
-    {
+    case ACTOR_SPELL_CAST: {
         ActorRecord *target;
 
         if (actor->creature.state_flags & ACTOR_PLAYER_SIDE) {
@@ -131,7 +132,7 @@ void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
             origin.vy = position->y.w.i;
             origin.vz = position->z.w.i;
             if (create_actor_spell_effect(actor, ability, is_combined,
-                              &body->action_state_flags) == NULL) {
+                                          &body->action_state_flags) == NULL) {
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;

@@ -24,7 +24,8 @@ extern u8 troll_sword_wake_direction_frames[];
 extern u8 troll_hammer_wake_direction_frames[];
 extern u8 troll_bow_gun_wake_direction_frames[];
 
-void update_sleeping_troll(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_in);
+void update_sleeping_troll(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                           ActorRecord *actor_in);
 void wait_troll_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_carried_troll(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 #include "dungeon/monster/troll.h"

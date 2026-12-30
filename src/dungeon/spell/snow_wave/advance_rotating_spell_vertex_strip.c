@@ -74,5 +74,4 @@ void update_rotating_spell_vertex_strip(ShadedVertexStripRecord *strip) {
         }
         entry_index++;
     } while (entry_index < SHADED_STRIP_POINTS);
-
 }

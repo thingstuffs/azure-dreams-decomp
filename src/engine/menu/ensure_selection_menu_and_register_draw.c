@@ -10,7 +10,8 @@
 ObjectNodeHeader *ensure_selection_menu_and_register_draw(ObjectNodeHeader *object) {
     MenuSelectionBody *menu = NODE_BODY(object);
 
-    if (menu->attachment != NULL || (menu->attachment = create_animated_selection_menu(menu->selected_actor_slot)) != NULL) {
+    if (menu->attachment != NULL ||
+        (menu->attachment = create_animated_selection_menu(menu->selected_actor_slot)) != NULL) {
         if (menu->pending_callback != NULL) {
             object->update_callback = menu->pending_callback;
             menu->pending_callback = NULL;

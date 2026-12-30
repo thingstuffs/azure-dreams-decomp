@@ -12,5 +12,6 @@ void script_compare(MessageWindow *window) {
     right = *cursor++;
     window->cursor = cursor;
     controller = window->controller;
-    controller->script_data.variables[SCRIPT_RESULT_SLOT] = controller->script_data.variables[left] - controller->script_data.variables[right];
+    controller->script_data.variables[SCRIPT_RESULT_SLOT] =
+        controller->script_data.variables[left] - controller->script_data.variables[right];
 }

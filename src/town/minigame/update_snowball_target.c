@@ -61,8 +61,7 @@ void update_snowball_target(SnowballTargetBody *target, ObjectPosition *position
         target->mode = SNOWBALL_TARGET_LEAVES;
         break;
 
-    case SNOWBALL_TARGET_HIT:
-    {
+    case SNOWBALL_TARGET_HIT: {
         s32 ground_height;
 
         position->velocity_z.v += WORLD_UNITS(4);
@@ -91,8 +90,7 @@ void update_snowball_target(SnowballTargetBody *target, ObjectPosition *position
         break;
     }
 
-    case SNOWBALL_TARGET_REBOUND:
-    {
+    case SNOWBALL_TARGET_REBOUND: {
         s32 ground_height;
         u16 sprite_flags;
 
@@ -148,7 +146,6 @@ void update_snowball_target(SnowballTargetBody *target, ObjectPosition *position
     case SNOWBALL_TARGET_REMOVED:
         NODE_MARK_REMOVE(target);
         break;
-
     }
 
     if (next_frames != NULL) {

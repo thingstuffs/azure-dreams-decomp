@@ -18,4 +18,3 @@ s32 query_scene_item_buy_price(void) {
     building.flags = 0;
     return scene_item_price[0] = town_scene_root->services->get_item_buy_money(&building);
 }
-

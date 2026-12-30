@@ -7,7 +7,8 @@
 
 /* On landing, pause the animation for 12 ticks after a drop over 64 units or one tick otherwise. Then return control
  * when the animation ends, the sprite is off screen or an unmodified action input is detected. */
-void advance_player_landing_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void advance_player_landing_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                     ActorRecord *actor) {
     u16 sprite_flags;
 
     switch (body->action_phase) {

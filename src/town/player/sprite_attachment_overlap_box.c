@@ -11,7 +11,8 @@
 /* For listed player actions, places the attachment box at the sprite's attachment; one of those actions also needs a
  * listed sub-action. Clears the box when nothing matches or there is no attachment.
  */
-void update_overlap_origin_for_player_action(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_overlap_origin_for_player_action(TownPlayerRecord *player, ObjectPosition *position,
+                                             SpriteFrameState *sprite) {
     void **key_cursor;
     void **match_cursor;
     void *entry_key;
@@ -52,7 +53,8 @@ void clear_town_overlap_origin(void) {
  * Publishes the result relative to town_fallback_origin and the supplied vector. Clears the
  * published pointer when no record is found.
  */
-void set_overlap_origin_from_sprite_attachment(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+void set_overlap_origin_from_sprite_attachment(TownPlayerRecord *player, ObjectPosition *position,
+                                               SpriteFrameState *sprite) {
     SpritePartCommand *attachment;
     s32 angle;
     s32 x;

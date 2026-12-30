@@ -7,7 +7,8 @@
 #include "shared/item_ids.h"
 
 /* Loads up to ten item displays for the current page, dimming entries of kind ITEM_KIND_FAMILIAR. */
-static void populate_paged_entries_with_brightness(ItemMenuPart **entries, StoragePage *page_info, DungeonItemEntry **source_table) {
+static void populate_paged_entries_with_brightness(ItemMenuPart **entries, StoragePage *page_info,
+                                                   DungeonItemEntry **source_table) {
     s32 text_style;
     const char *label;
     s32 source_index = page_info->current * ITEM_MENU_PAGE_SIZE;
@@ -33,5 +34,6 @@ void populate_record_page_entries(AlternateStorageOwner *menu) {
 
     func_800B39E4(menu->parts);
     source = menu->source;
-    populate_paged_entries_with_brightness(&menu->parts[ITEM_PART_NAME_BASE], &source->groups[ITEM_MOVE_MENU_ITEMS], source->lists[ITEM_MOVE_MENU_ITEMS]);
+    populate_paged_entries_with_brightness(&menu->parts[ITEM_PART_NAME_BASE], &source->groups[ITEM_MOVE_MENU_ITEMS],
+                                           source->lists[ITEM_MOVE_MENU_ITEMS]);
 }

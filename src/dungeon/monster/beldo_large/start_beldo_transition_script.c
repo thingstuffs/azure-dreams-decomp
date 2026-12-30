@@ -13,7 +13,8 @@
 
 /* Start Beldo's transition scene: queue its script, return the controller to update_beldo_large_turn and let
  * the familiars run. */
-void start_beldo_transition_script(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
+void start_beldo_transition_script(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
+                                   ActorRecord *actor) {
     GameState *gs = GAME_STATE;
     s32 familiar_index;
     ObjectNodeHeader *familiar_node;
@@ -22,7 +23,8 @@ void start_beldo_transition_script(ActorRecord *body, ObjectPosition *unused_pos
 
     dungeon_status = &g_dungeon_status;
 
-    gs->log.head.flags |= LOG_SCRIPTED_SCENE; dungeon_status->activity_counts.parts.pending_action_count++;
+    gs->log.head.flags |= LOG_SCRIPTED_SCENE;
+    dungeon_status->activity_counts.parts.pending_action_count++;
     if (dungeon_status->pending_display_owner == NODE_HEADER(actor)) {
         dungeon_status->pending_display_owner = DISPLAY_OWNER_DONE(dungeon_status->pending_display_owner);
     }

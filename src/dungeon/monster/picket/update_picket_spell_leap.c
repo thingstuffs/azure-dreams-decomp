@@ -132,9 +132,9 @@ void update_picket_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
                     }
                 } else {
                     actor->creature.target = scan_actor_along_heading(actor,
-                        sprite->tile_x,
-                        sprite->tile_y,
-                        actor->creature.facing, SPELL_CAST_SCAN_TILES);
+                                                                      sprite->tile_x,
+                                                                      sprite->tile_y,
+                                                                      actor->creature.facing, SPELL_CAST_SCAN_TILES);
                     actor->creature.target_tile_x = abs(actor->creature.target_tile_x);
                     actor->creature.target_tile_y = abs(actor->creature.target_tile_y);
                 }
@@ -144,7 +144,7 @@ void update_picket_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
             position[1] = motion->y.w.i;
             position[2] = motion->z.w.i;
             spell_effect = create_actor_spell_effect(actor, ability, combined_cast,
-                                                    &body->action_state_flags);
+                                                     &body->action_state_flags);
             if (!spell_effect) {
                 return;
             }
@@ -233,11 +233,11 @@ void update_picket_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
         return;
 
     case PICKET_SPELL_SQUASH:
-    ticks_or_scale = body->action_timer;
-    ticks_squared = ticks_or_scale * ticks_or_scale;
-    ticks_or_scale = ONE + ticks_squared * 300;
-    sprite->scale_x = ticks_or_scale;
-    sprite->scale_y = ONE - ticks_squared * 200;
+        ticks_or_scale = body->action_timer;
+        ticks_squared = ticks_or_scale * ticks_or_scale;
+        ticks_or_scale = ONE + ticks_squared * 300;
+        sprite->scale_x = ticks_or_scale;
+        sprite->scale_y = ONE - ticks_squared * 200;
         if (body->action_timer > 0) {
             return;
         }
@@ -258,27 +258,27 @@ void update_picket_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteF
         return;
 
     case PICKET_SPELL_FINISH:
-    if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
-        return;
-    }
-    motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-    set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-    if (sprite->frameTable != picket_direction_frames) {
-        SELECT_VIEW_FRAMES(sprite, picket_direction_frames, actor->creature.facing);
-    }
-    if (g_dungeon_status.active_actor != NULL) {
-        return;
-    }
-    g_dungeon_status.activity_counts.parts.pending_action_count--;
-    sprite->flags &= ~SPRITE_ANIM_PAUSED;
-    body->action_callback.handler = update_picket_turn;
-    advance_status_timers(actor);
-    if (actor->creature.pending_turn_updates > 0) {
-        actor->creature.pending_turn_updates--;
-    }
-    actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
-    actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-    play_sound_if_enabled(AUDIO_FADE_CD_FAST);
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+            return;
+        }
+        motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
+        set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
+        if (sprite->frameTable != picket_direction_frames) {
+            SELECT_VIEW_FRAMES(sprite, picket_direction_frames, actor->creature.facing);
+        }
+        if (g_dungeon_status.active_actor != NULL) {
+            return;
+        }
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
+        sprite->flags &= ~SPRITE_ANIM_PAUSED;
+        body->action_callback.handler = update_picket_turn;
+        advance_status_timers(actor);
+        if (actor->creature.pending_turn_updates > 0) {
+            actor->creature.pending_turn_updates--;
+        }
+        actor->creature.target_tile_x = actor->creature.target_tile_y = 0;
+        actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
+        play_sound_if_enabled(AUDIO_FADE_CD_FAST);
     /* fallthrough */
     default:
         return;

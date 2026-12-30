@@ -66,7 +66,7 @@ s32 list_menu_linked_actor_records(ActorRecord **records) {
     return list_menu_actor_records(records, 0);
 }
 
-static const u8 cached_familiar_count_by_mask[4] = {0, 1, 1, 2};
+static const u8 cached_familiar_count_by_mask[4] = { 0, 1, 1, 2 };
 
 /* Count the menu's familiar slots whose state is not 0, unavailable ones included. */
 s32 count_menu_familiars(void) {

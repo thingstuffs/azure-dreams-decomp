@@ -42,7 +42,7 @@ s16 start_voice_on_channel(s16 voice_arg, s16 bank, s16 program, s16 tone, s16 n
         note_pitch = (note << 8) + fine_note;
         tone_data = &bank_data->tones[program * VAB_TONES_PER_PROGRAM + tone];
         if ((note >= tone_data->min) && (tone_data->max >= note)) {
-            s32 * voice_masks;
+            s32 *voice_masks;
 
             sound_reset_indexed_voice_envelope(voice_index);
             voice_masks = audio_voice_masks;
@@ -53,25 +53,23 @@ s16 start_voice_on_channel(s16 voice_arg, s16 bank, s16 program, s16 tone, s16 n
                 if (voice_state == SPU_OFF_ENV_ON) {
                     break;
                 }
-            }
-            while (voice_state != SPU_OFF);
+            } while (voice_state != SPU_OFF);
             sizes_read = 0;
             sample_offset_or_volume = sizes_read;
             sample_index = tone_data->vag;
             bank_bytes = audio_bank_slots[bank].source;
-            sample_sizes = (u16 *)((bank_bytes + (bank_data->header.ps << VAB_TONE_BLOCK_SHIFT))
-                + sizeof(SoundBankData));
+            sample_sizes = (u16 *)((bank_bytes + (bank_data->header.ps << VAB_TONE_BLOCK_SHIFT)) +
+                                   sizeof(SoundBankData));
             if (sample_index > 0) {
                 do {
                     sample_offset_or_volume += *sample_sizes;
                     sample_sizes += 1;
                     sizes_read += 1;
-                }
-                while (sizes_read < sample_index);
+                } while (sizes_read < sample_index);
             }
-            voice_request.mask = SPU_VOICE_VOLL | SPU_VOICE_VOLR | SPU_VOICE_VOLMODEL | SPU_VOICE_VOLMODER | SPU_VOICE_NOTE |
-                SPU_VOICE_SAMPLE_NOTE | SPU_VOICE_WDSA | SPU_VOICE_ADSR_AMODE | SPU_VOICE_LSAX |
-                SPU_VOICE_ADSR_ADSR1 | SPU_VOICE_ADSR_ADSR2;
+            voice_request.mask = SPU_VOICE_VOLL | SPU_VOICE_VOLR | SPU_VOICE_VOLMODEL | SPU_VOICE_VOLMODER |
+                                 SPU_VOICE_NOTE | SPU_VOICE_SAMPLE_NOTE | SPU_VOICE_WDSA | SPU_VOICE_ADSR_AMODE |
+                                 SPU_VOICE_LSAX | SPU_VOICE_ADSR_ADSR1 | SPU_VOICE_ADSR_ADSR2;
             voice_request.volmode.left = SPU_VOICE_DIRECT;
             voice_request.volmode.right = SPU_VOICE_DIRECT;
             voice_request.voice = audio_voice_masks[voice_index];
@@ -82,8 +80,7 @@ s16 start_voice_on_channel(s16 voice_arg, s16 bank, s16 program, s16 tone, s16 n
 
             if (tone_data->adsr1 & VAB_EXP_ATTACK_TEST_BIT) {
                 voice_request.a_mode = SPU_VOICE_EXPIncN;
-            }
-            else {
+            } else {
                 voice_request.a_mode = SPU_VOICE_LINEARIncN;
             }
             voice_request.loop_addr = voice_request.addr;
@@ -102,7 +99,8 @@ s16 start_voice_on_channel(s16 voice_arg, s16 bank, s16 program, s16 tone, s16 n
             audio_voice_records[voice_index].tone_volume = tone_data->vol;
             audio_voice_records[voice_index].tone_pan = tone_data->pan;
             audio_voice_records[voice_index].bank_id = bank;
-            pan_total = (audio_bank_slots[bank].transfer.pan + audio_voice_records[voice_index].program_pan) + audio_voice_records[voice_index].tone_pan;
+            pan_total = (audio_bank_slots[bank].transfer.pan + audio_voice_records[voice_index].program_pan) +
+                        audio_voice_records[voice_index].tone_pan;
             pan = pan_total - 0x80;
             if (pan < AUDIO_PAN_MIN) {
                 pan = AUDIO_PAN_MIN;
@@ -112,14 +110,15 @@ s16 start_voice_on_channel(s16 voice_arg, s16 bank, s16 program, s16 tone, s16 n
             }
             audio_voice_records[voice_index].pan = pan;
             volume = audio_bank_slots[bank].transfer.volume;
-            volume = ((volume * audio_voice_records[voice_index].program_volume) * audio_voice_records[voice_index].tone_volume) >> 7;
+            volume = ((volume * audio_voice_records[voice_index].program_volume) *
+                      audio_voice_records[voice_index].tone_volume) >>
+                     7;
             if (pan >= AUDIO_PAN_CENTER) {
                 s32 left_weight = AUDIO_PAN_CENTER - (pan & 0x3F);
 
                 right_volume = volume;
                 sample_offset_or_volume = (left_weight * (right_volume << 1)) >> 7;
-            }
-            else {
+            } else {
                 sample_offset_or_volume = volume;
                 right_volume = (pan * (sample_offset_or_volume << 1)) >> 7;
             }
@@ -137,19 +136,16 @@ s16 start_voice_on_channel(s16 voice_arg, s16 bank, s16 program, s16 tone, s16 n
             if (tone_data->shift != 0) {
                 /* The original reads the centre note of the tone record before this one (bytes -0x1C). */
                 voice_request.sample_note = (tone_data[-1].center << 8) | (SPU_FINE_NOTE_MAX - tone_data->shift);
-            }
-            else {
+            } else {
                 voice_request.sample_note = tone_data->shift | (tone_data->center << 8);
             }
             SpuSetKeyOnWithAttr(&voice_request);
             if (tone_data->mode & VAB_TONE_REVERB) {
                 SpuSetReverbVoice(SPU_ON, audio_voice_masks[voice_index]);
-            }
-            else {
+            } else {
                 SpuSetReverbVoice(SPU_OFF, audio_voice_masks[voice_index]);
             }
-        }
-        else {
+        } else {
             voice_index = VOICE_SLOT_NONE;
         }
     }

@@ -108,15 +108,18 @@ void *create_actor_status_panel(ActorRecord *actor) {
             tint++->word = COLOR_NEUTRAL;
 
             if (actor->creature.action_flags & ACTOR_ACTION_PENDING) {
-                *command = decode_fullwidth_text(&record->part,
+                *command = decode_fullwidth_text(
+                    &record->part,
                     dungeon_menu_text_entries[actor->creature.action_flags & ACTOR_ACTION_CODE_MASK] +
-                        ACTION_LABEL_TEXT_OFFSET, GLYPH_BASE_STYLE);
+                        ACTION_LABEL_TEXT_OFFSET,
+                    GLYPH_BASE_STYLE);
                 slot_index = 4;
                 width = strlen(
                     dungeon_menu_text_entries[actor->creature.action_flags & ACTOR_ACTION_CODE_MASK] +
-                        ACTION_LABEL_TEXT_OFFSET);
+                    ACTION_LABEL_TEXT_OFFSET);
             } else {
-                *command = decode_fullwidth_text(&record->part, dungeon_menu_text_entries[4] + ACTION_LABEL_TEXT_OFFSET, GLYPH_BASE_STYLE);
+                *command = decode_fullwidth_text(&record->part, dungeon_menu_text_entries[4] + ACTION_LABEL_TEXT_OFFSET,
+                                                 GLYPH_BASE_STYLE);
                 slot_index = 4;
                 width = strlen(dungeon_menu_text_entries[4] + ACTION_LABEL_TEXT_OFFSET);
             }
@@ -282,7 +285,8 @@ enum HudFadeState {
 
 /* Opens and brightens a HUD label after its delay; when its dismissal test holds, closes and darkens it in four
  * steps and removes it with its text buffers. */
-void update_floating_number_widget_fade(FloatingNumberWidget *widget, ObjectPosition *unused_position, SpriteFrameState *sprite_arg) {
+void update_floating_number_widget_fade(FloatingNumberWidget *widget, ObjectPosition *unused_position,
+                                        SpriteFrameState *sprite_arg) {
     /* BYTES: As a plain pointer the sprite gets its register saved later in the entry code. */
     struct { SpriteFrameState *sprite; } view = {sprite_arg};
     CommandSlot *record;
@@ -343,7 +347,8 @@ void update_floating_number_widget_fade(FloatingNumberWidget *widget, ObjectPosi
 #define WIDGET_SHADOW_TINT 0x80808 /* Darkens the copy of the text that is its shadow */
 
 /* Build the floating label widget with an optional icon, label text, its shadow, and a shaded box. */
-void build_hud_button_label_widget(s16 icon, s32 x, s32 y, s32 label_and_dismissal_or_width, s16 mirrored, u16 fade_in_delay) {
+void build_hud_button_label_widget(s16 icon, s32 x, s32 y, s32 label_and_dismissal_or_width, s16 mirrored,
+                                   u16 fade_in_delay) {
     s16 label_x;
     s16 icon_width;
     s32 icons;
@@ -421,9 +426,8 @@ void build_hud_button_label_widget(s16 icon, s32 x, s32 y, s32 label_and_dismiss
                 offset_x = label_x;
             }
             offset_record_coordinates(&record->part, offset_x, (s16)(-record->part.offset_y - 9));
-            set_record_flags_and_negate_x(&record->part,
-                                          mirrored != HUD_LAYOUT_NORMAL ? DISPLAY_REVERSE_WINDING :
-                                              DISPLAY_FACING_TEST);
+            set_record_flags_and_negate_x(&record->part, mirrored != HUD_LAYOUT_NORMAL ? DISPLAY_REVERSE_WINDING
+                                                                                       : DISPLAY_FACING_TEST);
             or_record_list_halfword_flags(&record->part, BLEND_ADD);
             or_flags_into_record_list(&record->part, GPU_CODE_SEMI_TRANS);
             tint->word = COLOR_NEUTRAL;
@@ -491,7 +495,8 @@ void build_hud_button_label_widget(s16 icon, s32 x, s32 y, s32 label_and_dismiss
 #define WIDGET_BOX_LOWER_RGB 0x84008 /* Give both lower corners of the item backdrop the same green tint */
 
 /* Build the floating item widget for the owner item: allocate it and lay out its icon, name text, shadow and box. */
-void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y, s32 dismiss_style, s16 mirrored, u16 fade_in_delay) {
+void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y, s32 dismiss_style, s16 mirrored,
+                                     u16 fade_in_delay) {
     ObjectNodeHeader *node;
     ObjectPosition *position;
     SpriteFrameState *sprite;
@@ -601,7 +606,8 @@ void cycle_dungeon_palette_row(EntityPanelObjectBody *body) {
         if (body->palette_row_offset >= 96) {
             body->palette_row_offset = 0;
         }
-        upload_vram_row_and_cache((body->palette_row_offset * 2) + dungeon_palette_row_sources, CLUT_ID(0, 461), 1, PALETTES_NOT_KEPT);
+        upload_vram_row_and_cache((body->palette_row_offset * 2) + dungeon_palette_row_sources, CLUT_ID(0, 461), 1,
+                                  PALETTES_NOT_KEPT);
     }
 }
 

@@ -13,7 +13,8 @@
 #include "engine/node/allocation.h"
 
 /* Creates an object at a source position offset and sets its orientation from the parent. */
-void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin, SpriteFrameState *source_sprite, s16 attachment_id) {
+void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin, SpriteFrameState *source_sprite,
+                                s16 attachment_id) {
     void *allocation_head_address;
     ObjectNodeHeader **allocation_head;
     SVECTOR position_offset;

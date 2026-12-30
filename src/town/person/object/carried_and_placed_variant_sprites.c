@@ -37,7 +37,8 @@ void *create_and_invoke_render_object(TownObjectRecord *owner, s32 resource_inde
 
 /* Keep a child object placed from its parent's heading and sprite offset; remove it once the parent leaves its
  * default animations. */
-void update_entity_relative_position(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *unused_sprite) {
+void update_entity_relative_position(TownObjectRecord *entity, ObjectPosition *position,
+                                     SpriteFrameState *unused_sprite) {
     SpritePartCommand *source_part;
     TownObjectRecord *owner;
     ObjectPosition *base_pos;

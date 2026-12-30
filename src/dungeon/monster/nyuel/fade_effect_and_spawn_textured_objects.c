@@ -81,7 +81,7 @@ void fade_effect_and_spawn_textured_objects(RingSegmentBody *body, ObjectPositio
             if (object_index == RING_STRIP_TOP) {
                 strip_data->colors[0].c.r = strip_data->colors[0].c.g =
                     strip_data->colors[0].c.b = strip_data->colors[1].c.r =
-                    strip_data->colors[1].c.g = strip_data->colors[1].c.b = 0;
+                        strip_data->colors[1].c.g = strip_data->colors[1].c.b = 0;
             }
 
             render->depth_bias = 0;

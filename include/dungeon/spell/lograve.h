@@ -64,9 +64,10 @@ void D_80024048(void *body, struct ObjectPosition *position, struct SpriteFrameS
 #include "modules/dungeon_ovl_1852800.h"
 #include "shared/entity.h"
 extern SpritePartCommand scaled_rotating_effect_commands;
-void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
+void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectPosition *position,
+                                     SpriteFrameState *sprite);
 void *create_random_heading_sprite_at_target(TargetLiftSpellBody *parent);
 void update_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
-void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition *parent_position);
+void *create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition *parent_position);
 void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 #endif

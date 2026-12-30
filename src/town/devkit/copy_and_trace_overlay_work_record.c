@@ -7,6 +7,7 @@
 void copy_and_trace_overlay_work_record(OvWork *source) {
     devkit_overlay_work_record = *source;
     devkit_trace_methods->print(devkit_ov_work_kind_format, devkit_ov_work_source_kind_label, source->kind);
-    devkit_trace_methods->print(devkit_ov_work_kind_format, devkit_ov_work_target_kind_label, devkit_overlay_work_record.kind);
+    devkit_trace_methods->print(devkit_ov_work_kind_format, devkit_ov_work_target_kind_label,
+                                devkit_overlay_work_record.kind);
     devkit_trace_methods->print(devkit_ov_work_location_format, devkit_ov_work_source_filename, 48);
 }

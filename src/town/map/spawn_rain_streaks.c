@@ -45,8 +45,8 @@ void spawn_rain_streaks(TownMapSpawnState *spawner) {
                 random_coord = camera_x_or_y_offset + random_value % 1024 - 512;
                 falling_object->tail.vx = random_coord;
                 falling_object->motion.x.w.i = random_coord;
-                camera_x_or_y_offset = rand()
-                % spawner->span_y;
+                camera_x_or_y_offset = rand() %
+                                       spawner->span_y;
                 base_coord = spawner->base_y;
                 fixed_coord = -0x180;
                 falling_object->tail.vz = fixed_coord;

@@ -24,7 +24,7 @@ typedef struct SceneEffectCopyObject {
 } SceneEffectCopyObject;
 
 void old_snowball_update_follower(SceneEffectCopyObject *follower, ObjectPosition *position,
-                                       struct SpriteFrameState *sprite);
+                                  struct SpriteFrameState *sprite);
 
 /* Position and velocity of the player in the older build, set and moved by the snowball and wheel round controllers. */
 extern ObjectPosition town_motion_state;
@@ -126,7 +126,8 @@ typedef struct TownCollectionLine {
 typedef void (*TownCollectionLineUpdate)(TownCollectionLine *);
 void old_snowball_retire_last_line(TownCollectionLine *line);
 void old_snowball_retire_transient_line(TownCollectionLine *line);
-s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record, struct ObjectPosition *unused_position,
+                                     struct SpriteFrameState *unused_sprite);
 
 /* TownCollectionSequence.flags. */
 enum TownCollectionFlags {
@@ -169,10 +170,11 @@ void old_snowball_update_controller(TownCollectionSequence *sequence);
 typedef void (*TownCollectionTextUpdate)(TextGlyphBody *);
 void old_minigame_create_text(TownCollectionTextUpdate callback, const TextGlyphBody *text_template);
 struct SnowballTargetBody;
-void old_snowball_update_target(struct SnowballTargetBody *obj, ObjectPosition *position, struct SpriteFrameState *sprite);
+void old_snowball_update_target(struct SnowballTargetBody *obj, ObjectPosition *position,
+                                struct SpriteFrameState *sprite);
 void old_snowball_create_targets(TownCollectionSequence *owner);
 void old_snowball_create_line(TownCollectionLineUpdate callback, const SVECTOR *points,
-                                        const SpriteColor *colors, TownCollectionSequence *owner);
+                              const SpriteColor *colors, TownCollectionSequence *owner);
 
 extern char collection_round_score_texts[][2];
 extern u32 scene_value_total_base_alias[4];
@@ -193,7 +195,8 @@ struct BettingSign;
 struct SlotPayoutBody;
 struct ObjectPosition;
 struct MinigameImageAnimationObject;
-void old_snowball_update_actor(struct TownCollectionActor *actor, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void old_snowball_update_actor(struct TownCollectionActor *actor, struct ObjectPosition *position,
+                               struct SpriteFrameState *sprite);
 
 /* The record check compares the sum of the snowball round scores with the maximum. */
 /* Treat all 64 hits as a record even when the saved best already equals the maximum */

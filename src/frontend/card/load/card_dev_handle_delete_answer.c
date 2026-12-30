@@ -28,5 +28,4 @@ void card_dev_handle_delete_answer(CardSaveOperationBody *menu) {
         card_dev_show_delete_failure_notice(NODE_HEADER(menu));
         NODE_HEADER(menu)->update_callback = card_dev_poll_status_and_dismiss_dialog;
     }
-
 }

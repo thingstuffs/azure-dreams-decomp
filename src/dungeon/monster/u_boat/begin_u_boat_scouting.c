@@ -11,7 +11,8 @@
 #include "dungeon/level/floor_flags.h"
 
 /* Starts the scouting once the action slot is free: ends the hovering and counts one turn down. */
-void begin_u_boat_scouting(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
+void begin_u_boat_scouting(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
+                           ActorRecord *actor) {
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) &&

@@ -7,7 +7,7 @@
 
 /* Garuda creates the two rows before requesting the cast sound and releases without a hold. */
 void update_garuda_spell_cast(ActorRecord *body, ObjectPosition *position,
-                                SpriteFrameState *sprite, ActorRecord *actor) {
+                              SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {

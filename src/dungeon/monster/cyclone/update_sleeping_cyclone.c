@@ -28,7 +28,8 @@
 
 /* Runs Cyclone's sleep: gets a 1 in 8 chance to wake on turns taken near the player, then hovers again and returns to
  * its actions. */
-void update_sleeping_cyclone(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_sleeping_cyclone(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
 
     s32 actor_flags;
     u16 height_offset;
@@ -101,7 +102,7 @@ void update_sleeping_cyclone(ActorRecord *body, ObjectPosition *position, Sprite
                 ActorRecord *owner = primary_actor_record;
 
                 if (move_actor_after_in_turn_order(actor,
-                        NODE_BODY(owner->creature.previous_actor_header)) != 0) {
+                                                   NODE_BODY(owner->creature.previous_actor_header)) != 0) {
                     break;
                 }
             }
@@ -146,5 +147,4 @@ void update_sleeping_cyclone(ActorRecord *body, ObjectPosition *position, Sprite
         }
         break;
     }
-
 }

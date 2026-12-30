@@ -6,8 +6,10 @@ struct ActorRecord;
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-void update_picket_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_picket_jump_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_picket_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor);
+void update_picket_jump_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor);
 
 /* create_picket_held_item_sprite copies the holder's tile and item. update_carried_item_drop_effect animates the
  * drop on screen and tries to place the item on or near that tile. */
@@ -29,7 +31,8 @@ extern u8 dungeon_picket_steal_item_lead_message[];
 extern DungeonItemEntry picket_item_result;
 DungeonItemEntry *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite, ActorRecord *actor);
 
-void begin_picket_steal(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_picket_steal(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                        ActorRecord *actor);
 
 extern u8 picket_reset_direction_frames[];
 extern u8 picket_steal_actor_suffix_text[];

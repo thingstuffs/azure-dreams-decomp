@@ -94,7 +94,10 @@ struct DungeonItemEntry;
  * integer half, it uses a value cast. */
 typedef union Fixed1616 {
     int v; /* complete signed 16.16 value */
-    struct { unsigned short frac; /* low 16 fractional bits */ short i; /* signed integer part, read by terrain and tile queries */ } w;   /* w.i: the integer half, read as a signed halfword */
+    struct {
+        unsigned short frac; /* low 16 fractional bits */
+        short i; /* signed integer part, read by terrain and tile queries */
+    } w;   /* w.i: the integer half, read as a signed halfword */
 } Fixed1616;
 #define WORLD_UNITS(n) ((n) * 0x10000) /* n world units as the word of a Fixed1616; a tile is 64 units wide */
 
@@ -166,7 +169,10 @@ typedef struct ActorRecord {
      * half of the word has no plain spelling. The layout is that of Fixed1616. */
     /* 0x090 */ union {
         int value;
-        struct { unsigned short low; short high; } parts;
+        struct {
+            unsigned short low;
+            short high;
+        } parts;
     } height_offset; /* offset from ground_height, negative above the ground: gravity and movement add velocity_z to
                       * the word and its high half to ground_height for motion z; the high half is signed (unsigned
                       * reads take value casts) */
@@ -186,8 +192,14 @@ typedef struct ActorRecord {
      * while Cyclone keeps the node returned by create_directional_render_object. */
     /* 0x0A0 */ union {
         int height; /* 16.16 height added to height_offset or taken from it */
-        struct { short ticks; short high; } parts; /* ticks: wait or bob step; high: whole units of height */
-        struct { short pad; short input_flags; } player; /* the player only: flags of the input handlers */
+        struct {
+            short ticks;
+            short high;
+        } parts; /* ticks: wait or bob step; high: whole units of height */
+        struct {
+            short pad;
+            short input_flags;
+        } player; /* the player only: flags of the input handlers */
         void *effect_node; /* borrowed until the action releases its child */
     } action_work; /* work word of the current action */
     /* UNION: update_sleeping_death reads the high half of its body (halves.high), copies the whole
@@ -639,4 +651,3 @@ enum WeadogThrowMark {
 };
 
 #endif
-

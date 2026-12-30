@@ -11,7 +11,8 @@
 
 /* Creates an additive effect sprite at five quarters size, offset 24 units along X and 16 units above the given
  * origin. */
-void create_fixed_offset_effect_sprite(ActorRecord *unused_actor, ObjectPosition *origin, SpriteFrameState *unused_sprite) {
+void create_fixed_offset_effect_sprite(ActorRecord *unused_actor, ObjectPosition *origin,
+                                       SpriteFrameState *unused_sprite) {
     ObjectNodeHeader *node;
     SpriteFrameState *sprite;
     ObjectPosition *position;

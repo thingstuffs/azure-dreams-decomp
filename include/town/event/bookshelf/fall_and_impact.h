@@ -14,6 +14,7 @@ struct SpriteFrameState;
 
 extern struct CollisionBounds raised_effect_object_bounds;
 
-void create_paired_offset_effects(struct TownObjectRecord *owner, struct TownObjectRecord *effect, IntVector3 *origin, struct SpriteFrameState *sprite);
+void create_paired_offset_effects(struct TownObjectRecord *owner, struct TownObjectRecord *effect, IntVector3 *origin,
+                                  struct SpriteFrameState *sprite);
 
 #endif

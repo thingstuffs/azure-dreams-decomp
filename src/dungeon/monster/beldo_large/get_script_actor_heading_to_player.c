@@ -13,5 +13,6 @@ s32 get_script_actor_heading_to_player(void) {
 
     sprite = beldo_actor_node->sprite;
     return ((s16)get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
-                          reference_tile_object.tile_y, &facing_flags) >> DIRECTION_SHIFT);
+                                                      reference_tile_object.tile_y, &facing_flags) >>
+            DIRECTION_SHIFT);
 }

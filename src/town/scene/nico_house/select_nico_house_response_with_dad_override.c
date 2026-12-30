@@ -19,8 +19,10 @@ u8 *select_nico_house_response_with_dad_override(SceneObjectSet *set, s32 unused
         return entry;
     }
     set_script_flag_bit(F_sb34_00);
-    entry = update_entry_flags_and_get_response(nico_house_special_fallback_response_entries, scene_event_required_flags, set, person_id);
-    if ((person_id == TOWN_PERSON_NICOS_DAD) && (resolve_entry_flag(nico_house_special_fallback_response_entries, set, TOWN_PERSON_NICOS_DAD) != 0)) {
+    entry = update_entry_flags_and_get_response(nico_house_special_fallback_response_entries,
+                                                scene_event_required_flags, set, person_id);
+    if ((person_id == TOWN_PERSON_NICOS_DAD) &&
+        (resolve_entry_flag(nico_house_special_fallback_response_entries, set, TOWN_PERSON_NICOS_DAD) != 0)) {
         entry = &nico_house_entry_28_override_response;
     }
     return entry;

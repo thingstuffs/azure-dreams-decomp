@@ -98,21 +98,21 @@ static __inline__ void queue_lesson(ActorRecord *body, ActorRecord *actor,
     u8 *script;
 
     switch (topic) {
-    case KEWNE_TOLD_LIFT:       script = kewne_explains_lift_script;          break;
-    case KEWNE_TOLD_WAIT:       script = kewne_explains_wait_script;          break;
-    case KEWNE_TOLD_ABILITIES:  script = kewne_explains_abilities_script;     break;
-    case KEWNE_TOLD_COMMANDS:   script = kewne_explains_commands_script;      break;
-    case KEWNE_TOLD_RUN:        script = kewne_explains_run_script;           break;
-    case KEWNE_TOLD_TURN:       script = kewne_explains_turn_script;          break;
-    case KEWNE_TOLD_EQUIP:      script = kewne_explains_equip_script;         break;
-    case KEWNE_TOLD_EGG:        script = kewne_explains_egg_script;           break;
-    case KEWNE_TOLD_BALL:       script = kewne_explains_ball_script;          break;
-    case KEWNE_TOLD_TRAPS:      script = kewne_explains_traps_script;         break;
-    case KEWNE_TOLD_HEIGHT:     script = kewne_explains_height_script;        break;
-    case KEWNE_TOLD_CAMERA:     script = kewne_explains_camera_script;        break;
-    case KEWNE_TOLD_MAP:        script = kewne_explains_map_script;           break;
-    case KEWNE_TOLD_FOOD:       script = kewne_explains_food_script;          break;
-    case KEWNE_TOLD_ATTACK:     script = kewne_uncached_near_pulunpa_script;  break;
+    case KEWNE_TOLD_LIFT: script = kewne_explains_lift_script; break;
+    case KEWNE_TOLD_WAIT: script = kewne_explains_wait_script; break;
+    case KEWNE_TOLD_ABILITIES: script = kewne_explains_abilities_script; break;
+    case KEWNE_TOLD_COMMANDS: script = kewne_explains_commands_script; break;
+    case KEWNE_TOLD_RUN: script = kewne_explains_run_script; break;
+    case KEWNE_TOLD_TURN: script = kewne_explains_turn_script; break;
+    case KEWNE_TOLD_EQUIP: script = kewne_explains_equip_script; break;
+    case KEWNE_TOLD_EGG: script = kewne_explains_egg_script; break;
+    case KEWNE_TOLD_BALL: script = kewne_explains_ball_script; break;
+    case KEWNE_TOLD_TRAPS: script = kewne_explains_traps_script; break;
+    case KEWNE_TOLD_HEIGHT: script = kewne_explains_height_script; break;
+    case KEWNE_TOLD_CAMERA: script = kewne_explains_camera_script; break;
+    case KEWNE_TOLD_MAP: script = kewne_explains_map_script; break;
+    case KEWNE_TOLD_FOOD: script = kewne_explains_food_script; break;
+    case KEWNE_TOLD_ATTACK: script = kewne_uncached_near_pulunpa_script; break;
     default: return;
     }
 
@@ -473,8 +473,9 @@ static __inline__ void clear_bob_and_check_landing(ActorRecord *body, ObjectPosi
     body->height_offset.value -= bob_offset;
 
     if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
-        s16 ground_delta = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-            actor->creature.ground_height - HEIGHT_STEP) - actor->creature.ground_height;
+        s16 ground_delta =
+            sample_terrain_surface_height(motion->x.w.i, motion->y.w.i, actor->creature.ground_height - HEIGHT_STEP) -
+            actor->creature.ground_height;
 
         /* Heights grow downwards. Equality alone does not set ACTOR_GROUNDED. */
         if (ground_delta < body->height_offset.parts.high) {
@@ -565,15 +566,15 @@ static __inline__ void update_kewne_motion_and_sprite(ActorRecord *body, ObjectP
         }
     }
 
-    position->z.w.i = actor->creature.ground_height + body->height_offset.parts.high
-                    - body->action_work.parts.high;
+    position->z.w.i = actor->creature.ground_height + body->height_offset.parts.high -
+                      body->action_work.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }
 
 /* Queues scripts for player actions and tile triggers, then updates actor callbacks, motion, and
  * animation. */
 void update_kewne_uncached_motion_and_facing(ActorRecord *body, ObjectPosition *position,
-                                     SpriteFrameState *sprite) {
+                                             SpriteFrameState *sprite) {
     /* The callbacks take Kewne as both the action body and the actor taking the turn. */
     ActorRecord *actor = body;
     s16 previous_turn_updates;

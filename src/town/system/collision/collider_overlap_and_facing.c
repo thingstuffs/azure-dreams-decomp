@@ -7,16 +7,20 @@
  * Adds each box origin to its supplied offset and returns one only when all three inclusive
  * intervals overlap; touching faces count as overlap.
  */
-s32 offset_boxes_overlap(CollisionBounds *box_a, ObjectPosition *position_a, CollisionBounds *box_b, ObjectPosition *position_b) {
+s32 offset_boxes_overlap(CollisionBounds *box_a, ObjectPosition *position_a, CollisionBounds *box_b,
+                         ObjectPosition *position_b) {
     s32 axis_a;
     s32 axis_b;
 
-    if ((axis_a = position_a->x.v + box_a->offset_x, axis_b = position_b->x.v + box_b->offset_x, axis_b + box_b->size_x >= axis_a)
-        && axis_a + box_a->size_x >= axis_b &&
-        (axis_a = position_a->y.v + box_a->offset_y, axis_b = position_b->y.v + box_b->offset_y, axis_b + box_b->size_y >= axis_a)
-            && axis_a + box_a->size_y >= axis_b &&
-        (axis_a = position_a->z.v + box_a->offset_z, axis_b = position_b->z.v + box_b->offset_z, axis_b + box_b->size_z >= axis_a)
-            && axis_a + box_a->size_z >= axis_b) {
+    if ((axis_a = position_a->x.v + box_a->offset_x, axis_b = position_b->x.v + box_b->offset_x,
+         axis_b + box_b->size_x >= axis_a) &&
+        axis_a + box_a->size_x >= axis_b &&
+        (axis_a = position_a->y.v + box_a->offset_y, axis_b = position_b->y.v + box_b->offset_y,
+         axis_b + box_b->size_y >= axis_a) &&
+        axis_a + box_a->size_y >= axis_b &&
+        (axis_a = position_a->z.v + box_a->offset_z, axis_b = position_b->z.v + box_b->offset_z,
+         axis_b + box_b->size_z >= axis_a) &&
+        axis_a + box_a->size_z >= axis_b) {
         return 1;
     }
     return 0;
@@ -24,7 +28,7 @@ s32 offset_boxes_overlap(CollisionBounds *box_a, ObjectPosition *position_a, Col
 
 /* Checks whether the low 12-bit values differ by at most 511. */
 s32 is_angle_within_tolerance(s32 value_a, s32 value_b) {
-    return (u32) (((value_a & ANGLE_MASK) - (value_b & ANGLE_MASK)) + 0x1FF) < 0x3FFU;
+    return (u32)(((value_a & ANGLE_MASK) - (value_b & ANGLE_MASK)) + 0x1FF) < 0x3FFU;
 }
 
 /*

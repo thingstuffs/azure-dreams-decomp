@@ -9,7 +9,8 @@ struct SpriteFrameState;
 
 /* Start Saber's hop to a tile: show its hop start frames for its facing and clear its height offset, vertical speed
  * and fall ticks. */
-void begin_monster_hop_to_tile_from_ground(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_monster_hop_to_tile_from_ground(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                           ActorRecord *actor) {
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
     body->action_phase = 0;
     sprite->frameTable = saber_hop_start_frames;

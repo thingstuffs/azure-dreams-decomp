@@ -28,8 +28,8 @@ ObjectNodeHeader *open_selected_item_display(ItemMenuObject *menu) {
     }
     menu->enabled = 0;
     return create_item_menu_display_controller(menu->owner, menu->menu->position, x_pos,
-        ((page_slot % 5) * 24) - 128,
-        menu->menu->entries[menu->menu->position]);
+                                               ((page_slot % 5) * 24) - 128,
+                                               menu->menu->entries[menu->menu->position]);
 }
 
 /* Store the selected-entry display controller and restore the saved update callback once it exists. */

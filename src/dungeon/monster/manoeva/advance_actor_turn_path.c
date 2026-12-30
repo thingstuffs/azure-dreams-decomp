@@ -115,8 +115,8 @@ void advance_actor_turn_path(ActorRecord *body, ObjectPosition *position,
     } else if (spend_path_step(body, sprite, actor) == 0) {
         close_path_choice(actor);
     } else {
-        turn_or_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
-            tile_center(sprite->tile_y), actor->creature.ground_height - HEIGHT_STEP);
+        turn_or_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
+                                                       actor->creature.ground_height - HEIGHT_STEP);
         update_path_height(actor, turn_or_height);
     }
 }

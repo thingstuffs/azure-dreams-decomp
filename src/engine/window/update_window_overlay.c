@@ -8,7 +8,8 @@
 
 /* On removal, signal the parent and unlink the overlay. On close, dismiss both cursors and rotate out. Run the
  * handler unless removed. */
-void update_window_overlay(WindowOverlayBody *overlay, ObjectPosition *position, SpriteFrameState *sprite, s32 child_state) {
+void update_window_overlay(WindowOverlayBody *overlay, ObjectPosition *position, SpriteFrameState *sprite,
+                           s32 child_state) {
     WindowNodeHead *parent;
     ObjectNodeHeader *node;
     s32 remove = WINDOW_PART_REMOVE;

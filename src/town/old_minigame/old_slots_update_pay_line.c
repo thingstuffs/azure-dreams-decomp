@@ -12,7 +12,7 @@
 /* A pay line of the older slot machine: creates its two end sprites, blinks on a win and moves the ends to their places when
  * the bet is high enough. */
 void old_slots_update_pay_line(PairedIndicators *hud, struct ObjectPosition *unused_position,
-                                         struct SpriteFrameState *unused_sprite) {
+                               struct SpriteFrameState *unused_sprite) {
     u8 frame_pad[32];
     ObjectNodeHeader *obj;
     IndicatorChild *child;

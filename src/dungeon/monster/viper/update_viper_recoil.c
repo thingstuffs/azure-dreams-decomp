@@ -96,7 +96,7 @@ void update_viper_recoil(ActorRecord *body, ObjectPosition *position, SpriteFram
         }
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x,
-                      sprite->tile_y);
+                                       sprite->tile_y);
 
         owner_node = g_dungeon_status.pending_display_owner;
         if (owner_node == NODE_HEADER(actor)) {

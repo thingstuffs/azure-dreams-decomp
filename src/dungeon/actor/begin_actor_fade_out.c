@@ -7,7 +7,8 @@
 #include "dungeon/actor/state_ids.h"
 
 /* Sets entity state ACTOR_STATE_FADE_OUT, resets progress, sets status flags, and increments the global counter. */
-void begin_actor_fade_out(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_actor_fade_out(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                          ActorRecord *actor) {
     body->action_id = ACTOR_STATE_FADE_OUT;
     body->action_phase = 0;
     body->action_callback.handler = NULL;

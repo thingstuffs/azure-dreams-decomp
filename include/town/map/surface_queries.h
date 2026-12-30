@@ -38,11 +38,12 @@ int find_greatest_surface_y_at(const FixedVector3 *components);
 
 s16 find_lowest_surface_within_range(int world_x, int world_y, short height);
 s16 find_greatest_surface_y_across_tiles(int world_x, int world_y, int world_z);
-int find_min_qualifying_plane_height(unsigned int query_x, unsigned int query_y, short query_height, SVECTOR **plane_out);
+int find_min_qualifying_plane_height(unsigned int query_x, unsigned int query_y, short query_height,
+                                     SVECTOR **plane_out);
 short find_smallest_surface_x_across_tiles(int query_x, int query_y, int query_z);
 int sign_of_q12_dot_product(TownProbeSample *samples, int index, SVECTOR *weights);
 s16 find_smallest_corrected_probe_z(IntVector3 *origin, TownProbeSample *offsets, s32 count, SVECTOR **best_plane,
-                                  s32 best_value, SVECTOR *initial_plane);
+                                    s32 best_value, SVECTOR *initial_plane);
 s16 find_smallest_surface_y_at_probe(struct IntVector3 *position, struct TownProbeSample *offsets, s32 offset_index);
 short query_capped_surface_height(struct ObjectPosition *position, struct SVECTOR **plane_out);
 

@@ -92,7 +92,7 @@ void update_noasled_spell(TimedSpellBody *strike, ObjectPosition *position, Spri
     source_object = NODE_HEADER(source);
     if (strike_phase >= DISTORTION_STRIKE_FLY && strike_phase <= DISTORTION_STRIKE_DISTORT) {
         facing_count_or_distance = 3;
-        if ((s16) strike_phase < DISTORTION_STRIKE_DISTORT) {
+        if ((s16)strike_phase < DISTORTION_STRIKE_DISTORT) {
             facing_count_or_distance = 5;
         }
         particle_texture = &secondary_sprite;
@@ -112,7 +112,7 @@ void update_noasled_spell(TimedSpellBody *strike, ObjectPosition *position, Spri
                 }
                 object->position->z.w.i =
                     sample_terrain_surface_height(object->position->x.w.i, object->position->y.w.i,
-                        position->z.w.i - 48);
+                                                  position->z.w.i - 48);
                 if (object->position->z.w.i >= TERRAIN_NO_FLOOR) {
                     object->position->z.w.i = position->z.w.i;
                 }
@@ -139,8 +139,8 @@ void update_noasled_spell(TimedSpellBody *strike, ObjectPosition *position, Spri
     switch (strike->effect.phase) {
     case DISTORTION_STRIKE_WAIT_RELEASE:
         if (*strike->effect.context & ACTION_SPELL_RELEASED) {
-            found_target = scan_actor_along_heading(source, source_sprite->tile_x, source_sprite->tile_y, source->creature.facing,
-                get_spell_range(SPELL_NOASLED));
+            found_target = scan_actor_along_heading(source, source_sprite->tile_x, source_sprite->tile_y,
+                                                    source->creature.facing, get_spell_range(SPELL_NOASLED));
             source->creature.target = found_target;
             if (found_target == NULL) {
                 source->creature.target_tile_x = source_sprite->tile_x;
@@ -198,7 +198,7 @@ void update_noasled_spell(TimedSpellBody *strike, ObjectPosition *position, Spri
 
     case DISTORTION_STRIKE_DISTORT:
         ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-            position->z.w.i - 48);
+                                                      position->z.w.i - 48);
         for (facing_count_or_distance = 3; facing_count_or_distance >= 0; facing_count_or_distance--) {
             object = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (object != NULL) {
@@ -246,7 +246,8 @@ void update_noasled_spell(TimedSpellBody *strike, ObjectPosition *position, Spri
             strike->effect.phase = DISTORTION_STRIKE_WAIT_PARTS;
             return;
         }
-        apply_attack_power_and_element_effects(source->creature.target, 8, strike->effect.variant, ACTOR_ELEMENT_WIND, source->creature.facing, source, 2);
+        apply_attack_power_and_element_effects(source->creature.target, 8, strike->effect.variant, ACTOR_ELEMENT_WIND,
+                                               source->creature.facing, source, 2);
         strike->ticks_left = 6;
         strike->effect.phase = DISTORTION_STRIKE_RECOVER;
         return;
@@ -290,7 +291,8 @@ void paralyze_fire_element_target(ActorRecord *owner) {
 }
 
 /* Shrinks the trail sprite, marks a spell part alive and removes the sprite when its animation ends. */
-void update_shrinking_effect_sprite(HomingShrinkParticle *particle, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void update_shrinking_effect_sprite(HomingShrinkParticle *particle, ObjectPosition *unused_position,
+                                    SpriteFrameState *sprite) {
     u16 scale;
 
     scale = sprite->scale_y - 0x80;
@@ -303,7 +305,8 @@ void update_shrinking_effect_sprite(HomingShrinkParticle *particle, ObjectPositi
 }
 
 /* Ease the position toward its target, brighten the primitive, and flag completion. */
-void update_homing_brightening_effect(HomingBrightenParticle *effect, struct ObjectPosition *position, SpriteFrameState *sprite) {
+void update_homing_brightening_effect(HomingBrightenParticle *effect, struct ObjectPosition *position,
+                                      SpriteFrameState *sprite) {
     TimedSpellBody *owner;
 
     position->x.w.i += (effect->target_x - position->x.w.i) / 12;
@@ -313,7 +316,7 @@ void update_homing_brightening_effect(HomingBrightenParticle *effect, struct Obj
     owner = effect->spell;
     owner->particle_flags |= SPELL_PART_ALIVE;
     advance_sprite_animation_and_textures(sprite);
-    if ((u8) sprite->color.word >= 0x91U) {
+    if ((u8)sprite->color.word >= 0x91U) {
         NODE_MARK_REMOVE(effect);
     }
 }

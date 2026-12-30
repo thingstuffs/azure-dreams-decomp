@@ -15,5 +15,6 @@ struct SpriteFrameState;
 #include "engine/node/registration.h"
 void update_noabreath_spell(TimedSpellBody *, ObjectPosition *, SpriteFrameState *);
 void update_flickering_effect_vertices(GroundTrailParticle *);
-s32 draw_jittered_triangle_trails(GroundTrailParticle *, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+s32 draw_jittered_triangle_trails(GroundTrailParticle *, struct ObjectPosition *unused_position,
+                                  struct SpriteFrameState *unused_sprite);
 #endif

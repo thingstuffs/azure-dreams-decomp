@@ -14,7 +14,7 @@ typedef struct CachedMenuOwnerLink {
 } CachedMenuOwnerLink;
 
 static inline ObjectNodeHeader *remove_menu_and_get_owner(ObjectNodeHeader *node,
-                                                       ObjectNodeHeader *const *owner_slot) {
+                                                          ObjectNodeHeader *const *owner_slot) {
     s32 pending = object_flag_block.flags;
     ObjectNodeHeader *owner;
 
@@ -101,7 +101,7 @@ void init_storage_rectangle(PanelRectangleCommands *packet, s32 height_index);
 
 ItemMenuPart *link_storage_display_entries(ItemMenuPart **entries);
 void configure_storage_display_blocks(ItemMenuDisplayLinks *links, MenuDisplayBlock *display,
-                                             ItemMenuDisplayPosition *position);
+                                      ItemMenuDisplayPosition *position);
 void init_storage_item_selection(CachedStoragePanel *panel, ObjectNodeHeader *owner);
 void configure_storage_panel(CachedStoragePanel *panel, ObjectNodeHeader *owner);
 s32 prepare_storage_parts(CachedStoragePanel *panel, s32 count);
@@ -127,7 +127,7 @@ s32 is_familiar_item(const DungeonItemEntry *item);
 extern char cached_use_on_item_prompt[];
 
 void init_menu_pair(CachedItemList *list, s32 position,
-                                 ObjectNodeHeader *owner, s32 mode);
+                    ObjectNodeHeader *owner, s32 mode);
 s32 create_cached_pair_panel(CachedItemList *list);
 s32 reopen_cached_pair_panel(CachedItemList *list);
 s32 reopen_menu_pair(ObjectNodeHeader *node);

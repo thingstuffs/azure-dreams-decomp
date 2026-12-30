@@ -41,8 +41,7 @@ void update_angle_driven_offset(TownObjectRecord *object, ObjectPosition *positi
 
         object->work_66 -= 3;
         decay_angle = object->parent->work_66;
-        amplitude = ((rcos((decay_angle % ANGLE_STEP) * 0x18) >> 4)
-                     * object->work_66) << 8;
+        amplitude = ((rcos((decay_angle % ANGLE_STEP) * 0x18) >> 4) * object->work_66) << 8;
         offset = -amplitude;
 
         position->z.v = offset;

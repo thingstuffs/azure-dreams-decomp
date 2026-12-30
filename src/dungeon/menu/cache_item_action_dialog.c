@@ -63,7 +63,8 @@ ObjectNodeHeader *create_item_action_dialog(ObjectNodeHeader *owner, s32 unused_
             menu->selected_item->kind == ITEM_KIND_ELEVATOR) {
             set_message_mode(MESSAGE_MODE_EXIT_PROMPT);
             call_message_mode_handler();
-            dispatch_two_choice_message_with_suffix(itemCategoryTable[ITEM_KIND_ELEVATOR].records.brief[menu->selected_item->subtype].description);
+            dispatch_two_choice_message_with_suffix(
+                itemCategoryTable[ITEM_KIND_ELEVATOR].records.brief[menu->selected_item->subtype].description);
             callback = poll_item_action_confirmation;
         } else {
             set_message_mode(MESSAGE_MODE_MENU);
@@ -101,7 +102,8 @@ ObjectNodeHeader *create_cached_elevator_notice(ObjectNodeHeader *unused_owner, 
         clear_win_sw0_resident_bit();
         set_message_mode(MESSAGE_MODE_EXIT_PROMPT);
         call_message_mode_handler();
-        dispatch_two_choice_message_with_suffix(itemCategoryTable[ITEM_KIND_ELEVATOR].records.brief[item->subtype].description);
+        dispatch_two_choice_message_with_suffix(
+            itemCategoryTable[ITEM_KIND_ELEVATOR].records.brief[item->subtype].description);
         node->update_callback = poll_item_action_notice;
     }
     return node;

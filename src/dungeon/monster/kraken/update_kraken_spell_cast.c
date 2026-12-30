@@ -12,7 +12,7 @@ enum {
 
 /* Kraken casts with a second sprite and plays a recovery pose. */
 void update_kraken_spell_cast(ActorRecord *body, ObjectPosition *position,
-                                              SpriteFrameState *sprite, ActorRecord *actor) {
+                              SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
     BlockSpriteBody *visual = NODE_BODY(body->action_data.nodes[0]);
     SpriteFrameState *effect_sprite = visual->entries;

@@ -32,8 +32,8 @@
 #include "dungeon/monster/dragon/transition_effect.h"
 #include "dungeon/monster/path_choice.h"
 
-static __inline__ s16 face_familiar_and_check_first(ActorRecord *body, SpriteFrameState *sprite,
-    ActorRecord *actor, SpriteFrameState *goal, SpriteFrameState *first) {
+static __inline__ s16 face_familiar_and_check_first(ActorRecord *body, SpriteFrameState *sprite, ActorRecord *actor,
+                                                    SpriteFrameState *goal, SpriteFrameState *first) {
     actor->creature.facing = get_rounded_facing_and_rounding_flag(
         sprite->tile_x, sprite->tile_y, goal->tile_x, goal->tile_y, &body->action_state_flags);
     return are_tiles_adjacent_no_cross_room_diagonal(
@@ -93,9 +93,9 @@ void choose_pulunpa_move(ActorRecord *body, ObjectPosition *position, SpriteFram
             target = find_adjacent_actor(actor, sprite->tile_x, sprite->tile_y);
             if (target != NULL) {
                 SpriteFrameState *target_sprite = NODE_HEADER(target)->sprite;
-                actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                                                    target_sprite->tile_x, target_sprite->tile_y,
-                                                    &body->action_state_flags);
+                actor->creature.facing =
+                    get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, target_sprite->tile_x,
+                                                         target_sprite->tile_y, &body->action_state_flags);
                 actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
@@ -104,7 +104,7 @@ void choose_pulunpa_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                 actor->creature.facing += (generate_random_value() & DIRECTION_MASK) << DIRECTION_SHIFT;
             }
         } else if (probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y,
-            actor->creature.facing) != NULL) {
+                                              actor->creature.facing) != NULL) {
             actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
             return;
         }
@@ -116,7 +116,9 @@ void choose_pulunpa_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                 s32 dir;
                 s16 target_heading;
 
-                dir = (actor->creature.approach_direction + (primary_actor_record->creature.facing >> DIRECTION_SHIFT)) & DIRECTION_MASK;
+                dir =
+                    (actor->creature.approach_direction + (primary_actor_record->creature.facing >> DIRECTION_SHIFT)) &
+                    DIRECTION_MASK;
                 target_x = reference_tile_object.tile_x + dir_step_x[dir];
                 target_y = reference_tile_object.tile_y + dir_step_y[dir];
                 if (sprite->tile_x == (u16)target_x && sprite->tile_y == target_y) {
@@ -124,11 +126,12 @@ void choose_pulunpa_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                     return;
                 }
                 target_heading = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, target_x,
-                    target_y, &body->action_state_flags);
+                                                                      target_y, &body->action_state_flags);
                 actor->creature.facing = target_heading;
                 if (check_movement_clearance_and_height(target_heading, sprite, actor, HEIGHT_STEP) <= MOVE_BLOCKED) {
-                    actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_x, reference_tile_object.tile_y, &body->action_state_flags);
+                    actor->creature.facing = get_rounded_facing_and_rounding_flag(
+                        sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y,
+                        &body->action_state_flags);
                 }
             }
         }
@@ -139,12 +142,12 @@ void choose_pulunpa_move(ActorRecord *body, ObjectPosition *position, SpriteFram
         } else {
             if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
                 target = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y,
-                    actor->creature.facing);
-                if (target != NULL && (target->creature.state_flags & ACTOR_PLAYER_SIDE)
-                    && get_actor_height_difference(target, actor) < PATH_STOP_DROP_LIMIT) {
+                                                    actor->creature.facing);
+                if (target != NULL && (target->creature.state_flags & ACTOR_PLAYER_SIDE) &&
+                    get_actor_height_difference(target, actor) < PATH_STOP_DROP_LIMIT) {
                     if (check_diagonal_side_height(((actor->creature.facing >> DIRECTION_SHIFT) & 0xFFFF),
-                                      sprite->tile_x, sprite->tile_y,
-                                      actor->creature.ground_height - HEIGHT_STEP) != 0) {
+                                                   sprite->tile_x, sprite->tile_y,
+                                                   actor->creature.ground_height - HEIGHT_STEP) != 0) {
                         actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                         return;
                     }
@@ -155,13 +158,13 @@ void choose_pulunpa_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                 ActorRecord *second_familiar;
                 body->action_data.bytes[2] = PULUNPA_USE_FACING;
                 first_familiar = primary_actor_record->tail.player.familiars[COLLAR_SLOT_RED];
-                if (first_familiar == NULL || (second_familiar =
-                                            primary_actor_record->tail.player.familiars[COLLAR_SLOT_BLUE]) == NULL) {
+                if (first_familiar == NULL ||
+                    (second_familiar = primary_actor_record->tail.player.familiars[COLLAR_SLOT_BLUE]) == NULL) {
                     s32 dir;
                     s32 bearing_to_actor;
                     s32 angle_sum;
-                    bearing_to_actor = compute_planar_heading(reference_tile_object.tile_x, reference_tile_object.tile_y,
-                                          sprite->tile_x, sprite->tile_y);
+                    bearing_to_actor = compute_planar_heading(
+                        reference_tile_object.tile_x, reference_tile_object.tile_y, sprite->tile_x, sprite->tile_y);
                     angle_sum = ((u16)primary_actor_record->creature.facing + bearing_to_actor) & ANGLE_MASK;
                     if (angle_sum > ANGLE_QUARTER_TURN && angle_sum < 3 * ANGLE_QUARTER_TURN) {
                         actor->creature.approach_direction = 3;
@@ -170,11 +173,13 @@ void choose_pulunpa_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                     } else {
                         actor->creature.approach_direction = 2;
                     }
-                    dir = (actor->creature.approach_direction + (primary_actor_record->creature.facing >> DIRECTION_SHIFT)) & DIRECTION_MASK;
+                    dir = (actor->creature.approach_direction +
+                           (primary_actor_record->creature.facing >> DIRECTION_SHIFT)) &
+                          DIRECTION_MASK;
                     target_x = reference_tile_object.tile_x + dir_step_x[dir];
                     target_y = reference_tile_object.tile_y + dir_step_y[dir];
-                    actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                                                        target_x, target_y, &body->action_state_flags);
+                    actor->creature.facing = get_rounded_facing_and_rounding_flag(
+                        sprite->tile_x, sprite->tile_y, target_x, target_y, &body->action_state_flags);
                     if (sprite->tile_x == (u16)target_x && sprite->tile_y == target_y) {
                         actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                         return;
@@ -225,17 +230,22 @@ void choose_pulunpa_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                 sprite->tile_y;
             actor->creature.movement_queue_state++;
             update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-                          (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                                  (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                                      ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                      : TILE_OTHER_SIDE_COUNT_MASK);
             move_dir = FACING_DIRECTION(actor->creature.facing);
             sprite->tile_x += dir_step_x[move_dir];
             sprite->tile_y += dir_step_y[move_dir];
             set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
-                          (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                             (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                                 ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                 : TILE_OTHER_SIDE_COUNT_MASK);
             break;
         }
         if (turn_or_height == 0 && (reference_tile_object.tile_x != sprite->tile_x ||
-                reference_tile_object.tile_y != sprite->tile_y)) {
-            if (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                                    reference_tile_object.tile_y != sprite->tile_y)) {
+            if (move_actor_after_in_turn_order(actor,
+                                               NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
@@ -256,7 +266,7 @@ void choose_pulunpa_move(ActorRecord *body, ObjectPosition *position, SpriteFram
         return;
     }
     turn_or_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                        actor->creature.ground_height - HEIGHT_STEP);
+                                                   actor->creature.ground_height - HEIGHT_STEP);
     if (turn_or_height < TERRAIN_NO_FLOOR) {
         actor->creature.ground_height = turn_or_height;
     }

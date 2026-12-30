@@ -16,6 +16,7 @@ struct IntVector3;
 
 void present_flower_set(s32 slot);
 struct TownObjectRecord;
-void update_linked_part_position(struct TownObjectRecord *part, ObjectPosition *position, SpriteFrameState *unused_sprite);
+void update_linked_part_position(struct TownObjectRecord *part, ObjectPosition *position,
+                                 SpriteFrameState *unused_sprite);
 
 #endif

@@ -105,8 +105,7 @@ static __inline__ void set_mesh_transform(OrientedMeshScratch *scratch, const Sp
     scratch->angles.vz = rotation_z;
 
     /* Add the view angle's deviation from the nearest of eight directions. */
-    scratch->angles.vy = ((scratch->input.vz + MESH_HALF_STEP) & (ANGLE_STEP - 1))
-                       - MESH_HALF_STEP + sprite->angle_y;
+    scratch->angles.vy = ((scratch->input.vz + MESH_HALF_STEP) & (ANGLE_STEP - 1)) - MESH_HALF_STEP + sprite->angle_y;
 
     /* Translate back by the pivot subtracted in build_mesh_vertices. */
     scratch->sprite_offset_x = scratch->local_matrix.t[0] = sprite->offset_x;

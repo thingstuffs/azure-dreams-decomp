@@ -18,7 +18,8 @@
 #include "dungeon/actor/state_ids.h"
 
 /* Run Kewne's ground lunge. Resolve damage on entering frame 5 or offscreen, then spend MP at the finish. */
-void update_kewne_lunge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_kewne_lunge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     s32 delta_x;
     s32 delta_y;
     s32 direction;

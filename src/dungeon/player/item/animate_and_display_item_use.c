@@ -31,7 +31,8 @@ enum PlayerItemUsePhase {
 
 /* Select the item-use pose, show the item and message unless carrying, then start any deferred effect or end the
  * turn. */
-void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_position, SpriteFrameState *sprite,
+                                  ActorRecord *actor) {
     SVECTOR offset;
     ObjectNodeHeader *effect_obj;
     ObjectPosition *effect_position;
@@ -126,7 +127,8 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
             }
 
             text_root = get_unused_text_buffer();
-            text_cursor = append_entity_display_text(actor, write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, text_root));
+            text_cursor =
+                append_entity_display_text(actor, write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, text_root));
             text_cursor = expand_text_control_codes(dungeon_map_item_used_infix_message, text_cursor);
             text_cursor = append_item_name_with_value(body->pending_item_action, text_cursor);
             message_end = expand_text_control_codes(dungeon_map_item_used_period_message, text_cursor);

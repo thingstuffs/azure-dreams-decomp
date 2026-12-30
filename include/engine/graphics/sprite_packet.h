@@ -11,8 +11,14 @@
  * page apart; bytes changes one coordinate of a stored pair, as the correction of flipped parts does. */
 typedef union PacketTexel {
     u32 word;
-    struct { u16 uv; u16 attr; } halves; /* attr: clut in corner 0, texture page in corner 1 */
-    struct { u8 u; u8 v; } bytes;
+    struct {
+        u16 uv;
+        u16 attr;
+    } halves; /* attr: clut in corner 0, texture page in corner 1 */
+    struct {
+        u8 u;
+        u8 v;
+    } bytes;
 } PacketTexel;
 
 /* The settings renderer emits 0x14-byte textured sprites with these access

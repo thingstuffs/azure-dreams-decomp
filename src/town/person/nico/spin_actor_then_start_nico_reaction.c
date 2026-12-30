@@ -17,4 +17,3 @@ void spin_actor_then_start_nico_reaction(TownObjectRecord *object, ObjectPositio
     }
     object->heading = heading;
 }
-

@@ -62,8 +62,7 @@ void old_wheel_update_controller(BettingGame *game) {
             payout.coin.stack_index = 9;
             do {
                 payout.position.y.v = WORLD_UNITS(992);
-                payout.position.velocity_x.v = payout.position.velocity_y.v
-                    = payout.position.velocity_z.v = 0;
+                payout.position.velocity_x.v = payout.position.velocity_y.v = payout.position.velocity_z.v = 0;
                 column_offset = payout.coin.kind << 22;
                 payout.position.x.v = WORLD_UNITS(1312) - column_offset;
                 payout.position.z.v = -(payout.coin.stack_index << 19);
@@ -124,12 +123,12 @@ void old_wheel_update_controller(BettingGame *game) {
         } else {
             game->timer = 5;
         }
-        if (((input->pressed_buttons & PAD_UP) || ((input->buttons & PAD_UP) && (game->timer <= 0)))
-            && (game->bet <= 0x1869F) && (scene_value_total >= OLD_WHEEL_BET_UNIT)) {
+        if (((input->pressed_buttons & PAD_UP) || ((input->buttons & PAD_UP) && (game->timer <= 0))) &&
+            (game->bet <= 0x1869F) && (scene_value_total >= OLD_WHEEL_BET_UNIT)) {
             scene_value_total_base_alias[1] = scene_value_total - OLD_WHEEL_BET_UNIT;
             game->bet += OLD_WHEEL_BET_UNIT;
-        } else if (((input->pressed_buttons & PAD_DOWN) || ((input->buttons & PAD_DOWN) && (game->timer <= 0)))
-            && (game->bet >= OLD_WHEEL_BET_UNIT)) {
+        } else if (((input->pressed_buttons & PAD_DOWN) || ((input->buttons & PAD_DOWN) && (game->timer <= 0))) &&
+                   (game->bet >= OLD_WHEEL_BET_UNIT)) {
             scene_value_total_base_alias[1] = scene_value_total + OLD_WHEEL_BET_UNIT;
             game->bet -= OLD_WHEEL_BET_UNIT;
         }
@@ -167,8 +166,7 @@ void old_wheel_update_controller(BettingGame *game) {
             game->state = WHEEL_TWIRL_LAND;
         }
         break;
-    case WHEEL_TWIRL_LAND:
-    {
+    case WHEEL_TWIRL_LAND: {
         s32 landing_z;
         s32 *position_z;
         position_z = &town_motion_state.z.v;

@@ -163,7 +163,9 @@ s32 draw_background_cylinder(ObjectPhaseBody *shape, ObjectPosition *unused_posi
 }
 
 /* Projects depth strips and queues visible textured quad pairs with distance shading. */
-ShadedTexturedQuad *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameState *unused_sprite, DepthStripScratch *scratch, ShadedTexturedQuad *packet_buffer, s16 texture_bank) {
+ShadedTexturedQuad *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameState *unused_sprite,
+                                                   DepthStripScratch *scratch, ShadedTexturedQuad *packet_buffer,
+                                                   s16 texture_bank) {
     s32 shade_uv_or_tag_index;
     s32 shade_u;
     s32 next_shade;
@@ -198,11 +200,11 @@ ShadedTexturedQuad *project_depth_strips_and_quads(ObjectPhaseBody *origin, Spri
         scratch->vertices[2].vz += DEPTH_STRIP_HEIGHT;
         scratch->vertices[3].vz += DEPTH_STRIP_HEIGHT;
         if (RotNclip4(&scratch->vertices[0], &scratch->vertices[1],
-                &scratch->vertices[2], &scratch->vertices[3],
-                &scratch->screen[0].word, &scratch->screen[1].word,
-                &scratch->screen[2].word, &scratch->screen[3].word,
-                &scratch->depth_step, &scratch->projection_C0,
-                &scratch->projection_94) > 0) {
+                      &scratch->vertices[2], &scratch->vertices[3],
+                      &scratch->screen[0].word, &scratch->screen[1].word,
+                      &scratch->screen[2].word, &scratch->screen[3].word,
+                      &scratch->depth_step, &scratch->projection_C0,
+                      &scratch->projection_94) > 0) {
             corner0_visible = 0;
             CHECK_STRIP_CORNER(scratch->screen[0], y_or_shade_flag, corner0_visible);
             corner1_visible = 0;
@@ -219,10 +221,14 @@ ShadedTexturedQuad *project_depth_strips_and_quads(ObjectPhaseBody *origin, Spri
                 packet_buffer[1].xy1.word = scratch->screen[1].word;
                 packet_buffer[1].xy3.word = scratch->screen[3].word;
                 /* The two quads meet at the midpoint of each horizontal edge. */
-                packet_buffer[0].xy1.parts.x = packet_buffer[1].xy0.parts.x = (scratch->screen[0].parts.x + scratch->screen[1].parts.x) >> 1;
-                packet_buffer[0].xy3.parts.x = packet_buffer[1].xy2.parts.x = (scratch->screen[2].parts.x + scratch->screen[3].parts.x) >> 1;
-                packet_buffer[0].xy1.parts.y = packet_buffer[1].xy0.parts.y = (scratch->screen[0].parts.y + scratch->screen[1].parts.y) >> 1;
-                packet_buffer[0].xy3.parts.y = packet_buffer[1].xy2.parts.y = (scratch->screen[2].parts.y + scratch->screen[3].parts.y) >> 1;
+                packet_buffer[0].xy1.parts.x = packet_buffer[1].xy0.parts.x =
+                    (scratch->screen[0].parts.x + scratch->screen[1].parts.x) >> 1;
+                packet_buffer[0].xy3.parts.x = packet_buffer[1].xy2.parts.x =
+                    (scratch->screen[2].parts.x + scratch->screen[3].parts.x) >> 1;
+                packet_buffer[0].xy1.parts.y = packet_buffer[1].xy0.parts.y =
+                    (scratch->screen[0].parts.y + scratch->screen[1].parts.y) >> 1;
+                packet_buffer[0].xy3.parts.y = packet_buffer[1].xy2.parts.y =
+                    (scratch->screen[2].parts.y + scratch->screen[3].parts.y) >> 1;
                 scratch->depth_step = scratch->vertices[0].vz % DEPTH_STRIP_HEIGHT;
                 scratch->depth_step /= 0x100;
                 y_or_shade_flag = use_shade_offset;
@@ -305,7 +311,7 @@ ShadedTexturedQuad *project_depth_strips_and_quads(ObjectPhaseBody *origin, Spri
                     shade_uv_or_tag_index = part_index / 12;
                     texture_entry += 1;
                     AddPrim(scratch->order_tags + shade_uv_or_tag_index,
-                        packet_buffer, shade_or_height);
+                            packet_buffer, shade_or_height);
                     packet_buffer++;
                 }
                 visible_strips++;

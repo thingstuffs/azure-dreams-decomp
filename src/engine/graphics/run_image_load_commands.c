@@ -60,7 +60,8 @@ void run_image_load_commands(CdImageStreamCommand *commands, u32 *scratch) {
             item_count = entry->args.upload.palette_count << PALETTE_BLOCK_SHIFT;
             color = palettes;
             color++;
-            for (index_flags_or_relocations = 1; index_flags_or_relocations < item_count; index_flags_or_relocations++) {
+            for (index_flags_or_relocations = 1; index_flags_or_relocations < item_count;
+                 index_flags_or_relocations++) {
                 *color |= PALETTE_STP_BIT;
                 color++;
             }
@@ -75,7 +76,8 @@ void run_image_load_commands(CdImageStreamCommand *commands, u32 *scratch) {
             palettes = image_command_data(commands, command->header.source);
             color = palettes;
             item_count = entry->args.upload.palette_count;
-            for (index_flags_or_relocations = 0; index_flags_or_relocations < item_count; index_flags_or_relocations++) {
+            for (index_flags_or_relocations = 0; index_flags_or_relocations < item_count;
+                 index_flags_or_relocations++) {
                 color++;
                 for (color_index = 1; color_index < PALETTE_COLORS; color_index++) {
                     *color |= PALETTE_STP_BIT;
@@ -107,7 +109,8 @@ call_tile:
         case IMAGE_RELOCATE - 1:
             /* BUG: the pointer is not advanced, so the first entry is relocated once per count and the others never. */
             reloc = image_command_data(commands, command->header.source);
-            for (index_flags_or_relocations = entry->args.upload.clut_id; index_flags_or_relocations > 0; index_flags_or_relocations--) {
+            for (index_flags_or_relocations = entry->args.upload.clut_id; index_flags_or_relocations > 0;
+                 index_flags_or_relocations--) {
                 reloc->data.address = image_command_data(commands, reloc->data.offset);
             }
         }

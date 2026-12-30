@@ -33,14 +33,22 @@ void set_monster_status_display_position(ItemMenuPart *display, s16 x, s16 y);
 void update_item_menu_page_indicators(ItemMenuObject *obj);
 
 /* item_pickup_and_egg_hatching.c */
-void move_slot_item_to_player_and_try_pickup(TownObjectRecord *entity, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *sprite);
-void start_entity_bob(TownObjectRecord *entity, struct MovingCollider *collider, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
-void bob_item_and_check_player_action(TownObjectRecord *entity, struct SceneCollider *collider, ObjectPosition *motion, struct SpriteFrameState *sprite);
-void start_slot_entity_move_toward_view(TownObjectRecord *entity, struct SceneCollider *collider, ObjectPosition *unused_motion, struct SpriteFrameState *unused_sprite);
+void move_slot_item_to_player_and_try_pickup(TownObjectRecord *entity, struct MovingCollider *collider,
+                                             ObjectPosition *motion, struct SpriteFrameState *sprite);
+void start_entity_bob(TownObjectRecord *entity, struct MovingCollider *collider, ObjectPosition *position,
+                      struct SpriteFrameState *unused_sprite);
+void bob_item_and_check_player_action(TownObjectRecord *entity, struct SceneCollider *collider, ObjectPosition *motion,
+                                      struct SpriteFrameState *sprite);
+void start_slot_entity_move_toward_view(TownObjectRecord *entity, struct SceneCollider *collider,
+                                        ObjectPosition *unused_motion, struct SpriteFrameState *unused_sprite);
 struct DungeonItemEntry *get_target_itemp(void);
-void jitter_and_pulse_entity_scale(TownObjectRecord *entity, struct MovingCollider *collider, ObjectPosition *position, struct SpriteFrameState *sprite);
-void bob_entity_and_wait_for_event(TownObjectRecord *object, struct SceneCollider *collider, ObjectPosition *position, struct SpriteFrameState *sprite);
-void unlink_entity_and_set_bob_handler(TownObjectRecord *object, struct SceneCollider *unused_entry, ObjectPosition *unused_motion, struct SpriteFrameState *unused_sprite);
-void create_town_monster_and_start_jitter(TownObjectRecord *entity, struct SceneCollider *unused_entry, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void jitter_and_pulse_entity_scale(TownObjectRecord *entity, struct MovingCollider *collider, ObjectPosition *position,
+                                   struct SpriteFrameState *sprite);
+void bob_entity_and_wait_for_event(TownObjectRecord *object, struct SceneCollider *collider, ObjectPosition *position,
+                                   struct SpriteFrameState *sprite);
+void unlink_entity_and_set_bob_handler(TownObjectRecord *object, struct SceneCollider *unused_entry,
+                                       ObjectPosition *unused_motion, struct SpriteFrameState *unused_sprite);
+void create_town_monster_and_start_jitter(TownObjectRecord *entity, struct SceneCollider *unused_entry,
+                                          ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
 #endif

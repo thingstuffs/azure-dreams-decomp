@@ -11,7 +11,8 @@
 
 /* Creates a settings screen sprite at the given x and y with the given update routine, sprite source and owner;
  * returns its node, or 0. */
-ObjectNodeHeader *create_settings_sprite_object(SettingsPositionPair *position, void (*update_callback)(), SpritePartCommand *sprite_source, SettingsScreenBody *owner) {
+ObjectNodeHeader *create_settings_sprite_object(SettingsPositionPair *position, void (*update_callback)(),
+                                                SpritePartCommand *sprite_source, SettingsScreenBody *owner) {
     ObjectNodeHeader *object;
     SpriteFrameState *render_state;
 

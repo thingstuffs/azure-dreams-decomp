@@ -13,7 +13,8 @@
 
 /* Build the item view with three animated panels. If the window, menu or selection child is missing, release the
  * children, mark the view for removal and return null. */
-void *create_item_view_with_panels(ObjectNodeHeader *owner, s32 callback_context, s32 view_mode, DungeonItemEntry *item, char *item_text) {
+void *create_item_view_with_panels(ObjectNodeHeader *owner, s32 callback_context, s32 view_mode, DungeonItemEntry *item,
+                                   char *item_text) {
     s32 child_index;
     ItemViewBody *view;
     ObjectNodeHeader *object;
@@ -36,7 +37,8 @@ void *create_item_view_with_panels(ObjectNodeHeader *owner, s32 callback_context
         view->panels[2] = create_animated_menu_panel(0x10, 236, 100, 236, 132, 80, 1, item_panel_labels[2]);
         view->children[ITEM_VIEW_WINDOW] = create_item_window(object, view->item_category, view->item_text);
         view->children[ITEM_VIEW_MENU] = create_menu_child_object(object, view->item_category);
-        view->children[ITEM_VIEW_SELECTION] = create_selection_child_object(object, view->item_category, view->item_text);
+        view->children[ITEM_VIEW_SELECTION] =
+            create_selection_child_object(object, view->item_category, view->item_text);
         for (child_index = 0; child_index < ITEM_VIEW_CHILD_COUNT; child_index++) {
             if (view->children[child_index] == NULL) {
                 release_entity_children(view);

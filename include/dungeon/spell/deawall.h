@@ -52,6 +52,7 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
 void update_rotating_contracting_effect(RotatingFadeBody *anim, ObjectPosition *position, SpriteFrameState *sprite);
 void fall_and_fade_attached_point(PointRecord *point, ObjectPosition *position);
 void apply_fire_protection_unless_reflected(ActorRecord *target, s32 variant, ActorRecord *caster);
-void spawn_falling_attached_point( ObjectNodeHeader *parent, s16 direction, s32 point_color, s16 brightness, s16 offset_x, s16 offset_y, s16 offset_z);
+void spawn_falling_attached_point(ObjectNodeHeader *parent, s16 direction, s32 point_color, s16 brightness,
+                                  s16 offset_x, s16 offset_y, s16 offset_z);
 extern const u8 dungeon_flame_protection_gained_tail_message[];
 #endif

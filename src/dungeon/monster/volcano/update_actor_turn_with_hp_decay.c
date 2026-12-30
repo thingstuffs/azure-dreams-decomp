@@ -10,7 +10,8 @@
 
 /* Runs an actor's turn without moves of its own: a push or its pending turns (1 HP when they run out), then defeat or
  * a pending HP change. */
-void update_volcano_rock_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_volcano_rock_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor) {
     s16 previous_turn_updates;
 
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {

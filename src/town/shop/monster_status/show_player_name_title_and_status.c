@@ -22,4 +22,3 @@ void show_player_name_title_and_status(struct ActorRecord *actor, ItemMenuPart *
     strcat(text, select_status_text(actor));
     set_display_entry_text_and_position(parts[PLAYER_PANEL_NAME], text, GLYPH_BASE_STYLE, 71, 136);
 }
-

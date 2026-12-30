@@ -9,7 +9,8 @@
 #include "dungeon/effect/particle/vertex_transform.h"
 
 /* Move Kid's trail particle along its arc while looping and fading it, then mark it for removal once it has faded. */
-void update_effect_trajectory_and_sprite(BankEffectFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_effect_trajectory_and_sprite(BankEffectFadeBody *effect, ObjectPosition *position,
+                                         SpriteFrameState *sprite) {
     VertexTransformRequest transform;
     SVECTOR transformed_position;
     s32 quarter_z;

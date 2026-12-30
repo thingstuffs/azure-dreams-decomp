@@ -27,7 +27,7 @@ struct DroppedObjectMotionBody;
 /* A Troll drops its old weapon and equips this one. Other monsters eat or drop it. Throws attack unless a Troll
  * catches and equips the item on a one-in-two roll. */
 s32 use_item_to_arm_troll(ActorRecord *entity, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *thrown) {
+                          struct DroppedObjectMotionBody *thrown) {
     u8 *text_end;
     u8 *name_start;
     u8 *article_start;
@@ -52,20 +52,22 @@ s32 use_item_to_arm_troll(ActorRecord *entity, DungeonItemEntry *item, s16 actio
 
         if (entity->creature.species != MONSTER_TROLL) {
             display_actor_item_status_message(entity, item);
-            if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_EQUIPMENT_SHIFT) & FEED_GAIN_MASK, NULL) == 0) {
+            if (feed_actor_restore_mp(
+                    entity, (species_feed_gains[entity->creature.species] >> FEED_EQUIPMENT_SHIFT) & FEED_GAIN_MASK,
+                    NULL) == 0) {
                 place_actor_item(entity, item);
                 return 1;
             }
             clear_item_slot(item);
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             return 1;
-
         }
         position = NODE_HEADER(entity)->position;
         entity->creature.carried_item.flags &= ~ITEM_IN_USE;
-        place_item_at_valid_floor_position((u16) position->x.w.i >> TILE_SHIFT, (u16) position->y.w.i >> TILE_SHIFT, position->z.w.i,
-            get_item_icon(entity->creature.carried_item.kind,
-            entity->creature.carried_item.subtype), &entity->creature.carried_item);
+        place_item_at_valid_floor_position(
+            (u16)position->x.w.i >> TILE_SHIFT, (u16)position->y.w.i >> TILE_SHIFT, position->z.w.i,
+            get_item_icon(entity->creature.carried_item.kind, entity->creature.carried_item.subtype),
+            &entity->creature.carried_item);
         entity->creature.carried_item.subtype = item->subtype;
         entity->creature.carried_item.flags |= ITEM_IN_USE;
         message_start = get_unused_text_buffer();

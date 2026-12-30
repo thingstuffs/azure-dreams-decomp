@@ -71,8 +71,8 @@ void apply_wind_protection_unless_reflected(ActorRecord *target, s32 variant, Ac
          * message for a rejected insertion.
          * try_apply_confusion_status uses the nonnegative success test.
          */
-        if ((set_or_clear_actor_status_slot(target, STATUS_WIND_PROTECT,
-                           get_random_scaled_value(variant & 0xFF) + 2) << 16) != 0) {
+        if ((set_or_clear_actor_status_slot(target, STATUS_WIND_PROTECT, get_random_scaled_value(variant & 0xFF) + 2)
+             << 16) != 0) {
             if (target->creature.property_flags & ACTOR_PARTY_MEMBER) {
                 display_message_after_actor_name(target, wind_protect_text);
                 return;
@@ -90,7 +90,8 @@ void apply_wind_protection_unless_reflected(ActorRecord *target, s32 variant, Ac
 }
 
 /* Transform the mesh and enqueue textured quads or lines in the ordering table. */
-void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPosition *mesh_pos, SpriteFrameState *sprite, s32 depth_bias) {
+void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPosition *mesh_pos, SpriteFrameState *sprite,
+                                         s32 depth_bias) {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     SpritePartTexture *texture;
     s32 depth_offset;
@@ -153,11 +154,10 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
             scratch->vertices[2].vz = mesh->quad_z2;
             scratch->vertices[3].vz = mesh->quad_z3;
 
-            ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
-                                     &scratch->vertices[2], &scratch->vertices[3],
-                                     &packet->xy0.word, &packet->xy1.word,
-                                     &packet->xy2.word, &packet->xy3.word,
-                                     &scratch->depth_cue, &scratch->gte_flag) - depth_offset - 6;
+            ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2],
+                                   &scratch->vertices[3], &packet->xy0.word, &packet->xy1.word, &packet->xy2.word,
+                                   &packet->xy3.word, &scratch->depth_cue, &scratch->gte_flag) -
+                       depth_offset - 6;
             scratch->ot_index = ot_index;
 
             if ((u32)ot_index < GPU_ORDER_DEPTH_COUNT &&
@@ -191,7 +191,7 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
                 }
 
                 packet->tex0.halves.uv = scratch->uv_v_start +
-                                           scratch->uv_u_start;
+                                         scratch->uv_u_start;
                 packet->tex1.halves.uv = scratch->uv_v_start + scratch->uv_u_extent;
 
                 blend_override = sprite->tpage_abr;
@@ -217,8 +217,8 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
                 sprite->color.c.cd = primitive_code;
                 render_flags = scratch->render_flags;
                 if (render_flags & SPRITE_SET_SEMI_TRANS) {
-                    sprite->color.c.cd = (render_flags & SPRITE_SEMI_TRANS) ?
-                        (primitive_code | GPU_CODE_SEMI_TRANS) : (primitive_code & ~GPU_CODE_SEMI_TRANS);
+                    sprite->color.c.cd = (render_flags & SPRITE_SEMI_TRANS) ? (primitive_code | GPU_CODE_SEMI_TRANS)
+                                                                            : (primitive_code & ~GPU_CODE_SEMI_TRANS);
                 }
 
                 packet->color.word = sprite->color.word;
@@ -244,11 +244,10 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
             scratch->vertices[0].vz = scratch->vertices[2].vz = (mesh->quad_z0 + mesh->quad_z2) / 2;
             scratch->vertices[1].vz = scratch->vertices[3].vz = (mesh->quad_z1 + mesh->quad_z3) / 2;
 
-            ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
-                                     &scratch->vertices[2], &scratch->vertices[3],
-                                     &line->first_xy, &line->second_xy,
-                                     &line->first_xy, &line->second_xy,
-                                     &scratch->depth_cue, &scratch->gte_flag) - depth_offset - 6;
+            ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2],
+                                   &scratch->vertices[3], &line->first_xy, &line->second_xy, &line->first_xy,
+                                   &line->second_xy, &scratch->depth_cue, &scratch->gte_flag) -
+                       depth_offset - 6;
             scratch->ot_index = ot_index;
 
             render_flags = scratch->render_flags;
@@ -298,7 +297,8 @@ s32 draw_chained_mesh_records(StarEdgeEffectBody *mesh, ObjectPosition *position
 }
 
 /* Projects points and adds brightness-scaled pixel primitives to the ordering table. */
-s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points, ObjectPosition *position, SpriteFrameState *sprite) {
+s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points, ObjectPosition *position,
+                                            SpriteFrameState *sprite) {
     MATRIX view_matrix;
     MATRIX *model_matrix;
     ShadedQuadScratch *scratch;
@@ -361,19 +361,13 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
                 projection_flags = &scratch->gte_flag;
                 cur_state->packetCursor = point_packet + 1;
                 depth = RotTransPers(vertex, &point_packet->xy,
-                                      depth_cue, projection_flags);
+                                     depth_cue, projection_flags);
                 scratch->ot_index = depth;
                 if (depth < GPU_ORDER_DEPTH_LIMIT) {
                     point_packet->color.word = points->color;
-                    point_packet->color.c.r =
-                        ((point_packet->color.c.r *
-                        points->intensity) / points->divisor);
-                    point_packet->color.c.g =
-                        ((point_packet->color.c.g *
-                        points->intensity) / points->divisor);
-                    point_packet->color.c.b =
-                        ((point_packet->color.c.b *
-                        points->intensity) / points->divisor);
+                    point_packet->color.c.r = ((point_packet->color.c.r * points->intensity) / points->divisor);
+                    point_packet->color.c.g = ((point_packet->color.c.g * points->intensity) / points->divisor);
+                    point_packet->color.c.b = ((point_packet->color.c.b * points->intensity) / points->divisor);
                     setlen(point_packet, GPU_TILE_1_LENGTH);
                     point_packet->color.c.cd = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
                     point_tag = (u8 *)(scratch->ot_index * 4);
@@ -382,7 +376,7 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
                     draw_mode_packet = global->draw_buffer->packetCursor;
                     global->draw_buffer->packetCursor = draw_mode_packet + 1;
                     SetDrawMode(draw_mode_packet, 0, GPU_DITHER_OFF,
-                                  GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, NULL);
+                                GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, NULL);
                     tag = (u8 *)(scratch->ot_index * 4);
                     tag += (u32)scratch->ordering_table;
                     addPrim(&scratch->ordering_table[scratch->ot_index], draw_mode_packet);
@@ -406,7 +400,8 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
 }
 
 /* Spins the point cloud about Z and fades it, removing it once its intensity runs out. */
-void rotate_point_cloud_until_expired(RandomRadialVectorEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void rotate_point_cloud_until_expired(RandomRadialVectorEffectBody *body, ObjectPosition *unused_position,
+                                      SpriteFrameState *sprite) {
     s16 remaining;
 
     sprite->angle_z += body->spin_rate;
@@ -419,7 +414,8 @@ void rotate_point_cloud_until_expired(RandomRadialVectorEffectBody *body, Object
 }
 
 /* Draws a chain of points as translucent additive dots, their color scaled by the intensity. */
-s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *render_data, ObjectPosition *position, SpriteFrameState *unused_sprite) {
+s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *render_data, ObjectPosition *position,
+                                            SpriteFrameState *unused_sprite) {
     GpuContext **context_slot;
     SpriteQuadScratch *scratch;
     GpuContext *context;
@@ -448,11 +444,11 @@ s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *rend
 
             point_packet->color.word = render_data->color;
             point_packet->color.c.r = ((point_packet->color.c.r * render_data->intensity) /
-                                      render_data->divisor);
+                                       render_data->divisor);
             point_packet->color.c.g = ((point_packet->color.c.g * render_data->intensity) /
-                                      render_data->divisor);
+                                       render_data->divisor);
             blue = (point_packet->color.c.b * render_data->intensity) /
-                        render_data->divisor;
+                   render_data->divisor;
             setlen(point_packet, GPU_TILE_1_LENGTH);
             point_packet->color.c.cd = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
             point_packet->color.c.b = blue;
@@ -605,7 +601,8 @@ void create_random_radial_vector_effect(s32 radius, s32 color, s16 intensity, s1
 }
 
 /* Advance the effect animation, fade its colors, and mark it for removal when its lifetime ends. */
-void update_fading_effect_animation(StarEdgeEffectBody *effect_data, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void update_fading_effect_animation(StarEdgeEffectBody *effect_data, ObjectPosition *unused_position,
+                                    SpriteFrameState *sprite) {
     s32 tick_limit;
     s32 phase_state;
 
@@ -794,12 +791,8 @@ void update_deowall_star_edges(StarSequenceBody *star, ObjectPosition *source_po
     case STAR_BUILD_VERTICES:
         for (vertex_index = 0; vertex_index < STAR_VERTEX_COUNT; vertex_index++) {
             angle_offset = (vertex_index << 12) / STAR_VERTEX_COUNT;
-            star->x[vertex_index] =
-                (star->radius *
-                 rcos(star->base_angle + angle_offset)) >> 12;
-            star->y[vertex_index] =
-                (star->radius *
-                 rsin(star->base_angle + angle_offset)) >> 12;
+            star->x[vertex_index] = (star->radius * rcos(star->base_angle + angle_offset)) >> 12;
+            star->y[vertex_index] = (star->radius * rsin(star->base_angle + angle_offset)) >> 12;
         }
 
         star->edge_index = 0;
@@ -948,7 +941,7 @@ typedef struct {
     Point p[DIRECTION_COUNT];
 } PointTable __attribute__((packed));
 
-const PointTable projectile_direction_steps = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
+const PointTable projectile_direction_steps = { { { 32, 0 }, { 32, 32 }, { 0, 32 }, { -32, 32 }, { -32, 0 }, { -32, 65504 }, { 0, 65504 }, { 32, 65504 } } };
 
 /* spell.phase of the spell that protects its target from wind. */
 enum WindProtectSpellPhase {
@@ -1135,7 +1128,7 @@ void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *position, Sp
             }
 
             if (is_over_floor_gap_without_target(position->x.w.i, position->y.w.i, position->z.w.i,
-                                   owner->creature.target) != 0) {
+                                                 owner->creature.target) != 0) {
                 effect->spell.phase = WIND_PROTECT_FINISH;
                 effect->timer = 0;
                 sprite->flags |= SPRITE_HIDDEN;
@@ -1226,7 +1219,6 @@ void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *position, Sp
                                                      (rand() & 0xFF) | 0x80, 0, 0, 0);
             }
             return;
-
         }
 
         effect->timer = 0;
@@ -1248,10 +1240,10 @@ void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *position, Sp
         for (particle_index = 0; particle_index < 2; particle_index++) {
             ObjectPosition *tpos = target_position;
             particle_color = (effect->blue << 16) + (effect->green << 8) + effect->red;
-            create_random_radial_vector_effect((entity_height_offsets[owner->creature.target->creature.species] >> 1) + 4,
-                          particle_color, 0x80, tpos->x.w.i, tpos->y.w.i,
-                          tpos->z.w.i -
-                                (entity_height_offsets[owner->creature.target->creature.species] >> 1));
+            create_random_radial_vector_effect(
+                (entity_height_offsets[owner->creature.target->creature.species] >> 1) + 4, particle_color, 0x80,
+                tpos->x.w.i, tpos->y.w.i,
+                tpos->z.w.i - (entity_height_offsets[owner->creature.target->creature.species] >> 1));
         }
         if (effect->timer >= 40) {
             effect->timer = 0;
@@ -1272,10 +1264,10 @@ void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *position, Sp
         for (particle_index = 0; particle_index < 2; particle_index++) {
             ObjectPosition *tpos = target_position;
             particle_color = (effect->blue << 16) + (effect->green << 8) + effect->red;
-            create_random_radial_vector_effect((entity_height_offsets[owner->creature.target->creature.species] >> 1) + 4,
-                          particle_color, 0x80, tpos->x.w.i, tpos->y.w.i,
-                          tpos->z.w.i -
-                                (entity_height_offsets[owner->creature.target->creature.species] >> 1));
+            create_random_radial_vector_effect(
+                (entity_height_offsets[owner->creature.target->creature.species] >> 1) + 4, particle_color, 0x80,
+                tpos->x.w.i, tpos->y.w.i,
+                tpos->z.w.i - (entity_height_offsets[owner->creature.target->creature.species] >> 1));
         }
 
         hit_actor = owner->creature.target;

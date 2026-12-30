@@ -16,7 +16,8 @@
 #include "shared/audio_commands.h"
 
 /* Runs Glacier's attack: it winds up and strikes, then spends MP and gives control back to Glacier's behavior. */
-void update_glacier_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor_ptr) {
+void update_glacier_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *animation,
+                           ActorRecord *actor_ptr) {
     ActorRecord *actor;
     s32 state;
     void *call_actor;
@@ -32,7 +33,8 @@ void update_glacier_attack(ActorRecord *body, ObjectPosition *motion, SpriteFram
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
-        body->action_timer = 0; body->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         return;
     case ACTOR_STAGED_ATTACK_START:
         body->action_timer++;
@@ -48,7 +50,8 @@ void update_glacier_attack(ActorRecord *body, ObjectPosition *motion, SpriteFram
         body->action_timer++;
         if ((body->action_timer == 4) || (animation->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(actor, animation, actor->creature.facing, ATTACK_ADJACENT_TILE);
-            body->action_timer = 0; body->action_phase++;
+            body->action_timer = 0;
+            body->action_phase++;
             return;
         }
         return;

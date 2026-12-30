@@ -52,8 +52,10 @@ void update_wall_of_ice(ActorRecord *actor, ObjectPosition *position, SpriteFram
     fall_flags = actor->action_state_flags;
     actor->height_offset.value = fall_offset + fall_speed;
 
-    if (!(fall_flags & ACTION_NO_LANDING) && (ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-            (update_obj->creature.ground_height) - HEIGHT_STEP)) < TERRAIN_NO_FLOOR) {
+    if (!(fall_flags & ACTION_NO_LANDING) &&
+        (ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
+                                                       (update_obj->creature.ground_height) - HEIGHT_STEP)) <
+            TERRAIN_NO_FLOOR) {
         base_height_u = (u16)update_obj->creature.ground_height;
         base_height = update_obj->creature.ground_height;
         if (actor->height_offset.parts.high + base_height < ground_height) {
@@ -74,7 +76,8 @@ void update_wall_of_ice(ActorRecord *actor, ObjectPosition *position, SpriteFram
             s32 center_x;
             update_obj->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
             center_x = tile_origin(sprite->tile_x) | TILE_SIZE / 2;
-            ground_height = sample_terrain_surface_height(center_x, tile_origin(sprite->tile_y) | TILE_SIZE / 2, (update_obj->creature.ground_height) - HEIGHT_STEP);
+            ground_height = sample_terrain_surface_height(center_x, tile_origin(sprite->tile_y) | TILE_SIZE / 2,
+                                                          (update_obj->creature.ground_height) - HEIGHT_STEP);
             actor->height_offset.parts.high += (update_obj->creature.ground_height) - ground_height;
             update_obj->creature.ground_height = ground_height;
         }

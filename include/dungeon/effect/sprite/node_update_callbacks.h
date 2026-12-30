@@ -6,6 +6,6 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 void raise_sprite_until_animation_finishes(void *body, struct ObjectPosition *position,
-                                       struct SpriteFrameState *sprite);
+                                           struct SpriteFrameState *sprite);
 
 #endif

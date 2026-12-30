@@ -13,7 +13,8 @@
 #include "engine/graphics/sprite_scratch.h"
 
 /* Transform a textured quad and add it to the ordering table if visible. */
-void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias) {
+void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *position,
+                                       SpriteFrameState *render_state, s16 depth_bias) {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GpuContext *draw_context;
     ShadedSpriteQuadPacket *packet;
@@ -65,11 +66,10 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
     scratch->vertices[2].vz = quad->vertices[2][2];
     scratch->vertices[3].vz = quad->vertices[3][2];
 
-    ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
-                             &scratch->vertices[2], &scratch->vertices[3],
-                             (s32 *)&packet->x0, (s32 *)&packet->x1,
-                             (s32 *)&packet->x2, (s32 *)&packet->x3,
-                             &scratch->depth_cue, &scratch->gte_flag) - depth_bias - 6;
+    ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
+                           (s32 *)&packet->x0, (s32 *)&packet->x1, (s32 *)&packet->x2, (s32 *)&packet->x3,
+                           &scratch->depth_cue, &scratch->gte_flag) -
+               depth_bias - 6;
     scratch->ot_index = ot_index;
 
     if ((u32)ot_index < GPU_ORDER_DEPTH_COUNT) {
@@ -101,9 +101,9 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
             }
 
             packet->tex0.halves.uv = scratch->uv_v_start +
-                                      scratch->uv_u_start;
+                                     scratch->uv_u_start;
             packet->tex1.halves.uv = scratch->uv_v_start +
-                                       scratch->uv_u_extent;
+                                     scratch->uv_u_extent;
 
             if (render_state->tpage_abr) {
                 packet->tex1.halves.attr = render_state->tpage_abr + (texture->tpage & (0xFFFF & ~BLEND_MASK));
@@ -112,9 +112,9 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
             }
 
             packet->tex2.halves.uv = scratch->uv_v_extent +
-                                       scratch->uv_u_start;
+                                     scratch->uv_u_start;
             packet->tex3.halves.uv = scratch->uv_v_extent +
-                                       scratch->uv_u_extent;
+                                     scratch->uv_u_extent;
 
             if (packet->x0 > packet->x3) {
                 packet->tex1.bytes.u--;
@@ -136,8 +136,8 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
             render_state->color.c.cd = primitive_code;
             render_flags = scratch->render_flags;
             if (render_flags & SPRITE_SET_SEMI_TRANS) {
-                render_state->color.c.cd = (render_flags & SPRITE_SEMI_TRANS) ?
-                    (primitive_code | GPU_CODE_SEMI_TRANS) : (primitive_code & ~GPU_CODE_SEMI_TRANS);
+                render_state->color.c.cd = (render_flags & SPRITE_SEMI_TRANS) ? (primitive_code | GPU_CODE_SEMI_TRANS)
+                                                                              : (primitive_code & ~GPU_CODE_SEMI_TRANS);
             }
 
             packet->color0.c.cd |= render_state->color.c.cd;
@@ -148,4 +148,3 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
 
     PopMatrix();
 }
-

@@ -44,7 +44,8 @@ typedef struct OwnerLinkedPulseBody {
 
 void *create_reflected_spell_effect(ObjectPosition *spawn_pos, ActorRecord *source_state, ActorRecord *owner);
 
-void update_salaman_dive_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_salaman_dive_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor);
 
 enum DroppedItemState {
     DROPPED_ITEM_AT_SOURCE = 0, /* wait for a lift, release or throw */
@@ -94,9 +95,11 @@ typedef struct DroppedItemNode {
     DroppedObjectMotionBody body;
 } DroppedItemNode;
 
-DroppedItemNode *create_carryable_item_object(void *owner, ObjectPosition *source_coords, SpriteFrameState *unused_sprite,
-                                 ActorRecord *actor, DungeonItemEntry *init_data, s16 item_slot);
-void update_thrown_or_dropped_item(DroppedObjectMotionBody *body, register ObjectPosition *motion, SpriteFrameState *sprite);
+DroppedItemNode *create_carryable_item_object(void *owner, ObjectPosition *source_coords,
+                                              SpriteFrameState *unused_sprite, ActorRecord *actor,
+                                              DungeonItemEntry *init_data, s16 item_slot);
+void update_thrown_or_dropped_item(DroppedObjectMotionBody *body, register ObjectPosition *motion,
+                                   SpriteFrameState *sprite);
 
 /* Callback entry points. */
 /* The function that creates the offset sprite sets the source body and starts the pulse timer. */
@@ -134,7 +137,8 @@ typedef struct AngularSegmentBody {
 void update_effect_positions_and_fade(AngularSegmentBody *effect, ObjectPosition *positions, SpriteFrameState *sprite);
 
 void unmark_selected_item(void *selection);
-s32 place_item_at_valid_floor_position(s16 x, s16 y, s16 z, struct SpritePartCommand *sprite_source, DungeonItemEntry *item);
+s32 place_item_at_valid_floor_position(s16 x, s16 y, s16 z, struct SpritePartCommand *sprite_source,
+                                       DungeonItemEntry *item);
 
 s32 try_apply_paralysis_effect(struct ActorRecord *actor, s32 chance, s32 duration);
 s32 try_apply_sleep_effect(struct ActorRecord *actor, s32 chance, s32 action);
@@ -162,20 +166,25 @@ s32 draw_floor_items(s32 unused0, ObjectPosition *unused_position, SpriteFrameSt
 void remove_floor_items_at_tile(s16 target_x, s16 target_y);
 
 struct SourceLinkedFadeEffectBody;
-void fade_effect_primitive(struct SourceLinkedFadeEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void fade_effect_primitive(struct SourceLinkedFadeEffectBody *effect, ObjectPosition *unused_position,
+                           SpriteFrameState *sprite);
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 struct StatusLinkedRenderBody;
-s32 draw_status_linked_sprite_chain(struct StatusLinkedRenderBody *first_body, ObjectPosition *position, SpriteFrameState *sprite);
+s32 draw_status_linked_sprite_chain(struct StatusLinkedRenderBody *first_body, ObjectPosition *position,
+                                    SpriteFrameState *sprite);
 /* The first argument is the body whose node owns the sprite; the routine does not read it. */
-void draw_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
-void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void draw_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *sprite,
+                             s16 depth_bias);
+void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosition *position,
+                                        SpriteFrameState *sprite);
 
 extern u8 blind_failed_message[];
 extern u8 blinded_message[];
 extern const u8 item_lost_message[];
 extern u8 paralysis_failed_message[];
 extern u8 paralyzed_message[];
-void * create_item_flight_to_tile(s32 tile_x, s32 tile_y, s32 height, DungeonItemEntry *payload_ptr, s32 target_tile_x, s32 target_tile_y, s32 target_height);
+void *create_item_flight_to_tile(s32 tile_x, s32 tile_y, s32 height, DungeonItemEntry *payload_ptr, s32 target_tile_x,
+                                 s32 target_tile_y, s32 target_height);
 s32 choose_water_medal_or_take_healing_herb(ActorRecord *actor);
 
 extern SpriteSourceEntry source_linked_fading_effect_sprite_sources[];

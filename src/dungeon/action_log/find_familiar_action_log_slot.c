@@ -29,8 +29,8 @@ ActionLogEntry *find_familiar_action_log_slot(s32 wanted_kind, s32 wanted_flag) 
             entry = &entries[entry_index];
             kind_group = entry->action & LOG_ACTION_CODE_MASK;
             if (kind_group == group_70 || kind_group == group_78 || kind_group == group_80 || kind_group == group_90) {
-                if (entry->action == wanted_kind
-                    && (entry->payload & (1 << LOG_FAMILIAR_SHIFT)) == wanted_flag) {
+                if (entry->action == wanted_kind &&
+                    (entry->payload & (1 << LOG_FAMILIAR_SHIFT)) == wanted_flag) {
                     return entry;
                 }
             } else {

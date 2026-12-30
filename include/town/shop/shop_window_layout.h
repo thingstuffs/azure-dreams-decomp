@@ -53,7 +53,8 @@ extern char shop_price_suffix_text[];
 void init_shop_parts(ItemMenuDisplayLinks *owner, MenuDisplayBlock *display, ItemMenuDisplayPosition *position);
 
 void init_shop_window_layout(ShopWindow *ui);
-void init_shop_window_state(ShopWindow *window, ObjectNodeHeader *owner, s32 selected_entry, s32 entry_count, s32 page, s32 last_page, DungeonItemEntry *items, s32 price_mode);
+void init_shop_window_state(ShopWindow *window, ObjectNodeHeader *owner, s32 selected_entry, s32 entry_count, s32 page,
+                            s32 last_page, DungeonItemEntry *items, s32 price_mode);
 
 /* The first index of ShopWindowWidgets.rows selects the component of each shop row. */
 enum ShopRowPart {

@@ -53,7 +53,8 @@ ActorRecord *spawn_battnel(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
         } else if (spawn_side >= MONSTER_SPAWN_HELPER) {
             spawned_actor->creature.property_flags |= ACTOR_BASE_PLAYER_SIDE;
             spawned_actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
-        } else if ((spawn_flags & ~MONSTER_SPAWN_SIDE_MASK) == 0 && !(spawned_actor->creature.property_flags & ACTOR_RESIST_SLEEP)) {
+        } else if ((spawn_flags & ~MONSTER_SPAWN_SIDE_MASK) == 0 &&
+                   !(spawned_actor->creature.property_flags & ACTOR_RESIST_SLEEP)) {
             if (generate_random_value() & 1) {
                 spawned_actor->creature.state_flags |= ACTOR_ASLEEP;
                 set_or_clear_actor_status_slot(spawned_actor, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());

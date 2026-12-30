@@ -16,7 +16,8 @@ u8 *select_one_time_interaction_response(SceneObjectSet *set, s32 entry_index, s
     }
 
     response_table = fur_shop_latched_interaction_response_entries;
-    default_response = update_entry_flags_and_get_response(response_table, fur_shop_override_required_flags, set, person_id);
+    default_response =
+        update_entry_flags_and_get_response(response_table, fur_shop_override_required_flags, set, person_id);
     response = default_response;
     if (resolve_entry_flag(response_table, set, person_id) != 0) {
         if (get_script_flag_mask(set->entry_flag) != 0) {

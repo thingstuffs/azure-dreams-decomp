@@ -20,7 +20,8 @@
 
 /* Animates Kewne's backward windup and arcing strike, applies damage at tick 10, then returns to its tile
  * and spends MP. */
-void update_kewne_uncached_trail_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_kewne_uncached_trail_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                        ActorRecord *actor) {
     u32 step_x;
     s32 step_y;
     u8 state;
@@ -65,7 +66,8 @@ void update_kewne_uncached_trail_attack(ActorRecord *body, ObjectPosition *posit
         }
         SELECT_VIEW_FRAMES(sprite, kewne_uncached_trail_attack_leap_direction_frames, actor->creature.facing);
         create_three_trail_objects(NODE_HEADER(body), &actor->creature.facing);
-        body->action_timer = 0; body->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         return;
 
     case KEWNE_TRAIL_ATTACK_LEAP:

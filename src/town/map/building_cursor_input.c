@@ -13,10 +13,10 @@
  * Y. */
 void select_building_and_request_scene(s32 building_index) {
     town_map_selection_state[MAP_SELECTION_BUILDING] = building_index;
-    request_scene_state_with_parameters(SCENE_PLACE, ((town_map_selection_state[MAP_SELECTION_X] + 1) << TILE_SHIFT) |
-                                        MAP_TILE_MIDPOINT,
-                  ((town_map_selection_state[MAP_SELECTION_Y] + 1) << TILE_SHIFT) | MAP_TILE_MIDPOINT, -256,
-                  runtime_dispatch_state.entry_flags);
+    request_scene_state_with_parameters(
+        SCENE_PLACE, ((town_map_selection_state[MAP_SELECTION_X] + 1) << TILE_SHIFT) | MAP_TILE_MIDPOINT,
+        ((town_map_selection_state[MAP_SELECTION_Y] + 1) << TILE_SHIFT) | MAP_TILE_MIDPOINT, -256,
+        runtime_dispatch_state.entry_flags);
 }
 
 /* Updates two wrapping indices from input flags and calls select_building_and_request_scene on a button combination. */

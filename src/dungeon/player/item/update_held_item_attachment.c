@@ -37,17 +37,15 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
     case 1:
         /* The orientation helper reads the resident tile sprite's display prefix. */
         source_sprite = effect->source_sprite;
-        if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &offsets, 0) != NULL && dungeon_player_actor->carried_or_pushed_object != NULL) {
+        if (get_sprite_attachment_offset(source_sprite->source, source_sprite, &offsets, 0) != NULL &&
+            dungeon_player_actor->carried_or_pushed_object != NULL) {
             sprite->scale_x = ONE;
             steps_left = --effect->approach_ticks;
             if (steps_left > 0) {
-                position->x.v +=
-                    (effect->target_position->x.v +
-                     (offsets.vx << 16) - position->x.v) / steps_left;
+                position->x.v += (effect->target_position->x.v + (offsets.vx << 16) - position->x.v) / steps_left;
 
                 position->y.v +=
-                    (effect->target_position->y.v +
-                     (offsets.vy << 16) - position->y.v) / effect->approach_ticks;
+                    (effect->target_position->y.v + (offsets.vy << 16) - position->y.v) / effect->approach_ticks;
 
                 position->z.v +=
                     (effect->target_position->z.v +
@@ -55,12 +53,12 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
                     effect->approach_ticks;
             } else {
                 effect->approach_ticks = 0;
-                position->x.w.i = effect->target_position->x.w.i
-                    + offsets.vx;
-                position->y.w.i = effect->target_position->y.w.i
-                    + offsets.vy;
-                position->z.w.i = effect->target_position->z.w.i
-                    + offsets.vz;
+                position->x.w.i = effect->target_position->x.w.i +
+                                  offsets.vx;
+                position->y.w.i = effect->target_position->y.w.i +
+                                  offsets.vy;
+                position->z.w.i = effect->target_position->z.w.i +
+                                  offsets.vz;
             }
             if (effect->attachment_mode == 0) {
                 effect->attachment_mode = 1;
@@ -94,7 +92,7 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
         effect->lifetime = 0;
         if (expiry_mode == HELD_EXPIRE_CARRY) {
             spawn_handle = create_carryable_item_object(effect, position, sprite, primary_actor_record, effect->item,
-                -1);
+                                                        -1);
             if (spawn_handle != NULL) {
                 entity = &spawn_handle->body;
                 target = dungeon_player_actor;

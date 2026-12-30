@@ -69,7 +69,8 @@ static __inline__ void draw_overlay_pass(SpriteFrameState *sprite, s16 x, s16 y,
 }
 
 /* Draws the town player; where the terrain calls for it, with a colored band over the lower part of the sprite. */
-s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosition *unused_position,
+                                     SpriteFrameState *unused_sprite) {
     s32 shift_page_y;
     s32 texture_y;
     s32 bottom_v;
@@ -107,8 +108,8 @@ s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosi
     if (!(player_sprite->flags & SPRITE_HIDDEN)) {
         coord = &view_reference_entity;
         overlay_height_in_range = 0;
-        height_index = get_cell_height_limit_group(read_map_cell_at_world_position(coord->x.w.i,
-            coord->y.w.i) & 0xFFFF);
+        height_index =
+            get_cell_height_limit_group(read_map_cell_at_world_position(coord->x.w.i, coord->y.w.i) & 0xFFFF);
         if (height_index != 0) {
             overlay_height = (coord->z.w.i - terrain_height_limits[height_index]) / 2 + OVERLAY_HEIGHT_BIAS;
             if ((u16)(overlay_height - 1) < OVERLAY_MAX_HEIGHT) {
@@ -118,11 +119,11 @@ s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosi
                 overlay_height_in_range = 1;
                 SPRITE_SCRATCH->vertex_y_offset = 0;
                 project_sprite_commands(NULL, coord, &player_overlay_sprite_frame_state,
-                    (depth_bias + town_overlay_depth_bias));
+                                        (depth_bias + town_overlay_depth_bias));
                 scratch_control = SPRITE_SCRATCH;
                 scratch_control->vertex_y_offset = 0;
                 project_sprite_commands(&town_player_record, coord, player_sprite,
-                    (depth_bias + town_overlay_depth_bias));
+                                        (depth_bias + town_overlay_depth_bias));
 
                 /* AddPrim prepends, so the GPU restores the clip last. */
                 QUEUE_OVERLAY_AREA(state_packet, CUR_PAGE, &CUR_PAGE->draw.clip);
@@ -132,8 +133,8 @@ s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosi
                 SetPolyFT4(textured);
                 texture_rect = &player_overlay_texture_rect;
                 textured->tpage = GetTPage(TEXTURE_16BIT, BLEND_RATE_SUBTRACT,
-                    player_overlay_texture_rect.x & ~(OVERLAY_PAGE_SIZE - 1),
-                    texture_rect->y & ~(OVERLAY_PAGE_SIZE - 1));
+                                           player_overlay_texture_rect.x & ~(OVERLAY_PAGE_SIZE - 1),
+                                           texture_rect->y & ~(OVERLAY_PAGE_SIZE - 1));
                 SetSemiTrans(textured, GPU_SEMITRANS_ON);
                 textured->u0 = player_overlay_texture_rect.x % OVERLAY_PAGE_SIZE;
                 textured->v0 = texture_rect->y % OVERLAY_PAGE_SIZE;
@@ -151,7 +152,7 @@ s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosi
                     shift_page_y = page_index;
                 }
                 bottom_v = texture_y - ((biased_texture_y >> 8) * OVERLAY_PAGE_SIZE) +
-                         (u8)texture_rect->height;
+                           (u8)texture_rect->height;
                 textured->v3 = bottom_v;
                 draw_rect = &player_overlay_draw_rect;
                 quad_x = draw_rect->x;
@@ -213,7 +214,7 @@ s32 draw_player_with_terrain_overlay(TownPlayerRecord *unused_player, ObjectPosi
                 SetPolyF4(flat);
                 SetSemiTrans(flat, GPU_SEMITRANS_OFF);
                 SET_OVERLAY_RECT(flat, quad_x, texture_top,
-                    texture_rect->width, texture_rect->height);
+                                 texture_rect->width, texture_rect->height);
                 AddPrim(&CUR_CTX->orderTag[OVERLAY_OT_SLOT], flat);
                 QUEUE_OVERLAY_PRIORITY(state_packet, CUR_CTX, CUR_CTX, 1);
                 QUEUE_OVERLAY_AREA(state_packet, CUR_CTX, texture_rect);

@@ -21,8 +21,8 @@ s16 resolve_beldo_turn_choice(ActorRecord *entity, ObjectPosition *position, Spr
     delay = actor->tail.scratch.beldo_large.action_delay;
     turn_choice = 0;
     if (delay == 0) {
-        turn_choice = choose_creature_action_unless_blocked(position, sprite, actor, NOTICE_RANGE_TILES, FORGET_RANGE_TILES,
-                                      &actor->route_room);
+        turn_choice = choose_creature_action_unless_blocked(position, sprite, actor, NOTICE_RANGE_TILES,
+                                                            FORGET_RANGE_TILES, &actor->route_room);
         if (turn_choice < 0) {
             return 0;
         }

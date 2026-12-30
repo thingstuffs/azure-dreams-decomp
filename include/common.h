@@ -25,12 +25,12 @@
 #include "game.h"
 #include "globals.h"
 
-typedef unsigned char  u8;
-typedef signed char    s8;
+typedef unsigned char u8;
+typedef signed char s8;
 typedef unsigned short u16;
-typedef short          s16;
-typedef unsigned int   u32;
-typedef int            s32;
+typedef short s16;
+typedef unsigned int u32;
+typedef int s32;
 
 /* The gte_* macros drive the GTE (COP2). C has no way to express these operations. The game build reproduces
  * PsyQ's fixed asm templates from inline_c.h and gtemac.h, including each macro's own nops and stores. Both builds
@@ -262,8 +262,9 @@ static __inline__ void gte_port_ncs(int depth_cue) {
         }
         for (i = 0; i < 3; i++) {
             gte_port_setmac(i + 1,
-                            (long long)g_gte.ir[i + 1] * g_gte.ir[0]
-                                + g_gte.mac[i + 1], 0);
+                            (long long)g_gte.ir[i + 1] * g_gte.ir[0] +
+                                g_gte.mac[i + 1],
+                            0);
         }
     }
     for (i = 0; i < 3; i++) {
@@ -274,9 +275,8 @@ static __inline__ void gte_port_ncs(int depth_cue) {
 }
 
 static __inline__ void gte_port_avsz3(void) {
-    s32 otz = (s32)(gte_port_setmac0((long long)g_gte.zsf3
-                                     * ((s32)g_gte.sz[1] + (s32)g_gte.sz[2]
-                                        + (s32)g_gte.sz[3])) >> 12);
+    s32 otz =
+        (s32)(gte_port_setmac0((long long)g_gte.zsf3 * ((s32)g_gte.sz[1] + (s32)g_gte.sz[2] + (s32)g_gte.sz[3])) >> 12);
     if (otz < 0) {
         g_gte.flag |= 1u << 18;
         otz = 0;
@@ -307,8 +307,8 @@ static __inline__ u32 gte_port_sxy(int i) {
 }
 
 static __inline__ u32 gte_port_rgb2(void) {
-    return (u32)g_gte.rgb[2][0] | ((u32)g_gte.rgb[2][1] << 8)
-         | ((u32)g_gte.rgb[2][2] << 16) | ((u32)g_gte.rgb[2][3] << 24);
+    return (u32)g_gte.rgb[2][0] | ((u32)g_gte.rgb[2][1] << 8) |
+           ((u32)g_gte.rgb[2][2] << 16) | ((u32)g_gte.rgb[2][3] << 24);
 }
 
 static __inline__ void gte_port_stsv(void *p) {

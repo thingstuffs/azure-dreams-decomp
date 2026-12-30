@@ -87,7 +87,8 @@ void init_menu_entry(ShopFirstCallbackObject *status, ActorRecord *actor, s32 sl
 
     part_y.value = y;
     part_z.value = z;
-    init_positioned_display_templates(&status->display, &status->display_template, &status->display_position, x, part_y, part_z);
+    init_positioned_display_templates(&status->display, &status->display_template, &status->display_position, x, part_y,
+                                      part_z);
     reset_status_parts(status);
     init_status_state(status, actor, slot_index);
 }
@@ -111,8 +112,8 @@ const u8 cached_monster_display_link_table[24] = {
     MONSTER_PANEL_ASSIGNMENT_MARKER, STATUS_PART_SHARED_SPRITE, STATUS_PART_PICTURE, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
     12, 13, 14, 15, 16, 17, STATUS_PART_STAT_VALUES, STATUS_PART_STAT_LABELS, CACHED_STATUS_PART_COUNT,
 };
-const u8 menu_entry_link_table[4] = {DUNGEON_STATUS_PANEL, DUNGEON_STATUS_ICON_BASE, DUNGEON_STATUS_SECOND_ICON,
-                                     CACHED_STATUS_PART_COUNT};
+const u8 menu_entry_link_table[4] = { DUNGEON_STATUS_PANEL, DUNGEON_STATUS_ICON_BASE, DUNGEON_STATUS_SECOND_ICON,
+                                      CACHED_STATUS_PART_COUNT };
 
 ItemMenuPart *link_cached_monster_display_entries(ItemMenuPart **entries) {
     return build_reverse_indexed_chain(entries, cached_monster_display_link_table, CACHED_STATUS_PART_COUNT);

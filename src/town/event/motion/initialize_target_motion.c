@@ -8,7 +8,8 @@
 
 /* Starts moving an object to the player: turns its collision off, stops it, sets the target height and hands over to
  * update_motion_toward_town_target. */
-void init_target_motion(TownObjectRecord *owner, struct MovingCollider *collider, ObjectPosition *motion, SpriteFrameState *sprite) {
+void init_target_motion(TownObjectRecord *owner, struct MovingCollider *collider, ObjectPosition *motion,
+                        SpriteFrameState *sprite) {
     s32 target_z;
 
     collider->head.active = 0;

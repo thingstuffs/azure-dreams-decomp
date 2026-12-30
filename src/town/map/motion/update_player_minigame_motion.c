@@ -245,7 +245,8 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *posi
     actor->facing = (actor->facing + 2 * ANGLE_FULL_TURN) & ANGLE_MASK;
     if (actor->facing_sector != heading_delta_or_sector) {
         if (sprite->frameTable != NULL) {
-            texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(sprite, actor->direction_frames[heading_delta_or_sector], sprite->frame_index, 0);
+            texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(
+                sprite, actor->direction_frames[heading_delta_or_sector], sprite->frame_index, 0);
         }
         actor->facing_sector = heading_delta_or_sector;
     }

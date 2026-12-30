@@ -48,7 +48,7 @@ void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *ho
             tile_x = holder_sprite->tile_x;
         } else {
             render_asset = get_item_icon(actor->creature.carried_item.kind,
-                          actor->creature.carried_item.subtype);
+                                         actor->creature.carried_item.subtype);
             sprite->source = render_asset;
             tile_x = holder_sprite->tile_x;
         }

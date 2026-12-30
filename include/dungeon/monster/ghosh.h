@@ -106,7 +106,8 @@ extern ObjectNodeHeader *ghosh_boss_node;
 extern u8 ghosh_selfi_direction_frames[];
 extern u8 ghosh_hurt_direction_frames[];
 
-void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *source_pos, SpriteFrameState *sprite_template);
+void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *source_pos,
+                                     SpriteFrameState *sprite_template);
 void create_ghosh_spread_particle(ObjectNodeHeader *parent, s16 angle, s32 color, s32 unused, s16 spread_mode);
 void release_scripted_actor(void);
 
@@ -126,23 +127,29 @@ typedef struct GhoshBrightenBody {
 
 void brighten_scene_tint(GhoshBrightenBody *effect, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 struct GhoshFadeMessageBody;
-void fade_scene_for_message(struct GhoshFadeMessageBody *effect, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
+void fade_scene_for_message(struct GhoshFadeMessageBody *effect, ObjectPosition *unused_position,
+                            SpriteFrameState *unused_sprite);
 void select_player_frame_for_facing(void *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
-void update_object_motion_and_landing(ConditionalSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
+void update_object_motion_and_landing(ConditionalSourceEffectBody *motion, ObjectPosition *position,
+                                      SpriteFrameState *sprite);
 
 /* install_selfi_action_handler.c and its imports. */
-void install_selfi_action_handler(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *flag_owner);
+void install_selfi_action_handler(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
+                                  ActorRecord *flag_owner);
 
-void choose_selfi_move(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void choose_selfi_move(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                       ActorRecord *actor);
 void create_scene_brighten_effect(void);
 void spawn_rising_trail_emitter(void);
 struct GhoshTrailEmitterBody;
 void update_rising_trail_emitter(struct GhoshTrailEmitterBody *body, ObjectPosition *position);
 
-void begin_ghosh_directional_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_ghosh_directional_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                    ActorRecord *actor);
 void clear_actor_pending_update_markers(ActorRecord *actor);
 void clear_actor_action_markers(ActorRecord *actor);
-void update_selfi_hop(struct ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, struct ActorRecord *actor);
+void update_selfi_hop(struct ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                      struct ActorRecord *actor);
 
 void create_fade_message_effect(void);
 struct ActorRecord *spawn_selfi(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
@@ -153,22 +160,28 @@ void update_cascading_trail_emitter(struct GhoshTrailEmitterBody *body);
 
 s32 execute_actor_script_command(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 
-void advance_entity_along_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_entity_along_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor);
 
 s16 resolve_ghosh_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move);
 
-void update_main_actor_action_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_main_actor_action_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                         ActorRecord *actor);
 
-void resume_ghosh_action_when_idle(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void resume_ghosh_action_when_idle(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
+                                   ActorRecord *actor);
 
 struct GhoshTrackedFadeBody;
 void create_tracked_fade_sprite(ActorRecord *owner, ObjectPosition *source_pos, SpriteFrameState *unused_sprite);
-void spin_and_fade_u_boat_effect(struct GhoshTrackedFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void spin_and_fade_u_boat_effect(struct GhoshTrackedFadeBody *effect, ObjectPosition *position,
+                                 SpriteFrameState *sprite);
 void update_scripted_actor_motion(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 
-void create_fixed_offset_effect_sprite(ActorRecord *unused_actor, ObjectPosition *origin, SpriteFrameState *unused_sprite);
+void create_fixed_offset_effect_sprite(ActorRecord *unused_actor, ObjectPosition *origin,
+                                       SpriteFrameState *unused_sprite);
 
-void sync_u_boat_child_sprite_with_parent(ActorRecord *actor_arg, ObjectPosition *position_arg, SpriteFrameState *sprite_arg);
+void sync_u_boat_child_sprite_with_parent(ActorRecord *actor_arg, ObjectPosition *position_arg,
+                                          SpriteFrameState *sprite_arg);
 s32 read_or_increment_second_capped_counter(s32 read_only);
 
 extern u8 ghosh_boss_flag_event_script[9];
@@ -209,7 +222,8 @@ s32 start_actor_fade_effect(void);
 struct ObjectPosition;
 void update_rising_trail_rgb_fade(struct DampedFadeBody *fade, struct ObjectPosition *position);
 struct GhoshOverheadBurstBody;
-void update_dual_variant_burst_emitter(struct GhoshOverheadBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+void update_dual_variant_burst_emitter(struct GhoshOverheadBurstBody *body, ObjectPosition *position,
+                                       SpriteFrameState *sprite);
 extern ActorActionHandler ghosh_selfi_action_handlers[];
 
 void create_offset_sprite_by_variant(ObjectPosition *origin, s16 x_offset, s16 y_offset, s16 z_offset, s16 variant);

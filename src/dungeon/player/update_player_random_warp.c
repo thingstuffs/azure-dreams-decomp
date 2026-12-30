@@ -10,7 +10,8 @@
 #include "dungeon/actor/state_ids.h"
 
 /* Updates a spinning movement sequence and restores the actor's original rotation. */
-void update_player_random_warp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_player_random_warp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     switch (body->action_phase) {
     case ACTOR_RANDOM_WARP_BEGIN:
         actor->creature.movement_facing = actor->creature.facing & ANGLE_MASK;
@@ -27,7 +28,7 @@ void update_player_random_warp(ActorRecord *body, ObjectPosition *position, Spri
         position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         actor->creature.ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-            (view_outline_snap_pending = 1, -0x400));
+                                                                      (view_outline_snap_pending = 1, -0x400));
         body->height_offset.parts.high = -512;
         body->action_timer = 16;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
@@ -46,7 +47,9 @@ void update_player_random_warp(ActorRecord *body, ObjectPosition *position, Spri
             return;
         }
         set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
-                      (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                         (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                             ? TILE_PLAYER_SIDE_COUNT_MASK
+                                             : TILE_OTHER_SIDE_COUNT_MASK);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->creature.facing = actor->creature.movement_facing;
         actor->creature.state_flags &=

@@ -10,7 +10,8 @@
 
 /* End the path choice and, with the action slot, start Beldo's attack on the faced tile. Full accuracy and a bonus of
  * 32 are set only after the hit has been worked out. */
-void begin_beldo_large_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_beldo_large_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor) {
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
@@ -25,4 +26,3 @@ void begin_beldo_large_attack(ActorRecord *body, ObjectPosition *position, Sprit
         }
     }
 }
-

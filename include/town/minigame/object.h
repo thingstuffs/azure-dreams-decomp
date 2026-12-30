@@ -112,7 +112,8 @@ struct MenuLineBody;
 void raise_object_flag_when_timer_expires(struct MenuLineBody *line);
 
 /* update_slot_pay_line_indicator_sprite.c */
-void update_slot_pay_line_indicator_sprite(struct IndicatorChild *indicator, ObjectPosition *position, SpriteFrameState *sprite);
+void update_slot_pay_line_indicator_sprite(struct IndicatorChild *indicator, ObjectPosition *position,
+                                           SpriteFrameState *sprite);
 
 /* create_gym_mesh_object.c */
 void create_gym_mesh_object(ObjectPosition *position, s32 mesh_index, void (*update)(), struct GymState *parent);
@@ -137,7 +138,8 @@ void update_gym_score_object(struct GymScoreObject *obj, ObjectPosition *motion)
 
 /* update_tako_shot.c */
 struct TakoProjectileBody;
-void update_tako_shot(struct TakoProjectileBody *projectile, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_tako_shot(struct TakoProjectileBody *projectile, struct ObjectPosition *position,
+                      struct SpriteFrameState *sprite);
 
 extern SpritePartCommand proximity_reaction_negative_y_sprite_source[];
 extern SpritePartCommand proximity_reaction_positive_y_sprite_source[];
@@ -146,7 +148,8 @@ extern u8 spawn_controller_actor_frames[];
 extern u8 spawn_survival_label[];
 void update_actor_movement_animation_collision(MoleActorBody *, ObjectPosition *, SpriteFrameState *);
 struct TakoHitSparkBody;
-void drift_and_shrink_reaction_effect(struct TakoHitSparkBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void drift_and_shrink_reaction_effect(struct TakoHitSparkBody *effect, struct ObjectPosition *position,
+                                      struct SpriteFrameState *sprite);
 
 /* Masks on hole_index and hole select the route and its final axis. */
 enum MolePathMask {

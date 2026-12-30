@@ -38,7 +38,8 @@ enum UBoatChargeFrame {
 
 /* Animates U-Boat's draw-back and forward charge with directional particles and resolves the hit. At the end of the
  * return phase it spends MP before snapping to the tile centre. */
-void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                 ActorRecord *actor) {
 
     switch (body->action_phase) {
 
@@ -85,8 +86,8 @@ void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *position, Sp
         if (body->action_timer == 8) {
             sprite->frameTable = uboat_attack_charge_frames;
             select_sprite_entry(sprite,
-                uboat_attack_charge_frames[VIEW_DIRECTION(actor->creature.facing)],
-                U_BOAT_CHARGE_START_FRAME);
+                                uboat_attack_charge_frames[VIEW_DIRECTION(actor->creature.facing)],
+                                U_BOAT_CHARGE_START_FRAME);
 
             position->velocity_x.v =
                 dir_step_x[FACING_DIRECTION(actor->creature.facing)] << 19;
@@ -104,8 +105,8 @@ void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *position, Sp
 
                 particle_random = rand();
                 spawn_randomized_directional_effect(NODE_HEADER(body),
-                    actor->creature.facing, 0x8080FF,
-                    (particle_random & 0xFF) | 0x80);
+                                                    actor->creature.facing, 0x8080FF,
+                                                    (particle_random & 0xFF) | 0x80);
             }
         }
 
@@ -120,8 +121,7 @@ void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *position, Sp
         sprite->frame_ticks = 0;
         return;
 
-    case U_BOAT_ATTACK_STRIKE:
-    {
+    case U_BOAT_ATTACK_STRIKE: {
         s16 timer;
 
         timer = --body->action_timer;
@@ -153,8 +153,7 @@ void update_u_boat_charge_attack(ActorRecord *body, ObjectPosition *position, Sp
         body->action_phase++;
         return;
 
-    case U_BOAT_ATTACK_RETURN:
-    {
+    case U_BOAT_ATTACK_RETURN: {
         s32 return_dx;
         s32 return_dy;
         s16 timer;

@@ -16,8 +16,8 @@
 
 /* Turn the newly allocated node into a collectible coin. */
 static __inline__ void init_slot_coin(ObjectNodeHeader *coin, SlotMachineBody *machine,
-                                     ObjectPosition *position, s16 *coin_counts,
-                                     const u8 *interaction_script) {
+                                      ObjectPosition *position, s16 *coin_counts,
+                                      const u8 *interaction_script) {
     SlotPayoutBody *payout_body;
     SpriteFrameState *coin_sprite;
 
@@ -192,9 +192,9 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
         for (index_or_payout = SLOTS_REELS - 1; index_or_payout >= 0; index_or_payout--) {
             for (row_or_digit_sum = SLOTS_ROWS - 1; row_or_digit_sum >= 0; row_or_digit_sum--) {
                 matrix_frame.values[index_or_payout][row_or_digit_sum] =
-                    slot_machine_symbol_strips[index_or_payout]
-                        [(row_or_digit_sum + machine->reels[index_or_payout]->body.strip_position) %
-                         SLOTS_STRIP_LENGTH];
+                    slot_machine_symbol_strips[index_or_payout][(row_or_digit_sum +
+                                                                 machine->reels[index_or_payout]->body.strip_position) %
+                                                                SLOTS_STRIP_LENGTH];
             }
         }
 
@@ -252,8 +252,7 @@ void old_slots_update_machine(SlotMachineBody *machine, ObjectPosition *position
         machine->state = SLOTS_PAY_OUT;
         return;
 
-    case SLOTS_PAY_OUT:
-    {
+    case SLOTS_PAY_OUT: {
         s16 *coin_counts;
 
         /* Restore the player action on tick nine, independently of the coin interval. */

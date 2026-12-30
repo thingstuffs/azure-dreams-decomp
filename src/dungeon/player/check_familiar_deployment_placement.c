@@ -15,7 +15,9 @@
 
 /* Check a familiar change: return 3 if the one to send out is out of action, 1 if there is no room, 2 if the deployed
  * one is lost; else end carrying and return 0. */
-s16 check_familiar_deployment_placement(PlayerRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *sprite, s16 *out_x, s16 *out_y, DungeonItemEntry *item) {
+s16 check_familiar_deployment_placement(PlayerRecord *actor, ObjectPosition *unused_position,
+                                        struct SpriteFrameState *sprite, s16 *out_x, s16 *out_y,
+                                        DungeonItemEntry *item) {
     s16 next_y;
     s16 saved_x;
     s16 saved_y;

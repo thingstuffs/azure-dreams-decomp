@@ -7,7 +7,8 @@
 
 /* Gets the sprite's attachment point entry_id into out_vec; without one, gives (0, 0, -64) once the animation is
  * done, else returns 0 and leaves out_vec. */
-SpritePartCommand *get_sprite_attachment_vector(SpritePartCommand *table, SpriteFrameState *sprite, SVECTOR *out_vec, s16 entry_id) {
+SpritePartCommand *get_sprite_attachment_vector(SpritePartCommand *table, SpriteFrameState *sprite, SVECTOR *out_vec,
+                                                s16 entry_id) {
     SVECTOR vector;
     u16 part_index_offset;
     SpritePartCommand *entry;

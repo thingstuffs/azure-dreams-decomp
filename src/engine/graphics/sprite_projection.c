@@ -136,18 +136,20 @@ void project_sprite_commands(void *body, ObjectPosition *position, SpriteFrameSt
                 }
 
                 if ((command->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_Y) {
-                    scratch->vertices[0].vy = scratch->vertices[1].vy = scratch->vertex_y_offset + (-command->offset_y - scratch->extent_y);
+                    scratch->vertices[0].vy = scratch->vertices[1].vy =
+                        scratch->vertex_y_offset + (-command->offset_y - scratch->extent_y);
                     scratch->vertices[2].vy = scratch->vertices[3].vy = scratch->vertices[0].vy - scratch->uv_v_extent;
                 } else {
-                    scratch->vertices[0].vy = scratch->vertices[1].vy = scratch->vertex_y_offset + (command->offset_y - scratch->extent_y);
+                    scratch->vertices[0].vy = scratch->vertices[1].vy =
+                        scratch->vertex_y_offset + (command->offset_y - scratch->extent_y);
                     scratch->vertices[2].vy = scratch->vertices[3].vy = scratch->vertices[0].vy + scratch->uv_v_extent;
                 }
 
                 RotTransPers4(&scratch->vertices[0], &scratch->vertices[1],
-                    &scratch->vertices[2], &scratch->vertices[3],
-                    &scratch->projected_vertices[0].word, &scratch->projected_vertices[1].word,
-                    &scratch->projected_vertices[2].word, &scratch->projected_vertices[3].word,
-                    &scratch->depth_cue, &scratch->gte_flag);
+                              &scratch->vertices[2], &scratch->vertices[3],
+                              &scratch->projected_vertices[0].word, &scratch->projected_vertices[1].word,
+                              &scratch->projected_vertices[2].word, &scratch->projected_vertices[3].word,
+                              &scratch->depth_cue, &scratch->gte_flag);
 
                 packet->xy0.parts.x = scratch->projected_vertices[0].point.x + scratch->screen_origin.point.x;
                 packet->xy0.parts.y = scratch->projected_vertices[0].point.y + scratch->screen_origin.point.y;

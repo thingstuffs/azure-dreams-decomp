@@ -120,8 +120,8 @@ void baken_uriba(void) {
             screen.label.text = screen.payouts.buffers[value_index];
             value_index++;
             format_decimal_field_space_padded(keima_payout_factors[grid_index] *
-                          race_betting_grid_row_factors[row_index],
-                          strlen(screen.label.text), screen.label.text);
+                                                  race_betting_grid_row_factors[row_index],
+                                              strlen(screen.label.text), screen.label.text);
             func_800201C8(remove_race_track_menu_text_on_close, &screen.label);
         }
     }

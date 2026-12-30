@@ -9,7 +9,8 @@
 #include "slus.h"
 
 /* Creates an effect at an indexed radial offset from the supplied position. */
-ObjectNodeHeader *create_expanding_spiral_effect(SpiralEffectController *owner, ObjectPosition *position, s16 effect_index) {
+ObjectNodeHeader *create_expanding_spiral_effect(SpiralEffectController *owner, ObjectPosition *position,
+                                                 s16 effect_index) {
     s16 phase_index;
     s32 phase_step;
     SpriteFrameState *sprite;
@@ -42,12 +43,8 @@ ObjectNodeHeader *create_expanding_spiral_effect(SpiralEffectController *owner, 
         sprite->flags |= SPRITE_OWN_CLUT;
         register_node(effect, project_sprite_chain);
         effect_position = effect->position;
-        effect_position->x.w.i = spiral->center_x +
-            ((rsin(spiral->angle) >> 4) *
-             spiral->radius >> 8);
-        effect_position->y.w.i = spiral->center_y +
-            ((rcos(spiral->angle) >> 4) *
-             spiral->radius >> 8);
+        effect_position->x.w.i = spiral->center_x + ((rsin(spiral->angle) >> 4) * spiral->radius >> 8);
+        effect_position->y.w.i = spiral->center_y + ((rcos(spiral->angle) >> 4) * spiral->radius >> 8);
         effect_position->z.w.i = spiral->center_z - 8;
         return effect;
     }

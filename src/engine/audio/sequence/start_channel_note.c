@@ -54,7 +54,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity) {
         }
     }
     program = &bank_data->programs[program_id];
-    start_note = (u8) note;
+    start_note = (u8)note;
     tone_idx = 0;
     if (program->tones == 0) {
         return;
@@ -123,7 +123,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity) {
                         channel->portamento_step = (channel->portamento_span * 4) / channel->portamento_time;
                     } else if (prev_note == note_key) {
                         channel->portamento_step = 0;
-                        start_note = (u8) note;
+                        start_note = (u8)note;
                     } else {
                         channel->portamento_span = (channel->last_note - (note & 0xFF)) << 7;
                         channel->portamento_rising = 0;
@@ -145,7 +145,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity) {
                         channel->portamento_step = (channel->portamento_span * 4) / channel->portamento_time;
                     } else if (previous_note == note_key) {
                         channel->portamento_step = 0;
-                        start_note = (u8) note;
+                        start_note = (u8)note;
                     } else {
                         channel->portamento_span = (channel->last_note - (note & 0xFF)) << 7;
                         channel->portamento_rising = 0;
@@ -186,8 +186,8 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity) {
                         match_channel = channel_key;
                         match_note = note & 0xFF;
                         while (1) {
-                            if ((match_channel == audio_voice_records[voice_idx].channel)
-                                && (audio_voice_records[voice_idx].note == match_note)) {
+                            if ((match_channel == audio_voice_records[voice_idx].channel) &&
+                                (audio_voice_records[voice_idx].note == match_note)) {
                                 break;
                             }
                             if (++voice_idx >= D_80073734_late[0]) {
@@ -215,26 +215,28 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity) {
                 if (channel->mono == 0) {
                     sound_reset_indexed_voice_envelope(voice_idx);
                     SpuSetKey(SPU_OFF, audio_voice_masks[voice_idx]);
-                    noop_voice_start_notification(voice_idx, note & 0xFF, channel_id, audio_voice_request.volume.left, audio_voice_request.volume.right);
+                    noop_voice_start_notification(voice_idx, note & 0xFF, channel_id, audio_voice_request.volume.left,
+                                                  audio_voice_request.volume.right);
                 }
                 entry_idx = 0;
                 sample_offset = 0;
                 bank_bytes = audio_bank_slots[audio_current_bank_slot].source;
-                sample_sizes = (u16 *)((bank_bytes + (bank_header->header.ps << VAB_TONE_BLOCK_SHIFT))
-                    + sizeof(SoundBankData));
+                sample_sizes = (u16 *)((bank_bytes + (bank_header->header.ps << VAB_TONE_BLOCK_SHIFT)) +
+                                       sizeof(SoundBankData));
                 sample_id = tone->vag;
                 for (; entry_idx < sample_id; entry_idx++) {
                     sample_offset += *sample_sizes;
                     sample_sizes++;
                 }
                 audio_voice_request.mask = SPU_VOICE_VOLL | SPU_VOICE_VOLR | SPU_VOICE_VOLMODEL | SPU_VOICE_VOLMODER |
-                    SPU_VOICE_NOTE | SPU_VOICE_SAMPLE_NOTE | SPU_VOICE_WDSA | SPU_VOICE_ADSR_AMODE |
-                    SPU_VOICE_ADSR_ADSR1 | SPU_VOICE_ADSR_ADSR2;
+                                           SPU_VOICE_NOTE | SPU_VOICE_SAMPLE_NOTE | SPU_VOICE_WDSA |
+                                           SPU_VOICE_ADSR_AMODE | SPU_VOICE_ADSR_ADSR1 | SPU_VOICE_ADSR_ADSR2;
                 audio_voice_request.volmode.left = SPU_VOICE_DIRECT;
                 audio_voice_request.volmode.right = SPU_VOICE_DIRECT;
                 audio_voice_request.voice = audio_voice_masks[voice_idx];
                 sample_offset <<= VAB_SAMPLE_UNIT_SHIFT;
-                audio_voice_request.addr = audio_bank_slots[audio_current_bank_slot].transfer.spu_address + sample_offset;
+                audio_voice_request.addr =
+                    audio_bank_slots[audio_current_bank_slot].transfer.spu_address + sample_offset;
                 adsr1 = tone->adsr1;
                 audio_voice_request.adsr1 = adsr1;
                 voice->adsr1 = adsr1;
@@ -290,7 +292,8 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity) {
                 voice->tremolo_configured = channel->tremolo_configured;
                 voice->tremolo_depth = 0;
                 voice->tremolo_offset = 0;
-                audio_compute_voice_stereo_volumes(&audio_voice_records[voice_idx], &audio_channel_controls[channel_id]);
+                audio_compute_voice_stereo_volumes(&audio_voice_records[voice_idx],
+                                                   &audio_channel_controls[channel_id]);
                 audio_voice_request.volume.left = voice->left_volume;
                 audio_voice_request.volume.right = voice->right_volume;
                 voice->sustain_hold = channel->sustain_hold;

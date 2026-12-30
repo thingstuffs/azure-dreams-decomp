@@ -6,7 +6,8 @@
 #include "slus.h"
 
 /* Move once, advance the sprite animation and textures twice, then count down to removal. */
-void tick_linear_effect_with_double_refresh(ShortLivedRedSparkBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void tick_linear_effect_with_double_refresh(ShortLivedRedSparkBody *body, ObjectPosition *position,
+                                            SpriteFrameState *sprite) {
     s32 dy;
     s32 dz;
 

@@ -24,20 +24,22 @@ typedef long long s64;
 
 /* Starts the player's attack on the tile ahead, with or without a target; an option keeps a seeing, unconfused
  * player from hitting a party member. */
-s16 begin_front_tile_attack(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+s16 begin_front_tile_attack(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                            ActorRecord *actor) {
     s32 direction;
     ActorRecord *target;
 
     direction = FACING_DIRECTION(actor->creature.facing);
     if (check_diagonal_side_height(direction, sprite->tile_x, sprite->tile_y,
-        actor->creature.ground_height - HEIGHT_STEP) != 0) {
-        target = find_eligible_actor_at_tile_and_height(actor, (sprite->tile_x
-            + (u16)dir_step_x[direction]) & 0xFFFF, (sprite->tile_y
-            + (u16)dir_step_y[direction]) & 0xFFFF, actor->creature.ground_height);
+                                   actor->creature.ground_height - HEIGHT_STEP) != 0) {
+        target = find_eligible_actor_at_tile_and_height(actor, (sprite->tile_x + (u16)dir_step_x[direction]) & 0xFFFF,
+                                                        (sprite->tile_y + (u16)dir_step_y[direction]) & 0xFFFF,
+                                                        actor->creature.ground_height);
         actor->creature.target = target;
-        if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK) && (target != NULL)
-            && (target->creature.property_flags & ACTOR_PARTY_MEMBER)
-            && (GAME_STATE->options.toggle_flags & OPTION_PROTECT_PARTY) && !(actor->creature.state_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
+        if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK) && (target != NULL) &&
+            (target->creature.property_flags & ACTOR_PARTY_MEMBER) &&
+            (GAME_STATE->options.toggle_flags & OPTION_PROTECT_PARTY) &&
+            !(actor->creature.state_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
             actor->creature.target = NULL;
             return 0;
         }
@@ -50,7 +52,8 @@ s16 begin_front_tile_attack(PlayerRecord *player, ObjectPosition *unused_positio
     player->actor.action_callback.handler = NULL;
     g_dungeon_status.active_actor = actor;
     player->actor.action_data.halves.high = 0;
-    player->actor.action_state_flags = (player->actor.action_state_flags | PLAYER_ATTACK_JOINABLE) & ~PLAYER_ATTACK_JOINED;
+    player->actor.action_state_flags =
+        (player->actor.action_state_flags | PLAYER_ATTACK_JOINABLE) & ~PLAYER_ATTACK_JOINED;
     g_dungeon_status.flags |= TURN_PLAYER_ATTACK;
     advance_party_turn_fractions(actor->creature.next_actor_header);
     append_packed_action_record(actor, LOG_ACTION_ATTACK, 0, 0);

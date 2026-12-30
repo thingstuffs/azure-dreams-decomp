@@ -108,13 +108,16 @@ void create_cd_cue_effect(void);
 void schedule_deferred_resource_transition(struct ResourceTransitionBody *body);
 
 /* settle_selection_menu_row_rotations.c */
-void settle_selection_menu_row_rotations(struct MenuSelectionBody *menu, struct ObjectPosition *position, struct MenuDisplayNode *gauge);
+void settle_selection_menu_row_rotations(struct MenuSelectionBody *menu, struct ObjectPosition *position,
+                                         struct MenuDisplayNode *gauge);
 
 /* saved_menu_value.c */
-void fade_effect_parts(struct MenuSelectionBody *effect, struct ObjectPosition *position, struct MenuDisplayNode *gauge);
+void fade_effect_parts(struct MenuSelectionBody *effect, struct ObjectPosition *position,
+                       struct MenuDisplayNode *gauge);
 
 /* fade_manager_step_black.c */
-void fade_manager_step_black(FadeManagerBody *manager, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
+void fade_manager_step_black(FadeManagerBody *manager, struct ObjectPosition *unused_position,
+                             SpriteFrameState *sprite);
 
 /* fade_manager_step_out.c */
 void fade_manager_step_out(FadeManagerBody *manager, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
@@ -174,7 +177,8 @@ s32 sync_saved_view_vectors(void);
 void init_shared_sprite_fade_display(void);
 
 /* start_selection_menu_opening.c */
-void start_selection_menu_opening(struct MenuSelectionBody *menu, struct ObjectPosition *unused_position, struct MenuDisplayNode *unused_gauge);
+void start_selection_menu_opening(struct MenuSelectionBody *menu, struct ObjectPosition *unused_position,
+                                  struct MenuDisplayNode *unused_gauge);
 
 /* tick_screen_fade_slots.c */
 void tick_screen_fade_slots(void);
@@ -201,7 +205,8 @@ void update_staged_motion_effect(CdCueEffectBody *effect, ObjectPosition *positi
 #include "shared/menu_display.h"
 void init_selection_menu_display(struct MenuSelectionBody *menu, s32 selection);
 void set_selection_menu_context(struct MenuSelectionBody *menu, s32 selection);
-void init_selection_menu_root_blocks(struct MenuSelectionBody *owner, struct MenuDisplayNode *gauge, MenuDisplayBlock *block, StorageVector *vector);
+void init_selection_menu_root_blocks(struct MenuSelectionBody *owner, struct MenuDisplayNode *gauge,
+                                     MenuDisplayBlock *block, StorageVector *vector);
 
 s32 compute_gauge_fill(ActorRecord *actor);
 

@@ -10,7 +10,8 @@
 #include "sdk/libgpu_packets.h"
 
 /* Build and depth-sort quad primitives from the linked entries. */
-s32 build_sorted_effect_quads(RotatingFadeQuadBody *quad_entry, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
+s32 build_sorted_effect_quads(RotatingFadeQuadBody *quad_entry, struct ObjectPosition *unused_position,
+                              struct SpriteFrameState *unused_sprite) {
     GpuContext **draw_buffer_slot = &g_game_work.draw_buffer;
     PackedShadedQuadScratch *scratch = PACKED_SHADED_QUAD_SCRATCH;
     POLY_G4 *packet;
@@ -39,11 +40,11 @@ s32 build_sorted_effect_quads(RotatingFadeQuadBody *quad_entry, struct ObjectPos
         scratch->vertices[2].packed.z = quad_entry->vertices[2].z;
         scratch->vertices[3].packed.xy = corner3_xy;
         scratch->vertices[3].packed.z = quad_entry->vertices[3].z;
-        depth_index = RotTransPers4(&scratch->vertices[0].vector, &scratch->vertices[1].vector,
-                              &scratch->vertices[2].vector, &scratch->vertices[3].vector,
-                              (s32 *)&packet->x0, (s32 *)&packet->x1,
-                              (s32 *)&packet->x2, (s32 *)&packet->x3,
-                              &scratch->depth_cue, &scratch->gte_flag) - 8;
+        depth_index =
+            RotTransPers4(&scratch->vertices[0].vector, &scratch->vertices[1].vector, &scratch->vertices[2].vector,
+                          &scratch->vertices[3].vector, (s32 *)&packet->x0, (s32 *)&packet->x1, (s32 *)&packet->x2,
+                          (s32 *)&packet->x3, &scratch->depth_cue, &scratch->gte_flag) -
+            8;
         scratch->ot_index = depth_index;
         if (depth_index < GPU_ORDER_DEPTH_LIMIT) {
             color_01 = quad_entry->colors[0].word;
@@ -59,13 +60,15 @@ s32 build_sorted_effect_quads(RotatingFadeQuadBody *quad_entry, struct ObjectPos
             SetPolyG4(packet);
             packet->code |= GPU_CODE_SEMI_TRANS;
             AddPrim(scratch->ordering_table +
-                          scratch->ot_index, packet);
+                        scratch->ot_index,
+                    packet);
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
             SetDrawMode(mode_packet, 0, GPU_DITHER_OFF,
-                          GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), NULL);
+                        GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), NULL);
             AddPrim(scratch->ordering_table +
-                          scratch->ot_index, mode_packet);
+                        scratch->ot_index,
+                    mode_packet);
         }
         next_entry = NODE_HEADER(quad_entry)->chain_next;
         if (next_entry == NULL) {
@@ -77,4 +80,3 @@ s32 build_sorted_effect_quads(RotatingFadeQuadBody *quad_entry, struct ObjectPos
         scratch->packet_cursor;
     return 0;
 }
-

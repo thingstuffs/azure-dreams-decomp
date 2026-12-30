@@ -23,7 +23,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Advances the actor along its stored path and updates its movement state. */
-void advance_troll_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void advance_troll_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     s32 next_x;
     s32 next_y;
     s32 cell_flags;
@@ -86,12 +87,13 @@ void advance_troll_stored_path(ActorRecord *body, ObjectPosition *position, Spri
 
     x = sprite->tile_x;
     y = sprite->tile_y;
-    cell_flags = (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK;
+    cell_flags =
+        (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK;
     update_map_cell_flags_with_item_limit(x, y, cell_flags);
     heading = get_rounded_facing_and_rounding_flag(x, y,
-        actor->creature.path_x[actor->creature.action_param],
-        actor->creature.path_y[actor->creature.action_param],
-        &body->action_state_flags);
+                                                   actor->creature.path_x[actor->creature.action_param],
+                                                   actor->creature.path_y[actor->creature.action_param],
+                                                   &body->action_state_flags);
     x = check_movement_clearance_and_height(heading, sprite, actor, HEIGHT_STEP);
     sprite->tile_x = actor->creature.path_x[actor->creature.action_param];
     cell_flags = TILE_OTHER_SIDE_COUNT_MASK;
@@ -148,7 +150,7 @@ void choose_troll_move(ActorRecord *body, ObjectPosition *position,
     }
 
     actor_flags = refresh_player_awareness(body, sprite, actor,
-        NOTICE_RANGE_TILES, FORGET_RANGE_TILES);
+                                           NOTICE_RANGE_TILES, FORGET_RANGE_TILES);
 
     /* Confusion looks in all directions. Blindness alone only checks ahead. */
     if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
@@ -237,14 +239,15 @@ void choose_troll_move(ActorRecord *body, ObjectPosition *position,
     } else if (spend_path_step(body, sprite, actor) == 0) {
         close_path_choice(actor);
     } else {
-        turn_or_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
-            tile_center(sprite->tile_y), actor->creature.ground_height - HEIGHT_STEP);
+        turn_or_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
+                                                       actor->creature.ground_height - HEIGHT_STEP);
         update_path_height(actor, turn_or_height);
     }
 }
 
 /* Start Troll's hop to a tile and give the sprite the frames for the carried weapon. */
-void begin_troll_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_troll_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     s32 weapon_subtype;
     u8 *direction_table;
     u8 *previous_table;
@@ -297,8 +300,8 @@ s16 try_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     }
 
     initial_target = probe_directional_neighbor(actor, sprite->tile_x,
-                            sprite->tile_y,
-                            actor->creature.facing);
+                                                sprite->tile_y,
+                                                actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, initial_target) == 0) {
         return MONSTER_ATTACK_REJECTED;
     }
@@ -347,14 +350,14 @@ s16 try_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
 
         actor->creature.target =
             scan_actor_along_heading(actor, sprite->tile_x,
-                          sprite->tile_y, actor->creature.facing, TROLL_BOW_GUN_RANGE);
+                                     sprite->tile_y, actor->creature.facing, TROLL_BOW_GUN_RANGE);
         body->tail.scratch.troll.unk_AC = 0;
         if (actor->creature.target != NULL) {
             s16 target_distance = get_tile_chebyshev_distance(
                 NODE_HEADER(actor->creature.target)->sprite, sprite);
             body->tail.scratch.troll.travel_steps = target_distance;
             prepare_directional_attack(actor, sprite, actor->creature.facing, target_distance,
-                          actor->creature.target);
+                                       actor->creature.target);
 
             if (actor->creature.property_flags & ACTOR_ATTACK_MISSED) {
                 range_left = TROLL_BOW_GUN_RANGE;
@@ -365,15 +368,15 @@ loop:
                 next_x = actor->creature.target_tile_x;
                 next_y = actor->creature.target_tile_y;
                 resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing,
-                              body->tail.scratch.troll.travel_steps);
+                                                  body->tail.scratch.troll.travel_steps);
                 range_left -= body->tail.scratch.troll.travel_steps;
                 if (range_left != 0) {
                     sprite->tile_x = next_x;
                     sprite->tile_y = next_y;
                     actor->creature.target =
                         scan_actor_along_heading(actor, sprite->tile_x,
-                                      sprite->tile_y,
-                                      actor->creature.facing, range_left);
+                                                 sprite->tile_y,
+                                                 actor->creature.facing, range_left);
                     if (actor->creature.target != NULL) {
                         s16 retry_target_distance;
 
@@ -383,7 +386,7 @@ loop:
                             NODE_HEADER(actor->creature.target)->sprite, sprite);
                         body->tail.scratch.troll.travel_steps = retry_target_distance;
                         prepare_directional_attack(actor, sprite, actor->creature.facing, retry_target_distance,
-                                      actor->creature.target);
+                                                   actor->creature.target);
                         if (actor->creature.property_flags & ACTOR_ATTACK_MISSED) {
                             goto loop;
                         }
@@ -451,14 +454,14 @@ void begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFrame
 
         actor->creature.target =
             scan_actor_along_heading(actor, sprite->tile_x,
-                          sprite->tile_y, actor->creature.facing, TROLL_BOW_GUN_RANGE);
+                                     sprite->tile_y, actor->creature.facing, TROLL_BOW_GUN_RANGE);
         body->tail.scratch.troll.unk_AC = 0;
         if (actor->creature.target != NULL) {
             s16 travel_steps = get_tile_chebyshev_distance(
                 NODE_HEADER(actor->creature.target)->sprite, sprite);
             body->tail.scratch.troll.travel_steps = travel_steps;
             prepare_directional_attack(actor, sprite, actor->creature.facing, travel_steps,
-                          actor->creature.target);
+                                       actor->creature.target);
 
             if (actor->creature.property_flags & ACTOR_ATTACK_MISSED) {
                 remaining_steps = TROLL_BOW_GUN_RANGE;
@@ -469,15 +472,15 @@ loop:
                 next_x = actor->creature.target_tile_x;
                 next_y = actor->creature.target_tile_y;
                 resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing,
-                              body->tail.scratch.troll.travel_steps);
+                                                  body->tail.scratch.troll.travel_steps);
                 remaining_steps -= body->tail.scratch.troll.travel_steps;
                 if (remaining_steps != 0) {
                     sprite->tile_x = next_x;
                     sprite->tile_y = next_y;
                     actor->creature.target =
                         scan_actor_along_heading(actor, sprite->tile_x,
-                                      sprite->tile_y,
-                                      actor->creature.facing, remaining_steps);
+                                                 sprite->tile_y,
+                                                 actor->creature.facing, remaining_steps);
                     if (actor->creature.target != NULL) {
                         s16 retry_travel_steps;
 
@@ -487,7 +490,7 @@ loop:
                             NODE_HEADER(actor->creature.target)->sprite, sprite);
                         body->tail.scratch.troll.travel_steps = retry_travel_steps;
                         prepare_directional_attack(actor, sprite, actor->creature.facing, retry_travel_steps,
-                                      actor->creature.target);
+                                                   actor->creature.target);
                         if (actor->creature.property_flags & ACTOR_ATTACK_MISSED) {
                             goto loop;
                         }
@@ -536,5 +539,4 @@ loop:
         return;
     }
     actor->creature.attack_bonus = attack_bonus;
-
 }

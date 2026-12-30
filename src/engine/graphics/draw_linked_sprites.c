@@ -40,6 +40,7 @@ s32 draw_linked_sprites(void *first_payload, ObjectPosition *first_coords, Sprit
 }
 
 /* Draw the visible linked sprites with draw_linked_sprites and return its result, always 0. */
-short draw_linked_sprites_and_narrow_result(void *payload, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
+short draw_linked_sprites_and_narrow_result(void *payload, struct ObjectPosition *position,
+                                            struct SpriteFrameState *sprite) {
     return draw_linked_sprites(payload, position, sprite);
 }

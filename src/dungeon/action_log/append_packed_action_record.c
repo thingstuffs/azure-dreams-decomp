@@ -108,7 +108,7 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
     case LOG_ACTION_FUSE_FAMILIARS:
         entry->action = saved_action | direction_bits;
         entry->payload = ((saved_payload & LOG_INPUT_FAMILIAR_MASK) << LOG_FAMILIAR_SHIFT) | -0x80 |
-            (saved_extra & LOG_VALUE_MASK);
+                         (saved_extra & LOG_VALUE_MASK);
         break;
     default:
         break;

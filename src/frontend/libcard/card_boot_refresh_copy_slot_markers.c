@@ -20,6 +20,5 @@ void card_boot_refresh_copy_slot_markers(CardSlotMenuState *menu) {
     card_boot_set_slot_details_selection(
         menu->slot_details,
         menu->selected_slot,
-        menu->selected_command
-        );
+        menu->selected_command);
 }

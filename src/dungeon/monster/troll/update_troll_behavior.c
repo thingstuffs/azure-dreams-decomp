@@ -167,13 +167,14 @@ void update_troll_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameS
             return;
         }
         if ((sprite->tile_x == reference_tile_object.tile_x &&
-            sprite->tile_y == reference_tile_object.tile_y)) {
+             sprite->tile_y == reference_tile_object.tile_y)) {
             choose_troll_move(body, position, sprite, actor);
             return;
         }
         if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-                if (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(
+                        actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
@@ -201,8 +202,8 @@ void update_troll_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         case TURN_ACTION_COMBINED_1:
         case TURN_ACTION_COMBINED_2:
         case TURN_ACTION_COMBINED_3:
-            heading = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
+            heading = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
+                                                           reference_tile_object.tile_y, &facing_flags);
             actor->creature.facing = heading;
             if (primary_actor_record->action_id != ACTOR_STATE_ATTACK) {
                 update_actor_status_and_mp(actor);
@@ -214,13 +215,16 @@ void update_troll_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         case TURN_ACTION_ABILITY_3:
             switch (actor->creature.carried_item.subtype) {
             case ITEM_TROLL_SWORD:
-                begin_actor_spell_action(body, position, sprite, &troll_sword_spell_direction_frames, &update_troll_turn);
+                begin_actor_spell_action(body, position, sprite, &troll_sword_spell_direction_frames,
+                                         &update_troll_turn);
                 return;
             case ITEM_HAMMER:
-                begin_actor_spell_action(body, position, sprite, &troll_hammer_spell_direction_frames, &update_troll_turn);
+                begin_actor_spell_action(body, position, sprite, &troll_hammer_spell_direction_frames,
+                                         &update_troll_turn);
                 return;
             case ITEM_BOW_GUN:
-                begin_actor_spell_action(body, position, sprite, &troll_bow_gun_spell_direction_frames, &update_troll_turn);
+                begin_actor_spell_action(body, position, sprite, &troll_bow_gun_spell_direction_frames,
+                                         &update_troll_turn);
                 return;
             }
             return;
@@ -234,10 +238,11 @@ void update_troll_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     if (!((state_flags & ACTOR_PLAYER_SIDE) ||
           (room_id >= 0 && (dungeon_rooms[room_id].flags & ROOM_HOLY_BEAM)) ||
           (state_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED)))) {
-        if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y,
-            reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
-            actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
+        if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
+                                                      reference_tile_object.tile_y) != 0) {
+            actor->creature.facing =
+                get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
+                                                     reference_tile_object.tile_y, &facing_flags);
         }
     }
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {

@@ -48,6 +48,7 @@ typedef struct OrientedMeshScratch {
 
 struct ObjectPosition;
 s32 draw_linked_oriented_mesh_quads(void *first_body, struct ObjectPosition *position, SpriteFrameState *sprite);
-void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoints, SpriteFrameState *sprite, s16 depth_bias, s16 orient_mode);
+void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoints, SpriteFrameState *sprite,
+                                           s16 depth_bias, s16 orient_mode);
 
 #endif

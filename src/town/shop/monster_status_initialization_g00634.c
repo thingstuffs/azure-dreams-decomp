@@ -21,13 +21,15 @@ void init_monster_status_state(ShopFirstCallbackObject *status, struct ActorReco
 }
 
 /* Position the monster status display, reset its panel and start opening it for the given actor and slot. */
-void init_monster_status_object(ShopFirstCallbackObject *status, struct ActorRecord *actor, s32 slot_index, s32 positionX, s32 positionY, s32 positionZ) {
+void init_monster_status_object(ShopFirstCallbackObject *status, struct ActorRecord *actor, s32 slot_index,
+                                s32 positionX, s32 positionY, s32 positionZ) {
     MenuPartCoordinate part_y;
     MenuPartCoordinate part_z;
 
     part_y.value = positionY;
     part_z.value = positionZ;
-    init_positioned_display_templates(&status->display, &status->display_template, &status->display_position, positionX, part_y, part_z);
+    init_positioned_display_templates(&status->display, &status->display_template, &status->display_position, positionX,
+                                      part_y, part_z);
     reset_monster_status_links(status);
     init_monster_status_state(status, actor, slot_index);
 }

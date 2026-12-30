@@ -24,7 +24,8 @@
 #include "shared/item_ids.h"
 
 /* Fades or spirals an entity away, then removes it and updates dungeon state. */
-s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor) {
+s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite,
+                                ActorRecord *actor) {
     s32 sound_id;
     s32 tile_x;
     s32 tile_y;
@@ -67,15 +68,12 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
         body->action_phase++;
     /* fallthrough */
     case ACTOR_FADE_DEFEAT_FADE_OUT:
-        red = (u8) sprite->color.word;
-        sprite->color.c.r = red + ((0x20
-            - red) / body->action_timer);
+        red = (u8)sprite->color.word;
+        sprite->color.c.r = red + ((0x20 - red) / body->action_timer);
         green = sprite->color.c.g;
         blue = sprite->color.c.b;
-        sprite->color.c.g = green + ((0x20
-            - green) / body->action_timer);
-        sprite->color.c.b = blue + ((0x20
-            - blue) / body->action_timer);
+        sprite->color.c.g = green + ((0x20 - green) / body->action_timer);
+        sprite->color.c.b = blue + ((0x20 - blue) / body->action_timer);
         body->action_timer--;
         if ((body->action_timer <= 0) || (finished = 0, (sprite->flags & SPRITE_OFFSCREEN) != 0)) {
             if (!(entity->creature.property_flags & ACTOR_STAND_IN)) {
@@ -88,9 +86,10 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
             if (!(property_flags & ACTOR_PARTY_MEMBER)) {
                 distribute_experience_and_report_gains(entity);
                 detach_record_and_update_slot_state(entity);
-                if (entity->creature.carried_item.kind != ITEM_KIND_NONE && !(entity->creature.carried_item.flags & ITEM_IN_USE)) {
+                if (entity->creature.carried_item.kind != ITEM_KIND_NONE &&
+                    !(entity->creature.carried_item.flags & ITEM_IN_USE)) {
                     create_item_drop_effect(position->x.w.i, position->y.w.i,
-                        entity->creature.ground_height, &entity->creature.carried_item);
+                                            entity->creature.ground_height, &entity->creature.carried_item);
                 }
                 break;
             }
@@ -118,20 +117,19 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
 
     case ACTOR_FADE_DEFEAT_SPIRAL:
         orbit_offset = (body->action_timer * rcos(sprite->movement_index << 7)) << 5;
-        position->x.v += (view_reference_entity.x.v + orbit_offset
-            - position->x.v) >> 2;
+        position->x.v += (view_reference_entity.x.v + orbit_offset - position->x.v) >> 2;
         orbit_offset = (body->action_timer * rsin(sprite->movement_index << 7)) << 5;
-        position->y.v += (view_reference_entity.y.v + orbit_offset
-            - position->y.v) >> 2;
+        position->y.v += (view_reference_entity.y.v + orbit_offset - position->y.v) >> 2;
 
         orbit_lift = rsin(body->action_timer * 8) >> 6;
-        entity->creature.ground_height += (view_reference_entity.z.w.i - orbit_lift - entity->creature.ground_height) >> 4;
+        entity->creature.ground_height +=
+            (view_reference_entity.z.w.i - orbit_lift - entity->creature.ground_height) >> 4;
         scale_x = sprite->scale_x;
         scale_y = sprite->scale_y;
-        sprite->scale_x = scale_x
-            - (scale_x / body->action_timer);
-        sprite->scale_y = scale_y
-            - (scale_y / body->action_timer);
+        sprite->scale_x = scale_x -
+                          (scale_x / body->action_timer);
+        sprite->scale_y = scale_y -
+                          (scale_y / body->action_timer);
         sprite->movement_index++;
         spiral_ticks = --body->action_timer;
         finished = 0;

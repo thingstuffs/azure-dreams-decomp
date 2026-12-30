@@ -32,17 +32,13 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *position, Sp
             sprite->frame_ticks = 0;
         }
 
-        position->x.w.i = (effect->center.x +
-            ((rsin((s16)effect->angle) *
-              effect->radius.w.i) >> 12));
-        position->y.w.i = (effect->center.y +
-            ((rcos((s16)effect->angle) *
-              effect->radius.w.i) >> 12));
+        position->x.w.i = (effect->center.x + ((rsin((s16)effect->angle) * effect->radius.w.i) >> 12));
+        position->y.w.i = (effect->center.y + ((rcos((s16)effect->angle) * effect->radius.w.i) >> 12));
 
         position->velocity_z.v += (-0x20000) +
-            ((rand() & 0xFF) << 9);
+                                  ((rand() & 0xFF) << 9);
         effect->angle = (s16)(effect->angle + 0x80 +
-            (rand() & 0x3F));
+                              (rand() & 0x3F));
 
         effect->radius_speed.v += effect->radius_accel;
         radius_step = effect->radius_speed.v;

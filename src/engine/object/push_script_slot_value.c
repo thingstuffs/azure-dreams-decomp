@@ -19,7 +19,8 @@ void push_script_slot_value(s32 script_address) {
     }
 
     for (slot_index = 11; slot_index < 14; slot_index++) {
-        runtime_script_state.script_data.variables[slot_index] = runtime_script_state.script_data.variables[slot_index + 1];
+        runtime_script_state.script_data.variables[slot_index] =
+            runtime_script_state.script_data.variables[slot_index + 1];
     }
     runtime_script_state.script_data.variables[14] = script_address;
 }

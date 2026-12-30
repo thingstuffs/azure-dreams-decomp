@@ -56,7 +56,7 @@ typedef struct FamiliarRecord {
     /* 0x054 */ int talent_flags; /* lasting abilities of the creature: enum ActorTalentFlags (shared/actor_property_flags.h) */
     /* 0x058 */ struct ObjectNodeHeader *previous_actor_header; /* previous live actor list entry: its ObjectNodeHeader (move_actor_after_in_turn_order and insert_node_before_primary_actor store node headers; readers take NODE_BODY) */
     /* 0x05C */ struct ObjectNodeHeader *next_actor_header; /* next live actor list entry: its ObjectNodeHeader (move_actor_after_in_turn_order and insert_node_before_primary_actor store node headers; readers take NODE_BODY) */
-    /* 0x060 */ struct ActorRecord * target; /* borrowed actor-body target; while lifted, this is the carrier backlink rather than an attack target.
+    /* 0x060 */ struct ActorRecord *target; /* borrowed actor-body target; while lifted, this is the carrier backlink rather than an attack target.
                                                     * Manoeva also keeps a floor item here. As a signed word: 0 is none, above 0 is the item's index in
                                                     * dungeon_ground_items plus one, and an actor's address is negative. update_manoeva_transform
                                                     * stores the index and spawn_manoeva_transform_stand_in tests the sign and reads it. */

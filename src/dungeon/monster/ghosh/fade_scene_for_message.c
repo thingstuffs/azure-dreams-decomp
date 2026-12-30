@@ -21,7 +21,8 @@ enum {
 
 /* Dims the view, shows Ghosh's fight banner for a while, brightens back to neutral, then releases the pending action
  * and removes itself. */
-void fade_scene_for_message(GhoshFadeMessageBody *effect, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+void fade_scene_for_message(GhoshFadeMessageBody *effect, ObjectPosition *unused_position,
+                            SpriteFrameState *unused_sprite) {
     s32 state;
     s32 state_arg;
     s16 frames;
@@ -38,7 +39,8 @@ void fade_scene_for_message(GhoshFadeMessageBody *effect, ObjectPosition *unused
     case GHOSH_BANNER_DIM_AND_SHOW:
         if (fade_colors->view.tint.parts.r >= 0x65) {
             fade_colors->view.tint.parts.r -= 4;
-            fade_colors->view.tint.parts.g -= 4; fade_colors->view.tint.parts.b -= 4;
+            fade_colors->view.tint.parts.g -= 4;
+            fade_colors->view.tint.parts.b -= 4;
             return;
         }
         effect->state = state_arg + 1;
@@ -69,7 +71,8 @@ void fade_scene_for_message(GhoshFadeMessageBody *effect, ObjectPosition *unused
         red = fade_colors->view.tint.parts.r;
         if (red < COLOR_NEUTRAL_LEVEL) {
             fade_colors->view.tint.parts.r = red + 4;
-            fade_colors->view.tint.parts.g += 4; fade_colors->view.tint.parts.b += 4;
+            fade_colors->view.tint.parts.g += 4;
+            fade_colors->view.tint.parts.b += 4;
             return;
         }
         fade_colors->view.tint.parts.r = fade_colors->view.tint.parts.g =

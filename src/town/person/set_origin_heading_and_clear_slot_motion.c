@@ -8,7 +8,8 @@
 
 /* Use the low two bits of the motion parameter for the home heading and any spawn entry's facing. Clear the motion
  * command and restore the normal handler. */
-void set_origin_heading_and_clear_slot_motion(TownObjectRecord *town_object, ObjectPosition *position, SpriteFrameState *sprite) {
+void set_origin_heading_and_clear_slot_motion(TownObjectRecord *town_object, ObjectPosition *position,
+                                              SpriteFrameState *sprite) {
     u32 facing_index;
     u8 motion_param;
     ObjectIndexSlot *slot_table;

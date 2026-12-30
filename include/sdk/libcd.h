@@ -33,7 +33,7 @@ s32 CdControl(u8, u8 *, u8 *);
 s32 CdControlB(u8, u8 *, u8 *);
 s32 CdControlF(u8, u8 *);
 s32 CdInit(void);
-void * CdIntToPos(s32, void *);
+void *CdIntToPos(s32, void *);
 s32 CdPosToInt(void *);
 s32 CdRead(s32, u32 *, s32);
 s32 CdRead2(s32);

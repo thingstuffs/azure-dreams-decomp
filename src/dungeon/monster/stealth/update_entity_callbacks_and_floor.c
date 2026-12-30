@@ -94,7 +94,8 @@ void update_stealth_motion_and_facing(ActorRecord *body, ObjectPosition *positio
 
     sprite_flags = sprite->flags;
     if (!(sprite_flags & SPRITE_OFFSCREEN)) {
-        view_direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        view_direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+                         DIRECTION_SHIFT;
         direction = view_direction & DIRECTION_MASK;
         if (body->sprite_direction != direction) {
             direction_frames = sprite->frameTable;
@@ -140,7 +141,7 @@ void update_stealth_motion_and_facing(ActorRecord *body, ObjectPosition *positio
     body->height_offset.value += position->velocity_z.v;
     if (!(body->action_state_flags & ACTION_NO_LANDING)) {
         sample_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                                      actor->creature.ground_height - HEIGHT_STEP);
+                                                      actor->creature.ground_height - HEIGHT_STEP);
         if (sample_height < TERRAIN_NO_FLOOR) {
             base_height = actor->creature.ground_height;
             if ((body->height_offset.parts.high + base_height) < sample_height) {
@@ -162,8 +163,8 @@ void update_stealth_motion_and_facing(ActorRecord *body, ObjectPosition *positio
             if (state_flags & ACTOR_REFRESH_GROUND) {
                 actor->creature.state_flags = state_flags & ~ACTOR_REFRESH_GROUND;
                 sample_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
-                    tile_center(sprite->tile_y),
-                                             actor->creature.ground_height - HEIGHT_STEP);
+                                                              tile_center(sprite->tile_y),
+                                                              actor->creature.ground_height - HEIGHT_STEP);
                 body->height_offset.parts.high += actor->creature.ground_height - sample_height;
                 actor->creature.ground_height = sample_height;
             }
@@ -176,5 +177,4 @@ void update_stealth_motion_and_facing(ActorRecord *body, ObjectPosition *positio
 
     position->z.w.i = actor->creature.ground_height + body->height_offset.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
-
 }

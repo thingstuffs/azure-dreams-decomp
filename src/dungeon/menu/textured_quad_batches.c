@@ -103,11 +103,10 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
                 if ((s8)primitive->common.flags >= 0 && (primitive->common.flags & DISPLAY_FACING_TEST)) {
                     reverse_winding = primitive->common.flags & DISPLAY_REVERSE_WINDING;
                     /* BYTES: Packing the three screen points from their components changes the facing test. */
-                    if (NormalClip(
-                            scratch->projected_vertices[0].word,
-                            scratch->projected_vertices[1].word,
-                            scratch->projected_vertices[2].word) <= 0
-                                ? reverse_winding == 0 : reverse_winding != 0) {
+                    if (NormalClip(scratch->projected_vertices[0].word, scratch->projected_vertices[1].word,
+                                   scratch->projected_vertices[2].word) <= 0
+                            ? reverse_winding == 0
+                            : reverse_winding != 0) {
                         if (primitive->common.code == GPU_POLY_FT4) {
                             tint++;
                         }
@@ -122,18 +121,18 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
                     swap_int_values(&scratch->projected_vertices[2].word, &scratch->projected_vertices[3].word);
                 }
 
-                packet->x0 = scratch->projected_vertices[0].point.x
-                    + scratch->screen_origin.point.x;
-                packet->y0 = scratch->projected_vertices[0].point.y
-                    + scratch->screen_origin.point.y;
-                packet->x1 = scratch->projected_vertices[1].point.x
-                    + scratch->screen_origin.point.x;
-                packet->y1 = scratch->projected_vertices[1].point.y
-                    + scratch->screen_origin.point.y;
-                packet->x2 = scratch->projected_vertices[2].point.x
-                    + scratch->screen_origin.point.x;
-                packet->y2 = scratch->projected_vertices[2].point.y
-                    + scratch->screen_origin.point.y;
+                packet->x0 = scratch->projected_vertices[0].point.x +
+                             scratch->screen_origin.point.x;
+                packet->y0 = scratch->projected_vertices[0].point.y +
+                             scratch->screen_origin.point.y;
+                packet->x1 = scratch->projected_vertices[1].point.x +
+                             scratch->screen_origin.point.x;
+                packet->y1 = scratch->projected_vertices[1].point.y +
+                             scratch->screen_origin.point.y;
+                packet->x2 = scratch->projected_vertices[2].point.x +
+                             scratch->screen_origin.point.x;
+                packet->y2 = scratch->projected_vertices[2].point.y +
+                             scratch->screen_origin.point.y;
                 packet->x3 = scratch->projected_vertices[3].point.x + scratch->screen_origin.point.x;
                 packet->y3 = scratch->projected_vertices[3].point.y + scratch->screen_origin.point.y;
 
@@ -171,7 +170,7 @@ s32 transform_linked_quad_batches(struct QuadBatch *initial_batch, ObjectPositio
 /* Texture a quad from the current display command and queue it; move command_cursor to the next command, or NULL
  * after the last. Return the next packet. */
 POLY_FT4 *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *sprite,
-                           CommandSlot **command_cursor, POLY_FT4 *packet) {
+                               CommandSlot **command_cursor, POLY_FT4 *packet) {
     s8 u_end;
     s8 v_end;
     u8 u_start;
@@ -182,8 +181,9 @@ POLY_FT4 *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *sprite,
     packet->color.word = sprite->color.word;
     SetPolyFT4(packet);
     packet->clut = (*command_cursor)->common.texture.clut;
-    packet->tpage = sprite->tpage_abr ?
-        sprite->tpage_abr + ((*command_cursor)->common.texture.tpage & (0xFFFF & ~BLEND_MASK)) : (*command_cursor)->common.texture.tpage;
+    packet->tpage = sprite->tpage_abr
+                        ? sprite->tpage_abr + ((*command_cursor)->common.texture.tpage & (0xFFFF & ~BLEND_MASK))
+                        : (*command_cursor)->common.texture.tpage;
     u_start = (*command_cursor)->common.texture.u0;
     packet->u0 = packet->u2 = u_start;
     bounds = &(*command_cursor)->common;

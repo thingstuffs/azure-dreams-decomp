@@ -49,7 +49,8 @@ enum UBoatHistoryIndex {
 
 /* Moves the scouting U-Boat to a wall and then along the walls. The trip ends when a position repeats, after 300
  * ticks or off screen; then the floor map is shown, as use_item_to_reveal_floor_map does. */
-void update_u_boat_wall_following(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_u_boat_wall_following(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                  ActorRecord *actor) {
     UBoatDarkSpotBody *spot;
     s32 direction = FACING_DIRECTION(actor->creature.facing);
     u16 saved_facing;
@@ -73,7 +74,8 @@ void update_u_boat_wall_following(ActorRecord *body, ObjectPosition *position, S
                         body->action_timer = 0;
                         break;
                     }
-                } else if (!(actor->creature.facing & (ANGLE_QUARTER_TURN - 1)) && check_forward_collision_and_height(position, actor) != 0) {
+                } else if (!(actor->creature.facing & (ANGLE_QUARTER_TURN - 1)) &&
+                           check_forward_collision_and_height(position, actor) != 0) {
                     body->action_timer = 30;
                     body->tail.scratch.u_boat.step = body->tail.scratch.u_boat.substep = 0;
                     body->tail.scratch.u_boat.phase++;
@@ -298,5 +300,5 @@ finish:
         }
     }
     actor->creature.ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                                                          position->z.w.i - HEIGHT_STEP);
+                                                                  position->z.w.i - HEIGHT_STEP);
 }

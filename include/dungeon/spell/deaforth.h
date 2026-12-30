@@ -71,7 +71,8 @@ typedef struct ColoredOffsetSpriteBody {
     u16 state;
 } ColoredOffsetSpriteBody;
 void raise_counted_animated_sprite(ColoredOffsetSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);
-ObjectNodeHeader *create_colored_offset_sprite(FacingTravelSpell *owner, ObjectPosition *origin, s32 color, RadialBandBody *ignored_context);
+ObjectNodeHeader *create_colored_offset_sprite(FacingTravelSpell *owner, ObjectPosition *origin, s32 color,
+                                               RadialBandBody *ignored_context);
 void cycle_seven_color_fade(RadialBandBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
 s32 draw_indexed_shaded_quad(s16 texture_index, SpriteFrameState *sprite);
 s32 draw_two_radial_effect_bands(RadialBandBody *effect, ObjectPosition *position, SpriteFrameState *sprite);

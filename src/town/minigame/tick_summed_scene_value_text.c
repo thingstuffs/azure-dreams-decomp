@@ -31,7 +31,7 @@ void tick_summed_scene_value_text(TextGlyphBody *text) {
         break;
     case 1:
         format_decimal_field_space_padded(total, strlen(text->text),
-                      text->text);
+                                          text->text);
         if (linked_object->flags & TOWN_COLLECTION_FINISHED) {
             *(&NODE_HEADER(text)->flags) |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;

@@ -23,8 +23,10 @@ void populate_shop_item_rows(ShopWindow *ctx) {
     row = 0;
     item_index = ctx->page * 5;
     while (row < 5 && item_index < ctx->entry_count) {
-        ctx->widgets->rows[SHOP_ROW_ICON][row]->handler = get_item_icon(ctx->items[item_index].kind, ctx->items[item_index].subtype);
-        widget_data = create_label_glyph_entries(get_item_label_and_text_style(&ctx->items[item_index], &text_style), text_style);
+        ctx->widgets->rows[SHOP_ROW_ICON][row]->handler =
+            get_item_icon(ctx->items[item_index].kind, ctx->items[item_index].subtype);
+        widget_data =
+            create_label_glyph_entries(get_item_label_and_text_style(&ctx->items[item_index], &text_style), text_style);
         ctx->widgets->rows[SHOP_ROW_NAME][row]->handler = widget_data;
         if (check_shop_entry_type_and_flags(&ctx->items[item_index]) != 0) {
             if (ctx->price_mode == SHOP_PRICE_BUY) {

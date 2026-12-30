@@ -26,5 +26,4 @@ void fade_scene_tile_after_linked_flag(MenuLineBody *effect) {
         }
         break;
     }
-
 }

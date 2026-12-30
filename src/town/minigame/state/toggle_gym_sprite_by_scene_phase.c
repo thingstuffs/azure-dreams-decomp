@@ -5,7 +5,8 @@
 #include "town/minigame/gym.h"
 
 /* Hide the gym sprite at pickup and show it again at the end. */
-void toggle_gym_sprite_by_scene_phase(GymPhaseSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void toggle_gym_sprite_by_scene_phase(GymPhaseSpriteBody *body, ObjectPosition *unused_position,
+                                      SpriteFrameState *sprite) {
     GymState *controller = body->controller;
 
     if (controller->state == GYM_PICK_UP) {

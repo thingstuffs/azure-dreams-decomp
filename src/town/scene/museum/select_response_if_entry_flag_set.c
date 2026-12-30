@@ -13,7 +13,8 @@
 u8 *select_response_if_entry_flag_set(SceneObjectSet *set, s32 unused, s32 person_id) {
     void *result;
 
-    result = update_entry_flags_and_get_response(hal_house_entry_flag_response_entries, hal_house_entry_required_flags, set, person_id);
+    result = update_entry_flags_and_get_response(hal_house_entry_flag_response_entries, hal_house_entry_required_flags,
+                                                 set, person_id);
     if (query_referenced_flag_for_table_entry(hal_house_entry_flag_response_entries, set, person_id) != 0) {
         if (get_script_flag_mask(set->entry_flag) != 0) {
             result = hal_house_entry_flag_set_response;

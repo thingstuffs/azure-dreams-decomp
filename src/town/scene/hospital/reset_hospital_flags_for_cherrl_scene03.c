@@ -18,6 +18,6 @@ s32 reset_hospital_flags_for_cherrl_scene03(void) {
             hospital_cherrl_scene_default_script;
     }
     town_scene_root->services->town_seq_reserve(TOWN_STREAM_HOSPITAL,
-        AUDIO_PLAY_SEQUENCE);
+                                                AUDIO_PLAY_SEQUENCE);
     return 0;
 }

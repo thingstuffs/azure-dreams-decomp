@@ -26,7 +26,7 @@ struct DroppedObjectMotionBody;
 
 /* Applies a curse-removal item effect and reports changes to equipped items. */
 s32 use_item_to_remove_curse(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *thrown) {
+                             struct DroppedObjectMotionBody *thrown) {
     DungeonItemEntry *equipment;
     void *message_buf;
     s32 uncursed;
@@ -44,8 +44,8 @@ s32 use_item_to_remove_curse(ActorRecord *target, DungeonItemEntry *item, s16 ac
     if (!ITEM_TARGET_IS_RESUMED(target)) {
         display_actor_item_status_message(target, item);
         if (feed_actor_restore_mp(target,
-                          species_feed_gains[target->creature.species] & FEED_GAIN_MASK,
-                          item) == 0) {
+                                  species_feed_gains[target->creature.species] & FEED_GAIN_MASK,
+                                  item) == 0) {
             place_actor_item(target, item);
             return 1;
         }
@@ -63,7 +63,7 @@ s32 use_item_to_remove_curse(ActorRecord *target, DungeonItemEntry *item, s16 ac
             equipment->flags &= ~ITEM_CURSED;
             message_buf = get_unused_text_buffer();
             clear_byte_and_advance(expand_text_control_codes(uncurse_first_equipment_message,
-                                        append_item_name_with_value(equipment, message_buf)));
+                                                             append_item_name_with_value(equipment, message_buf)));
             display_text_with_fullwidth_adjustment(message_buf);
             uncursed = 1;
         }
@@ -73,7 +73,7 @@ s32 use_item_to_remove_curse(ActorRecord *target, DungeonItemEntry *item, s16 ac
             equipment->flags &= ~ITEM_CURSED;
             message_buf = get_unused_text_buffer();
             clear_byte_and_advance(expand_text_control_codes(uncurse_second_equipment_message,
-                                        append_item_name_with_value(equipment, message_buf)));
+                                                             append_item_name_with_value(equipment, message_buf)));
             display_text_with_fullwidth_adjustment(message_buf);
             uncursed = 1;
         }

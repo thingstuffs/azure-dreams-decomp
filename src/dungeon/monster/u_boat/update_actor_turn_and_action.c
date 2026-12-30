@@ -120,7 +120,7 @@ void update_u_boat_turn(ActorRecord *body, ObjectPosition *position, SpriteFrame
     }
 
     room_id = find_active_room_at_tile(sprite->tile_x,
-        sprite->tile_y);
+                                       sprite->tile_y);
     sprite->room_index = room_id;
 
     if (actor->creature.pending_turn_updates > 0) {
@@ -135,8 +135,8 @@ void update_u_boat_turn(ActorRecord *body, ObjectPosition *position, SpriteFrame
         if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
 
-                if (move_actor_after_in_turn_order(actor,
-                        NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(
+                        actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
@@ -196,7 +196,8 @@ void update_u_boat_turn(ActorRecord *body, ObjectPosition *position, SpriteFrame
                     return;
                 }
                 if (body->tail.scratch.u_boat.submerged == U_BOAT_SURFACED) {
-                    begin_u_boat_spell_or_join_attack(body, position, sprite, u_boat_spell_direction_frames, update_u_boat_turn);
+                    begin_u_boat_spell_or_join_attack(body, position, sprite, u_boat_spell_direction_frames,
+                                                      update_u_boat_turn);
                     return;
                 }
             }

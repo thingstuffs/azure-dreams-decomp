@@ -10,7 +10,8 @@
 /* Walks the actor to its tile. On arrival the step costs MP, the status timers advance and the tile is checked for a hidden trap; unless one goes off,
  * the walk ends with the height back at 0. Fast turns also clear the whole part of the height.
  * The turn callback that takes over is that of Frog here; the further places take that of their monster. */
-void walk_actor_to_tile_and_reset_height(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void walk_actor_to_tile_and_reset_height(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                         ActorRecord *actor) {
     if (update_actor_movement_to_tile(body, position, sprite, actor) != 0) {
         spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);

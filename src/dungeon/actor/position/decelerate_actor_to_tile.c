@@ -13,7 +13,8 @@
 /* Run an actor's hit recoil: apply the HP change and start defeat at zero HP, else slide it (only on screen), settle
  * it on its tile and end the recoil. The turn callback that takes over is that of the walls; the place of the volcano
  * rock takes the callback of the rock. */
-void update_wall_or_rock_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_wall_or_rock_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor) {
     switch (body->action_phase) {
     case ACTOR_RECOIL_HIT:
         apply_actor_hp_delta(actor);
@@ -33,8 +34,7 @@ void update_wall_or_rock_recoil(ActorRecord *body, ObjectPosition *position, Spr
             return;
         }
                 /* fall through */
-    case ACTOR_RECOIL_SLIDE:
-    {
+    case ACTOR_RECOIL_SLIDE: {
         s32 velocity_x;
         s32 velocity_y;
         u16 frames_left;
@@ -57,8 +57,7 @@ void update_wall_or_rock_recoil(ActorRecord *body, ObjectPosition *position, Spr
         return;
     }
 
-    case ACTOR_RECOIL_SETTLE:
-    {
+    case ACTOR_RECOIL_SETTLE: {
         s16 frames_left;
 
         frames_left = body->action_timer;
@@ -66,7 +65,8 @@ void update_wall_or_rock_recoil(ActorRecord *body, ObjectPosition *position, Spr
             s32 origin_x;
             s32 origin_y;
 
-            position->velocity_x.v = ((tile_origin(sprite->tile_x) - (origin_x = position->x.w.i - TILE_SIZE / 2)) << 15) / frames_left;
+            position->velocity_x.v =
+                ((tile_origin(sprite->tile_x) - (origin_x = position->x.w.i - TILE_SIZE / 2)) << 15) / frames_left;
             origin_y = position->y.w.i - TILE_SIZE / 2;
             position->velocity_y.v = ((tile_origin(sprite->tile_y) - origin_y) << 15) / body->action_timer;
         }
@@ -83,5 +83,4 @@ void update_wall_or_rock_recoil(ActorRecord *body, ObjectPosition *position, Spr
         body->action_id = ACTOR_STATE_NO_OP;
     }
     }
-
 }

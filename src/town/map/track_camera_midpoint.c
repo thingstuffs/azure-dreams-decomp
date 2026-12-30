@@ -37,8 +37,10 @@ void blend_camera_toward_midpoint(TownCameraState *camera) {
         return;
     }
     camera->position.x += (((target->x.v + camera->midpoint_partner->x.v) / 2) - camera->position.x) / camera->steps;
-    camera->position.y += (((camera->target->y.v + camera->midpoint_partner->y.v) / 2) - camera->position.y) / camera->steps;
-    camera->position.z += (((camera->target->z.v + camera->midpoint_partner->z.v) / 2) - camera->position.z) / camera->steps;
+    camera->position.y +=
+        (((camera->target->y.v + camera->midpoint_partner->y.v) / 2) - camera->position.y) / camera->steps;
+    camera->position.z +=
+        (((camera->target->z.v + camera->midpoint_partner->z.v) / 2) - camera->position.z) / camera->steps;
     camera->steps--;
     if (camera->steps <= 0) {
         camera->track_target = track_camera_midpoint;

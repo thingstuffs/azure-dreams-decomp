@@ -18,7 +18,8 @@
 
 /* Runs Kewne's ellipse attack: draws back, rises and dives to strike (at once off screen), then spends a base 1 MP
  * and gives control back. */
-void update_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                 ActorRecord *actor) {
     u32 direction_index;
 
     switch (body->action_phase) {
@@ -70,11 +71,10 @@ void update_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *position, Sp
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         body->action_phase++;
         create_ellipse_ring_effect(NODE_HEADER(body), &actor->creature.facing,
-                      &body->action_phase);
+                                   &body->action_phase);
         return;
 
-    case KEWNE_ELLIPSE_ATTACK_DIVE:
-    {
+    case KEWNE_ELLIPSE_ATTACK_DIVE: {
         short *direction_x = dir_step_x;
         short *direction_y = dir_step_y;
 

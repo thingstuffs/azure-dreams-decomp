@@ -12,7 +12,7 @@
 #include "sdk/memory.h"
 
 ObjectNodeHeader *create_item_menu_child_at_position(ObjectNodeHeader *parent, s32 x, s32 y, s32 item_index,
-                                                  s32 entry_count, u8 *entry_ids);
+                                                     s32 entry_count, u8 *entry_ids);
 
 void release_item_menu_list_object(ObjectNodeHeader *object);
 

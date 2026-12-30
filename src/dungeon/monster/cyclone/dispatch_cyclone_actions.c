@@ -95,7 +95,7 @@ static __inline__ void carry_out_cyclone_action(enum TurnActionCode action,
 
 /* Paralysis suspends hovering. The special follows the result of a search ahead. */
 void update_cyclone_turn(ActorRecord *body, ObjectPosition *position,
-                              SpriteFrameState *sprite, ActorRecord *actor) {
+                         SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_path_motion);
         return;

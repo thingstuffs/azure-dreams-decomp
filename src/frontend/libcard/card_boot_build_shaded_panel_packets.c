@@ -25,8 +25,8 @@ void *card_boot_build_shaded_panel_packets(CommandSlot *start, u32 width, u32 he
     opcode = GPU_POLY_G4;
     main_color = CARD_PANEL_MAIN_RGB;
     dark_color = CARD_PANEL_DARK_RGB;
-    half_width = (s32) ((width >> 31) + width) >> 1;
-    half_height = (s32) ((height >> 31) + height) >> 1;
+    half_width = (s32)((width >> 31) + width) >> 1;
+    half_height = (s32)((height >> 31) + height) >> 1;
     do {
         table_entry = &card_shaded_panel_packet_tags[packet_index];
         packet_index += 1;

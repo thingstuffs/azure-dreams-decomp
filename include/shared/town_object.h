@@ -88,7 +88,10 @@ typedef struct TownObjectRecord {
     /* 0x76 */ u8 pad_76[0x2];
     /* 0x78 */ TownAnimationSource *direction_animations; /* the zero-ended animation list in use, one entry for each heading sector */
     /* UNION: a person has a table of animation lists, an event object the three sprite sources of its height bands. */
-    /* 0x7C */ union { TownAnimationSource **lists; struct HeightBandValues *bands; } animation_tables;
+    /* 0x7C */ union {
+        TownAnimationSource **lists;
+        struct HeightBandValues *bands;
+    } animation_tables;
     /* 0x80 */ PersonDescriptor *descriptor; /* descriptor table of the object script (TownObjectRecord spelling) */
     /* 0x84 */ s16 origin_x; /* per-kind work: original X for position queries; orbit radius for the orbiting object kind */
     /* 0x86 */ s16 origin_y; /* per-kind work: original Y for position queries; orbit angle for the orbiting object kind */

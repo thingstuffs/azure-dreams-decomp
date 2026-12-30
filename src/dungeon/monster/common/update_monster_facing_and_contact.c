@@ -19,7 +19,8 @@ struct SpriteFrameState;
 
 /* Updates facing and animation first, then runs actor callbacks, and applies motion and ground contact.
  * update_monster_motion_and_facing runs the callbacks before the facing. */
-void update_monster_motion_and_facing_with_facing_first(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_monster_motion_and_facing_with_facing_first(ActorRecord *body, ObjectPosition *position,
+                                                        SpriteFrameState *sprite) {
     ActorRecord *actor = body;
     s32 direction;
     s16 flip_index;
@@ -109,7 +110,7 @@ void update_monster_motion_and_facing_with_facing_first(ActorRecord *body, Objec
 
     if (!(body->action_state_flags & ACTION_NO_LANDING)) {
         floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                              actor->creature.ground_height - HEIGHT_STEP);
+                                                     actor->creature.ground_height - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
             ground_height = actor->creature.ground_height;
             if (body->height_offset.parts.high + ground_height < floor_height) {
@@ -129,7 +130,7 @@ void update_monster_motion_and_facing_with_facing_first(ActorRecord *body, Objec
             if (actor->creature.state_flags & ACTOR_REFRESH_GROUND) {
                 actor->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
                 floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                                      actor->creature.ground_height - HEIGHT_STEP);
+                                                             actor->creature.ground_height - HEIGHT_STEP);
                 body->height_offset.parts.high += actor->creature.ground_height - floor_height;
                 actor->creature.ground_height = floor_height;
             }
@@ -143,5 +144,4 @@ void update_monster_motion_and_facing_with_facing_first(ActorRecord *body, Objec
     position->z.w.i =
         actor->creature.ground_height + body->height_offset.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
-
 }

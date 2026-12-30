@@ -9,7 +9,8 @@
 
 /* Changes a town prop's animation on each use by the player: one use plays source 1 and then 2, the next plays
  * source 0. */
-void cycle_prop_animation_until_done(TownObjectRecord *self, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void cycle_prop_animation_until_done(TownObjectRecord *self, ObjectPosition *unused_position,
+                                     SpriteFrameState *sprite) {
     SpriteSourceEntry *source;
 
     advance_sprite_animation_and_textures(sprite);

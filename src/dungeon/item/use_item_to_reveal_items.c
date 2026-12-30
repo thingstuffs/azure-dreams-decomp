@@ -25,7 +25,7 @@ struct DroppedObjectMotionBody;
 
 /* Uses the item revealing item: sets the floor's item reveal flag. A monster eats it instead, and thrown it attacks. */
 s32 use_item_to_reveal_items(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *thrown) {
+                             struct DroppedObjectMotionBody *thrown) {
     if (action_type == ITEM_ACTION_THROW_HIT) {
         return resolve_item_attack(item, thrown);
     }
@@ -39,8 +39,8 @@ s32 use_item_to_reveal_items(ActorRecord *target, DungeonItemEntry *item, s16 ac
     if (!ITEM_TARGET_IS_RESUMED(target)) {
         display_actor_item_status_message(target, item);
         if (feed_actor_restore_mp(target,
-                          species_feed_gains[target->creature.species] & FEED_GAIN_MASK,
-                          item) == 0) {
+                                  species_feed_gains[target->creature.species] & FEED_GAIN_MASK,
+                                  item) == 0) {
             place_actor_item(target, item);
             return 1;
         }

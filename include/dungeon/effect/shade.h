@@ -16,12 +16,14 @@ void create_owner_color_sprite(struct ObjectNodeHeader *source, u32 color);
 void create_colored_source_effect(struct ObjectNodeHeader *source, u32 color);
 
 struct FadingMotionParticleBody;
-void update_damped_effect_motion(struct FadingMotionParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_damped_effect_motion(struct FadingMotionParticleBody *effect, ObjectPosition *position,
+                                 SpriteFrameState *sprite);
 
 /* Callback entry points. */
 struct RotatingFadeQuadBody;
 struct RadialEffectSegmentBody;
-int build_sorted_effect_quads(struct RotatingFadeQuadBody *quad_entry, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+int build_sorted_effect_quads(struct RotatingFadeQuadBody *quad_entry, struct ObjectPosition *unused_position,
+                              struct SpriteFrameState *unused_sprite);
 void update_damped_effect_motion_and_fade(struct DampedFadeBody *effect, ObjectPosition *motion);
 
 short check_forward_collision_and_height(ObjectPosition *position, ActorRecord *actor);
@@ -42,7 +44,8 @@ typedef struct OwnerFacingEffectBody {
 
 void update_u_boat_sprite_copy(OwnerFacingEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
-void spawn_randomized_directional_effect(ObjectNodeHeader *parent, short angle, int base_color, int unused_particle_value);
+void spawn_randomized_directional_effect(ObjectNodeHeader *parent, short angle, int base_color,
+                                         int unused_particle_value);
 
 #include "shared/sprite_part_command.h"
 
@@ -62,7 +65,8 @@ typedef struct AttachedEffectBody {
 } AttachedEffectBody;
 
 struct ResolvedItemProjectile;
-void create_attached_effect(struct ResolvedItemProjectile *projectile, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
+void create_attached_effect(struct ResolvedItemProjectile *projectile, ObjectPosition *unused_position,
+                            SpriteFrameState *unused_sprite);
 
 void create_colored_effect_with_sound(ObjectNodeHeader *anchor, s32 color, unsigned short sound_id);
 
@@ -90,18 +94,25 @@ typedef struct FadingMotionParticleBody {
     SpritePartTexture command;
 } FadingMotionParticleBody;
 
-void init_fading_particle_from_emitter(ObjectNodeHeader *object, struct TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *unused_sprite);
-void emit_randomized_relative_particles(struct TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite);
-void emit_particles_then_expire(struct TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite);
+void init_fading_particle_from_emitter(ObjectNodeHeader *object, struct TimedParticleEmitter *emitter,
+                                       ObjectPosition *position, SpriteFrameState *unused_sprite);
+void emit_randomized_relative_particles(struct TimedParticleEmitter *emitter, ObjectPosition *position,
+                                        SpriteFrameState *sprite);
+void emit_particles_then_expire(struct TimedParticleEmitter *emitter, ObjectPosition *position,
+                                SpriteFrameState *sprite);
 void create_colored_effect_with_event(ObjectNodeHeader *anchor, s32 color, unsigned short sound_id);
 
-s32 draw_linked_effect_quads(struct RadialEffectSegmentBody *segment, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+s32 draw_linked_effect_quads(struct RadialEffectSegmentBody *segment, struct ObjectPosition *position,
+                             struct SpriteFrameState *sprite);
 
 void *create_effect_object_groups(s16 x, s16 y, s16 z);
-s32 draw_adjacent_row_quads(struct RadialColorEffectBody *unused_effect, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-void project_depth_sliced_quads(struct RadialEffectSegmentBody *geometry, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);
+s32 draw_adjacent_row_quads(struct RadialColorEffectBody *unused_effect, struct ObjectPosition *unused_position,
+                            struct SpriteFrameState *unused_sprite);
+void project_depth_sliced_quads(struct RadialEffectSegmentBody *geometry, ObjectPosition *position,
+                                SpriteFrameState *render_state, s16 depth_bias);
 
-void begin_u_boat_submerge(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void begin_u_boat_submerge(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
+                           ActorRecord *actor);
 
 void create_parent_particle_color_effect(struct ObjectNodeHeader *source, u32 color);
 void create_periodic_source_color_effect(struct ObjectNodeHeader *source, u32 color);
@@ -162,12 +173,15 @@ struct ObjectNodeHeader *create_random_variant_effect(DirectedMovementSpell *own
 struct ObjectNodeHeader *create_scaled_rotation_effect(DirectedMovementSpell *owner, ObjectPosition *origin);
 
 struct GradientLineParticleBody;
-void emit_particle_then_wait_for_path_release(struct GradientLineParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void emit_particle_then_wait_for_path_release(struct GradientLineParticleBody *effect, ObjectPosition *position,
+                                              SpriteFrameState *sprite);
 
 /* Node callbacks with no C caller: the runtime shows each installed by its creator and called by the node
  * update or draw dispatcher. Declared here so the definitions are checked against one prototype. */
-s32 draw_shaded_textured_quad(MotionCopyQuadBody *quad, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
-void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, ObjectPosition *position, SpriteFrameState *sprite);
+s32 draw_shaded_textured_quad(MotionCopyQuadBody *quad, struct ObjectPosition *position,
+                              struct SpriteFrameState *unused_sprite);
+void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, ObjectPosition *position,
+                                        SpriteFrameState *sprite);
 void update_fading_drift_effect(DimmedCopyBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void update_fading_intensity_effect(MotionCopyQuadBody *obj);
 

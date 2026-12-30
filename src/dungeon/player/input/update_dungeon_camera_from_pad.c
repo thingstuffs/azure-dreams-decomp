@@ -22,7 +22,7 @@
 /* Return 0 during camera lock, scripts, demos, playback, menus or pending activity. Otherwise read camera input and
  * return 1, skipping rotation and pitch while view slot 2 is busy. */
 s32 update_dungeon_camera_from_pad(ActorRecord *body, ObjectPosition *unused_position,
-    SpriteFrameState *unused_sprite, ActorRecord *unused_actor) {
+                                   SpriteFrameState *unused_sprite, ActorRecord *unused_actor) {
     GameWork *game_work;
     short stopped;
     short camera_input_allowed;
@@ -35,19 +35,16 @@ s32 update_dungeon_camera_from_pad(ActorRecord *body, ObjectPosition *unused_pos
     game_work = &g_game_work;
     if (dungeon_floor_flags & FLOOR_CAMERA_LOCKED) {
         stopped = 1;
-    }
-    else {
+    } else {
         log_flags = GAME_STATE->log.head.flags;
-        if (((log_flags & (LOG_SCRIPTED_SCENE | LOG_DEMO_FLOOR)) || (log_flags & LOG_PLAYBACK)) || (body->action_id == PLAYER_STATE_MENU)) {
+        if (((log_flags & (LOG_SCRIPTED_SCENE | LOG_DEMO_FLOOR)) || (log_flags & LOG_PLAYBACK)) ||
+            (body->action_id == PLAYER_STATE_MENU)) {
+            stopped = 1;
+        } else if (has_pending_dungeon_activity(NULL) == 0) {
+            camera_input_allowed = 1;
+        } else {
             stopped = 1;
         }
-        else
-            if (has_pending_dungeon_activity(NULL) == 0) {
-                camera_input_allowed = 1;
-            }
-            else {
-                stopped = 1;
-            }
     }
     if (stopped == 0) {
         if (g_game_work.view.slot[VIEW_SLOT_ROTATION].callback == NULL) {
@@ -55,12 +52,10 @@ s32 update_dungeon_camera_from_pad(ActorRecord *body, ObjectPosition *unused_pos
                 if (game_work->controller.held & PAD_R1) {
                     changed = 1;
                     dungeon_camera_targets.rotation.z -= ANGLE_STEP;
+                } else if (game_work->controller.held & PAD_L1) {
+                    changed = 1;
+                    dungeon_camera_targets.rotation.z += ANGLE_STEP;
                 }
-                else
-                    if (game_work->controller.held & PAD_L1) {
-                        changed = 1;
-                        dungeon_camera_targets.rotation.z += ANGLE_STEP;
-                    }
             }
             if (game_work->controller.held & PAD_TRIANGLE) {
                 if (game_work->controller.pressed & PAD_L2) {
@@ -92,11 +87,9 @@ s32 update_dungeon_camera_from_pad(ActorRecord *body, ObjectPosition *unused_pos
         if (test_resident_bit(F_end_ending) != 0) {
             if (game_work->controller.pressed & PAD_SECOND(PAD_L1 | PAD_R1)) {
                 animation_tick_scale = 1;
+            } else if (game_work->controller.held & PAD_SECOND(PAD_L2 | PAD_R2)) {
+                animation_tick_scale = 2;
             }
-            else
-                if (game_work->controller.held & PAD_SECOND(PAD_L2 | PAD_R2)) {
-                    animation_tick_scale = 2;
-                }
         }
     }
     return camera_input_allowed;

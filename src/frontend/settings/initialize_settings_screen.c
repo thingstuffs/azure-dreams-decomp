@@ -96,7 +96,8 @@ void create_settings_screen(void) {
     draw_screen_fade_decreasing_intensity(&settings->fade);
     frame.position.x.v = 64 << 16;
     frame.position.y.v = 160 << 16;
-    create_settings_sprite_object(&frame.position, remove_record_with_marked_owner, settings_screen_panel_sprite_source, settings);
+    create_settings_sprite_object(&frame.position, remove_record_with_marked_owner, settings_screen_panel_sprite_source,
+                                  settings);
     frame.position.x.w.i = 148;
     frame.position.y.w.i = 68;
     create_settings_sprite_object(&frame.position, set_value_output_position, menu_right_marker_commands, settings);

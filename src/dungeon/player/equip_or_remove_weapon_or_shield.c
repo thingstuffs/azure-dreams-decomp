@@ -30,12 +30,17 @@ void equip_or_remove_weapon(ActorRecord *actor, DungeonItemEntry *item) {
         if (selected_item->kind == ITEM_KIND_SWORD && selected_item->subtype >= ITEM_TROLL_SWORD) {
             play_sound_if_enabled(AUDIO_REFUSED);
             message_start = get_unused_text_buffer();
-            text_end = append_item_name_with_value(selected_item, expand_text_control_codes(weapon_cannot_equip_mid_text, append_entity_display_text(actor, write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start))));
+            text_end = append_item_name_with_value(
+                selected_item, expand_text_control_codes(
+                                   weapon_cannot_equip_mid_text,
+                                   append_entity_display_text(actor, write_text_byte_and_advance(
+                                                                         SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start))));
             clear_byte_and_advance(expand_text_control_codes(weapon_cannot_equip_suffix_text, text_end));
             display_text_with_fullwidth_adjustment(message_start);
             return;
         }
-        selected_item = register_item_object_in_free_slot(selected_item, equip_bag_full_lead_text, equip_bag_full_suffix_text, BAG_SUPPRESS_SUCCESS_MESSAGE);
+        selected_item = register_item_object_in_free_slot(selected_item, equip_bag_full_lead_text,
+                                                          equip_bag_full_suffix_text, BAG_SUPPRESS_SUCCESS_MESSAGE);
         if (selected_item == NULL) {
             return;
         }
@@ -47,7 +52,8 @@ void equip_or_remove_weapon(ActorRecord *actor, DungeonItemEntry *item) {
         if (current_flags & ITEM_CURSED) {
             play_sound_if_enabled(AUDIO_CURSE);
             message_start = get_unused_text_buffer();
-            text_end = append_item_name_with_value(current_item, write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start));
+            text_end = append_item_name_with_value(
+                current_item, write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start));
             clear_byte_and_advance(expand_text_control_codes(weapon_cursed_remove_blocked_suffix_text, text_end));
             display_text_with_fullwidth_adjustment(message_start);
             return;
@@ -65,7 +71,10 @@ void equip_or_remove_weapon(ActorRecord *actor, DungeonItemEntry *item) {
         item_index = selected_item->subtype;
         selected_item->flags = item_flags & ~ITEM_UNIDENTIFIED;
         message_start = get_unused_text_buffer();
-        clear_byte_and_advance(expand_text_control_codes(weapon_equipped_suffix_text, append_item_name_with_value(selected_item, write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start))));
+        clear_byte_and_advance(expand_text_control_codes(
+            weapon_equipped_suffix_text,
+            append_item_name_with_value(selected_item,
+                                        write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start))));
         display_text_with_fullwidth_adjustment(message_start);
         actor_direction_sprites = equipped_actor_sprite_sources;
         sound = AUDIO_CURSE;
@@ -73,7 +82,8 @@ void equip_or_remove_weapon(ActorRecord *actor, DungeonItemEntry *item) {
             actor->creature.state_flags |= ACTOR_CURSED;
             play_sound_if_enabled(sound);
             message_start = get_unused_text_buffer();
-            clear_byte_and_advance(expand_text_control_codes(weapon_cursed_equip_suffix_text, append_item_name_with_value(selected_item, message_start)));
+            clear_byte_and_advance(expand_text_control_codes(
+                weapon_cursed_equip_suffix_text, append_item_name_with_value(selected_item, message_start)));
             display_text_with_fullwidth_adjustment(message_start);
         }
         selected_item->flags |= ITEM_IN_USE;
@@ -196,7 +206,6 @@ void equip_or_remove_shield(ActorRecord *actor, DungeonItemEntry *requested_item
             clear_byte_and_advance(text_cursor);
             display_text_with_fullwidth_adjustment(message_start);
         }
-
     }
 
     actor->creature.shield = item;

@@ -30,7 +30,8 @@ void update_pulunpa_recoil(ActorRecord *body, ObjectPosition *position, SpriteFr
             if (body->action_data.bytes[3] != 0) {
                 begin_actor_defeat_with_frames(body, position, sprite, pulunpa_alternate_recoil_frames);
                 if (body->tail.scratch.pulunpa.recalled_slot_plus_one != 0) {
-                    dungeon_player_actor->familiar_slot_state[body->tail.scratch.pulunpa.recalled_slot_plus_one - 1] = COLLAR_AVAILABLE;
+                    dungeon_player_actor->familiar_slot_state[body->tail.scratch.pulunpa.recalled_slot_plus_one - 1] =
+                        COLLAR_AVAILABLE;
                 }
                 return;
             }
@@ -43,7 +44,9 @@ void update_pulunpa_recoil(ActorRecord *body, ObjectPosition *position, SpriteFr
             body->action_phase = ACTOR_RECOIL_SETTLE;
             return;
         }
-        body->action_timer = (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) ? ACTOR_RECOIL_FALLBACK_TICKS : RECOIL_WAIT_FOR_ANIMATION;
+        body->action_timer = (actor->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP))
+                                 ? ACTOR_RECOIL_FALLBACK_TICKS
+                                 : RECOIL_WAIT_FOR_ANIMATION;
                         /* fall through */
 
     case ACTOR_RECOIL_SLIDE:
@@ -64,7 +67,8 @@ void update_pulunpa_recoil(ActorRecord *body, ObjectPosition *position, SpriteFr
             if (body->action_data.bytes[3] != 0) {
                 begin_actor_defeat_with_frames(body, position, sprite, pulunpa_alternate_recoil_frames);
                 if (body->tail.scratch.pulunpa.recalled_slot_plus_one != 0) {
-                    dungeon_player_actor->familiar_slot_state[body->tail.scratch.pulunpa.recalled_slot_plus_one - 1] = COLLAR_AVAILABLE;
+                    dungeon_player_actor->familiar_slot_state[body->tail.scratch.pulunpa.recalled_slot_plus_one - 1] =
+                        COLLAR_AVAILABLE;
                 }
                 return;
             }
@@ -77,8 +81,10 @@ void update_pulunpa_recoil(ActorRecord *body, ObjectPosition *position, SpriteFr
 
     case ACTOR_RECOIL_SETTLE:
         if (body->action_timer > 0) {
-            position->velocity_x.v = ((sprite->tile_x * TILE_SIZE + TILE_SIZE / 2 - position->x.w.i) << 16) / body->action_timer;
-            position->velocity_y.v = ((sprite->tile_y * TILE_SIZE + TILE_SIZE / 2 - position->y.w.i) << 16) / body->action_timer;
+            position->velocity_x.v =
+                ((sprite->tile_x * TILE_SIZE + TILE_SIZE / 2 - position->x.w.i) << 16) / body->action_timer;
+            position->velocity_y.v =
+                ((sprite->tile_y * TILE_SIZE + TILE_SIZE / 2 - position->y.w.i) << 16) / body->action_timer;
         }
 
         body->action_timer--;

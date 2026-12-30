@@ -75,7 +75,8 @@ void update_garuda_recoil(ActorRecord *body, ObjectPosition *position, SpriteFra
         frames_left = body->action_timer;
         if (frames_left != 0) {
             position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 15) / frames_left;
-            position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 15) / body->action_timer;
+            position->velocity_y.v =
+                (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 15) / body->action_timer;
         }
         body->action_timer--;
         if (body->action_timer > 0) {

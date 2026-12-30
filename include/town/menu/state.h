@@ -10,7 +10,8 @@
 struct SpriteFrameState;
 struct CatalogDisplay;
 struct LitMeshSprite;
-void turn_door_mesh_by_negated_heading(DoorDisplayBody *door, ObjectPosition *unused_position, struct LitMeshSprite *mesh);
+void turn_door_mesh_by_negated_heading(DoorDisplayBody *door, ObjectPosition *unused_position,
+                                       struct LitMeshSprite *mesh);
 struct TownObject;
 
 /* initialize_item_menu_state.c */
@@ -32,7 +33,8 @@ typedef struct DoorProjectionChild {
     u32 color_flags; /* Low three bytes select full intensity for red, green and blue. */
 } DoorProjectionChild;
 
-void init_door_projection_sprite(DoorProjectionChild *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void init_door_projection_sprite(DoorProjectionChild *object, ObjectPosition *unused_position,
+                                 struct SpriteFrameState *sprite);
 
 /* Catalog setup and per-child angle, color and matrix tables for the door effect. */
 struct CatalogDisplay;

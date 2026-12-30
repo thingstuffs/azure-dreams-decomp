@@ -13,7 +13,8 @@
 #include "town/menu/object_setup.h"
 #include "town/system.h"
 
-void init_animated_town_sprite(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
+void init_animated_town_sprite(TownObjectRecord *object, ObjectPosition *unused_position,
+                               struct SpriteFrameState *sprite) {
     TownAnimationSource source;
 
     NODE_HEADER(object)->update_callback = &retire_object_or_animate_sprite;

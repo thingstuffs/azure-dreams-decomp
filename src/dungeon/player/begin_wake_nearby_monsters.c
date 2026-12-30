@@ -6,7 +6,8 @@
 #include "dungeon/player/action_handlers_data.h"
 
 /* Starts PLAYER_STATE_WAKE_MONSTERS, clears linked action flags, doubles movement time, and selects its animation. */
-void begin_wake_nearby_monsters(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_wake_nearby_monsters(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                ActorRecord *actor) {
     u16 flags;
     u8 *table;
 

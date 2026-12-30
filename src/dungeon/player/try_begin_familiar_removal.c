@@ -16,7 +16,8 @@
 
 /* Handles a recall of the chosen item's familiar: without ACTOR_PLAYER_AWARE it only shows a message, else removes it
  * (a stand-in fades out). */
-void begin_familiar_removal_if_aware(void *player_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, struct DungeonItemEntry *selection) {
+void begin_familiar_removal_if_aware(void *player_data, ObjectPosition *unused_position,
+                                     SpriteFrameState *unused_sprite, struct DungeonItemEntry *selection) {
     ActorRecord *removed_actor;
     PlayerRecord *player = player_data;
 
@@ -34,7 +35,8 @@ void begin_familiar_removal_if_aware(void *player_data, ObjectPosition *unused_p
         if (familiar_slot >= 0) {
             text = expand_text_control_codes(dungeon_familiar_lost_resolve_lead_message, message);
             text = expand_text_control_codes(familiar_slot != 0 ? dungeon_familiar_blue_collar_label_message
-                                                            : dungeon_familiar_red_collar_label_message, text);
+                                                                : dungeon_familiar_red_collar_label_message,
+                                             text);
             text = expand_text_control_codes(dungeon_familiar_lost_resolve_tail_message, text - 3);
         } else {
             text = expand_text_control_codes(dungeon_familiar_collar_lost_resolve_message, message);
@@ -50,7 +52,7 @@ void begin_familiar_removal_if_aware(void *player_data, ObjectPosition *unused_p
         if (familiar->creature.property_flags & ACTOR_STAND_IN) {
             familiar->creature.state_flags |= ACTOR_UNAVAILABLE;
             begin_actor_fade_out(familiar, NODE_HEADER(familiar)->position,
-                                       NODE_HEADER(familiar)->sprite, familiar);
+                                 NODE_HEADER(familiar)->sprite, familiar);
             return;
         }
     }

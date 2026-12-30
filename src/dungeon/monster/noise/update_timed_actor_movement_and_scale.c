@@ -14,11 +14,11 @@
 
 /* Moves Noise through its hop, stretching it in the air; when the move timer ends, charges the step's MP and checks
  * for a floor trap. */
-void update_noise_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_noise_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor) {
     u16 facing_flags;
     switch (body->action_phase) {
-    case ACTOR_HOP_TAKE_OFF:
-    {
+    case ACTOR_HOP_TAKE_OFF: {
         u16 next_count;
 
         next_count = --body->action_count;
@@ -32,8 +32,7 @@ void update_noise_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
         body->action_phase += 1;
     }
                     /* fall through */
-    case ACTOR_HOP_AIRBORNE:
-    {
+    case ACTOR_HOP_AIRBORNE: {
         s16 frames_left;
         s32 target_x;
         s32 current_x;
@@ -48,7 +47,7 @@ void update_noise_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
             position->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
             current_y = position->y.w.i - TILE_SIZE / 2;
             position->velocity_y.v = ((tile_origin(sprite->tile_y) - current_y) << 16) /
-                               body->action_count;
+                                     body->action_count;
             frames_left = body->action_count;
             body->action_data.height = (-rsin(frames_left * (ANGLE_HALF_TURN / HOP_FRAMES))) << 9;
         }
@@ -118,9 +117,9 @@ void update_noise_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
         } else {
             if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
                 if (actor_flags & ACTOR_PLAYER_AWARE) {
-                    actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                                                    reference_tile_object.tile_x, reference_tile_object.tile_y,
-                                                    &facing_flags);
+                    actor->creature.facing = get_rounded_facing_and_rounding_flag(
+                        sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y,
+                        &facing_flags);
                 }
             }
         }

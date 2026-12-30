@@ -11,7 +11,7 @@
 
 /* Creates an object at an offset from its parent and initializes its motion and state. */
 void create_offset_sprite_effect(ObjectNodeHeader *parent, s32 color, s16 x_offset, s16 y_offset, s32 z_offset,
-                   s32 motion_scale) {
+                                 s32 motion_scale) {
     s32 *z_argument = &z_offset;
     s32 *motion_argument = &motion_scale;
     s32 saved_z_offset = *z_argument;
@@ -64,7 +64,7 @@ void update_radial_effect_segment(RadialEffectSegmentBody *effect, ObjectPositio
     origin = effect->origin_position;
     if (effect->ticks_remaining >= 15) {
         origin_speed_z = origin->velocity_z.v;
-        position->velocity_z.v += (s32) (origin_speed_z + (origin_speed_z >> 31)) >> 1;
+        position->velocity_z.v += (s32)(origin_speed_z + (origin_speed_z >> 31)) >> 1;
     }
     segment_z = position->velocity_z.w.i + 16;
     effect->z[0] = effect->z[1] = segment_z;
@@ -92,7 +92,7 @@ void update_radial_effect_segment(RadialEffectSegmentBody *effect, ObjectPositio
 
             color_or_z_step = 0xE0E0E0;
                         /*A*/
-            create_offset_sprite_effect(NODE_HEADER(effect), color_or_z_step, 0, 0, emit_offset >> 16, (s16) index);
+            create_offset_sprite_effect(NODE_HEADER(effect), color_or_z_step, 0, 0, emit_offset >> 16, (s16)index);
             color_or_z_step = -0x40000;
             emit_offset += color_or_z_step;
             index += 1;

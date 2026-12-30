@@ -416,6 +416,44 @@ class StepTests(unittest.TestCase):
         self.assertEqual(len(waits), 2)
         self.assertGreaterEqual(min(waits), 300)    # the same check once took 104 s for 5 s of work
 
+    def test_a_file_laid_out_in_another_way_stops_the_preflight(self):
+        self.assertIn(('format', 'gate'), P.Preflight.STEPS)
+        s = Scratch()
+        tool = 'tools/format/format.py'
+        # a stand-in for the program: it refuses each file that holds a tab
+        s.commit({tool: 'import sys\nbad = [n for n in sys.argv[4:] if "\\t" in open(sys.argv[2] + "/" + n).read()]\nprint(*bad, "%d files" % len(sys.argv[4:]), sep="\\n")\nsys.exit(bool(bad))\n'})
+        s.base = git(s.root, 'rev-parse', 'HEAD').strip()
+        s.commit({'src/a.c': 'int a;\nint b;\n', 'docs/x.md': '\t\n'})
+        def step():
+            pf = s.preflight()
+            pf.tmp.mkdir(parents=True, exist_ok=True)
+            return pf.step_format()
+        self.assertEqual(step(), '1 files')
+        s.commit({'src/b.c': '\tint c;\n'})
+        with self.assertRaisesRegex(P.StepFailure, 'first src/b.c; run python3'):
+            step()
+        s.commit({tool: 'import sys\nprint("needs clang-format 1", file=sys.stderr)\nsys.exit(2)\n'})
+        with self.assertRaisesRegex(P.StepSkip, 'NOT CHECKED: needs clang-format 1'):       # never a pass
+            step()
+        git(s.root, 'rm', '-q', tool)
+        git(s.root, 'commit', '-qm', 'without')
+        with self.assertRaisesRegex(P.StepFailure, 'takes tools/format/format.py out of the tree'):
+            step()
+        s.base = git(s.root, 'rev-parse', 'HEAD').strip()                                    # a tree that never had it
+        s.commit({'src/b.c': 'int c;\n'})
+        self.assertEqual(step(), 'the tree has no formatter')
+
+    def test_the_rules_of_the_layout_taken_away_stop_the_preflight(self):
+        s = Scratch()
+        s.commit({'tools/format/format.py': 'import pathlib\npathlib.Path("tools/format/clang-format.yaml").read_text()\n', 'tools/format/clang-format.yaml': 'x\n'})
+        s.base = git(s.root, 'rev-parse', 'HEAD').strip()
+        git(s.root, 'rm', '-q', 'tools/format/clang-format.yaml')
+        git(s.root, 'commit', '-qm', 'without')
+        pf = s.preflight()
+        pf.tmp.mkdir(parents=True, exist_ok=True)
+        with self.assertRaises(P.StepFailure):
+            pf.step_format()
+
     def test_headers_that_disagree_stop_the_preflight(self):
         self.assertIn(('header-declarations', 'gate'), P.Preflight.STEPS)
         pf = Scratch().preflight()

@@ -53,7 +53,8 @@ enum PlayerFusionPhase {
 
 /* Runs the player's fusion: gathers both familiars, merges them into one and empties the other slot, or says they
  * cannot fuse. */
-void update_player_familiar_fusion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_player_familiar_fusion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                   ActorRecord *actor) {
     void *message_start;
     GameWork *scene = &g_game_work;
     u32 fusion_element;
@@ -70,7 +71,8 @@ void update_player_familiar_fusion(ActorRecord *body, ObjectPosition *position, 
         ObjectPosition *child_position;
         s32 gather_dir;
     case PLAYER_FUSION_BEGIN:
-        if (body->tail.player.familiars[COLLAR_SLOT_RED] == NULL || body->tail.player.familiars[COLLAR_SLOT_BLUE] == NULL) {
+        if (body->tail.player.familiars[COLLAR_SLOT_RED] == NULL ||
+            body->tail.player.familiars[COLLAR_SLOT_BLUE] == NULL) {
             body->action_phase = PLAYER_FUSION_FINISH;
             return;
         }
@@ -82,7 +84,9 @@ void update_player_familiar_fusion(ActorRecord *body, ObjectPosition *position, 
     case PLAYER_FUSION_TURN:
         if (VIEW_DIRECTION(actor->creature.facing) == VIEW_DIRECTION_FRONT) {
             sprite->frameTable = player_facing_camera_direction_frames;
-            set_sprite_animation_frame(sprite, player_facing_camera_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
+            set_sprite_animation_frame(sprite,
+                                       player_facing_camera_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+                                       PLAYER_SPRITE_SLOT);
             body->action_phase++;
             return;
         }
@@ -94,7 +98,7 @@ void update_player_familiar_fusion(ActorRecord *body, ObjectPosition *position, 
             familiar = body->tail.player.familiars[familiar_index];
             if (familiar->creature.property_flags & ACTOR_STAND_IN) {
                 begin_actor_fade_out(familiar, NODE_HEADER(familiar)->position, NODE_HEADER(familiar)->sprite,
-                    familiar);
+                                     familiar);
             }
         }
         body->action_phase++;
@@ -125,8 +129,12 @@ void update_player_familiar_fusion(ActorRecord *body, ObjectPosition *position, 
                 familiar_index * ANGLE_HALF_TURN - g_game_work.view.camera_rotation.parts.viewAngle);
             familiar = body->tail.player.familiars[familiar_index];
             child_position = NODE_HEADER(familiar)->position;
-            child_position->x.w.i += (FUSION_TILE_CENTER(sprite->tile_x + dir_step_x[gather_dir]) - child_position->x.w.i) / body->action_timer;
-            child_position->y.w.i += (FUSION_TILE_CENTER(sprite->tile_y + dir_step_y[gather_dir]) - child_position->y.w.i) / body->action_timer;
+            child_position->x.w.i +=
+                (FUSION_TILE_CENTER(sprite->tile_x + dir_step_x[gather_dir]) - child_position->x.w.i) /
+                body->action_timer;
+            child_position->y.w.i +=
+                (FUSION_TILE_CENTER(sprite->tile_y + dir_step_y[gather_dir]) - child_position->y.w.i) /
+                body->action_timer;
             child_position->z.w.i += (position->z.w.i - child_position->z.w.i) / body->action_timer;
 
             if (VIEW_DIRECTION(familiar->creature.facing) != VIEW_DIRECTION_FRONT) {
@@ -163,13 +171,12 @@ void update_player_familiar_fusion(ActorRecord *body, ObjectPosition *position, 
             return;
         }
         create_six_trailing_effects(position->x.w.i, position->y.w.i,
-            position->z.w.i, sprite);
+                                    position->z.w.i, sprite);
         body->action_timer = 32;
         body->action_phase++;
         return;
 
-    case PLAYER_FUSION_FAMILIAR_EFFECTS:
-    {
+    case PLAYER_FUSION_FAMILIAR_EFFECTS: {
         GpuRectBuffer texture_rect;
         body->action_timer--;
         if (body->action_timer > 0) {
@@ -217,8 +224,8 @@ void update_player_familiar_fusion(ActorRecord *body, ObjectPosition *position, 
         text_cursor = expand_text_control_codes(fusion_period, text_cursor);
         familiar =
             choose_fusion_form_and_element(body->tail.player.familiars[COLLAR_SLOT_RED],
-            body->tail.player.familiars[COLLAR_SLOT_BLUE],
-            &fusion_element);
+                                           body->tail.player.familiars[COLLAR_SLOT_BLUE],
+                                           &fusion_element);
         actor->creature.target = familiar;
         if (familiar != NULL) {
             ActorRecord *slot_familiar;
@@ -227,7 +234,7 @@ void update_player_familiar_fusion(ActorRecord *body, ObjectPosition *position, 
 
                 slot_familiar = body->tail.player.familiars[familiar_index];
                 create_linked_graphic_chain(NODE_HEADER(slot_familiar)->position, slot_familiar,
-                    slot_index, familiar == slot_familiar);
+                                            slot_index, familiar == slot_familiar);
                 if (familiar == body->tail.player.familiars[familiar_index]) {
                     s32 index;
                     s32 x;
@@ -236,8 +243,8 @@ void update_player_familiar_fusion(ActorRecord *body, ObjectPosition *position, 
                     x = sprite->tile_x + dir_step_x[index];
                     y = sprite->tile_y + dir_step_y[index];
                     create_positioned_graphic_object(tile_center(x),
-                        tile_center(y),
-                        actor->creature.ground_height, slot_index, familiar);
+                                                     tile_center(y),
+                                                     actor->creature.ground_height, slot_index, familiar);
                 }
             }
             for (familiar_index = 0; familiar_index < 2; familiar_index++) {
@@ -300,7 +307,7 @@ void update_player_familiar_fusion(ActorRecord *body, ObjectPosition *position, 
             text_cursor = write_text_byte_and_advance(SCRIPT_OP_WAIT_BUTTON, text_cursor);
             display_text_with_fullwidth_adjustment(message_start);
             familiar = merge_creature_abilities_and_state(body->tail.player.familiars[COLLAR_SLOT_RED],
-                body->tail.player.familiars[COLLAR_SLOT_BLUE], NULL);
+                                                          body->tail.player.familiars[COLLAR_SLOT_BLUE], NULL);
             body->tail.player.familiars[*first_slot == familiar ? COLLAR_SLOT_BLUE : COLLAR_SLOT_RED] = NULL;
             message_start = get_unused_text_buffer();
             text_cursor = build_actor_talent_name_list(familiar, message_start);
@@ -329,7 +336,7 @@ update_familiar_slot:
             child_position->y.w.i = FUSION_TILE_CENTER(y);
             child_position->z.w.i = position->z.w.i;
             create_four_groups_of_angular_effects(child_position->x.w.i, child_position->y.w.i,
-                child_position->z.w.i - 32, 16);
+                                                  child_position->z.w.i - 32, 16);
         }
         familiar_index++;
         if (familiar_index < 2)
@@ -347,8 +354,7 @@ update_familiar_slot:
         body->action_phase++;
         return;
 
-    case PLAYER_FUSION_SEND_BACK:
-    {
+    case PLAYER_FUSION_SEND_BACK: {
         s32 shade;
 
         tint = &scene->view.tint;
@@ -362,9 +368,12 @@ update_familiar_slot:
 
                 child_sprite = NODE_HEADER(familiar)->sprite;
                 child_position = NODE_HEADER(familiar)->position;
-                child_position->x.w.i += (FUSION_TILE_CENTER(child_sprite->tile_x) - child_position->x.w.i) / body->action_timer;
-                child_position->y.w.i += (FUSION_TILE_CENTER(child_sprite->tile_y) - child_position->y.w.i) / body->action_timer;
-                child_position->z.w.i += (familiar->creature.ground_height - child_position->z.w.i) / body->action_timer;
+                child_position->x.w.i +=
+                    (FUSION_TILE_CENTER(child_sprite->tile_x) - child_position->x.w.i) / body->action_timer;
+                child_position->y.w.i +=
+                    (FUSION_TILE_CENTER(child_sprite->tile_y) - child_position->y.w.i) / body->action_timer;
+                child_position->z.w.i +=
+                    (familiar->creature.ground_height - child_position->z.w.i) / body->action_timer;
                 familiar->creature.facing &= ANGLE_MASK;
                 familiar->creature.action_param &= ANGLE_MASK;
                 if (familiar->creature.facing != familiar->creature.action_param) {
@@ -394,7 +403,9 @@ update_familiar_slot:
 
     case PLAYER_FUSION_END_POSE:
         sprite->frameTable = player_facing_camera_end_direction_frames;
-        set_sprite_animation_frame(sprite, player_facing_camera_end_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
+        set_sprite_animation_frame(sprite,
+                                   player_facing_camera_end_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+                                   PLAYER_SPRITE_SLOT);
         body->action_phase++;
         return;
 
@@ -405,6 +416,5 @@ update_familiar_slot:
         g_dungeon_status.active_actor = NULL;
         g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
         body->action_callback.player_handler = handle_player_input;
-
     }
 }

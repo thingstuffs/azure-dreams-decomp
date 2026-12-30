@@ -19,7 +19,8 @@ void update_timed_movement_sequence(InterpolatedLineBody *line) {
     s32 state;
 
     line->spell->child_updates++;
-    state = line->phase; line->elapsed_ticks++;
+    state = line->phase;
+    line->elapsed_ticks++;
     switch (state) {
     case LINE_SPIN_PLAYER:
         func_800257B8();
@@ -28,7 +29,8 @@ void update_timed_movement_sequence(InterpolatedLineBody *line) {
         if (line->elapsed_ticks < 8) {
             break;
         }
-        line->elapsed_ticks = 0; line->phase++;
+        line->elapsed_ticks = 0;
+        line->phase++;
         break;
 
     case LINE_ADVANCE_ORIGIN:
@@ -40,7 +42,8 @@ void update_timed_movement_sequence(InterpolatedLineBody *line) {
         if (line->elapsed_ticks < 12) {
             break;
         }
-        line->elapsed_ticks = 0; line->phase++;
+        line->elapsed_ticks = 0;
+        line->phase++;
         break;
 
     case LINE_HOLD_AT_END:
@@ -49,14 +52,16 @@ void update_timed_movement_sequence(InterpolatedLineBody *line) {
         if (line->elapsed_ticks < 4) {
             break;
         }
-        line->elapsed_ticks = 0; line->phase++;
+        line->elapsed_ticks = 0;
+        line->phase++;
         break;
 
     case LINE_WAIT_REMOVAL:
         if (line->elapsed_ticks < 8) {
             break;
         }
-        line->elapsed_ticks = 0; line->phase++;
+        line->elapsed_ticks = 0;
+        line->phase++;
         break;
 
     case LINE_REMOVE:

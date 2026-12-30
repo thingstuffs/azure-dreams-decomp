@@ -11,7 +11,7 @@ enum {
 /* Pulunpa starts its one-tick release hold on a step to frame 7, a loop,
  * animation end or an offscreen update. The hold expires that tick. */
 void update_pulunpa_spell_cast(ActorRecord *body, ObjectPosition *position,
-                                  SpriteFrameState *sprite, ActorRecord *actor) {
+                               SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {

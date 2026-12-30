@@ -6,7 +6,8 @@
 #include "dungeon/monster/naplass.h"
 
 /* Moves the effect toward its target, shrinks it, and marks completion after the countdown. */
-void update_shrinking_homing_effect(NaplassHomingParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_shrinking_homing_effect(NaplassHomingParticleBody *effect, ObjectPosition *position,
+                                    SpriteFrameState *sprite) {
     s32 x_delta;
 
     x_delta = effect->target_x - position->x.w.i;

@@ -5,7 +5,8 @@
 #include "town/person/object.h"
 
 // Load the descriptor's entry 2 animations, clear the motion ID and start a move of 32 updates back to the saved position.
-void reset_object_handler_after_update(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void reset_object_handler_after_update(TownObjectRecord *object, ObjectPosition *unused_position,
+                                       SpriteFrameState *sprite) {
     set_direction_animations(object, sprite, object->descriptor->entries[2]);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = interpolate_person_to_saved_position;

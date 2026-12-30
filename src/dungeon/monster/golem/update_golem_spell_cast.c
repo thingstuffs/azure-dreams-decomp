@@ -11,7 +11,7 @@ enum {
 
 /* The effect and release normally land on consecutive frames. */
 void update_golem_spell_cast(ActorRecord *body, ObjectPosition *position,
-                                     SpriteFrameState *sprite, ActorRecord *actor) {
+                             SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {

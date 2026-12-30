@@ -92,9 +92,8 @@ void turn_entity_toward_target(TownPlayerRecord *entity, struct ObjectPosition *
     }
     direction = view_relative_angle_sector(entity->display_facing);
     if (entity->facing_sector != direction) {
-        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(sprite,
-                      entity->direction_frames[direction],
-                      sprite->frame_index, 0);
+        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(
+            sprite, entity->direction_frames[direction], sprite->frame_index, 0);
         entity->facing_sector = direction;
     }
     flip_table = town_scene_effect_flips;
@@ -171,10 +170,10 @@ void update_object_view_transition(TownPlayerRecord *player, ObjectPosition *mot
     if (ticks_left <= 0) {
         player->timer = 0;
     }
-    pitch = ticks_left > 0
-        ? (velocity_z_or_pitch -= town->view.camera_rotation.parts.camera_rotation_x, velocity_z_or_pitch /= ticks_left,
-           (u16)town->view.camera_rotation.parts.camera_rotation_x + velocity_z_or_pitch)
-    : -0x2B0;
+    pitch = ticks_left > 0 ? (velocity_z_or_pitch -= town->view.camera_rotation.parts.camera_rotation_x,
+                              velocity_z_or_pitch /= ticks_left,
+                              (u16)town->view.camera_rotation.parts.camera_rotation_x + velocity_z_or_pitch)
+                           : -0x2B0;
     town->view.camera_rotation.parts.camera_rotation_x = pitch;
     if ((player->timer == 0) && (town->view.camera_rotation.parts.viewAngle == target_yaw)) {
         player->timer = 0;
@@ -298,7 +297,8 @@ void update_camera_steered_bicycle(TownPlayerRecord *player, ObjectPosition *mot
 
 /* Settles the player while the camera swings back; when the timer is over and the camera is straight, restores the
  * normal update or town movement action by the player's state. */
-void level_bicycle_camera_then_switch_controls(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void level_bicycle_camera_then_switch_controls(TownPlayerRecord *player, ObjectPosition *position,
+                                               struct SpriteFrameState *sprite) {
     s32 shifted_ticks;
     s32 ticks;
     s16 threshold;
@@ -322,7 +322,8 @@ void level_bicycle_camera_then_switch_controls(TownPlayerRecord *player, ObjectP
         add_vertical_gravity(position);
     }
 
-    if (get_cell_height_limit_group(read_map_cell_at_world_position(view_reference_entity.x.w.i, view_reference_entity.y.w.i) & 0xFFFF) != 0) {
+    if (get_cell_height_limit_group(
+            read_map_cell_at_world_position(view_reference_entity.x.w.i, view_reference_entity.y.w.i) & 0xFFFF) != 0) {
         velocity_z_or_pitch = position->velocity_z.v - compute_height_based_offset((position));
         position->velocity_z.v = velocity_z_or_pitch;
     }
@@ -340,10 +341,10 @@ void level_bicycle_camera_then_switch_controls(TownPlayerRecord *player, ObjectP
     if (ticks <= 0) {
         player->timer = 0;
     }
-    pitch = ticks > 0
-        ? (velocity_z_or_pitch -= scene_state->view.camera_rotation.parts.camera_rotation_x, velocity_z_or_pitch /= ticks,
-           (u16)scene_state->view.camera_rotation.parts.camera_rotation_x + velocity_z_or_pitch)
-    : -0x280;
+    pitch = ticks > 0 ? (velocity_z_or_pitch -= scene_state->view.camera_rotation.parts.camera_rotation_x,
+                         velocity_z_or_pitch /= ticks,
+                         (u16)scene_state->view.camera_rotation.parts.camera_rotation_x + velocity_z_or_pitch)
+                      : -0x280;
     scene_state->view.camera_rotation.parts.camera_rotation_x = pitch;
     if ((player->timer == 0) &&
         (scene_state->view.camera_rotation.parts.viewAngle == 0)) {
@@ -354,7 +355,6 @@ void level_bicycle_camera_then_switch_controls(TownPlayerRecord *player, ObjectP
             player->action_callback = update_town_movement_and_actions;
         }
     }
-
 }
 
 /* Updates town movement, terrain response, facing, and action state from input. */
@@ -384,7 +384,7 @@ void update_town_movement_and_actions(TownPlayerRecord *player, ObjectPosition *
     if (input_flags & PAD_DIRECTIONS) {
         store_input_angle(player);
         direction = input_angle_with_offset(globals->controller.held,
-                                  globals->view.camera_rotation.parts.viewAngle);
+                                            globals->view.camera_rotation.parts.viewAngle);
         if (direction != -1) {
             accelerate_toward_angle_capped(direction, town_movement_speed, position);
         }
@@ -407,13 +407,13 @@ void update_town_movement_and_actions(TownPlayerRecord *player, ObjectPosition *
         add_vertical_gravity(position);
     }
     tile_id = read_map_cell_at_world_position(view_reference_entity.x.w.i,
-                            view_reference_entity.y.w.i);
+                                              view_reference_entity.y.w.i);
     if (get_cell_height_limit_group(tile_id) != 0) {
         position->velocity_z.v -= compute_height_based_offset(position);
     }
 
     speed = estimate_vector_length(position->velocity_x.v,
-                          position->velocity_y.v);
+                                   position->velocity_y.v);
     if (town_movement_speed != 0) {
         speed_delta = abs(town_movement_speed - speed);
         sound_interval = (s32)(speed_delta * 7U) / town_movement_speed;

@@ -36,8 +36,8 @@ s32 use_item_to_restore_eyesight(ActorRecord *actor, DungeonItemEntry *item, s16
 
         show_item_feeding_or_hit_message(actor, item, action_type);
         if (feed_actor_restore_mp(actor,
-                          (species_feed_gains[actor->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
-                          NULL) == 0) {
+                                  (species_feed_gains[actor->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
+                                  NULL) == 0) {
             place_actor_item(actor, item);
             return 1;
         }

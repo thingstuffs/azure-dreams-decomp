@@ -28,7 +28,7 @@ static CommandSlot *format_item_value_and_flag_marker(SpritePartTexture *output,
         if (amount != 0) {
             text[0xA] = (amount > 0) ? GLYPH_SMALL_PLUS : GLYPH_SMALL_MINUS;
             format_int_space_padded((item->amount >= 0) ? item->amount : -item->amount,
-                          2, &text[0xB]);
+                                    2, &text[0xB]);
             convert_string_digits_to_small_glyphs(&text[0xB]);
         }
         if (item->flags & ITEM_CURSED) {

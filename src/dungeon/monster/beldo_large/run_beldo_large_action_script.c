@@ -93,8 +93,9 @@ top:
             return 0;
 
         case BELDO_CMD_TARGET_RIBBONS:
-            actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_x, reference_tile_object.tile_y, facing_flags);
+            actor->creature.facing =
+                get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
+                                                     reference_tile_object.tile_y, facing_flags);
             begin_large_beldo_targeted_ribbons(entity, position, sprite, actor);
             return 0;
 
@@ -137,7 +138,9 @@ top:
                     break;
                 }
                 sprite->frameTable = beldo_initial_transform_direction_frames;
-                select_sprite_entry(sprite, beldo_initial_transform_direction_frames[VIEW_DIRECTION(actor->creature.facing)], sprite->frame_index);
+                select_sprite_entry(sprite,
+                                    beldo_initial_transform_direction_frames[VIEW_DIRECTION(actor->creature.facing)],
+                                    sprite->frame_index);
                 entity->action_phase++;
                 entity->action_timer = 0;
                 break;
@@ -164,7 +167,9 @@ top:
                     break;
                 }
                 sprite->frameTable = beldo_final_transform_direction_frames;
-                select_sprite_entry(sprite, beldo_final_transform_direction_frames[VIEW_DIRECTION(actor->creature.facing)], sprite->frame_index);
+                select_sprite_entry(sprite,
+                                    beldo_final_transform_direction_frames[VIEW_DIRECTION(actor->creature.facing)],
+                                    sprite->frame_index);
                 entity->action_phase++;
                 entity->action_timer = 0;
                 break;
@@ -198,8 +203,9 @@ top:
                 entity->tail.scratch.beldo_large.shake_step = 0;
             /* fallthrough */
             case BELDO_SHAKE_FACE_PLAYER:
-                actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_x, reference_tile_object.tile_y, facing_flags);
+                actor->creature.facing =
+                    get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
+                                                         reference_tile_object.tile_y, facing_flags);
                 entity->action_timer++;
                 if (entity->action_timer & 1) {
                     entity->tail.scratch.beldo_large.shake_step = -1;
@@ -214,8 +220,9 @@ top:
             action_phase = entity->action_phase;
             switch (action_phase) {
             case BELDO_CHANGE_START:
-                actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_x, reference_tile_object.tile_y, facing_flags);
+                actor->creature.facing =
+                    get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
+                                                         reference_tile_object.tile_y, facing_flags);
                 entity->action_phase++;
                 entity->action_timer = 0;
                 entity->tail.scratch.beldo_large.shake_step = 0;
@@ -227,15 +234,17 @@ top:
                 if (entity->action_timer >= 4) {
                     entity->action_timer = 0;
                     entity->action_phase++;
-                    actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_x, reference_tile_object.tile_y, facing_flags);
+                    actor->creature.facing = get_rounded_facing_and_rounding_flag(
+                        sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y,
+                        facing_flags);
                     entity->tail.scratch.beldo_large.pose = BELDO_FORM_FIRST;
                     SELECT_VIEW_FRAMES(sprite, beldo_initial_form_direction_frames, actor->creature.facing);
                 }
             /* fallthrough */
             case BELDO_CHANGE_FACE_PLAYER:
-                actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_x, reference_tile_object.tile_y, facing_flags);
+                actor->creature.facing =
+                    get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
+                                                         reference_tile_object.tile_y, facing_flags);
                 break;
             }
             break;

@@ -10,6 +10,7 @@
 extern TownAnimationSource mia_stalker_turn_heading_entries[];
 void slide_until_countdown_expires(TownObjectRecord *object, ObjectPosition *position);
 
-void decrement_entity_timer_updating_motion(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite);
+void decrement_entity_timer_updating_motion(TownObjectRecord *entity, ObjectPosition *position,
+                                            SpriteFrameState *sprite);
 
 #endif

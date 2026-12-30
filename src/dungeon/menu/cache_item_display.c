@@ -25,9 +25,9 @@
 #include "shared/pad_state.h"
 #include "engine/text.h"
 
-static const u8 cached_item_marker_parts[4] = {ITEM_PART_R2_MARKER, ITEM_PART_L2_MARKER};
+static const u8 cached_item_marker_parts[4] = { ITEM_PART_R2_MARKER, ITEM_PART_L2_MARKER };
 
-const RECT cached_item_panel_rectangle = {194, 6, 126, 86};
+const RECT cached_item_panel_rectangle = { 194, 6, 126, 86 };
 
 /* Fill the ten label slots from the current page. */
 void populate_item_labels(ItemMenuPart **parts, MenuPanelState *display) {
@@ -221,7 +221,7 @@ void refresh_item_cursor_graphics(MenuPanelState *panel) {
     if (panel->visible_count != 0) {
         if (panel->list->selecting_second_item == 0) {
             init_scaled_entry_cursor(&panel->cursor, &shop_cursor_template,
-                                                   &panel->parts[ITEM_PART_CURSOR]->handler);
+                                     &panel->parts[ITEM_PART_CURSOR]->handler);
         } else {
             panel->cursor.output = NULL;
             panel->parts[ITEM_PART_CURSOR]->handler = cached_fixed_cursor;
@@ -254,7 +254,8 @@ void populate_item_page_text(MenuPanelState *display) {
         }
         text = get_item_label_and_text_style(display->list->entries[index], &glyph_style);
         entry = display->list->entries[index];
-        if ((categories[entry->kind].records.full[entry->subtype].flags & ITEM_ASKS_SECOND_ITEM) && (entry->flags & ITEM_MARKED)) {
+        if ((categories[entry->kind].records.full[entry->subtype].flags & ITEM_ASKS_SECOND_ITEM) &&
+            (entry->flags & ITEM_MARKED)) {
             glyph_style = GLYPH_MARKED_STYLE;
         }
         index++;
@@ -265,8 +266,8 @@ void populate_item_page_text(MenuPanelState *display) {
 
 void update_item_page_turn_indicators(MenuPanelState *display) {
     display->parts[ITEM_PART_PREVIOUS_PAGE]->handler = display->list->page > 0 ? menu_left_marker_commands : NULL;
-    display->parts[ITEM_PART_NEXT_PAGE]->handler = display->list->page < display->list->last_page ?
-        menu_right_marker_commands : NULL;
+    display->parts[ITEM_PART_NEXT_PAGE]->handler =
+        display->list->page < display->list->last_page ? menu_right_marker_commands : NULL;
 }
 
 void mark_assigned_familiars_on_item_page(ItemMenuPart **parts, MenuPanelState *display) {
@@ -346,7 +347,7 @@ CachedMenuRetryResult open_item_display_selection_action(MenuPanelState *display
 
     display->enabled = 0;
     return open_paged_item_menu(display->owner, display->list->position,
-                          0, x, y, display->list->entries[display->list->position]);
+                                0, x, y, display->list->entries[display->list->position]);
 }
 
 void update_item_display_resume(MenuPanelState *display) {
@@ -432,9 +433,11 @@ void poll_item_display_input(MenuPanelState *display) {
                 return;
             }
 
-            step_or_position = advance_index_with_directional_clamp(display->list->position, step_or_position, display->list->count);
-            if ((step_or_position >= display->visible_count && display->list->position / ITEM_MENU_PAGE_SIZE == display->last_visible_page)
-                || display->visible_count == 0) {
+            step_or_position =
+                advance_index_with_directional_clamp(display->list->position, step_or_position, display->list->count);
+            if ((step_or_position >= display->visible_count &&
+                 display->list->position / ITEM_MENU_PAGE_SIZE == display->last_visible_page) ||
+                display->visible_count == 0) {
                 SD_Call(AUDIO_CURSOR_MOVE);
                 display->list->position = display->visible_count;
                 release_menu_pair_active_panel(display->owner);

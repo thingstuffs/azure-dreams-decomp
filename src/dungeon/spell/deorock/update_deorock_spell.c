@@ -67,7 +67,11 @@ void update_deorock_spell(TransformSpellState *spell, ObjectPosition *position, 
     switch (spell->spell.phase) {
     case WALL_OF_STORM_SPELL_BEGIN:
         source_sprite = NODE_HEADER(source_actor)->sprite;
-        source_actor->creature.facing = get_rounded_facing_and_rounding_flag(source_sprite->tile_x, source_sprite->tile_y, reference_tile_object.tile_x + dir_step_x[FACING_DIRECTION(primary_actor_record->creature.facing)], reference_tile_object.tile_y + dir_step_y[FACING_DIRECTION(primary_actor_record->creature.facing)], &facing_and_tile_flags[0]);
+        source_actor->creature.facing = get_rounded_facing_and_rounding_flag(
+            source_sprite->tile_x, source_sprite->tile_y,
+            reference_tile_object.tile_x + dir_step_x[FACING_DIRECTION(primary_actor_record->creature.facing)],
+            reference_tile_object.tile_y + dir_step_y[FACING_DIRECTION(primary_actor_record->creature.facing)],
+            &facing_and_tile_flags[0]);
         spell->ticks = 0;
         spell->spell.phase++;
         spell->direction = FACING_DIRECTION(source_actor->creature.facing);
@@ -78,7 +82,8 @@ void update_deorock_spell(TransformSpellState *spell, ObjectPosition *position, 
     case WALL_OF_STORM_SPELL_AT_CASTER:
         source_node = NODE_HEADER(source_actor);
         attachment_sprite = source_node->sprite;
-        if ((get_sprite_attachment_offset(attachment_sprite->source, attachment_sprite, &travel.offset, 0) != NULL) || (source_node->sprite->flags & SPRITE_OFFSCREEN)) {
+        if ((get_sprite_attachment_offset(attachment_sprite->source, attachment_sprite, &travel.offset, 0) != NULL) ||
+            (source_node->sprite->flags & SPRITE_OFFSCREEN)) {
             source_position = source_node->position;
             position->x.w.i = source_position->x.w.i;
             position->y.w.i = source_position->y.w.i;
@@ -96,8 +101,10 @@ void update_deorock_spell(TransformSpellState *spell, ObjectPosition *position, 
                 /* BUG: `|` where `&` was meant, so the test is always true and the flag is never
                  * consulted. Retail compiles it as written. */
                 if ((source_node->flags | NODE_EFFECT_STRUCK) != 0) {
-                    spell->tile_x = reference_tile_object.tile_x + dir_step_x[FACING_DIRECTION(primary_actor_record->creature.facing)];
-                    spell->tile_y = reference_tile_object.tile_y + dir_step_y[FACING_DIRECTION(primary_actor_record->creature.facing)];
+                    spell->tile_x = reference_tile_object.tile_x +
+                                    dir_step_x[FACING_DIRECTION(primary_actor_record->creature.facing)];
+                    spell->tile_y = reference_tile_object.tile_y +
+                                    dir_step_y[FACING_DIRECTION(primary_actor_record->creature.facing)];
                 } else {
                     spell->tile_x = reference_tile_object.tile_x + dir_step_x[spell->direction];
                     spell->tile_y = reference_tile_object.tile_y + dir_step_y[spell->direction];
@@ -108,7 +115,8 @@ void update_deorock_spell(TransformSpellState *spell, ObjectPosition *position, 
                 height_result = get_surface_height_at_record(target);
                 target->z.w.i = height_result;
                 spell->height = height_result;
-                get_offset_map_cell_value_and_flags(spell->tile_x - 1, spell->tile_y, MAP_DIR_POS_X, &facing_and_tile_flags[1]);
+                get_offset_map_cell_value_and_flags(spell->tile_x - 1, spell->tile_y, MAP_DIR_POS_X,
+                                                    &facing_and_tile_flags[1]);
                 if (facing_and_tile_flags[1] & TILE_OCCUPANT_COUNT_MASK) {
                     target->z.v = primary_actor_record->creature.ground_height << 16;
                     spell->spell.phase = WALL_OF_STORM_SPELL_FLY_IN_VAIN;
@@ -179,7 +187,9 @@ void update_deorock_spell(TransformSpellState *spell, ObjectPosition *position, 
     case WALL_OF_STORM_SPELL_GROW:
         if (spell->ticks >= 49) {
             if (spell->kind != WALL_SPAWN_NONE) {
-                init_monster_from_stats(created_actor = spawn_wall_of_storm(spell->kind, spell->tile_x, spell->tile_y, spell->height), MONSTER_WALL_OF_STORM);
+                init_monster_from_stats(
+                    created_actor = spawn_wall_of_storm(spell->kind, spell->tile_x, spell->tile_y, spell->height),
+                    MONSTER_WALL_OF_STORM);
                 hp_roll = generate_random_value();
                 power = spell->spell.variant;
                 hit_points = (power >> 1) + (power * 2) + (hp_roll & 3) + 0x10;
@@ -189,7 +199,8 @@ void update_deorock_spell(TransformSpellState *spell, ObjectPosition *position, 
                 }
                 created_actor->creature.hp = stored_hp;
                 created_actor->creature.max_hp = stored_hp;
-                select_record_entry_and_value(NODE_HEADER(created_actor)->sprite, wall_of_storm_sprite_sources, spell->visual->sprite->frame_index);
+                select_record_entry_and_value(NODE_HEADER(created_actor)->sprite, wall_of_storm_sprite_sources,
+                                              spell->visual->sprite->frame_index);
             }
             visual = spell->visual;
             if (visual != NULL) {

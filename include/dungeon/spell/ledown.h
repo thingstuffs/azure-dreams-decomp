@@ -39,13 +39,18 @@ extern SpritePartTexture traveling_strip_pulse_command;
 extern SpritePartTexture traveling_strip_animation_slot_commands[2];
 extern SpritePartTexture traveling_strip_main_command;
 void halve_actor_defense_unless_reflected(ActorRecord *entity, s32 chance, ActorRecord *caster);
-void build_textured_sprite_strips(u16 screen_pos[2], struct TravelingSpriteEffectBody *effect, u32 *ordering_table, s32 emit_priority);
-void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, RECT *clip_rect, StripScreenPoint *screen_pos, u16 clear_rect, s16 draw_mode);
+void build_textured_sprite_strips(u16 screen_pos[2], struct TravelingSpriteEffectBody *effect, u32 *ordering_table,
+                                  s32 emit_priority);
+void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, RECT *clip_rect, StripScreenPoint *screen_pos,
+                                u16 clear_rect, s16 draw_mode);
 void fall_and_fade_strip_point(PointRecord *point, ObjectPosition *position);
-void spawn_falling_strip_point(ObjectNodeHeader *parent, s16 direction, s32 point_color, s16 brightness, s16 offset_x, s16 offset_y, s16 offset_z);
+void spawn_falling_strip_point(ObjectNodeHeader *parent, s16 direction, s32 point_color, s16 brightness, s16 offset_x,
+                               s16 offset_y, s16 offset_z);
 void wobble_sprite_strip_offsets(TravelingSpriteEffectBody *anim_state);
 void tick_strip_effect_countdown(TravelingSpriteEffectBody *mask_child);
-void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *body, ObjectPosition *unused_position,
+                                       SpriteFrameState *sprite);
 void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void update_effect_brightness_pulse(TravelingSpriteEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void update_effect_brightness_pulse(TravelingSpriteEffectBody *effect, ObjectPosition *unused_position,
+                                    SpriteFrameState *sprite);
 #endif

@@ -8,15 +8,16 @@
 #include "dungeon/level/movement_limits.h"
 
 /* Update motion with collision checks, grow the sprite, and flag expired objects. */
-void update_motion_and_grow_sprite(BarongGrowingSpriteBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_motion_and_grow_sprite(BarongGrowingSpriteBody *motion, ObjectPosition *position,
+                                   SpriteFrameState *sprite) {
     s32 height;
 
     position->x.v += motion->velocity_x;
     motion->velocity_x += motion->acceleration_x;
     if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                       position->z.w.i) < TERRAIN_NO_FLOOR) &&
+                                       position->z.w.i) < TERRAIN_NO_FLOOR) &&
         (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
-                            position->z.w.i) != 0)) {
+                                              position->z.w.i) != 0)) {
         position->x.v -= motion->velocity_x;
         motion->velocity_x = 0;
         motion->acceleration_x = 0;
@@ -25,9 +26,9 @@ void update_motion_and_grow_sprite(BarongGrowingSpriteBody *motion, ObjectPositi
     position->y.v += motion->velocity_y;
     motion->velocity_y += motion->acceleration_y;
     if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                       position->z.w.i) < TERRAIN_NO_FLOOR) &&
+                                       position->z.w.i) < TERRAIN_NO_FLOOR) &&
         (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
-                            position->z.w.i) != 0)) {
+                                              position->z.w.i) != 0)) {
         position->y.v -= motion->velocity_y;
         motion->velocity_y = 0;
         motion->acceleration_y = 0;
@@ -36,12 +37,9 @@ void update_motion_and_grow_sprite(BarongGrowingSpriteBody *motion, ObjectPositi
     position->z.v += motion->velocity_z;
     motion->velocity_z += motion->acceleration_z;
     height = position->z.w.i;
-    if (sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                      position->z.w.i - 4) - 0x10 < height) {
+    if (sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4) - 0x10 < height) {
         motion->velocity_z = 0;
-        position->z.w.i =
-            sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                          position->z.w.i - 4) - 17;
+        position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4) - 17;
         position->z.w.frac = 0;
         if (motion->landed == 0) {
             motion->landed = 1;

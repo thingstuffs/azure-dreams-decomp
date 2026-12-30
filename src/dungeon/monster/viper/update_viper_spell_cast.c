@@ -12,7 +12,7 @@ enum {
 
 /* Viper normally releases one frame before starting the timed hold. */
 void update_viper_spell_cast(ActorRecord *body, ObjectPosition *position,
-                                     SpriteFrameState *sprite, ActorRecord *actor) {
+                             SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {

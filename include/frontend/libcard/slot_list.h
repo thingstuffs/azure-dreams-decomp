@@ -45,5 +45,6 @@ extern CardSlotWindowNode card_boot_slot_window_nodes[];
 void card_boot_initialize_slot_window(CardSlotWindow *window, struct ObjectNodeHeader *owner, s32 slot_index);
 void init_card_slot_list_nodes(CardSlotWindow *window, s32 count);
 
-struct ObjectNodeHeader *card_boot_create_or_reset_slot_details(struct ObjectNodeHeader *parent, s32 selected_slot, s32 mode);
+struct ObjectNodeHeader *card_boot_create_or_reset_slot_details(struct ObjectNodeHeader *parent, s32 selected_slot,
+                                                                s32 mode);
 #endif

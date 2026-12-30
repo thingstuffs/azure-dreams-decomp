@@ -46,7 +46,8 @@ void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position,
     ActorRecord *familiar;
     SpriteFrameState *familiar_sprite;
 
-    if (actor->tail.scratch.beldo.script_queued == 0 && (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
+    if (actor->tail.scratch.beldo.script_queued == 0 &&
+        (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
         actor->tail.scratch.beldo.script_queued = 1;
         queue_pool_service_script(beldo_effect_pool_script);
         actor->creature.pending_turn_updates = 0;
@@ -103,8 +104,8 @@ void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position,
     if (body->sprite_direction != view_direction) {
         u8 *facing_frames = sprite->frameTable;
         set_sprite_group_frame(sprite,
-                      facing_frames[view_direction],
-                      sprite->frame_index);
+                               facing_frames[view_direction],
+                               sprite->frame_index);
         body->sprite_direction = view_direction;
     }
 
@@ -148,7 +149,7 @@ void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position,
     if (actor->creature.state_flags & ACTOR_REFRESH_GROUND) {
         actor->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
         floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                              actor->creature.ground_height - HEIGHT_STEP);
+                                                     actor->creature.ground_height - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
             body->height_offset.parts.high += actor->creature.ground_height - floor_height;
             actor->creature.ground_height = floor_height;

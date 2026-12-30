@@ -28,8 +28,7 @@ s32 create_burst_particle_spawner(struct ObjectPosition *origin) {
     }
     if (object) {
         return 0;
-    }
-    else {
+    } else {
         return 0;
     }
 }

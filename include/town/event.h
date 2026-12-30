@@ -14,26 +14,32 @@ struct MeshQuadRecord;
 struct SpriteFrameState;
 
 /* movable_object_collisions.c */
-void update_actor_surface_motion(TownObjectRecord *actor, struct MovingCollider *subject, ObjectPosition *motion, SpriteFrameState *sprite);
-void handle_stopped_actor_collisions(TownObjectRecord *state_owner, struct MovingCollider *collider, ObjectPosition *position, SpriteFrameState *sprite);
+void update_actor_surface_motion(TownObjectRecord *actor, struct MovingCollider *subject, ObjectPosition *motion,
+                                 SpriteFrameState *sprite);
+void handle_stopped_actor_collisions(TownObjectRecord *state_owner, struct MovingCollider *collider,
+                                     ObjectPosition *position, SpriteFrameState *sprite);
 
 /* advance_timed_action_handler.c */
 void update_timed_player_action(struct TownPlayerRecord *player);
 
 /* initialize_actor_action_with_default_data.c */
-void init_actor_action_with_default_data(TownObjectRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite);
+void init_actor_action_with_default_data(TownObjectRecord *actor, ObjectPosition *position,
+                                         struct SpriteFrameState *sprite);
 
 /* initialize_actor_action_with_defaults.c */
-void init_actor_action_with_defaults(TownObjectRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite, s32 *state_data);
+void init_actor_action_with_defaults(TownObjectRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite,
+                                     s32 *state_data);
 
 /* init_actor_animation_and_mode_state.c */
 void init_actor_animation_and_mode_state(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* init_object_sprite_collider_and_handlers.c */
-void init_object_sprite_collider_and_handlers(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
+void init_object_sprite_collider_and_handlers(TownObjectRecord *object, ObjectPosition *position,
+                                              SpriteFrameState *sprite);
 
 /* begin_spinning_line_mesh_control.c */
-void begin_spinning_line_mesh_control(struct TownPlayerRecord *player, IntVector3 *start_position, struct SpriteFrameState *sprite);
+void begin_spinning_line_mesh_control(struct TownPlayerRecord *player, IntVector3 *start_position,
+                                      struct SpriteFrameState *sprite);
 
 /* item_query_checks_g01145.c */
 s32 find_sentinel_table_value_index(s32 person_id);
@@ -59,13 +65,15 @@ void transform_vector(struct MeshQuadRecord *mesh, SVECTOR *vector, VECTOR *tran
 void queue_random_colored_mesh_lines(struct MeshQuadRecord *mesh, Fixed1616 origin[3]);
 
 /* no_op_action_callback.c */
-void noop_action_callback(TownObjectRecord *unused_object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void noop_action_callback(TownObjectRecord *unused_object, ObjectPosition *unused_position,
+                          struct SpriteFrameState *unused_sprite);
 
 /* noop_hook.c */
 void noop_hook(void);
 
 /* position_carried_object_and_dispatch.c */
-void position_carried_object_and_dispatch(struct TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *resolved_pos, struct SpriteFrameState *sprite);
+void position_carried_object_and_dispatch(struct TownObjectRecord *object, struct MovingCollider *collider,
+                                          ObjectPosition *resolved_pos, struct SpriteFrameState *sprite);
 
 /* orbit_and_spinning_meshes.c */
 void queue_half_and_full_scale_line_meshes(Fixed1616 target[3], ObjectPosition *position);

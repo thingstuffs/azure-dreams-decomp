@@ -50,7 +50,8 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
     dungeon_flags = dungeon_status->flags;
     limit_turn = 0;
     if ((dungeon_flags & TURN_ACTORS_DONE) || (s8)actor->creature.movement_queue_state >= 0) {
-        if (actor->creature.ai_mode >= FAMILIAR_SUPPORTS || try_begin_monster_front_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
+        if (actor->creature.ai_mode >= FAMILIAR_SUPPORTS ||
+            try_begin_monster_front_attack(body, position, sprite, actor) == MONSTER_ATTACK_REJECTED) {
             update_actor_status_and_mp(actor);
 
             return;
@@ -74,8 +75,9 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
             target_record = find_adjacent_actor(actor, sprite->tile_x, sprite->tile_y);
             if (target_record != NULL) {
                 target_sprite = NODE_HEADER(target_record)->sprite;
-                actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                    target_sprite->tile_x, target_sprite->tile_y, &body->action_state_flags);
+                actor->creature.facing =
+                    get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, target_sprite->tile_x,
+                                                         target_sprite->tile_y, &body->action_state_flags);
                 actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
@@ -88,20 +90,17 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                 random_turn = generate_random_value();
                 actor->creature.facing += (random_turn & DIRECTION_MASK) << DIRECTION_SHIFT;
             }
-        }
-        else {
+        } else {
             if (probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing) != NULL) {
                 actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
         }
-    }
-    else if (actor_flags & ACTOR_PLAYER_SIDE) {
+    } else if (actor_flags & ACTOR_PLAYER_SIDE) {
         if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
             if (!(actor_flags & ACTOR_PLAYER_AWARE)) {
                 select_actor_route_target(sprite, body->route_room, actor, &body->action_state_flags);
-            }
-            else {
+            } else {
                 u16 next_angle;
                 s32 direction = actor->creature.approach_direction;
                 s32 target_x;
@@ -110,37 +109,39 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                 direction &= DIRECTION_MASK;
                 target_x = reference_tile_object.tile_x + (u16)dir_step_x[direction];
                 target_y = reference_tile_object.tile_y + (u16)dir_step_y[direction];
-                if ((sprite->tile_x == (u16) target_x) && (sprite->tile_y == (u16) target_y)) {
+                if ((sprite->tile_x == (u16)target_x) && (sprite->tile_y == (u16)target_y)) {
                     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                     return;
                 }
                 next_angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, target_x,
-                    target_y, &body->action_state_flags);
+                                                                  target_y, &body->action_state_flags);
                 actor->creature.facing = next_angle;
                 if (check_directional_move_and_terrain(next_angle, sprite, actor, HEIGHT_STEP) <= MOVE_BLOCKED) {
-                    actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_x, reference_tile_object.tile_y, &body->action_state_flags);
+                    actor->creature.facing = get_rounded_facing_and_rounding_flag(
+                        sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y,
+                        &body->action_state_flags);
                 }
-                if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
-                    reference_tile_object.tile_y) != 0) {
+                if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y,
+                                                              reference_tile_object.tile_x,
+                                                              reference_tile_object.tile_y) != 0) {
                     limit_turn = 1;
                 }
             }
         }
-    }
-    else {
+    } else {
         s8 room_index = sprite->room_index;
         if ((room_index >= 0) && (dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
             select_actor_route_target(sprite, body->route_room, actor, &body->action_state_flags);
-        }
-        else {
+        } else {
             if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
-                target_record = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing);
+                target_record =
+                    probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing);
                 if (target_record != NULL) {
                     if (target_record->creature.state_flags & ACTOR_PLAYER_SIDE) {
                         if (get_actor_height_difference(target_record, actor) < PATH_STOP_DROP_LIMIT) {
-                            if (check_diagonal_side_height((actor->creature.facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x,
-                                sprite->tile_y, actor->creature.ground_height - HEIGHT_STEP) != 0) {
+                            if (check_diagonal_side_height((actor->creature.facing >> DIRECTION_SHIFT) & 0xFFFF,
+                                                           sprite->tile_x, sprite->tile_y,
+                                                           actor->creature.ground_height - HEIGHT_STEP) != 0) {
                                 actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                                 return;
                             }
@@ -150,14 +151,17 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
             }
             if (!(actor->creature.state_flags & ACTOR_PLAYER_AWARE)) {
                 select_actor_route_target(sprite, body->route_room, actor, &body->action_state_flags);
-            }
-            else {
-                actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-                    reference_tile_object.tile_x, reference_tile_object.tile_y, &body->action_state_flags);
-                if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
+            } else {
+                actor->creature.facing =
+                    get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
+                                                         reference_tile_object.tile_y, &body->action_state_flags);
+                if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y,
+                                                              reference_tile_object.tile_x,
+                                                              reference_tile_object.tile_y) != 0) {
                     if (get_actor_height_difference(primary_actor_record, actor) < PATH_STOP_DROP_LIMIT) {
-                        if (check_diagonal_side_height((actor->creature.facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x,
-                            sprite->tile_y, actor->creature.ground_height - HEIGHT_STEP) != 0) {
+                        if (check_diagonal_side_height((actor->creature.facing >> DIRECTION_SHIFT) & 0xFFFF,
+                                                       sprite->tile_x, sprite->tile_y,
+                                                       actor->creature.ground_height - HEIGHT_STEP) != 0) {
                             actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                             return;
                         }
@@ -174,8 +178,7 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
         if (body->action_state_flags & ACTION_FACING_ROUNDED_UP) {
             base_angle -= actor_turn_angle_offsets[turn_index];
             angle = base_angle;
-        }
-        else {
+        } else {
             base_angle += actor_turn_angle_offsets[turn_index];
             angle = base_angle;
         }
@@ -190,23 +193,27 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
             actor->creature.path_x[actor->creature.movement_queue_state & PATH_LENGTH_MASK] = sprite->tile_x;
             actor->creature.path_y[actor->creature.movement_queue_state & PATH_LENGTH_MASK] = sprite->tile_y;
             actor->creature.movement_queue_state++;
-            update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
-                ? (TILE_PLAYER_SIDE_COUNT_MASK) : (TILE_OTHER_SIDE_COUNT_MASK));
+            update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
+                                                  (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                                      ? (TILE_PLAYER_SIDE_COUNT_MASK)
+                                                      : (TILE_OTHER_SIDE_COUNT_MASK));
             direction = FACING_DIRECTION(actor->creature.facing);
             sprite->tile_x += dir_step_x[direction];
             sprite->tile_y += dir_step_y[direction];
-            set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
-                ? (TILE_PLAYER_SIDE_COUNT_MASK) : (TILE_OTHER_SIDE_COUNT_MASK));
+            set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
+                                             (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                                 ? (TILE_PLAYER_SIDE_COUNT_MASK)
+                                                 : (TILE_OTHER_SIDE_COUNT_MASK));
             break;
         }
         if (turn_index == 0) {
             if (reference_tile_object.tile_x != sprite->tile_x || reference_tile_object.tile_y != sprite->tile_y) {
-                if (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(
+                        actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
         }
-
     }
     if (turn_index >= DIRECTION_COUNT) {
         actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -225,9 +232,8 @@ void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFram
         return;
     }
     turn_index = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-        actor->creature.ground_height - HEIGHT_STEP);
+                                               actor->creature.ground_height - HEIGHT_STEP);
     if (turn_index < TERRAIN_NO_FLOOR) {
         actor->creature.ground_height = turn_index;
     }
-
 }

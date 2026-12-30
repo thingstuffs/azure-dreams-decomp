@@ -82,7 +82,8 @@ s16 try_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         body->action_id = ACTOR_STATE_ATTACK;
         facing = actor->creature.facing;
         actor->creature.accuracy = ACCURACY_NORMAL;
-        actor->creature.attack_bonus = 0; actor->creature.pending_turn_updates--;
+        actor->creature.attack_bonus = 0;
+        actor->creature.pending_turn_updates--;
         prepare_directional_attack(actor, sprite, facing, ATTACK_ADJACENT_TILE, NULL);
     }
 

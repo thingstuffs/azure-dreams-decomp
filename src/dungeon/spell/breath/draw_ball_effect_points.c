@@ -46,13 +46,19 @@ s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_posi
         if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
             tile->color.word = point->color;
             color_value = tile->color.c.r * point->brightness;
-            if (color_value < 0) { color_value += 255; }
+            if (color_value < 0) {
+                color_value += 255;
+            }
             tile->color.c.r = color_value >> 8;
             color_value = tile->color.c.g * point->brightness;
-            if (color_value < 0) { color_value += 255; }
+            if (color_value < 0) {
+                color_value += 255;
+            }
             tile->color.c.g = color_value >> 8;
             color_value = tile->color.c.b * point->brightness;
-            if (color_value < 0) { color_value += 255; }
+            if (color_value < 0) {
+                color_value += 255;
+            }
             tile->color.c.b = color_value >> 8;
             setlen(tile, GPU_TILE_1_LENGTH);
             tile->color.c.cd = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;

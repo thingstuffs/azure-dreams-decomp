@@ -18,7 +18,8 @@ struct SpriteFrameState;
 #include "dungeon/actor/motion.h"
 
 /* advance_actor_movement_to_tile.c */
-void walk_salaman_to_tile(ActorRecord *body, struct ObjectPosition *position, SpriteFrameState *sprite, struct ActorRecord *actor);
+void walk_salaman_to_tile(ActorRecord *body, struct ObjectPosition *position, SpriteFrameState *sprite,
+                          struct ActorRecord *actor);
 
 /* create_wall_of_fire_actor.c */
 void *spawn_wall_of_fire(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 height);
@@ -40,7 +41,8 @@ extern struct SpriteSourceEntry *salam_tile_actor_frames[8];
 extern const u8 salam_actor_name[11] __attribute__((aligned(4)));
 
 /* move_actor_to_destination_tile.c */
-void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void move_actor_to_destination_tile(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite,
+                                    ActorRecord *actor);
 
 /* Body of the status panel create_actor_status_panel attaches above an actor (alloc_list_node flags 0x12):
  * update_familiar_status_panel updates it and transform_linked_quad_batches draws it, reading the first two
@@ -68,11 +70,14 @@ typedef struct ActorStatusPanelNode {
 void update_familiar_status_panel(ActorStatusPanel *panel, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* update_position_history_and_shading.c */
-void update_position_history_and_shading(struct LinkedGraphicTrailBody *obj, ObjectPosition *position, SpriteFrameState *sprite);
+void update_position_history_and_shading(struct LinkedGraphicTrailBody *obj, ObjectPosition *position,
+                                         SpriteFrameState *sprite);
 
 void update_volcano_rock(ActorRecord *, ObjectPosition *, SpriteFrameState *);
-void update_wall_of_storm_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_wall_of_fire_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_wall_of_storm_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor);
+void update_wall_of_fire_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor);
 
 /* TransformSpellState.kind and the other wall spells supply the side argument to the wall constructors. */
 enum WallSpawnKind {

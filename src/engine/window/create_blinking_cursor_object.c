@@ -13,13 +13,14 @@
 #include "slus/window_node_list_data.h"
 
 /* Creates a window's blinking cursor, prepares its three textures and links it to the script controller. */
-void create_blinking_cursor_object(struct ObjectNodeHeader *node_addr, WindowModel *model, WindowOverlayBody *overlay, s16 child_index, s32 variant_offset,
-    struct ScriptController *owner) {
+void create_blinking_cursor_object(struct ObjectNodeHeader *node_addr, WindowModel *model, WindowOverlayBody *overlay,
+                                   s16 child_index, s32 variant_offset, struct ScriptController *owner) {
     WindowCursorBody *cursor;
     SpriteFrameState *display;
     ObjectNodeHeader *node;
 
-    node = init_runtime_node_storage(NODE_WITH_PLAIN_SPRITE, node_addr, SCENE_NODE_WORDS, &window_node_list_storage.task.header.next);
+    node = init_runtime_node_storage(NODE_WITH_PLAIN_SPRITE, node_addr, SCENE_NODE_WORDS,
+                                     &window_node_list_storage.task.header.next);
     node->update_callback = &update_blinking_cursor_with_bright_idle;
     register_node(node, &draw_linked_sprite_nodes);
     cursor = NODE_BODY(node);
@@ -36,9 +37,12 @@ void create_blinking_cursor_object(struct ObjectNodeHeader *node_addr, WindowMod
     cursor->head.draw.render.draw_callback = NULL;
     prepend_embedded_object_node(owner, &cursor->head);
     display->color.word = COLOR_BRIGHT_GRAY;
-    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, &blinking_cursor_texture_template_0, &blinking_cursor_texture_descriptor_0.part);
-    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, &blinking_cursor_texture_template_1, &blinking_cursor_texture_descriptor_1.part);
-    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, &blinking_cursor_texture_template_2, &blinking_cursor_texture_descriptor_2.part);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, &blinking_cursor_texture_template_0,
+                                              &blinking_cursor_texture_descriptor_0.part);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, &blinking_cursor_texture_template_1,
+                                              &blinking_cursor_texture_descriptor_1.part);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, &blinking_cursor_texture_template_2,
+                                              &blinking_cursor_texture_descriptor_2.part);
     display->source = &blinking_cursor_texture_descriptor_1.part;
     display->frame_entry = NULL;
     display->frame_index = 0;

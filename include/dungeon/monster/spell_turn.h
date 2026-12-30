@@ -36,7 +36,7 @@ static __inline__ ActorAbility *spell_slot(ActorRecord *actor, s32 action) {
     case TURN_ACTION_ABILITY_3: return &actor->creature.abilities[2];
     case TURN_ACTION_ABILITY_2: return &actor->creature.abilities[1];
     case TURN_ACTION_ABILITY_1: return &actor->creature.abilities[0];
-    default:                    return NULL;
+    default: return NULL;
     }
 }
 
@@ -129,7 +129,7 @@ static __inline__ void start_pose_with_sound(SpriteFrameState *sprite) {
 /* Go to the next phase only if the effect starts. The linked effect requests the cast
  * sound only if its node is allocated. */
 static __inline__ void cast_with_linked_effect_and_advance(ActorRecord *body, ActorRecord *actor,
-                                                   ActorAbility *ability, s16 combined) {
+                                                           ActorAbility *ability, s16 combined) {
     if (!try_start_spell_effect(body, actor, ability, combined)) {
         return;
     }
@@ -144,8 +144,8 @@ static __inline__ void show_spell_rows(SVECTOR *origin, ActorAbility *ability) {
 
 /* Go to the next phase only if the effect starts, else try again on the next tick. */
 static __inline__ void cast_with_rows_and_advance(ActorRecord *body, ObjectPosition *position,
-                                                      SpriteFrameState *sprite, ActorRecord *actor,
-                                                      ActorAbility *ability, s16 combined) {
+                                                  SpriteFrameState *sprite, ActorRecord *actor,
+                                                  ActorAbility *ability, s16 combined) {
     SVECTOR cast_origin;
 
     cast_origin.vx = position->x.w.i;
@@ -194,7 +194,7 @@ static __inline__ void resume_pose_and_advance(ActorRecord *body, SpriteFrameSta
 }
 
 static __inline__ void resume_pose_with_sound_and_advance(ActorRecord *body,
-                                                           SpriteFrameState *sprite) {
+                                                          SpriteFrameState *sprite) {
     resume_pose_and_advance(body, sprite);
     play_sound_if_enabled(AUDIO_SPELL_CAST);
 }

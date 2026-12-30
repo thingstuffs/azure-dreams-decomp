@@ -41,7 +41,7 @@ void update_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
         body->action_timer = ticks_left;
         facing_frames = sprite->frameTable;
         select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(actor->creature.facing)],
-            0);
+                            0);
         body->action_phase++;
         return;
     case ACTOR_LONG_ATTACK_STRIKE:

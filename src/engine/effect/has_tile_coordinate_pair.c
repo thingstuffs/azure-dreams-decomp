@@ -15,4 +15,4 @@ s16 has_tile_coordinate_pair(u16 tile_x, u16 tile_y) {
     }
     return 0;
 }
-TileCoordinateRecord * tile_coordinate_records = NULL;
+TileCoordinateRecord *tile_coordinate_records = NULL;

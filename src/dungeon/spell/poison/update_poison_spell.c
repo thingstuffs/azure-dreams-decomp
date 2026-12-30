@@ -50,7 +50,8 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *position,
     s32 state;
 
     state = ctrl->spell.phase;
-    caster = ctrl->spell.caster; ctrl->timer++;
+    caster = ctrl->spell.caster;
+    ctrl->timer++;
     switch (state) {
     case SPIRAL_SPELL_BEGIN:
         ctrl->timer = 0;
@@ -133,15 +134,15 @@ void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *position,
                 s32 direction_2;
 
                 if (is_next_tile_blocked_or_without_floor(tile_origin(cell_x), tile_origin(cell_y),
-                                       caster->creature.ground_height,
-                                       ctrl->direction << DIRECTION_SHIFT) != 0) {
+                                                          caster->creature.ground_height,
+                                                          ctrl->direction << DIRECTION_SHIFT) != 0) {
                     break;
                 }
 
                 direction = ctrl->direction;
                 floor_height = sample_terrain_surface_height(tile_center(cell_x + dir_step_x[direction]),
-                    tile_center(cell_y + dir_step_y[direction]),
-                                             caster->creature.ground_height - HEIGHT_STEP);
+                                                             tile_center(cell_y + dir_step_y[direction]),
+                                                             caster->creature.ground_height - HEIGHT_STEP);
                 if (floor_height > TERRAIN_NO_FLOOR) {
                     break;
                 }

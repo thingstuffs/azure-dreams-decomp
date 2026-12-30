@@ -109,7 +109,7 @@ s32 display_text_with_fullwidth_adjustment(s8 *text) {
         }
         if ((u8)cursor[0] == FULLWIDTH_ALNUM_LEAD) {
             trail_byte = cursor[1];
-            if ((u32) ((trail_byte + 0x7F) & 0xFF) < 0x1AU) {
+            if ((u32)((trail_byte + 0x7F) & 0xFF) < 0x1AU) {
                 cursor[1] = trail_byte - FULLWIDTH_CASE_DELTA;
             }
         }
@@ -136,7 +136,8 @@ s16 find_ability_slot_by_group(ActorRecord *actor, s16 ability_id) {
 
 /* Fades and pulses the effect and flashes the target's sprite; when the fade ends, puts that sprite back to
  * neutral color and removes the effect. */
-void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition *unused_position,
+                                      SpriteFrameState *sprite) {
     s32 fade_step;
     s32 brightness;
     s32 pulse_scale;
@@ -238,7 +239,8 @@ enum FloorLabelPhase {
 };
 
 /* Interpolate effect values, hold briefly, then fade the colors and mark completion. */
-void update_effect_position_and_scale_transition(FloorLabelTransitionBody *transition, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_effect_position_and_scale_transition(FloorLabelTransitionBody *transition, ObjectPosition *position,
+                                                 SpriteFrameState *sprite) {
     s16 divisor;
     s16 state;
     u16 scale_x;
@@ -265,7 +267,8 @@ void update_effect_position_and_scale_transition(FloorLabelTransitionBody *trans
 
         transition->ticks_left--;
         if (transition->ticks_left <= 0) {
-            transition->ticks_left = 32; transition->phase++;
+            transition->ticks_left = 32;
+            transition->phase++;
         }
     } else {
         sprite->color.c.b -= sprite->color.c.b / transition->ticks_left;
@@ -375,8 +378,8 @@ void apply_poison_damage(ActorRecord *entity, ObjectPosition *effect_pos) {
             if (!(NODE_HEADER(entity)->sprite->flags & SPRITE_OFFSCREEN)) {
                 create_actor_value_popup(POPUP_NUMBER | POPUP_PALETTE_DAMAGE, entity, damage, POPUP_FADE_OUT);
                 entity->creature.hp_delta -= damage;
-                spawn_randomized_particle_burst(effect_pos->x.w.i, effect_pos->y.w.i, effect_pos->z.w.i - 8, POISON_PARTICLE_RGB, BLEND_ADD,
-                    BURST_SOUND_ON);
+                spawn_randomized_particle_burst(effect_pos->x.w.i, effect_pos->y.w.i, effect_pos->z.w.i - 8,
+                                                POISON_PARTICLE_RGB, BLEND_ADD, BURST_SOUND_ON);
                 return;
             }
             entity->creature.hp -= damage;
@@ -394,16 +397,17 @@ void place_actor_item(ActorRecord *actor, struct DungeonItemEntry *item) {
 
     position = NODE_HEADER(actor)->position;
     place_item_at_valid_floor_position((u16)position->x.w.i >> TILE_SHIFT,
-                  (u16)position->y.w.i >> TILE_SHIFT,
-                  position->z.w.i,
-                  get_item_icon(item->kind, item->subtype), item);
+                                       (u16)position->y.w.i >> TILE_SHIFT,
+                                       position->z.w.i,
+                                       get_item_icon(item->kind, item->subtype), item);
     play_sound_if_enabled(AUDIO_PUT_DOWN);
     clear_item_slot(item);
     g_dungeon_status.activity_counts.parts.pending_action_count--;
 }
 
 /* Advance a rectangle's right edge toward 320 and queue it for rendering. */
-s32 draw_expanding_screen_rectangle(ExpandingScreenRectangleBody *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+s32 draw_expanding_screen_rectangle(ExpandingScreenRectangleBody *body, ObjectPosition *unused_position,
+                                    SpriteFrameState *unused_sprite) {
     s16 frames_left;
     DisplayFlatPacket *quad;
     DR_MODE *draw_mode;
@@ -490,7 +494,8 @@ void update_timed_intensity_ramp(GrayscaleRampBody *ramp) {
 #include "shared/gpu_packets.h"
 
 /* Queue the full-screen grayscale quad and its draw mode at ordering table slot 16 plus the supplied index. */
-s32 draw_fullscreen_grayscale_quad(GrayscaleRampBody *ramp, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+s32 draw_fullscreen_grayscale_quad(GrayscaleRampBody *ramp, ObjectPosition *unused_position,
+                                   SpriteFrameState *unused_sprite) {
     GpuContext *arena;
     DR_MODE *draw_mode;
     DisplayFlatPacket *quad;
@@ -543,13 +548,15 @@ void show_item_feeding_or_hit_message(struct ActorRecord *entity, struct Dungeon
 
     message = get_unused_text_buffer();
     if ((s16)message_kind == ITEM_ACTION_ON_FAMILIAR) {
-        clear_byte_and_advance(append_sixteen_frame_wait(expand_text_control_codes(fullwidth_period,
-            append_entity_display_text(entity, expand_text_control_codes(dungeon_item_fed_first_infix_message,
-                append_item_name_with_value(item, message))))));
+        clear_byte_and_advance(append_sixteen_frame_wait(expand_text_control_codes(
+            fullwidth_period, append_entity_display_text(
+                                  entity, expand_text_control_codes(dungeon_item_fed_first_infix_message,
+                                                                    append_item_name_with_value(item, message))))));
     } else {
-        clear_byte_and_advance(append_sixteen_frame_wait(expand_text_control_codes(fullwidth_period,
-            append_entity_display_text(entity, expand_text_control_codes(dungeon_item_hits_infix_message,
-                append_item_name_with_value(item, message))))));
+        clear_byte_and_advance(append_sixteen_frame_wait(expand_text_control_codes(
+            fullwidth_period, append_entity_display_text(
+                                  entity, expand_text_control_codes(dungeon_item_hits_infix_message,
+                                                                    append_item_name_with_value(item, message))))));
     }
     display_text_with_fullwidth_adjustment(message);
 }
@@ -564,8 +571,9 @@ void display_actor_item_status_message(struct ActorRecord *actor, struct Dungeon
     text_end = append_item_name_with_value(item, text_cursor = get_unused_text_buffer());
     message_start = text_cursor;
     text_cursor = text_end;
-    clear_byte_and_advance(append_sixteen_frame_wait(expand_text_control_codes(fullwidth_period,
-        append_entity_display_text(actor, expand_text_control_codes(dungeon_item_fed_second_infix_message, text_cursor)))));
+    clear_byte_and_advance(append_sixteen_frame_wait(expand_text_control_codes(
+        fullwidth_period, append_entity_display_text(
+                              actor, expand_text_control_codes(dungeon_item_fed_second_infix_message, text_cursor)))));
     display_text_with_fullwidth_adjustment(message_start);
 }
 
@@ -679,8 +687,8 @@ s32 set_music_hold_for_floor_change(void) {
     mode = state->dungeon_mode_state;
     scene_music_hold = SCENE_MUSIC_FREE;
     if (mode == DUNGEON_MODE_FIRST_VISIT || (mode == DUNGEON_MODE_STORY &&
-        (dungeon_floor = state->dungeon_floor,
-         dungeon_floor / 5 == (dungeon_floor + 1) / 5))) {
+                                             (dungeon_floor = state->dungeon_floor,
+                                              dungeon_floor / 5 == (dungeon_floor + 1) / 5))) {
         scene_music_hold = SCENE_MUSIC_HOLD;
         return 1;
     }
@@ -948,8 +956,8 @@ s16 count_floor_items_at_tile(s16 tile_x, s16 tile_y) {
     item_position = dungeon_ground_item_positions;
     ground_item = dungeon_ground_items;
     do {
-        if ((ground_item->kind != ITEM_KIND_NONE) && (item_position->x == match_x)
-            && (item_position->y == match_y)) {
+        if ((ground_item->kind != ITEM_KIND_NONE) && (item_position->x == match_x) &&
+            (item_position->y == match_y)) {
             match_count += 1;
         }
         item_position++;

@@ -47,24 +47,23 @@ void update_tako_minigame(TakoMinigameState *minigame) {
         init_global_player_object();
         minigame->state = TAKO_GAME_WAIT_TARGETS;
         /* Fall through to the camera phase. */
-    case TAKO_GAME_WAIT_TARGETS:
-        {
-            TakoChildNode *first_object;
-            u16 round_delay;
+    case TAKO_GAME_WAIT_TARGETS: {
+        TakoChildNode *first_object;
+        u16 round_delay;
 
-            game_work->view.view_offset.parts.vx +=
-                (-128 - game_work->view.view_offset.parts.vx) >> 1;
-            first_object = minigame->targets[0];
-            if (first_object->body.state != TAKO_TARGET_READY) {
-                break;
-            }
-            game_work->view.view_offset.parts.vx = -128;
-            minigame->press_ticks = 0;
-            round_delay = tako_target_timing_table[minigame->timing_pattern][minigame->round].delay;
-            minigame->state = TAKO_GAME_ROUNDS;
-            minigame->timer = round_delay;
+        game_work->view.view_offset.parts.vx +=
+            (-128 - game_work->view.view_offset.parts.vx) >> 1;
+        first_object = minigame->targets[0];
+        if (first_object->body.state != TAKO_TARGET_READY) {
             break;
         }
+        game_work->view.view_offset.parts.vx = -128;
+        minigame->press_ticks = 0;
+        round_delay = tako_target_timing_table[minigame->timing_pattern][minigame->round].delay;
+        minigame->state = TAKO_GAME_ROUNDS;
+        minigame->timer = round_delay;
+        break;
+    }
 
     case TAKO_GAME_ROUNDS:
         town_player_record.facing = ANGLE_QUARTER_TURN;
@@ -141,11 +140,11 @@ void update_tako_minigame(TakoMinigameState *minigame) {
             reference_tile_object.color.c.r = reference_tile_object.color.c.b;
             for (loop_index = 7; loop_index >= 0; loop_index--) {
                 particle_x = view_reference_entity.x.v +
-                    (((rand() & 0x3F) - 0x20) << 16);
+                             (((rand() & 0x3F) - 0x20) << 16);
                 create_tinted_animated_particle(TAKO_RISING_PARTICLE_COLOR, particle_x,
-                              view_reference_entity.y.v +
-                              (((rand() & 0x3F) - 0x20) << 16),
-                              0);
+                                                view_reference_entity.y.v +
+                                                    (((rand() & 0x3F) - 0x20) << 16),
+                                                0);
             }
         }
         if (minigame->flags & TAKO_GAME_TARGET_ALIVE) {
@@ -159,32 +158,30 @@ void update_tako_minigame(TakoMinigameState *minigame) {
         minigame->flags |= TAKO_GAME_OVER;
         break;
 
-    case TAKO_GAME_RESULT:
-        {
-            s16 best_score;
+    case TAKO_GAME_RESULT: {
+        s16 best_score;
 
-            tw_sd_sq_ld_call(TOWN_SEQUENCE_AFTER_GAME, AUDIO_PLAY_SEQUENCE);
-            stop_player_and_return_to_standing();
-            best_score = GAME_STATE->tako_best_score;
-            GAME_STATE->tako_best_score = best_score;
-            if (best_score < minigame->score) {
-                sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, DISC_TOWN_SOUND, TOWN_SOUND_RECORD_FROM,
-                                            TOWN_SOUND_RECORD_TO);
-                SD_Call(AUDIO_PLAY_CD_CUE);
-                GAME_STATE->tako_best_score = minigame->score;
-                set_resident_bit(F_sbs42_pad12); /* a new best score */
-            } else {
-                sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, DISC_TOWN_SOUND, TOWN_SOUND_NO_RECORD_FROM,
-                                            TOWN_SOUND_NO_RECORD_TO);
-                SD_Call(AUDIO_PLAY_CD_CUE);
-                clear_resident_bit(F_sbs42_pad12);
-            }
-            clear_alternate_texture_regions(TEXTURE_CLEAR_TAKO);
-            reference_tile_object.color.word = COLOR_NEUTRAL;
-            NODE_MARK_REMOVE(minigame);
-            break;
+        tw_sd_sq_ld_call(TOWN_SEQUENCE_AFTER_GAME, AUDIO_PLAY_SEQUENCE);
+        stop_player_and_return_to_standing();
+        best_score = GAME_STATE->tako_best_score;
+        GAME_STATE->tako_best_score = best_score;
+        if (best_score < minigame->score) {
+            sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, DISC_TOWN_SOUND, TOWN_SOUND_RECORD_FROM,
+                                        TOWN_SOUND_RECORD_TO);
+            SD_Call(AUDIO_PLAY_CD_CUE);
+            GAME_STATE->tako_best_score = minigame->score;
+            set_resident_bit(F_sbs42_pad12); /* a new best score */
+        } else {
+            sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, DISC_TOWN_SOUND, TOWN_SOUND_NO_RECORD_FROM,
+                                        TOWN_SOUND_NO_RECORD_TO);
+            SD_Call(AUDIO_PLAY_CD_CUE);
+            clear_resident_bit(F_sbs42_pad12);
         }
-
+        clear_alternate_texture_regions(TEXTURE_CLEAR_TAKO);
+        reference_tile_object.color.word = COLOR_NEUTRAL;
+        NODE_MARK_REMOVE(minigame);
+        break;
+    }
     }
     minigame->flags &= ~(TAKO_GAME_TARGET_ALIVE | TAKO_GAME_SHOT_ALIVE);
 }

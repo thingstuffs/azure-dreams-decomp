@@ -18,8 +18,7 @@ void update_raised_player_move_to_target(TownPlayerRecord *player, ObjectPositio
     steps_left = --player->timer;
     if (steps_left > 0) {
         current_x = position->x.v;
-        position->x.v = current_x + (((player->target_x << 16)
-            - current_x) / steps_left);
+        position->x.v = current_x + (((player->target_x << 16) - current_x) / steps_left);
         target_y = player->target_y;
         current_y = position->y.v;
         remaining = player->timer;

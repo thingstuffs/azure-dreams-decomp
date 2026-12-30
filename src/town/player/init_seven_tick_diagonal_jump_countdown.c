@@ -11,7 +11,8 @@
 
 /* Stops the town player, shows short_record_action_direction_frames and launches the player after 7 ticks.
  */
-void init_seven_tick_diagonal_jump_countdown(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void init_seven_tick_diagonal_jump_countdown(TownPlayerRecord *player, ObjectPosition *position,
+                                             struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(short_record_action_direction_frames, player, sprite);
     town_action_reset_byte[0] = 0;
     player->sub_callback = &tick_countdown_and_initialize_object;

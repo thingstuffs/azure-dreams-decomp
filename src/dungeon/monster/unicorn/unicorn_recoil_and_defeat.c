@@ -177,5 +177,4 @@ void update_unicorn_defeat(ActorRecord *body, ObjectPosition *position, SpriteFr
     update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
     unlink_entity_node(actor);
     NODE_MARK_REMOVE(actor);
-
 }

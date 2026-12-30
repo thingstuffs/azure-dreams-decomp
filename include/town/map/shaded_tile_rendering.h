@@ -34,7 +34,9 @@ typedef struct ShadedTileScratch {
 /* UNION: set_texture_quad_32_uv stores the two coordinates of a corner as bytes, draw_shaded_map_tiles copies
  * the pair into the packet as a halfword. */
 typedef union MapTileCorner {
-    struct { u8 u, v; } bytes;
+    struct {
+        u8 u, v;
+    } bytes;
     u16 uv;
 } MapTileCorner;
 
@@ -49,7 +51,10 @@ typedef struct MapTileTextureCoords {
 
 /* UNION: draw_shaded_map_tiles uses the scratchpad base both as an address to OR offsets into and as a
  * record pointer; casts do not match. */
-typedef union { ShadedTileScratch *ptr; u32 address; } ScratchAddress;
+typedef union {
+    ShadedTileScratch *ptr;
+    u32 address;
+} ScratchAddress;
 
 typedef struct MapQuadScratch {
     s32 color;

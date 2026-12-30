@@ -9,7 +9,8 @@
 
 /* Burst particle update: in phase 0 it grows and brightens as it nears its target, in phase 1 it flies, slows and
  * fades; after either it is removed. */
-void update_effect_motion_size_and_brightness(TownBurstParticleBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_effect_motion_size_and_brightness(TownBurstParticleBody *body, ObjectPosition *position,
+                                              SpriteFrameState *sprite) {
     s32 fade_end_state;
     s32 grow_end_state;
     u16 size;
@@ -41,7 +42,7 @@ void update_effect_motion_size_and_brightness(TownBurstParticleBody *body, Objec
         motion->velocity_z.v -= motion->velocity_z.v >> 3;
         sprite->color.word += 0xFFF7F7F8;
         fade_end_state = BURST_PARTICLE_REMOVE;
-        if ((u8) sprite->color.word == 0) {
+        if ((u8)sprite->color.word == 0) {
             body->phase = fade_end_state;
             return;
         }

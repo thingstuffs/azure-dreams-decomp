@@ -40,7 +40,10 @@ void animate_orbiting_effect_particle(OrbitingParticleBody *body, ObjectPosition
     switch (stage) {
     case ORBIT_PARTICLE_TWEEN:
         old_brightness = sprite->color.c.b;
-        brightness = old_brightness + (((body->flickering != ORBIT_PARTICLE_STEADY ? 0xf0 : ORBIT_PARTICLE_STEADY_LEVEL) - old_brightness) / body->ticks_left);
+        brightness =
+            old_brightness +
+            (((body->flickering != ORBIT_PARTICLE_STEADY ? 0xf0 : ORBIT_PARTICLE_STEADY_LEVEL) - old_brightness) /
+             body->ticks_left);
         old_scale = sprite->scale_y;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
         scale = old_scale + (((body->flickering != ORBIT_PARTICLE_STEADY ? 0x100 : 0x400) - old_scale) /

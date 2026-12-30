@@ -10,7 +10,8 @@
 #include "town/data.h"
 /* Makes mia_sparkling_glasses_animation_entries the person's animations, clears its slot's motion ID and applies the
  * setup. */
-void replace_object_entry_and_apply_setup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+void replace_object_entry_and_apply_setup(TownObjectRecord *object, ObjectPosition *position,
+                                          SpriteFrameState *sprite) {
     object->descriptor->entries[1] = mia_sparkling_glasses_animation_entries;
     object_index_slots[object->slot].motion_id = 0;
     reset_person_animation_and_script_handler(object, position, sprite);

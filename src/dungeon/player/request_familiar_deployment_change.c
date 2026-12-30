@@ -16,7 +16,8 @@
 
 /* Ask to call out or recall the familiar of a collar: return 1, mostly with the reason shown, if refused, else start
  * the change and return 0. */
-s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *position, SpriteFrameState *display, DungeonItemEntry *item, s32 slot) {
+s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *position, SpriteFrameState *display,
+                                       DungeonItemEntry *item, s32 slot) {
     PlayerRecord *player = actor_arg;
     s16 target_x;
     s16 target_y;
@@ -34,7 +35,8 @@ s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *
             return 1;
         }
         if (player->familiar_items[player->actor.creature.action_param] == item) {
-            if (!(player->actor.tail.player.familiars[player->actor.creature.action_param]->creature.state_flags & ACTOR_PLAYER_AWARE)) {
+            if (!(player->actor.tail.player.familiars[player->actor.creature.action_param]->creature.state_flags &
+                  ACTOR_PLAYER_AWARE)) {
                 /* Format the selected outcome, then terminate the message. */
                 msg = get_unused_text_buffer();
                 text = expand_text_control_codes(dungeon_familiar_lost_request_first_lead_message, msg);
@@ -54,7 +56,8 @@ s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *
                 player->actor.creature.target = NULL;
             }
         } else {
-            result_or_familiar_index = check_familiar_deployment_placement(player, position, display, &target_x, &target_y, item);
+            result_or_familiar_index =
+                check_familiar_deployment_placement(player, position, display, &target_x, &target_y, item);
             if (result_or_familiar_index != 0) {
                 msg = get_unused_text_buffer();
                 if (result_or_familiar_index == 1) {

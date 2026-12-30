@@ -48,7 +48,8 @@ struct ObjectNodeHeader;
  * flags and pending experience. */
 void advance_actor_turn_fraction(ActorRecord *entity) {
     entity->creature.movement_queue_state = PATH_CHOICE_OPEN;
-    *(u16 *)&entity->creature.turn_fraction += (entity->creature.turn_speed * g_dungeon_status.turn_scale) >> TURN_SCALE_FRACTION_BITS;
+    *(u16 *)&entity->creature.turn_fraction +=
+        (entity->creature.turn_speed * g_dungeon_status.turn_scale) >> TURN_SCALE_FRACTION_BITS;
     entity->creature.pending_experience_low = 0;
     entity->creature.pending_experience_high = 0;
     entity->creature.state_flags &= ~ACTOR_TURN_ORDER_DONE;
@@ -211,7 +212,7 @@ void set_tile_flags_or_count_occupant(s16 x, s16 y, u16 update_mask) {
         new_flags = cell->flags | update_mask;
     } else {
         cycled_flags = ((cell->flags & update_mask) + (update_mask & TILE_OCCUPANT_COUNT_UNITS)) &
-            TILE_OCCUPANT_COUNT_MASK;
+                       TILE_OCCUPANT_COUNT_MASK;
         cell->flags &= ~update_mask;
         if (cycled_flags == 0) {
             if (update_mask == TILE_PLAYER_SIDE_COUNT_MASK) {
@@ -329,7 +330,7 @@ s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height
                                                     &tile_flags) != CELL_KIND_EMPTY) {
                 dir = (saved_dir + side) & DIRECTION_MASK;
                 if (sample_terrain_surface_height(tile_center(x) + direction_x_offsets[dir],
-                    tile_center(y) + direction_y_offsets[dir], h) > TERRAIN_NO_FLOOR) {
+                                                  tile_center(y) + direction_y_offsets[dir], h) > TERRAIN_NO_FLOOR) {
                     break;
                 }
             }
@@ -342,7 +343,8 @@ s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height
 }
 
 /* Checks movement clearance and classifies the destination height relative to the actor. */
-s16 check_movement_clearance_and_height(s16 move_angle, SpriteFrameState *sprite, ActorRecord *actor, s16 height_offset) {
+s16 check_movement_clearance_and_height(s16 move_angle, SpriteFrameState *sprite, ActorRecord *actor,
+                                        s16 height_offset) {
     s16 sampled_height;
     u16 *x_table;
     u16 cell_flags;
@@ -369,7 +371,7 @@ s16 check_movement_clearance_and_height(s16 move_angle, SpriteFrameState *sprite
     y_base = y_shifted + TILE_SIZE / 2;
 
     if (check_diagonal_side_height(direction, x_base >> TILE_SHIFT, y_base >> TILE_SHIFT,
-                       height - height_offset) != 0) {
+                                   height - height_offset) != 0) {
 
         flags_out = &cell_flags;
         x_table = direction_x_offsets;
@@ -410,13 +412,13 @@ s16 check_movement_clearance_and_height(s16 move_angle, SpriteFrameState *sprite
             y_coord = y_pos & 0xFFFF;
             sampled_height = sample_terrain_surface_height(x_coord, y_coord, height - height_offset);
             if (find_eligible_actor_at_tile_and_height(actor, x_pos >> TILE_SHIFT, y_coord >> TILE_SHIFT,
-                              sampled_height)) {
+                                                       sampled_height)) {
                 move_result = MOVE_OCCUPIED;
                 return move_result;
             }
         } else {
             sampled_height = sample_terrain_surface_height(x_pos, y_pos,
-                                   height - height_offset);
+                                                           height - height_offset);
         }
 
         shifted_height = sampled_height << 16;
@@ -509,14 +511,14 @@ s16 check_directional_move_and_terrain(s16 move_angle, SpriteFrameState *sprite,
                     y_or_direction = (s16)center_y >> TILE_SHIFT;
                     coord_or_height = (s16)(height - height_offset);
                     clearance_result = clearance_word_coords(direction_copy, query_tile_x, y_or_direction,
-                                           coord_or_height);
+                                                             coord_or_height);
                     if (clearance_result != 0) {
                         y_or_direction = direction;
                         cell_flags_out = &cell_flags;
                         target_x = direction_x_offsets[direction] + center_x;
                         tile_or_world_y = direction_y_offsets[direction] + center_y;
                         get_offset_map_cell_value_and_flags(sprite->tile_x, sprite->tile_y,
-                                     y_or_direction, cell_flags_out);
+                                                            y_or_direction, cell_flags_out);
                         if ((cell_flags & (TILE_BLOCKED | TILE_HOLY_BEAM)) != 0) {
                             clearance_result = MOVE_BLOCKED;
                             return MOVE_BLOCKED;
@@ -526,11 +528,11 @@ s16 check_directional_move_and_terrain(s16 move_angle, SpriteFrameState *sprite,
                         return MOVE_BLOCKED;
                     }
                     if (!((sprite->room_index >= 0) ||
-                        (room_index = find_active_room_at_tile((sprite->tile_x + (u16)*x_step) & 0xFFFF,
-                                                       (sprite->tile_y + (u16)*y_step) & 0xFFFF),
-                         (room_index < 0)) ||
-                        !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM) ||
-                        (clearance_result = MOVE_BLOCKED, ((body->creature.state_flags & ACTOR_PLAYER_SIDE) != 0)))) {
+                          (room_index = find_active_room_at_tile((sprite->tile_x + (u16)*x_step) & 0xFFFF,
+                                                                 (sprite->tile_y + (u16)*y_step) & 0xFFFF),
+                           (room_index < 0)) ||
+                          !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM) ||
+                          (clearance_result = MOVE_BLOCKED, ((body->creature.state_flags & ACTOR_PLAYER_SIDE) != 0)))) {
                         return MOVE_BLOCKED;
                     }
                     if (cell_flags & TILE_OCCUPANT_COUNT_MASK) {
@@ -549,7 +551,8 @@ s16 check_directional_move_and_terrain(s16 move_angle, SpriteFrameState *sprite,
                             if (target_height > TERRAIN_NO_FLOOR) {
                                 target_height = body->creature.ground_height;
                             }
-                            if (find_eligible_actor_at_tile_and_height(body, query_tile_x, y_or_direction, target_height) != NULL) {
+                            if (find_eligible_actor_at_tile_and_height(body, query_tile_x, y_or_direction,
+                                                                       target_height) != NULL) {
                                 return MOVE_OCCUPIED;
                             }
                         } else {
@@ -578,8 +581,8 @@ s16 check_directional_move_and_terrain(s16 move_angle, SpriteFrameState *sprite,
 }
 
 /* Checks the adjacent tile and classifies its height relative to the source height. */
-s16 classify_adjacent_tile_height(u32 direction_bits, ObjectPosition *position, SpriteFrameState *sprite, u32 source_height,
-    s32 height_offset) {
+s16 classify_adjacent_tile_height(u32 direction_bits, ObjectPosition *position, SpriteFrameState *sprite,
+                                  u32 source_height, s32 height_offset) {
     u16 tile_flags;
     s16 target_height;
     s16 initial_height;
@@ -621,12 +624,17 @@ s16 classify_adjacent_tile_height(u32 direction_bits, ObjectPosition *position, 
         target_height = sample_terrain_surface_height(wrapped_x, wrapped_y, target_height);
         x = wrapped_x;
         y = wrapped_y;
-        occupant = find_eligible_actor_at_tile_and_height(primary_actor_record, x >> TILE_SHIFT, y >> TILE_SHIFT, target_height);
+        occupant = find_eligible_actor_at_tile_and_height(primary_actor_record, x >> TILE_SHIFT, y >> TILE_SHIFT,
+                                                          target_height);
         if (occupant != NULL) {
             if (occupant->creature.state_flags & ACTOR_PLAYER_SIDE) {
-                if (!(occupant->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP | ACTOR_CONFUSED))) {
+                if (!(occupant->creature.state_flags &
+                      (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP | ACTOR_CONFUSED))) {
                     if (!(occupant->creature.property_flags & ACTOR_CHARGED)) {
-                        if (*(s16 *)&occupant->creature.turn_fraction + ((occupant->creature.turn_speed * g_dungeon_status.turn_scale) >> TURN_SCALE_FRACTION_BITS) < 0x100) {
+                        if (*(s16 *)&occupant->creature.turn_fraction +
+                                ((occupant->creature.turn_speed * g_dungeon_status.turn_scale) >>
+                                 TURN_SCALE_FRACTION_BITS) <
+                            0x100) {
                             return STEP_OCCUPIED;
                         }
                     } else {
@@ -663,7 +671,7 @@ typedef unsigned long uptr;
 
 /* Checks the facing cell for valid terrain flags and an acceptable height. */
 s16 can_push_adjacent_actor(ActorRecord *pusher, ActorRecord *actor, s16 tile_x, s16 tile_y,
-    s16 initial_height) {
+                            s16 initial_height) {
     DungeonGenerationCell *map;
     MapGrid *map_state;
     s16 height;
@@ -700,7 +708,8 @@ s16 can_push_adjacent_actor(ActorRecord *pusher, ActorRecord *actor, s16 tile_x,
 
 /* Returns how many tiles a throw travels: to an occupied tile, short of an obstacle, or max_steps + 1. May set up a
  * Barong's catch. */
-s32 measure_distance_and_check_barong_catch(u32 direction_flags, ObjectPosition *origin, SpriteFrameState *sprite, u16 max_steps) {
+s32 measure_distance_and_check_barong_catch(u32 direction_flags, ObjectPosition *origin, SpriteFrameState *sprite,
+                                            u16 max_steps) {
     u16 tile_flags;
     s32 direction_index;
     s32 direction;
@@ -723,7 +732,7 @@ s32 measure_distance_and_check_barong_catch(u32 direction_flags, ObjectPosition 
         direction = direction_index;
         do {
             if (is_map_coordinate_out_of_bounds(tile_x, tile_y) != 0) {
-                return (s16) (step - 1);
+                return (s16)(step - 1);
             }
             if (get_offset_map_cell_value_and_flags(tile_x, tile_y, direction, &tile_flags) != CELL_KIND_EMPTY) {
                 tile_x += (u16)dir_step_x[direction];
@@ -732,7 +741,8 @@ s32 measure_distance_and_check_barong_catch(u32 direction_flags, ObjectPosition 
                     ActorRecord *player;
 
                     player = &dungeon_player_actor->actor;
-                    occupant = tile_finder_words(player, tile_x & 0xFFFF, tile_y & 0xFFFF, player->creature.ground_height);
+                    occupant =
+                        tile_finder_words(player, tile_x & 0xFFFF, tile_y & 0xFFFF, player->creature.ground_height);
                     if (occupant != NULL) {
                         if (occupant->creature.species == MONSTER_BARONG) {
                             if (!(occupant->creature.state_flags & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY))) {
@@ -749,10 +759,10 @@ s32 measure_distance_and_check_barong_catch(u32 direction_flags, ObjectPosition 
                 world_y += direction_y_offsets[direction];
                 height_result = sample_terrain_surface_height(world_x, world_y, origin->z.w.i);
                 if (height_result >= TERRAIN_NO_FLOOR) {
-                    return (s16) (step - 1);
+                    return (s16)(step - 1);
                 }
             } else {
-                return (s16) (step - 1);
+                return (s16)(step - 1);
             }
             step++;
         } while (step <= (s16)max_steps);
@@ -776,8 +786,8 @@ s16 check_neighbor_tile_blocking(u32 direction_bits, ObjectPosition *position, S
         next_x = sprite->tile_x + (u16)dir_step_x[direction];
         next_y = sprite->tile_y + (u16)dir_step_y[direction];
         if (sample_terrain_surface_height(tile_origin(next_x) | TILE_SIZE / 2, tile_origin(next_y) | TILE_SIZE / 2,
-            (position->z.v + position->velocity_z.v * 2) >> 16)
-            < TERRAIN_NO_FLOOR) {
+                                          (position->z.v + position->velocity_z.v * 2) >> 16) <
+            TERRAIN_NO_FLOOR) {
             return 1;
         }
     } else {
@@ -872,18 +882,18 @@ ActorRecord *find_eligible_entry_at_coordinates(ActorRecord *entry, s32 input_x,
     tile_x = x;
     tile_y = y;
     list_head = entry;
-    if ((get_offset_map_cell_value_and_flags(tile_x - 1, y, MAP_DIR_POS_X, &tile_flags) == CELL_KIND_EMPTY) || ((tile_flags & TILE_OCCUPANT_COUNT_MASK) != 0)) {
+    if ((get_offset_map_cell_value_and_flags(tile_x - 1, y, MAP_DIR_POS_X, &tile_flags) == CELL_KIND_EMPTY) ||
+        ((tile_flags & TILE_OCCUPANT_COUNT_MASK) != 0)) {
         entry = NODE_BODY(entry->creature.next_actor_header);
         if (entry != list_head) {
             do {
                 SpriteFrameState *sprite = NODE_HEADER(entry)->sprite;
-                if ((sprite->tile_x == tile_x) && (sprite->tile_y == tile_y)
-                    && (check_actor_targetable(entry) != 0)) {
+                if ((sprite->tile_x == tile_x) && (sprite->tile_y == tile_y) &&
+                    (check_actor_targetable(entry) != 0)) {
                     return entry;
                 }
                 entry = NODE_BODY(entry->creature.next_actor_header);
-            }
-            while (entry != list_head);
+            } while (entry != list_head);
         }
     }
     return NULL;
@@ -909,9 +919,9 @@ void *take_lift_target_at_tile(ActorRecord *actor, s16 target_x, s16 target_y) {
     direction = FACING_DIRECTION(actor->creature.facing);
 
     probe_result = check_diagonal_side_height(direction,
-                                 target_x - dir_step_x[direction],
-                                 target_y - dir_step_y[direction],
-                                 actor->creature.ground_height - HEIGHT_STEP);
+                                              target_x - dir_step_x[direction],
+                                              target_y - dir_step_y[direction],
+                                              actor->creature.ground_height - HEIGHT_STEP);
     tile_x = target_x;
     tile_y = target_y;
     probe_result <<= 16;
@@ -944,7 +954,7 @@ void *take_lift_target_at_tile(ActorRecord *actor, s16 target_x, s16 target_y) {
     if (item_index >= 0) {
         entry = &dungeon_ground_items[item_index];
         created = create_carryable_item_object(actor, NODE_HEADER(actor)->position,
-                                             NODE_HEADER(actor)->sprite, actor, entry, item_index);
+                                               NODE_HEADER(actor)->sprite, actor, entry, item_index);
         if (created == NULL) {
             return LIFT_TARGET_NOT_CREATED;
         }
@@ -971,11 +981,12 @@ s16 move_actor_off_occupied_tile(SpriteFrameState *sprite, ActorRecord *actor) {
     s16 next_y;
     ActorRecord *target;
 
-    target = find_eligible_actor_at_tile_and_height(actor, sprite->tile_x, sprite->tile_y, actor->creature.ground_height);
+    target =
+        find_eligible_actor_at_tile_and_height(actor, sprite->tile_x, sprite->tile_y, actor->creature.ground_height);
     if (target != NULL) {
         if (get_entity_effect_value(&target->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
             if (find_valid_nearby_position(actor, sprite->tile_x, sprite->tile_y,
-                                            &next_x, &next_y) != 0) {
+                                           &next_x, &next_y) != 0) {
                 sprite->tile_x = next_x;
                 sprite->tile_y = next_y;
                 return OVERLAP_RELOCATED;
@@ -1055,7 +1066,7 @@ s16 find_valid_nearby_position(ActorRecord *actor_cursor, s16 target_x, s16 targ
                 slot = NEAREST_DIRECTION(ratan2(object_y - target_y, object_x - target_x)) + NEARBY_INNER_BASE;
             } else {
                 slot = (((ratan2(object_y - target_y, object_x - target_x) + 128) >> 8) & OUTER_RING_MASK) +
-                    NEARBY_OUTER_BASE;
+                       NEARBY_OUTER_BASE;
             }
             height_gap = get_actor_height_difference(actor, actor_cursor);
             if (height_gap < 0) {
@@ -1078,7 +1089,7 @@ s16 find_valid_nearby_position(ActorRecord *actor_cursor, s16 target_x, s16 targ
             ((tile_flags & TILE_BLOCKED) == 0) &&
             ((tile_flags & TILE_HOVER_ONLY) == 0 || (actor_cursor->creature.state_flags & ACTOR_HOVERING) != 0) &&
             (sample_terrain_surface_height(tile_center(center_x), tile_center(center_y),
-                           actor->creature.ground_height - HEIGHT_STEP) < TERRAIN_NO_FLOOR)) {
+                                           actor->creature.ground_height - HEIGHT_STEP) < TERRAIN_NO_FLOOR)) {
             *out_x = target_x;
             *out_y = target_y;
             return 1;
@@ -1093,14 +1104,15 @@ s16 find_valid_nearby_position(ActorRecord *actor_cursor, s16 target_x, s16 targ
     do {
         near_dir = slot;
         if (*(occupied + near_dir + NEARBY_INNER_BASE) == 0) {
-            if (is_map_coordinate_out_of_bounds(target_x + dir_step_x[near_dir],
-                                                target_y + dir_step_y[near_dir]) == 0 &&
-                get_offset_map_cell_value_and_flags(near_base_x, base_coord, near_dir, &tile_flags) != CELL_KIND_EMPTY &&
+            if (is_map_coordinate_out_of_bounds(target_x + dir_step_x[near_dir], target_y + dir_step_y[near_dir]) ==
+                    0 &&
+                get_offset_map_cell_value_and_flags(near_base_x, base_coord, near_dir, &tile_flags) !=
+                    CELL_KIND_EMPTY &&
                 (tile_flags & TILE_BLOCKED) == 0 &&
                 ((tile_flags & TILE_HOVER_ONLY) == 0 || (actor_cursor->creature.state_flags & ACTOR_HOVERING) != 0) &&
                 sample_terrain_surface_height(tile_center(near_base_x + dir_step_x[near_dir]),
-                    tile_center(base_coord + dir_step_y[near_dir]),
-                    actor->creature.ground_height - HEIGHT_STEP) < TERRAIN_NO_FLOOR) {
+                                              tile_center(base_coord + dir_step_y[near_dir]),
+                                              actor->creature.ground_height - HEIGHT_STEP) < TERRAIN_NO_FLOOR) {
                 *out_x = target_x + dir_step_x[near_dir];
                 *out_y = target_y + dir_step_y[near_dir];
                 return 1;
@@ -1118,13 +1130,16 @@ s16 find_valid_nearby_position(ActorRecord *actor_cursor, s16 target_x, s16 targ
     do {
         far_dir = slot;
         if (*(occupied + far_dir + NEARBY_OUTER_BASE) == 0) {
-            if (is_map_coordinate_out_of_bounds(offset_tile(target_x, outer_ring_dx[far_dir]), offset_tile(target_y, outer_ring_dy[far_dir])) == 0 &&
-                get_offset_map_cell_value_and_flags(target_x + outer_ring_dx[far_dir] - 1, target_y + outer_ring_dy[far_dir], MAP_DIR_POS_X, &tile_flags) != CELL_KIND_EMPTY &&
+            if (is_map_coordinate_out_of_bounds(offset_tile(target_x, outer_ring_dx[far_dir]),
+                                                offset_tile(target_y, outer_ring_dy[far_dir])) == 0 &&
+                get_offset_map_cell_value_and_flags(target_x + outer_ring_dx[far_dir] - 1,
+                                                    target_y + outer_ring_dy[far_dir], MAP_DIR_POS_X,
+                                                    &tile_flags) != CELL_KIND_EMPTY &&
                 (tile_flags & TILE_BLOCKED) == 0 &&
                 ((tile_flags & TILE_HOVER_ONLY) == 0 || (actor_cursor->creature.state_flags & ACTOR_HOVERING) != 0) &&
                 sample_terrain_surface_height(tile_center(base_coord + outer_ring_dx[far_dir]),
-                    tile_center(far_base_y + outer_ring_dy[far_dir]),
-                    actor->creature.ground_height - HEIGHT_STEP) < TERRAIN_NO_FLOOR) {
+                                              tile_center(far_base_y + outer_ring_dy[far_dir]),
+                                              actor->creature.ground_height - HEIGHT_STEP) < TERRAIN_NO_FLOOR) {
                 *out_x = target_x + outer_ring_dx[far_dir];
                 *out_y = target_y + outer_ring_dy[far_dir];
                 return 1;

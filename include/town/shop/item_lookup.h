@@ -8,8 +8,9 @@ struct ObjectPosition;
 struct SpriteFrameState;
 struct MovingCollider;
 struct TownObjectRecord;
-int pick_up_item_if_inventory_has_room(struct TownObjectRecord *object, struct MovingCollider *unused_collider, struct ObjectPosition *unused_motion,
-                                struct SpriteFrameState *unused_sprite, int *unused_work);
+int pick_up_item_if_inventory_has_room(struct TownObjectRecord *object, struct MovingCollider *unused_collider,
+                                       struct ObjectPosition *unused_motion, struct SpriteFrameState *unused_sprite,
+                                       int *unused_work);
 DungeonItemEntry *find_carried_item(int item_id, int item_kind);
 s32 sarch_koyaw_free(void);
 

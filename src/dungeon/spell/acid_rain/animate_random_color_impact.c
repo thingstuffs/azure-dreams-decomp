@@ -10,7 +10,8 @@
 
 /* Animates a falling particle's impact in a new random color each update, keeps the spell marked alive and removes it
  * when done. */
-void animate_random_color_impact(struct FallingParticleImpactBody *action, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void animate_random_color_impact(struct FallingParticleImpactBody *action, ObjectPosition *unused_position,
+                                 SpriteFrameState *sprite) {
     FallingParticleFieldSpellBody *owner = action->owner;
     owner->particle_flags |= SPELL_PART_ALIVE;
     advance_sprite_animation_and_textures(sprite);

@@ -66,7 +66,7 @@ static __inline__ void carry_out_hikewne_action(enum TurnActionCode action,
 
 /* Both specials use the attack path. A spell keeps the current frames until its handler changes them. */
 void update_hikewne_turn(ActorRecord *body, ObjectPosition *position,
-                                   SpriteFrameState *sprite, ActorRecord *actor) {
+                         SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_actor_along_queued_path);
         return;

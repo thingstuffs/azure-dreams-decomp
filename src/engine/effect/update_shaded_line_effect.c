@@ -64,7 +64,7 @@ void update_shaded_line_effect(ShadedLineEffectBody *line, ObjectPosition *posit
             if (line->rows_moved < CUE_TEXT_ROWS) {
                 row_offset = line->rows_moved - 15;
                 draw_shaded_horizontal_line(line->line_x, line->y - row_offset, line->line_width,
-                              line->timer + line->rows_moved * 2);
+                                            line->timer + line->rows_moved * 2);
             } else {
                 line->timer = 0;
                 line->rows_moved = 0;
@@ -73,7 +73,7 @@ void update_shaded_line_effect(ShadedLineEffectBody *line, ObjectPosition *posit
         } else {
             row_offset = line->rows_moved - 15;
             draw_shaded_horizontal_line(line->line_x, line->y - row_offset, line->line_width,
-                          line->timer + line->rows_moved * 2);
+                                        line->timer + line->rows_moved * 2);
         }
         break;
     case CUE_LINE_HOLD_REVEALED:

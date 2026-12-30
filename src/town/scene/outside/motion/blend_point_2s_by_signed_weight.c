@@ -20,8 +20,8 @@ s32 blend_point_2s_by_signed_weight(SignedPair16 *base_point, SignedPair16 *othe
     total_weight += abs_other_weight;
     other_x = other_point->x;
     result_point->x =
-        base_point->x
-    + ((other_x - base_point->x) * blend_weight) / total_weight;
+        base_point->x +
+        ((other_x - base_point->x) * blend_weight) / total_weight;
     other_y = other_point->y;
     base_y = (u16)base_point->y;
     scaled_y_delta =

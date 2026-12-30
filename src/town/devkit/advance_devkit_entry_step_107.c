@@ -8,7 +8,8 @@
 /* Advance the row once flag 0x107 is set and its flag list is complete, unless the target flag of
  * devkit_scene_flag_pairs[0] is set; else try to set 0x107 from entry 0. */
 s32 advance_devkit_entry_step_107(s32 index) {
-    if (test_indexed_flag(devkit_scene_flag_pairs[0].target) == 0 && test_indexed_flag(DEVKIT_GATED_STEP) != 0 && test_flag_list_terminator(index) != 0) {
+    if (test_indexed_flag(devkit_scene_flag_pairs[0].target) == 0 && test_indexed_flag(DEVKIT_GATED_STEP) != 0 &&
+        test_flag_list_terminator(index) != 0) {
         set_indexed_flag(devkit_gated_step_flags[index].flag_id);
         clear_indexed_flag(DEVKIT_GATED_STEP);
         return advance_clear_flag_row();

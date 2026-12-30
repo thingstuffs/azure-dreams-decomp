@@ -24,7 +24,8 @@ enum {
 
 /* Keeps the race actor at the player's position, sets its facing from the player's, and picks standing or motion
  * frames by the player's speed. */
-void update_keima_view_actor_facing_and_frames(KeimaPathActor *actor, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_keima_view_actor_facing_and_frames(KeimaPathActor *actor, ObjectPosition *position,
+                                               SpriteFrameState *sprite) {
     KeimaPathActor *actor_alias = actor;
     TownPlayerRecord *player = &town_player_record;
     struct SpriteBundle **animation_resource;
@@ -46,8 +47,8 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *actor, ObjectPosi
         sprite->frameTable = town_minigame_directional_frames;
         sprite->animation_resource = animation_resource;
         select_sprite_entry(sprite,
-            town_minigame_directional_frames[VIEW_DIRECTION(actor_alias->facing)],
-            0);
+                            town_minigame_directional_frames[VIEW_DIRECTION(actor_alias->facing)],
+                            0);
         actor->state++;
         /* fallthrough */
     case KEIMA_VIEW_WAIT_GALLOP:
@@ -80,5 +81,4 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *actor, ObjectPosi
     if (actor->state != KEIMA_VIEW_BEGIN) {
         update_racer_sprite_direction(actor_alias, actor, sprite);
     }
-
 }

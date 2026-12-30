@@ -15,7 +15,8 @@
  * Rises by the vertical velocity as gravity slows it; at the apex selects person_apex_transition_entries and
  * fall_person_after_apex.
  */
-void rise_until_apex_then_advance_position(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+void rise_until_apex_then_advance_position(TownObjectRecord *object, ObjectPosition *position,
+                                           SpriteFrameState *sprite) {
     position->z.v += position->velocity_z.v;
     add_vertical_gravity(position);
     if (position->velocity_z.v >= 0) {

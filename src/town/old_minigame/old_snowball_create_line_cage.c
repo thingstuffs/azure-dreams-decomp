@@ -14,7 +14,8 @@ void old_snowball_create_line_cage(TownCollectionSequence *sequence) {
 
     color[0].word = COLOR_NEUTRAL;
     color[1].word = COLOR_WHITE;
-    for (corner_index_or_shade = 3, origin = town_motion_state_integer_position_alias; corner_index_or_shade >= 0; corner_index_or_shade--) {
+    for (corner_index_or_shade = 3, origin = town_motion_state_integer_position_alias; corner_index_or_shade >= 0;
+         corner_index_or_shade--) {
         s32 angle_offset = corner_index_or_shade << 10;
         s32 x;
         s32 y;

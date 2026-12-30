@@ -30,7 +30,8 @@ static s32 has_direct_actor_sprite_frames(ActorRecord *actor) {
 }
 
 /* Updates directional sprite frames and starts pending actor actions when dungeon activity allows. */
-s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                       ActorRecord *actor) {
     void *active_entity;
     s32 property_flags;
     s32 direction;
@@ -43,12 +44,12 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *positi
             if (has_direct_actor_sprite_frames(actor) != 0) {
                 SpriteSourceEntry **frames = sprite->frameTable;
                 select_record_entry_and_value(sprite, frames[direction],
-                              sprite->frame_index);
+                                              sprite->frame_index);
                 body->sprite_direction = direction;
             } else {
                 u8 *frames = sprite->frameTable;
                 set_sprite_group_frame(sprite, frames[direction],
-                              sprite->frame_index);
+                                       sprite->frame_index);
                 body->sprite_direction = direction;
             }
         }
@@ -66,7 +67,8 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *positi
         if (action_flags & ACTOR_ACTION_PENDING) {
             if (!(action_flags & ACTOR_ACTION_AUTOMATIC)) {
                 action_type = action_flags & ACTOR_ACTION_CODE_MASK;
-                if ((action_type >= TURN_ACTION_COMBINED_1 && action_type <= TURN_ACTION_COMBINED_3) || (action_type == TURN_ACTION_WAIT)) {
+                if ((action_type >= TURN_ACTION_COMBINED_1 && action_type <= TURN_ACTION_COMBINED_3) ||
+                    (action_type == TURN_ACTION_WAIT)) {
                     actor->creature.action_flags = action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK;
                 }
             }
@@ -79,11 +81,11 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *positi
             if (has_direct_actor_sprite_frames(actor) != 0) {
                 SpriteSourceEntry **frames = sprite->frameTable;
                 select_record_entry_and_value(sprite, frames[direction],
-                              sprite->frame_index);
+                                              sprite->frame_index);
             } else {
                 u8 *frames = sprite->frameTable;
                 set_sprite_group_frame(sprite, frames[direction],
-                              sprite->frame_index);
+                                       sprite->frame_index);
             }
             body->action_state_flags &= ~ACTION_WAS_OFFSCREEN;
         }

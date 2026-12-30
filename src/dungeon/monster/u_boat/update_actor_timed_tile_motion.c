@@ -24,7 +24,8 @@
 
 /* Hop U-Boat to the tile centre along a sine arc. When the action timer expires, charge a base 1/16 MP, advance
  * statuses and check for a floor trap. */
-void update_u_boat_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_u_boat_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     s32 actor_flags;
     u16 facing_flags;
     u8 *anim_table_2;
@@ -38,16 +39,15 @@ void update_u_boat_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
 
         sprite->frameTable = anim_table_2;
         select_sprite_entry(sprite,
-            anim_table_2[VIEW_DIRECTION(actor->creature.facing)],
-            1);
+                            anim_table_2[VIEW_DIRECTION(actor->creature.facing)],
+                            1);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
         body->tail.scratch.u_boat.ticks = HOP_FRAMES;
         body->action_data.height = 0;
         body->action_phase++;
                         /* fallthrough */
-    case ACTOR_HOP_AIRBORNE:
-    {
+    case ACTOR_HOP_AIRBORNE: {
         s32 move_ticks;
 
         move_ticks = body->tail.scratch.u_boat.ticks;
@@ -95,8 +95,7 @@ void update_u_boat_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
             body->action_phase++;
         }
         break;
-    case ACTOR_HOP_RECOVER:
-    {
+    case ACTOR_HOP_RECOVER: {
         u8 *anim_table = uboat_direction_frames;
 
         if (sprite->frameTable != anim_table) {
@@ -105,8 +104,7 @@ void update_u_boat_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
                 create_owner_linked_directional_object(body, position, sprite);
             }
         }
-    }
-        break;
+    } break;
     }
 
     body->action_timer--;

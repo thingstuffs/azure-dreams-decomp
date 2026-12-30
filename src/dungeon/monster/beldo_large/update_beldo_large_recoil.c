@@ -32,7 +32,7 @@ enum BeldoRecoilPhase {
 /* Knock Beldo back, glide to the tile center and restore the facing frames for his form. Begin defeat at zero HP or
  * return to normal control. */
 void update_beldo_large_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
-    ActorRecord *actor) {
+                               ActorRecord *actor) {
     u16 facing_flags;
     s16 frame_count;
     u8 *anim_table;
@@ -78,7 +78,8 @@ void update_beldo_large_recoil(ActorRecord *body, ObjectPosition *position, Spri
         frame_count = body->action_timer;
         if (frame_count != 0) {
             position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 16) / frame_count;
-            position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_timer;
+            position->velocity_y.v =
+                (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_timer;
         }
         if ((body->action_timer--) > 0) {
             return;

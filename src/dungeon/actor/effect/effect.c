@@ -93,7 +93,8 @@ s16 find_nearest_floor_item_in_room(SpriteFrameState *sprite, s32 filter, s16 *o
     item_kind = filter & FLOOR_FILTER_KIND_MASK;
     item_subtype = (s16)filter >> 8;
     for (; i >= 0; i--) {
-        if (dungeon_ground_items[i].kind == item_kind && (item_subtype == 0 || dungeon_ground_items[i].subtype == item_subtype)) {
+        if (dungeon_ground_items[i].kind == item_kind &&
+            (item_subtype == 0 || dungeon_ground_items[i].subtype == item_subtype)) {
             x = dungeon_ground_item_positions[i].x;
             y = dungeon_ground_item_positions[i].y;
             if ((s16)find_active_room_at_tile(x, y) == sprite->room_index) {
@@ -179,7 +180,6 @@ s16 find_floor_item_at_tile_and_height(s16 input_x, s16 input_y, s16 input_z) {
         }
     }
     return GROUND_ITEM_NOT_FOUND;
-
 }
 
 /* find_first_empty_floor_item_slot returns a free index or a failure marker. */
@@ -211,7 +211,8 @@ s16 find_valid_floor_item_position(s16 x, s16 y, s16 z, s16 *out_x, s16 *out_y, 
     s32 i;
     s16 dir;
 
-    if (get_offset_map_cell_value_and_flags(x - 1, y, MAP_DIR_POS_X, &tile_flags) != CELL_KIND_EMPTY && !(tile_flags & (TILE_BLOCKED | TILE_HAS_ITEM | TILE_HAS_OBJECT))) {
+    if (get_offset_map_cell_value_and_flags(x - 1, y, MAP_DIR_POS_X, &tile_flags) != CELL_KIND_EMPTY &&
+        !(tile_flags & (TILE_BLOCKED | TILE_HAS_ITEM | TILE_HAS_OBJECT))) {
         ground_height = sample_terrain_surface_height(tile_center(x), tile_center(y), z - HEIGHT_STEP);
         if (ground_height < TERRAIN_NO_FLOOR) {
             *out_x = x;
@@ -223,9 +224,10 @@ s16 find_valid_floor_item_position(s16 x, s16 y, s16 z, s16 *out_x, s16 *out_y, 
 
     dir = g_dungeon_status.turn_counter & DIRECTION_MASK;
     for (i = 0; i < DIRECTION_COUNT; i++, dir = (dir + 1) & DIRECTION_MASK) {
-        if (get_offset_map_cell_value_and_flags(x, y, dir, &tile_flags) != CELL_KIND_EMPTY && !(tile_flags & (TILE_BLOCKED | TILE_HAS_ITEM | TILE_HAS_OBJECT))) {
+        if (get_offset_map_cell_value_and_flags(x, y, dir, &tile_flags) != CELL_KIND_EMPTY &&
+            !(tile_flags & (TILE_BLOCKED | TILE_HAS_ITEM | TILE_HAS_OBJECT))) {
             ground_height = sample_terrain_surface_height(tile_center(x + dir_step_x[dir]),
-                tile_center(y + dir_step_y[dir]), z - HEIGHT_STEP);
+                                                          tile_center(y + dir_step_y[dir]), z - HEIGHT_STEP);
             if (ground_height < TERRAIN_NO_FLOOR) {
                 *out_x = x + dir_step_x[dir];
                 *out_y = y + dir_step_y[dir];
@@ -237,9 +239,11 @@ s16 find_valid_floor_item_position(s16 x, s16 y, s16 z, s16 *out_x, s16 *out_y, 
 
     dir = g_dungeon_status.turn_counter & OUTER_RING_MASK;
     for (i = 0; i < OUTER_RING_COUNT; i++, dir = (dir + 1) & OUTER_RING_MASK) {
-        if (get_offset_map_cell_value_and_flags(x + outer_ring_dx[dir] - 1, y + outer_ring_dy[dir], MAP_DIR_POS_X, &tile_flags) != CELL_KIND_EMPTY && !(tile_flags & (TILE_BLOCKED | TILE_HAS_ITEM | TILE_HAS_OBJECT))) {
+        if (get_offset_map_cell_value_and_flags(x + outer_ring_dx[dir] - 1, y + outer_ring_dy[dir], MAP_DIR_POS_X,
+                                                &tile_flags) != CELL_KIND_EMPTY &&
+            !(tile_flags & (TILE_BLOCKED | TILE_HAS_ITEM | TILE_HAS_OBJECT))) {
             ground_height = sample_terrain_surface_height(tile_center(x + outer_ring_dx[dir]),
-                tile_center(y + outer_ring_dy[dir]), z - 32);
+                                                          tile_center(y + outer_ring_dy[dir]), z - 32);
             if (ground_height < TERRAIN_NO_FLOOR) {
                 *out_x = x + outer_ring_dx[dir];
                 *out_y = y + outer_ring_dy[dir];
@@ -334,15 +338,15 @@ void move_item_to_floor_tile(ThrownItemBody *obj, ObjectPosition *position, Spri
 
     x = position->x.v;
     position->x.v = x +
-        (((tile_center(obj->target_tile_x) << 16) - x) /
-         obj->remaining_steps);
+                    (((tile_center(obj->target_tile_x) << 16) - x) /
+                     obj->remaining_steps);
     y = position->y.v;
     position->y.v = y +
-        (((tile_center(obj->target_tile_y) << 16) - y) /
-         obj->remaining_steps);
+                    (((tile_center(obj->target_tile_y) << 16) - y) /
+                     obj->remaining_steps);
     z = position->z.v;
     position->z.v = z +
-        (((obj->target_height << 16) - z) / obj->remaining_steps);
+                    (((obj->target_height << 16) - z) / obj->remaining_steps);
 
     obj->remaining_steps--;
     if (obj->remaining_steps <= 0) {
@@ -369,8 +373,8 @@ void move_item_to_floor_tile(ThrownItemBody *obj, ObjectPosition *position, Spri
 
 /* Start the item at the source tile centre and height with four steps to its destination tile and height. Count the
  * flight as a pending action. */
-void * create_item_flight_to_tile(s32 tile_x, s32 tile_y, s32 height, DungeonItemEntry *payload_ptr,
-                  s32 target_tile_x, s32 target_tile_y, s32 target_height) {
+void *create_item_flight_to_tile(s32 tile_x, s32 tile_y, s32 height, DungeonItemEntry *payload_ptr,
+                                 s32 target_tile_x, s32 target_tile_y, s32 target_height) {
     ObjectNodeHeader *object;
     ObjectPosition *position;
     ThrownItemBody *thrown_item;
@@ -426,14 +430,14 @@ s32 place_item_at_valid_floor_position(s16 x, s16 y, s16 z, SpritePartCommand *s
     y_short = y;
     z_short = z;
     if (find_valid_floor_item_position(x_short, y_short, z_short,
-                       &tile_x, &tile_y, &ground_height) != 0) {
+                                       &tile_x, &tile_y, &ground_height) != 0) {
         s16 record_index;
         DungeonItemPosition *record;
 
         record_index = find_first_empty_floor_item_slot();
         if (record_index >= 0) {
             if (create_item_flight_to_tile(x_short, y_short, z_short, item,
-                              tile_x, tile_y, ground_height) == NULL) {
+                                           tile_x, tile_y, ground_height) == NULL) {
                 *(s32 *)&dungeon_ground_items[record_index] = *(s32 *)item;
                 record = &dungeon_ground_item_positions[record_index];
                 record->x = tile_x;
@@ -505,7 +509,9 @@ s32 draw_floor_items(s32 unused0, ObjectPosition *unused_position, SpriteFrameSt
     s32 v_extent;
     s16 quad_left, quad_top, quad_right, quad_bottom;
     u8 offset_x_byte, offset_y_byte;
-    struct { u16 a, b, c; } camera_angles;
+    struct {
+        u16 a, b, c;
+    } camera_angles;
     VECTOR shadow_scale;
     DungeonItemPosition *item_positions;
     MATRIX *rotation_matrix;
@@ -714,16 +720,16 @@ void compact_item_entry_table(s32 entry_index) {
 }
 
 static __inline__ void place_dropped_item(DroppedObjectMotionBody *body,
-    ObjectPosition *position, SpriteFrameState *sprite) {
+                                          ObjectPosition *position, SpriteFrameState *sprite) {
     s16 floor_z;
 
     floor_z = sample_terrain_surface_height(tile_center(sprite->tile_x),
-        tile_center(sprite->tile_y), position->z.w.i);
+                                            tile_center(sprite->tile_y), position->z.w.i);
     if (floor_z > TERRAIN_NO_FLOOR) {
         floor_z = position->z.w.i;
     }
     place_item_at_valid_floor_position(sprite->tile_x, sprite->tile_y, floor_z,
-        sprite->source, body->item);
+                                       sprite->source, body->item);
 }
 
 #define TARGET_NEXT_THROW_TILE(body, sprite, direction) { \
@@ -733,7 +739,8 @@ static __inline__ void place_dropped_item(DroppedObjectMotionBody *body,
 }
 
 /* Updates an object's launch, movement, collisions, and landing. */
-void update_thrown_or_dropped_item(DroppedObjectMotionBody *body, register ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_thrown_or_dropped_item(DroppedObjectMotionBody *body, register ObjectPosition *motion,
+                                   SpriteFrameState *sprite) {
     DroppedObjectMotionBody *object_data;
     SVECTOR offset;
     s16 move_ticks;
@@ -790,9 +797,9 @@ void update_thrown_or_dropped_item(DroppedObjectMotionBody *body, register Objec
             if (travel_steps != 0) {
                 s16 *x_steps = dir_step_x;
                 s16 *y_steps = dir_step_y;
-                target_height = sample_terrain_surface_height(tile_center(sprite->tile_x
-                    + (x_steps[direction] * travel_steps)), tile_center(sprite->tile_y
-                    + (y_steps[direction] * travel_steps)), motion->z.w.i);
+                target_height = sample_terrain_surface_height(
+                    tile_center(sprite->tile_x + (x_steps[direction] * travel_steps)),
+                    tile_center(sprite->tile_y + (y_steps[direction] * travel_steps)), motion->z.w.i);
                 if (target_height < TERRAIN_NO_FLOOR) {
                     height_delta = target_height - motion->z.w.i;
                 } else {
@@ -807,8 +814,8 @@ void update_thrown_or_dropped_item(DroppedObjectMotionBody *body, register Objec
             return;
         }
         source_sprite = body->source_sprite;
-        if ((get_sprite_attachment_offset(source_sprite->source, source_sprite, &offset, 0) != NULL)
-            && (object_data->state_flags & ACTOR_LIFTED)) {
+        if ((get_sprite_attachment_offset(source_sprite->source, source_sprite, &offset, 0) != NULL) &&
+            (object_data->state_flags & ACTOR_LIFTED)) {
             body->carried = 1;
             motion->x.w.i =
                 (body->source_position->x.w.i + offset.vx);
@@ -835,7 +842,7 @@ void update_thrown_or_dropped_item(DroppedObjectMotionBody *body, register Objec
             probe_z = motion->z.w.i;
             object_flag_block.flags = object_flags | OBJECT_REMOVE_PENDING;
             motion->z.w.i = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                probe_z);
+                                                          probe_z);
             spawn_ground_burst_for_tile(motion);
             unlink_entity_node((ActorRecord *)object_data);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
             return;
@@ -849,19 +856,21 @@ void update_thrown_or_dropped_item(DroppedObjectMotionBody *body, register Objec
     case DROPPED_ITEM_IN_FLIGHT:
         move_ticks = body->step_ticks;
         if (move_ticks != 0) {
-            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16)
-                / move_ticks;
-            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16)
-                / body->step_ticks;
+            motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16) /
+                                   move_ticks;
+            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16) /
+                                   body->step_ticks;
         }
         body->step_ticks--;
         if (body->step_ticks > 0) {
             break;
         }
         hit_object = find_eligible_actor_at_tile_and_height((ActorRecord *)object_data, sprite->tile_x, sprite->tile_y,
-            object_data->ground_height);
+                                                            object_data->ground_height);
         if (hit_object != NULL) {
-            if ((hit_object->creature.species == MONSTER_BARONG) && !(hit_object->creature.state_flags & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY)) && (thrown_item_barong_catch != 0)) {
+            if ((hit_object->creature.species == MONSTER_BARONG) &&
+                !(hit_object->creature.state_flags & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_MP_EMPTY)) &&
+                (thrown_item_barong_catch != 0)) {
                 hit_object->creature.property_flags |= ACTOR_EVENT_PENDING;
                 *(s32 *)&hit_object->creature.carried_item = *(s32 *)body->item;
                 NODE_MARK_REMOVE(body);
@@ -901,8 +910,9 @@ void update_thrown_or_dropped_item(DroppedObjectMotionBody *body, register Objec
 }
 
 /* Creates a dungeon object at a tile or the supplied coordinates. */
-DroppedItemNode *create_carryable_item_object(void *owner, ObjectPosition *source_coords, SpriteFrameState *unused_sprite,
-                    ActorRecord *actor, DungeonItemEntry *init_data, s16 item_slot) {
+DroppedItemNode *create_carryable_item_object(void *owner, ObjectPosition *source_coords,
+                                              SpriteFrameState *unused_sprite, ActorRecord *actor,
+                                              DungeonItemEntry *init_data, s16 item_slot) {
     DroppedItemNode *object;
     DroppedObjectMotionBody *drop;
     ObjectPosition *coords;

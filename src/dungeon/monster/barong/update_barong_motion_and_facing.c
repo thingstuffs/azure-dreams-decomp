@@ -69,8 +69,8 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *position
     if (!(sprite_flags & SPRITE_OFFSCREEN)) {
         s32 angle_sector;
 
-        angle_sector =
-            (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        angle_sector = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+                       DIRECTION_SHIFT;
         view_direction = angle_sector & DIRECTION_MASK;
         direction_index = view_direction;
         direction_copy = view_direction;
@@ -79,7 +79,7 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *position
             u8 *direction_frames = sprite->frameTable;
             if (direction_frames != NULL) {
                 set_sprite_group_frame(sprite, direction_frames[direction_index],
-                              sprite->frame_index);
+                                       sprite->frame_index);
             }
             body->sprite_direction = view_direction;
         }
@@ -100,8 +100,9 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *position
 
         apply_actor_status_tint(actor->creature.state_flags, &sprite->color);
     } else {
-        sprite->flags =
-            (sprite_flags & SPRITE_ANIM_PAUSED) ? (sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
+        sprite->flags = (sprite_flags & SPRITE_ANIM_PAUSED)
+                            ? (sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED)))
+                            : (sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
     }
 
     position->x.v += position->velocity_x.v;
@@ -116,8 +117,9 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *position
 
     body->height_offset.value += position->velocity_z.v;
 
-    if (!(body->action_state_flags & ACTION_NO_LANDING) && (floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                              actor->creature.ground_height - HEIGHT_STEP)) < TERRAIN_NO_FLOOR) {
+    if (!(body->action_state_flags & ACTION_NO_LANDING) &&
+        (floor_height = sample_terrain_surface_height(
+             position->x.w.i, position->y.w.i, actor->creature.ground_height - HEIGHT_STEP)) < TERRAIN_NO_FLOOR) {
         ground_height = actor->creature.ground_height;
         if (body->height_offset.parts.high + ground_height < floor_height) {
             actor->creature.state_flags &= ~ACTOR_GROUNDED;
@@ -135,7 +137,7 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *position
         if (actor->creature.state_flags & ACTOR_REFRESH_GROUND) {
             actor->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
             floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                actor->creature.ground_height - HEIGHT_STEP);
+                                                         actor->creature.ground_height - HEIGHT_STEP);
             body->height_offset.parts.high +=
                 actor->creature.ground_height - floor_height;
             actor->creature.ground_height = floor_height;
@@ -146,5 +148,4 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *position
     position->z.w.i =
         actor->creature.ground_height + body->height_offset.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
-
 }

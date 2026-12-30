@@ -17,7 +17,8 @@
 
 /* Starts Stealth's fade once no activity is pending, and marks it unseen in action_data.halves.high; a confused Stealth
  * first turns at random. */
-void begin_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) &&
@@ -52,8 +53,7 @@ void begin_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position,
         play_sound_if_enabled(AUDIO_STEALTH_VANISH);
         facing_frames = sprite->frameTable;
         select_sprite_entry(sprite,
-            facing_frames[
-                VIEW_DIRECTION(actor->creature.facing)],
-            0);
+                            facing_frames[VIEW_DIRECTION(actor->creature.facing)],
+                            0);
     }
 }

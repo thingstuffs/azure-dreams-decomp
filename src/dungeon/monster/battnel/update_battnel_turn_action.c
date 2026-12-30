@@ -70,7 +70,7 @@ static __inline__ void carry_out_battnel_action(enum TurnActionCode action,
 
 /* Battnel shows a transition before the idle loop. Only eligible updates count it down. */
 void update_battnel_turn(ActorRecord *body, ObjectPosition *position,
-                                SpriteFrameState *sprite, ActorRecord *actor) {
+                         SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_stored_entity_path);
         return;

@@ -29,11 +29,12 @@
 #include "dungeon/effect/screen.h"
 
 TintParticleSequenceCallback const flay_finger_entry = update_flay_finger_spell;
-const RectTable high_particle_texture_rects = {{{832,320,64,64},{832,384,64,64},{832,448,64,64},{896,256,64,64},{896,320,64,64},{896,384,64,64},{896,448,64,64},{832,256,64,64}}};
+const RectTable high_particle_texture_rects = { { { 832, 320, 64, 64 }, { 832, 384, 64, 64 }, { 832, 448, 64, 64 }, { 896, 256, 64, 64 }, { 896, 320, 64, 64 }, { 896, 384, 64, 64 }, { 896, 448, 64, 64 }, { 832, 256, 64, 64 } } };
 
 /* Fades a red-tinted sprite, adjusts its offset, and clears the owner's indexed slot when the
    countdown ends. */
-void fade_tinted_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void fade_tinted_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPosition *unused_position,
+                                SpriteFrameState *sprite) {
     s32 shade;
     u16 frames_left;
 
@@ -113,7 +114,8 @@ void spawn_red_player_afterimage(DisplaySpawnerEffectBody *owner) {
 }
 
 /* Creates the spawner of red player afterimages, which works for 11 ticks. */
-void create_red_player_afterimage_spawner(SpellEffectHeader *owner, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+void create_red_player_afterimage_spawner(SpellEffectHeader *owner, ObjectPosition *unused_position,
+                                          SpriteFrameState *unused_sprite) {
     ObjectPosition *position;
     SpriteFrameState *sprite;
     ObjectNodeHeader *object;
@@ -150,7 +152,8 @@ void create_red_player_afterimage_spawner(SpellEffectHeader *owner, ObjectPositi
 /*
  * Projects linked points and queues shaded tiles with draw-mode packets.
  */
-s32 draw_brightness_scaled_point_chain(PointRecord *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite) {
+s32 draw_brightness_scaled_point_chain(PointRecord *first_point, ObjectPosition *first_position,
+                                       SpriteFrameState *unused_sprite) {
     PointRecord *point = first_point;
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
@@ -174,7 +177,7 @@ s32 draw_brightness_scaled_point_chain(PointRecord *first_point, ObjectPosition 
         scratch->position.vz = position->z.w.i;
         scratch->packet_cursor = tile + 1;
         scratch->sort_depth = RotTransPers(&scratch->position, &tile->xy,
-                                       &scratch->depth_cue, &scratch->gte_flag);
+                                           &scratch->depth_cue, &scratch->gte_flag);
 
         if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
             tile->color.word = point->color;
@@ -224,7 +227,7 @@ void raise_and_fade_point(PointRecord *point, ObjectPosition *position) {
 
 /* Spawn a rising, fading point at the parent's offset with -8 to +7 units of jitter in X and Y and -16 to +15 in Z. */
 void spawn_rising_point_near_parent(ObjectNodeHeader *parent_node, s32 direction, s32 color, s32 brightness,
-                   s16 x_offset, s16 y_offset, s16 z_offset) {
+                                    s16 x_offset, s16 y_offset, s16 z_offset) {
     ObjectNodeHeader *spawned;
     PointRecord *point;
     s32 jitter;
@@ -235,16 +238,16 @@ void spawn_rising_point_near_parent(ObjectNodeHeader *parent_node, s32 direction
         jitter = rand();
         spawned->position->x.w.i =
             (u16)(parent_node->position->x.w.i +
-            (jitter & 0xF) + (x_offset - 8));
+                  (jitter & 0xF) + (x_offset - 8));
         jitter = rand();
         spawned->position->y.w.i =
             (u16)(parent_node->position->y.w.i +
-            (jitter & 0xF) + (y_offset - 8));
+                  (jitter & 0xF) + (y_offset - 8));
         point = NODE_BODY(spawned);
         jitter = rand();
         spawned->position->z.w.i =
             (u16)(parent_node->position->z.w.i +
-            (jitter & 0x1F) + (z_offset - 0x10));
+                  (jitter & 0x1F) + (z_offset - 0x10));
         point->direction = direction;
         point->brightness = brightness;
         register_node(spawned, draw_brightness_scaled_point_chain);
@@ -253,7 +256,8 @@ void spawn_rising_point_near_parent(ObjectNodeHeader *parent_node, s32 direction
 }
 
 /* Grow and rotate the sprite each tick, signal activity and request removal when the countdown ends. */
-void expand_rotating_countdown_sprite(PackedSpriteEffectBody *countdown_state, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void expand_rotating_countdown_sprite(PackedSpriteEffectBody *countdown_state, ObjectPosition *unused_position,
+                                      SpriteFrameState *sprite) {
     s32 remaining_ticks;
 
     countdown_state->remaining--;
@@ -287,8 +291,10 @@ void tick_packed_sprite_countdown(PackedSpriteEffectBody *body) {
 }
 
 /* Create an object with copied position and packed data, and initialize its rendering state. */
-PackedSpriteEffectBody *create_packed_sprite_effect(SpellEffectHeader *source, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, const SpritePartTexture *packed_data, s32 blend_mode, s32 scale_x,
-    s32 scale_y, s32 red) {
+PackedSpriteEffectBody *create_packed_sprite_effect(SpellEffectHeader *source, ObjectPosition *unused_position,
+                                                    SpriteFrameState *unused_sprite,
+                                                    const SpritePartTexture *packed_data, s32 blend_mode, s32 scale_x,
+                                                    s32 scale_y, s32 red) {
     s16 blend_mode_copy;
     ObjectPosition *position;
     SpriteFrameState *render_state;
@@ -411,7 +417,7 @@ static __inline__ void draw_tint_layer(TintParticleSequence *effect, enum TintLa
 enum TintOrigin { TINT_ATTACHMENT, TINT_MIDPOINT };
 
 static __inline__ void place_tint_spark(ObjectPosition *particle_pos, ObjectPosition *player_origin,
-                                       TintParticleSequence *effect, enum TintOrigin origin) {
+                                        TintParticleSequence *effect, enum TintOrigin origin) {
     if (origin == TINT_MIDPOINT) {
         particle_pos->x.w.i = effect->midpoint_x;
         particle_pos->y.w.i = effect->midpoint_y;
@@ -429,7 +435,7 @@ static __inline__ void place_tint_spark(ObjectPosition *particle_pos, ObjectPosi
 typedef void (*TintAnimationCallback)(TintAnimationBody *, ObjectPosition *, SpriteFrameState *);
 
 static __inline__ SpriteFrameState *start_tint_animation(ObjectNodeHeader *particle,
-    s32 ticks, TintAnimationCallback update) {
+                                                         s32 ticks, TintAnimationCallback update) {
     TintAnimationBody *animation = NODE_BODY(particle);
 
     animation->timer = ticks;
@@ -451,19 +457,19 @@ static __inline__ s32 scatter_tint_axis(s32 coordinate, u32 random_bits) {
 
 /* The point spawner adds its own scatter and the player's world position. */
 static __inline__ void spawn_tint_point(TintParticleSequence *effect, enum TintOrigin origin,
-                                       u32 brightness) {
+                                        u32 brightness) {
     spawn_rising_point_near_parent(NODE_HEADER(primary_actor_record),
-        effect->facing, TINT_POINT_COLOR, brightness,
-        origin == TINT_MIDPOINT ? effect->midpoint_x : effect->attachment_x,
-        origin == TINT_MIDPOINT ? effect->midpoint_y : effect->attachment_y,
-        origin == TINT_MIDPOINT ? effect->midpoint_z : effect->attachment_z);
+                                   effect->facing, TINT_POINT_COLOR, brightness,
+                                   origin == TINT_MIDPOINT ? effect->midpoint_x : effect->attachment_x,
+                                   origin == TINT_MIDPOINT ? effect->midpoint_y : effect->attachment_y,
+                                   origin == TINT_MIDPOINT ? effect->midpoint_z : effect->attachment_z);
 }
 
 /* Index zero is the double-size flash. The three sparks scatter less in X
  * and Y at the midpoint, with the same Z range at both origins. */
-static __inline__ void init_tint_spark(ObjectNodeHeader *particle,
-    TintParticleSequence *effect, enum TintOrigin origin, s32 particle_index,
-    ObjectPosition *player_origin, TintAnimationCallback burst_callback, u32 brightness) {
+static __inline__ void init_tint_spark(ObjectNodeHeader *particle, TintParticleSequence *effect, enum TintOrigin origin,
+                                       s32 particle_index, ObjectPosition *player_origin,
+                                       TintAnimationCallback burst_callback, u32 brightness) {
     ObjectPosition *particle_pos;
     SpriteFrameState *sprite;
 
@@ -548,11 +554,11 @@ void update_flay_finger_spell(TintParticleSequence *effect, ObjectPosition *posi
         /* Prepare both hidden layers before the attack is released. */
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = NULL;
         reference_tile_object.depth_bias = TINT_PLAYER_BIAS;
-        effect->clearing_display = create_packed_sprite_effect(&effect->spell, position, sprite,
-            tint_particle_display_a_source, BLEND_RATE_ADD, ONE, ONE, COLOR_NEUTRAL);
-        effect->overlay_display = create_packed_sprite_effect(&effect->spell, position, sprite,
-            tint_particle_display_b_source, BLEND_RATE_SUBTRACT,
-            TINT_OVERLAY_SCALE, TINT_OVERLAY_SCALE, TINT_OVERLAY_COLOR);
+        effect->clearing_display = create_packed_sprite_effect(
+            &effect->spell, position, sprite, tint_particle_display_a_source, BLEND_RATE_ADD, ONE, ONE, COLOR_NEUTRAL);
+        effect->overlay_display = create_packed_sprite_effect(
+            &effect->spell, position, sprite, tint_particle_display_b_source, BLEND_RATE_SUBTRACT, TINT_OVERLAY_SCALE,
+            TINT_OVERLAY_SCALE, TINT_OVERLAY_COLOR);
         tint_particle_effect_updated = 1;
         effect->spell.phase++;
         /* fallthrough */
@@ -620,7 +626,7 @@ void update_flay_finger_spell(TintParticleSequence *effect, ObjectPosition *posi
             do {
                 particle = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                 init_tint_spark(particle, effect, TINT_ATTACHMENT,
-                    particle_index, player_origin, burst_callback, brightness_or_random);
+                                particle_index, player_origin, burst_callback, brightness_or_random);
             } while (++particle_index < TINT_SPRITE_COUNT);
 
             /* On counts 5 through 1, fill the gap to the previous sample. */
@@ -645,7 +651,7 @@ void update_flay_finger_spell(TintParticleSequence *effect, ObjectPosition *posi
                 do {
                     particle = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                     init_tint_spark(particle, effect, TINT_MIDPOINT,
-                        particle_index, player_origin, burst_callback, brightness_or_random);
+                                    particle_index, player_origin, burst_callback, brightness_or_random);
                 } while (++particle_index < TINT_SPRITE_COUNT);
             }
 

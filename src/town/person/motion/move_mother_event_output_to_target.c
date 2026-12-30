@@ -9,7 +9,8 @@
 #include "town/person/object.h"
 
 /* Move the output toward the target position until the object countdown expires. */
-void move_mother_event_output_to_target(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void move_mother_event_output_to_target(TownObjectRecord *object, ObjectPosition *position,
+                                        struct SpriteFrameState *sprite) {
     s16 signed_frames;
     s16 target_x;
     s16 target_y;

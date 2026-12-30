@@ -42,7 +42,8 @@ enum CycloneSpellPhase {
 
 /* Starts the selected spell, shrinks and swaps the sprite, fades it out, then restores its appearance and
  * movement. */
-void update_cyclone_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_cyclone_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     SVECTOR offset;
     s16 combined_cast;
     ActorAbility *ability;

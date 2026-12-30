@@ -34,7 +34,8 @@ enum GolemPunchResult {
 
 /* Scan up to eight open tiles ahead within 63 height units of Golem's floor. Start the punch with or without a
  * target. Return 0 on success and -1 if busy. */
-s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor) {
     u32 dir_index;
     s32 step_count;
     s16 tile_x;
@@ -79,13 +80,13 @@ s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, Sprit
         world_x = tile_origin(tile_x);
         world_y = tile_origin(tile_y);
         if (is_next_tile_blocked_or_without_floor(world_x, world_y,
-                           actor->creature.ground_height, direction << DIRECTION_SHIFT) != 0) {
+                                                  actor->creature.ground_height, direction << DIRECTION_SHIFT) != 0) {
             break;
         }
 
         next_world_x = tile_center(tile_x + dir_step_x[dir_index]);
         next_height = sample_terrain_surface_height(next_world_x, tile_center(tile_y + dir_step_y[dir_index]),
-            actor->creature.ground_height - HEIGHT_STEP);
+                                                    actor->creature.ground_height - HEIGHT_STEP);
         if (next_height > TERRAIN_NO_FLOOR) {
             break;
         }
@@ -123,7 +124,7 @@ s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, Sprit
     actor_node = NODE_HEADER(actor);
     if (body->tail.scratch.golem.charge_state == GOLEM_PUNCH_TARGET_LOCKED) {
         prepare_directional_attack(actor, sprite, actor->creature.facing,
-                      (s16)(step_count + 1), actor->creature.target);
+                                   (s16)(step_count + 1), actor->creature.target);
     } else {
         start_camera_tracking_if_near(actor_node, position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     }

@@ -12,6 +12,7 @@
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
 
-void update_troll_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_troll_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor);
 #include "dungeon/monster/troll.h"
 #endif

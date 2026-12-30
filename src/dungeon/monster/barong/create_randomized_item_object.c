@@ -13,7 +13,7 @@
 /* Tosses a random replacement for the item that Barong carries along its facing, from 32 units above it; Barong no
  * longer carries an item. */
 void create_randomized_item_object(ActorRecord *body, ObjectPosition *source_pos, SpriteFrameState *unused_sprite,
-                   ActorRecord *actor) {
+                                   ActorRecord *actor) {
     ObjectNodeHeader *entity;
     TossedItemMotionBody *motion;
     SpriteFrameState *render;
@@ -64,6 +64,6 @@ void create_randomized_item_object(ActorRecord *body, ObjectPosition *source_pos
 
     item_category = &item_category_table[motion->item.kind];
     render->source = icon_sources[item_category->record_format == 0
-        ? item_category->records.full[motion->item.subtype].icon_index
-        : item_category->records.brief[motion->item.subtype].icon_index];
+                                      ? item_category->records.full[motion->item.subtype].icon_index
+                                      : item_category->records.brief[motion->item.subtype].icon_index];
 }

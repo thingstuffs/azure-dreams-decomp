@@ -14,7 +14,8 @@
 #include "engine/node/registration.h"
 
 /* Creates an attached sprite object with copied appearance and an optional position offset. */
-void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition *base_position, SpriteFrameState *sprite_template, s16 offset_id) {
+void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition *base_position,
+                                        SpriteFrameState *sprite_template, s16 offset_id) {
     u16 scale_y;
     SpriteFrameState *owner_model;
     ObjectPosition *position;
@@ -43,7 +44,8 @@ void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition 
         position->y.w.i = base_position->y.w.i;
         position->z.w.i = base_position->z.w.i;
         owner_model = NODE_HEADER(owner_data)->sprite;
-        if (get_sprite_attachment_offset(owner_model->source, owner_model, (SVECTOR *)&attachment->previous_offset_x, offset_id) != NULL) {
+        if (get_sprite_attachment_offset(owner_model->source, owner_model, (SVECTOR *)&attachment->previous_offset_x,
+                                         offset_id) != NULL) {
             position->x.w.i += attachment->previous_offset_x;
             position->y.w.i += attachment->previous_offset_y;
             position->z.w.i += attachment->previous_offset_z;

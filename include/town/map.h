@@ -46,7 +46,8 @@ struct SpriteQuadScratch;
 void update_ring_color_phases(TownObjectRecord *unused, ObjectPosition *position, SpriteFrameState *unused_sprite);
 
 /* advance_building_texture_and_palette.c */
-void update_building_texture_and_palette(BuildingSelectionHandlerBody *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
+void update_building_texture_and_palette(BuildingSelectionHandlerBody *body, ObjectPosition *unused_position,
+                                         SpriteFrameState *unused_sprite);
 
 /* akichi_vivian_chk.c */
 u8 akichi_vivian_chk(void);
@@ -131,7 +132,8 @@ void decrease_town_map_x_angle_then_release(TownMapBody *body);
 /* directional_sprite_effect_g00644.c */
 s32 create_directional_sprite_effect(const ObjectPosition *position, s16 angle);
 void move_directional_sprite_effect(void *object_data, ObjectPosition *position, SpriteFrameState *sprite);
-void update_directional_sprite_loop(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void update_directional_sprite_loop(TownObjectRecord *object, ObjectPosition *unused_position,
+                                    SpriteFrameState *sprite);
 void init_directional_sprite_loop(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* fading_text_banner.c */
@@ -142,9 +144,11 @@ void decay_timed_display_object(struct TimedDisplayDecayBody *body);
 void create_fading_text_banner(const char *text, s32 position_offset);
 
 /* entry_and_transitions.c */
-void init_door_variant(TownObjectRecord *record_data, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+void init_door_variant(TownObjectRecord *record_data, struct ObjectPosition *position,
+                       struct SpriteFrameState *unused_sprite);
 void update_door_object(struct TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
-void create_door_shared_object(TownObjectRecord *object, TownObjectRecord *unused_context, ObjectPosition *origin, SpriteFrameState *unused_sprite);
+void create_door_shared_object(TownObjectRecord *object, TownObjectRecord *unused_context, ObjectPosition *origin,
+                               SpriteFrameState *unused_sprite);
 void open_door_to_target(TownObjectRecord *object, TownObjectRecord *collision_body);
 void noop_door_state(void);
 void update_door_open_angle(TownObjectRecord *door);
@@ -155,20 +159,27 @@ void door_open_demo_set_sub(struct InputRecord *map_change, s16 open_ticks);
 void door_open_demo_set(struct InputRecord *map_change);
 void door_atari_on_off(struct InputRecord *map_change, s16 entry_phase);
 void into_dn_door_demo_set(void);
-void check_door_entry_and_change_map(TownObjectRecord *actor, TownObjectRecord *collision_body, ObjectPosition *position);
+void check_door_entry_and_change_map(TownObjectRecord *actor, TownObjectRecord *collision_body,
+                                     ObjectPosition *position);
 struct InputRecord;
 void change_door_map(TownObjectRecord *door, union TownObjectArgument argument);
-void create_door_transition_objects(TownObjectRecord *entity, TownObjectRecord *unused_context, ObjectPosition *origin, SpriteFrameState *unused_sprite);
+void create_door_transition_objects(TownObjectRecord *entity, TownObjectRecord *unused_context, ObjectPosition *origin,
+                                    SpriteFrameState *unused_sprite);
 void start_door_entry_or_wait(TownObjectRecord *door, TownObjectRecord *collision_body, ObjectPosition *position);
-void resume_door_entry_when_script_idle(TownObjectRecord *object, TownObjectRecord *unused_context, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
-void start_door_transition_effect(TownObjectRecord *door, TownObjectRecord *unused_context, ObjectPosition *position, SpriteFrameState *sprite);
-void update_door_transition_spin(TownObjectRecord *door, TownObjectRecord *unused_context, ObjectPosition *position, SpriteFrameState *sprite);
-void tick_door_countdown(TownObjectRecord *object, TownObjectRecord *collision_body, ObjectPosition *position, SpriteFrameState *sprite);
+void resume_door_entry_when_script_idle(TownObjectRecord *object, TownObjectRecord *unused_context,
+                                        ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
+void start_door_transition_effect(TownObjectRecord *door, TownObjectRecord *unused_context, ObjectPosition *position,
+                                  SpriteFrameState *sprite);
+void update_door_transition_spin(TownObjectRecord *door, TownObjectRecord *unused_context, ObjectPosition *position,
+                                 SpriteFrameState *sprite);
+void tick_door_countdown(TownObjectRecord *object, TownObjectRecord *collision_body, ObjectPosition *position,
+                         SpriteFrameState *sprite);
 void into_dn_door_jobs(void);
 s32 can_player_use_door(TownObjectRecord *object, TownObjectRecord *collision_body);
 
 /* draw_randomized_white_points.c */
-s32 draw_randomized_white_points(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+s32 draw_randomized_white_points(struct TownObjectRecord *object, struct ObjectPosition *position,
+                                 struct SpriteFrameState *unused_sprite);
 
 /* draw_shaded_quad_ring.c */
 void draw_shaded_quad_ring(SpriteFrameState *sprite, ObjectPosition *position);
@@ -177,7 +188,8 @@ void draw_shaded_quad_ring(SpriteFrameState *sprite, ObjectPosition *position);
 u8 event_fountain_chk(void);
 
 /* fade_timed_primitive.c */
-void fade_timed_primitive(struct TimedPrimitiveBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void fade_timed_primitive(struct TimedPrimitiveBody *body, struct ObjectPosition *unused_position,
+                          struct SpriteFrameState *sprite);
 
 /* fill_wrapped_four_by_four_grid.c */
 void fill_wrapped_four_by_four_grid(s32 start_x, s16 start_y, s16 unused_value);
@@ -202,7 +214,8 @@ void copy_nonzero_tiles_to_grid(s16 dst_x, s16 dst_y, u16 *src);
 void increase_town_map_y_angle_then_release(TownMapBody *body);
 
 /* init_line_colors.c */
-s32 draw_depth_sorted_gradient_lines(TownMapFallingObject *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+s32 draw_depth_sorted_gradient_lines(TownMapFallingObject *body, struct ObjectPosition *unused_position,
+                                     struct SpriteFrameState *unused_sprite);
 
 /* initialize_building_graphics.c */
 void init_building_graphics(void);
@@ -223,7 +236,8 @@ void init_town_tile_grid_map(void);
 void init_town_camera_chase_state(struct TownCameraState *control);
 
 /* init_ground_object_without_state_callback.c */
-void init_ground_object_without_state_callback(TownObjectRecord *record_data, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+void init_ground_object_without_state_callback(TownObjectRecord *record_data, struct ObjectPosition *position,
+                                               struct SpriteFrameState *unused_sprite);
 
 /* interpolate_view_components.c */
 void interpolate_view_components(struct MapSecondaryCallbackState *transition);
@@ -269,7 +283,8 @@ void p_came_rotset(s32 turn_lock);
 void p_came_set(s32 height_mode);
 
 /* paired_actor_motion_g00645.c */
-void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, s32 unused_fourth);
+void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite,
+                                      s32 unused_fourth);
 void init_wandering_tori(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 struct EventToriInBody;
 void update_tori_pair_motion(struct EventToriInBody *pair);
@@ -298,7 +313,8 @@ s32 find_shared_range_group(s32 value);
 s32 get_cell_height_limit_group(u16 map_cell);
 
 /* replace_active_table_callbacks.c */
-void replace_active_table_callbacks(TownObjectRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void replace_active_table_callbacks(TownObjectRecord *object, struct ObjectPosition *unused_position,
+                                    struct SpriteFrameState *unused_sprite);
 
 /* request_event_with_toggled_map_bit.c */
 void request_event_with_toggled_map_bit(void);
@@ -325,7 +341,8 @@ void restore_view_offset_after_player_action(struct MapSecondaryCallbackState *v
 void restore_view_depth_when_player_slows(struct MapSecondaryCallbackState *view_state);
 
 /* init_paired_radial_effect_spawner.c */
-void init_paired_radial_effect_spawner(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+void init_paired_radial_effect_spawner(TownObjectRecord *object, struct ObjectPosition *position,
+                                       struct SpriteFrameState *unused_sprite);
 
 /* shaded_tile_rendering.c */
 void set_texture_quad_32_uv(u16 texture_page, u16 palette, u8 texture_u, u8 texture_v);
@@ -388,12 +405,15 @@ void tcame_chase2_set(void);
 struct MenuAnimationPhaseObject;
 struct ObjectPosition;
 struct SpriteFrameState;
-s32 emit_linked_segment_chain(struct MenuAnimationPhaseObject *anim, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-s32 emit_bidirectional_angular_segments(struct MenuAnimationPhaseObject *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+s32 emit_linked_segment_chain(struct MenuAnimationPhaseObject *anim, struct ObjectPosition *position,
+                              struct SpriteFrameState *sprite);
+s32 emit_bidirectional_angular_segments(struct MenuAnimationPhaseObject *object, struct ObjectPosition *unused_position,
+                                        struct SpriteFrameState *sprite);
 struct SpriteQuadPacket;
-struct SpriteQuadPacket *project_visible_textured_strips(struct MenuAnimationPhaseObject *anim, struct SpriteFrameState *sprite,
-                                                         struct SpriteQuadScratch *draw_state, struct SpriteQuadPacket *prim_buffer,
-                                                         u16 texture_group);
+struct SpriteQuadPacket *project_visible_textured_strips(struct MenuAnimationPhaseObject *anim,
+                                                         struct SpriteFrameState *sprite,
+                                                         struct SpriteQuadScratch *draw_state,
+                                                         struct SpriteQuadPacket *prim_buffer, u16 texture_group);
 void create_animated_strip_display(s16 resource_index);
 
 /* town_map_mod_yorozu_item.c */
@@ -424,11 +444,13 @@ void update_angle_driven_offset(TownObjectRecord *object, ObjectPosition *positi
 void update_current_and_saved_coordinates(struct MapSecondaryCallbackState *view_state);
 
 /* update_random_idle_wander.c */
-void update_random_idle_wander(struct TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, s32 unused_context);
+void update_random_idle_wander(struct TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite,
+                               s32 unused_context);
 
 /* toggle_prop_mesh_on_interaction.c */
 struct LitMeshSprite;
-void toggle_prop_mesh_on_interaction(struct TownObjectRecord *prop, struct ObjectPosition *unused_position, struct LitMeshSprite *mesh, s32 unused_value2);
+void toggle_prop_mesh_on_interaction(struct TownObjectRecord *prop, struct ObjectPosition *unused_position,
+                                     struct LitMeshSprite *mesh, s32 unused_value2);
 
 /* update_view_gray_level.c */
 void update_view_gray_level(void);
@@ -442,7 +464,8 @@ extern TownFiveWords building_pair_indices;
 extern SpriteSourceEntry town_burst_particle_sprite_sources[];
 
 struct EventToriChildBody;
-void update_tori_child_sprite(struct EventToriChildBody *actor, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_tori_child_sprite(struct EventToriChildBody *actor, struct ObjectPosition *position,
+                              struct SpriteFrameState *sprite);
 
 void func_800B7B48(s16 x, s16 y, u8 entry_index);
 void update_town_map_countdown(TownMapBody *body, ObjectPosition *position, SpriteFrameState *sprite);

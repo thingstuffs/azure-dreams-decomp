@@ -21,8 +21,9 @@ static void add_item_to_inventory_and_remove_object(TownObjectRecord *object, s3
 }
 
 /* Returns 0 if the item list is full; else adds the object's item to it, marks the object for removal and returns 1. */
-s32 pick_up_item_if_inventory_has_room(TownObjectRecord *object, struct MovingCollider *unused_collider, struct ObjectPosition *unused_motion,
-                                struct SpriteFrameState *unused_sprite, s32 *unused_work) {
+s32 pick_up_item_if_inventory_has_room(TownObjectRecord *object, struct MovingCollider *unused_collider,
+                                       struct ObjectPosition *unused_motion, struct SpriteFrameState *unused_sprite,
+                                       s32 *unused_work) {
     s32 item_index;
 
     item_index = get_item_chk();

@@ -11,7 +11,8 @@
 #include "shared/audio_commands.h"
 
 /* Copies part state and applies smoothed position offsets and phase-dependent shading. */
-void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *attachment, ObjectPosition *output_transform, SpriteFrameState *target_part) {
+void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *attachment, ObjectPosition *output_transform,
+                                  SpriteFrameState *target_part) {
     SVECTOR offset;
     ObjectNodeHeader *owner;
     SpriteFrameState *owner_part;
@@ -96,4 +97,3 @@ void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *attachment, Obje
         beldo_old_transition_flags[0] |= 0x8000;
     }
 }
-

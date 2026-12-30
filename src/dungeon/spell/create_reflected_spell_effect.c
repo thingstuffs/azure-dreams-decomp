@@ -58,7 +58,8 @@ void *create_reflected_spell_effect(ObjectPosition *spawn_pos, ActorRecord *sour
         object_state->facing = owner->creature.facing - ANGLE_HALF_TURN;
         object_state->start_z.v = spawn_pos->z.v;
         /* The pulse body stands in for the casting actor: its id, flags, facing and links lie where the spell reads them. */
-        if (create_actor_spell_effect((ActorRecord *)object_state, &object_state->ability, SPELL_CAST_NORMAL, &object_state->action_flags) == NULL) {
+        if (create_actor_spell_effect((ActorRecord *)object_state, &object_state->ability, SPELL_CAST_NORMAL,
+                                      &object_state->action_flags) == NULL) {
             object_flags = object->flags | NODE_REMOVE;
             global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
             object->flags = object_flags;

@@ -46,8 +46,7 @@ void update_wheel_betting_round(BettingGame *game) {
     player = &town_player_record;
     switch (state) {
 
-    case WHEEL_RESET:
-    {
+    case WHEEL_RESET: {
         ObjectNodeHeader *object;
         SpriteFrameState *column_sprite;
         BettingSign *sign;
@@ -116,8 +115,7 @@ void update_wheel_betting_round(BettingGame *game) {
         break;
     }
 
-    case WHEEL_CHOOSE:
-    {
+    case WHEEL_CHOOSE: {
         ObjectPosition *motion;
         ObjectNodeHeader *display_object;
         s32 payout_scale;
@@ -147,8 +145,7 @@ void update_wheel_betting_round(BettingGame *game) {
         break;
     }
 
-    case WHEEL_BET:
-    {
+    case WHEEL_BET: {
         s32 pressed_buttons;
         if ((controls->controller.held & (PAD_UP | PAD_DOWN)) != 0) {
             if (game->timer-- < 0) {
@@ -157,13 +154,15 @@ void update_wheel_betting_round(BettingGame *game) {
         } else {
             game->timer = 5;
         }
-        if (((controls->controller.pressed & PAD_UP) != 0 || ((controls->controller.held & PAD_UP) != 0 && game->timer <= 0))
-            && game->bet < 10000 && GAME_STATE->town_money >= 100) {
+        if (((controls->controller.pressed & PAD_UP) != 0 ||
+             ((controls->controller.held & PAD_UP) != 0 && game->timer <= 0)) &&
+            game->bet < 10000 && GAME_STATE->town_money >= 100) {
             SD_Call(AUDIO_CURSOR_MOVE);
             GAME_STATE->town_money -= 100;
             game->bet += 100;
         } else {
-            if ((controls->controller.pressed & PAD_DOWN) != 0 || ((controls->controller.held & PAD_DOWN) != 0 && game->timer <= 0)) {
+            if ((controls->controller.pressed & PAD_DOWN) != 0 ||
+                ((controls->controller.held & PAD_DOWN) != 0 && game->timer <= 0)) {
                 if (game->bet >= 100) {
                     SD_Call(AUDIO_CURSOR_MOVE);
                     GAME_STATE->town_money += 100;
@@ -196,8 +195,7 @@ void update_wheel_betting_round(BettingGame *game) {
         break;
     }
 
-    case WHEEL_TWIRL:
-    {
+    case WHEEL_TWIRL: {
         ObjectPosition *motion;
         player->facing = (player->facing + ANGLE_STEP) & ANGLE_MASK;
         if (--game->timer <= 0) {
@@ -222,8 +220,7 @@ void update_wheel_betting_round(BettingGame *game) {
         }
         break;
 
-    case WHEEL_TWIRL_LAND:
-    {
+    case WHEEL_TWIRL_LAND: {
         ObjectPosition *motion;
         s32 angle;
         motion = &view_reference_entity;
@@ -239,8 +236,7 @@ void update_wheel_betting_round(BettingGame *game) {
         break;
     }
 
-    case WHEEL_READY:
-    {
+    case WHEEL_READY: {
         ObjectPosition *motion;
         if ((controls->controller.pressed & PAD_CROSS) == 0 ||
             wheel->phase != WHEEL_SPIN_EVEN) {
@@ -256,8 +252,7 @@ void update_wheel_betting_round(BettingGame *game) {
         break;
     }
 
-    case WHEEL_RUN_UP:
-    {
+    case WHEEL_RUN_UP: {
         ObjectPosition *motion;
         s32 z_speed_limit;
         z_speed_limit = 0x9FFFF;
@@ -307,7 +302,6 @@ void update_wheel_betting_round(BettingGame *game) {
             SD_Call(AUDIO_LANDING);
             view_reference_entity.velocity_z.v = WORLD_UNITS(-7) / 2;
             set_player_direction_frames(standing_direction_frames);
-
         }
 
         if (wheel->phase != WHEEL_SPIN_PICK_SECTOR) {
@@ -322,8 +316,7 @@ void update_wheel_betting_round(BettingGame *game) {
         break;
     }
 
-    case WHEEL_HOP:
-    {
+    case WHEEL_HOP: {
         ObjectPosition *motion;
         ObjectPosition *motion_words;
 
@@ -367,8 +360,7 @@ void update_wheel_betting_round(BettingGame *game) {
         break;
     }
 
-    case WHEEL_RIDE:
-    {
+    case WHEEL_RIDE: {
         s32 orbit_component;
         ObjectPosition *motion;
         ObjectPosition *motion_words;
@@ -398,8 +390,7 @@ void update_wheel_betting_round(BettingGame *game) {
         break;
     }
 
-    case WHEEL_COUNT:
-    {
+    case WHEEL_COUNT: {
         s32 payout_or_coin_index;
         s32 origin_xy;
         s32 angle;
@@ -483,8 +474,7 @@ void update_wheel_betting_round(BettingGame *game) {
         game->flags |= WHEEL_ROUND_OVER;
         break;
 
-    case WHEEL_GIVE_BACK:
-    {
+    case WHEEL_GIVE_BACK: {
         s32 money;
         if (game->bet != 0) {
             money = GAME_STATE->town_money;

@@ -118,7 +118,8 @@ void spawn_town_player(void) {
     }
 
     render->animation_resource = loaded_sprite_bundle_attributes;
-    if ((map_runtime_state.scene_selector != SCENE_PLACE) && (find_carried_item(MONSTER_KEWNE, ITEM_KIND_FAMILIAR) != NULL)) {
+    if ((map_runtime_state.scene_selector != SCENE_PLACE) &&
+        (find_carried_item(MONSTER_KEWNE, ITEM_KIND_FAMILIAR) != NULL)) {
         create_kewne_follower();
     }
 }
@@ -217,7 +218,7 @@ void update_town_player(TownPlayerRecord *owner, ObjectPosition *position, Sprit
 
     if (position->z.v > 0 && map_runtime_state.scene_selector != SCENE_PLACE && position->y.v > 0x03FFFFFF) {
         if (get_cell_height_limit_group(read_map_cell_at_world_position(position->x.w.i,
-                                                  position->y.w.i)) == 0) {
+                                                                        position->y.w.i)) == 0) {
             position->z.v = 0;
         }
     }
@@ -239,7 +240,8 @@ void update_town_player(TownPlayerRecord *owner, ObjectPosition *position, Sprit
             if (collider->contact_counts[CONTACT_MAX_Z] == 0 ||
                 (slot_position = collider->slots[CONTACT_MAX_Z]->position)->velocity_x.v != 0 ||
                 slot_position->velocity_y.v != 0 || slot_position->velocity_z.v != 0) {
-                set_height_and_slope_velocity(position, query_capped_surface_height(position, &position_query_scratch), &position_query_scratch);
+                set_height_and_slope_velocity(position, query_capped_surface_height(position, &position_query_scratch),
+                                              &position_query_scratch);
             }
             sync_collision_motion_xyz(position);
             if (owner->action_callback != invoke_object_state_callback) {
@@ -259,7 +261,8 @@ void update_town_player(TownPlayerRecord *owner, ObjectPosition *position, Sprit
 }
 
 /* Updates camera rotation and facing after collision adjustment, then saves the reference position. */
-void update_player_camera_turn_and_sprite(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_player_camera_turn_and_sprite(TownPlayerRecord *player, ObjectPosition *position,
+                                          SpriteFrameState *sprite) {
     GameWork *work = &g_game_work;
     TownStateHandler callback;
     s32 place_held_buttons;
@@ -301,7 +304,7 @@ void update_player_camera_turn_and_sprite(TownPlayerRecord *player, ObjectPositi
             center_camera_angle_by_player_y(position);
         } else {
             movement = estimate_vector_length(position->velocity_x.v,
-                                     position->velocity_y.v);
+                                              position->velocity_y.v);
             if (movement == 0) {
                 work->view.camera_rotation.parts.viewAngle =
                     (work->view.camera_rotation.parts.viewAngle + 8) & 0xFFF0;
@@ -322,15 +325,14 @@ void update_player_camera_turn_and_sprite(TownPlayerRecord *player, ObjectPositi
         (callback == update_actor_input_and_interaction)) {
         player->display_facing =
             step_angle_toward(player->display_facing,
-                          player->facing, ANGLE_STEP);
+                              player->facing, ANGLE_STEP);
     } else {
         player->display_facing = player->facing;
     }
     direction = view_relative_angle_sector(player->display_facing);
     if (player->facing_sector != direction) {
-        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(sprite,
-                      player->direction_frames[direction],
-                      sprite->frame_index, 0);
+        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(
+            sprite, player->direction_frames[direction], sprite->frame_index, 0);
         player->facing_sector = direction;
     }
 

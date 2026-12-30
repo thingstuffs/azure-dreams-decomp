@@ -43,8 +43,10 @@ void update_orbit_and_draw_effects(ObjectPosition *origin) {
     town_motion_orbit_position[1].v = origin->y.v;
     town_motion_orbit_position[2].v = origin->z.v;
     town_motion_y_phase += town_motion_y_step;
-    town_motion_orbit_position[1].v += rcos(add_x_and_get_angle(
-        town_motion_orbit_position, rsin(angle) * town_orbit_radius, &town_motion_orbit_angle)) * town_orbit_radius;
+    town_motion_orbit_position[1].v +=
+        rcos(add_x_and_get_angle(town_motion_orbit_position, rsin(angle) * town_orbit_radius,
+                                 &town_motion_orbit_angle)) *
+        town_orbit_radius;
     draw_random_colored_line(town_motion_orbit_position, &origin->x);
     town_motion_offset_position[0].v = origin->x.v + town_orbit_radius * 0x1800;
     town_motion_offset_position[1].v = origin->y.v;

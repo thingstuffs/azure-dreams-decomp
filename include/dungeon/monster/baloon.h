@@ -12,10 +12,12 @@
 struct ObjectNodeHeader;
 void spawn_directional_random_velocity_effect(struct ObjectNodeHeader *source, s32 angle);
 
-void update_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor);
 
 void update_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_baloon_floor_ascent(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_baloon_floor_ascent(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor);
 void update_baloon_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_baloon_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -23,7 +25,7 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
 
 /* As Baloon rises during teleport, create a translucent copy that follows it for four updates. */
 void create_baloon_translucent_copy(void *unused, ObjectPosition *source_motion,
-    SpriteFrameState *source_sprite, ActorRecord *actor);
+                                    SpriteFrameState *source_sprite, ActorRecord *actor);
 
 void spawn_angled_random_velocity_effect(ObjectNodeHeader *parent, u32 angle, s32 color);
 
@@ -54,16 +56,20 @@ typedef struct OriginMotionEffectBody {
 } OriginMotionEffectBody;
 
 void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect,
-    ObjectPosition *position, SpriteFrameState *sprite);
+                                          ObjectPosition *position, SpriteFrameState *sprite);
 
-void begin_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                              ActorRecord *actor);
 
 void update_baloon_teleport(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void begin_baloon_teleport(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor);
+void begin_baloon_teleport(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
+                           ActorRecord *actor);
 s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void begin_baloon_carry_up(ActorRecord *body, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void begin_baloon_carry_up(ActorRecord *body, ObjectPosition *position, SpriteFrameState *unused_sprite,
+                           ActorRecord *actor);
 
 struct SpriteDecayState;
 
@@ -93,14 +99,16 @@ void update_baloon_motion_and_facing(ActorRecord *, ObjectPosition *, SpriteFram
 
 extern ActorActionHandler baloon_callbacks[];
 
-void create_anchored_directional_object(ActorRecord *unused_actor, ObjectPosition *source_motion, SpriteFrameState *source_sprite, ActorRecord *facing_source, s32 duration);
+void create_anchored_directional_object(ActorRecord *unused_actor, ObjectPosition *source_motion,
+                                        SpriteFrameState *source_sprite, ActorRecord *facing_source, s32 duration);
 
 void begin_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
-void create_timed_collision_effect(struct ActorRecord *unused_actor, struct ObjectPosition *origin_ptr_in, struct SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z);
+void create_timed_collision_effect(struct ActorRecord *unused_actor, struct ObjectPosition *origin_ptr_in,
+                                   struct SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z);
 
 /* Linked copy of random_below_limit. */
 s32 func_80167088(s32);

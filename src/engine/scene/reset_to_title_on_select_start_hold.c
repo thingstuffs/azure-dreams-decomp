@@ -27,12 +27,10 @@ int reset_to_title_on_select_start_hold(void) {
         if (!(input_state->controller.held & PAD_START)) {
             reset_combo_armed = 1;
         }
-    }
-    else if (trigger_flags & PAD_START) {
+    } else if (trigger_flags & PAD_START) {
         if (input_state->controller.held & PAD_SELECT) {
             reset_combo_armed = 1;
-        }
-        else {
+        } else {
             reset_combo_armed = 0;
             reset_combo_hold_ticks = 0;
             return 0;
@@ -50,8 +48,7 @@ int reset_to_title_on_select_start_hold(void) {
             if (reset_combo_hold_ticks >= 361) {
                 reset_combo_hold_ticks = 360;
             }
-        }
-        else {
+        } else {
             reset_combo_hold_ticks = 0;
         }
     }

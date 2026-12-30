@@ -6,7 +6,10 @@
 #include "town/player.h"
 
 /* Returns the larger of value and bound, enforcing a lower limit. */
-static __inline__ s32 clamp_min(s32 value, s32 bound) { if (bound < value) return value; return bound; }
+static __inline__ s32 clamp_min(s32 value, s32 bound) {
+    if (bound < value) return value;
+    return bound;
+}
 
 /*
  * Derives X/Y braking steps from the vector angle using sine/cosine times 32, then moves both

@@ -10,7 +10,8 @@
 
 /* Select the follow-up action frames, clear town_action_reset_byte, stop the player and set
  * stand_player_after_countdown with a timer of 21. */
-void begin_player_follow_up_action(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void begin_player_follow_up_action(TownPlayerRecord *player, ObjectPosition *position,
+                                   struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(town_follow_up_action_direction_frames, player, sprite);
     town_action_reset_byte[0] = 0;
     player->sub_callback = &stand_player_after_countdown;

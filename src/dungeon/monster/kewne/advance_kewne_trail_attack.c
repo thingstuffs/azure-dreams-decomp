@@ -19,7 +19,8 @@
 
 /* Kewne rises, leaps with three trails, strikes and glides back. Offscreen it strikes immediately and skips to the
  * finish. The base cost is 1 MP. */
-void update_kewne_trail_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_kewne_trail_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     s32 x_direction;
     u32 step_x;
     s32 step_y;
@@ -64,7 +65,8 @@ void update_kewne_trail_attack(ActorRecord *body, ObjectPosition *position, Spri
         }
         SELECT_VIEW_FRAMES(sprite, kewne_trail_attack_leap_direction_frames, actor->creature.facing);
         create_three_trail_objects(NODE_HEADER(body), &actor->creature.facing);
-        body->action_timer = 0; body->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         return;
 
     case KEWNE_TRAIL_ATTACK_LEAP:

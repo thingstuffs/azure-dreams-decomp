@@ -17,7 +17,8 @@ void turn_object_after_timeout(TownObjectRecord *object, s32 unused, SpriteFrame
 
 /* Decrement the timer and move toward smaller Y facing half a turn. When it goes negative, face three quarters of a
  * turn and start a three-tick slide. */
-void decrement_entity_timer_updating_motion(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite) {
+void decrement_entity_timer_updating_motion(TownObjectRecord *entity, ObjectPosition *position,
+                                            SpriteFrameState *sprite) {
     s16 ticks_left;
 
     ticks_left = --entity->timer;

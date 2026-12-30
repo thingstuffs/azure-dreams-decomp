@@ -30,8 +30,8 @@
 #include "dungeon/data.h"
 
 void (*const ice_finger_entry)(StagedParticleSpell *, ObjectPosition *, SpriteFrameState *) = update_ice_finger_spell;
-const StagedParticleDirectionTable target_effect_direction_steps = {{{1,0},{1,1},{0,1},{-1,1},{-1,0},{-1,-1},{0,-1},{1,-1}}};
-const RectTable target_particle_texture_rects = {{{832,320,64,64},{832,384,64,64},{832,448,64,64},{896,256,64,64},{896,320,64,64},{896,384,64,64},{896,448,64,64},{832,256,64,64}}};
+const StagedParticleDirectionTable target_effect_direction_steps = { { { 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 1 }, { -1, 0 }, { -1, -1 }, { 0, -1 }, { 1, -1 } } };
+const RectTable target_particle_texture_rects = { { { 832, 320, 64, 64 }, { 832, 384, 64, 64 }, { 832, 448, 64, 64 }, { 896, 256, 64, 64 }, { 896, 320, 64, 64 }, { 896, 384, 64, 64 }, { 896, 448, 64, 64 }, { 832, 256, 64, 64 } } };
 
 #include "dungeon/effect/sprite/shared_entries.h"
 #include "dungeon/effect/screen.h"
@@ -46,7 +46,7 @@ void fade_sprite_toward_blue(TimedRectangleChildBody *body, ObjectPosition *unus
 
     ticks_left = body->ticks_left - 1;
     remaining_ratio = ((ticks_left << 16) >> 9) /
-               body->total_ticks;
+                      body->total_ticks;
     particle_activity = 1;
     body->ticks_left = ticks_left;
     sprite->color.c.b += 4;
@@ -61,7 +61,8 @@ void fade_sprite_toward_blue(TimedRectangleChildBody *body, ObjectPosition *unus
 }
 
 /* Projects each linked point and queues a brightness-scaled shaded tile followed by a draw-mode packet for it. */
-s32 draw_linked_points_by_brightness(PointRecord *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite) {
+s32 draw_linked_points_by_brightness(PointRecord *first_point, ObjectPosition *first_position,
+                                     SpriteFrameState *unused_sprite) {
     PointRecord *point = first_point;
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
@@ -86,7 +87,7 @@ s32 draw_linked_points_by_brightness(PointRecord *first_point, ObjectPosition *f
         scratch->position.vz = position->z.w.i;
         scratch->packet_cursor = tile + 1;
         scratch->sort_depth = RotTransPers(&scratch->position, &tile->xy,
-                                       &scratch->depth_cue, &scratch->gte_flag);
+                                           &scratch->depth_cue, &scratch->gte_flag);
 
         if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
             tile->color.word = point->color;
@@ -136,7 +137,7 @@ void fade_out_point(PointRecord *point) {
 
 /* Spawns an effect under its parent with random offsets of up to 15 in X and Y and 31 in Z. The supplied offsets subtract half the jitter range. */
 void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 direction, s32 color, s32 brightness,
-                   s16 x_offset, s16 y_offset, s16 z_offset) {
+                                s16 x_offset, s16 y_offset, s16 z_offset) {
     ObjectNodeHeader *spawned;
     PointRecord *point;
     s32 jitter;
@@ -150,16 +151,16 @@ void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 direction, s32 col
         jitter = rand();
         spawned->position->x.w.i =
             (u16)(parent->position->x.w.i +
-            (jitter & 0xF) + (x_offset - 8));
+                  (jitter & 0xF) + (x_offset - 8));
         jitter = rand();
         spawned->position->y.w.i =
             (u16)(parent->position->y.w.i +
-            (jitter & 0xF) + (y_offset - 8));
+                  (jitter & 0xF) + (y_offset - 8));
         point = NODE_BODY(spawned);
         jitter = rand();
         spawned->position->z.w.i =
             (u16)(parent->position->z.w.i +
-            (jitter & 0x1F) + (z_offset - 0x10));
+                  (jitter & 0x1F) + (z_offset - 0x10));
         point->direction = direction;
         point->brightness = brightness;
         register_node(spawned, draw_linked_points_by_brightness);
@@ -168,7 +169,8 @@ void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 direction, s32 col
 }
 
 /* Update effect motion, collisions, sprite fading and growth, and expiration. */
-void update_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, ObjectPosition *position,
+                                      SpriteFrameState *sprite) {
     s32 height;
     s32 brightness;
     u16 collide_x;
@@ -191,8 +193,8 @@ void update_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, Obje
     }
     position->y.v += effect->velocity_y;
     effect->velocity_y += effect->accel_y;
-    if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i) < TERRAIN_NO_FLOOR)
-        && (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i, position->z.w.i) != 0)) {
+    if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i) < TERRAIN_NO_FLOOR) &&
+        (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i, position->z.w.i) != 0)) {
         position->y.v -= effect->velocity_y;
         effect->velocity_y = 0;
         effect->accel_y = 0;
@@ -202,11 +204,10 @@ void update_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, Obje
     effect->velocity_x = (effect->velocity_x * 0x60) / 100;
     effect->velocity_y = (effect->velocity_y * 0x60) / 100;
     height = position->z.w.i;
-    if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4) - 0x10)
-        < height) {
+    if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4) - 0x10) <
+        height) {
         effect->velocity_z = 0;
-        position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-            position->z.w.i - 4) - 17;
+        position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4) - 17;
         position->z.w.frac = 0;
         if (effect->bounced == 0) {
             effect->bounced = 1;
@@ -239,15 +240,17 @@ void update_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, Obje
 }
 
    /* Advance motion, resolve collisions, and mark expired objects for removal. */
-void update_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion, ObjectPosition *position,
+                                     SpriteFrameState *sprite) {
     s32 height;
 
-    particle_activity = 1; motion->ticks_left--;
+    particle_activity = 1;
+    motion->ticks_left--;
     advance_sprite_animation_and_textures(sprite);
     position->x.v += motion->velocity_x;
     motion->velocity_x += motion->accel_x;
     if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
-        position->z.w.i) != 0) {
+                                             position->z.w.i) != 0) {
         /* The acceleration is already part of the velocity here, so the subtraction would take back too much; harmless,
          * because no sprite with this callback gets an acceleration in x or y. */
         position->x.v -= motion->velocity_x;
@@ -257,7 +260,7 @@ void update_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion, Objec
     position->y.v += motion->velocity_y;
     motion->velocity_y += motion->accel_y;
     if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
-        position->z.w.i) != 0) {
+                                             position->z.w.i) != 0) {
         position->y.v -= motion->velocity_y;
         motion->velocity_y = 0;
         motion->accel_y = 0;
@@ -265,11 +268,9 @@ void update_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion, Objec
     position->z.v += motion->velocity_z;
     motion->velocity_z += motion->accel_z;
     height = position->z.w.i;
-    if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                       position->z.w.i - 4) - 0x10) < height) {
+    if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4) - 0x10) < height) {
         motion->velocity_x = motion->velocity_y = motion->velocity_z = 0;
-        position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                                               position->z.w.i - 4) - 17;
+        position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4) - 17;
         position->z.w.frac = 0;
         motion->ticks_left = 0;
     }
@@ -302,7 +303,8 @@ void fade_staged_rectangle_sprite(StagedRectangleSpriteBody *effect, s32 unused,
 }
 
 /* Creates an effect with randomized position offsets and initializes its rendering state. */
-void create_randomized_paletted_sprite(void *unused_owner, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, s16 x, s16 y, s16 z) {
+void create_randomized_paletted_sprite(void *unused_owner, ObjectPosition *unused_position,
+                                       SpriteFrameState *unused_sprite, s16 x, s16 y, s16 z) {
     ObjectNodeHeader *node;
     RandomizedPalettedSpriteBody *body;
     SpriteFrameState *render;
@@ -352,8 +354,8 @@ void create_randomized_paletted_sprite(void *unused_owner, ObjectPosition *unuse
 }
 
 /* Spawns a sprite effect with randomized position and motion based on the source direction. */
-void create_lingering_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y,
-                   s16 offset_z) {
+void create_lingering_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *unused_position,
+                                       SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z) {
     StagedParticleDirectionTable direction_points;
     ObjectNodeHeader *effect;
     LingeringBallisticSpriteBody *motion;
@@ -419,8 +421,8 @@ void create_lingering_ballistic_sprite(StagedParticleSpell *spell, ObjectPositio
 }
 
 /* Spawns an effect with randomized position and direction-based motion. */
-void create_brief_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, s16 x, s16 y,
-                   s16 z) {
+void create_brief_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *unused_position,
+                                   SpriteFrameState *unused_sprite, s16 x, s16 y, s16 z) {
     StagedParticleDirectionTable points;
     ObjectNodeHeader *effect;
     LingeringBallisticSpriteBody *motion;
@@ -551,7 +553,8 @@ void spawn_blue_player_afterimage(StagedRectangleSpriteBody *owner) {
 }
 
 /* Creates a display object at the source position with zero scale and color. */
-void create_blue_player_afterimage_spawner(StagedParticleSpell *spell, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+void create_blue_player_afterimage_spawner(StagedParticleSpell *spell, ObjectPosition *unused_position,
+                                           SpriteFrameState *unused_sprite) {
     ObjectNodeHeader *object;
     StagedRectangleSpriteBody *body;
     SpriteFrameState *display;
@@ -590,7 +593,8 @@ void create_blue_player_afterimage_spawner(StagedParticleSpell *spell, ObjectPos
 }
 
    /* Enlarge the sprite, step its texture every third tick for the first 18 and remove it when its time is up. */
-void expand_and_animate_sprite_effect(StagedParticleEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void expand_and_animate_sprite_effect(StagedParticleEffectBody *effect, ObjectPosition *position,
+                                      SpriteFrameState *sprite) {
     effect->ticks_left--;
     sprite->scale_x += 0x7C;
     sprite->scale_y += 0x54;
@@ -613,7 +617,8 @@ void expand_and_animate_sprite_effect(StagedParticleEffectBody *effect, ObjectPo
 }
 
    /* Shrink the sprite, step its texture back and remove it when its time is up. */
-void shrink_effect_and_step_texture(StagedParticleEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void shrink_effect_and_step_texture(StagedParticleEffectBody *effect, ObjectPosition *position,
+                                    SpriteFrameState *sprite) {
     effect->ticks_left--;
     sprite->scale_x -= 0x300;
     sprite->scale_y -= ONE / 8;
@@ -629,7 +634,8 @@ void shrink_effect_and_step_texture(StagedParticleEffectBody *effect, ObjectPosi
 
    /* Moves the projectile against the terrain, shrinks it and throws off a particle each tick, until its time is up, it
     * meets the ground or it leaves the screen. */
-void update_particle_emitting_projectile(StagedParticleEffectBody *body, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void update_particle_emitting_projectile(StagedParticleEffectBody *body, ObjectPosition *position,
+                                         struct SpriteFrameState *sprite) {
     s32 height;
     s16 scale_x;
     s16 scale_y;
@@ -654,7 +660,7 @@ void update_particle_emitting_projectile(StagedParticleEffectBody *body, ObjectP
     position->y.v += body->velocity_y;
     body->velocity_y += body->accel_y;
     if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
-                           position->z.w.i) != 0) {
+                                             position->z.w.i) != 0) {
         position->y.v -= body->velocity_y;
         body->velocity_y = 0;
         body->accel_y = 0;
@@ -664,12 +670,9 @@ void update_particle_emitting_projectile(StagedParticleEffectBody *body, ObjectP
     body->velocity_z += body->accel_z;
 
     height = position->z.w.i;
-    if (sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                           position->z.w.i - 4) - 0x10 < height) {
+    if (sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4) - 0x10 < height) {
         body->velocity_x = body->velocity_y = body->velocity_z = 0;
-        position->z.w.i =
-            sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                          position->z.w.i - 4) - 17;
+        position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4) - 17;
         position->z.w.frac = 0;
         body->ticks_left = 0;
     }
@@ -690,9 +693,9 @@ void update_particle_emitting_projectile(StagedParticleEffectBody *body, ObjectP
     }
 
     create_randomized_paletted_sprite(body, position, sprite,
-                  position->x.w.i - view_reference_entity.x.w.i,
-                  position->y.w.i - view_reference_entity.y.w.i,
-                  position->z.w.i - view_reference_entity.z.w.i);
+                                      position->x.w.i - view_reference_entity.x.w.i,
+                                      position->y.w.i - view_reference_entity.y.w.i,
+                                      position->z.w.i - view_reference_entity.z.w.i);
 
     if (--body->ticks_left <= 0) {
         NODE_MARK_REMOVE(body);
@@ -704,7 +707,8 @@ void update_particle_emitting_projectile(StagedParticleEffectBody *body, ObjectP
 }
 
    /* Move the effect with collision checks, shrink its sprite, and expire it when finished. */
-void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, ObjectPosition *position,
+                                         SpriteFrameState *sprite) {
     u16 check_x;
     u16 check_y;
     s32 check_z;
@@ -732,7 +736,7 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, Objec
     position->y.v += effect->velocity_y;
     effect->velocity_y += effect->accel_y;
     if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
-        position->z.w.i) != 0) {
+                                             position->z.w.i) != 0) {
         position->y.v -= effect->velocity_y;
         effect->velocity_y = 0;
         effect->accel_y = 0;
@@ -741,11 +745,9 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, Objec
     effect->velocity_z += effect->accel_z;
 
     height = position->z.w.i;
-    if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-        position->z.w.i - 4) - 0x10) < height) {
+    if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4) - 0x10) < height) {
         effect->velocity_x = effect->velocity_y = effect->velocity_z = 0;
-        position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4)
-        - 17;
+        position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4) - 17;
         position->z.w.frac = 0;
         effect->ticks_left = 0;
     }
@@ -770,9 +772,9 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, Objec
         sprite->scale_y = next_scale_y;
     }
     create_randomized_paletted_sprite(effect, position, sprite,
-        position->x.w.i - view_reference_entity.x.w.i,
-        position->y.w.i - view_reference_entity.y.w.i,
-        position->z.w.i - view_reference_entity.z.w.i);
+                                      position->x.w.i - view_reference_entity.x.w.i,
+                                      position->y.w.i - view_reference_entity.y.w.i,
+                                      position->z.w.i - view_reference_entity.z.w.i);
     effect->ticks_left--;
     if (effect->ticks_left <= 0) {
         NODE_MARK_REMOVE(effect);
@@ -840,7 +842,8 @@ void update_ice_finger_spell(StagedParticleSpell *spell, ObjectPosition *positio
 
     case STAGED_PARTICLES_CAST:
         if (spell->timer < 39) {
-            if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&spell->x, 0)) {
+            if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&spell->x,
+                                             0)) {
                 if (spell->timer == 38) {
                     effect = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                     if (effect != NULL) {
@@ -908,7 +911,7 @@ void update_ice_finger_spell(StagedParticleSpell *spell, ObjectPosition *positio
                     spell->mid_z = (spell->z + spell->old_z) / 2;
                     for (; particle_index < 2; particle_index++) {
                         create_randomized_paletted_sprite(spell, position, sprite_arg,
-                            spell->mid_x, spell->mid_y, spell->mid_z);
+                                                          spell->mid_x, spell->mid_y, spell->mid_z);
                     }
                 }
                 spell->old_x = spell->x;
@@ -927,8 +930,8 @@ void update_ice_finger_spell(StagedParticleSpell *spell, ObjectPosition *positio
     case STAGED_PARTICLES_SCATTER:
         if (primary_actor_record->creature.target != NULL) {
             if (spell->timer >= 13) {
-                if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&spell->x,
-                    0)) {
+                if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object,
+                                                 (SVECTOR *)&spell->x, 0)) {
                     for (particle_index = 0; particle_index < 4; particle_index++) {
                         create_lingering_ballistic_sprite(spell, position, sprite_arg, spell->x, spell->y, spell->z);
                     }
@@ -1038,7 +1041,7 @@ void update_ice_finger_spell(StagedParticleSpell *spell, ObjectPosition *positio
             if (spell->timer >= 13) {
                 for (particle_index = 0; particle_index < 2; particle_index++) {
                     create_randomized_paletted_sprite(spell, position, sprite_arg,
-                        spell->x, spell->y, spell->z - 8);
+                                                      spell->x, spell->y, spell->z - 8);
                 }
             }
         }

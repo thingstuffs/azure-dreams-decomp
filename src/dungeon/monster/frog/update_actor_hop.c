@@ -19,7 +19,8 @@
 
 /* Hop to the tile center and restore the facing animation on landing. When time runs out, spend step MP, advance
  * status timers and check for a trap. */
-void update_frog_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_frog_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     u16 facing_flags[2];
     SpriteSourceEntry **animation_table;
     s32 frames_left;
@@ -48,8 +49,7 @@ void update_frog_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprite
             current_y = position->y.w.i - TILE_SIZE / 2;
             position->velocity_x.v = velocity_x;
             target_y = tile_origin(sprite->tile_y);
-            position->velocity_y.v = ((target_y - current_y)
-                << 16) / body->action_timer;
+            position->velocity_y.v = ((target_y - current_y) << 16) / body->action_timer;
             body->action_data.height += position->velocity_z.v;
             position->velocity_z.v += WORLD_UNITS(9) / 2;
         }
@@ -86,8 +86,9 @@ void update_frog_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprite
             if (!(actor_flags & ACTOR_PLAYER_SIDE)) {
                 if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
                     if (actor_flags & ACTOR_PLAYER_AWARE) {
-                        actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
-                            sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags[0]);
+                        actor->creature.facing = get_rounded_facing_and_rounding_flag(
+                            sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y,
+                            &facing_flags[0]);
                     }
                 }
             }
@@ -98,4 +99,3 @@ void update_frog_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprite
         }
     }
 }
-

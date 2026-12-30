@@ -105,14 +105,17 @@ struct TitleMenuBody;
 struct SettingsPositionPair;
 
 /* build_settings_sprite_tiles.c */
-s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, struct ObjectPosition *position,
+                                struct SpriteFrameState *unused_sprite);
 
 /* create_title_menu.c */
 void create_title_menu(void);
 
 struct ObjectNodeHeader;
 /* create_settings_sprite_object.c */
-struct ObjectNodeHeader *create_settings_sprite_object(struct SettingsPositionPair *position, void (*update_callback)(), struct SpritePartCommand *sprite_source, SettingsScreenBody *owner);
+struct ObjectNodeHeader *create_settings_sprite_object(struct SettingsPositionPair *position, void (*update_callback)(),
+                                                       struct SpritePartCommand *sprite_source,
+                                                       SettingsScreenBody *owner);
 
 /* handle_settings_menu_input.c */
 void handle_settings_menu_input(SettingsScreenBody *menu);
@@ -142,7 +145,8 @@ void update_packed_color_entry(MainTitleValueEntry *destination);
 void remove_value_entry_with_marked_source(MainTitleValueEntry *value_entry);
 
 /* draw_title_background.c */
-s32 draw_title_background(struct TitleMenuBody *menu, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+s32 draw_title_background(struct TitleMenuBody *menu, struct ObjectPosition *position,
+                          struct SpriteFrameState *unused_sprite);
 
 /* update_settings_effect.c */
 void update_title_lens_flare(TitleLensFlareBody *effect);

@@ -78,9 +78,12 @@ void update_garuda_abduct(ActorRecord *body, ObjectPosition *position, SpriteFra
         target_flags = target->creature.state_flags;
         target_sprite = NODE_HEADER(target)->sprite;
         update_map_cell_flags_with_item_limit(target_sprite->tile_x, target_sprite->tile_y,
-            (target_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                              (target_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                                                 : TILE_OTHER_SIDE_COUNT_MASK);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-            (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                              (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                                  ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                  : TILE_OTHER_SIDE_COUNT_MASK);
         actor->creature.state_flags &= ~ACTOR_HOVERING;
         direction = FACING_DIRECTION(actor->creature.facing);
         body->action_state_flags |= ACTION_NO_GRAVITY | ACTION_NO_LANDING;
@@ -104,8 +107,10 @@ void update_garuda_abduct(ActorRecord *body, ObjectPosition *position, SpriteFra
     case GARUDA_ABDUCT_APPROACH:
         launch_ticks = --body->action_timer;
         if (launch_ticks == 8) {
-            position->velocity_z.v =
-                ((target_motion->z.w.i - actor->creature.ground_height - entity_height_offsets[target->creature.species] + 16) << 16) / launch_ticks;
+            position->velocity_z.v = ((target_motion->z.w.i - actor->creature.ground_height -
+                                       entity_height_offsets[target->creature.species] + 16)
+                                      << 16) /
+                                     launch_ticks;
             target_actor->height_offset.parts.high += target->creature.ground_height;
             target->creature.ground_height = 0;
         }
@@ -158,14 +163,14 @@ void update_garuda_abduct(ActorRecord *body, ObjectPosition *position, SpriteFra
             sprite->tile_x = target_sprite->tile_x + dir_step_x[direction];
             sprite->tile_y = target_sprite->tile_y + dir_step_y[direction];
             landing_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                position->z.w.i - 128);
+                                                           position->z.w.i - 128);
             actor->creature.ground_height = landing_height;
             if (landing_height > TERRAIN_NO_FLOOR) {
                 continue;
             }
             target_height = sample_terrain_surface_height(tile_center(target_sprite->tile_x),
-                tile_center(target_sprite->tile_y),
-                position->z.w.i - 128);
+                                                          tile_center(target_sprite->tile_y),
+                                                          position->z.w.i - 128);
             target->creature.ground_height = target_height;
             if (target_height > TERRAIN_NO_FLOOR) {
                 continue;
@@ -180,8 +185,7 @@ place_actors:
         position->z.v = (target->creature.ground_height - 0x100) << 16;
         target_actor->height_offset.value = body->height_offset.value;
         body->action_timer = 8;
-        position->velocity_z.v = ((actor->creature.ground_height << 16)
-            - position->z.v) / body->action_timer;
+        position->velocity_z.v = ((actor->creature.ground_height << 16) - position->z.v) / body->action_timer;
         SELECT_VIEW_FRAMES(sprite, garuda_abduct_flight_frames, actor->creature.facing);
         refresh_actor_proximity_state(actor);
         refresh_actor_proximity_state(target);
@@ -242,9 +246,14 @@ place_actors:
         body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
 
         actor->creature.state_flags |= ACTOR_HOVERING;
-        set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+        set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
+                                         (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                             ? TILE_PLAYER_SIDE_COUNT_MASK
+                                             : TILE_OTHER_SIDE_COUNT_MASK);
         set_tile_flags_or_count_occupant(target_sprite->tile_x, target_sprite->tile_y,
-            (target->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                         (target->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                             ? TILE_PLAYER_SIDE_COUNT_MASK
+                                             : TILE_OTHER_SIDE_COUNT_MASK);
         SELECT_VIEW_FRAMES(sprite, garuda_action_recover_direction_frames, actor->creature.facing);
         actor->creature.pending_turn_updates = 0;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

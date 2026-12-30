@@ -4,7 +4,8 @@
 #include "town/person/state.h"
 
 /* Clears the slot motion ID, starts the target move, initializes the entries and installs restore_cherrl_tables_after_animation. */
-void start_person_move_and_schedule_table_switch(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+void start_person_move_and_schedule_table_switch(TownObjectRecord *object, ObjectPosition *position,
+                                                 SpriteFrameState *sprite) {
     TownObjectRecord *object_alias;
 
     object_index_slots[object->slot].motion_id = 0;

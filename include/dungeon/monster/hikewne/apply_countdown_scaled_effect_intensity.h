@@ -31,7 +31,8 @@ typedef struct HikewneExpandingFadeBody {
 #include "shared/entity.h"
 
 #include "engine/graphics/select_sprite_entry_api.h"
-void grow_and_fade_tracking_sprite(HikewneExpandingFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void grow_and_fade_tracking_sprite(HikewneExpandingFadeBody *effect, ObjectPosition *position,
+                                   SpriteFrameState *sprite);
 extern u8 hikewne_tracking_fade_direction_frames[8];
 
 #endif

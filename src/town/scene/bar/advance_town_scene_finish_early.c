@@ -45,4 +45,3 @@ s32 advance_town_scene_finish_early(SceneObjectSet *set, s32 entry_index) {
     services->town_seq_reserve(sequence_id, AUDIO_PLAY_SEQUENCE);
     return 0;
 }
-

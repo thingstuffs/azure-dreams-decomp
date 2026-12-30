@@ -18,7 +18,7 @@ static inline s16 jitter_by_three(s16 origin, s16 offset, s16 sample) {
 
 /* Creates an additive particle near the parent, jittered on each axis, with the given color and lifetime. */
 void create_jittered_child_effect(ObjectNodeHeader *parent, s32 color, s16 lifetime, s16 offset_x, s16 offset_y,
-                   s16 offset_z) {
+                                  s16 offset_z) {
     ObjectNodeHeader *effect;
     SpriteFrameState *sprite;
     DampedFadeBody *effect_data;

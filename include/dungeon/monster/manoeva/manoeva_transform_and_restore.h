@@ -22,6 +22,7 @@ struct ObjectNodeHeader;
 extern u8 manoeva_transform_direction_frames[16];
 
 #include "dungeon/monster/manoeva.h"
-void begin_manoeva_reappearance(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_manoeva_reappearance(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                ActorRecord *actor);
 
 #endif

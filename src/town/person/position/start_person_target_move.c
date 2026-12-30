@@ -18,7 +18,7 @@ void start_person_target_move(TownObjectRecord *object, ObjectPosition *position
     slots[object->slot].motion_id = 0;
     object->handler = move_position_toward_target;
     distance = estimate_vector_length((object->target_x << 16) - position->x.v,
-                           (object->target_y << 16) - position->y.v);
+                                      (object->target_y << 16) - position->y.v);
     timer = distance / 0x20000;
     object->timer = timer;
     speed = slots[object->slot].motion_param;

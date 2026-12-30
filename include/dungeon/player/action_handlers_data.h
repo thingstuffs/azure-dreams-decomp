@@ -10,7 +10,7 @@ extern ActorActionHandler player_action_handlers[];
 void update_player_pickup_pause(PlayerRecord *player, ObjectPosition *unused_position,
                                 struct SpriteFrameState *unused_sprite, ActorRecord *unused_actor);
 void update_player_frog_sleep(ActorRecord *body, ObjectPosition *unused_position,
-                               struct SpriteFrameState *unused_sprite, ActorRecord *actor);
+                              struct SpriteFrameState *unused_sprite, ActorRecord *actor);
 
 /* ActorRecord.action_phase of PLAYER_STATE_FAMILIAR_CHANGE. */
 enum FamiliarChangePhase {

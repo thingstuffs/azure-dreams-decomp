@@ -6,7 +6,7 @@
 /* Initialize the part's position block and display vector from their templates, link them to the part, then set
  * the position. The position block is written as the template's four words. */
 void init_display_blocks_at_position(ItemMenuPart *part, MenuDisplayBlock *block,
-                   ItemMenuDisplayPosition *display_position, s32 x, MenuPartCoordinate y_arg) {
+                                     ItemMenuDisplayPosition *display_position, s32 x, MenuPartCoordinate y_arg) {
     s32 y = y_arg.value;
     MenuDisplayBlock *display_defaults = &display_block_defaults;
     DisplayPositionWords *vector_defaults = &display_vector_defaults;

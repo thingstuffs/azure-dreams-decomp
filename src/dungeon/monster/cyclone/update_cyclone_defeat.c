@@ -76,7 +76,7 @@ void update_cyclone_defeat(ActorRecord *body, ObjectPosition *position, SpriteFr
         if (actor->creature.carried_item.kind != ITEM_KIND_NONE &&
             (actor->creature.carried_item.flags & ITEM_IN_USE) == 0) {
             create_item_drop_effect(position->x.w.i, position->y.w.i,
-                          actor->creature.ground_height, &actor->creature.carried_item);
+                                    actor->creature.ground_height, &actor->creature.carried_item);
         }
         if (get_entity_effect_value(&actor->creature, STATUS_NO_TILE_OCCUPANCY) == 0) {
             s32 entity_flags = actor->creature.state_flags;

@@ -30,7 +30,8 @@ static __inline__ void advance_deheal_flight(TargetTravelStatusBody *effect, Obj
     effect->spell.phase++;
 }
 
-void (*const deheal_entry)(TargetTravelStatusBody *effect, ObjectPosition *motion, SpriteFrameState *appearance) = update_deheal_spell;
+void (*const deheal_entry)(TargetTravelStatusBody *effect, ObjectPosition *motion,
+                           SpriteFrameState *appearance) = update_deheal_spell;
 
 /* Unless a mirror catches it, restores a random amount of the target's HP (an eighth more when HP bit 1 is set), up
    to the maximum, with a popup. */
@@ -54,7 +55,8 @@ void apply_large_random_water_hp_gain(ActorRecord *target, s32 variant, ActorRec
 
 /* Delays a rotating sprite, eases it to its destination, expands and fades it, then plays its final
    animation. */
-void update_rotating_fading_effect(RandomizedTargetEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_rotating_fading_effect(RandomizedTargetEffectBody *effect, ObjectPosition *position,
+                                   SpriteFrameState *sprite) {
     s32 quarter_turn;
     s32 rot;
     s32 rand_value;
@@ -72,31 +74,27 @@ void update_rotating_fading_effect(RandomizedTargetEffectBody *effect, ObjectPos
         if (effect->elapsed_ticks < effect->delay_ticks) {
             break;
         }
-        effect->elapsed_ticks = 0; effect->phase++;
+        effect->elapsed_ticks = 0;
+        effect->phase++;
         register_node(NODE_HEADER(effect), project_sprite_chain);
         return;
 
     case DEHEAL_PART_TRAVEL:
         quarter_turn = ANGLE_QUARTER_TURN;
         position->x.v =
-            effect->start_x
-        + ((rsin((quarter_turn / effect->quarter_turn_ticks)
-            * effect->elapsed_ticks) >> 4)
-            * (effect->offset_x >> 8));
+            effect->start_x + ((rsin((quarter_turn / effect->quarter_turn_ticks) * effect->elapsed_ticks) >> 4) *
+                               (effect->offset_x >> 8));
         position->y.v =
-            effect->start_y
-        + ((rsin((quarter_turn / effect->quarter_turn_ticks)
-            * effect->elapsed_ticks) >> 4)
-            * (effect->offset_y >> 8));
+            effect->start_y + ((rsin((quarter_turn / effect->quarter_turn_ticks) * effect->elapsed_ticks) >> 4) *
+                               (effect->offset_y >> 8));
         position->z.v =
-            effect->start_z
-        + ((rsin((quarter_turn / effect->quarter_turn_ticks)
-            * effect->elapsed_ticks) >> 4)
-            * (effect->offset_z >> 8));
+            effect->start_z + ((rsin((quarter_turn / effect->quarter_turn_ticks) * effect->elapsed_ticks) >> 4) *
+                               (effect->offset_z >> 8));
         if (effect->elapsed_ticks < effect->quarter_turn_ticks) {
             break;
         }
-        effect->elapsed_ticks = 0; effect->phase++;
+        effect->elapsed_ticks = 0;
+        effect->phase++;
         return;
 
     case DEHEAL_PART_RISE_AND_FADE:
@@ -134,7 +132,8 @@ void update_rotating_fading_effect(RandomizedTargetEffectBody *effect, ObjectPos
 }
 
 /* Creates a small white sprite with a random rotation and a destination scattered around the given center. */
-ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *owner, ObjectPosition *start, ObjectPosition *center, s16 index) {
+ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *owner, ObjectPosition *start,
+                                                  ObjectPosition *center, s16 index) {
     s16 amplitude;
     s32 polar_angle;
     s32 azimuth;
@@ -167,7 +166,7 @@ ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *owner,
 
         direction_z = rcos(polar_angle);
         body->target_z = center->z.v +
-            (((direction_z >> 4) * amplitude) << 8);
+                         (((direction_z >> 4) * amplitude) << 8);
 
         body->offset_x = body->target_x - start->x.v;
         body->offset_y = body->target_y - start->y.v;
@@ -293,13 +292,13 @@ void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *positio
                 grid_x = path_x;
                 grid_y = path_y;
                 if (is_next_tile_blocked_or_without_floor(tile_origin(grid_x), tile_origin(grid_y),
-                        source->creature.ground_height,
-                        effect->direction << DIRECTION_SHIFT) != 0) {
+                                                          source->creature.ground_height,
+                                                          effect->direction << DIRECTION_SHIFT) != 0) {
                     break;
                 }
-                floor_height = sample_terrain_surface_height(tile_center(grid_x
-                    + dir_step_x[effect->direction]), tile_center(grid_y
-                    + dir_step_y[effect->direction]), source->creature.ground_height - HEIGHT_STEP);
+                floor_height = sample_terrain_surface_height(tile_center(grid_x + dir_step_x[effect->direction]),
+                                                             tile_center(grid_y + dir_step_y[effect->direction]),
+                                                             source->creature.ground_height - HEIGHT_STEP);
                 if (floor_height > TERRAIN_NO_FLOOR ||
                     (s16)(floor_height - source->creature.ground_height) < -SPELL_ASTRAY_MAX_RISE) {
                     break;

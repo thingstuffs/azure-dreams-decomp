@@ -25,8 +25,7 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion) {
 
     switch (obj->state) {
     case GYM_OBJECT_FLY:
-    case GYM_OBJECT_LAST_FLY:
-    {
+    case GYM_OBJECT_LAST_FLY: {
         s32 z;
         u16 score;
         s16 signed_score;
@@ -111,8 +110,7 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion) {
         obj->state++;
         return;
 
-    case GYM_OBJECT_FIRST_RISE:
-    {
+    case GYM_OBJECT_FIRST_RISE: {
         ObjectPosition *target = &view_reference_entity;
         s32 target_y = target->y.v;
         s32 y = motion->y.v;
@@ -135,17 +133,18 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion) {
             sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, DISC_TOWN_SOUND, TOWN_SOUND_RECORD_FROM,
                                         TOWN_SOUND_RECORD_TO);
             SD_Call(AUDIO_PLAY_CD_CUE);
-            obj->timer = 7; obj->state++;
+            obj->timer = 7;
+            obj->state++;
             return;
         }
         sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, DISC_TOWN_SOUND, TOWN_SOUND_NO_RECORD_FROM,
                                     TOWN_SOUND_NO_RECORD_TO);
         SD_Call(AUDIO_PLAY_CD_CUE);
-        obj->timer = 7; obj->state++;
+        obj->timer = 7;
+        obj->state++;
         return;
 
-    case GYM_OBJECT_LAST_PLACE:
-    {
+    case GYM_OBJECT_LAST_PLACE: {
         s32 x;
         s32 y;
         s32 z;
@@ -166,8 +165,7 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion) {
         return;
     }
 
-    case GYM_OBJECT_REMOVE:
-    {
+    case GYM_OBJECT_REMOVE: {
         u16 *object_flags = &NODE_HEADER(obj)->flags;
         s32 *global_flags_ptr = &object_flag_block.flags;
         s32 updated_flags;
@@ -185,5 +183,4 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion) {
     default:
         break;
     }
-
 }

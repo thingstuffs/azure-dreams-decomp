@@ -6,7 +6,8 @@
 #include "slus.h"
 
 /* Moves the effect sprite outward from its origin while it rises, and marks it for removal when its animation ends. */
-void update_radial_motion_or_complete(RandomizedMotionObjectBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_radial_motion_or_complete(RandomizedMotionObjectBody *motion, ObjectPosition *position,
+                                      SpriteFrameState *sprite) {
     s32 y_offset;
 
     motion->update_count++;
@@ -17,8 +18,7 @@ void update_radial_motion_or_complete(RandomizedMotionObjectBody *motion, Object
     }
 
     motion->radius += motion->radius_growth;
-    position->x.v = position->velocity_x.v + (((rcos(motion->phase) >> 4) *
-                           motion->radius) << 8);
+    position->x.v = position->velocity_x.v + (((rcos(motion->phase) >> 4) * motion->radius) << 8);
     y_offset = (rsin(motion->phase) >> 4) * motion->radius;
     position->z.w.i -= 2;
     position->y.v = position->velocity_y.v + (y_offset << 8);

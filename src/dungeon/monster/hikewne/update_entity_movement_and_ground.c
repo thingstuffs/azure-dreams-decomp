@@ -202,7 +202,7 @@ static __inline__ void refresh_hikewne_ground(ActorRecord *body, const SpriteFra
  * record supplies both the action body and the actor whose turn count, status, facing and ground height the handlers
  * use. */
 void update_hikewne_motion_and_facing(ActorRecord *body, ObjectPosition *position,
-                                                SpriteFrameState *sprite) {
+                                      SpriteFrameState *sprite) {
     ActorRecord *actor = body;
     s16 previous_turn_updates;
 
@@ -248,6 +248,6 @@ void update_hikewne_motion_and_facing(ActorRecord *body, ObjectPosition *positio
     /* Refresh the floor if requested, then subtract the bob to get world Z. */
     refresh_hikewne_ground(body, sprite, actor);
     position->z.w.i = actor->creature.ground_height + body->height_offset.parts.high -
-                    body->action_work.parts.high;
+                      body->action_work.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

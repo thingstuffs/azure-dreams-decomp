@@ -206,8 +206,8 @@ s32 prepare_familiar_prompt(CachedFamiliarPrompt *prompt, s32 count) {
     return ready;
 }
 
-void configure_familiar_prompt_links(CachedFamiliarPrompt *prompt, ItemMenuDisplayLinks *links,
-                                           MenuDisplayBlock *block, ItemMenuDisplayPosition *vector, MenuPartCoordinate x, MenuPartCoordinate y) {
+void configure_familiar_prompt_links(CachedFamiliarPrompt *prompt, ItemMenuDisplayLinks *links, MenuDisplayBlock *block,
+                                     ItemMenuDisplayPosition *vector, MenuPartCoordinate x, MenuPartCoordinate y) {
     s32 *words = display_block_defaults.words;
     DisplayPositionWords *defaults = &display_vector_defaults;
     s32 rotation_xy;
@@ -231,12 +231,12 @@ void configure_familiar_prompt_links(CachedFamiliarPrompt *prompt, ItemMenuDispl
 }
 
 void init_familiar_prompt(CachedFamiliarPrompt *prompt, ObjectNodeHeader *owner,
-                                  ActorRecord *actor, s32 x, s32 y) {
+                          ActorRecord *actor, s32 x, s32 y) {
     MenuPartCoordinate horizontal, vertical;
     init_familiar_prompt_request(prompt, owner, actor);
     horizontal.value = x;
     vertical.value = y;
     configure_familiar_prompt_links(prompt, &prompt->links, &prompt->display,
-                                           &prompt->position, horizontal, vertical);
+                                    &prompt->position, horizontal, vertical);
     populate_familiar_prompt_parts(prompt, prompt->parts);
 }

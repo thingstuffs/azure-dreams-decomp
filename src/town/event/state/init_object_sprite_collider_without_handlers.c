@@ -7,7 +7,8 @@
 #include "town/data.h"
 
 // Sets up an object with the selector sprite, a mode 3 collider and a state callback that does nothing.
-void init_object_sprite_collider_without_handlers(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+void init_object_sprite_collider_without_handlers(TownObjectRecord *object, ObjectPosition *position,
+                                                  SpriteFrameState *sprite) {
     sprite->source = selector_object_sprite_source;
     init_scene_node_mode_3(&object->collider.head, position, &town_object_collision_bounds);
     init_optional_object_state(object, position, sprite, NULL);

@@ -23,7 +23,8 @@
 #define IFRIT_HOP_SCALE_COUNT 8
 
 /* Updates an actor's jump motion, landing animation, and completion state. */
-void update_ifrit_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_ifrit_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor) {
     UnsignedPair16 hop_scales[IFRIT_HOP_SCALE_COUNT] = {
         { 0x1000, 0x1000 }, { 0x1194, 3500 }, { 0x1000, 0x1000 }, { 3400, 0x12C0 },
         { 3800, 0x1130 }, { 0x1000, 0x1000 }, { 0x1388, 3400 }, { 0x1194, 3800 }
@@ -40,7 +41,8 @@ void update_ifrit_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
             body->action_state_flags |= ACTION_NO_GRAVITY;
             position->velocity_z.v = WORLD_UNITS(-18);
             actor->creature.state_flags &= ~ACTOR_GROUNDED;
-            body->action_work.height = 0; body->action_phase++;
+            body->action_work.height = 0;
+            body->action_phase++;
         }
         break;
     case ACTOR_HOP_AIRBORNE:

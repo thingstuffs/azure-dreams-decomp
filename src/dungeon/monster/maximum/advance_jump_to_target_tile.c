@@ -18,7 +18,8 @@
 
 /* Launch Maximum only at eight ticks remaining and land when fewer than three remain. At timeout, charge a base
  * 5/256 MP, advance statuses and check for a trap. */
-void update_maximum_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_maximum_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor) {
     u16 facing_flags;
     s32 jump_state;
     s32 frames_left;

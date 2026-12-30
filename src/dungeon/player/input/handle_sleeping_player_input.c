@@ -19,7 +19,7 @@
 
 /* Stop and center the player, handle damage or healing, then check for a menu request or the start of sleep. */
 void handle_sleeping_player_input(PlayerRecord *controller, ObjectPosition *motion, SpriteFrameState *sprite,
-    ActorRecord *actor) {
+                                  ActorRecord *actor) {
     s16 hp_delta;
     GameWork *input_state = &g_game_work;
 
@@ -34,7 +34,8 @@ void handle_sleeping_player_input(PlayerRecord *controller, ObjectPosition *moti
     if (hp_delta > 0) {
         apply_pending_byte_increase(controller, motion, sprite, actor);
     }
-    if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK) && !(g_dungeon_status.flags & TURN_INPUT_HELD) && (input_state->controller.held & PAD_SQUARE)) {
+    if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK) && !(g_dungeon_status.flags & TURN_INPUT_HELD) &&
+        (input_state->controller.held & PAD_SQUARE)) {
         actor->creature.action_param = MENU_ACTOR_PLAYER;
         dungeon_menu_action_state.argument = MENU_ACTOR_PLAYER;
         begin_player_menu_action(&controller->actor, motion, sprite, &create_animated_selection_menu_owner);

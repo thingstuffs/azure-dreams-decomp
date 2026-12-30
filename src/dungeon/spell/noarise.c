@@ -87,7 +87,7 @@ void update_noarise_spell(FadingProjectileSpellBody *action, ObjectPosition *mot
 
         for (index = 7; index >= 0; index--) {
             ObjectNodeHeader *particle = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE,
-                &scene_object_list_anchor.next);
+                                                         &scene_object_list_anchor.next);
 
             if (particle != NULL) {
                 AnimationFrameEntry *frame;
@@ -151,12 +151,12 @@ void update_noarise_spell(FadingProjectileSpellBody *action, ObjectPosition *mot
         if (get_sprite_attachment_offset(attachment_sprite->source, attachment_sprite, &coord_offset, 0) == NULL) {
             coord_offset.vx = coord_offset.vy = coord_offset.vz = 0;
         }
-        motion_arg->x.w.i = caster_node->position->x.w.i
-            + coord_offset.vx;
-        motion_arg->y.w.i = caster_node->position->y.w.i
-            + coord_offset.vy;
-        motion_arg->z.w.i = caster_node->position->z.w.i
-            + coord_offset.vz;
+        motion_arg->x.w.i = caster_node->position->x.w.i +
+                            coord_offset.vx;
+        motion_arg->y.w.i = caster_node->position->y.w.i +
+                            coord_offset.vy;
+        motion_arg->z.w.i = caster_node->position->z.w.i +
+                            coord_offset.vz;
         action->wait_ticks = 8;
 
         launch_x = motion_arg->x.w.i;
@@ -253,8 +253,8 @@ void update_noarise_spell(FadingProjectileSpellBody *action, ObjectPosition *mot
         }
         if (caster->creature.target != NULL) {
             apply_attack_power_and_element_effects(caster->creature.target, 10,
-                          action->spell.variant, ACTOR_ELEMENT_WIND,
-                          caster->creature.facing, caster, 2);
+                                                   action->spell.variant, ACTOR_ELEMENT_WIND,
+                                                   caster->creature.facing, caster, 2);
         }
         action->wait_ticks = 10;
         action->spell.phase++;
@@ -300,8 +300,7 @@ void update_noarise_spell(FadingProjectileSpellBody *action, ObjectPosition *mot
         action->spell.phase++;
         return;
 
-    case FADING_SPRITE_SPELL_WAIT_PARTS:
-    {
+    case FADING_SPRITE_SPELL_WAIT_PARTS: {
         s16 flags = action->flags;
 
         if (flags & SPELL_PART_ALIVE) {
@@ -359,7 +358,8 @@ void update_motion_and_fade_sprite(EffectRecord *effect, ObjectPosition *positio
 }
 
 /* Project linked shapes and queue four textured quads for each visible shape. */
-s32 project_linked_shape_quads(FivePointProjectionBody *shape_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+s32 project_linked_shape_quads(FivePointProjectionBody *shape_data, ObjectPosition *unused_position,
+                               SpriteFrameState *unused_sprite) {
     PackedScreenPoint points[NOARISE_POINT_COUNT];
     s32 half_width;
     FivePointProjectionBody *shape;
@@ -372,8 +372,7 @@ s32 project_linked_shape_quads(FivePointProjectionBody *shape_data, ObjectPositi
         shape = shape_data;
         depth = 0;
         for (point_index = 4; point_index >= 0; point_index--) {
-            depth += RotTransPers(&shape->points[point_index], &points[point_index].word,
-                                  &half_width, &half_width) - 8;
+            depth += RotTransPers(&shape->points[point_index], &points[point_index].word, &half_width, &half_width) - 8;
         }
 
         half_width = abs(points[0].parts.y - points[4].parts.y) / (shape->width_divisor + 2);

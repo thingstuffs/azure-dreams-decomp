@@ -139,7 +139,7 @@ s32 advance_selfi_command_stream(ActorRecord *actor, ObjectPosition *position, S
         if (old_anim != anim) {
             SELECT_VIEW_FRAMES(sprite_alias, anim, actor_alias->creature.facing);
             create_ghosh_pulunpa_actor(sprite_alias->tile_x, sprite_alias->tile_y,
-                position->z.w.i);
+                                       position->z.w.i);
             retain_spawn_resource(MONSTER_PULUNPA, MONSTER_SLOT_FLOOR);
         }
         break;

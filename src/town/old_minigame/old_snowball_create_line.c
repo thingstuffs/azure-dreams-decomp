@@ -5,7 +5,7 @@
 
 /* Register a two-color line owned by the collection sequence. */
 void old_snowball_create_line(TownCollectionLineUpdate callback, const SVECTOR *points,
-                                        const SpriteColor *colors, TownCollectionSequence *owner) {
+                              const SpriteColor *colors, TownCollectionSequence *owner) {
     ObjectNodeHeader *object;
     TownCollectionLine *line;
     s32 index;

@@ -26,8 +26,10 @@ enum NaplassHomingParticlePhase {
     NAPLASS_PARTICLE_REMOVE = 1, /* Mark the spent particle for removal on the next update */
 };
 
-void update_shrinking_homing_effect(NaplassHomingParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_shrinking_homing_effect(NaplassHomingParticleBody *effect, ObjectPosition *position,
+                                    SpriteFrameState *sprite);
+void update_naplass_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor);
 
 extern u8 naplass_wake_mid_direction_frames[];
 extern u8 naplass_wake_finish_direction_frames[];
@@ -37,7 +39,8 @@ extern u8 naplass_sleep_start_direction_frames[8];
 #include "dungeon/monster/turn_dispatch.h"
 
 void update_sleeping_naplass(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void begin_naplass_sleep(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_naplass_sleep(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                         ActorRecord *actor);
 
 /* ActorRecord.action_state_flags of this monster. */
 #define NAPLASS_HIT_ASLEEP 0x8000 /* attacked in its sleep: it wakes and turns to the attacker */

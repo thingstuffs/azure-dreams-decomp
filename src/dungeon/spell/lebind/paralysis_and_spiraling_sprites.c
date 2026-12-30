@@ -54,7 +54,8 @@ void update_lebind_spell(TimedSpellBody *body, ObjectPosition *position, SpriteF
 
     actor = body->effect.caster;
     caster_sprite = NODE_HEADER(actor)->sprite;
-    initial_state = body->effect.phase; body->ticks_left--;
+    initial_state = body->effect.phase;
+    body->ticks_left--;
     actor_header = NODE_HEADER(actor);
 
     if (initial_state == SPIRAL_PARALYSIS_SPIRAL) {
@@ -140,8 +141,7 @@ void update_lebind_spell(TimedSpellBody *body, ObjectPosition *position, SpriteF
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         body->effect.phase += 1;
         return;
-    case SPIRAL_PARALYSIS_FLY:
-    {
+    case SPIRAL_PARALYSIS_FLY: {
         s32 next_timer;
         position->x.v += position->velocity_x.v;
         position->y.v += position->velocity_y.v;
@@ -205,7 +205,8 @@ void update_lebind_spell(TimedSpellBody *body, ObjectPosition *position, SpriteF
 
 /* Shrinks and recolors a sprite along a rotated, jittered path, looping its animation until its
    lifetime ends. */
-void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPosition *position,
+                                    SpriteFrameState *sprite) {
     s32 phase;
     s32 angle_jitter;
     s16 angle_z;

@@ -13,7 +13,8 @@
 #include "dungeon/level/floor_flags.h"
 
 /* Start commands for an aware, unlifted familiar, open its status panel and show the player's carry or wait pose. */
-s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *display, s32 target_index, s32 action_mode) {
+s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *display,
+                                     s32 target_index, s32 action_mode) {
     s32 target_flags;
     ActorRecord *target;
     ActorRecord *player_actor;
@@ -49,7 +50,8 @@ s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *unuse
                     direction_frames = player_wait_frames;
                 }
                 display->frameTable = direction_frames;
-                set_sprite_animation_frame(display, direction_frames[VIEW_DIRECTION(player_actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
+                set_sprite_animation_frame(display, direction_frames[VIEW_DIRECTION(player_actor->creature.facing)], 0,
+                                           PLAYER_SPRITE_SLOT);
                 player->familiar_command_from_menu = saved_mode;
                 return 1;
             }

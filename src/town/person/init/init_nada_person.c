@@ -7,6 +7,8 @@
 #include "town/person/object.h"
 
 void init_nada_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
-    register_object_slot_with_tables(object, TOWN_PERSON_NADA, town_slot_45_shared_state_handlers, town_slot_45_shared_indexed_handlers, town_slot_45_shared_animation_tables, town_slot_45_shared_descriptor);
+    register_object_slot_with_tables(object, TOWN_PERSON_NADA, town_slot_45_shared_state_handlers,
+                                     town_slot_45_shared_indexed_handlers, town_slot_45_shared_animation_tables,
+                                     town_slot_45_shared_descriptor);
     sprite->clut = 2;
 }

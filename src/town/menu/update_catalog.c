@@ -33,4 +33,3 @@ void update_catalog(CatalogDisplay *display) {
     }
     catalog_callbacks[display->phase](display);
 }
-

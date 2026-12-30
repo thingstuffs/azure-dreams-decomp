@@ -8,7 +8,8 @@
 #include "town/minigame.h"
 
 /* Build line and draw-mode packets for each entry and link them into the ordering table. */
-s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
+s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry, struct ObjectPosition *unused_position,
+                                        struct SpriteFrameState *unused_sprite) {
     GradientLinePacket *line_packet;
     DR_MODE *mode_packet;
     ObjectNodeHeader *next;

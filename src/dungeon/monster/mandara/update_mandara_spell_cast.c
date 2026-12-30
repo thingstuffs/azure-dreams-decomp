@@ -11,7 +11,7 @@ enum {
 
 /* Mandara casts with two groups of jittering copies that follow it. */
 void update_mandara_spell_cast(ActorRecord *body, ObjectPosition *position,
-                                     SpriteFrameState *sprite, ActorRecord *actor) {
+                               SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {

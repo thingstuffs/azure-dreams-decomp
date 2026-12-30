@@ -25,13 +25,15 @@ void handle_sequence_control_code(u8 code) {
     case AUDIO_PAUSE_SEQUENCE:
         if (sound_playback_state.flags00 & SOUND_SEQUENCE_PLAYING) {
             suspend_sequence_slot(sound_playback_state.sequence_slot);
-            sound_playback_state.flags00 = (sound_playback_state.flags00 & ~SOUND_SEQUENCE_PLAYING) | SOUND_SEQUENCE_PAUSED;
+            sound_playback_state.flags00 =
+                (sound_playback_state.flags00 & ~SOUND_SEQUENCE_PLAYING) | SOUND_SEQUENCE_PAUSED;
         }
         break;
     case AUDIO_RESUME_SEQUENCE:
         if (sound_playback_state.flags00 & SOUND_SEQUENCE_PAUSED) {
             activate_sequence_slot(sound_playback_state.sequence_slot);
-            sound_playback_state.flags00 = (sound_playback_state.flags00 & ~SOUND_SEQUENCE_PAUSED) | SOUND_SEQUENCE_PLAYING;
+            sound_playback_state.flags00 =
+                (sound_playback_state.flags00 & ~SOUND_SEQUENCE_PAUSED) | SOUND_SEQUENCE_PLAYING;
         }
         break;
     }

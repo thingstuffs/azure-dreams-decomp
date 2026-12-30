@@ -6,6 +6,7 @@ struct ObjectPosition;
 struct MovingCollider;
 struct TownObjectRecord;
 struct SpriteFrameState;
-void update_falling_motion(struct TownObjectRecord *owner, struct MovingCollider *actor, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
+void update_falling_motion(struct TownObjectRecord *owner, struct MovingCollider *actor, struct ObjectPosition *motion,
+                           struct SpriteFrameState *sprite);
 
 #endif

@@ -4,14 +4,18 @@
 #include "sdk/libc.h"
 
 #include "town/scene/corrected_probe_samples_data.h"
-typedef struct { IntVector3 work; s32 unused[3]; SVECTOR *item; } WorkArea;
+typedef struct {
+    IntVector3 work;
+    s32 unused[3];
+    SVECTOR *item;
+} WorkArea;
 
 #include "town/map.h"
 
 /* Returns the smallest corrected surface Z over the probe offsets that pass the first plane's direction test, or
  * best_value if none is smaller, and stores that Z's plane. */
 s16 find_smallest_corrected_probe_z(IntVector3 *origin, TownProbeSample *offsets, s32 count, SVECTOR **best_plane,
-                  s32 best_value, SVECTOR *initial_plane) {
+                                    s32 best_value, SVECTOR *initial_plane) {
     WorkArea probe;
     s32 item_index;
     s32 radius;

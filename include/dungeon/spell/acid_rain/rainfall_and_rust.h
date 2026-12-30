@@ -29,7 +29,8 @@ typedef struct FallingParticleFieldSpellBody {
 } FallingParticleFieldSpellBody;
 
 struct FallingParticleEffectBody;
-s32 draw_gradient_line_chain(struct FallingParticleEffectBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+s32 draw_gradient_line_chain(struct FallingParticleEffectBody *body, struct ObjectPosition *unused_position,
+                             struct SpriteFrameState *unused_sprite);
 
 /* FallingParticleEffectBody.phase */
 enum FallingParticlePhase {

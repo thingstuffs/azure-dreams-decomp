@@ -100,7 +100,8 @@ s32 apply_item_value_modifier(s32 base_value, struct DungeonItemEntry *modifier)
 void begin_selection_menu_index_change(AnimatedSelectionMenuBody *menu, int index_delta);
 
 /* build_menu_line_tile_packets.c */
-s32 build_menu_line_tile_packets(MenuLineBody *first_node, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+s32 build_menu_line_tile_packets(MenuLineBody *first_node, struct ObjectPosition *unused_position,
+                                 struct SpriteFrameState *unused_sprite);
 
 /* call_menu_state_callback.c */
 s32 call_menu_state_callback(MenuSelectionBody *obj);
@@ -188,7 +189,7 @@ void update_animated_selection_menu(AnimatedSelectionMenuBody *menu);
 void update_menu_backdrop_variant(SevenEntryMenuBackdropBody *backdrop);
 
 /* Data declarations. */
-extern u8 menu_element_order[ 4 ];
+extern u8 menu_element_order[4];
 
 struct AnimatedMenuPanelBody;
 void init_menu_panel_blocks(struct AnimatedMenuPanelBody *panel, s32 x, s32 y, s16 extent);

@@ -29,7 +29,7 @@ s32 continue_town_event_dispatch(void) {
 
     if (town_event_state->dispatchState < HOME_DISPATCH_COMPLETE) {
         event = select_event_data_table(town_event_state->dispatchState,
-                              town_event_state->selection_mode);
+                                        town_event_state->selection_mode);
         if (event->stream_index == TOWN_STREAM_STARTUP) {
             if (event->sequence_command == AUDIO_PLAY_SEQUENCE) {
                 town_scene_root->services->town_seq_reserve(TOWN_STREAM_STARTUP, AUDIO_PLAY_SEQUENCE);

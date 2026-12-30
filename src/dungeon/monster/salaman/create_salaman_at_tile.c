@@ -69,7 +69,8 @@ void *spawn_salaman(u16 tile_x, u16 tile_y, s16 height) {
         memcpy(spawned_actor->creature.name, salam_actor_name, sizeof(salam_actor_name));
         spawned_actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
         spawned_actor->creature.movement_queue_state = 0;
-        if (dir_sprite_flag[NEAREST_DIRECTION(camera->view.camera_rotation.parts.viewAngle + spawned_actor->creature.facing)] != 0) {
+        if (dir_sprite_flag[NEAREST_DIRECTION(camera->view.camera_rotation.parts.viewAngle +
+                                              spawned_actor->creature.facing)] != 0) {
             sprite->flags |= SPRITE_FLIP_X;
         } else {
             sprite->flags &= ~SPRITE_FLIP_X;

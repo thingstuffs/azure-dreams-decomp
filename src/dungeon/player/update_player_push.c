@@ -33,11 +33,13 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             if (sprite->frameTable != player_push_loop_frames) {
                 sprite->frameTable = player_push_loop_frames;
-                set_sprite_animation_frame(sprite, player_push_loop_frames[VIEW_DIRECTION(actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
+                set_sprite_animation_frame(sprite, player_push_loop_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+                                           PLAYER_SPRITE_SLOT);
                 return;
             }
         } else {
-            input_facing = resolve_player_input_facing(player->actor.action_count, &player->actor.action_work.player.input_flags, &actor->creature.facing);
+            input_facing = resolve_player_input_facing(
+                player->actor.action_count, &player->actor.action_work.player.input_flags, &actor->creature.facing);
             if (input_facing == NO_INPUT_ANGLE) {
                 return;
             }
@@ -71,7 +73,9 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
     case PLAYER_PUSH_SHOVE:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             sprite->frameTable = player_push_move_direction_frames;
-            set_sprite_animation_frame(sprite, player_push_move_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
+            set_sprite_animation_frame(sprite,
+                                       player_push_move_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+                                       PLAYER_SPRITE_SLOT);
             player->actor.action_phase++;
         }
     /* fallthrough */
@@ -88,15 +92,13 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
             x_offset += TILE_SIZE / 2;
             x_delta += x_offset;
             x_delta -= motion->x.w.i;
-            motion->velocity_x.v = (x_delta
-                << 16) / move_state->movement_frames_left;
+            motion->velocity_x.v = (x_delta << 16) / move_state->movement_frames_left;
             y_delta = tile_origin(sprite->tile_y);
             y_offset = dir_step_y[FACING_DIRECTION(actor->creature.facing)] * 16;
             y_offset += TILE_SIZE / 2;
             y_delta += y_offset;
             y_delta -= motion->y.w.i;
-            motion->velocity_y.v = (y_delta
-                << 16) / move_state->movement_frames_left;
+            motion->velocity_y.v = (y_delta << 16) / move_state->movement_frames_left;
         }
         if (!(move_state->movement_frames_left & 3)) {
             spawn_opposite_offset_effect(motion, actor->creature.facing);
@@ -119,7 +121,8 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
         settle_frames = player->actor.action_timer;
         if (settle_frames != 0) {
             motion->velocity_x.v = (distance_to_tile_center(sprite->tile_x, motion->x.w.i) << 16) / settle_frames;
-            motion->velocity_y.v = (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16) / player->actor.action_timer;
+            motion->velocity_y.v =
+                (distance_to_tile_center(sprite->tile_y, motion->y.w.i) << 16) / player->actor.action_timer;
             if (player->actor.action_timer != 0) {
                 player->actor.action_timer--;
                 if (player->actor.action_timer == 0) {

@@ -9,7 +9,7 @@
 /* Sets up an emitter's particle: links it to the emitter and gives it the position, the emitter's color and a half
  * size additive sprite. */
 void init_emitter_colored_particle(EmitterParticleNode *node, TimedParticleEmitter *emitter,
-                                       ObjectPosition *position, SpriteFrameState *unused_sprite) {
+                                   ObjectPosition *position, SpriteFrameState *unused_sprite) {
     SpriteFrameState *sprite;
     SpriteFrameState *display_state;
     ObjectPosition *object_position;

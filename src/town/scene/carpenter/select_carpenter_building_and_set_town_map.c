@@ -16,5 +16,6 @@ s32 select_carpenter_building_and_set_town_map(void) {
     building_id = building_ids[carpenter_cached_row_index * 4];
     root_ptr = &town_scene_root;
     carpenter_selected_building_id = building_id;
-    return (*root_ptr)->services->town_map_set(scene_service_arguments, (*root_ptr)->services->CheckBuildBuildingLandNo(building_id, scene_service_arguments));
+    return (*root_ptr)->services->town_map_set(
+        scene_service_arguments, (*root_ptr)->services->CheckBuildBuildingLandNo(building_id, scene_service_arguments));
 }

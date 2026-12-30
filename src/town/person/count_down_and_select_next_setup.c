@@ -16,9 +16,9 @@ void count_down_and_select_next_setup(TownObjectRecord *object, ObjectPosition *
     s16 ticks_left;
 
     if ((select_object_setup_path(object, position, sprite) == 0) &&
-        ((overlap = get_box_overlap_axis(&object->collider.head, &town_actor_control.collider), (overlap == NULL)) || (overlap->axis == 2)) &&
-        (ticks_left = object->timer - 1,
-         object->timer = ticks_left, ticks_left <= 0)) {
+        ((overlap = get_box_overlap_axis(&object->collider.head, &town_actor_control.collider), (overlap == NULL)) ||
+         (overlap->axis == 2)) &&
+        (ticks_left = object->timer - 1, object->timer = ticks_left, ticks_left <= 0)) {
         if (scale_random_by_limit(2) & 0xFFFF) {
             init_orbiting_object(object, position, sprite);
             return;

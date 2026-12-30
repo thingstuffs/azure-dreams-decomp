@@ -8,7 +8,8 @@
 #include "town/scene/collision.h"
 
 /* Tips the sprite about X, faster each call; on reaching a quarter turn it creates the paired effects. */
-void update_effect_ramp_and_spawn_pair(TownObjectRecord *object, ObjectPosition *unused_object, IntVector3 *origin, SpriteFrameState *sprite) {
+void update_effect_ramp_and_spawn_pair(TownObjectRecord *object, ObjectPosition *unused_object, IntVector3 *origin,
+                                       SpriteFrameState *sprite) {
     object->work_90 += 4;
     sprite->angle_x += object->work_90;
     if (sprite->angle_x >= ANGLE_QUARTER_TURN) {
@@ -21,7 +22,8 @@ void update_effect_ramp_and_spawn_pair(TownObjectRecord *object, ObjectPosition 
 
 /* Gives the object its bounds, starts one effect on each side of it and lets the object swell for ten ticks. The caller passes
  * its own record twice. */
-void create_paired_offset_effects(TownObjectRecord *owner, TownObjectRecord *effect, IntVector3 *origin, SpriteFrameState *sprite) {
+void create_paired_offset_effects(TownObjectRecord *owner, TownObjectRecord *effect, IntVector3 *origin,
+                                  SpriteFrameState *sprite) {
     ObjectPosition position;
     CollisionBounds *bounds;
     CollisionBounds *second_bounds;
@@ -36,7 +38,7 @@ void create_paired_offset_effects(TownObjectRecord *owner, TownObjectRecord *eff
 
     effect->collider.head.bounds = &raised_effect_object_bounds;
     offset_sum = raised_effect_object_bounds.offset_y + raised_effect_object_bounds.size_y;
-    position.x.v = origin->x + ((s32) (offset_sum + (offset_sum >> 31)) >> 1);
+    position.x.v = origin->x + ((s32)(offset_sum + (offset_sum >> 31)) >> 1);
     bounds = effect->collider.head.bounds;
     position.y.v = origin->y + bounds->offset_y + bounds->size_y;
     position.z.v = origin->z;
@@ -52,8 +54,7 @@ void create_paired_offset_effects(TownObjectRecord *owner, TownObjectRecord *eff
     object_body->work_90 = 0;
     spawn_person_radial_effects(&position);
     second_bounds = effect->collider.head.bounds;
-    position.x.v = origin->x - ((second_bounds->offset_y
-        + second_bounds->size_y) / 3);
+    position.x.v = origin->x - ((second_bounds->offset_y + second_bounds->size_y) / 3);
     object = create_preset_sprite_object(&position);
     object->position->velocity_x.v = WORLD_UNITS(-1) / 2;
     second_y_data = object->position;

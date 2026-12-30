@@ -29,7 +29,7 @@ s32 build_projected_tile_packets(PointRecord *point, ObjectPosition *position, s
 
         scratch->packet_cursor = packet + 1;
         ot_index = RotTransPers(&scratch->position, &packet->xy,
-                                 &scratch->depth_cue, &scratch->gte_flag);
+                                &scratch->depth_cue, &scratch->gte_flag);
         scratch->ot_index = ot_index;
 
         if ((u32)ot_index < GPU_ORDER_DEPTH_LIMIT) {
@@ -121,7 +121,7 @@ void update_damped_motion_and_fade_effect(DampedFadeBody *effect, ObjectPosition
     effect->current.c.r = red / effect->total;
     green = effect->base_color.c.g * effect->remaining;
     effect->current.c.g = green / effect->total;
-    blue = effect->base_color.c.b *effect->remaining;
+    blue = effect->base_color.c.b * effect->remaining;
     effect->current.c.b = blue / effect->total;
     remaining = --effect->remaining;
     effect->color = effect->current.word;
@@ -167,12 +167,11 @@ void create_parent_return_effect(
         effect_data->base_color = color;
         effect_data->output_color = color;
     }
-
 }
 
 /* Creates a short-lived colored point effect offset from its owner with randomized velocity. */
 void spawn_parent_offset_random_motion_effect(ObjectNodeHeader *parent, s16 angle, s32 color,
-    s32 unused_arg, s16 offset_x, s16 offset_y, s16 offset_z) {
+                                              s32 unused_arg, s16 offset_x, s16 offset_y, s16 offset_z) {
     DampedFadeBody *effect_data;
     ObjectNodeHeader *effect;
 
@@ -198,7 +197,8 @@ void spawn_parent_offset_random_motion_effect(ObjectNodeHeader *parent, s16 angl
 
 /* Shrinks and rotates the effect, updates its color and projected depth, and removes it when its timer
  * expires. */
-void update_shrinking_fading_death_effect(DeathShrinkFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_shrinking_fading_death_effect(DeathShrinkFadeBody *effect, ObjectPosition *position,
+                                          SpriteFrameState *sprite) {
     DepthProjectionWork projection;
 
     sprite->scale_x -= 500;

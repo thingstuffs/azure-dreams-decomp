@@ -47,34 +47,32 @@ void load_scene_resource_group(s16 entry_index) {
                 block_offset = 0;
                 if ((block_count - SCENE_READ_PAIR_SECTORS) > 0) {
                     do {
-                        pack_tagged_resource_descriptor(SCENE_READ_SECTORS,
+                        pack_tagged_resource_descriptor(
+                            SCENE_READ_SECTORS,
                             read_request_destination(resource_info->sectors_and_destination) + (block_offset << 11),
-                            &request_a,
-                            resource_info->location + block_offset);
+                            &request_a, resource_info->location + block_offset);
                         Control_CD(CdlReadN, &request_a, NULL);
                         block_offset += SCENE_READ_SECTORS;
-                        pack_tagged_resource_descriptor(SCENE_READ_SECTORS,
+                        pack_tagged_resource_descriptor(
+                            SCENE_READ_SECTORS,
                             read_request_destination(resource_info->sectors_and_destination) + (block_offset << 11),
-                            &request_b,
-                            resource_info->location + block_offset);
+                            &request_b, resource_info->location + block_offset);
                         Control_CD(CdlReadN, &request_b, NULL);
                         drain_cd_command_queue();
                         block_offset += SCENE_READ_SECTORS;
-                    }
-                    while (block_offset < (block_count - SCENE_READ_PAIR_SECTORS));
+                    } while (block_offset < (block_count - SCENE_READ_PAIR_SECTORS));
                 }
                 packed_info = resource_info->sectors_and_destination;
                 block_count = packed_info >> CD_READ_SECTOR_SHIFT;
                 if (block_count != 0) {
-                    pack_tagged_resource_descriptor(block_count, read_request_destination(packed_info) + (block_offset << 11),
-                        &request_a,
-                        resource_info->location + block_offset);
+                    pack_tagged_resource_descriptor(block_count,
+                                                    read_request_destination(packed_info) + (block_offset << 11),
+                                                    &request_a, resource_info->location + block_offset);
                     Control_CD(CdlReadN, &request_a, NULL);
                 }
                 drain_cd_command_queue();
             }
-        }
-        else {
+        } else {
             load_movie_overlay_once();
             movie_start_sector = *entry->movie->start_sector;
             movie_frame_control = entry->movie->frame_control;
@@ -84,8 +82,7 @@ void load_scene_resource_group(s16 entry_index) {
         buffer_size = 0x18800;
         buffer_address = &dungeon_scratch_ring_buffer;
         gpu_scratch_buffer_base = buffer_address;
-    }
-    else {
+    } else {
         buffer_size = 0x38000;
         buffer_address = &gpu_scratch_ring_buffer;
         gpu_scratch_buffer_base = buffer_address;

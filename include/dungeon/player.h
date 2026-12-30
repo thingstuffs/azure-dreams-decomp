@@ -7,21 +7,36 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_item_entries.h"
 
-s16 check_familiar_deployment_placement(PlayerRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *sprite, s16 *out_x, s16 *out_y, DungeonItemEntry *item);
-s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *position, SpriteFrameState *display, DungeonItemEntry *item, s32 slot);
+s16 check_familiar_deployment_placement(PlayerRecord *actor, ObjectPosition *unused_position,
+                                        struct SpriteFrameState *sprite, s16 *out_x, s16 *out_y,
+                                        DungeonItemEntry *item);
+s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *position, SpriteFrameState *display,
+                                       DungeonItemEntry *item, s32 slot);
 s16 get_clamped_attack_bonus(ActorRecord *actor);
-void begin_player_dodge(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
-s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *display, s32 target_index, s32 action_mode);
-s32 begin_familiar_summoning(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, DungeonItemEntry *item);
-void apply_pending_byte_increase(void *unused_0, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
-void begin_player_damage_reaction(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
-void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_position, SpriteFrameState *sprite, ActorRecord *actor);
-void begin_player_sleep_action(PlayerRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity);
-void begin_player_wait_turn(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
-s32 begin_selected_target_level_up(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *target);
-s32 begin_player_egg_hatch(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *actor);
-void begin_wake_nearby_monsters(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
-void begin_familiar_deployment_change(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite, s32 target_x, s16 target_y);
+void begin_player_dodge(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                        ActorRecord *actor);
+s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *display,
+                                     s32 target_index, s32 action_mode);
+s32 begin_familiar_summoning(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                             DungeonItemEntry *item);
+void apply_pending_byte_increase(void *unused_0, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
+                                 ActorRecord *actor);
+void begin_player_damage_reaction(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                  ActorRecord *actor);
+void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_position, SpriteFrameState *sprite,
+                                   ActorRecord *actor);
+void begin_player_sleep_action(PlayerRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                               ActorRecord *entity);
+void begin_player_wait_turn(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                            ActorRecord *actor);
+s32 begin_selected_target_level_up(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite,
+                                   ActorRecord *target);
+s32 begin_player_egg_hatch(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *unused_sprite,
+                           ActorRecord *actor);
+void begin_wake_nearby_monsters(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                ActorRecord *actor);
+void begin_familiar_deployment_change(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                      s32 target_x, s16 target_y);
 void clear_player_linked_action_flags(void);
 struct DroppedObjectMotionBody;
 /* The animation slot of the player's own sprite. */
@@ -34,37 +49,46 @@ enum ItemActionMode {
     ITEM_ACTION_ON_FAMILIAR = 0x15
 };
 s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *item, s16 dispatch_mode,
-    struct DroppedObjectMotionBody *thrown);
+                                     struct DroppedObjectMotionBody *thrown);
 s32 reject_forbidden_familiar_recall(s32 entry_index);
-void begin_player_landing(struct ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_player_landing(struct ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                          ActorRecord *actor);
 void set_familiar_formation_offset(s32 entry_index, s8 approach_direction);
 void set_familiar_ai_mode(s16 object_index, s16 ai_mode);
 void set_linked_actor_pending_value(s32 entry_index, s32 value);
-void update_player_height_step(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_player_height_step(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor);
 
 void begin_player_push(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor,
-    s16 move_state);
-void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+                       s16 move_state);
+void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite,
+                                    ActorRecord *actor);
+void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite,
+                                 ActorRecord *actor);
 void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_active_nodes_and_render_frame(void);
 void queue_framebuffer_strip_quads(void);
 void dispatch_object_renderers(void);
 
-void begin_player_directed_pose(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_2, u8 *frames, s32 frame_index);
+void begin_player_directed_pose(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_2,
+                                u8 *frames, s32 frame_index);
 
 void begin_player_menu_action(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
-    struct ObjectNodeHeader *(*open)(struct ObjectNodeHeader *owner, s32 argument));
+                              struct ObjectNodeHeader *(*open)(struct ObjectNodeHeader *owner, s32 argument));
 
-void begin_player_trap_trigger(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *active_actor);
+void begin_player_trap_trigger(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
+                               ActorRecord *active_actor);
 
 void create_familiar_deployment_overlay(void *owner_body, ObjectPosition *source_pos, SpriteFrameState *source_sprite);
-void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite,
+                                       ActorRecord *actor);
 struct FamiliarDeploymentOverlayBody;
-void update_familiar_deployment_overlay(struct FamiliarDeploymentOverlayBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void update_familiar_deployment_overlay(struct FamiliarDeploymentOverlayBody *body, ObjectPosition *unused_position,
+                                        SpriteFrameState *sprite);
 
-void begin_player_jump(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_player_jump(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                       ActorRecord *actor);
 
 struct DungeonItemEntry;
 void equip_or_remove_weapon(ActorRecord *actor, DungeonItemEntry *item);
@@ -75,19 +99,27 @@ void restore_player_control_callback(ActorRecord *body_arg, ActorRecord *actor);
 
 s16 get_item_slot_number(DungeonItemEntry *item);
 
-void begin_familiar_removal_if_aware(void *player_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, struct DungeonItemEntry *selection);
+void begin_familiar_removal_if_aware(void *player_data, ObjectPosition *unused_position,
+                                     SpriteFrameState *unused_sprite, struct DungeonItemEntry *selection);
 struct SpriteFrameState;
-s32 reveal_triggered_trap(PlayerRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *unused_target);
-void store_recalled_familiar(struct PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_arg2, ActorRecord *owner);
+s32 reveal_triggered_trap(PlayerRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite,
+                          ActorRecord *unused_target);
+void store_recalled_familiar(struct PlayerRecord *player, ObjectPosition *unused_position,
+                             SpriteFrameState *unused_arg2, ActorRecord *owner);
 
-void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite,
+                                       ActorRecord *actor);
+void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                  ActorRecord *actor);
 
-void update_player_death_transition(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity);
+void update_player_death_transition(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                    ActorRecord *entity);
 
-void update_category_action(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void update_category_action(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
+                            ActorRecord *actor);
 
-void finish_player_action_animation(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void finish_player_action_animation(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                    ActorRecord *actor);
 
 extern u8 dungeon_actor_exhausted_tail_message[17];
 extern u8 dungeon_familiar_collar_holder_blocks_takeout_message[];
@@ -139,7 +171,8 @@ extern s32 (*filtered_render_draw_callbacks[])(void *, struct ObjectPosition *, 
 struct PlayerRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
-void update_player_and_actor_turns(struct PlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_player_and_actor_turns(struct PlayerRecord *player, struct ObjectPosition *position,
+                                   struct SpriteFrameState *sprite);
 
 /* The action_mode of begin_familiar_command_selection becomes familiar_command_from_menu. */
 enum FamiliarCommandSource {

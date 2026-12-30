@@ -30,7 +30,8 @@ void refresh_active_slot_snapshots(void) {
         item_kind = game->town_monster_entries[entry_index].kind;
         if (item_kind != 0) {
             if (item_kind == ITEM_KIND_FAMILIAR) {
-                refresh_entity_slot_snapshot(&GAME_STATE->town_monsters[game->town_monster_entries[entry_index].flags & TOWN_MONSTER_RECORD_MASK]);
+                refresh_entity_slot_snapshot(&GAME_STATE->town_monsters[game->town_monster_entries[entry_index].flags &
+                                                                        TOWN_MONSTER_RECORD_MASK]);
                 set_resident_bitmap_bit(paired_scene_flag_ids[entry_index]);
             }
         }

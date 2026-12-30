@@ -123,7 +123,9 @@ void update_player_egg_hatching(
     case PLAYER_HATCH_TURN:
         if (VIEW_DIRECTION(actor->creature.facing) == VIEW_DIRECTION_FRONT) {
             sprite->frameTable = item_interaction_start_direction_frames;
-            set_sprite_animation_frame(sprite, item_interaction_start_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
+            set_sprite_animation_frame(sprite,
+                                       item_interaction_start_direction_frames[VIEW_DIRECTION(actor->creature.facing)],
+                                       0, PLAYER_SPRITE_SLOT);
             player->actor.action_timer = 18;
             player->actor.action_phase++;
             return;
@@ -139,7 +141,9 @@ void update_player_egg_hatching(
             return;
         }
         sprite->frameTable = item_interaction_followup_direction_frames;
-        set_sprite_animation_frame(sprite, item_interaction_followup_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
+        set_sprite_animation_frame(sprite,
+                                   item_interaction_followup_direction_frames[VIEW_DIRECTION(actor->creature.facing)],
+                                   0, PLAYER_SPRITE_SLOT);
         player->actor.action_phase++;
         if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
             build_hud_button_label_widget(HUD_BUTTON_CIRCLE, 242, 186, HUD_STYLE_HATCH_STOP, HUD_LAYOUT_NORMAL, 8);
@@ -180,7 +184,7 @@ void update_player_egg_hatching(
                 step_back_action_log();
                 sprite->frameTable = familiar_save_alt_frames;
                 set_sprite_animation_frame(sprite, familiar_save_alt_frames[VIEW_DIRECTION(actor->creature.facing)],
-                    0, PLAYER_SPRITE_SLOT);
+                                           0, PLAYER_SPRITE_SLOT);
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
                 player->actor.action_callback.handler = NULL;
                 player->actor.action_phase = PLAYER_HATCH_STOP;
@@ -201,7 +205,7 @@ void update_player_egg_hatching(
                 player->action_item->amount = 0;
                 sprite->frameTable = familiar_save_alt_frames;
                 set_sprite_animation_frame(sprite, familiar_save_alt_frames[VIEW_DIRECTION(actor->creature.facing)],
-                    0, PLAYER_SPRITE_SLOT);
+                                           0, PLAYER_SPRITE_SLOT);
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
                 player->actor.action_phase = PLAYER_HATCH_HOLD_UP;
                 actor->creature.action_param = find_table_value_index(player->action_item);
@@ -264,22 +268,23 @@ void update_player_egg_hatching(
         }
         GET_EGG_SPAWN_OFFSET(sprite, spawn_offset);
         spawn_directed_and_scattered_particles(position->x.w.i + spawn_offset.vx, position->y.w.i + spawn_offset.vy,
-            position->z.w.i + spawn_offset.vz);
+                                               position->z.w.i + spawn_offset.vz);
         player->actor.action_phase++;
         return;
     case PLAYER_HATCH_CREATE_MONSTER:
         spawn_item = player->saved_summoning_item;
         entity_spawn_variant_code = 1;
         resource_slot = find_or_retain_sprite_resource_slot(spawn_item->subtype, MONSTER_SLOT_SUMMONED);
-        summoned = load_monster_code_module(player->saved_summoning_item->subtype, resource_slot, MONSTER_MODULE_WAIT)(MONSTER_SPAWN_HELPER, sprite->tile_x, sprite->tile_y,
-            actor->creature.ground_height - 32);
+        summoned = load_monster_code_module(player->saved_summoning_item->subtype, resource_slot, MONSTER_MODULE_WAIT)(
+            MONSTER_SPAWN_HELPER, sprite->tile_x, sprite->tile_y, actor->creature.ground_height - 32);
         if (summoned == NULL) {
             return;
         }
         set_packed_2bit_flag(summoned->creature.species, CATALOG_MARK_AVAILABLE);
         unmark_selected_item(player->saved_summoning_item);
         creature_sprite = NODE_HEADER(summoned)->sprite;
-        update_map_cell_flags_with_item_limit(creature_sprite->tile_x, creature_sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
+        update_map_cell_flags_with_item_limit(creature_sprite->tile_x, creature_sprite->tile_y,
+                                              TILE_PLAYER_SIDE_COUNT_MASK);
         GET_EGG_SPAWN_OFFSET(sprite, spawn_offset);
         creature_pos = NODE_HEADER(summoned)->position;
         creature_pos->x.w.i = position->x.w.i + spawn_offset.vx;
@@ -299,7 +304,7 @@ void update_player_egg_hatching(
         strcpy(summoned->creature.name, get_default_creature_name(summoned->creature.species));
         experience = level_experience_table[dungeon_player_actor->actor.creature.level];
         summoned->creature.experience = experience;
-        while (level_experience_table[summoned->creature.level + 1] <= (u32) summoned->creature.experience) {
+        while (level_experience_table[summoned->creature.level + 1] <= (u32)summoned->creature.experience) {
             raise_entity_level(summoned, LEVEL_UP_NO_MESSAGE);
         }
         summoned->creature.hp = summoned->creature.max_hp;
@@ -310,11 +315,19 @@ void update_player_egg_hatching(
             g_dungeon_status.activity_counts.parts.pending_action_count++;
         }
         message_start = get_unused_text_buffer();
-        message_end = expand_text_control_codes(creature_summon_suffix_text, append_entity_display_text(summoned, expand_text_control_codes(creature_summon_infix_text,
-            expand_text_control_codes(monster_species_table[0][summoned->creature.species].name,
-            write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start)))));
+        message_end = expand_text_control_codes(
+            creature_summon_suffix_text,
+            append_entity_display_text(
+                summoned, expand_text_control_codes(
+                              creature_summon_infix_text,
+                              expand_text_control_codes(
+                                  monster_species_table[0][summoned->creature.species].name,
+                                  write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start)))));
         if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
-            message_end = copy_four_text_bytes(clear_counted_action_address, write_text_byte_and_advance(SCRIPT_OP_CALL_NATIVE, write_text_byte_and_advance(SCRIPT_OP_WAIT_BUTTON, message_end)));
+            message_end = copy_four_text_bytes(
+                clear_counted_action_address,
+                write_text_byte_and_advance(SCRIPT_OP_CALL_NATIVE,
+                                            write_text_byte_and_advance(SCRIPT_OP_WAIT_BUTTON, message_end)));
         }
         clear_byte_and_advance(message_end);
         display_text_with_fullwidth_adjustment(message_start);

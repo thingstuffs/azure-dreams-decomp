@@ -10,7 +10,8 @@
 #include "dungeon/level/movement_limits.h"
 
 /* Updates position history, motion and shading, and flags objects whose positions have settled. */
-void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosition *position,
+                                         SpriteFrameState *sprite) {
     ObjectNodeHeader *linked_obj;
     LinkedGraphicTrailBody *linked_data;
     SpriteFrameState *reference_sprite;
@@ -52,7 +53,8 @@ void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosi
     if (linked_obj == NULL) {
         switch (obj->state) {
         case 0:
-            direction = ((-g_game_work.view.camera_rotation.parts.viewAngle + 0x500) >> DIRECTION_SHIFT) & DIRECTION_MASK;
+            direction =
+                ((-g_game_work.view.camera_rotation.parts.viewAngle + 0x500) >> DIRECTION_SHIFT) & DIRECTION_MASK;
             reference_sprite = &reference_tile_object;
             x_adjust = &dir_step_x[direction];
 
@@ -65,9 +67,7 @@ void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosi
             y_origin = obj->position.y.w.i - 32;
             obj->position.y.w.i += (y_target - y_origin) / obj->timer;
             obj->position.z.v +=
-                (view_reference_entity.z.v -
-                 (rsin(obj->timer * 42) << 12) -
-                 obj->position.z.v) / obj->timer;
+                (view_reference_entity.z.v - (rsin(obj->timer * 42) << 12) - obj->position.z.v) / obj->timer;
 
             if (obj->brightness < 0x80) {
                 obj->brightness += 0x10;
@@ -83,7 +83,8 @@ void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosi
                 obj->position.x.w.i = dest_tile_origin + TILE_SIZE / 2;
                 dest_tile_origin = (reference_sprite->tile_y + *y_adjust) << TILE_SHIFT;
                 obj->position.y.w.i = dest_tile_origin + TILE_SIZE / 2;
-                y_or_final_z = view_reference_entity.z.w.i; obj->state++;
+                y_or_final_z = view_reference_entity.z.w.i;
+                obj->state++;
                 obj->position.z.w.i = y_or_final_z;
             }
             break;
@@ -135,5 +136,4 @@ copy_out:
     position->velocity_y.w.i = obj->position.y.w.i;
     position->velocity_z.w.i = obj->position.z.w.i;
     obj->ticks++;
-
 }

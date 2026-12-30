@@ -82,7 +82,7 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *position
     /* fallthrough */
     case BLOCKABLE_SPELL_AIM:
         if (get_sprite_attachment_vector(owner_base->sprite->source,
-                          owner_base->sprite, &offset, 0) == NULL) {
+                                         owner_base->sprite, &offset, 0) == NULL) {
             if (!(owner_base->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
@@ -120,14 +120,14 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *position
             self->target_x = target_pos->x.w.i;
             self->target_y = target_pos->y.w.i;
             self->target_z = target_pos->z.w.i -
-                                      entity_height_offsets[MONSTER_PLAYER];
+                             entity_height_offsets[MONSTER_PLAYER];
             owner_sprite = NODE_HEADER(owner)->sprite;
             first_tile_x = owner_sprite->tile_x +
-                   dir_step_x[self->direction];
+                           dir_step_x[self->direction];
             self->current_tile.tile.x = first_tile_x;
             self->previous_tile.tile.x = first_tile_x;
             first_tile_y = owner_sprite->tile_y +
-                   dir_step_y[self->direction];
+                           dir_step_y[self->direction];
             self->current_tile.tile.y = first_tile_y;
             self->previous_tile.tile.y = first_tile_y;
             target_tile = owner->creature.target_tile_x;
@@ -158,12 +158,12 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *position
         ADVANCE_MIRROR_AXIS(position->y, position->velocity_y);
         self->height.v += ((self->target_z << 16) - self->height.v) >> 4;
         position->z.v += ((self->target_z << 16) - position->z.v) >> 4;
-        position->z.v += rsin(self->frame_count
-            << 7) << 6;
+        position->z.v += rsin(self->frame_count << 7) << 6;
         create_fading_trail_segment(position, sprite);
         self->current_tile.tile.x = position->x.w.i / TILE_SIZE;
         self->current_tile.tile.y = position->y.w.i / TILE_SIZE;
-        if (self->previous_tile.tile.x == self->current_tile.tile.x && self->previous_tile.tile.y == self->current_tile.tile.y) {
+        if (self->previous_tile.tile.x == self->current_tile.tile.x &&
+            self->previous_tile.tile.y == self->current_tile.tile.y) {
             break;
         }
         if (owner->creature.target != NULL) {
@@ -175,7 +175,8 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *position
                 position->y.w.i = tile_center(owner->creature.target_tile_y);
                 position->z.w.i = self->target_z;
                 create_fading_trail_segment(position, sprite);
-                height = owner->creature.target->creature.ground_height; self->spell.phase++;
+                height = owner->creature.target->creature.ground_height;
+                self->spell.phase++;
                 particle_target_height->target_height = height;
                 break;
             }
@@ -198,11 +199,11 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *position
 
     case BLOCKABLE_SPELL_IMPACT:
         ratan2(position->velocity_x.w.i,
-            position->velocity_y.w.i);
+               position->velocity_y.w.i);
         self->child =
             create_effect_object_groups(position->x.w.i,
-                position->y.w.i,
-                          position->z.w.i);
+                                        position->y.w.i,
+                                        position->z.w.i);
         if (self->child == NULL) {
             break;
         }
@@ -220,7 +221,7 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *position
         }
         if (owner->creature.target != NULL) {
             apply_wind_mirror_unless_reflected(owner->creature.target, self->spell.variant,
-                owner);
+                                               owner);
         }
         g_dungeon_status.active_actor = NULL;
         NODE_MARK_REMOVE(self);
@@ -246,7 +247,8 @@ void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *position
         g_dungeon_status.active_actor = NULL;
         NODE_MARK_REMOVE(self);
     }
-    staged_fade_count = 0; self->frame_count++;
+    staged_fade_count = 0;
+    self->frame_count++;
 }
 
 /* Count up the effect's ticks and staged_fade_count, and mark the effect for removal at 257 ticks. */

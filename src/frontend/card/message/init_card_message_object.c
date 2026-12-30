@@ -9,7 +9,8 @@
 
 /* Opens the memory card message dialog with the given message and mode for the owner, closing one already open first.
  * Returns its node. */
-ObjectNodeHeader *init_card_message_object(struct ObjectNodeHeader *owner, s32 layout_index, s32 mode, s32 *result_slot) {
+ObjectNodeHeader *init_card_message_object(struct ObjectNodeHeader *owner, s32 layout_index, s32 mode,
+                                           s32 *result_slot) {
     ObjectNodeHeader *root = card_message_object;
     CardDevDialogDisplay *dialog = NODE_BODY(card_message_object);
 

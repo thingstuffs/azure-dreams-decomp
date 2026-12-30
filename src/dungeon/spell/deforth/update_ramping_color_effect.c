@@ -5,7 +5,8 @@
 #include "dungeon/effect.h"
 
 /* Grow the glow for 32 ticks, then shrink it for 32. Fade it in and out while cycling four palettes. */
-void update_ramping_color_effect(OffsetColorEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+void update_ramping_color_effect(OffsetColorEffectBody *effect, ObjectPosition *unused_position,
+                                 SpriteFrameState *unused_sprite) {
     s16 elapsed_ticks;
     s16 clut_phase;
     s32 clut;

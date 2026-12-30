@@ -34,7 +34,8 @@ struct SpriteFrameState;
 #include "dungeon/level/floor_flags.h"
 
 /* Handles actor commands, turns toward the requested direction, and updates the sprite. */
-void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data) {
+void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite,
+                                      ActorRecord *actor_data) {
     s16 hp_delta;
     s16 input_angle;
     s32 status_flags;
@@ -46,7 +47,7 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
     if (player->actor.action_id != PLAYER_STATE_FROG_IDLE) {
         sprite->frameTable = player_frog_direction_frames;
         select_record_entry_and_value(sprite,
-            player_frog_direction_frames[VIEW_DIRECTION(actor_data->creature.facing)], 0);
+                                      player_frog_direction_frames[VIEW_DIRECTION(actor_data->creature.facing)], 0);
         player->actor.action_id = PLAYER_STATE_FROG_IDLE;
         player->actor.action_work.player.input_flags &= ~PLAYER_WAKE_DUE;
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
@@ -90,7 +91,8 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
         if (log_flags & LOG_PLAYBACK) {
             player->actor.action_work.player.input_flags = input_flags & ~PLAYER_LANDING_DUE;
             if (input_flags & PLAYER_ON_MENU_TILE) {
-                player->actor.action_work.player.input_flags = input_flags & ~(PLAYER_LANDING_DUE | PLAYER_ON_MENU_TILE);
+                player->actor.action_work.player.input_flags =
+                    input_flags & ~(PLAYER_LANDING_DUE | PLAYER_ON_MENU_TILE);
             }
 
             command = read_next_action_log_entry();
@@ -98,12 +100,14 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
                 input_angle = (command->action & DIRECTION_MASK) << DIRECTION_SHIFT;
                 actor_data->creature.facing &= ANGLE_MASK;
                 if (actor_data->creature.facing != input_angle) {
-                    actor_data->creature.facing = (actor_data->creature.facing & ANGLE_HALF_TURN) ?
-                        (actor_data->creature.facing | FACING_SIGN_BITS) : (actor_data->creature.facing & (ANGLE_HALF_TURN - 1));
-                    input_angle = (input_angle & ANGLE_HALF_TURN) ?
-                        (input_angle | FACING_SIGN_BITS) : (input_angle & (ANGLE_HALF_TURN - 1));
+                    actor_data->creature.facing = (actor_data->creature.facing & ANGLE_HALF_TURN)
+                                                      ? (actor_data->creature.facing | FACING_SIGN_BITS)
+                                                      : (actor_data->creature.facing & (ANGLE_HALF_TURN - 1));
+                    input_angle = (input_angle & ANGLE_HALF_TURN) ? (input_angle | FACING_SIGN_BITS)
+                                                                  : (input_angle & (ANGLE_HALF_TURN - 1));
                     if (abs(actor_data->creature.facing - input_angle) > ANGLE_HALF_TURN) {
-                        actor_data->creature.facing = (input_angle & ~ANGLE_MASK) | (actor_data->creature.facing & ANGLE_MASK);
+                        actor_data->creature.facing =
+                            (input_angle & ~ANGLE_MASK) | (actor_data->creature.facing & ANGLE_MASK);
                     }
                     if (input_angle < actor_data->creature.facing) {
                         actor_data->creature.facing -= ANGLE_STEP;
@@ -146,7 +150,7 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
                 (has_pending_actor_or_turn_action(actor_data) == 0) &&
                 !(g_dungeon_status.flags & TURN_INPUT_HELD) &&
                 (get_floor_marker_kind_at_tile(sprite->tile_x,
-                    sprite->tile_y) != FLOOR_MARKER_NONE)) {
+                                               sprite->tile_y) != FLOOR_MARKER_NONE)) {
                 player->actor.action_work.player.input_flags &= ~PLAYER_ON_MENU_TILE;
                 begin_player_menu_action(&player->actor, motion, sprite, create_cached_elevator_notice);
                 return;
@@ -167,15 +171,17 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
                 return;
             }
 
-            input_angle = resolve_player_input_facing(player->actor.action_count,
-                &player->actor.action_work.player.input_flags, &actor_data->creature.facing);
+            input_angle =
+                resolve_player_input_facing(player->actor.action_count, &player->actor.action_work.player.input_flags,
+                                            &actor_data->creature.facing);
             if (input_angle != NO_INPUT_ANGLE) {
                 actor_data->creature.facing = input_angle;
                 if (!(input->controller.held & PAD_TRIANGLE)) {
                     if (!(player->actor.action_work.player.input_flags & PLAYER_TURNING)) {
                         player->actor.action_work.player.input_flags &= ~PLAYER_LANDING_DUE;
                         if (actor_data->creature.state_flags & ACTOR_CONFUSED) {
-                            actor_data->creature.facing += generate_random_value() & (DIRECTION_MASK << DIRECTION_SHIFT);
+                            actor_data->creature.facing +=
+                                generate_random_value() & (DIRECTION_MASK << DIRECTION_SHIFT);
                         }
                         begin_player_frog_step(player, motion, sprite, actor_data);
                         if (player->actor.action_id != PLAYER_STATE_FROG_IDLE) {
@@ -214,6 +220,6 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
         player->actor.action_work.player.input_flags &= ~PLAYER_LANDING_DUE;
         sprite->frameTable = player_frog_direction_frames;
         select_record_entry_and_value(sprite,
-            player_frog_direction_frames[VIEW_DIRECTION(actor_data->creature.facing)], 0);
+                                      player_frog_direction_frames[VIEW_DIRECTION(actor_data->creature.facing)], 0);
     }
 }

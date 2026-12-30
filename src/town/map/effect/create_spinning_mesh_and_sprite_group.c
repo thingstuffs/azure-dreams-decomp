@@ -17,7 +17,8 @@
 #include "town/map/state_callbacks_api.h"
 #include "town/map/object/lit_mesh_objects.h"
 
-void create_spinning_mesh_and_sprite_group(TownObjectRecord *parent, ObjectPosition *position, SpriteFrameState *unused_sprite) {
+void create_spinning_mesh_and_sprite_group(TownObjectRecord *parent, ObjectPosition *position,
+                                           SpriteFrameState *unused_sprite) {
     s32 child_index;
     TownSpawnEntry *spawn_entry;
     s32 particle_y;

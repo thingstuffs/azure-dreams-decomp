@@ -45,7 +45,8 @@ void swap_int_values(int *left, int *right);
 int identity_int(int value);
 void wait_512_vertical_syncs(void);
 struct CdReadCommand;
-void pack_tagged_resource_descriptor(int sector_count, void *destination, struct CdReadCommand *descriptor, int start_sector);
+void pack_tagged_resource_descriptor(int sector_count, void *destination, struct CdReadCommand *descriptor,
+                                     int start_sector);
 void push_node_onto_free_list(struct ObjectNodeHeader *node);
 void flag_all_active_nodes(void);
 int count_null_terminated_pointers(void **entries);
@@ -53,7 +54,8 @@ void append_frame_callback(void (*callback)(void));
 #include "shared/timed_stream.h"
 void apply_actor_template_and_class(struct ActorRecord *entity, int species, struct DungeonItemEntry *item);
 int draw_linked_lit_meshes(void *object, struct ObjectPosition *position, struct LitMeshSprite *mesh);
-short draw_linked_sprites_and_narrow_result(void *payload, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+short draw_linked_sprites_and_narrow_result(void *payload, struct ObjectPosition *position,
+                                            struct SpriteFrameState *sprite);
 void clear_sprite_work_table(void);
 void *get_sprite_resource_slot_buffer(s32 index);
 u16 *get_image_palette_address(struct SpriteSheetImage *image);
@@ -91,7 +93,8 @@ void init_scaled_entry_cursor(FrameState *stream, FrameNode *node, void **output
 struct DisplayCommand;
 struct DisplayCommand *advance_packed_record_by_type(struct DisplayCommand *command);
 void glyph_id_to_rect(u32 glyph_id, struct SpritePartTextureRect *rect);
-void set_descriptor_grid_byte_coordinates(struct SpritePartTexture *glyph, int text_column, int text_row, int column_spacing, int extra_line_spacing);
+void set_descriptor_grid_byte_coordinates(struct SpritePartTexture *glyph, int text_column, int text_row,
+                                          int column_spacing, int extra_line_spacing);
 void set_message_mode(int value);
 void reset_message_command_queue(void);
 void clear_win_sw0_resident_bit(void);
@@ -113,10 +116,13 @@ void noop_selection_menu_animation_idle(struct AnimatedSelectionMenuBody *unused
 void init_menu_record_value(struct AnimatedSelectionMenuBody *menu);
 struct ActorRecord *read_selected_menu_entry_word(struct ObjectNodeHeader *object);
 s32 resolve_selected_menu_entry(struct ObjectNodeHeader *object);
-void handle_selection_menu_object_input(struct MenuSelectionBody *menu, struct ObjectPosition *unused_position, struct MenuDisplayNode *unused_gauge);
-void invoke_leading_object_callback(struct MenuSelectionBody *menu, struct ObjectPosition *position, struct MenuDisplayNode *gauge);
+void handle_selection_menu_object_input(struct MenuSelectionBody *menu, struct ObjectPosition *unused_position,
+                                        struct MenuDisplayNode *unused_gauge);
+void invoke_leading_object_callback(struct MenuSelectionBody *menu, struct ObjectPosition *position,
+                                    struct MenuDisplayNode *gauge);
 void *link_selection_menu_entries(struct MenuSelectionWidgets *entries);
-struct ObjectNodeHeader *create_selection_menu_with_saved_value(struct ObjectNodeHeader *unused_owner, s32 unused_argument);
+struct ObjectNodeHeader *create_selection_menu_with_saved_value(struct ObjectNodeHeader *unused_owner,
+                                                                s32 unused_argument);
 void run_town_callbacks_before_sound(void);
 void run_town_callbacks_after_sound(void);
 void load_direct_resource_descriptor(void);

@@ -9,7 +9,8 @@
 #include "town/menu/indexed_effect_vectors_g00583.h"
 
 /* Update motion toward the shared target and advance state when the countdown expires. */
-void update_motion_toward_shared_target(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *sprite) {
+void update_motion_toward_shared_target(TownObjectRecord *object, struct MovingCollider *collider,
+                                        ObjectPosition *motion, struct SpriteFrameState *sprite) {
     s32 position;
 
     position = motion->z.v;

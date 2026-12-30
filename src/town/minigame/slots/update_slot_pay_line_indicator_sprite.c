@@ -6,7 +6,8 @@
 
 /* Keep an indicator sprite in step with its source: hidden or shown, its color, and one of the source's two
  * positions. */
-void update_slot_pay_line_indicator_sprite(IndicatorChild *indicator, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_slot_pay_line_indicator_sprite(IndicatorChild *indicator, ObjectPosition *position,
+                                           SpriteFrameState *sprite) {
     PairedIndicators *source;
 
     source = indicator->source;

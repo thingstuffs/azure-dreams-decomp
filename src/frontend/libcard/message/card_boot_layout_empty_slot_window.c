@@ -17,7 +17,8 @@ void card_boot_layout_empty_slot_window(CardSlotWindow *window) {
 
     display_entry = window->pointers[BOOT_SLOT_TITLE];
     resource_index = (card_boot_get_remaining_block_summary() >= CARD_SAVE_BLOCKS);
-    display_entry->draw_commands = decode_fullwidth_text(window->title_glyphs, card_boot_empty_slot_messages[resource_index], GLYPH_LABEL_STYLE);
+    display_entry->draw_commands =
+        decode_fullwidth_text(window->title_glyphs, card_boot_empty_slot_messages[resource_index], GLYPH_LABEL_STYLE);
     display_entry->block->fields.x = 240;
     display_entry->block->fields.y = 145;
 

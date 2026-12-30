@@ -67,7 +67,8 @@ void update_glacier_recoil(ActorRecord *body, ObjectPosition *position, SpriteFr
 
         if (motion_timer != 0) {
             position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 16) / motion_timer;
-            position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_timer;
+            position->velocity_y.v =
+                (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_timer;
         }
         countdown = body->action_timer--;
         if (countdown > 0) {
@@ -80,7 +81,7 @@ void update_glacier_recoil(ActorRecord *body, ObjectPosition *position, SpriteFr
     case ACTOR_RECOIL_RETURN_SETTLE:
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x,
-            sprite->tile_y);
+                                       sprite->tile_y);
         owner_node = g_dungeon_status.pending_display_owner;
         if (owner_node == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(owner_node);

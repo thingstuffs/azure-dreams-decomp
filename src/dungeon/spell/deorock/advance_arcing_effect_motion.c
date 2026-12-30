@@ -20,7 +20,7 @@ void update_arcing_effect_motion(TransformArcSpriteBody *body, ObjectPosition *p
     position->y.v = y_pos + y_step;
     body->base_z += position->velocity_z.v;
     position->z.v = body->base_z -
-        ((rsin((0x800 / body->duration) * body->elapsed) >> 4) * 0xC000);
+                    ((rsin((0x800 / body->duration) * body->elapsed) >> 4) * 0xC000);
     sprite->angle_z += 0x300;
     body->elapsed++;
     if (body->duration < body->elapsed) {

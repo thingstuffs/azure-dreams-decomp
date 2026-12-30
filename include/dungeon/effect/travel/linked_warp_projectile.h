@@ -22,7 +22,10 @@ typedef struct LinkedWarpProjectileBody {
      * as one word and then copies the halves of current_tile to previous_tile. */
     union {
         s32 packed;
-        struct { s16 x; s16 y; } tile;
+        struct {
+            s16 x;
+            s16 y;
+        } tile;
     } current_tile, previous_tile;
     u16 hit_direction;
     s16 tiles_left;

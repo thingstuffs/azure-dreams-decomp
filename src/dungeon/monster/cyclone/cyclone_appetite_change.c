@@ -15,7 +15,8 @@
 
 /* Faces Cyclone's target and starts the appetite change if it can claim the action slot, outside turn choice and the
  * player's step. */
-void face_target_and_begin_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void face_target_and_begin_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position,
+                                                   SpriteFrameState *sprite, ActorRecord *actor) {
     u16 facing_flags;
     void *actor_base;
     SpriteFrameState *target_sprite;
@@ -50,7 +51,8 @@ void face_target_and_begin_cyclone_appetite_change(ActorRecord *body, ObjectPosi
 
 /* Search up to four tiles ahead for Cyclone's appetite spell. Start it on a compatible target when allowed, or
  * report why it did not start. */
-s16 try_begin_cyclone_appetite_change_ahead(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s16 try_begin_cyclone_appetite_change_ahead(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                            ActorRecord *actor) {
     s32 attempt;
     s32 tile_x;
     s32 tile_y;
@@ -78,8 +80,8 @@ s16 try_begin_cyclone_appetite_change_ahead(ActorRecord *body, ObjectPosition *p
         s32 try_y = (s16)tile_y;
 
         body->tail.scratch.cyclone.offset++;
-        if (is_next_tile_blocked_or_without_floor(tile_origin(try_x), tile_origin(try_y),
-                           actor->creature.ground_height, call_direction << DIRECTION_SHIFT) != 0) {
+        if (is_next_tile_blocked_or_without_floor(tile_origin(try_x), tile_origin(try_y), actor->creature.ground_height,
+                                                  call_direction << DIRECTION_SHIFT) != 0) {
             body->tail.scratch.cyclone.offset--;
             return 2;
         }
@@ -141,7 +143,8 @@ s16 try_begin_cyclone_appetite_change_ahead(ActorRecord *body, ObjectPosition *p
 
 /* Claim the action slot and spend a turn starting the appetite gesture. A party member cures anorexia, while other
  * Cyclones try to inflict it. */
-void begin_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                   ActorRecord *actor) {
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
         void *actor_base = NODE_HEADER(actor);
@@ -160,7 +163,8 @@ void begin_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position, 
 
 /* When Cyclone gets the action slot, start the blocked appetite gesture for a path cut short by a blocked tile or
  * missing floor. */
-void begin_cyclone_appetite_change_blocked(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_cyclone_appetite_change_blocked(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                           ActorRecord *actor) {
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
@@ -178,7 +182,8 @@ void begin_cyclone_appetite_change_blocked(ActorRecord *body, ObjectPosition *po
 
 /* Start Cyclone's appetite gesture for the case that misses (a floor step or no target in reach), once it gets the
  * action slot. */
-void begin_cyclone_appetite_change_missed(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_cyclone_appetite_change_missed(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                          ActorRecord *actor) {
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);

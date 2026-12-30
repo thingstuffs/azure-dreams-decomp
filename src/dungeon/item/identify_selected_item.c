@@ -28,7 +28,7 @@ struct DroppedObjectMotionBody;
  * deferred for the player.
  */
 s32 identify_selected_item(ActorRecord *entity, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *thrown) {
+                           struct DroppedObjectMotionBody *thrown) {
     DungeonMenuItemSelection *selection;
     void *message_pos;
     void *saved_message_pos;
@@ -53,10 +53,12 @@ s32 identify_selected_item(ActorRecord *entity, DungeonItemEntry *item, s16 acti
         message_pos = get_unused_text_buffer();
         selection = &selected_item_record_alias;
         saved_message_pos = message_pos;
-        message_pos = expand_text_control_codes(identify_item_middle_text, append_item_name_with_value(selection->secondary_item, message_pos));
+        message_pos = expand_text_control_codes(identify_item_middle_text,
+                                                append_item_name_with_value(selection->secondary_item, message_pos));
         selection->secondary_item->flags &= ~ITEM_UNIDENTIFIED;
         unmark_selected_item(selection->secondary_item);
-        clear_byte_and_advance(expand_text_control_codes(identify_item_exclamation_text, append_item_name_with_value(selection->secondary_item, message_pos)));
+        clear_byte_and_advance(expand_text_control_codes(
+            identify_item_exclamation_text, append_item_name_with_value(selection->secondary_item, message_pos)));
         display_text_with_fullwidth_adjustment(saved_message_pos);
     }
 

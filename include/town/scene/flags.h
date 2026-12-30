@@ -45,7 +45,8 @@ s32 hide_previous_object_set_on_choice_failure(struct SceneObjectSet *set, s32 e
 s32 mirror_sbs11_pad32_flag(void);
 
 #include "shared/entity.h"
-s32 query_referenced_flag_for_table_entry(struct ScenePositionEntry *entry_table, struct SceneObjectSet *set, s32 entry_key);
+s32 query_referenced_flag_for_table_entry(struct ScenePositionEntry *entry_table, struct SceneObjectSet *set,
+                                          s32 entry_key);
 s32 update_scene_action_flags(struct SceneObjectSet *row, s32 entry_index);
 
 struct TextGlyphBody;

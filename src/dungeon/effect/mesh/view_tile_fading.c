@@ -39,8 +39,8 @@ s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y) {
                 first_count++;
                 tile->flags |= TILE_SEE_THROUGH;
                 append_coordinate_record((u16)first_x, (u16)first_y,
-                              round_sampled_height_to_cell_boundary(first_x, first_y),
-                              tile->flags & TILE_FADE_WITH_HEIGHT);
+                                         round_sampled_height_to_cell_boundary(first_x, first_y),
+                                         tile->flags & TILE_FADE_WITH_HEIGHT);
                 first_x += dir_step_x[plus_dir];
                 first_y += dir_step_y[plus_dir];
             } else {
@@ -60,8 +60,8 @@ s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y) {
                 second_count++;
                 tile->flags |= TILE_SEE_THROUGH;
                 append_coordinate_record((u16)second_x, (u16)second_y,
-                              round_sampled_height_to_cell_boundary(second_x, second_y),
-                              tile->flags & TILE_FADE_WITH_HEIGHT);
+                                         round_sampled_height_to_cell_boundary(second_x, second_y),
+                                         tile->flags & TILE_FADE_WITH_HEIGHT);
                 second_x += dir_step_x[minus_dir];
                 second_y += dir_step_y[minus_dir];
             } else {
@@ -154,8 +154,8 @@ void mark_tiles_in_view_direction(void) {
         facing = DIRECTION_QUARTER_TURN - ((game_work->view.camera_rotation.parts.viewAngle + ANGLE_STEP / 2) >>
                                            DIRECTION_SHIFT);
         clear_listed_tile_flags();
-        coord_x = (u16) direction_work->camera_position.vx >> 6;
-        coord_y = (u16) direction_work->camera_position.vy >> 6;
+        coord_x = (u16)direction_work->camera_position.vx >> 6;
+        coord_y = (u16)direction_work->camera_position.vy >> 6;
         direction = facing & DIRECTION_MASK;
         if (facing & DIRECTION_DIAGONAL_BIT) {
             diagonal_x = coord_x;
@@ -166,9 +166,10 @@ void mark_tiles_in_view_direction(void) {
             diagonal_x_step = dir_step_x;
             diagonal_x_step = &diagonal_x_step[direction];
             mark_fading_tiles_along_direction(next_direction, (s16)(diagonal_x + (*diagonal_x_step * 10)),
-                (s16)(coord_y + (dir_step_y[direction] * 10)));
+                                              (s16)(coord_y + (dir_step_y[direction] * 10)));
             mark_fading_tiles_along_direction((direction - 3) & DIRECTION_MASK,
-                (s16)(diagonal_x + (*diagonal_x_step * 10)), (s16)(coord_y + (dir_step_y[direction] * 10)));
+                                              (s16)(diagonal_x + (*diagonal_x_step * 10)),
+                                              (s16)(coord_y + (dir_step_y[direction] * 10)));
         } else {
             axis_index = direction;
             mark_fading_tiles_along_direction(axis_index, coord_x, coord_y);
@@ -184,13 +185,12 @@ void mark_tiles_in_view_direction(void) {
             x_step = &x_step[axis_index];
             offset_x_high = (coord_x + (*x_step * 10)) << 16;
             y_step = &dir_step_y[axis_index];
-            mark_fading_tiles_along_direction(next_direction, offset_x_high >> 16, (s16)(coord_y
-                + (*y_step * 10)));
+            mark_fading_tiles_along_direction(next_direction, offset_x_high >> 16, (s16)(coord_y + (*y_step * 10)));
             mark_fading_tiles_along_direction(next_axis_direction, (s16)(coord_x + (*x_step * 10)),
-                (s16)(coord_y + (*y_step * 10)));
+                                              (s16)(coord_y + (*y_step * 10)));
             last_y_high = (coord_y + (*y_step * 10)) << 16;
             mark_fading_tiles_along_direction(last_direction, (s16)(coord_x + *x_step * 10),
-                last_y_high >> 16);
+                                              last_y_high >> 16);
         }
     }
 }

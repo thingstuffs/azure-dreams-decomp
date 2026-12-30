@@ -4,7 +4,8 @@
 
 /* Clears caller-provided node storage, links it at the list head marked NODE_KEEP_STORAGE, and places the sprite and
  * position records that node_flags asks for at its end. */
-ObjectNodeHeader *init_runtime_node_storage(s32 node_flags, ObjectNodeHeader *storage, s16 word_count, ObjectNodeHeader **list_head) {
+ObjectNodeHeader *init_runtime_node_storage(s32 node_flags, ObjectNodeHeader *storage, s16 word_count,
+                                            ObjectNodeHeader **list_head) {
     ObjectNodeHeader *old_head;
     /* Goes to the end of the storage, then back over the sprite and position records, whose sizes are in bytes. */
     void *payload_cursor = storage;

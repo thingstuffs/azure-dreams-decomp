@@ -133,8 +133,8 @@ void update_kid_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFr
                     }
                 } else {
                     target = scan_actor_along_heading(actor,
-                        sprite->tile_x, sprite->tile_y,
-                        actor->creature.facing, SPELL_CAST_SCAN_TILES);
+                                                      sprite->tile_x, sprite->tile_y,
+                                                      actor->creature.facing, SPELL_CAST_SCAN_TILES);
                     actor->creature.target = target;
                     actor->creature.target_tile_x = abs(actor->creature.target_tile_x);
                     actor->creature.target_tile_y = abs(actor->creature.target_tile_y);
@@ -149,7 +149,8 @@ void update_kid_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFr
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             create_scattered_sprite_spawner(position, 3);
             play_sound_if_enabled(AUDIO_SPELL_CAST);
-            body->action_timer = 6; body->action_phase++;
+            body->action_timer = 6;
+            body->action_phase++;
             return;
         }
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;

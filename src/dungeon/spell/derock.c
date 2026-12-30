@@ -18,10 +18,12 @@
 #include "engine/entity.h"
 #include "dungeon/effect.h"
 
-void (*const derock_entry)(LaunchedEffectBody *state, ObjectPosition *motion, SpriteFrameState *part) = update_derock_spell;
+void (*const derock_entry)(LaunchedEffectBody *state, ObjectPosition *motion,
+                           SpriteFrameState *part) = update_derock_spell;
 
 /* Advances and spins a particle, increments its owner's counter, and removes it after its lifetime. */
-void spin_and_expire_particle(RandomRotationSpriteEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void spin_and_expire_particle(RandomRotationSpriteEffectBody *body, ObjectPosition *position,
+                              SpriteFrameState *sprite) {
     LaunchedEffectBody *linked_state;
 
     linked_state = body->owner;
@@ -72,7 +74,8 @@ void *create_random_rotation_sprite_effect(LaunchedEffectBody *owner, ObjectPosi
  * Animates the sprite, counts the update in ticks and in the owner's child_updates, and marks itself for removal when
  * the animation is done.
  */
-void animate_tilted_launched_sprite(RandomizedGrayscaleEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void animate_tilted_launched_sprite(RandomizedGrayscaleEffectBody *body, ObjectPosition *unused_position,
+                                    SpriteFrameState *sprite) {
     LaunchedEffectBody *owner;
 
     owner = body->owner;
@@ -183,7 +186,8 @@ void *create_derock_arrival_sprite(LaunchedEffectBody *owner, ObjectPosition *so
  * Animates the sprite, counts the update in the owner's child_updates and marks itself for removal when the animation
  * is done.
  */
-void animate_sprite_once_counting_owner_ticks(SpriteEffectWithDataBody *object_ref, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void animate_sprite_once_counting_owner_ticks(SpriteEffectWithDataBody *object_ref, ObjectPosition *unused_position,
+                                              SpriteFrameState *sprite) {
     object_ref->owner->child_updates += 1;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
@@ -281,7 +285,8 @@ void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *position, Spr
         caster_sprite = NODE_HEADER(owner)->sprite;
         dir = FACING_DIRECTION(primary_actor_record->creature.facing);
         owner->creature.facing = get_rounded_facing_and_rounding_flag(caster_sprite->tile_x, caster_sprite->tile_y,
-            origin->tile_x + dir_step_x[dir], origin->tile_y + dir_step_y[dir], &facing_flags);
+                                                                      origin->tile_x + dir_step_x[dir],
+                                                                      origin->tile_y + dir_step_y[dir], &facing_flags);
         body->timer = 0;
         body->spell.phase++;
         body->direction = FACING_DIRECTION(owner->creature.facing);
@@ -431,7 +436,7 @@ void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *position, Spr
         }
         if (body->spawn_kind != WALL_SPAWN_NONE) {
             ActorRecord *spawned_actor = spawn_wall_of_ice(body->spawn_kind, body->x, body->y,
-                                         body->z);
+                                                           body->z);
             s32 rolled_hp;
             s16 starting_hp;
             u32 variant;
@@ -470,7 +475,6 @@ void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *position, Spr
             body->spell.phase = WALL_OF_ICE_SPELL_WAIT_PARTS;
             body->timer = 0;
         }
-
     }
 
     body->child_updates = 0;

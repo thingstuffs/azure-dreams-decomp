@@ -11,7 +11,8 @@
 #include "town/menu/object_setup.h"
 #include "shared/slus_callbacks.h"
 
-void init_washed_dish_effect(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
+void init_washed_dish_effect(TownObjectRecord *object, ObjectPosition *unused_position,
+                             struct SpriteFrameState *sprite) {
     SpritePartCommand *resource_base;
 
     NODE_HEADER(object)->update_callback = &select_washed_dish_record_or_retire;

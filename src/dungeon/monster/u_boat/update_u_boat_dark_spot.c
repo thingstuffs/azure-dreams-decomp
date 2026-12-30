@@ -44,8 +44,7 @@ void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position
     state = effect->phase;
     state_bits = effect->phase;
     switch (state) {
-    case U_BOAT_SPOT_APPEAR:
-    {
+    case U_BOAT_SPOT_APPEAR: {
         u16 fade_step;
         s32 intensity;
 
@@ -58,8 +57,7 @@ void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position
         if (effect->ticks >= 5) {
             effect->phase++;
         }
-    }
-        break;
+    } break;
     case U_BOAT_SPOT_STAY:
         if ((entity_saved->action_id == U_BOAT_STATE_SURFACE) ||
             (entity_saved->tail.scratch.u_boat.submerged == U_BOAT_SURFACED)) {
@@ -100,8 +98,7 @@ void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position
         sprite->scale_x = owner_sprite->scale_x;
         sprite->scale_y = owner_sprite->scale_y;
     /* fallthrough */
-    case U_BOAT_SPOT_FADE:
-    {
+    case U_BOAT_SPOT_FADE: {
         u16 fade_step;
         s32 intensity;
 
@@ -115,8 +112,7 @@ void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position
             NODE_MARK_REMOVE(effect);
             return;
         }
-    }
-        break;
+    } break;
     }
 
     if (get_entity_effect_value(&entity_saved->creature, STATUS_FROG) == 0) {

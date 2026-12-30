@@ -5,7 +5,8 @@
 
 /* Runs town_player_action_callback; during a script, slot 1's motion ID picks a status callback, waits (0, 1) or is
  * cleared if negative. */
-void dispatch_state_callback_by_mode(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, s32 unused) {
+void dispatch_state_callback_by_mode(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite,
+                                     s32 unused) {
     ObjectIndexSlot *slots;
     TownPlayerStateCallback callback;
     s8 status;
@@ -28,6 +29,7 @@ void dispatch_state_callback_by_mode(TownPlayerRecord *player, ObjectPosition *p
 }
 
 /* Forward the four arguments to dispatch_state_callback_by_mode. */
-void forward_state_callback_dispatch(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, s32 unused) {
+void forward_state_callback_dispatch(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite,
+                                     s32 unused) {
     dispatch_state_callback_by_mode(player, position, sprite, unused);
 }

@@ -6,7 +6,8 @@
 #include "town/event/object.h"
 
 /* Randomize color during an update, then reset it when the timer expires or state changes. */
-void randomize_person_color(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *position, SpriteFrameState *sprite) {
+void randomize_person_color(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *position,
+                            SpriteFrameState *sprite) {
     TownStateHandler previous_state;
 
     sprite->color.c.r = scale_random_by_limit(0x100);

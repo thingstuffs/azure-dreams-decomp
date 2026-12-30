@@ -10,7 +10,8 @@
 
 /* Once the animation loops or ends, switches the person back to the response handlers, animations and descriptor and
  * sets it up. */
-void restore_cherrl_tables_after_animation(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+void restore_cherrl_tables_after_animation(TownObjectRecord *object, ObjectPosition *position,
+                                           SpriteFrameState *sprite) {
     if (sprite->flags & SPRITE_ANIM_DONE) {
         set_direction_animations(object, sprite, cherrl_in_bed_animation_entries);
         object_index_slots[object->slot].motion_id = 0;

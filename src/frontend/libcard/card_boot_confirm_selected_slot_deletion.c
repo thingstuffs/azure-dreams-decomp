@@ -21,5 +21,4 @@ void card_boot_confirm_selected_slot_deletion(CardSlotMenuState *menu) {
         card_boot_show_no_saved_game_notice(object);
         NODE_HEADER(menu)->update_callback = card_boot_poll_status_and_dismiss_dialog;
     }
-
 }

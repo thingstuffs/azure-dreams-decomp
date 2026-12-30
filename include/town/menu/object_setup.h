@@ -6,10 +6,13 @@
 struct SpriteFrameState;
 typedef void (*EmoteObjectCallback)(TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
 
-void init_animated_town_sprite(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
-void init_washed_dish_effect(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void init_animated_town_sprite(TownObjectRecord *object, ObjectPosition *unused_position,
+                               struct SpriteFrameState *sprite);
+void init_washed_dish_effect(TownObjectRecord *object, ObjectPosition *unused_position,
+                             struct SpriteFrameState *sprite);
 
-void init_item_effect_sprite(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void init_item_effect_sprite(TownObjectRecord *object, ObjectPosition *unused_position,
+                             struct SpriteFrameState *sprite);
 
 void init_emote_animation(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 

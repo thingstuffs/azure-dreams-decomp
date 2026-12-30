@@ -16,6 +16,6 @@ void assign_menu_object_data_pointers(MenuSelectionWidgets *widgets, StorageVect
         group_index = entry_index / MENU_VECTORS_PER_BANK;
 
         widgets->rows[object_index]->vector = &group_bases[(u8)group_index][(u8)(entry_index -
-                                                                                group_index * MENU_VECTORS_PER_BANK)];
+                                                                                 group_index * MENU_VECTORS_PER_BANK)];
     }
 }

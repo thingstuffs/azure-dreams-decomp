@@ -21,7 +21,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates the actor's hop animation and finishes the timed movement at its destination tile. */
-void update_glacier_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_glacier_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor) {
     u16 facing_flags;
     s32 move_frames;
     s32 target_x;

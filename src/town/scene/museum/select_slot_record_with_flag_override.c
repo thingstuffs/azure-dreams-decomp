@@ -17,7 +17,8 @@
 u8 *select_slot_record_with_flag_override(SceneObjectSet *set, s32 unused, s32 selection) {
     void *result;
 
-    result = update_entry_flags_and_get_response(hal_house_slot_override_response_entries, hal_house_entry_required_flags, set, selection);
+    result = update_entry_flags_and_get_response(hal_house_slot_override_response_entries,
+                                                 hal_house_entry_required_flags, set, selection);
     if (query_referenced_flag_for_table_entry(hal_house_slot_override_response_entries, set, selection) != 0) {
         if (get_script_flag_mask(F_sbs36_pad19) != 0) {
             result = hal_house_slot_pad19_override_response;

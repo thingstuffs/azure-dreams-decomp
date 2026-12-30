@@ -4,7 +4,7 @@
 #include "common.h"
 
 extern s32 unselected_menu_value;
-extern s32 detail_slot_values[ ];
+extern s32 detail_slot_values[];
 /* Initial handlers for the fourteen entries starting at slot 14. */
 typedef struct CatalogInitialHandler {
     void *handler;

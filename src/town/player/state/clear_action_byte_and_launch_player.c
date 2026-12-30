@@ -8,7 +8,8 @@
 #include "town/player/object.h"
 
 /* Clears town_action_reset_byte and launches the player (launch_player_with_fixed_velocity). */
-void clear_action_byte_and_launch_player(TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
+void clear_action_byte_and_launch_player(TownPlayerRecord *player, struct ObjectPosition *position,
+                                         struct SpriteFrameState *sprite) {
     town_action_reset_byte[0] = 0;
     launch_player_with_fixed_velocity(player, position, sprite);
 }

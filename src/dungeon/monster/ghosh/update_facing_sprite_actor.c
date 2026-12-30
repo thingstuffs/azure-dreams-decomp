@@ -25,8 +25,8 @@ void update_facing_sprite_actor(ActorRecord *actor, ObjectPosition *unused_posit
         if (actor->sprite_direction != direction) {
             u8 *facing_frames = sprite->frameTable;
             set_sprite_group_frame(sprite,
-                facing_frames[direction],
-                sprite->frame_index);
+                                   facing_frames[direction],
+                                   sprite->frame_index);
             actor->sprite_direction = calculated_direction;
         }
 

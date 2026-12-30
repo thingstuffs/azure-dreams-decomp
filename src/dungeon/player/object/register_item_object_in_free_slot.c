@@ -17,7 +17,8 @@
 #include "shared/actor_status_flags.h"
 
 /* Moves a held or selected ground item into free inventory slots, or displays a failure message when full. */
-DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_record, const u8 *lead_text, const u8 *tail_text, s16 show_message) {
+DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_record, const u8 *lead_text,
+                                                    const u8 *tail_text, s16 show_message) {
     s32 free_slot;
     s32 free_entry;
     s32 item_index;
@@ -36,16 +37,18 @@ DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_recor
 
         if (item_index < 0 || (s16)free_entry < 0) {
             message_start = get_unused_text_buffer();
-            clear_byte_and_advance(expand_text_control_codes(tail_text,
-                append_item_name_with_affixes(item_record,
-                    expand_text_control_codes(lead_text, write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start)))));
+            clear_byte_and_advance(expand_text_control_codes(
+                tail_text, append_item_name_with_affixes(
+                               item_record,
+                               expand_text_control_codes(lead_text, write_text_byte_and_advance(
+                                                                        SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start)))));
             display_text_with_fullwidth_adjustment(message_start);
             return NULL;
         }
 
         message_start = get_unused_text_buffer();
         clear_byte_and_advance(expand_text_control_codes(dungeon_item_registered_into_bag_tail_message,
-            append_item_name_with_value(item_record, message_start)));
+                                                         append_item_name_with_value(item_record, message_start)));
         if (show_message != BAG_SUPPRESS_SUCCESS_MESSAGE) {
             display_text_with_fullwidth_adjustment(message_start);
         }
@@ -60,7 +63,7 @@ DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_recor
         } else {
 
             ground_index = get_bounded_stride_index((unsigned long)dungeon_player_actor->selected_floor_entry,
-                                             (unsigned long)dungeon_ground_items, DUNGEON_ITEM_BYTES, 0x40);
+                                                    (unsigned long)dungeon_ground_items, DUNGEON_ITEM_BYTES, 0x40);
             if (ground_index >= 0) {
                 positions = dungeon_ground_item_positions;
                 entry = positions + ground_index;

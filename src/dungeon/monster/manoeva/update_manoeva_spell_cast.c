@@ -27,7 +27,8 @@ typedef __SIZE_TYPE__ uptr;
 
 /* Select Manoeva's spell and target and play the charge and release animations. Recenter Manoeva and resume normal
  * actions afterward. */
-void update_manoeva_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_manoeva_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     u8 state;
     s32 combined_cast;
     s32 action_code;
@@ -104,10 +105,10 @@ void update_manoeva_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
         } else {
             actor->creature.target =
                 scan_actor_along_heading(actor,
-                              sprite->tile_x,
-                              sprite->tile_y,
-                              actor->creature.facing,
-                              SPELL_CAST_SCAN_TILES);
+                                         sprite->tile_x,
+                                         sprite->tile_y,
+                                         actor->creature.facing,
+                                         SPELL_CAST_SCAN_TILES);
             actor->creature.target_tile_x = abs(actor->creature.target_tile_x);
             actor->creature.target_tile_y = abs(actor->creature.target_tile_y);
         }

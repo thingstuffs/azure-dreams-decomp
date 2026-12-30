@@ -63,8 +63,7 @@ void play_timed_animation_sequence(CdCueSequenceBody *sequence) {
                     sequence->state = (*(state_ptr = &sequence->state)) + 1;
                     return;
                 }
-            }
-            while (next_tick == sequence->timer);
+            } while (next_tick == sequence->timer);
         }
         break;
 

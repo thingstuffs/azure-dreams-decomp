@@ -39,13 +39,15 @@ void damp_and_fade_effect_sprite(NoiseAttackParticleBody *effect, ObjectPosition
     projection.position.vx = position->x.w.i;
     projection.position.vy = position->y.w.i;
     projection.position.vz = position->z.w.i;
-    effect_depth = RotTransPers(&projection.position, &projection.screen_xy, &projection.depth_cue, &projection.gte_flag);
+    effect_depth =
+        RotTransPers(&projection.position, &projection.screen_xy, &projection.depth_cue, &projection.gte_flag);
 
     anchor = effect->anchor;
     projection.position.vx = anchor->x.w.i;
     projection.position.vy = anchor->y.w.i;
     projection.position.vz = anchor->z.w.i;
-    sprite->depth_bias = effect_depth -
+    sprite->depth_bias =
+        effect_depth -
         RotTransPers(&projection.position, &projection.screen_xy, &projection.depth_cue, &projection.gte_flag) -
         view_direction_depth_biases[VIEW_DIRECTION(effect->facing)] * 2;
 

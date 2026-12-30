@@ -141,8 +141,7 @@ void pass_quarter_damage_to_target(ActorRecord *shield_bearer, ActorRecord *targ
                 source_sprite->tile_y,
                 target_sprite->tile_x,
                 target_sprite->tile_y,
-                &direction_aux[0]
-                );
+                &direction_aux[0]);
             create_actor_value_popup(POPUP_NUMBER | POPUP_PALETTE_DAMAGE, target, -amount, POPUP_FADE_OUT);
             message_end = get_unused_text_buffer();
             message_start = message_end;
@@ -217,7 +216,8 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
             cursor = append_entity_display_text(attacker, cursor);
             cursor = expand_text_control_codes(dungeon_battle_attack_possessive_tail_message, cursor);
             cursor = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, cursor);
-        } else if ((attacker_in_party = attacker->creature.property_flags & ACTOR_PARTY_MEMBER) || (target->creature.property_flags & ACTOR_PARTY_MEMBER)) {
+        } else if ((attacker_in_party = attacker->creature.property_flags & ACTOR_PARTY_MEMBER) ||
+                   (target->creature.property_flags & ACTOR_PARTY_MEMBER)) {
             notice_actor = target;
             if (attacker_in_party) {
                 notice_actor = attacker;
@@ -245,7 +245,8 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
         }
         return NULL;
     }
-    if (attacker->creature.weapon != NULL && *(u16 *)attacker->creature.weapon == ((ITEM_KIND_SWORD << ITEM_KIND_SHIFT) | ITEM_TROLL_SWORD)) {
+    if (attacker->creature.weapon != NULL &&
+        *(u16 *)attacker->creature.weapon == ((ITEM_KIND_SWORD << ITEM_KIND_SHIFT) | ITEM_TROLL_SWORD)) {
         target->creature.defense_power = target->creature.current_defense;
     } else {
         target->creature.defense_power = target->creature.current_defense + get_clamped_defense_bonus(target);
@@ -366,14 +367,16 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     y = sprite->tile_y + dir_step_y[direction_index] * distance;
     offset_y = (dir_step_y[opposite] << 5) + TILE_SIZE / 2;
     transition_effect_legacy((s16)((x << TILE_SHIFT) + offset_x), (s16)((y << TILE_SHIFT) + offset_y),
-                             (s16)(attacker->creature.target->creature.ground_height - 48), (s16)attack_elements, attacker->creature.facing);
+                             (s16)(attacker->creature.target->creature.ground_height - 48), (s16)attack_elements,
+                             attacker->creature.facing);
     return target;
 }
 
 /* Uses the supplied target or looks for one at the given distance ahead (zero: on the own tile), updates facing and
  * sets the miss and dodge flags. An accuracy miss skips the attack power, and only a target out of MP, blind,
  * paralyzed or asleep gets a dodge roll. */
-ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance, ActorRecord *target) {
+ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 facing, s32 distance,
+                                        ActorRecord *target) {
     s32 accuracy_roll;
     u8 accuracy;
     s32 low_bit;
@@ -397,7 +400,8 @@ ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sp
         u32 random_facing;
 
         attacker_node = NODE_HEADER(actor);
-        if ((actor->creature.state_flags & ACTOR_CONFUSED) != 0 && ((property_flags = actor->creature.property_flags) & ACTOR_CONFUSION_ROLLED) == 0) {
+        if ((actor->creature.state_flags & ACTOR_CONFUSED) != 0 &&
+            ((property_flags = actor->creature.property_flags) & ACTOR_CONFUSION_ROLLED) == 0) {
             property_flags |= ACTOR_CONFUSION_ROLLED;
             actor->creature.property_flags = property_flags;
             random_facing = facing + ((generate_random_value() & DIRECTION_MASK) << DIRECTION_SHIFT);
@@ -409,10 +413,10 @@ ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sp
     facing_bits = attack_facing >> 8;
     direction_index = (facing_bits & DIR_STEP_BYTE_MASK) >> 1;
 
-    start_camera_tracking_of_point_if_near(attacker_node,
-                  tile_origin(sprite->tile_x) + ((s16)direction_x_offsets[direction_index] >> 1) + TILE_SIZE / 2,
-                  tile_origin(sprite->tile_y) + ((s16)direction_y_offsets[direction_index] >> 1) + TILE_SIZE / 2,
-                  actor->creature.ground_height, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
+    start_camera_tracking_of_point_if_near(
+        attacker_node, tile_origin(sprite->tile_x) + ((s16)direction_x_offsets[direction_index] >> 1) + TILE_SIZE / 2,
+        tile_origin(sprite->tile_y) + ((s16)direction_y_offsets[direction_index] >> 1) + TILE_SIZE / 2,
+        actor->creature.ground_height, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     actor->creature.target = target;
     actor->creature.property_flags &= ~ACTOR_ATTACK_MISSED;
     if (target == NULL) {
@@ -423,11 +427,12 @@ ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sp
          * (adrando.com/guide/bugs.html).
          */
         if ((check_diagonal_side_height(FACING_DIRECTION(actor->creature.facing), sprite->tile_x, sprite->tile_y,
-                           actor->creature.ground_height - HEIGHT_STEP) << 16) != 0) {
-            target = find_eligible_actor_at_tile_and_height(actor,
-                                 (u16)(sprite->tile_x + (u16)dir_step_x[direction_index] * saved_range_tiles),
-                                 (u16)(sprite->tile_y + (u16)dir_step_y[direction_index] * saved_range_tiles),
-                                 actor->creature.ground_height);
+                                        actor->creature.ground_height - HEIGHT_STEP)
+             << 16) != 0) {
+            target = find_eligible_actor_at_tile_and_height(
+                actor, (u16)(sprite->tile_x + (u16)dir_step_x[direction_index] * saved_range_tiles),
+                (u16)(sprite->tile_y + (u16)dir_step_y[direction_index] * saved_range_tiles),
+                actor->creature.ground_height);
             actor->creature.target = target;
             if (target == NULL) {
                 return NULL;
@@ -437,7 +442,9 @@ ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sp
         }
     }
     target->creature.movement_facing = actor->creature.facing;
-    if (target->creature.species != MONSTER_PLAYER && (target->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP)) == 0 && (target->creature.action_flags & ACTOR_ACTION_PENDING) == 0) {
+    if (target->creature.species != MONSTER_PLAYER &&
+        (target->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP)) == 0 &&
+        (target->creature.action_flags & ACTOR_ACTION_PENDING) == 0) {
         target->creature.facing = actor->creature.facing + ANGLE_HALF_TURN;
     }
     actor->creature.property_flags |= ACTOR_ATTACK_MISSED;
@@ -463,7 +470,8 @@ ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sp
             value -= (s16)value >> 2;
         }
     }
-    if ((target->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP)) == 0 && (s16)value < 0x80) {
+    if ((target->creature.state_flags & (ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP)) == 0 &&
+        (s16)value < 0x80) {
         return target;
     }
     value = generate_random_value();
@@ -586,8 +594,9 @@ s32 get_actor_and_equipment_elements(ActorRecord *actor, s32 mask, s32 use_weapo
 
 /* Deal elemental damage to a target and start its hit response, unless a mirror status or a Mirror Shield reflects
  * it. */
-void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power, s16 bonus_or_level_marker, s16 element_hit_flags,
-                   s16 hit_angle, ActorRecord *tagged_attacker, u16 hit_kind) {
+void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power, s16 bonus_or_level_marker,
+                                            s16 element_hit_flags, s16 hit_angle, ActorRecord *tagged_attacker,
+                                            u16 hit_kind) {
     s32 impact_sound;
     s16 affinity_product;
     s32 shown_damage;
@@ -622,13 +631,13 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
         }
         power = ((base_shift >> 16) + bonus) * 2;
         target->creature.movement_facing = hit_angle;
-        if ((target->creature.species != MONSTER_PLAYER)
-            && !(target->creature.state_flags & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_BLIND | ACTOR_MP_EMPTY))
-            && !(target->creature.action_flags & ACTOR_ACTION_PENDING)) {
+        if ((target->creature.species != MONSTER_PLAYER) &&
+            !(target->creature.state_flags & (ACTOR_ASLEEP | ACTOR_PARALYZED | ACTOR_BLIND | ACTOR_MP_EMPTY)) &&
+            !(target->creature.action_flags & ACTOR_ACTION_PENDING)) {
             target->creature.facing = hit_angle + ANGLE_HALF_TURN;
         }
-        target->creature.defense_power = (target->creature.current_defense
-            + get_clamped_defense_bonus(target));
+        target->creature.defense_power = (target->creature.current_defense +
+                                          get_clamped_defense_bonus(target));
         if (get_entity_effect_value(&target->creature, STATUS_FROG) != 0) {
             target->creature.defense_power >>= 1;
         }
@@ -690,7 +699,7 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
         }
         target->creature.state_flags |= ACTOR_HURT_BY_EFFECT;
         if (get_entity_effect_value(&target->creature, STATUS_DAMAGE_GUARD) == 0) {
-            shown_damage = (s16) (0 - target->creature.hp_delta);
+            shown_damage = (s16)(0 - target->creature.hp_delta);
         } else {
             shown_damage = 0;
         }
@@ -711,11 +720,11 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
         play_sound_if_enabled(impact_sound);
         target_sprite = NODE_HEADER(target)->sprite;
         direction_offset = (target->creature.facing >> 8) & DIR_STEP_BYTE_MASK;
-        transition_effect_halfwords(
-            (u16) (tile_origin(target_sprite->tile_x) + ((dir_step_x[direction_offset >> 1] * (TILE_SIZE / 2)) + TILE_SIZE / 2)),
-            (u16) (tile_origin(target_sprite->tile_y) + ((dir_step_y[direction_offset >> 1] * (TILE_SIZE / 2)) + TILE_SIZE / 2)),
-            target->creature.ground_height - 48,
-            element_hit_flags, hit_angle);
+        transition_effect_halfwords((u16)(tile_origin(target_sprite->tile_x) +
+                                          ((dir_step_x[direction_offset >> 1] * (TILE_SIZE / 2)) + TILE_SIZE / 2)),
+                                    (u16)(tile_origin(target_sprite->tile_y) +
+                                          ((dir_step_y[direction_offset >> 1] * (TILE_SIZE / 2)) + TILE_SIZE / 2)),
+                                    target->creature.ground_height - 48, element_hit_flags, hit_angle);
     }
 }
 
@@ -729,24 +738,30 @@ s32 try_reflect_spell_with_mirror(ActorRecord *target, u16 element_hit_flags, Ac
 
     if (!(element_hit_flags & HIT_NOT_REFLECTED) && (attacking_actor != NULL)) {
         if (element_hit_flags & ACTOR_ELEMENT_FIRE) {
-            if ((get_entity_effect_value(&defender->creature, STATUS_WATER_MIRROR) != 0) && ((s8)attacking_actor->creature.species >= 0)) {
+            if ((get_entity_effect_value(&defender->creature, STATUS_WATER_MIRROR) != 0) &&
+                ((s8)attacking_actor->creature.species >= 0)) {
                 create_reflected_spell_effect(NODE_HEADER(defender)->position, defender, attacking_actor);
                 return 1;
             }
         } else if (element_hit_flags & ACTOR_ELEMENT_WATER) {
-            if (((get_entity_effect_value(&defender->creature, STATUS_WATER_MIRROR) != 0) || (get_entity_effect_value(&defender->creature, STATUS_WIND_MIRROR) != 0))
-                && ((s8)attacking_actor->creature.species >= 0)) {
+            if (((get_entity_effect_value(&defender->creature, STATUS_WATER_MIRROR) != 0) ||
+                 (get_entity_effect_value(&defender->creature, STATUS_WIND_MIRROR) != 0)) &&
+                ((s8)attacking_actor->creature.species >= 0)) {
                 create_reflected_spell_effect(NODE_HEADER(defender)->position, defender, attacking_actor);
                 return 1;
             }
-        } else if ((element_hit_flags & ACTOR_ELEMENT_WIND) && ((get_entity_effect_value(&defender->creature, STATUS_WATER_MIRROR) != 0) || (get_entity_effect_value(&defender->creature, STATUS_FIRE_MIRROR) != 0)) && ((s8)attacking_actor->creature.species >= 0)) {
+        } else if ((element_hit_flags & ACTOR_ELEMENT_WIND) &&
+                   ((get_entity_effect_value(&defender->creature, STATUS_WATER_MIRROR) != 0) ||
+                    (get_entity_effect_value(&defender->creature, STATUS_FIRE_MIRROR) != 0)) &&
+                   ((s8)attacking_actor->creature.species >= 0)) {
             create_reflected_spell_effect(NODE_HEADER(defender)->position, defender, attacking_actor);
             return 1;
         }
         if (attacking_actor != NULL) {
             shield = defender->creature.shield;
             if (shield != NULL) {
-                if ((shield->subtype == ITEM_MIRROR_SHIELD) && ((s8)attacking_actor->creature.species >= 0) && (generate_random_value() & 3)) {
+                if ((shield->subtype == ITEM_MIRROR_SHIELD) && ((s8)attacking_actor->creature.species >= 0) &&
+                    (generate_random_value() & 3)) {
                     create_reflected_spell_effect(NODE_HEADER(defender)->position, defender, attacking_actor);
                     return 1;
                 }
@@ -898,8 +913,8 @@ void refresh_packed_grid_nibbles(void) {
                         s16 clamped_level;
                         s32 col;
 
-                        col = (s16) col_index;
-                        raw_level = (s16) (cells[(row << grid_dims->shiftX) + col].height + 0x200) / 64;
+                        col = (s16)col_index;
+                        raw_level = (s16)(cells[(row << grid_dims->shiftX) + col].height + 0x200) / 64;
                         clamped_level = raw_level;
                         level = raw_level;
                         if (level >= 0x10) {
@@ -927,7 +942,7 @@ void refresh_packed_grid_nibbles(void) {
                         next_col = col_index + 1;
                         col_index = next_col;
                     }
-                } while ((s16) next_col < (dimension_unit << grid_dims->shiftX));
+                } while ((s16)next_col < (dimension_unit << grid_dims->shiftX));
             }
             next_row = row_index + 1;
             row_index = next_row;
@@ -984,12 +999,12 @@ void pack_and_submit_cell_height_levels(void) {
                 while (1) {
                     s32 odd_column_2;
 
-                    row_offset += (s16) column;
+                    row_offset += (s16)column;
                     cell_type = cells[row_offset].kind;
                     if ((cell_type != CELL_KIND_EMPTY) && (cell_type != CELL_KIND_BLOCK)) {
                         s16 raw_level;
 
-                        level_value = (s16) (cells[row_offset].height + 0x200) / 64;
+                        level_value = (s16)(cells[row_offset].height + 0x200) / 64;
                         clamped_level = level_value;
                         raw_level = level_value;
                         if (raw_level >= 0x10) {
@@ -997,7 +1012,7 @@ void pack_and_submit_cell_height_levels(void) {
                         } else if (raw_level <= 0) {
                             clamped_level = 1;
                         }
-                        level_value = (u32) clamped_level << 16;
+                        level_value = (u32)clamped_level << 16;
                         level = level_value >> 16;
                         packed_levels = *write_ptr;
                         if (column & 1) {

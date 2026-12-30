@@ -22,7 +22,8 @@ void card_boot_poll_card_status_and_dispatch(CardChooserBody *chooser) {
     }
 
     state_index = card_devkit_poll_and_debounce_slot_state();
-    card_server_card_diagnostic_printf(dev_card_index_and_status_format, chooser->selected_channel, dev_card_slot_status_names[state_index]);
+    card_server_card_diagnostic_printf(dev_card_index_and_status_format, chooser->selected_channel,
+                                       dev_card_slot_status_names[state_index]);
     card_dev_print_status();
     if (state_index != 0) {
         chooser->wait_notice_state = 0;

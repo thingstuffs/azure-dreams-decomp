@@ -15,7 +15,8 @@ enum {
 
 /* Bobs the object above its resting height, then lowers it there, tries to place a HiKewne egg on the floor and
  * removes the node. */
-void update_hikewne_egg_and_place_on_landing(LinkedObjectPositionBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_hikewne_egg_and_place_on_landing(LinkedObjectPositionBody *motion, ObjectPosition *position,
+                                             SpriteFrameState *sprite) {
     DungeonItemEntry egg;
     s16 world_y;
     s16 world_x;
@@ -49,7 +50,8 @@ void update_hikewne_egg_and_place_on_landing(LinkedObjectPositionBody *motion, O
             return;
         }
 
-        motion->bob_counter = 0; motion->phase++;
+        motion->bob_counter = 0;
+        motion->phase++;
         return;
     case HIKEWNE_EGG_DROP:
         position->z.v += WORLD_UNITS(2);
@@ -78,7 +80,7 @@ void update_hikewne_egg_and_place_on_landing(LinkedObjectPositionBody *motion, O
         tile_y = centered_y >> TILE_SHIFT;
         motion->tile_y = tile_y;
         place_item_at_valid_floor_position(motion->tile_x, tile_y,
-            position->z.w.i, sprite->source, &egg);
+                                           position->z.w.i, sprite->source, &egg);
 
         NODE_MARK_REMOVE(motion);
     }

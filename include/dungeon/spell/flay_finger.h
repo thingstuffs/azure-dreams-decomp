@@ -40,14 +40,21 @@ typedef struct TintParticleSpriteSource {
 
 extern const TintParticleSpriteSource tint_particle_sprite_source;
 void spawn_red_player_afterimage(DisplaySpawnerEffectBody *owner);
-void create_red_player_afterimage_spawner(SpellEffectHeader *owner, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
-s32 draw_brightness_scaled_point_chain(PointRecord *first_point, struct ObjectPosition *first_position, struct SpriteFrameState *unused_sprite);
+void create_red_player_afterimage_spawner(SpellEffectHeader *owner, ObjectPosition *unused_position,
+                                          SpriteFrameState *unused_sprite);
+s32 draw_brightness_scaled_point_chain(PointRecord *first_point, struct ObjectPosition *first_position,
+                                       struct SpriteFrameState *unused_sprite);
 void raise_and_fade_point(PointRecord *point, ObjectPosition *position);
-void spawn_rising_point_near_parent(struct ObjectNodeHeader *parent_node, s32 direction, s32 color, s32 brightness, s16 x_offset, s16 y_offset, s16 z_offset);
-void expand_rotating_countdown_sprite(PackedSpriteEffectBody *countdown_state, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void spawn_rising_point_near_parent(struct ObjectNodeHeader *parent_node, s32 direction, s32 color, s32 brightness,
+                                    s16 x_offset, s16 y_offset, s16 z_offset);
+void expand_rotating_countdown_sprite(PackedSpriteEffectBody *countdown_state, ObjectPosition *unused_position,
+                                      SpriteFrameState *sprite);
 void update_timed_tint_animation(TintAnimationBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void tick_packed_sprite_countdown(PackedSpriteEffectBody *body);
-PackedSpriteEffectBody *create_packed_sprite_effect(SpellEffectHeader *source, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, const SpritePartTexture *packed_data, s32 blend_mode, s32 scale_x, s32 scale_y, s32 red);
+PackedSpriteEffectBody *create_packed_sprite_effect(SpellEffectHeader *source, ObjectPosition *unused_position,
+                                                    SpriteFrameState *unused_sprite,
+                                                    const SpritePartTexture *packed_data, s32 blend_mode, s32 scale_x,
+                                                    s32 scale_y, s32 red);
 /* Work at node +0x20 for update_flay_finger_spell. Attachment
  * coordinates are returned by get_sprite_attachment_vector; the previous and
  * midpoint copies seed the particles between successive attachment positions. */

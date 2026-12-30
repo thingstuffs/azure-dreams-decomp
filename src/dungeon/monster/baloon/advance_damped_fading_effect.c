@@ -3,7 +3,8 @@
 #include "dungeon/monster/baloon.h"
 
 /* Advance and damp motion, fade the primitive, and flag the effect when its timer expires. */
-void update_damped_fading_effect(DirectionalRandomVelocityEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_damped_fading_effect(DirectionalRandomVelocityEffectBody *effect, ObjectPosition *position,
+                                 SpriteFrameState *sprite) {
     s32 intensity;
 
     position->x.v += position->velocity_x.v;
@@ -14,7 +15,7 @@ void update_damped_fading_effect(DirectionalRandomVelocityEffectBody *effect, Ob
     position->velocity_z.v /= 2;
 
     intensity = (effect->lifetime << 7) /
-               effect->lifetime_divisor;
+                effect->lifetime_divisor;
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = intensity;
 
     effect->lifetime--;

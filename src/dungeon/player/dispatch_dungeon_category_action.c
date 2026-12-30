@@ -12,7 +12,7 @@
 /* Handle egg bombs and floor traps directly. Otherwise count a pending action and call the item's kind and subtype
  * handler. */
 s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *item, s16 dispatch_mode,
-    struct DroppedObjectMotionBody *thrown) {
+                                     struct DroppedObjectMotionBody *thrown) {
     s32 action_index;
     s32 type_index;
     u32 handler_entry;
@@ -35,7 +35,7 @@ s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *item,
     if (item->kind == ITEM_KIND_TRAP) {
         sprite = NODE_HEADER(actor)->sprite;
         trap_index = find_entry_at_tile_coordinates(sprite->tile_x, sprite->tile_y,
-            actor->creature.ground_height);
+                                                    actor->creature.ground_height);
         if (trap_index < 0) {
             return -1;
         }
@@ -44,8 +44,8 @@ s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *item,
     g_dungeon_status.activity_counts.parts.pending_action_count += 1;
     handler_entry = dungeon_category_action_handlers[type_index][action_index];
     handler_tag = handler_entry >> ITEM_HANDLER_BANK_SHIFT;
-    handler = (s32 (*)(ActorRecord *, DungeonItemEntry *, s16, struct DroppedObjectMotionBody *))
-        ((handler_entry & ITEM_HANDLER_ADDRESS_MASK) | PSX_KSEG0_BASE);
+    handler = (s32(*)(ActorRecord *, DungeonItemEntry *, s16, struct DroppedObjectMotionBody *))(
+        (handler_entry & ITEM_HANDLER_ADDRESS_MASK) | PSX_KSEG0_BASE);
     if (handler_tag != 0) {
         noop_bank_selector(handler_tag - 1);
     }

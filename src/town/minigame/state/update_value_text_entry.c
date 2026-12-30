@@ -13,7 +13,7 @@ void update_value_text_entry(TextGlyphBody *text_entry) {
     controller = text_entry->owner;
     if (text_entry->state == 0) {
         format_decimal_field_space_padded(*text_entry->number, strlen(text_entry->text),
-            text_entry->text);
+                                          text_entry->text);
         if (controller->flags & TAKO_GAME_OVER) {
             NODE_MARK_REMOVE(text_entry);
         }

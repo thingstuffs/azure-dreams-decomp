@@ -13,7 +13,8 @@
 
 /* Apply the pending HP change; when the animation ends (or off screen), give control back, or at 0 HP end the frog
  * form instead. */
-void finish_frog_status_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void finish_frog_status_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     ObjectNodeHeader *owner_node;
 
     if (body->action_phase == 0) {
@@ -25,8 +26,7 @@ void finish_frog_status_action(ActorRecord *body, ObjectPosition *position, Spri
         sprite->frameTable = player_frog_direction_frames;
         select_record_entry_and_value(
             sprite,
-            player_frog_direction_frames[
-                VIEW_DIRECTION(actor->creature.facing)],
+            player_frog_direction_frames[VIEW_DIRECTION(actor->creature.facing)],
             0);
 
         owner_node = g_dungeon_status.pending_display_owner;

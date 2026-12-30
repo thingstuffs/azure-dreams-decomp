@@ -71,7 +71,7 @@ ActorRecord *spawn_cyclone(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
                 if (!(spawned_actor->creature.property_flags & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
                         set_or_clear_actor_status_slot(spawned_actor, STATUS_SLEEP,
-                                      NEW_MONSTER_SLEEP_TIME());
+                                                       NEW_MONSTER_SLEEP_TIME());
                         sprite->frameTable = cyclone_sleep_direction_frames;
                     }
                 }

@@ -9,7 +9,8 @@
 
 /* Grow and later fade Noise's flute effect, keeping its vertical offset and depth sorting right, and mark it for
  * removal when its time runs out. */
-void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *body, ObjectPosition *position,
+                                        SpriteFrameState *sprite) {
     SpritePartCommand *effect_params;
     DepthProjectionWork coord_work;
     SpriteFrameState *effect;
@@ -55,15 +56,17 @@ void update_effect_visuals_and_lifetime(TimedActorVisualEffectBody *body, Object
         coord_work.position.vx = position->x.w.i;
         coord_work.position.vy = position->y.w.i;
         coord_work.position.vz = position->z.w.i;
-        effect_depth = RotTransPers(&coord_work.position, &coord_work.screen_xy, &coord_work.depth_cue, &coord_work.gte_flag);
+        effect_depth =
+            RotTransPers(&coord_work.position, &coord_work.screen_xy, &coord_work.depth_cue, &coord_work.gte_flag);
 
         reference_coords = body->reference_position;
         coord_work.position.vx = reference_coords->x.w.i;
         coord_work.position.vy = reference_coords->y.w.i;
         coord_work.position.vz = reference_coords->z.w.i;
-        reference_depth = RotTransPers(&coord_work.position, &coord_work.screen_xy, &coord_work.depth_cue, &coord_work.gte_flag);
+        reference_depth =
+            RotTransPers(&coord_work.position, &coord_work.screen_xy, &coord_work.depth_cue, &coord_work.gte_flag);
         effect->depth_bias = effect_depth - reference_depth -
-            (view_direction_depth_biases[VIEW_DIRECTION(body->direction)] * 2);
+                             (view_direction_depth_biases[VIEW_DIRECTION(body->direction)] * 2);
     } else {
         effect->depth_bias = 4;
     }

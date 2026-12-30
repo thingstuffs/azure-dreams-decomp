@@ -11,7 +11,8 @@
 #include "dungeon/effect/sprite_effect_count_data.h"
 
 /* Updates the effect's position, then brightens and fades its color. */
-void update_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosition *position,
+                                 SpriteFrameState *sprite) {
     s16 phase;
     u16 phase_value;
     ObjectPosition *base_position;
@@ -25,7 +26,7 @@ void update_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosit
         source = effect->owner->sprite;
         if (effect->offset_ready == 0) {
             if (get_sprite_attachment_offset(source->source, source,
-                              &effect->attachment_offset, 0) != NULL) {
+                                             &effect->attachment_offset, 0) != NULL) {
                 effect->offset_ready = 1;
             } else if (source->flags & SPRITE_OFFSCREEN) {
                 effect->offset_ready = 1;

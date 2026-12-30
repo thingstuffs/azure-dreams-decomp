@@ -23,7 +23,8 @@
 #include "shared/audio_commands.h"
 #include "dungeon/effect/screen.h"
 
-void (*const thunder_finger_entry)(struct PaletteTransitionSpellBody *, ObjectPosition *, SpriteFrameState *) = update_thunder_finger_spell;
+void (*const thunder_finger_entry)(struct PaletteTransitionSpellBody *, ObjectPosition *,
+                                   SpriteFrameState *) = update_thunder_finger_spell;
 const RectTable linked_particle_texture_rects = {{
  {832,320,64,64}, {832,384,64,64},
  {832,448,64,64}, {896,256,64,64},
@@ -32,7 +33,8 @@ const RectTable linked_particle_texture_rects = {{
 }};
 
 /* Fades an afterimage sprite and, when its time is up, frees its slot and removes it. */
-void fade_linked_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void fade_linked_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPosition *unused_position,
+                                SpriteFrameState *sprite) {
     s32 shade;
     u16 ticks_left;
 
@@ -113,7 +115,8 @@ void spawn_green_player_afterimage(DisplaySpawnerEffectBody *owner) {
 }
 
 /* Create the node that leaves afterimages of the player, placed at its parent's position. */
-void create_green_afterimage_spawner(SpellEffectHeader *parent, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+void create_green_afterimage_spawner(SpellEffectHeader *parent, ObjectPosition *unused_position,
+                                     SpriteFrameState *unused_sprite) {
     ObjectPosition *position;
     SpriteFrameState *sprite;
     ObjectNodeHeader *object;
@@ -151,7 +154,8 @@ void create_green_afterimage_spawner(SpellEffectHeader *parent, ObjectPosition *
  * Clamps nonzero primitive brightness above 64, reduces it by five, and decrements the lifetime.
  * Sets palette_transition_part_updated each update and flags removal when the signed lifetime expires.
  */
-void fade_primitive_effect(TransitionParticlePayload *particle, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void fade_primitive_effect(TransitionParticlePayload *particle, ObjectPosition *unused_position,
+                           SpriteFrameState *sprite) {
     u16 ticks_left = particle->lifetime;
 
     palette_transition_part_updated = 1;
@@ -294,7 +298,8 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
             }
             play_sound_if_enabled(sound_request);
         }
-        if ((body->countdown < 9) && (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&body->current_x, 0) != NULL)) {
+        if ((body->countdown < 9) && (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object,
+                                                                   (SVECTOR *)&body->current_x, 0) != NULL)) {
             if (body->countdown >= 7) {
                 particle = alloc_flagged_object_node(PARTICLE_NODE_FLAGS);
                 particle_body = NODE_BODY(particle);
@@ -441,7 +446,9 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
                 tint_part->color.word = TINT_FLASH_BRIGHT;
             }
         }
-        if ((body->countdown >= 13) && (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&body->current_x, 0) != NULL)) {
+        if ((body->countdown >= 13) &&
+            (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object,
+                                          (SVECTOR *)&body->current_x, 0) != NULL)) {
             particle = alloc_flagged_object_node(PARTICLE_NODE_FLAGS);
             particle_body = NODE_BODY(particle);
             if (particle != NULL) {
@@ -550,7 +557,7 @@ void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPositio
         ellipse_colors->outer_r = gray_level;
         ellipse_colors->outer_g = gray_level;
         ellipse_colors->outer_b = gray_level;
-        ellipse_rect = (GpuRectBuffer) { {RECT_WORD(896, 320), RECT_WORD(64, 64)} };
+        ellipse_rect = (GpuRectBuffer){ { RECT_WORD(896, 320), RECT_WORD(64, 64) } };
         draw_textured_ellipse(&transition_ellipse_parameters, &ellipse_rect, ELLIPSE_CLEAR_RECT, ELLIPSE_OPAQUE);
         if (body->ticks >= 15) {
             if (!(body->countdown & 1)) {

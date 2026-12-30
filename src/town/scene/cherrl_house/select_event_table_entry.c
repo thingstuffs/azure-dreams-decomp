@@ -21,5 +21,6 @@ u8 *select_event_table_entry(SceneObjectSet *set, s32 unused, s32 person_id) {
     } else {
         pair_start = (town_scene_root->services->rand_sn(4) & 3) * 2;
     }
-    return update_entry_flags_and_get_response(&scene_event_entries_by_index[pair_start], scene_state_required_flags, set, person_id);
+    return update_entry_flags_and_get_response(&scene_event_entries_by_index[pair_start], scene_state_required_flags,
+                                               set, person_id);
 }

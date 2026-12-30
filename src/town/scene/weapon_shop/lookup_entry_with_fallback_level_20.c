@@ -15,7 +15,8 @@ u8 *select_response_with_level_20_fallback(SceneObjectSet *set, s32 unused, s32 
     if (get_deepest_floor() >= 0x14) {
         func_800179A0();
     }
-    entry = update_entry_flags_and_get_response(level_20_fallback_entries, weapon_shop_required_entry_flags, set, selection);
+    entry = update_entry_flags_and_get_response(level_20_fallback_entries, weapon_shop_required_entry_flags, set,
+                                                selection);
     if (resolve_entry_flag(level_20_fallback_entries, set, selection) != 0) {
         entry = weapon_shop_level_twenty_fallback_response;
     }

@@ -5,7 +5,7 @@
 
 /* Attach the default display block and vector, clear the part's handler and set its X, Y, depth and drawing order 4. */
 void init_positioned_display_templates(ItemMenuPart *owner, MenuDisplayBlock *display, ItemMenuDisplayPosition *vector,
-                                            s32 x, MenuPartCoordinate y_arg, MenuPartCoordinate z_arg) {
+                                       s32 x, MenuPartCoordinate y_arg, MenuPartCoordinate z_arg) {
     MenuDisplayBlock *display_defaults = &display_block_defaults;
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
     s32 rotation_xy;

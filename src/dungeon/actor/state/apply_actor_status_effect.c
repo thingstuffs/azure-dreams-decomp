@@ -110,7 +110,7 @@ void apply_actor_status_effect(ActorRecord *actor, s32 status_type) {
         set_packed_2bit_flag(MONSTER_FROG, CATALOG_MARK_AVAILABLE);
         if (actor->creature.property_flags & ACTOR_STAND_IN) {
             begin_actor_fade_out(actor, NODE_HEADER(actor)->position, NODE_HEADER(actor)->sprite,
-                actor);
+                                 actor);
             return;
         }
         turn_actor_into_frog(actor);
@@ -121,7 +121,7 @@ void apply_actor_status_effect(ActorRecord *actor, s32 status_type) {
         player_sprite = &reference_tile_object;
         player_sprite->frameTable = player_frog_direction_frames;
         select_record_entry_and_value(player_sprite,
-            player_frog_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
+                                      player_frog_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
         reset_index = 3;
         reset_slot = sprite_resource_pointer_slots;
         reset_slot += 3;

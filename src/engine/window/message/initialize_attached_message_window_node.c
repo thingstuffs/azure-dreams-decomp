@@ -9,7 +9,8 @@ WindowPoint attached_window_default_page = { 0x3E0, 0x1DE };
 WindowSize attached_window_default_texture_size = { 48, 16 };
 
 /* Registers an attached message-window node with fade, drawing and update callbacks and variant data. */
-void init_attached_message_window_node(ObjectNodeHeader *node_storage, WindowModel *model, WindowObjectBody *parent, s16 object_id, ScriptController *owner) {
+void init_attached_message_window_node(ObjectNodeHeader *node_storage, WindowModel *model, WindowObjectBody *parent,
+                                       s16 object_id, ScriptController *owner) {
     s32 color;
     ObjectNodeHeader *node;
     AttachedMessageWindowBody *window;
@@ -17,7 +18,7 @@ void init_attached_message_window_node(ObjectNodeHeader *node_storage, WindowMod
     SpriteFrameState *sprite;
 
     node = init_runtime_node_storage(0x11, node_storage, SCENE_NODE_WORDS,
-                                           &window_node_list_storage.task.header.next);
+                                     &window_node_list_storage.task.header.next);
     node->update_callback = dispatch_window_fade_and_update_extents;
     register_node(node, draw_linked_sprite_nodes);
 

@@ -18,7 +18,8 @@ void fade_delayed_scene_tile_on_completion(MenuLineBody *effect);
 void fade_scene_tile_across_terminal_phase(MenuLineBody *effect);
 
 /* fade_scene_tile_after_completion_flag.c */
-void fade_scene_tile_after_completion_flag(struct MenuLineBody *tile, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void fade_scene_tile_after_completion_flag(struct MenuLineBody *tile, struct ObjectPosition *unused_position,
+                                           struct SpriteFrameState *unused_sprite);
 
 /* fade_scene_tile_after_linked_flag.c */
 void fade_scene_tile_after_linked_flag(MenuLineBody *effect);

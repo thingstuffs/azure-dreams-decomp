@@ -16,8 +16,9 @@ enum KidRayColor {
 
 /* Creates a randomly rotated Kid sprite 40 units above the source, with the supplied scale and a copied
  * texture entry. */
-void create_randomly_rotated_offset_effect(ActorRecord *unused_actor, ObjectPosition *source_pos, SpriteFrameState *unused_sprite, s16 scale) {
-    ObjectNodeHeader * node;
+void create_randomly_rotated_offset_effect(ActorRecord *unused_actor, ObjectPosition *source_pos,
+                                           SpriteFrameState *unused_sprite, s16 scale) {
+    ObjectNodeHeader *node;
     RandomlyRotatedOffsetEffectBody *ray;
     SpriteFrameState *sprite;
     ObjectPosition *pos;

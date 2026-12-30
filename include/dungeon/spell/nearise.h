@@ -19,6 +19,6 @@ typedef struct ParticleEffect {
 } ParticleEffect;
 
 void delay_and_fade_particle(ParticleEffect *particle, struct ObjectPosition *position,
-    struct SpriteFrameState *sprite);
+                             struct SpriteFrameState *sprite);
 
 #endif

@@ -22,12 +22,12 @@
 
 /* Keep Pulunpa down while its MP is zero, handling pushes, lifts and turns, then wake it and return to its turn
  * routine. */
-void wait_pulunpa_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void wait_pulunpa_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor) {
     u8 *active_frames;
 
     switch (body->action_phase) {
-    case ACTOR_REST_BEGIN:
-    {
+    case ACTOR_REST_BEGIN: {
         u8 *facing_frames;
 
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
@@ -43,8 +43,7 @@ void wait_pulunpa_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
         facing_frames = sprite->frameTable;
         select_sprite_entry(
             sprite,
-            facing_frames[
-                VIEW_DIRECTION(actor->creature.facing)],
+            facing_frames[VIEW_DIRECTION(actor->creature.facing)],
             0);
         goto increment_state;
     }
@@ -115,8 +114,7 @@ void wait_pulunpa_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
         active_frames = sprite->frameTable;
         select_sprite_entry(
             sprite,
-            active_frames[
-                VIEW_DIRECTION(actor->creature.facing)],
+            active_frames[VIEW_DIRECTION(actor->creature.facing)],
             0);
 
         g_dungeon_status.activity_counts.parts.pending_action_count++;

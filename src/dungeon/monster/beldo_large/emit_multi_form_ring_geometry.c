@@ -11,7 +11,8 @@
 
 /* Fades the effect color while creating two textured rows with copied vertices and cycling texture
  * coordinates. */
-void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPosition *origin, SpriteFrameState *sprite) {
+void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, ObjectPosition *origin,
+                                   SpriteFrameState *sprite) {
     s32 bottom_z;
     u16 sound_tick;
     s32 frame_count;

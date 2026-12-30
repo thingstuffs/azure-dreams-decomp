@@ -23,7 +23,8 @@ enum {
 
 /* Carries the held owner in orbit around the player until told to leave, then sets it down on its tile or lifts it
  * away, and releases it. */
-void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPosition *position,
+                                     SpriteFrameState *sprite) {
     OrbitingTeleportEffectBody *anim_alias;
     s16 exit_mode;
     s16 move_ticks;
@@ -61,8 +62,7 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
             grown_scale = grow_scale + ((ONE - grow_scale) / grow_ticks);
             grow_scale_z = sprite->offset_x;
             sprite->scale_x = sprite->scale_y = grown_scale;
-            sprite->offset_x = grow_scale_z + ((0x1000
-                - grow_scale_z) / anim->phase_ticks);
+            sprite->offset_x = grow_scale_z + ((0x1000 - grow_scale_z) / anim->phase_ticks);
             entry_owner_sprite = anim->owner_sprite;
             owner_entry_scale = entry_owner_sprite->scale_y;
             next_owner_scale = owner_entry_scale + ((0x400 - owner_entry_scale) / anim->phase_ticks);
@@ -93,8 +93,8 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
         orbit_lift = (rsin(anim->orbit_offset_phase << 5) >> 6) + 0x40;
         delta_or_ticks = orbit_center->z.w.i - position->z.w.i;
         position->z.w.i += (delta_or_ticks - orbit_lift) / 4;
-        anim->orbit_angle = ((u16) anim->orbit_angle + 0x40
-            + (rand() & 0x1F));
+        anim->orbit_angle = ((u16)anim->orbit_angle + 0x40 +
+                             (rand() & 0x1F));
         exit_mode = anim->exit_mode;
         if (exit_mode == TELEPORT_HOLD_ORBIT) {
             break;
@@ -121,7 +121,8 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
             position->x.w.i += ((owner_sprite->tile_x << TILE_SHIFT) + TILE_SIZE / 2 - position->x.w.i) / move_ticks;
             owner_sprite = anim->owner_sprite;
             delta_or_ticks = anim->phase_ticks;
-            position->y.w.i += ((owner_sprite->tile_y << TILE_SHIFT) + TILE_SIZE / 2 - position->y.w.i) / delta_or_ticks;
+            position->y.w.i +=
+                ((owner_sprite->tile_y << TILE_SHIFT) + TILE_SIZE / 2 - position->y.w.i) / delta_or_ticks;
             position->z.w.i += (anim->owner->creature.ground_height - position->z.w.i) / anim->phase_ticks;
         }
         anim->phase_ticks--;
@@ -138,8 +139,7 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
             shrunk_scale = shrink_scale - (shrink_scale / shrink_ticks);
             sprite->scale_x = sprite->scale_y = shrunk_scale;
             shrink_scale_z = sprite->offset_x;
-            sprite->offset_x = shrink_scale_z + ((0x2000
-                - shrink_scale_z) / anim->phase_ticks);
+            sprite->offset_x = shrink_scale_z + ((0x2000 - shrink_scale_z) / anim->phase_ticks);
             restoring_sprite = anim->owner_sprite;
             owner_scale = restoring_sprite->scale_y;
             owner_restore_scale = owner_scale + ((ONE - owner_scale) / anim->phase_ticks);

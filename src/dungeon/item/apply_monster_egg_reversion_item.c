@@ -138,4 +138,3 @@ s32 apply_monster_egg_reversion_item(ActorRecord *entity, DungeonItemEntry *item
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }
-

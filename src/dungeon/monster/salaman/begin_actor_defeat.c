@@ -9,5 +9,7 @@ void begin_salaman_defeat(ActorRecord *body, ObjectPosition *unused_position, Sp
     body->action_timer = 64;
     body->action_phase = 0;
     body->action_callback.handler = NULL;
-    body->creature.state_flags = (body->creature.state_flags | ACTOR_OUT_OF_ACTION) & ~(ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP | ACTOR_CONFUSED | ACTOR_ANGRY);
+    body->creature.state_flags =
+        (body->creature.state_flags | ACTOR_OUT_OF_ACTION) &
+        ~(ACTOR_MP_EMPTY | ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_ASLEEP | ACTOR_CONFUSED | ACTOR_ANGRY);
 }

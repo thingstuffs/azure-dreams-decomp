@@ -22,8 +22,7 @@ void script_load_indirect(MessageWindow *window) {
     window->cursor = address_bytes;
     table_offset <<= 2;
 
-    table_addr = cursor[1] + (address_bytes[1] << 8)
-    + (address_bytes[2] << 16) + ((u32)address_bytes[3] << 24);
+    table_addr = cursor[1] + (address_bytes[1] << 8) + (address_bytes[2] << 16) + ((u32)address_bytes[3] << 24);
     window->cursor = cursor + 5;
     table_entry = script_address_from_word(table_addr + table_offset);
 

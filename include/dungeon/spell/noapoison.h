@@ -76,7 +76,8 @@ void update_fading_effect(GrayscaleFadeSpriteBody *effect, ObjectPosition *posit
 void create_randomized_grayscale_effect(LinkedPathEffectBody *owner, ObjectPosition *source_pos, u8 intensity);
 void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectPosition *position);
 void create_grayscale_spiral_effect(LinkedPathEffectBody *owner, ObjectPosition *coords);
-void shrink_and_brighten_effect(DelayAndFadeParticleBody *particle, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void shrink_and_brighten_effect(DelayAndFadeParticleBody *particle, ObjectPosition *unused_position,
+                                SpriteFrameState *sprite);
 void create_shrinking_brightening_gray_sprite(LinkedPathEffectBody *owner, ObjectPosition *origin);
 s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFrameState *unused_sprite);
 void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *position, SpriteFrameState *sprite);

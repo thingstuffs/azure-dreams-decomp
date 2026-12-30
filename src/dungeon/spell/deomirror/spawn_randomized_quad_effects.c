@@ -41,8 +41,12 @@ void spawn_randomized_quad_effects(void) {
             below = vertices + (u32)(quad_index + PARTICLE_GRID_COLUMNS);
 
             motion = effect->position;
-            center_x = ((s16)vertices[quad_index].xy.parts.x + (s16)right->xy.parts.x + (s16)below->xy.parts.x + (s16)(diagonal = &vertices[row_start + PARTICLE_GRID_COLUMNS + next_column])->xy.parts.x) >> 2;
-            center_y = ((s16)vertices[quad_index].xy.parts.y + (s16)right->xy.parts.y + (s16)below->xy.parts.y + (s16)diagonal->xy.parts.y) >> 2;
+            center_x = ((s16)vertices[quad_index].xy.parts.x + (s16)right->xy.parts.x + (s16)below->xy.parts.x +
+                        (s16)(diagonal = &vertices[row_start + PARTICLE_GRID_COLUMNS + next_column])->xy.parts.x) >>
+                       2;
+            center_y = ((s16)vertices[quad_index].xy.parts.y + (s16)right->xy.parts.y + (s16)below->xy.parts.y +
+                        (s16)diagonal->xy.parts.y) >>
+                       2;
             center_z = (vertices[quad_index].z + right->z + below->z + diagonal->z) >> 2;
             motion->x.w.i = center_x;
             motion->y.w.i = center_y;
@@ -78,4 +82,3 @@ void spawn_randomized_quad_effects(void) {
     }
     particle_quad_count = 0;
 }
-

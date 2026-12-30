@@ -19,7 +19,8 @@
 
 /* Runs the player's throw: jumps, throws the carried object if the path allows, lands, then ends the turn's action
  * and gives back control, with or without the object. */
-void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *entity) {
+void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *animation,
+                                 ActorRecord *entity) {
     s32 direction;
     s16 throw_distance;
     SpriteFrameState *init_anim;
@@ -58,31 +59,32 @@ void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, S
         CLEAR_ITEM_ENTRY(&held_item_record);
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         animation->frameTable = player_throw_release_direction_frames;
-        set_sprite_animation_frame(animation, player_throw_release_direction_frames[VIEW_DIRECTION(entity->creature.facing)], PLAYER_THROW_RELEASE_FRAME, PLAYER_SPRITE_SLOT);
+        set_sprite_animation_frame(animation,
+                                   player_throw_release_direction_frames[VIEW_DIRECTION(entity->creature.facing)],
+                                   PLAYER_THROW_RELEASE_FRAME, PLAYER_SPRITE_SLOT);
         player->actor.action_phase++;
         return;
 
-    case PLAYER_THROW_LAND:
-        {
-            s32 next_entry;
-            SpriteFrameState *next_anim;
+    case PLAYER_THROW_LAND: {
+        s32 next_entry;
+        SpriteFrameState *next_anim;
 
-            if (!(player->actor.action_work.player.input_flags & PLAYER_ON_GROUND)) {
-                return;
-            }
-            motion->velocity_z.v = 0;
-            next_anim = animation;
-            if (entity->creature.state_flags & ACTOR_CARRYING) {
-                player->actor.action_phase++;
-                return;
-            }
-            next_anim->frameTable = player_throw_followup_frames;
-
-            next_entry = VIEW_DIRECTION(entity->creature.facing);
-            set_sprite_animation_frame(next_anim, player_throw_followup_frames[next_entry], 0, PLAYER_SPRITE_SLOT);
+        if (!(player->actor.action_work.player.input_flags & PLAYER_ON_GROUND)) {
+            return;
+        }
+        motion->velocity_z.v = 0;
+        next_anim = animation;
+        if (entity->creature.state_flags & ACTOR_CARRYING) {
             player->actor.action_phase++;
             return;
         }
+        next_anim->frameTable = player_throw_followup_frames;
+
+        next_entry = VIEW_DIRECTION(entity->creature.facing);
+        set_sprite_animation_frame(next_anim, player_throw_followup_frames[next_entry], 0, PLAYER_SPRITE_SLOT);
+        player->actor.action_phase++;
+        return;
+    }
 
     case PLAYER_THROW_FINISH:
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {

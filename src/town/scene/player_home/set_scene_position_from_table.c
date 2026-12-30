@@ -8,5 +8,6 @@
 
 /* Apply the selected position triple and return its final component to the script. */
 s32 set_scene_position_from_table(void) {
-    return set_scene_position_triple((town_scene_root->services->get_player_homerank(0) * 4) + scene_indexed_position_triples);
+    return set_scene_position_triple((town_scene_root->services->get_player_homerank(0) * 4) +
+                                     scene_indexed_position_triples);
 }

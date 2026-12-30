@@ -46,7 +46,7 @@ void update_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
         }
         if (body->height_offset.parts.high !=
             (s16)(sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                                actor->creature.ground_height - HEIGHT_STEP) -
+                                                actor->creature.ground_height - HEIGHT_STEP) -
                   actor->creature.ground_height)) {
             return;
         }
@@ -61,22 +61,21 @@ void update_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
         body->action_phase++;
         return;
 
-    case BALOON_ATTACK_STRIKE:
-        {
-            s32 duration = 10;
-            u16 timer = ++body->action_timer;
-            if ((s16)timer == duration || (sprite->flags & SPRITE_OFFSCREEN)) {
-                resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
-                body->action_timer = duration;
-                body->action_phase++;
-                sprite->flags |= SPRITE_ANIM_PAUSED;
-            }
-            if (body->action_timer == 9) {
-                play_sound_if_enabled(AUDIO_MONSTER_STRIKE_3);
-                return;
-            }
+    case BALOON_ATTACK_STRIKE: {
+        s32 duration = 10;
+        u16 timer = ++body->action_timer;
+        if ((s16)timer == duration || (sprite->flags & SPRITE_OFFSCREEN)) {
+            resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
+            body->action_timer = duration;
+            body->action_phase++;
+            sprite->flags |= SPRITE_ANIM_PAUSED;
+        }
+        if (body->action_timer == 9) {
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_3);
             return;
         }
+        return;
+    }
 
     case BALOON_ATTACK_RISE:
         if (body->action_timer > 0) {

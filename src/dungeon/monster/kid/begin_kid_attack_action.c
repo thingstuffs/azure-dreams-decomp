@@ -16,7 +16,8 @@ typedef struct Ent Ent;
 
 /* Starts the monster's attack in its current frames with gravity off, once it gets the action slot; a pending turn
  * is used up. */
-void begin_monster_attack_without_gravity_in_current_frames(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_monster_attack_without_gravity_in_current_frames(ActorRecord *body, ObjectPosition *position,
+                                                            SpriteFrameState *sprite, ActorRecord *actor) {
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
@@ -28,8 +29,8 @@ void begin_monster_attack_without_gravity_in_current_frames(ActorRecord *body, O
             body->action_phase = 0;
             facing_frames = sprite->frameTable;
             select_sprite_entry(sprite,
-                          facing_frames[VIEW_DIRECTION(actor->creature.facing)],
-                          0);
+                                facing_frames[VIEW_DIRECTION(actor->creature.facing)],
+                                0);
             actor->creature.pending_turn_updates--;
             prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
             body->action_state_flags |= ACTION_NO_GRAVITY;

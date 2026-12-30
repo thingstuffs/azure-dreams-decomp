@@ -37,8 +37,7 @@ s16 draw_screen_fade_increasing_intensity(TransitionSlot *fade) {
     }
     if (elapsed >= duration) {
         color = COLOR_WHITE;
-    }
-    else {
+    } else {
         scaled_elapsed = elapsed << 8;
         color = scaled_elapsed / duration;
         color += (color << 8) + (color << 16);

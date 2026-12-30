@@ -35,7 +35,8 @@ static __inline__ u8 advance_tile(u8 tile, const s16 *table, u16 direction) {
 
 /* Chooses Selfi's next step in the Ghosh encounter: toward a tile beside the player when aware of the player, with
  * other headings if it is blocked, and moves the tile occupancy. */
-void choose_selfi_move(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void choose_selfi_move(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                       ActorRecord *actor) {
     s32 target_y;
     s32 target_x;
     s16 trial_heading;
@@ -64,12 +65,12 @@ void choose_selfi_move(ActorRecord *body, ObjectPosition *unused_position, Sprit
     if (state_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
         if (state_flags & ACTOR_CONFUSED) {
             target = find_adjacent_actor(actor, sprite->tile_x,
-                sprite->tile_y);
+                                         sprite->tile_y);
             if (target != NULL) {
                 target_sprite = NODE_HEADER(target)->sprite;
-                actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
-                    sprite->tile_y, target_sprite->tile_x, target_sprite->tile_y,
-                    &body->action_state_flags);
+                actor->creature.facing =
+                    get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, target_sprite->tile_x,
+                                                         target_sprite->tile_y, &body->action_state_flags);
                 actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
@@ -81,7 +82,7 @@ void choose_selfi_move(ActorRecord *body, ObjectPosition *unused_position, Sprit
             }
         } else {
             target = probe_directional_neighbor(actor, sprite->tile_x,
-                sprite->tile_y, actor->creature.facing);
+                                                sprite->tile_y, actor->creature.facing);
             if (target != NULL) {
                 actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                 return;
@@ -92,25 +93,27 @@ void choose_selfi_move(ActorRecord *body, ObjectPosition *unused_position, Sprit
             if (state_flags & ACTOR_PLAYER_AWARE) {
                 s32 dir_index;
 
-                dir_index = (actor->creature.approach_direction +
-                    (primary_actor_record->creature.facing >> DIRECTION_SHIFT)) & DIRECTION_MASK;
+                dir_index =
+                    (actor->creature.approach_direction + (primary_actor_record->creature.facing >> DIRECTION_SHIFT)) &
+                    DIRECTION_MASK;
                 target_x = reference_tile_object.tile_x + (u16)dir_step_x[dir_index];
                 target_y = reference_tile_object.tile_y + (u16)dir_step_y[dir_index];
-                if ((sprite->tile_x != (target_x & 0xFFFFU))
-                    || (sprite->tile_y != (target_y & 0xFFFFU))) {
+                if ((sprite->tile_x != (target_x & 0xFFFFU)) ||
+                    (sprite->tile_y != (target_y & 0xFFFFU))) {
                     rounding_flags = &body->action_state_flags;
                     target_heading = get_rounded_facing_and_rounding_flag(sprite->tile_x,
-                        sprite->tile_y, target_x, target_y,
-                        rounding_flags);
+                                                                          sprite->tile_y, target_x, target_y,
+                                                                          rounding_flags);
                     actor->creature.facing = target_heading;
-                    if (check_movement_clearance_and_height(target_heading, sprite, actor, HEIGHT_STEP) <= MOVE_BLOCKED) {
-                        actor->creature.facing =
-                            get_rounded_facing_and_rounding_flag(sprite->tile_x,
-                            sprite->tile_y, reference_tile_object_initial.tile_x, reference_tile_object_initial.tile_y,
-                            rounding_flags);
+                    if (check_movement_clearance_and_height(target_heading, sprite, actor, HEIGHT_STEP) <=
+                        MOVE_BLOCKED) {
+                        actor->creature.facing = get_rounded_facing_and_rounding_flag(
+                            sprite->tile_x, sprite->tile_y, reference_tile_object_initial.tile_x,
+                            reference_tile_object_initial.tile_y, rounding_flags);
                     }
-                    flags_turn_or_result = are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x,
-                        sprite->tile_y, reference_tile_object_initial.tile_x, reference_tile_object_initial.tile_y);
+                    flags_turn_or_result = are_tiles_adjacent_no_cross_room_diagonal(
+                        sprite->tile_x, sprite->tile_y, reference_tile_object_initial.tile_x,
+                        reference_tile_object_initial.tile_y);
                     if (flags_turn_or_result != 0) {
                         limit_turns = 1;
                     }
@@ -120,7 +123,7 @@ void choose_selfi_move(ActorRecord *body, ObjectPosition *unused_position, Sprit
                 }
             } else {
                 select_actor_route_target(sprite, body->route_room, actor,
-                    &body->action_state_flags);
+                                          &body->action_state_flags);
             }
         }
     }
@@ -155,18 +158,23 @@ void choose_selfi_move(ActorRecord *body, ObjectPosition *unused_position, Sprit
             actor->creature.movement_queue_state++;
 
             update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-                (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                                  (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                                      ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                      : TILE_OTHER_SIDE_COUNT_MASK);
             direction = FACING_DIRECTION(actor->creature.facing);
             sprite->tile_x = advance_tile(sprite->tile_x, x_offsets, direction);
             sprite->tile_y = advance_tile(sprite->tile_y, dir_step_y, direction);
             set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
-                (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                             (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                                 ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                 : TILE_OTHER_SIDE_COUNT_MASK);
             break;
         }
 
-        if ((turn_or_height != 0)
-            || (reference_tile_object.tile_x == sprite->tile_x && reference_tile_object.tile_y == sprite->tile_y)
-            || (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) == 0)) {
+        if ((turn_or_height != 0) ||
+            (reference_tile_object.tile_x == sprite->tile_x && reference_tile_object.tile_y == sprite->tile_y) ||
+            (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) ==
+             0)) {
             turn_or_height += 1;
         } else {
             return;
@@ -190,7 +198,7 @@ void choose_selfi_move(ActorRecord *body, ObjectPosition *unused_position, Sprit
         return;
     }
     turn_or_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-        actor->creature.ground_height - HEIGHT_STEP);
+                                                   actor->creature.ground_height - HEIGHT_STEP);
     if (turn_or_height < TERRAIN_NO_FLOOR) {
         actor->creature.ground_height = turn_or_height;
     }

@@ -8,7 +8,8 @@
 
 /* Start the player's throw: set PLAYER_STATE_THROW, play the throw sound, clear PLAYER_ON_GROUND and record the
  * action in the log. */
-void begin_throw_carried_object(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
+void begin_throw_carried_object(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
+                                ActorRecord *actor) {
     body->action_id = PLAYER_STATE_THROW;
     body->action_phase = 0;
     body->action_callback.handler = NULL;

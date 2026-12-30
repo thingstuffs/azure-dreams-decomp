@@ -38,7 +38,8 @@ s32 use_oleem_to_return(ActorRecord *entity, DungeonItemEntry *item, s16 action_
         u8 *text_end;
 
         if (entity->creature.species >= MONSTER_DRAGON && entity->creature.species <= MONSTER_MAXIMUM) {
-            if (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_STORY && current_dungeon_floor == DUNGEON_TOP_FLOOR && test_resident_bit(F_end_ending) == 0) {
+            if (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_STORY && current_dungeon_floor == DUNGEON_TOP_FLOOR &&
+                test_resident_bit(F_end_ending) == 0) {
                 DungeonGlobalStatus *dungeon_status;
                 display_formatted_context_message(familiar_return_magic_floor_restriction_message);
                 dungeon_status = &g_dungeon_status;
@@ -59,7 +60,9 @@ s32 use_oleem_to_return(ActorRecord *entity, DungeonItemEntry *item, s16 action_
         text_end = append_entity_display_text(entity, text_cursor = get_unused_text_buffer());
         message_start = text_cursor;
         text_cursor = text_end;
-        clear_byte_and_advance(expand_text_control_codes(return_magic_refused_period, append_item_name_with_value(item, expand_text_control_codes(return_magic_refused_lead_text, text_cursor))));
+        clear_byte_and_advance(expand_text_control_codes(
+            return_magic_refused_period,
+            append_item_name_with_value(item, expand_text_control_codes(return_magic_refused_lead_text, text_cursor))));
         display_text_with_fullwidth_adjustment(message_start);
         place_actor_item(entity, item);
         return 1;

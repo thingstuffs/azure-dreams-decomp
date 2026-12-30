@@ -13,8 +13,8 @@ s32 find_first_enabled_paired_entry(void) {
     table_base = town_selection_records;
     for (entry_index = 1; entry_index < 8; entry_index++) {
         entry = &table_base[entry_index];
-        if ((get_script_flag_mask(entry->flag) != 0) && (get_script_flag_mask(entry->selected_flag)
-            == 0)) {
+        if ((get_script_flag_mask(entry->flag) != 0) && (get_script_flag_mask(entry->selected_flag) ==
+                                                         0)) {
             set_script_flag_bit(entry->selected_flag);
             return entry_index;
         }

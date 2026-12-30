@@ -33,7 +33,8 @@ enum ManoevaFadeInPhase {
 
 /* Fades Manoeva in over 16 steps, restores normal drawing and returns it to its behavior, then starts a pending
  * defeat or familiar recall. */
-void update_manoeva_reappearance(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_manoeva_reappearance(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                 ActorRecord *actor) {
     ObjectNodeHeader *node;
     s32 actor_flags;
     s32 entry_index;
@@ -85,7 +86,7 @@ void update_manoeva_reappearance(ActorRecord *body, ObjectPosition *position, Sp
         sprite->clut += CLUT_ROWS(SPRITE_STP_PALETTE_ROWS);
         sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         create_terrain_scaled_actor_effect(node, &actor->creature.facing,
-                      &body->action_id, &body->action_state_flags);
+                                           &body->action_id, &body->action_state_flags);
         body->action_phase++;
         break;
 
@@ -115,8 +116,8 @@ void update_manoeva_reappearance(ActorRecord *body, ObjectPosition *position, Sp
                 break;
             }
             begin_familiar_removal_if_aware(dungeon_player_actor, &view_reference_entity,
-                    &reference_tile_object,
-                    dungeon_player_actor->familiar_items[entry_index]);
+                                            &reference_tile_object,
+                                            dungeon_player_actor->familiar_items[entry_index]);
             actor->creature.state_flags &= ~ACTOR_UNAVAILABLE;
             break;
         }

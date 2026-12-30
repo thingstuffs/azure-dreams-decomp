@@ -13,7 +13,8 @@ struct TownPlayerRecord;
 
 /* Keep the player on the ground or start a fall, outside special maps, and call install_actor_interaction_handler
  * when the timer runs out. */
-void update_player_slide_until_actions_resume(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_player_slide_until_actions_resume(TownPlayerRecord *player, ObjectPosition *position,
+                                              SpriteFrameState *sprite) {
     s16 ground_height;
 
     resolve_collision_axis_order(position);

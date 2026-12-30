@@ -7,7 +7,8 @@
 
 /* Stop the item, disable its collider and start a ten-tick move to the familiar's assigned hut slot or, for other
  * items, the nearest empty slot. */
-void start_item_move_into_hut_slot(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *position, s32 unused_sprite) {
+void start_item_move_into_hut_slot(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *position,
+                                   s32 unused_sprite) {
     s32 target_slot;
     collider->head.active = 0;
     position->velocity_x.v = 0;
@@ -25,7 +26,8 @@ void start_item_move_into_hut_slot(TownObjectRecord *object, struct MovingCollid
 
 /* Applies the bounds and resolves collider overlap; when the countdown ends, starts the item's move into its hut slot.
  */
-void collide_until_timeout_then_retarget(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *position, s32 sprite) {
+void collide_until_timeout_then_retarget(TownObjectRecord *object, struct MovingCollider *collider,
+                                         ObjectPosition *position, s32 sprite) {
     apply_bound_adjustments(collider, position);
     resolve_collider_overlaps(collider, position);
     object->timer--;

@@ -34,7 +34,8 @@ enum BeldoStrikePhase {
 
 /* Runs Beldo's attack, then returns to its turn control; if its target is the player and they are left under 2 HP,
  * also starts a scripted scene. */
-void update_beldo_attack_and_transition_script(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_beldo_attack_and_transition_script(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                               ActorRecord *actor) {
     ActorRecord *player;
     u8 *anim_table;
     ObjectNodeHeader *familiar_node;
@@ -90,7 +91,8 @@ void update_beldo_attack_and_transition_script(ActorRecord *body, ObjectPosition
             SELECT_VIEW_FRAMES(sprite, anim_table, actor->creature.facing);
         }
         if (encounter_recovery_flag != 0) {
-            body->action_timer = 0; body->action_phase++;
+            body->action_timer = 0;
+            body->action_phase++;
             return;
         }
         body->action_phase += 2;
@@ -110,7 +112,8 @@ void update_beldo_attack_and_transition_script(ActorRecord *body, ObjectPosition
             if (actor->creature.target == player) {
                 script = encounter_transition_pool_script;
                 body->action_callback.handler = update_beldo_large_turn;
-                g_dungeon_status.active_actor = NULL; g_dungeon_status.activity_counts.parts.pending_action_count++;
+                g_dungeon_status.active_actor = NULL;
+                g_dungeon_status.activity_counts.parts.pending_action_count++;
                 actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                 GAME_STATE->log.head.flags |= LOG_SCRIPTED_SCENE;
                 queue_pool_service_script(script);

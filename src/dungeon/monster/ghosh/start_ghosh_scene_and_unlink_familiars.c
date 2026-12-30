@@ -43,8 +43,9 @@ void start_ghosh_scene_and_unlink_familiars(void) {
     ghosh_sprite = active_object->sprite;
     spell_effect_selector_cache = SPELL_CACHE_INVALID;
     ghosh_body = NODE_BODY(active_object);
-    facing = get_rounded_facing_and_rounding_flag(ghosh_sprite->tile_x, ghosh_sprite->tile_y,
-                           reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
+    facing =
+        get_rounded_facing_and_rounding_flag(ghosh_sprite->tile_x, ghosh_sprite->tile_y, reference_tile_object.tile_x,
+                                             reference_tile_object.tile_y, &facing_flags);
     ghosh_body->creature.facing = facing;
     ghosh_script_repeat_count = 0;
     ghosh_script_cursor = ghosh_direction_action_scripts[(facing >> DIRECTION_SHIFT) & DIRECTION_MASK];
@@ -59,5 +60,4 @@ void start_ghosh_scene_and_unlink_familiars(void) {
             *(u32 *)&familiar_node->update_callback |= NODE_CALLBACK_RUNS;
         }
     }
-
 }

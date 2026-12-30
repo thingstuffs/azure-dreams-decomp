@@ -12,7 +12,8 @@
 
 /* Sets up the player for input-driven motion: resets the orbit and mesh motion values and saves the starting
  * position. */
-void begin_spinning_line_mesh_control(TownPlayerRecord *player, IntVector3 *start_position, struct SpriteFrameState *sprite) {
+void begin_spinning_line_mesh_control(TownPlayerRecord *player, IntVector3 *start_position,
+                                      struct SpriteFrameState *sprite) {
     s32 *position;
 
     dispatch_selected_entry_if_nonzero(position_interaction_direction_frames, player, sprite);

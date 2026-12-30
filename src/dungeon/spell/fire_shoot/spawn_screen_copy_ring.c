@@ -31,10 +31,12 @@ void *spawn_screen_copy_ring(s16 x, s16 y, s16 z) {
             position->x.w.i = x;
             position->y.w.i = y;
             position->z.w.i = z;
-            position->velocity_x.v = ((rcos(i * 0x80) & 0x800) ? (rcos(i * 0x80)
-                | sign_bits) : (rcos(i * 0x80) & RING_SAMPLE_LOW_MASK)) << 11;
-            position->velocity_y.v = ((rsin(i * 0x80) & 0x800) ? (rsin(i * 0x80)
-                | sign_bits) : (rsin(i * 0x80) & RING_SAMPLE_LOW_MASK)) << 11;
+            position->velocity_x.v =
+                ((rcos(i * 0x80) & 0x800) ? (rcos(i * 0x80) | sign_bits) : (rcos(i * 0x80) & RING_SAMPLE_LOW_MASK))
+                << 11;
+            position->velocity_y.v =
+                ((rsin(i * 0x80) & 0x800) ? (rsin(i * 0x80) | sign_bits) : (rsin(i * 0x80) & RING_SAMPLE_LOW_MASK))
+                << 11;
             position->velocity_z.v = WORLD_UNITS(-2);
             spark = NODE_BODY(obj);
             spark->copy.width = size_or_ticks;

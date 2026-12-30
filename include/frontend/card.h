@@ -496,7 +496,8 @@ void layout_slot_window_entries(CardDevMenu10 *window);
 void card_dev_release_dialog_texts(CardDevDialogDisplay *dialog);
 
 /* set_value_output_position.c */
-void set_value_output_position(struct SettingsOwnerLinkedBody *body, ObjectPosition *position, struct SpriteFrameState *sprite);
+void set_value_output_position(struct SettingsOwnerLinkedBody *body, ObjectPosition *position,
+                               struct SpriteFrameState *sprite);
 
 /* find_text_word_bounds.c */
 void compute_text_word_bounds(u8 *text, s32 limit, s32 *start_out, s32 *length_out, s32 *chars_before_out);
@@ -505,7 +506,7 @@ void compute_text_word_bounds(u8 *text, s32 limit, s32 *start_out, s32 *length_o
 void card_dev_start_slot_load_or_report_empty(CardSaveOperationBody *task);
 
 /* init_card_background_object.c */
-void * init_card_background_object(struct ObjectNodeHeader *owner, s32 *selection_flag);
+void *init_card_background_object(struct ObjectNodeHeader *owner, s32 *selection_flag);
 
 /* init_card_info_object.c */
 void *init_card_info_object(struct ObjectNodeHeader *owner, s32 selected_slot);
@@ -573,7 +574,8 @@ s32 card_boot_load_save_and_clear_marker(s32 entry_index, CardSaveImage *save, s
 void set_card_selection_state(s32 select_second);
 
 /* set_layout_params.c */
-void set_layout_params(struct CardDevDialogDisplay *dialog, struct ObjectNodeHeader *owner, s32 layout_index, s32 mode, s32 *result_slot);
+void set_layout_params(struct CardDevDialogDisplay *dialog, struct ObjectNodeHeader *owner, s32 layout_index, s32 mode,
+                       s32 *result_slot);
 
 /* toggle_card_selection_state.c */
 void toggle_card_selection_state(void);
@@ -582,7 +584,8 @@ void toggle_card_selection_state(void);
 s32 close_card_message_and_return_selection(s32 flag_linked_object);
 
 /* update_card_object_and_linked_value.c */
-void update_card_object_and_linked_value(CardDevLinkedValue *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_card_object_and_linked_value(CardDevLinkedValue *body, struct ObjectPosition *position,
+                                         struct SpriteFrameState *sprite);
 
 void card_boot_open_events(void);
 void card_boot_init_server(void);

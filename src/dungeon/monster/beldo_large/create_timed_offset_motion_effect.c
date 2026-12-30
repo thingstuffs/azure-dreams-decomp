@@ -10,7 +10,8 @@
 
 /* Start a dark additive particle at the given offset from the player and accelerate it toward the player's original
  * position. */
-void create_timed_offset_motion_effect(ObjectNodeHeader *unused, s16 duration, s32 offset_x, s32 offset_y, s32 offset_z) {
+void create_timed_offset_motion_effect(ObjectNodeHeader *unused, s16 duration, s32 offset_x, s32 offset_y,
+                                       s32 offset_z) {
     s32 target_y;
     ObjectNodeHeader *obj;
     TimedOffsetMotionBody *body;

@@ -30,7 +30,8 @@ enum GarudaTileFlightPhase {
 };
 
 /* Advance a timed movement animation, snap the entity to its tile, and finish the action. */
-void update_garuda_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_garuda_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     u16 facing_flags[4];
     s32 move_ticks;
     s32 target_x;
@@ -50,7 +51,8 @@ void update_garuda_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
             break;
         }
         sprite->frameTable = garuda_tile_move_start_frames;
-        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+                       DIRECTION_SHIFT;
         select_sprite_entry(sprite, garuda_tile_move_start_frames[facing_index & DIRECTION_MASK], 0);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
@@ -64,7 +66,8 @@ void update_garuda_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
             break;
         }
         sprite->frameTable = garuda_tile_move_raised_frames;
-        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+                       DIRECTION_SHIFT;
         select_sprite_entry(sprite, garuda_tile_move_raised_frames[facing_index & DIRECTION_MASK], 0);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
@@ -104,7 +107,9 @@ void update_garuda_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags |= ACTOR_GROUNDED;
             sprite->frameTable = garuda_tile_move_landing_frames;
-            facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            facing_index =
+                (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+                DIRECTION_SHIFT;
             select_sprite_entry(sprite, garuda_tile_move_landing_frames[facing_index & DIRECTION_MASK], 0);
             body->action_phase++;
         }
@@ -117,7 +122,8 @@ void update_garuda_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         sprite->frameTable = garuda_tile_move_landing_frames;
-        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+                       DIRECTION_SHIFT;
         select_sprite_entry(sprite, garuda_tile_move_landing_frames[facing_index & DIRECTION_MASK], 0);
         body->action_phase++;
 

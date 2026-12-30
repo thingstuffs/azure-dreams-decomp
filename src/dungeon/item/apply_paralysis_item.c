@@ -26,9 +26,9 @@ s32 apply_paralysis_item(ActorRecord *target, DungeonItemEntry *item, s16 use_ty
     }
     if (!ITEM_TARGET_IS_RESUMED(target)) {
         show_item_feeding_or_hit_message(target, item, use_type);
-        if (feed_actor_restore_mp(target,
-                          (species_feed_gains[target->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
-                          NULL) == 0) {
+        if (feed_actor_restore_mp(
+                target, (species_feed_gains[target->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, NULL) ==
+            0) {
             place_actor_item(target, item);
             return 1;
         }

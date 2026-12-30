@@ -71,7 +71,7 @@ static __inline__ void carry_out_barong_action(enum TurnActionCode action,
 
 /* Barong can replace a carried item. Its carried pose differs from its idle pose. */
 void update_barong_turn(ActorRecord *body, ObjectPosition *position,
-                               SpriteFrameState *sprite, ActorRecord *actor) {
+                        SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, begin_monster_path_step_or_hop);
         return;

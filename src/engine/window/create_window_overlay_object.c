@@ -14,15 +14,15 @@
 #include "shared/sprite_frame_state.h"
 
 /* Link the menu overlay to the window, clear the image and select the mode-specific draw parameters. */
-void create_window_overlay_object(ObjectNodeHeader *node_addr, WindowModel *display, MessageWindowImage *image, WindowObjectBody *parent,
-                                  s32 child_index, ScriptController *owner) {
+void create_window_overlay_object(ObjectNodeHeader *node_addr, WindowModel *display, MessageWindowImage *image,
+                                  WindowObjectBody *parent, s32 child_index, ScriptController *owner) {
     ObjectNodeHeader *node;
     WindowOverlayBody *overlay;
     SpriteFrameState *render_data;
     MessageWindow *message;
 
     node = init_runtime_node_storage(0x11, node_addr, SCENE_NODE_WORDS,
-                                           &window_node_list_storage.task.header.next);
+                                     &window_node_list_storage.task.header.next);
     node->update_callback = update_window_overlay;
     register_node(node, draw_linked_sprite_nodes);
 
@@ -51,7 +51,8 @@ void create_window_overlay_object(ObjectNodeHeader *node_addr, WindowModel *disp
 
     overlay->head.draw.textured.size.height = window_overlay_textured_heights[message->controller->window_mode];
     overlay->head.draw.gradient.size.height = window_overlay_gradient_heights[message->controller->window_mode];
-    overlay->head.draw.gradient.texture_size.height = window_overlay_gradient_texture_heights[message->controller->window_mode];
+    overlay->head.draw.gradient.texture_size.height =
+        window_overlay_gradient_texture_heights[message->controller->window_mode];
     copy_window_offset_rectangle(&overlay->head.draw.textured, overlay->message);
     render_data->source = window_overlay_render_variants[message->controller->window_mode];
     overlay->head.draw.render.model->translation.vy =

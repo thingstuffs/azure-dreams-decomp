@@ -14,7 +14,8 @@
 
 /* Apply gravity until the player reaches the surface, then set ground height and start an upward bounce at four
  * units per update. */
-void update_actor_and_select_ground_handler(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_actor_and_select_ground_handler(TownPlayerRecord *player, ObjectPosition *position,
+                                            SpriteFrameState *sprite) {
     s16 threshold;
 
     resolve_collision_axis_order(position);

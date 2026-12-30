@@ -7,7 +7,8 @@
 #include "sdk/libgpu.h"
 
 /* Builds layered sprite tiles and texture-page commands for each linked node. */
-s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
+s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *position,
+                                struct SpriteFrameState *unused_sprite) {
     s32 layer_offset;
     s32 tile_row;
     s32 tile_col;
@@ -52,7 +53,8 @@ s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *p
                     draw_mode = ctx->packetCursor;
                     ctx->packetCursor = draw_mode + 1;
                     SetDrawMode(draw_mode, 0, GPU_DITHER_OFF,
-                                  GetTPage(TEXTURE_8BIT, BLEND_RATE_ADD_QUARTER, (512 + tile_col * 128), tile_y) & 0xFFFF, NULL);
+                                GetTPage(TEXTURE_8BIT, BLEND_RATE_ADD_QUARTER, (512 + tile_col * 128), tile_y) & 0xFFFF,
+                                NULL);
                     tile_col -= 1;
                     addPrim(&draw_work->draw_buffer->orderTag[TITLE_BACKGROUND_OT], draw_mode);
                 } while (tile_col >= 0);

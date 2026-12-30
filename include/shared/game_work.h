@@ -134,7 +134,12 @@ enum ViewSlotIndex {
  * UNION: the renderers and the height queries copy x and y as one word; the queries and the terrain preview also read them
  * alone. */
 typedef struct MapVertex {
-    union { int word; struct { short x, y; } parts; } xy;
+    union {
+        int word;
+        struct {
+            short x, y;
+        } parts;
+    } xy;
     short z;
     short pad_06;
 } MapVertex;
@@ -150,7 +155,7 @@ typedef struct MapVertex {
  * Width/height shifts give cell bounds; cells span 64 world units; a cell takes six bytes
  * in the dungeon and two in town. */
 typedef struct MapGrid {
-    /* 0x00 */ void * cells; /* borrowed map cells, index = x + (y << shiftX): six bytes each in the dungeon, flag halfword at byte +4 (see dungeon/level/tile_flags.h), a halfword each in town */
+    /* 0x00 */ void *cells; /* borrowed map cells, index = x + (y << shiftX): six bytes each in the dungeon, flag halfword at byte +4 (see dungeon/level/tile_flags.h), a halfword each in town */
     /* 0x04 */ struct LitMeshFace **cell_faces; /* relocated face-list pointers in packed geometry, indexed by cell ID */
     /* 0x08 */ MapVertex *vertices; /* corners of the map faces, for the renderers and the surface-height queries */
     /* 0x0C */ SVECTOR *surface_planes; /* normals of the map faces, 4096 to the unit; LitMeshFace.normal_uv2 holds the index */

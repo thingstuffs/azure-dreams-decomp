@@ -87,7 +87,6 @@ void draw_double_byte_text(u8 *text, s16 start_x, s16 start_y) {
                 DrawSync(GPU_SYNC_WAIT);
             }
             pen_x += FONT_TILE_WORD_WIDTH;
-        }
-        while ((*cursor) != 0);
+        } while ((*cursor) != 0);
     }
 }

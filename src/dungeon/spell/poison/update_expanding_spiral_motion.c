@@ -31,17 +31,9 @@ void update_expanding_spiral_motion(ExpandingSpiralBody *motion, ObjectPosition 
     motion->angle = next_angle;
     motion->angle = next_angle % ANGLE_FULL_TURN;
     motion->radius += 4;
-    position->x.w.i =
-        motion->center_x +
-              (((rsin(motion->angle) >> 4) *
-                     motion->radius) >> 8);
-    position->y.w.i =
-        motion->center_y +
-              (((rcos(motion->angle) >> 4) *
-                     motion->radius) >> 8);
-    sprite->angle_z =
-        (0 - ((rcos(motion->angle -
-                                        game_work->view.camera_rotation.parts.viewAngle) >> 4) << 8)) >> 8;
+    position->x.w.i = motion->center_x + (((rsin(motion->angle) >> 4) * motion->radius) >> 8);
+    position->y.w.i = motion->center_y + (((rcos(motion->angle) >> 4) * motion->radius) >> 8);
+    sprite->angle_z = (0 - ((rcos(motion->angle - game_work->view.camera_rotation.parts.viewAngle) >> 4) << 8)) >> 8;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
         select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);

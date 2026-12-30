@@ -32,9 +32,10 @@ void animate_six_entry_selection_cursor(MenuSelectionWidgets *widgets, MenuSelec
 
     for (i = 0; i < 6; i++) {
         old_highlight = anim->highlight[i];
-        anim->highlight[i] = i == anim->selected_entry
-            ? old_highlight + (8 - old_highlight) / (anim->animation_frames - anim->animation_tick + 1)
-            : step_down(old_highlight);
+        anim->highlight[i] =
+            i == anim->selected_entry
+                ? old_highlight + (8 - old_highlight) / (anim->animation_frames - anim->animation_tick + 1)
+                : step_down(old_highlight);
         highlight = anim->highlight[i];
         widgets->rows[SELECTION_FIRST_ENTRY + i]->block->fields.x = highlight;
         widgets->rows[SELECTION_SECONDARY_ENTRY + i]->block->fields.x = highlight + 30;

@@ -12,7 +12,8 @@
 #include "dungeon/effect.h"
 
 /* Creates an effect relative to the origin and initializes its motion and appearance. */
-void create_timed_collision_effect(ActorRecord *unused_actor, ObjectPosition *origin_ptr_in, SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z) {
+void create_timed_collision_effect(ActorRecord *unused_actor, ObjectPosition *origin_ptr_in,
+                                   SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z) {
     void *origin_ptr;
     ObjectPosition *origin;
     u16 x;
@@ -63,4 +64,3 @@ void create_timed_collision_effect(ActorRecord *unused_actor, ObjectPosition *or
         select_record_entry_and_value(sprite, effect_sprite_sources, EFFECT_SPRITE_DEFAULT);
     }
 }
-

@@ -8,18 +8,17 @@ void BuildLandBuilding(s32 lot, s16 building_id) {
     s16 lot_index = lot;
 
     switch (building_id) {
-    default:
-        {
-            GameState *game = GAME_STATE;
-            s32 index = lot_index;
-            u8 previous_building;
+    default: {
+        GameState *game = GAME_STATE;
+        s32 index = lot_index;
+        u8 previous_building;
 
-            game->building_slots[index][BUILDING_SLOT_PENDING] = building_id;
-            previous_building = GAME_STATE->recent_building_ids[1][0];
-            GAME_STATE->recent_building_ids[1][0] = building_id;
-            GAME_STATE->recent_building_ids[1][1] = previous_building;
-            return;
-        }
+        game->building_slots[index][BUILDING_SLOT_PENDING] = building_id;
+        previous_building = GAME_STATE->recent_building_ids[1][0];
+        GAME_STATE->recent_building_ids[1][0] = building_id;
+        GAME_STATE->recent_building_ids[1][1] = previous_building;
+        return;
+    }
     case TOWN_BUILDING_PLAYER_HOME:
     case TOWN_BUILDING_PLAYER_HOME_EXPANDED:
     case TOWN_BUILDING_PLAYER_HOME_EXPANDED_2:

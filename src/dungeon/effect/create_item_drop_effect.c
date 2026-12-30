@@ -42,9 +42,9 @@ void *create_item_drop_effect(u32 x, u32 y, s32 z, DungeonItemEntry *item) {
         play_sound_if_enabled(AUDIO_ITEM_DROP);
     } else {
         place_item_at_valid_floor_position((x << 10) >> 16,
-                      (y << 10) >> 16,
-                      z,
-                      item_effect_descriptor, item);
+                                           (y << 10) >> 16,
+                                           z,
+                                           item_effect_descriptor, item);
     }
     return effect;
 }

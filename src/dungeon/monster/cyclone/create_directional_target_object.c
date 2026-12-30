@@ -18,15 +18,14 @@ void *create_directional_target_object(ActorRecord *actor, ObjectPosition *posit
     u16 facing;
     s32 direction_index;
     CycloneBobbingMotionBody *motion_data;
-    ObjectNodeHeader * object;
+    ObjectNodeHeader *object;
     ObjectPosition *transform;
     SpriteFrameState *render;
     void *result;
     facing = actor->creature.facing;
     target_position = *position;
     direction_index = FACING_DIRECTION(facing);
-    target_position.x.w.i += (dir_step_x[direction_index]
-        * actor->tail.scratch.cyclone.offset) * TILE_SIZE;
+    target_position.x.w.i += (dir_step_x[direction_index] * actor->tail.scratch.cyclone.offset) * TILE_SIZE;
     target_position.y.w.i += (dir_step_y[direction_index] * actor->tail.scratch.cyclone.offset) * TILE_SIZE;
     object = alloc_flagged_object_node(NODE_WITH_ANIMATION | NODE_EVICTABLE);
     if (object != NULL) {
@@ -51,17 +50,14 @@ void *create_directional_target_object(ActorRecord *actor, ObjectPosition *posit
             motion_data->path.z.w.i += position_offset.vz;
             transform->z.w.i = motion_data->path.z.w.i;
         }
-        motion_data->path.velocity_x.v = (target_position.x.v
-            - motion_data->path.x.v) / 0x20;
-        motion_data->path.velocity_y.v = (target_position.y.v
-            - motion_data->path.y.v) / 0x20;
+        motion_data->path.velocity_x.v = (target_position.x.v - motion_data->path.x.v) / 0x20;
+        motion_data->path.velocity_y.v = (target_position.y.v - motion_data->path.y.v) / 0x20;
         result = object;
         return result;
     }
     if (position || sprite) {
         return NULL;
-    }
-    else {
+    } else {
         return NULL;
     }
 }

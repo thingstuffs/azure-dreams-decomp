@@ -11,7 +11,8 @@
 #include "dungeon/actor_callbacks_api.h"
 
 /* Launch the item: turn the collider on, throw the item upward and set update_falling_motion to run. */
-void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *collider_owner, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
+void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *collider_owner, ObjectPosition *position,
+                              struct SpriteFrameState *unused_sprite) {
     collider_owner->collider.head.active = 1;
     position->velocity_x.v = 0;
     position->velocity_y.v = 0;
@@ -125,7 +126,8 @@ void spawn_queued_item_object(ObjectPosition *position) {
 
     record = get_first_town_respawn_item();
     record_type = record->kind;
-    if ((record_type != 0) && (record_type != ITEM_KIND_FAMILIAR) && (create_item_object_at(record, position) != NULL)) {
+    if ((record_type != 0) && (record_type != ITEM_KIND_FAMILIAR) &&
+        (create_item_object_at(record, position) != NULL)) {
         dequeue_town_respawn_item();
     }
 }
@@ -143,7 +145,8 @@ void enqueue_unlinked_item_entries(void) {
     for (; link != &town_actor_control.collider.head; link = link->next) {
         /* A ring member's body continues as its town object. */
         object = (TownObjectRecord *)link;
-        if (link->mode == COLLIDER_ITEM && object->state_index != TOWN_ITEM_NO_HANDLERS && object->spawn_entry == NULL) {
+        if (link->mode == COLLIDER_ITEM && object->state_index != TOWN_ITEM_NO_HANDLERS &&
+            object->spawn_entry == NULL) {
             enqueue_town_item_for_respawn(&object->item);
         }
     }

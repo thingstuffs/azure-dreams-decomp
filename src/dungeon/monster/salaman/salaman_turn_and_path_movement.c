@@ -8,7 +8,8 @@
 #include "dungeon/actor.h"
 #include "dungeon/level.h"
 #include "dungeon/player/object.h"
-static void advance_actor_along_path_points(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+static void advance_actor_along_path_points(ActorRecord *body, ObjectPosition *unused_position,
+                                            SpriteFrameState *sprite, ActorRecord *actor);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/state.h"
 #include "shared/dungeon_moving_views.h"
@@ -49,13 +50,14 @@ void update_salaman_turn(ActorRecord *body, ObjectPosition *position, SpriteFram
     if ((actor->creature.pending_turn_updates > 0) &&
         (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) ||
          (move_actor_after_in_turn_order(actor,
-            NODE_BODY(primary_actor_record->creature.previous_actor_header)) == 0))) {
+                                         NODE_BODY(primary_actor_record->creature.previous_actor_header)) == 0))) {
         choose_target_and_attack_or_step(body, position, sprite);
     }
 }
 
 /* Advances to the next stored path tile, updates facing, and sets the movement animation duration. */
-static void advance_actor_along_path_points(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+static void advance_actor_along_path_points(ActorRecord *body, ObjectPosition *unused_position,
+                                            SpriteFrameState *sprite, ActorRecord *actor) {
     s32 step_count;
     s32 old_x;
     s32 old_y;
@@ -77,7 +79,7 @@ static void advance_actor_along_path_points(ActorRecord *body, ObjectPosition *u
 
     actor->creature.facing =
         get_rounded_facing_and_rounding_flag(old_x, old_y, sprite->tile_x,
-                      sprite->tile_y, &body->action_state_flags);
+                                             sprite->tile_y, &body->action_state_flags);
     actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
     body->action_id = ACTOR_STATE_WALK;
     body->action_callback.handler = NULL;

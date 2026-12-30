@@ -8,7 +8,8 @@
 
 /* Sets up a town object with its sprite commands, script descriptor, collision bounds and the alternate state
  * handlers. */
-void init_object_sprite_collider_and_handlers(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+void init_object_sprite_collider_and_handlers(TownObjectRecord *object, ObjectPosition *position,
+                                              SpriteFrameState *sprite) {
     sprite->source = town_object_resource_sprite_commands;
     object->descriptor = &town_object_script_descriptor;
     init_scene_list_node(&object->collider.head, position, &town_object_collision_bounds);

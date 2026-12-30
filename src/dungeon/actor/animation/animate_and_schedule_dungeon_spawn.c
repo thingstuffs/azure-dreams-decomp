@@ -40,9 +40,11 @@ void animate_and_schedule_dungeon_spawn(FloorAnimationBody *animation, struct Ob
         if (anim_offset >= 0x70) {
             animation->row = 0;
         }
-        upload_vram_row_and_cache(spawn_animation_vram_rows + (animation->row * 2), CLUT_ID(0, 462), 1, PALETTES_NOT_KEPT);
+        upload_vram_row_and_cache(spawn_animation_vram_rows + (animation->row * 2), CLUT_ID(0, 462), 1,
+                                  PALETTES_NOT_KEPT);
     }
-    if ((test_resident_bit(F_end_ending) != 0) && (has_inventory_item(ITEM_KIND_CRYSTAL, ITEM_WIND_CRYSTAL) == 0) && (has_ground_item(ITEM_KIND_CRYSTAL, ITEM_WIND_CRYSTAL) == 0)) {
+    if ((test_resident_bit(F_end_ending) != 0) && (has_inventory_item(ITEM_KIND_CRYSTAL, ITEM_WIND_CRYSTAL) == 0) &&
+        (has_ground_item(ITEM_KIND_CRYSTAL, ITEM_WIND_CRYSTAL) == 0)) {
         DungeonItemEntry *item = &held_item_record;
         if ((item->subtype != ITEM_WIND_CRYSTAL) || (item->kind != ITEM_KIND_CRYSTAL)) {
             if (animation->spawn_delay == 0) {
@@ -61,9 +63,10 @@ void animate_and_schedule_dungeon_spawn(FloorAnimationBody *animation, struct Ob
 
             } while (select_dungeon_spawn_tile(&spawn_tile.x, &spawn_tile.y) < 0);
             height_result = sample_terrain_surface_height(tile_center(spawn_tile.x), tile_center(spawn_tile.y),
-                TERRAIN_FROM_TOP);
+                                                          TERRAIN_FROM_TOP);
             spawn_height = height_result;
-            place_item_at_valid_floor_position(spawn_tile.x, spawn_tile.y, spawn_height, get_item_sprite_source(&spawn_data), &spawn_data);
+            place_item_at_valid_floor_position(spawn_tile.x, spawn_tile.y, spawn_height,
+                                               get_item_sprite_source(&spawn_data), &spawn_data);
         }
     }
 }

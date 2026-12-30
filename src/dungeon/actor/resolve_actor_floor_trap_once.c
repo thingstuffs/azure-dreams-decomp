@@ -8,7 +8,8 @@
 #include "dungeon/level.h"
 
 /* Springs the floor trap under an actor once it can claim the dungeon action. Returns 0 while the trap is not done. */
-s32 resolve_actor_floor_trap_once(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 resolve_actor_floor_trap_once(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                  ActorRecord *actor) {
     s32 result;
 
     if (body->action_phase == ACTOR_FLOOR_TRAP_SPRING) {

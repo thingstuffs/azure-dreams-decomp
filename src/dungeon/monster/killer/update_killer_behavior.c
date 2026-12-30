@@ -74,7 +74,7 @@ static __inline__ void carry_out_killer_action(enum TurnActionCode action,
 
 /* Get Serious uses the attack path. An ordinary allied attack cancels the choice. */
 void update_killer_turn(ActorRecord *body, ObjectPosition *position,
-                            SpriteFrameState *sprite, ActorRecord *actor) {
+                        SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, begin_monster_path_step_or_hop);
         return;

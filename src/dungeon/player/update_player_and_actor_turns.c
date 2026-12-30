@@ -68,8 +68,8 @@ enum {
 enum {
     DEMO_ROTATION_STEP = 8,
     ACTIVITY_SNAPSHOT_WORDS = sizeof(DungeonActivitySnapshot) / sizeof(u32),
-    DEPLOYED_FAMILIAR_SLOTS = sizeof(familiar_hp_regen_accumulators)
-                              / sizeof(familiar_hp_regen_accumulators[0]),
+    DEPLOYED_FAMILIAR_SLOTS = sizeof(familiar_hp_regen_accumulators) /
+                              sizeof(familiar_hp_regen_accumulators[0]),
     STALLED_TURN_FRAMES = 901,
     HP_REGEN_UNIT = 256,
     LUCK_BASE = 64,
@@ -107,27 +107,27 @@ static __inline__ void track_stalled_turn(PlayerRecord *player) {
     u8 action_id;
 
     /* Only unchanged, nonempty work counts towards a timeout. */
-    if ((g_dungeon_status.activity_counts.word == previous_dungeon_activity_snapshot.activity_counts)
-        && (g_dungeon_status.active_actor == previous_dungeon_activity_snapshot.active_actor)
-        && (g_dungeon_status.pending_display_owner
-            == previous_dungeon_activity_snapshot.pending_display_owner)
-        && (g_dungeon_status.trap_counts.pending_trap_count
-            == previous_dungeon_activity_snapshot.pending_trap_count)
-        && !(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)
-        && ((action_id = player->actor.action_id) != PLAYER_STATE_IDLE_POSE)
-        && (action_id != PLAYER_STATE_FAMILIAR_COMMAND)
-        && (action_id != PLAYER_STATE_ITEM_TARGET)
-        && (dungeon_event_pending_flag == 0)
-        && ((g_dungeon_status.active_actor != NULL)
-            || (g_dungeon_status.pending_display_owner != NULL)
-            || (g_dungeon_status.trap_counts.pending_trap_count != 0)
-            || (g_dungeon_status.activity_counts.word != 0))) {
+    if ((g_dungeon_status.activity_counts.word == previous_dungeon_activity_snapshot.activity_counts) &&
+        (g_dungeon_status.active_actor == previous_dungeon_activity_snapshot.active_actor) &&
+        (g_dungeon_status.pending_display_owner ==
+         previous_dungeon_activity_snapshot.pending_display_owner) &&
+        (g_dungeon_status.trap_counts.pending_trap_count ==
+         previous_dungeon_activity_snapshot.pending_trap_count) &&
+        !(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) &&
+        ((action_id = player->actor.action_id) != PLAYER_STATE_IDLE_POSE) &&
+        (action_id != PLAYER_STATE_FAMILIAR_COMMAND) &&
+        (action_id != PLAYER_STATE_ITEM_TARGET) &&
+        (dungeon_event_pending_flag == 0) &&
+        ((g_dungeon_status.active_actor != NULL) ||
+         (g_dungeon_status.pending_display_owner != NULL) ||
+         (g_dungeon_status.trap_counts.pending_trap_count != 0) ||
+         (g_dungeon_status.activity_counts.word != 0))) {
         stalled_activity_ticks += 1;
     } else {
         stalled_activity_ticks = 0;
     }
     copy_words_forward(&previous_dungeon_activity_snapshot, &g_dungeon_status.activity_counts.word,
-        ACTIVITY_SNAPSHOT_WORDS);
+                       ACTIVITY_SNAPSHOT_WORDS);
 }
 
 static __inline__ void set_actor_turn_scale(s32 speed) {
@@ -211,7 +211,7 @@ static __inline__ void reset_stalled_turn(void) {
 static __inline__ void follow_player(ActorRecord *actor, ObjectPosition *position) {
     dungeon_floor_flags &= ~FLOOR_CAMERA_REFRESH;
     if (start_camera_tracking_if_near(NODE_HEADER(actor), position,
-        CAMERA_FOLLOW_FRAMES, dungeon_camera_targets.depth) != 0) {
+                                      CAMERA_FOLLOW_FRAMES, dungeon_camera_targets.depth) != 0) {
         apply_dungeon_camera_rotation();
     } else {
         camera_transition_timer = 0;
@@ -326,7 +326,7 @@ static __inline__ void advance_player_motion(PlayerRecord *player, ObjectPositio
 
     /* World Z increases downwards. Test contact against the old ground reference. */
     floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-        actor->creature.ground_height - HEIGHT_STEP);
+                                                 actor->creature.ground_height - HEIGHT_STEP);
     if (floor_height < TERRAIN_NO_FLOOR) {
         if ((player->actor.height_offset.parts.high + actor->creature.ground_height) >= floor_height) {
             resolve_player_landing(player, position);
@@ -338,8 +338,8 @@ static __inline__ void advance_player_motion(PlayerRecord *player, ObjectPositio
         if (actor->creature.state_flags & ACTOR_REFRESH_GROUND) {
             actor->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
             actor->creature.action_param = actor->creature.ground_height;
-            floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
-                tile_center(sprite->tile_y), actor->creature.ground_height - HEIGHT_STEP);
+            floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
+                                                         actor->creature.ground_height - HEIGHT_STEP);
             player->actor.height_offset.parts.high += actor->creature.ground_height - floor_height;
             actor->creature.ground_height = floor_height;
             if (g_dungeon_status.flags & TURN_FAST) {
@@ -435,8 +435,8 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
         }
     }
 
-    if ((dungeon_music_restart_pending != 0) && (dungeon_button_latch == 0)
-        && (read_sound_mode_blocking_status(SOUND_KIND_SEQUENCE) == SOUND_STATUS_IDLE)) {
+    if ((dungeon_music_restart_pending != 0) && (dungeon_button_latch == 0) &&
+        (read_sound_mode_blocking_status(SOUND_KIND_SEQUENCE) == SOUND_STATUS_IDLE)) {
         SD_Call(AUDIO_PLAY_SEQUENCE);
         dungeon_music_restart_pending = 0;
         scene_music_hold = SCENE_MUSIC_HOLD;
@@ -451,15 +451,15 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
     track_stalled_turn(player);
 
     /* Wait for the previous turn to settle before releasing input. */
-    if ((g_dungeon_status.active_actor == NULL)
-        && (g_dungeon_status.pending_display_owner == NULL)
-        && !(g_dungeon_status.flags & TURN_PLAYER_STEP)
-        && (g_dungeon_status.activity_counts.parts.pending_movement_count == 0)
-        && (g_dungeon_status.trap_counts.pending_trap_count == 0)
-        && !(dungeon_floor_flags & FLOOR_LEVEL_UP_PENDING)
-        && ((s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0)
-        && !(g_dungeon_status.flags & (TURN_PASS_BUSY | TURN_TIMED_EFFECT_DUE | TURN_PLAYER_ATTACK
-            | TURN_ACTORS_DUE | TURN_ACTORS_CHOOSE))) {
+    if ((g_dungeon_status.active_actor == NULL) &&
+        (g_dungeon_status.pending_display_owner == NULL) &&
+        !(g_dungeon_status.flags & TURN_PLAYER_STEP) &&
+        (g_dungeon_status.activity_counts.parts.pending_movement_count == 0) &&
+        (g_dungeon_status.trap_counts.pending_trap_count == 0) &&
+        !(dungeon_floor_flags & FLOOR_LEVEL_UP_PENDING) &&
+        ((s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) &&
+        !(g_dungeon_status.flags & (TURN_PASS_BUSY | TURN_TIMED_EFFECT_DUE | TURN_PLAYER_ATTACK |
+                                    TURN_ACTORS_DUE | TURN_ACTORS_CHOOSE))) {
         u16 turn_flags;
 
         /* The floor can collapse when the turn or log limit is exceeded. */
@@ -520,15 +520,15 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
 
     /* Recover a stalled turn before deciding whether the camera can follow again. */
     if (!(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) {
-        if ((player->actor.action_id != PLAYER_STATE_IDLE_POSE) && (dungeon_event_pending_flag == 0)
-            && (stalled_activity_ticks >= STALLED_TURN_FRAMES)) {
+        if ((player->actor.action_id != PLAYER_STATE_IDLE_POSE) && (dungeon_event_pending_flag == 0) &&
+            (stalled_activity_ticks >= STALLED_TURN_FRAMES)) {
             reset_stalled_turn();
         }
 
-        if (!(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)
-            && (!(g_dungeon_status.flags & TURN_INPUT_HELD)
-                || (dungeon_floor_flags & FLOOR_CAMERA_REFRESH)
-                || (player->actor.action_id == PLAYER_STATE_IDLE_POSE))) {
+        if (!(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE) &&
+            (!(g_dungeon_status.flags & TURN_INPUT_HELD) ||
+             (dungeon_floor_flags & FLOOR_CAMERA_REFRESH) ||
+             (player->actor.action_id == PLAYER_STATE_IDLE_POSE))) {
             follow_player(actor, position);
         }
     }
@@ -549,7 +549,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
 
         /* A tile occupant can move up in the turn order even if the player stayed put. */
         linked_actor = find_eligible_actor_at_tile_and_height(actor, sprite->tile_x,
-            sprite->tile_y, actor->creature.ground_height);
+                                                              sprite->tile_y, actor->creature.ground_height);
         if (linked_actor != NULL) {
             move_actor_after_in_turn_order(linked_actor, primary_actor_record);
             linked_actor->creature.state_flags &= ~ACTOR_TURN_ORDER_DONE;
@@ -566,10 +566,10 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
     }
 
     /* Movement and traps must finish before the next round of choices. */
-    if ((g_dungeon_status.flags & TURN_ACTORS_DUE)
-        && (has_pending_actor_or_turn_action(NULL) == 0)
-        && (g_dungeon_status.activity_counts.parts.pending_movement_count == 0)
-        && (g_dungeon_status.trap_counts.pending_trap_count == 0)) {
+    if ((g_dungeon_status.flags & TURN_ACTORS_DUE) &&
+        (has_pending_actor_or_turn_action(NULL) == 0) &&
+        (g_dungeon_status.activity_counts.parts.pending_movement_count == 0) &&
+        (g_dungeon_status.trap_counts.pending_trap_count == 0)) {
         g_dungeon_status.flags = (g_dungeon_status.flags & ~TURN_ACTORS_DUE) | TURN_ACTORS_CHOOSE;
     }
 
@@ -600,9 +600,9 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
                         if (callback_address > 0) {
                             callback_address |= NODE_CALLBACK_RUNS;
                             run_actor_turn_callback(node, callback_address);
-                            if (!(node->flags & NODE_REMOVE)
-                                && ((s8)linked_actor->creature.movement_queue_state < 0)
-                                && (linked_actor->creature.pending_turn_updates != 0)) {
+                            if (!(node->flags & NODE_REMOVE) &&
+                                ((s8)linked_actor->creature.movement_queue_state < 0) &&
+                                (linked_actor->creature.pending_turn_updates != 0)) {
                                 index_or_count += 1;
                             }
                         }
@@ -679,18 +679,18 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
         actors_pending = 0;
         for (actor = NODE_BODY(node); actor != root; actor = NODE_BODY(node)) {
             actor_update_node_cursor = actor->creature.next_actor_header;
-            if (((after_movement == 0)
-                 || (actor->creature.pending_turn_updates != 0)
-                 || (loop_status->trap_counts.pending_trap_count != 0))
-                && ((s32)node->update_callback > 0)) {
+            if (((after_movement == 0) ||
+                 (actor->creature.pending_turn_updates != 0) ||
+                 (loop_status->trap_counts.pending_trap_count != 0)) &&
+                ((s32)node->update_callback > 0)) {
                 s32 was_busy = has_pending_actor_or_turn_action(NULL);
 
                 if (loop_status->trap_counts.pending_trap_count != 0 && was_busy == 0) {
                     ActorNode *actor_node = (ActorNode *)node;
 
                     /* With no action pending, only floor traps in the spring phase run. */
-                    if (actor_node->body.action_id != ACTOR_STATE_FLOOR_TRAP
-                        || actor_node->body.action_phase != ACTOR_FLOOR_TRAP_SPRING) {
+                    if (actor_node->body.action_id != ACTOR_STATE_FLOOR_TRAP ||
+                        actor_node->body.action_phase != ACTOR_FLOOR_TRAP_SPRING) {
                         node = actor_update_node_cursor;
                         continue;
                     }
@@ -726,8 +726,8 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
                 }
             }
         } else if (loop_flags & TURN_PLAYER_ATTACK) {
-            if (!(loop_flags & TURN_ACTORS_DUE) && (has_pending_actor_or_turn_action(NULL) == 0)
-                && (is_dungeon_action_blocked() == 0)) {
+            if (!(loop_flags & TURN_ACTORS_DUE) && (has_pending_actor_or_turn_action(NULL) == 0) &&
+                (is_dungeon_action_blocked() == 0)) {
                 /* Give the actors one more pass before releasing the attack. */
                 if (index_or_count == ATTACK_FIRST_PASS) {
                     index_or_count = ATTACK_EXTRA_PASS;
@@ -744,10 +744,10 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
 
         /* Fast movement can advance again now if no action or display intervenes. */
         final_flags = loop_status->flags;
-        if (!(final_flags & TURN_FAST) || (loop_status->active_actor != NULL)
-            || (loop_status->pending_display_owner != NULL)
-            || ((s16)loop_status->activity_counts.parts.pending_action_count != 0)
-            || (loop_status->activity_counts.parts.pending_movement_count == 0)) {
+        if (!(final_flags & TURN_FAST) || (loop_status->active_actor != NULL) ||
+            (loop_status->pending_display_owner != NULL) ||
+            ((s16)loop_status->activity_counts.parts.pending_action_count != 0) ||
+            (loop_status->activity_counts.parts.pending_movement_count == 0)) {
             return;
         }
         loop_status->flags = final_flags & ~TURN_PLAYER_STEP;

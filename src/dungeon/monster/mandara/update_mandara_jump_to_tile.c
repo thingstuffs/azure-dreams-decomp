@@ -25,7 +25,8 @@ struct SpriteFrameState;
 
 /* Steer Mandara to the tile centre over the remaining ticks. At timeout, pay the step cost, advance statuses and
  * check for a trap. */
-void update_mandara_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_mandara_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor) {
     u16 facing_flags;
     s32 frames_left;
     s32 actor_flags;
@@ -60,7 +61,7 @@ void update_mandara_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
             current_y = position->y.w.i - TILE_SIZE / 2;
 
             position->velocity_y.v = ((target_y - current_y) << 16) /
-                body->action_timer;
+                                     body->action_timer;
             body->action_work.height += position->velocity_z.v;
             position->velocity_z.v += WORLD_UNITS(4);
         }

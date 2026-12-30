@@ -69,4 +69,3 @@ void create_jittered_countdown_effect(
         point->color.word = color;
     }
 }
-

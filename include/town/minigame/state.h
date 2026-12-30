@@ -17,10 +17,12 @@ struct TurningMeshBody;
 
 /* advance_actor_state_nearby_activation.c */
 struct TownObjectRecord;
-void update_actor_state_nearby_activation(struct TownObjectRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+void update_actor_state_nearby_activation(struct TownObjectRecord *actor, struct ObjectPosition *position,
+                                          struct SpriteFrameState *unused_sprite);
 
 /* update_turning_mesh_and_swap_picture.c */
-void update_turning_mesh_and_swap_picture(struct TurningMeshBody *self, struct ObjectPosition *position, struct LitMeshSprite *mesh_sprite);
+void update_turning_mesh_and_swap_picture(struct TurningMeshBody *self, struct ObjectPosition *position,
+                                          struct LitMeshSprite *mesh_sprite);
 
 /* process_slot_machine_state.c */
 void process_slot_machine_state(struct SlotMachineBody *machine, struct ObjectPosition *position);
@@ -49,7 +51,8 @@ void update_value_text_entry(TextGlyphBody *text_entry);
 
 /* toggle_gym_sprite_by_scene_phase.c */
 struct GymPhaseSpriteBody;
-void toggle_gym_sprite_by_scene_phase(struct GymPhaseSpriteBody *body, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
+void toggle_gym_sprite_by_scene_phase(struct GymPhaseSpriteBody *body, struct ObjectPosition *unused_position,
+                                      SpriteFrameState *sprite);
 
 /* update_tile_row_position.c */
 void update_tile_row_position(struct MenuLineBody *tile);

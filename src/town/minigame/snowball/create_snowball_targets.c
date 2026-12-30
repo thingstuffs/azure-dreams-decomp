@@ -38,4 +38,3 @@ void create_snowball_targets(TownCollectionSequence *owner) {
         }
     }
 }
-

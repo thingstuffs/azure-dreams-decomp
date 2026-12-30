@@ -13,8 +13,15 @@
  * distance can still cause blending. Bit 6 means no ceilings precede the list. Bit 7 marks the last face. */
 typedef union LitFaceControl {
     s32 word;
-    struct { u16 uv3; u16 counts_flags; } halves;
-    struct { u16 uv3; u8 group_counts; s8 flags; } parts;
+    struct {
+        u16 uv3;
+        u16 counts_flags;
+    } halves;
+    struct {
+        u16 uv3;
+        u8 group_counts;
+        s8 flags;
+    } parts;
 } LitFaceControl;
 
 /* LitFaceControl.parts.group_counts packs faces remaining below the number to skip. */
@@ -43,7 +50,13 @@ typedef struct LitMeshFace {
     /* UNION: draw_map_cell_mesh and draw_shaded_map_tiles copy this word of a face whole into their scratch
      * record; draw_lit_mesh reads the index and the texture coordinate alone from faces of the same lists.
      * build_visible_tile_quads reads the texture coordinate alone, select_containing_cell_surface the index alone. */
-    union { s32 word; struct { u16 normal_index; u16 uv2; } halves; } normal_uv2;
+    union {
+        s32 word;
+        struct {
+            u16 normal_index;
+            u16 uv2;
+        } halves;
+    } normal_uv2;
     LitFaceControl uv3_flags;
 } LitMeshFace;
 

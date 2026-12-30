@@ -15,7 +15,8 @@
 
 /* After movement, claim the action slot, reveal the trap if allowed and run it. When it ends or disappears, free
  * the slot, decrement the pending count and clear the player step. */
-void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *target) {
+void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite,
+                                ActorRecord *target) {
     DungeonItemEntry *entry;
     DungeonItemEntry *tab;
     int state = actor->actor.action_phase;
@@ -49,13 +50,16 @@ void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *position, s
             u8 *entry_pos;
             cursor = get_unused_text_buffer();
             buffer_start = cursor;
-            cursor = append_article_a_and_two_sevens(expand_text_control_codes(dungeon_trap_stepped_on_lead_message, write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, cursor)));
+            cursor = append_article_a_and_two_sevens(
+                expand_text_control_codes(dungeon_trap_stepped_on_lead_message,
+                                          write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, cursor)));
             patch_pos = cursor - 2;
             cursor = expand_text_control_codes(dungeon_trap_stepped_on_mid_text, cursor);
             entry_pos = cursor;
             cursor = append_item_name_with_value(&floor_objects[actor->trap_index], entry_pos);
             append_article_n_before_fullwidth_vowel(patch_pos, entry_pos);
-            clear_byte_and_advance(append_sixteen_frame_wait(expand_text_control_codes(dungeon_trap_stepped_on_tail_message, write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, cursor))));
+            clear_byte_and_advance(append_sixteen_frame_wait(expand_text_control_codes(
+                dungeon_trap_stepped_on_tail_message, write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, cursor))));
             display_text_with_fullwidth_adjustment(buffer_start);
         }
         actor->actor.action_phase++;

@@ -25,7 +25,8 @@
 #include "dungeon/player.h"
 
 /* Find a target ahead of the actor and initialize the interaction state. */
-s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                          ActorRecord *actor) {
     ActorRecord *target;
     ActorRecord *lifted;
     s32 direction_index;
@@ -53,7 +54,8 @@ s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused_position,
                 if ((target_kind == MONSTER_KEWNE_FIRST_VISIT) || (target_kind == MONSTER_KEWNE)) {
                     if (g_game_work.controller.pressed & PAD_CROSS) {
                         play_sound_if_enabled(AUDIO_REFUSED);
-                        display_message_after_actor_name(action->carried_or_pushed_object, dungeon_lift_floor_forbidden_tail_message);
+                        display_message_after_actor_name(action->carried_or_pushed_object,
+                                                         dungeon_lift_floor_forbidden_tail_message);
                         tail_result = 0;
                     } else {
                         tail_result = 0;

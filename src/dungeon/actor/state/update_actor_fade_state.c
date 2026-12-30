@@ -18,7 +18,8 @@
 
 /* Waits for pending actions, shrinks and darkens the actor sprite, then detaches the actor and clears
    its map occupancy. */
-void update_wall_of_storm_defeat(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_wall_of_storm_defeat(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                 ActorRecord *actor) {
     s32 tile_mask;
     s16 countdown;
     s32 scale_x;
@@ -45,16 +46,14 @@ void update_wall_of_storm_defeat(ActorRecord *body, ObjectPosition *unused_posit
         body->action_phase++;
     /* fallthrough */
     case ACTOR_SHORT_DEFEAT_REMOVE:
-        red = (u8) sprite->color.word;
-        sprite->color.c.r = (red + ((0x20
-            - red) / body->action_timer));
+        red = (u8)sprite->color.word;
+        sprite->color.c.r = (red + ((0x20 - red) / body->action_timer));
         green = sprite->color.c.g;
         countdown = body->action_timer;
         next_green = green + ((0x20 - green) / countdown);
         blue = sprite->color.c.b;
         sprite->color.c.g = next_green;
-        sprite->color.c.b = (blue + ((0x20
-            - blue) / body->action_timer));
+        sprite->color.c.b = (blue + ((0x20 - blue) / body->action_timer));
         scale_x = sprite->scale_x;
         sprite->scale_x = scale_x - (scale_x / body->action_timer);
         scale_y = sprite->scale_y;

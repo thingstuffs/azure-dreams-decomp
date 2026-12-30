@@ -100,7 +100,7 @@ void update_manoeva_turn(ActorRecord *body, ObjectPosition *position, SpriteFram
     }
 
     room_index = find_active_room_at_tile(sprite->tile_x,
-        sprite->tile_y);
+                                          sprite->tile_y);
     sprite->room_index = room_index;
 
     if (actor->creature.pending_turn_updates > 0) {

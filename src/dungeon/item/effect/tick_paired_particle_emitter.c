@@ -35,8 +35,9 @@ void tick_paired_particle_emitter(PairedParticleEmitterState *emitter) {
             effect_pos = effect_item->position;
             effect_state->source_x = effect_pos->x.w.i = emitter->origin->x.w.i;
             effect_state->source_y = effect_pos->y.w.i = emitter->origin->y.w.i;
-            effect_pos->z.w.i = emitter->origin->z.w.i - entity_height_offsets[emitter->source_actor->creature.species]
-                - (random_values[2] & 0xF);
+            effect_pos->z.w.i = emitter->origin->z.w.i -
+                                entity_height_offsets[emitter->source_actor->creature.species] -
+                                (random_values[2] & 0xF);
             effect_state->orbit_center = emitter->origin;
             sprite = effect_item->sprite;
             sprite->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;

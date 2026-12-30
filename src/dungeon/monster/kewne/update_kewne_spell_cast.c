@@ -58,7 +58,8 @@ enum KewneSpellChoice {
 
 /* Casts the spell of Kewne's chosen ability, alone or combined, and when the cast ends advances status timers, uses
  * up the turn and hands back to Kewne's behavior. */
-void update_kewne_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_kewne_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     SpriteFrameState *target_sprite;
     s32 phase;
     s32 spell_and_flag;
@@ -129,7 +130,7 @@ void update_kewne_spell_cast(ActorRecord *body, ObjectPosition *position, Sprite
             }
         } else {
             scanned_actor = scan_actor_along_heading(actor, sprite->tile_x,
-                                sprite->tile_y, actor->creature.facing, SPELL_CAST_SCAN_TILES);
+                                                     sprite->tile_y, actor->creature.facing, SPELL_CAST_SCAN_TILES);
             actor->creature.target = scanned_actor;
             actor->creature.target_tile_x = abs(actor->creature.target_tile_x);
             actor->creature.target_tile_y = abs(actor->creature.target_tile_y);
@@ -189,8 +190,8 @@ void update_kewne_spell_cast(ActorRecord *body, ObjectPosition *position, Sprite
         stop_cd_command = AUDIO_STOP_CD_CUE;
         play_sound_if_enabled(stop_cd_command);
         sound_set_cd_cue_parameters(CD_CUE_FULL_LEVEL, cd_cue_base,
-                      (audio_base + ((audio_index << 17) >> 16))[0],
-                      (audio_base + ((audio_index << 17) >> 16))[1]);
+                                    (audio_base + ((audio_index << 17) >> 16))[0],
+                                    (audio_base + ((audio_index << 17) >> 16))[1]);
         Control_CD(CdlSeekL, (void *)get_stream_cue_seek_sector(), NULL);
         body->action_phase++;
 

@@ -53,7 +53,8 @@ ObjectNodeHeader *create_wall_of_storm_arc_sprite(TransformSpellState *owner, Ob
 
 /* Advances sprite animation and three timed stages of grayscale brightening and horizontal or vertical
    growth. */
-void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectPosition *unused_position,
+                                      SpriteFrameState *sprite) {
     s16 scale_or_tick;
     s32 next_scale_y;
 
@@ -62,8 +63,7 @@ void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectP
     advance_sprite_animation_and_textures(sprite);
 
     switch (growth->stage) {
-    case TRANSFORM_GROW_WIDEN:
-    {
+    case TRANSFORM_GROW_WIDEN: {
         u8 channel_value;
         u16 scale_x;
 
@@ -82,8 +82,7 @@ void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectP
         growth->stage++;
         return;
     }
-    case TRANSFORM_GROW_STRETCH:
-    {
+    case TRANSFORM_GROW_STRETCH: {
         u8 channel_value;
         u16 scale_x;
 
@@ -101,8 +100,7 @@ void update_brightening_growth_effect(TransformGrowthSpriteBody *growth, ObjectP
         growth->stage++;
         return;
     }
-    case TRANSFORM_GROW_BRIGHTEN:
-    {
+    case TRANSFORM_GROW_BRIGHTEN: {
         u8 channel_value;
 
         channel_value = sprite->color.c.b + 6;

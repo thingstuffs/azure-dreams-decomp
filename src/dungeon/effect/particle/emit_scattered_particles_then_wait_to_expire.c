@@ -9,7 +9,8 @@
 
 /* Try four scattered, rising particles per tick for the first 19 ticks, then wait for the emitter's lifetime to
  * expire. */
-void emit_scattered_particles_then_wait_to_expire(TimedParticleEmitter *self, ObjectPosition *position, SpriteFrameState *sprite) {
+void emit_scattered_particles_then_wait_to_expire(TimedParticleEmitter *self, ObjectPosition *position,
+                                                  SpriteFrameState *sprite) {
     s32 particle_index;
     ObjectNodeHeader *header;
     EmitterParticleNode *particle;

@@ -54,6 +54,12 @@ if [ ! -x "$ROOT/.venv/bin/splat" ]; then
     "$ROOT/.venv/bin/pip" install -q $(j python/requires_dev | python3 -c 'import json,sys; print(" ".join(json.load(sys.stdin)))')
   fi
 fi
+if [ ! -x "$ROOT/.venv/bin/clang-format" ]; then      # a venv made before the formatter was pinned lacks it
+  if [ $CHECK = 1 ]; then gap ".venv has no clang-format (tools/format)"; else
+    "$ROOT/.venv/bin/pip" install -q --no-deps --only-binary :all: --require-hashes -r /dev/stdin \
+      <<< "$(j python/formatter/requirement) --hash=sha256:$(j python/formatter/sha256)"
+  fi
+fi
 [ -x "$ROOT/.venv/bin/splat" ] && say "  splat: $("$ROOT/.venv/bin/pip" show splat64 2>/dev/null | sed -n 's/^Version: //p')"
 
 say "== compilers =="

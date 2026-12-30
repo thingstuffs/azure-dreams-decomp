@@ -59,14 +59,16 @@ void update_kewne_recoil(ActorRecord *body, ObjectPosition *position, SpriteFram
             return;
         }
         motion_frames = 8;
-        body->action_timer = motion_frames; body->action_phase++;
+        body->action_timer = motion_frames;
+        body->action_phase++;
         return;
 
     case ACTOR_RECOIL_SETTLE:
         align_frames = body->action_timer;
         if (align_frames != 0) {
             position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 15) / align_frames;
-            position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 15) / body->action_timer;
+            position->velocity_y.v =
+                (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 15) / body->action_timer;
         }
         body->action_timer--;
         if (body->action_timer > 0) {

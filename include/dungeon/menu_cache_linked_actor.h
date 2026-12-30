@@ -93,7 +93,7 @@ void apply_actor_command(CachedLinkedActorPanel *panel);
 void init_actor_command_request(CachedLinkedActorPanel *panel, ObjectNodeHeader *owner, s32 actor_index);
 void init_actor_command_row_layout(CachedLinkedActorPanel *panel);
 void bind_actor_command_part_vectors(ItemMenuPart **parts, ItemMenuDisplayPosition **banks,
-                                            ItemMenuDisplayPosition *common);
+                                     ItemMenuDisplayPosition *common);
 #include "slus/menu_count_template.h"
 extern const char *const cached_actor_command_labels[6];
 
@@ -103,7 +103,7 @@ void run_actor_command_input(CachedLinkedActorPanel *panel);
 void update_actor_command_grid_opening(CachedLinkedActorPanel *panel);
 s32 prepare_actor_command_parts(CachedLinkedActorPanel *panel, s32 count);
 void init_actor_command_linked_blocks(CachedLinkedActorPanel *panel, ItemMenuDisplayLinks *links,
-                                                MenuDisplayBlock *display, ItemMenuDisplayPosition *position);
+                                      MenuDisplayBlock *display, ItemMenuDisplayPosition *position);
 void *create_actor_command_label(s32 action, ActorRecord *actor);
 void populate_actor_command_rows(CachedLinkedActorPanel *panel, ActorRecord *actor);
 s32 build_actor_command_options(CachedLinkedActorPanel *panel, u8 *actions, ActorRecord *actor);

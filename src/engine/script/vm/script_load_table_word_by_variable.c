@@ -27,9 +27,9 @@ void script_load_table_word_by_variable(MessageWindow *window) {
     table_offset = controller->script_data.variables[src_index];
     address_byte_2 = address_bytes[2];
     table_offset <<= 2;
-    entry = (u8 *)(operands[1] + (address_bytes[1] << 8)
-                   + (address_byte_2 << 16) + ((u32)address_bytes[3] << 24)
-                   + table_offset);
+    entry = (u8 *)(operands[1] + (address_bytes[1] << 8) +
+                   (address_byte_2 << 16) + ((u32)address_bytes[3] << 24) +
+                   table_offset);
     window->cursor = operands + 5;
 
     table_word = entry[0];

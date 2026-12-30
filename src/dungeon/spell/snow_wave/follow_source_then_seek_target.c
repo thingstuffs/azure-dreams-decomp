@@ -89,9 +89,7 @@ void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition
             effect->frames_left;
 
         z_offset = rsin(effect->frames_left * 0xAA) << 7;
-        position->z.v +=
-            (position->velocity_z.v - position->z.v) /
-            effect->frames_left - z_offset;
+        position->z.v += (position->velocity_z.v - position->z.v) / effect->frames_left - z_offset;
 
         effect->frames_left--;
         if (effect->frames_left <= 0) {

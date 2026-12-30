@@ -9,7 +9,8 @@
 #include "town/menu/object.h"
 
 /* Launch the emote 36 units above the supplied position with two bounces before its landing callback. */
-ObjectNodeHeader *create_emote_sprite_object(ObjectPosition *position, EmoteObjectCallback on_ground, SpriteSourceEntry *sprite_entries) {
+ObjectNodeHeader *create_emote_sprite_object(ObjectPosition *position, EmoteObjectCallback on_ground,
+                                             SpriteSourceEntry *sprite_entries) {
     ObjectNodeHeader *object;
     TownObjectRecord *object_state;
     ObjectPosition *transform;
@@ -64,7 +65,8 @@ void update_emote_motion(TownObjectRecord *object, ObjectPosition *position, str
 
 /* Moves a falling emote; each landing launches it again until its count runs out, then it is hidden and its handler
  * is called. */
-void update_position_and_handle_ground_contact(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_position_and_handle_ground_contact(TownObjectRecord *object, ObjectPosition *position,
+                                               SpriteFrameState *sprite) {
     s32 x;
     s32 velocity_x;
     s32 velocity_y;

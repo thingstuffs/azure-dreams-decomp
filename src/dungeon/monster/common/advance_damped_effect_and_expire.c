@@ -16,11 +16,11 @@ void update_damped_effect_motion_and_fade(DampedFadeBody *effect, ObjectPosition
     motion->velocity_z.v /= 2;
 
     effect->current.c.r = (effect->base_color.c.r * effect->remaining) /
-                effect->total;
+                          effect->total;
     effect->current.c.g = (effect->base_color.c.g * effect->remaining) /
-                effect->total;
+                          effect->total;
     effect->current.c.b = (effect->base_color.c.b * effect->remaining) /
-                effect->total;
+                          effect->total;
 
     ticks_left = --effect->remaining;
     effect->color = effect->current.word;

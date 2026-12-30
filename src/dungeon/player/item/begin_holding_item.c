@@ -25,7 +25,8 @@
 
 /* Start holding an item: take it off if equipped, move it to the held slot and begin the lift. Returns 0 if holding
  * another or if it is cursed on. */
-ObjectNodeHeader *begin_holding_item(PlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite, DungeonItemEntry *item) {
+ObjectNodeHeader *begin_holding_item(PlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite,
+                                     DungeonItemEntry *item) {
     s32 item_word;
     void *message;
 

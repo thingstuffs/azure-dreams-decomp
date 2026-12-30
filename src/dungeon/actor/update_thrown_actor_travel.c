@@ -19,7 +19,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Advance tile movement, handle object contact, and finalize the stopping position. */
-s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     u16 resolved_x;
     u16 resolved_y;
     s32 contact_tile_mask;
@@ -43,8 +44,10 @@ s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *position, Spri
     if (body->action_timer <= 0) {
         hit_object = prepare_directional_attack(actor, sprite, actor->creature.movement_facing, ATTACK_OWN_TILE, NULL);
         if (hit_object != NULL) {
-            apply_attack_power_and_element_effects(actor, 4, 1, HIT_NOT_REFLECTED, actor->creature.movement_facing + ANGLE_HALF_TURN, NULL, 1);
-            apply_attack_power_and_element_effects(hit_object, 8, 1, HIT_NOT_REFLECTED, actor->creature.movement_facing, NULL, 1);
+            apply_attack_power_and_element_effects(actor, 4, 1, HIT_NOT_REFLECTED,
+                                                   actor->creature.movement_facing + ANGLE_HALF_TURN, NULL, 1);
+            apply_attack_power_and_element_effects(hit_object, 8, 1, HIT_NOT_REFLECTED, actor->creature.movement_facing,
+                                                   NULL, 1);
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
@@ -74,7 +77,8 @@ s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *position, Spri
                 return 1;
             }
         }
-        if (check_neighbor_tile_blocking(actor->creature.movement_facing, position, sprite) != 0 && --actor->creature.action_param > 0) {
+        if (check_neighbor_tile_blocking(actor->creature.movement_facing, position, sprite) != 0 &&
+            --actor->creature.action_param > 0) {
             sprite->tile_x += dir_step_x[actor->creature.movement_facing >> DIRECTION_SHIFT & DIRECTION_MASK];
             sprite->tile_y += dir_step_y[actor->creature.movement_facing >> DIRECTION_SHIFT & DIRECTION_MASK];
             body->action_timer = 2;
@@ -85,8 +89,8 @@ s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *position, Spri
             sprite->room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
             update_actor_proximity_flag(sprite, actor, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &body->route_room);
             ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
-                tile_center(sprite->tile_y),
-                position->z.w.i - 32);
+                                                          tile_center(sprite->tile_y),
+                                                          position->z.w.i - 32);
             if (ground_height < TERRAIN_NO_FLOOR) {
                 body->height_offset.parts.high = 0;
                 actor->creature.ground_height = ground_height;

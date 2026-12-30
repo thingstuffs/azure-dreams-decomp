@@ -156,7 +156,7 @@ loop_0:
             x_jitter = (rand() & 0xFF) - 0x80;
             particle_x = position->x.v + (x_jitter << 14);
             create_tinted_animated_particle(TAKO_BURST_PARTICLE_COLOR, particle_x, position->y.v + 0x80000,
-                ((rand() % 80) << 16) - (80 << 16));
+                                            ((rand() % 80) << 16) - (80 << 16));
         }
         goto common_countdown;
 

@@ -28,20 +28,29 @@ typedef struct DirectionalRenderObjectBody {
 
 struct DirectionalClutEffectBody;
 
-void update_cyclone_lunge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_cyclone_lunge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                 ActorRecord *actor);
 
-void begin_cyclone_appetite_change_missed(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_cyclone_appetite_change_missed(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                          ActorRecord *actor);
 
 void update_cyclone_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void *create_directional_target_object(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
-ObjectNodeHeader *create_directional_effect(ActorRecord *body, ObjectPosition *initial_motion, SpriteFrameState *source_sprite);
-ObjectNodeHeader *create_offset_directional_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *source_sprite);
-ObjectNodeHeader *create_directional_render_object(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *source_sprite);
-ObjectNodeHeader *create_cyclone_travel_effect(ActorRecord *actor, ObjectPosition *start_pos, SpriteFrameState *source_sprite);
-ObjectNodeHeader *create_cyclone_sprite_traveling_to_target(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite);
-void update_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void wait_cyclone_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+ObjectNodeHeader *create_directional_effect(ActorRecord *body, ObjectPosition *initial_motion,
+                                            SpriteFrameState *source_sprite);
+ObjectNodeHeader *create_offset_directional_effect(ActorRecord *body, ObjectPosition *position,
+                                                   SpriteFrameState *source_sprite);
+ObjectNodeHeader *create_directional_render_object(ActorRecord *actor, ObjectPosition *origin,
+                                                   SpriteFrameState *source_sprite);
+ObjectNodeHeader *create_cyclone_travel_effect(ActorRecord *actor, ObjectPosition *start_pos,
+                                               SpriteFrameState *source_sprite);
+ObjectNodeHeader *create_cyclone_sprite_traveling_to_target(ActorRecord *owner, ObjectPosition *position,
+                                                            SpriteFrameState *sprite);
+void update_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                    ActorRecord *actor);
+void wait_cyclone_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor);
 
 void update_cyclone_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void choose_cyclone_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -52,12 +61,16 @@ void *create_randomized_motion_object(ActorRecord *owner, ObjectPosition *origin
 
 void advance_path_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_radial_motion_or_complete(RandomizedMotionObjectBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
+void update_radial_motion_or_complete(RandomizedMotionObjectBody *motion, ObjectPosition *position,
+                                      SpriteFrameState *sprite);
 
-void begin_cyclone_appetite_change_blocked(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_cyclone_appetite_change_blocked(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                           ActorRecord *actor);
 void begin_cyclone_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-s16 try_begin_cyclone_appetite_change_ahead(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void begin_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+s16 try_begin_cyclone_appetite_change_ahead(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                            ActorRecord *actor);
+void begin_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                   ActorRecord *actor);
 
 s32 clear_anorexia_if_present(ActorRecord *actor);
 void show_anorexia_result_message(s32 inflicted, ActorRecord *actor);
@@ -83,8 +96,10 @@ extern u8 cyclone_anorexia_resisted_lead_text[];
 extern u8 cyclone_alternate_entity_message[9];
 void update_cyclone_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 void update_eight_tick_animation(DirectionalClutEffectBody *anim, ObjectPosition *position, SpriteFrameState *sprite);
-void update_cyclone_frame_effect(DirectionalClutEffectBody *anim_state, ObjectPosition *position, SpriteFrameState *sprite);
-void grow_object_after_delay(DirectionalRenderObjectBody *animation, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void update_cyclone_frame_effect(DirectionalClutEffectBody *anim_state, ObjectPosition *position,
+                                 SpriteFrameState *sprite);
+void grow_object_after_delay(DirectionalRenderObjectBody *animation, ObjectPosition *unused_position,
+                             SpriteFrameState *sprite);
 extern u8 cyclone_wait_direction_frames[];
 
 void show_entity_message(s32 alternate_message, ActorRecord *entity);

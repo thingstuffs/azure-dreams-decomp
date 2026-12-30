@@ -2,6 +2,7 @@
 #include "town/person/jump_motion.h"
 
 /* Start the registered jump with a vertical velocity of -15. */
-void update_flag_object_jump_at_speed_15(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
+void update_flag_object_jump_at_speed_15(TownObjectRecord *object, struct ObjectPosition *position,
+                                         struct SpriteFrameState *sprite) {
     func_800CD158(object, position, sprite, -15);
 }

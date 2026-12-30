@@ -37,8 +37,7 @@ void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *posit
         object->timer = 0;
         object->phase++;
         break;
-    case WHITE_POINTS_WIDE_FALL:
-    {
+    case WHITE_POINTS_WIDE_FALL: {
         s32 inner_phase_ticks;
 
         inner_phase_ticks = phase_ticks / 4;
@@ -50,8 +49,7 @@ void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *posit
         }
         break;
     }
-    case WHITE_POINTS_CONTRACT_RISE:
-    {
+    case WHITE_POINTS_CONTRACT_RISE: {
         s32 half_ticks;
 
         quarter_ticks = phase_ticks / 4;
@@ -66,8 +64,7 @@ void update_four_phase_animation(TownObjectRecord *object, ObjectPosition *posit
         object->phase++;
         break;
     }
-    case WHITE_POINTS_NARROW_FALL:
-    {
+    case WHITE_POINTS_NARROW_FALL: {
         s32 inner_phase_ticks;
 
         inner_phase_ticks = phase_ticks / 4;

@@ -67,15 +67,15 @@ void place_active_building_and_rebuild_spawns(u16 *grid) {
         quad_texture = entry_kind + quad_textures;
         if (quad_texture->texture_page != 0) {
             set_texture_quad_32_uv(quad_texture->texture_page, quad_texture->palette,
-                          quad_texture->texture_u, quad_texture->texture_v);
+                                   quad_texture->texture_u, quad_texture->texture_v);
         }
 
         final_x = town_map_selection_state[MAP_SELECTION_X];
         final_y = town_map_selection_state[MAP_SELECTION_Y];
         row_index = town_map_selection_state[MAP_SELECTION_BUILDING];
-        append_scaled_rect_to_script_list(final_x, final_y,
-                      town_map_variants[row_index].slot_width, town_map_variants[row_index].slot_height,
-                      &town_map_variants[row_index].position_entry);
+        append_scaled_rect_to_script_list(final_x, final_y, town_map_variants[row_index].slot_width,
+                                          town_map_variants[row_index].slot_height,
+                                          &town_map_variants[row_index].position_entry);
     }
     create_town_spawn_and_camera_controller();
 }

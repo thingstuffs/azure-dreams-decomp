@@ -9,7 +9,8 @@ struct SpriteFrameState;
 struct ReturningParticleBody;
 struct Actor33;
 void update_loblind_spell(struct Actor33 *, ObjectPosition *, SpriteFrameState *);
-s32 draw_actor_effect_points(struct ReturningParticleBody *particle, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+s32 draw_actor_effect_points(struct ReturningParticleBody *particle, struct ObjectPosition *position,
+                             struct SpriteFrameState *unused_sprite);
 void accelerate_particle_toward_source(struct ReturningParticleBody *motion, ObjectPosition *position);
 void create_accelerating_return_particle(ObjectNodeHeader *, s32, s32, s32, s32, s32, s32);
 extern const UnalignedDirectionSteps dungeon_18f4800_offsets;

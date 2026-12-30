@@ -10,7 +10,8 @@
 #include "shared/direction.h"
 
 /* Creates a directional effect and initializes its sprite and offset position. */
-ObjectNodeHeader *create_directional_effect(ActorRecord *body, ObjectPosition *initial_motion, SpriteFrameState *source_sprite) {
+ObjectNodeHeader *create_directional_effect(ActorRecord *body, ObjectPosition *initial_motion,
+                                            SpriteFrameState *source_sprite) {
     ObjectNodeHeader *effect;
     DirectionalClutEffectBody *direction_state;
     SpriteFrameState *sprite;

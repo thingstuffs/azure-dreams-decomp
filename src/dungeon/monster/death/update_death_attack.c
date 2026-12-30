@@ -116,7 +116,8 @@ void update_death_attack(ActorRecord *body, ObjectPosition *position, SpriteFram
 
         if (timer_2 != 0) {
             position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 16) / timer_2;
-            position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_timer;
+            position->velocity_y.v =
+                (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_timer;
         }
         body->action_timer--;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {

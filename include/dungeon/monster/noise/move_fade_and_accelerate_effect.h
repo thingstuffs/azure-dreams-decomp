@@ -44,7 +44,7 @@ struct ObjectNodeHeader;
 
 void move_fade_and_accelerate_effect(NoiseDriftingPointBody *effect, ObjectPosition *position);
 void spawn_random_velocity_offset_effect(ObjectNodeHeader *parent, s16 effect_id, s32 color, s32 unused, s16 x_offset,
-    s16 y_offset, s16 z_offset);
+                                         s16 y_offset, s16 z_offset);
 #include "dungeon/monster/noise/start_directional_action_and_record_tile.h"
 
 struct ActorRecord;

@@ -42,12 +42,14 @@ void set_resident_bits_for_matching_key(s16 key);
 u8 *get_speaker_name(s32 person_id);
 
 /* initialize_attached_message_window_node.c */
-void init_attached_message_window_node(struct ObjectNodeHeader *node_storage, WindowModel *model, struct WindowObjectBody *parent, s16 object_id, struct ScriptController *owner);
+void init_attached_message_window_node(struct ObjectNodeHeader *node_storage, WindowModel *model,
+                                       struct WindowObjectBody *parent, s16 object_id, struct ScriptController *owner);
 
 /* linked_sprite_model_rendering.c */
 #include "engine/object/linked_sprite_display.h"
 struct WindowRenderPrefix;
-s32 draw_linked_sprite_nodes(struct WindowDrawDescriptor *first_node, ObjectPosition *first_transform, SpriteFrameState *sprite);
+s32 draw_linked_sprite_nodes(struct WindowDrawDescriptor *first_node, ObjectPosition *first_transform,
+                             SpriteFrameState *sprite);
 
 /* clear_script_pending_values.c */
 void clear_script_pending_values(void);

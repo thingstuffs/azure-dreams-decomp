@@ -44,8 +44,9 @@ void update_volcano_rock(ActorRecord *body, ObjectPosition *position, SpriteFram
     }
     body->height_offset.value += position->velocity_z.v;
     if (!(body->action_state_flags & ACTION_NO_LANDING) &&
-        (ground_height = (ground_height_raw = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                        (entity_ref->creature.ground_height) - HEIGHT_STEP))) < TERRAIN_NO_FLOOR) {
+        (ground_height = (ground_height_raw = sample_terrain_surface_height(
+                              position->x.w.i, position->y.w.i, (entity_ref->creature.ground_height) - HEIGHT_STEP))) <
+            TERRAIN_NO_FLOOR) {
         if (body->height_offset.parts.high + entity_ref->creature.ground_height < ground_height) {
             /* Clears the bit in the 16-bit word action_state_flags, where it is not kept; no effect. */
             body->action_state_flags &= ~ACTOR_GROUNDED;
@@ -63,8 +64,8 @@ void update_volcano_rock(ActorRecord *body, ObjectPosition *position, SpriteFram
         if (entity_flags & ACTOR_REFRESH_GROUND) {
             entity_ref->creature.state_flags = entity_flags & ~ACTOR_REFRESH_GROUND;
             ground_height_raw = sample_terrain_surface_height(tile_center(sprite->tile_x),
-                tile_center(sprite->tile_y),
-                (entity_ref->creature.ground_height) - HEIGHT_STEP);
+                                                              tile_center(sprite->tile_y),
+                                                              (entity_ref->creature.ground_height) - HEIGHT_STEP);
             body->height_offset.parts.high += (entity_ref->creature.ground_height) - ground_height_raw;
             entity_ref->creature.ground_height = ground_height_raw;
         }
@@ -72,7 +73,7 @@ void update_volcano_rock(ActorRecord *body, ObjectPosition *position, SpriteFram
         entity_ref->creature.state_flags &= ~ACTOR_GROUNDED;
     }
     position->z.w.i = (entity_ref->creature.ground_height) +
-                                   body->height_offset.parts.high;
+                      body->height_offset.parts.high;
     pulse_phase = body->action_count;
     pulse_phase++;
     pulse_phase %= 96;

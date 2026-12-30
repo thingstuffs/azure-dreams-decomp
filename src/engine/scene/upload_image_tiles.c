@@ -11,7 +11,8 @@ u16 *get_image_palette_address(SpriteSheetImage *image) {
 }
 
 /* Uploads image tiles and palettes, updates the object's texture references, and returns the object. */
-SpriteBundle *upload_image_tiles(SpriteBundle *bundle, s32 texture_page, s32 clut_id, s32 default_page_offset, SpriteSheetImage *image) {
+SpriteBundle *upload_image_tiles(SpriteBundle *bundle, s32 texture_page, s32 clut_id, s32 default_page_offset,
+                                 SpriteSheetImage *image) {
     u16 page = texture_page;
     u16 *palette;
 

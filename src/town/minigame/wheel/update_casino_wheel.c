@@ -185,7 +185,6 @@ void update_casino_wheel(BettingWheel *wheel, ObjectPosition *position, LitMeshS
         if (wheel->phase_value++ >= 198) {
             wheel->phase = WHEEL_SPIN_STANDS;
         }
-
     }
 
     wrapped_angle = sprite->rotation[2] & ANGLE_MASK;

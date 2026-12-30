@@ -27,8 +27,7 @@ void old_wheel_update_choice_panel(BettingPanel *panel, ObjectPosition *position
     }
 
     switch (panel->state) {
-    case WHEEL_FIELD_COME:
-    {
+    case WHEEL_FIELD_COME: {
         s32 next_z;
         next_z = position->z.v - 0x80000;
         position->z.v = next_z;

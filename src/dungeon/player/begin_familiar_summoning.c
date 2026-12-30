@@ -15,7 +15,8 @@
 
 /* Starts the summoning action and picks a tile near the one ahead; with a monster carried, takes a second tile, not
  * the first. Returns 1 if found. */
-s32 begin_familiar_summoning(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, DungeonItemEntry *item) {
+s32 begin_familiar_summoning(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                             DungeonItemEntry *item) {
     s16 candidate_x;
     s16 candidate_y;
     s16 checked_x;
@@ -50,11 +51,13 @@ s32 begin_familiar_summoning(PlayerRecord *player, ObjectPosition *unused_positi
     player->actor.creature.target_tile_x = sprite->tile_x + dir_step_x[direction_index];
     next_y = sprite->tile_y + dir_step_y[direction_index];
     player->actor.creature.target_tile_y = next_y;
-    if (find_valid_nearby_position(NULL, player->actor.creature.target_tile_x, next_y, &candidate_x, &candidate_y) != 0) {
+    if (find_valid_nearby_position(NULL, player->actor.creature.target_tile_x, next_y, &candidate_x, &candidate_y) !=
+        0) {
         shifted_reserve = reserve_or_found << 16;
         if (shifted_reserve != 0) {
             set_tile_flags_or_count_occupant(candidate_x, candidate_y, TILE_BLOCKED);
-            reserve_or_found = find_valid_nearby_position(NULL, player->actor.creature.target_tile_x, player->actor.creature.target_tile_y, &checked_x, &checked_y);
+            reserve_or_found = find_valid_nearby_position(NULL, player->actor.creature.target_tile_x,
+                                                          player->actor.creature.target_tile_y, &checked_x, &checked_y);
             update_map_cell_flags_with_item_limit(candidate_x, candidate_y, TILE_BLOCKED);
             shifted_found = reserve_or_found << 16;
             if (shifted_found != 0) {

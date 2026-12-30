@@ -60,9 +60,9 @@ ActorRecord *create_rock_actor(s16 player_side, s16 tile_x, s16 tile_y, s16 spaw
         sprite->room_index =
             find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
         set_record_integer_tile_center(position, sprite->tile_x,
-                     sprite->tile_y);
+                                       sprite->tile_y);
         ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                               position->z.w.i);
+                                                      position->z.w.i);
         entity->creature.ground_height = ground_height;
         entity->height_offset.value = 0;
         entity->height_offset.parts.high = spawn_height - ground_height;

@@ -47,9 +47,11 @@ s32 apply_weapon_hit_effects(s16 spell_id, ActorRecord *target, ActorRecord *cas
             if (!defeated) {
                 roll = generate_random_value();
                 base_duration = (dungeon_player_actor->actor.tail.player.attack_spell_variant >> 2) + 16;
-                if (roll_blind_effect(target, dungeon_player_actor->actor.tail.player.attack_spell_variant + 0x80, base_duration + (roll & 3)) != 0) {
+                if (roll_blind_effect(target, dungeon_player_actor->actor.tail.player.attack_spell_variant + 0x80,
+                                      base_duration + (roll & 3)) != 0) {
                     message_start = get_unused_text_buffer();
-                    text_cursor = expand_text_control_codes(dungeon_attached_effect_magic_blind_lead_message, message_start);
+                    text_cursor =
+                        expand_text_control_codes(dungeon_attached_effect_magic_blind_lead_message, message_start);
                     text_cursor = append_entity_display_text(target, text_cursor);
                     text_cursor = expand_text_control_codes(attached_effect_status_suffix_text, text_cursor);
                     text_cursor = clear_byte_and_advance(text_cursor);
@@ -62,9 +64,11 @@ s32 apply_weapon_hit_effects(s16 spell_id, ActorRecord *target, ActorRecord *cas
             if (!(defeated || (target->creature.state_flags & ACTOR_PARALYZED))) {
                 roll = generate_random_value();
                 base_duration = (dungeon_player_actor->actor.tail.player.attack_spell_variant >> 2) + 2;
-                if (roll_paralysis_effect(target, dungeon_player_actor->actor.tail.player.attack_spell_variant + 0x80, base_duration + (roll & 3)) != 0) {
+                if (roll_paralysis_effect(target, dungeon_player_actor->actor.tail.player.attack_spell_variant + 0x80,
+                                          base_duration + (roll & 3)) != 0) {
                     message_start = get_unused_text_buffer();
-                    text_cursor = expand_text_control_codes(dungeon_attached_effect_magic_paralyze_lead_message, message_start);
+                    text_cursor =
+                        expand_text_control_codes(dungeon_attached_effect_magic_paralyze_lead_message, message_start);
                     text_cursor = append_entity_display_text(target, text_cursor);
                     text_cursor = expand_text_control_codes(attached_effect_period, text_cursor);
                     text_cursor = clear_byte_and_advance(text_cursor);
@@ -110,8 +114,7 @@ s32 apply_weapon_hit_effects(s16 spell_id, ActorRecord *target, ActorRecord *cas
         text_cursor = clear_byte_and_advance(text_cursor);
         display_text_with_fullwidth_adjustment(message_start);
         return 0;
-    case ITEM_MONEY_WAND:
-    {
+    case ITEM_MONEY_WAND: {
         s32 low; /* The random range bounds are kept in the separate locals low and high to match the original. */
         s32 high;
         if (!defeated) {
@@ -131,15 +134,13 @@ s32 apply_weapon_hit_effects(s16 spell_id, ActorRecord *target, ActorRecord *cas
             item_bytes[0] = ITEM_COPPER_COIN;
             item_bytes[2] = random_dungeon_range_16(low, high);
             item_bytes[ITEM_BYTE_FLAGS] = COIN_VALUE_UNITS;
-        }
-        else if ((GAME_STATE->dungeon_mode_state != DUNGEON_MODE_SECOND_TOWER) && (current_dungeon_floor < 0x16)) {
+        } else if ((GAME_STATE->dungeon_mode_state != DUNGEON_MODE_SECOND_TOWER) && (current_dungeon_floor < 0x16)) {
             low = 0x50;
             high = 0x78;
             item_bytes[0] = ITEM_SILVER_COIN;
             item_bytes[2] = random_dungeon_range_16(low, high);
             item_bytes[ITEM_BYTE_FLAGS] = COIN_VALUE_UNITS;
-        }
-        else {
+        } else {
             target->creature.carried_item.subtype = ITEM_GOLD_COIN;
             item_bytes[2] = random_dungeon_range_16(0x10, 0x18);
             item_bytes[ITEM_BYTE_FLAGS] = COIN_VALUE_TENS;

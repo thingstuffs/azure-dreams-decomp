@@ -11,8 +11,8 @@
 #include "engine/graphics/sprite_scratch.h"
 
 /* Projects textured sprite quads and queues visible packets for depth-sorted drawing. */
-void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite,
-    s16 depth_bias) {
+void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectPosition *position,
+                                       SpriteFrameState *sprite, s16 depth_bias) {
     u32 depth;
     u32 sort_depth;
     u32 base_sort_depth;
@@ -94,37 +94,37 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
             scratch->uv_v_extent = sprite_part->rect.height;
 
             scaled_coord = (sprite_part->offset_x -
-                     (s16)scratch->extent_x) *
-                    effect->corner0_scale_x;
+                            (s16)scratch->extent_x) *
+                           effect->corner0_scale_x;
             scratch->vertices[0].vx = scaled_coord >> 12;
             scaled_coord = (sprite_part->offset_x -
-                     (s16)scratch->extent_x) *
-                    effect->corner2_scale_x;
+                            (s16)scratch->extent_x) *
+                           effect->corner2_scale_x;
             scratch->vertices[2].vx = scaled_coord >> 12;
             scaled_coord = (scratch->vertices[0].vx +
-                     scratch->uv_u_extent) *
-                    effect->corner1_scale_xy;
+                            scratch->uv_u_extent) *
+                           effect->corner1_scale_xy;
             scratch->vertices[1].vx = scaled_coord >> 12;
             scaled_coord = (scratch->vertices[0].vx +
-                     scratch->uv_u_extent) *
-                    effect->corner3_scale_xy;
+                            scratch->uv_u_extent) *
+                           effect->corner3_scale_xy;
             scratch->vertices[3].vx = scaled_coord >> 12;
 
             scaled_coord = (sprite_part->offset_y -
-                     (s16)scratch->extent_y) *
-                    effect->corner0_scale_y;
+                            (s16)scratch->extent_y) *
+                           effect->corner0_scale_y;
             scratch->vertices[0].vy = scaled_coord >> 12;
             scaled_coord = (sprite_part->offset_y -
-                     (s16)scratch->extent_y) *
-                    effect->corner1_scale_xy;
+                            (s16)scratch->extent_y) *
+                           effect->corner1_scale_xy;
             scratch->vertices[1].vy = scaled_coord >> 12;
             scaled_coord = (scratch->vertices[0].vy +
-                     scratch->uv_v_extent) *
-                    effect->corner2_scale_y;
+                            scratch->uv_v_extent) *
+                           effect->corner2_scale_y;
             scratch->vertices[2].vy = scaled_coord >> 12;
 
             bottom_y = scratch->vertices[0].vy +
-                            scratch->uv_v_extent;
+                       scratch->uv_v_extent;
             scratch->vertices[3].vy = (bottom_y * effect->corner3_scale_xy) >> 12;
 
             RotTransPers4(&scratch->vertices[0], &scratch->vertices[1],
@@ -155,9 +155,7 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
                 SPRITE_ON_SCREEN(packet->x2, packet->y2) |
                 SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
                 scratch->uv_u_extent += scratch->uv_u_start;
-                scratch->uv_v_extent =
-                    (scratch->uv_v_start +
-                     scratch->uv_v_extent) << SPRITE_UV_COMPONENT_BITS;
+                scratch->uv_v_extent = (scratch->uv_v_start + scratch->uv_v_extent) << SPRITE_UV_COMPONENT_BITS;
                 scratch->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
 
                 packet->clut =
@@ -194,7 +192,7 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
                 }
 
                 AddPrim(scratch->ordering_table + scratch->sort_depth,
-                              packet);
+                        packet);
                 packet++;
             }
 

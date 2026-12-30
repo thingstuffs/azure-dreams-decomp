@@ -30,13 +30,13 @@
 
 /* Runs Mandara's sleep: changes its palette when it falls asleep and wakes, waits for its turns to pass in between,
  * and then goes back to its behavior. */
-void update_sleeping_mandara(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_sleeping_mandara(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     s32 record_index;
     MandaraEntryEffectBody *effect_state;
 
     switch (body->action_phase) {
-    case MANDARA_SLEEP_BEGIN:
-    {
+    case MANDARA_SLEEP_BEGIN: {
         SpritePartCommand *entry_parts;
         ObjectNodeHeader *effect;
         u16 clut_row_bits;
@@ -78,8 +78,7 @@ void update_sleeping_mandara(ActorRecord *body, ObjectPosition *position, Sprite
         return;
     }
 
-    case MANDARA_SLEEP_CHANGE_COLOURS:
-    {
+    case MANDARA_SLEEP_CHANGE_COLOURS: {
         s16 palette = body->tail.scratch.mandara.palette;
         s16 column = palette % 8;
         u16 timer;
@@ -98,8 +97,7 @@ void update_sleeping_mandara(ActorRecord *body, ObjectPosition *position, Sprite
         return;
     }
 
-    case MANDARA_SLEEP_WAIT:
-    {
+    case MANDARA_SLEEP_WAIT: {
         u32 actor_flags;
         SpritePartCommand *sleep_parts;
         ObjectNodeHeader *effect;
@@ -226,8 +224,7 @@ void update_sleeping_mandara(ActorRecord *body, ObjectPosition *position, Sprite
         return;
     }
 
-    case MANDARA_SLEEP_END:
-    {
+    case MANDARA_SLEEP_END: {
         s16 palette = body->tail.scratch.mandara.palette;
         s16 column = palette % 8;
 
@@ -247,5 +244,4 @@ void update_sleeping_mandara(ActorRecord *body, ObjectPosition *position, Sprite
         sprite->clut = body->tail.scratch.mandara.palette;
     }
     }
-
 }

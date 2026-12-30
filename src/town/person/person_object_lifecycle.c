@@ -53,7 +53,8 @@ void update_person_state_and_facing_sprite(TownObjectRecord *obj, ObjectPosition
     if (!(NODE_HEADER(obj)->flags & NODE_REMOVE)) {
         table_index = quantize_heading_to_sector(obj->heading, obj->direction_count);
         if (obj->direction_index != table_index) {
-            clear_animation_hold_and_select_sprite_frame(obj, sprite, obj->direction_animations[table_index], sprite->frame_index);
+            clear_animation_hold_and_select_sprite_frame(obj, sprite, obj->direction_animations[table_index],
+                                                         sprite->frame_index);
             obj->direction_index = table_index;
         }
         if (!(obj->flip_inverted & 1)) {

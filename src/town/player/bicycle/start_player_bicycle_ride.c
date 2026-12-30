@@ -6,7 +6,8 @@
 
 /* Put the player on the bicycle: set its update, riding frames and town movement action, and remove the registered
  * drawing. */
-void install_player_bicycle_handlers(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void install_player_bicycle_handlers(TownPlayerRecord *player, ObjectPosition *unused_position,
+                                     SpriteFrameState *sprite) {
     NODE_HEADER(player)->update_callback = update_player_on_bicycle;
     store_entry_and_set_frame(bicycle_ride_direction_frames, player, sprite);
     player->action_callback = &update_town_movement_and_actions;

@@ -60,8 +60,7 @@ s16 *build_town_sound_selection(s32 unused, s32 map_index) {
             case TOWN_SOUND_USE_FALLBACK:
                 copy_selected_sound_pair(output);
                 break;
-            default:
-            {
+            default: {
                 MapSoundSetting *found_entry;
 
                 copy_dest = town_sound_selection_scratch;
@@ -69,8 +68,7 @@ s16 *build_town_sound_selection(s32 unused, s32 map_index) {
                 found_entry = &copy_entries[entry_index];
                 copy_dest[TOWN_SOUND_STREAM] = found_entry->stream_index;
                 copy_dest[TOWN_SOUND_SEQUENCE] = found_entry->sequence_command;
-            }
-                break;
+            } break;
             }
             return town_sound_selection_scratch;
         }

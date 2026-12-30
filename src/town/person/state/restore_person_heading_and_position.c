@@ -7,7 +7,8 @@
 
 /* Gives the person the saved heading and, if there is one, the saved position; when the player is not in
  * update_player_with_orbit_effect_input, the person moves along the heading. */
-void restore_person_heading_and_position(TownObjectRecord *object, TownObjectRecord *same_object, ObjectPosition *position) {
+void restore_person_heading_and_position(TownObjectRecord *object, TownObjectRecord *same_object,
+                                         ObjectPosition *position) {
     u16 saved_heading = town_saved_motion_heading;
     Fixed1616 *saved_position = town_saved_motion_pointer;
 

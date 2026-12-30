@@ -10,7 +10,8 @@
 u8 *select_response_with_override_fallback(SceneObjectSet *set, s32 unused, s32 selection) {
     u8 *result;
 
-    result = update_entry_flags_and_get_response(scene_override_fallback_response_entries, active_scene_dispatch_required_flags, set, selection);
+    result = update_entry_flags_and_get_response(scene_override_fallback_response_entries,
+                                                 active_scene_dispatch_required_flags, set, selection);
     if (resolve_entry_flag(scene_override_fallback_response_entries, set, selection) != 0) {
         result = scene_override_fallback_response;
     }

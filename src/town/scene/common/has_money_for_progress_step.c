@@ -6,5 +6,5 @@
 
 /* Checks whether the stored value meets the fountain_payment threshold. */
 s32 has_money_for_progress_step(void) {
-    return town_scene_root->town_state->town_money >= (u32) fountain_payment;
+    return town_scene_root->town_state->town_money >= (u32)fountain_payment;
 }

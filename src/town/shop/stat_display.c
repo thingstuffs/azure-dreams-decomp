@@ -103,9 +103,9 @@ void format_and_display_entity_stats(ActorRecord *actor, ItemMenuPart **panels) 
 
     set_menu_part_text_at(panels[PLAYER_PANEL_VITALS], text, GLYPH_BASE_STYLE, 108, 152);
     set_menu_part_text_at(panels[STATUS_PART_STAT_LABELS], attack_defense_labels, GLYPH_BASE_STYLE, 72,
-                  184);
+                          184);
     set_menu_part_text_at(panels[PLAYER_PANEL_GAUGE],
-                  format_gauge_text(text, actor), GLYPH_BASE_STYLE, 72, 192);
+                          format_gauge_text(text, actor), GLYPH_BASE_STYLE, 72, 192);
 }
 
 /* Collect equipped items and the player's additional display item. */
@@ -143,7 +143,7 @@ u8 *format_optional_signed_value(DungeonItemEntry *item, u8 *text) {
     if (amount != 0) {
         text[0] = amount > 0 ? GLYPH_SMALL_PLUS : GLYPH_SMALL_MINUS;
         format_int_space_padded(item->amount >= 0 ? item->amount : -item->amount,
-                      2, text + 1);
+                                2, text + 1);
         convert_string_digits_to_small_glyphs(text);
     }
     return text;
@@ -173,8 +173,13 @@ void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display) {
         if (entry == NULL) {
             break;
         }
-        set_display_entry_text_and_position(row_display[PLAYER_PANEL_ITEM_NAMES], get_item_label_and_text_style(entry, &equipment_rows.text_style), equipment_rows.text_style, 88, 216 + row_index * 16);
-        set_menu_part_text_at(row_display[PLAYER_PANEL_ITEM_VALUES], format_optional_signed_value(equipment_rows.entries[row_index], equipment_rows.detail_text), GLYPH_BASE_STYLE, 160, 216 + row_index * 16);
+        set_display_entry_text_and_position(row_display[PLAYER_PANEL_ITEM_NAMES],
+                                            get_item_label_and_text_style(entry, &equipment_rows.text_style),
+                                            equipment_rows.text_style, 88, 216 + row_index * 16);
+        set_menu_part_text_at(
+            row_display[PLAYER_PANEL_ITEM_VALUES],
+            format_optional_signed_value(equipment_rows.entries[row_index], equipment_rows.detail_text),
+            GLYPH_BASE_STYLE, 160, 216 + row_index * 16);
         entry_info = equipment_rows.entries[row_index];
         row_display[PLAYER_PANEL_ITEM_ICONS]->handler =
             get_item_icon(entry_info->kind, entry_info->subtype);

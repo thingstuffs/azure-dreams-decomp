@@ -40,8 +40,8 @@ void update_u_boat_submerge(ActorRecord *body, ObjectPosition *position, SpriteF
     case UBOAT_DIVE_SINK:
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         target_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                                actor->creature.ground_height - HEIGHT_STEP)
-        - actor->creature.ground_height;
+                                                      actor->creature.ground_height - HEIGHT_STEP) -
+                        actor->creature.ground_height;
         if (body->height_offset.parts.high < target_offset) {
             body->height_offset.parts.high += 12;
             if (target_offset < body->height_offset.parts.high) {

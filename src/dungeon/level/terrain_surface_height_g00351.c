@@ -71,9 +71,14 @@ s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
                 terrain_scratch->p3.half.x = p3_x;
                 terrain_scratch->p3.half.y = p3_y;
                 if (is_point_in_quad(terrain_scratch) != 0) {
-                    s32 height = (normals[primitive->normal_uv2.halves.normal_index].vx * (vertices[primitive->vertex_indices[0]].xy.parts.x - (s16)terrain_scratch->query.query_x) +
-                                  normals[primitive->normal_uv2.halves.normal_index].vy * (vertices[primitive->vertex_indices[0]].xy.parts.y - terrain_scratch->query.query_y) +
-                                  normals[primitive->normal_uv2.halves.normal_index].vz * vertices[primitive->vertex_indices[0]].z) / normals[primitive->normal_uv2.halves.normal_index].vz;
+                    s32 height =
+                        (normals[primitive->normal_uv2.halves.normal_index].vx *
+                             (vertices[primitive->vertex_indices[0]].xy.parts.x - (s16)terrain_scratch->query.query_x) +
+                         normals[primitive->normal_uv2.halves.normal_index].vy *
+                             (vertices[primitive->vertex_indices[0]].xy.parts.y - terrain_scratch->query.query_y) +
+                         normals[primitive->normal_uv2.halves.normal_index].vz *
+                             vertices[primitive->vertex_indices[0]].z) /
+                        normals[primitive->normal_uv2.halves.normal_index].vz;
                     s16 raw_offset;
                     s32 height_limit;
                     s32 cell_height;

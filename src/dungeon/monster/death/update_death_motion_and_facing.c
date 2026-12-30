@@ -87,8 +87,8 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *position,
         if (body->sprite_direction != direction) {
             u8 *facing_frames = sprite->frameTable;
             set_sprite_group_frame(sprite,
-                facing_frames[direction],
-                sprite->frame_index);
+                                   facing_frames[direction],
+                                   sprite->frame_index);
             body->sprite_direction = direction;
         }
 
@@ -129,7 +129,8 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *position,
                     if (body->action_data.height <= 0) {
                         body->action_data.height = 0;
                     }
-                } else if (frame_table != death_leap_launch_direction_frames && frame_table != death_leap_land_direction_frames &&
+                } else if (frame_table != death_leap_launch_direction_frames &&
+                           frame_table != death_leap_land_direction_frames &&
                            frame_table != death_leap_recover_direction_frames) {
                     body->action_data.height = 0;
                 }
@@ -157,8 +158,8 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *position,
             offset_or_gravity_off = motion_flags & ACTION_NO_GRAVITY;
             if (offset_or_gravity_off == 0) {
                 ground_delta = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                                              entity_base->creature.ground_height - HEIGHT_STEP) -
-                            entity_base->creature.ground_height;
+                                                             entity_base->creature.ground_height - HEIGHT_STEP) -
+                               entity_base->creature.ground_height;
                 if (ground_delta < body->height_offset.parts.high) {
                     body->height_offset.parts.high = ground_delta;
                     body->fall_ticks = 0;
@@ -187,8 +188,8 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *position,
             offset_or_gravity_off = motion_flags & ACTION_NO_GRAVITY;
             if (offset_or_gravity_off == 0) {
                 ground_delta = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                                              entity_base->creature.ground_height - HEIGHT_STEP) -
-                            entity_base->creature.ground_height;
+                                                             entity_base->creature.ground_height - HEIGHT_STEP) -
+                               entity_base->creature.ground_height;
                 if (ground_delta < body->height_offset.parts.high) {
                     body->height_offset.parts.high = ground_delta;
                     body->fall_ticks = 0;
@@ -208,7 +209,8 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *position,
                     if (body->action_data.height <= 0) {
                         body->action_data.height = 0;
                     }
-                } else if (frame_table != death_leap_launch_direction_frames && frame_table != death_leap_land_direction_frames &&
+                } else if (frame_table != death_leap_launch_direction_frames &&
+                           frame_table != death_leap_land_direction_frames &&
                            frame_table != death_leap_recover_direction_frames) {
                     body->action_data.height = 0;
                 }
@@ -229,14 +231,14 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *position,
     if (entity_flags & ACTOR_REFRESH_GROUND) {
         entity_base->creature.state_flags = entity_flags & ~ACTOR_REFRESH_GROUND;
         ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                              entity_base->creature.ground_height - HEIGHT_STEP);
+                                                      entity_base->creature.ground_height - HEIGHT_STEP);
         if (ground_height < TERRAIN_NO_FLOOR) {
             body->height_offset.parts.high += entity_base->creature.ground_height - ground_height;
             entity_base->creature.ground_height = ground_height;
         }
     }
     position->z.w.i = entity_base->creature.ground_height +
-                             body->height_offset.parts.high -
-                             body->action_data.halves.high;
+                      body->height_offset.parts.high -
+                      body->action_data.halves.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

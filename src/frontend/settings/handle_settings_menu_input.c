@@ -87,11 +87,15 @@ void handle_settings_menu_input(SettingsScreenBody *menu) {
                 if (slider_row_or_color == SLIDER_EFFECTS) {
                     SD_Call(AUDIO_COINS);
                 }
-                saved_sequence_volume_scale = volume_slider_levels[SLIDER_SEQUENCE] < SETTINGS_SLIDER_MAX ?
-                    volume_slider_levels[SLIDER_SEQUENCE] << 7 : VOLUME_SCALE_UNITY;
-                saved_voice_gain_scale = volume_slider_levels[SLIDER_EFFECTS] < SETTINGS_SLIDER_MAX ?
-                    volume_slider_levels[SLIDER_EFFECTS] << 7 : VOLUME_SCALE_UNITY;
-                saved_cd_playback_volume_scale = volume_slider_levels[SLIDER_CD] < SETTINGS_SLIDER_MAX ? volume_slider_levels[SLIDER_CD] << 7 : VOLUME_SCALE_UNITY;
+                saved_sequence_volume_scale = volume_slider_levels[SLIDER_SEQUENCE] < SETTINGS_SLIDER_MAX
+                                                  ? volume_slider_levels[SLIDER_SEQUENCE] << 7
+                                                  : VOLUME_SCALE_UNITY;
+                saved_voice_gain_scale = volume_slider_levels[SLIDER_EFFECTS] < SETTINGS_SLIDER_MAX
+                                             ? volume_slider_levels[SLIDER_EFFECTS] << 7
+                                             : VOLUME_SCALE_UNITY;
+                saved_cd_playback_volume_scale = volume_slider_levels[SLIDER_CD] < SETTINGS_SLIDER_MAX
+                                                     ? volume_slider_levels[SLIDER_CD] << 7
+                                                     : VOLUME_SCALE_UNITY;
                 sound_set_sequence_volume_scale(saved_sequence_volume_scale);
                 sound_set_voice_gain_scale(saved_voice_gain_scale);
                 sound_set_cd_playback_volume_scale(saved_cd_playback_volume_scale);
@@ -117,12 +121,12 @@ void handle_settings_menu_input(SettingsScreenBody *menu) {
         }
         step_or_mode = menu->blend_mode << TPAGE_BLEND_SHIFT;
         slider_row_or_color = GAME_STATE->options.option_color & 0xFF000000;
-        slider_row_or_color += (menu->color_channels[CHANNEL_RED] < SETTINGS_SLIDER_MAX ?
-                             menu->color_channels[CHANNEL_RED] : 0xFF) +
-                 (menu->color_channels[CHANNEL_GREEN] < SETTINGS_SLIDER_MAX ? menu->color_channels[CHANNEL_GREEN] << 8 :
-                  0xFF00) +
-                 (menu->color_channels[CHANNEL_BLUE] < SETTINGS_SLIDER_MAX ? menu->color_channels[CHANNEL_BLUE] << 16 :
-                  0xFF0000);
+        slider_row_or_color +=
+            (menu->color_channels[CHANNEL_RED] < SETTINGS_SLIDER_MAX ? menu->color_channels[CHANNEL_RED] : 0xFF) +
+            (menu->color_channels[CHANNEL_GREEN] < SETTINGS_SLIDER_MAX ? menu->color_channels[CHANNEL_GREEN] << 8
+                                                                       : 0xFF00) +
+            (menu->color_channels[CHANNEL_BLUE] < SETTINGS_SLIDER_MAX ? menu->color_channels[CHANNEL_BLUE] << 16
+                                                                      : 0xFF0000);
         if (GAME_STATE->options.draw_mode != step_or_mode) {
             runtime_state_restore_requested = 1;
         }

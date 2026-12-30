@@ -21,7 +21,8 @@ typedef struct Ent Ent;
 
 /* Starts the monster's attack against a compatible neighbor within 63 height units; returns 1, 0 if unsuitable,
  * or -1 if busy. */
-s16 try_begin_monster_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s16 try_begin_monster_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                   ActorRecord *actor) {
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
     u8 *direction_table;
     ActorRecord *nearby_actor;
@@ -33,7 +34,7 @@ s16 try_begin_monster_front_attack(ActorRecord *body, ObjectPosition *position, 
         return MONSTER_ATTACK_DEFERRED;
     }
     nearby_actor = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y,
-        actor->creature.facing);
+                                              actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, nearby_actor) == 0) {
         return MONSTER_ATTACK_REJECTED;
     }

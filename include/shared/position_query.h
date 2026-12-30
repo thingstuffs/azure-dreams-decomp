@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-extern s16 terrain_height_limits[ ];
+extern s16 terrain_height_limits[];
 
 struct SVECTOR;
 

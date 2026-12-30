@@ -26,11 +26,11 @@ s16 try_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
     }
 
     target = probe_directional_neighbor(actor, sprite->tile_x,
-        sprite->tile_y, actor->creature.facing);
+                                        sprite->tile_y, actor->creature.facing);
 
     if ((body->action_state_flags & TYRANT_WILD)
-        ? target == NULL
-        : check_entity_interaction_compatibility(actor, target) == 0) {
+            ? target == NULL
+            : check_entity_interaction_compatibility(actor, target) == 0) {
         return MONSTER_ATTACK_REJECTED;
     }
 
@@ -67,8 +67,8 @@ s16 try_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
     }
     (sprite->frameTable) = tyrant_direction_frames;
     select_sprite_entry(sprite,
-        tyrant_direction_frames[VIEW_DIRECTION(actor->creature.facing)],
-        0);
+                        tyrant_direction_frames[VIEW_DIRECTION(actor->creature.facing)],
+                        0);
     actor->creature.pending_turn_updates--;
     prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
     return MONSTER_ATTACK_STARTED;

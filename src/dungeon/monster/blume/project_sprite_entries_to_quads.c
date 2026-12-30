@@ -19,7 +19,8 @@
  * and queues packets. The spell attaches the sprite commands to this same
  * fading body. The motion callback shrinks its width and increases its height.
  */
-void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
+void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPosition *position, SpriteFrameState *sprite,
+                                     s16 depth_bias) {
     u32 depth;
     GpuContext *draw_buffer;
     SpritePartCallback draw_callback;
@@ -42,7 +43,8 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
     scratch_page->position.vz = position->z.w.i;
     packet = draw_buffer->packetCursor;
     render_state = &g_game_work;
-    scratch_page->ot_index = RotTransPers(&scratch_page->position, &scratch_page->screen_origin.word, &scratch_page->depth_cue, &scratch_page->gte_flag);
+    scratch_page->ot_index = RotTransPers(&scratch_page->position, &scratch_page->screen_origin.word,
+                                          &scratch_page->depth_cue, &scratch_page->gte_flag);
     sprite->flags |= SPRITE_OFFSCREEN;
     depth = scratch_page->ot_index;
     sprite_projection_matrix.t[2] = depth * 4;
@@ -63,7 +65,8 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
 
         /* Turn the spell relative to the camera before applying its scale. */
         scratch_page->angles.vx = sprite->angle_x;
-        scratch_page->angles.vz = render_state->view.view_rotation_offset.vz + (sprite->angle_z - scratch_page->scale.vy);
+        scratch_page->angles.vz =
+            render_state->view.view_rotation_offset.vz + (sprite->angle_z - scratch_page->scale.vy);
 
         /* Only the heading within the nearest facing sector changes the tilt. */
         rotation_y = sprite->angle_y - ANGLE_STEP / 2;
@@ -120,12 +123,12 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                 }
 
                 RotTransPers4(&scratch_page->vertices[0], &scratch_page->vertices[1],
-                    &scratch_page->vertices[2], &scratch_page->vertices[3],
-                    &scratch_page->projected_vertices[0].word,
-                    &scratch_page->projected_vertices[1].word,
-                    &scratch_page->projected_vertices[2].word,
-                    &scratch_page->projected_vertices[3].word,
-                    &scratch_page->depth_cue, &scratch_page->gte_flag);
+                              &scratch_page->vertices[2], &scratch_page->vertices[3],
+                              &scratch_page->projected_vertices[0].word,
+                              &scratch_page->projected_vertices[1].word,
+                              &scratch_page->projected_vertices[2].word,
+                              &scratch_page->projected_vertices[3].word,
+                              &scratch_page->depth_cue, &scratch_page->gte_flag);
                 packet->xy0.parts.x = scratch_page->projected_vertices[0].point.x + scratch_page->screen_origin.point.x;
                 packet->xy0.parts.y = scratch_page->projected_vertices[0].point.y + scratch_page->screen_origin.point.y;
                 packet->xy1.parts.x = scratch_page->projected_vertices[1].point.x + scratch_page->screen_origin.point.x;

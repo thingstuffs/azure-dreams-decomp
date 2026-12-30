@@ -11,7 +11,8 @@
 
 /* Start Baloon's carry-up action: stop it, turn gravity off, save the ground height for later and use one of its
  * pending turns. */
-void begin_baloon_carry_up(ActorRecord *body, ObjectPosition *position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
+void begin_baloon_carry_up(ActorRecord *body, ObjectPosition *position, SpriteFrameState *unused_sprite,
+                           ActorRecord *actor) {
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);

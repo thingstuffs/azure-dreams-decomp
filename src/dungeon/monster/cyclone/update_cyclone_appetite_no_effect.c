@@ -16,7 +16,8 @@ struct SpriteFrameState;
 
 /* Play Cyclone's appetite spell without changing a target's status. Send the bobbing effect ahead if on screen, then
  * spend 4 MP and resume action selection. */
-void update_cyclone_appetite_no_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_cyclone_appetite_no_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                       ActorRecord *actor) {
     s32 state;
     u16 delay;
     u16 sprite_flags;
@@ -37,12 +38,14 @@ void update_cyclone_appetite_no_effect(ActorRecord *body, ObjectPosition *positi
         }
         create_cyclone_travel_effect(body, position, sprite);
         alternate_message = 1;
-        if ((actor->creature.property_flags & ACTOR_PARTY_MEMBER) || (alternate_message = 0, (actor->creature.target->creature.property_flags & ACTOR_PARTY_MEMBER) != 0)) {
+        if ((actor->creature.property_flags & ACTOR_PARTY_MEMBER) ||
+            (alternate_message = 0, (actor->creature.target->creature.property_flags & ACTOR_PARTY_MEMBER) != 0)) {
             show_entity_message(alternate_message, actor);
         }
         play_sound_if_enabled(AUDIO_MONSTER_ABILITY);
         delay = 32;
-        body->action_timer = delay; body->action_phase++;
+        body->action_timer = delay;
+        body->action_phase++;
         break;
     case CYCLONE_EFFECT_WAIT:
         body->action_timer--;
@@ -54,7 +57,8 @@ void update_cyclone_appetite_no_effect(ActorRecord *body, ObjectPosition *positi
             }
         }
         delay = 4;
-        body->action_timer = delay; body->action_phase++;
+        body->action_timer = delay;
+        body->action_phase++;
         break;
     case CYCLONE_EFFECT_FINISH:
         body->action_timer--;
@@ -72,5 +76,4 @@ void update_cyclone_appetite_no_effect(ActorRecord *body, ObjectPosition *positi
         SELECT_VIEW_FRAMES(sprite, cyclone_move_direction_frames, actor->creature.facing);
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
     }
-
 }

@@ -21,7 +21,8 @@ void step_perpendicular_to_input(ObjectPosition *position_data) {
     s32 initial_side;
     s32 velocity_y;
 
-    input_angle = input_angle_with_offset(g_game_work.controller.held, g_game_work.view.camera_rotation.parts.viewAngle);
+    input_angle =
+        input_angle_with_offset(g_game_work.controller.held, g_game_work.view.camera_rotation.parts.viewAngle);
     if (input_angle == -1) {
         return;
     }

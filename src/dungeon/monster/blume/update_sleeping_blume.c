@@ -28,7 +28,8 @@
 
 /* Run Blume's sleep: lie down, get a 1 in 8 chance to wake on turns taken near the player and return to its action
  * dispatch once awake. */
-void update_sleeping_blume(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_in) {
+void update_sleeping_blume(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                           ActorRecord *actor_in) {
     ActorRecord *actor;
     u8 state;
     DungeonGlobalStatus *dungeon_status;

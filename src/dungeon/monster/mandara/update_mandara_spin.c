@@ -49,7 +49,7 @@ enum MandaraSpinPhase {
 /* Mandara looks ahead for an actor, spins it amid green particles (off screen the spin is skipped), then spends MP
  * and tries to confuse it. */
 void update_mandara_spin(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    RECT clip_rect = {832, 256, 64, 128};
+    RECT clip_rect = { 832, 256, 64, 128 };
     SignedPair16 center;
     ActorRecord *target;
     ActorRecord *rotating_object;
@@ -71,7 +71,7 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *position, SpriteFram
     switch (body->action_phase) {
     case MANDARA_SPIN_BEGIN:
         target = scan_actor_along_heading(actor, sprite->tile_x,
-            sprite->tile_y, actor->creature.facing, 0x10);
+                                          sprite->tile_y, actor->creature.facing, 0x10);
         actor->creature.target = target;
         direction_table = mandara_direction_frames;
         SELECT_VIEW_FRAMES(sprite, direction_table, actor->creature.facing);

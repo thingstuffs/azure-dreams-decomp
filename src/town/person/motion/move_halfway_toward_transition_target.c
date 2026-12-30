@@ -7,7 +7,8 @@
 struct SpriteFrameState;
 
 /* Counts down to a transition and moves halfway toward the target with a Y offset. */
-void move_halfway_toward_transition_target(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void move_halfway_toward_transition_target(TownObjectRecord *object, ObjectPosition *position,
+                                           struct SpriteFrameState *sprite) {
     object->timer--;
     if (object->timer <= 0) {
         object->work_90 = 1;

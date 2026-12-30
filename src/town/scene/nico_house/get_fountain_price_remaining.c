@@ -12,6 +12,6 @@ s32 get_fountain_price_remaining(void) {
 
     building.kind = ITEM_KIND_BUILDING;
     building.subtype = TOWN_BUILDING_FOUNTAIN;
-    return town_scene_root->services->get_item_buy_money(&building)
-    - town_scene_root->event_data[TOWN_PROGRESS_TOTAL_ENTRY].progress.value;
+    return town_scene_root->services->get_item_buy_money(&building) -
+           town_scene_root->event_data[TOWN_PROGRESS_TOTAL_ENTRY].progress.value;
 }

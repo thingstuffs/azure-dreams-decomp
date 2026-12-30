@@ -20,4 +20,3 @@ s32 get_map_cell_height_offset(ObjectPosition *coordinates) {
     lookupCode = 0;
     return 0x60;
 }
-

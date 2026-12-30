@@ -118,13 +118,20 @@ extern SpritePartTexture positioned_effect_sprite_commands_template;
 
 #include "dungeon/data.h"
 #include "shared/entity.h"
-void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);
+void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *position, SpriteFrameState *render_state,
+                                   s16 depth_bias);
 s32 draw_linked_shaded_quads(RadialSparkBody *quad, ObjectPosition *position, SpriteFrameState *sprite);
 void fade_four_colors_to_black(RadialSparkBody *body);
-void create_randomized_radial_effect(ResolvedItemProjectile *projectile, ObjectPosition *origin, SpriteFrameState *unused_sprite);
-void spin_scale_and_flicker_sprite(PositionedRenderEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
-void create_positioned_render_effect(ResolvedItemProjectile *projectile, ObjectPosition *position, SpriteFrameState *unused_sprite);
-void grow_and_fade_trail_sprite(FadingSpriteEffectBody *effect_body, ObjectPosition *unused_position, SpriteFrameState *sprite);
-void create_random_offset_effect(ResolvedItemProjectile *projectile, ObjectPosition *origin, SpriteFrameState *unused_sprite);
-void update_item_projectile_and_bursts(ResolvedItemProjectile *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void create_randomized_radial_effect(ResolvedItemProjectile *projectile, ObjectPosition *origin,
+                                     SpriteFrameState *unused_sprite);
+void spin_scale_and_flicker_sprite(PositionedRenderEffectBody *effect, ObjectPosition *unused_position,
+                                   SpriteFrameState *sprite);
+void create_positioned_render_effect(ResolvedItemProjectile *projectile, ObjectPosition *position,
+                                     SpriteFrameState *unused_sprite);
+void grow_and_fade_trail_sprite(FadingSpriteEffectBody *effect_body, ObjectPosition *unused_position,
+                                SpriteFrameState *sprite);
+void create_random_offset_effect(ResolvedItemProjectile *projectile, ObjectPosition *origin,
+                                 SpriteFrameState *unused_sprite);
+void update_item_projectile_and_bursts(ResolvedItemProjectile *effect, ObjectPosition *position,
+                                       SpriteFrameState *sprite);
 #endif

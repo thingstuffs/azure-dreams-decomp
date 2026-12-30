@@ -20,7 +20,8 @@
 #include "town/map/surface_queries.h"
 
 /* Moves the player in the air, steered by the pad; on landing or contact starts the next action, else adds gravity. */
-void update_actor_movement_with_radial_effects(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_actor_movement_with_radial_effects(TownPlayerRecord *player, ObjectPosition *position,
+                                               SpriteFrameState *sprite) {
     s16 update_threshold;
     GameWork *game_work;
 

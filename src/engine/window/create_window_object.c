@@ -15,7 +15,8 @@ void create_window_object(ObjectNodeHeader *object_addr, WindowModel *model, Scr
     SpriteFrameState *appearance;
     ObjectNodeHeader *object;
 
-    object = init_runtime_node_storage(NODE_WITH_PLAIN_SPRITE, object_addr, SCENE_NODE_WORDS, &window_node_list_storage.task.header.next);
+    object = init_runtime_node_storage(NODE_WITH_PLAIN_SPRITE, object_addr, SCENE_NODE_WORDS,
+                                       &window_node_list_storage.task.header.next);
     current_window_object = object;
     object->update_callback = invoke_window_object_callback;
     register_node(object, &draw_linked_sprite_nodes);

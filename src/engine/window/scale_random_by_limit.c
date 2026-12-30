@@ -5,5 +5,5 @@
 
 /* Scale a random value by the low 16 bits of the limit. */
 u32 scale_random_by_limit(u16 limit) {
-    return (u32) ((limit & 0xFFFF) * ((rand() * 2) & 0xFFFF)) >> 16;
+    return (u32)((limit & 0xFFFF) * ((rand() * 2) & 0xFFFF)) >> 16;
 }

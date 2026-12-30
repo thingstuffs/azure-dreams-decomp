@@ -29,7 +29,7 @@ struct DroppedObjectMotionBody;
 /* Handles the item that turns everything on the floor into gold coins: starts its use by the player, hands it to a
  * monster, or, when the use takes effect, converts every ground item. */
 s32 convert_ground_items_to_gold(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *thrown) {
+                                 struct DroppedObjectMotionBody *thrown) {
     s32 slot_index;
     u8 *cursor;
     u8 *buffer;
@@ -75,6 +75,4 @@ s32 convert_ground_items_to_gold(ActorRecord *target, DungeonItemEntry *item, s1
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     clear_item_slot(item);
     return 1;
-
 }
-

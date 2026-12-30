@@ -138,10 +138,13 @@ void update_acid_rain_spell(FallingParticleFieldSpellBody *self, ObjectPosition 
             target = primary_actor_record;
             if (target != NULL) {
                 ActorRecord *lookup_origin = target;
-                while ((target = find_next_actor_in_room_or_adjacent(reference_tile_object.tile_x, reference_tile_object.tile_y, lookup_origin, target)) != NULL) {
+                while ((target = find_next_actor_in_room_or_adjacent(reference_tile_object.tile_x,
+                                                                     reference_tile_object.tile_y, lookup_origin,
+                                                                     target)) != NULL) {
                     if ((target->creature.state_flags & ACTOR_PLAYER_SIDE) == 0) {
-                        apply_attack_power_and_element_effects(target, 0x20, self->spell.variant, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
-                                      caster->creature.facing, caster, 2);
+                        apply_attack_power_and_element_effects(target, 0x20, self->spell.variant,
+                                                               ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
+                                                               caster->creature.facing, caster, 2);
                     }
                     rust_metal_weapon_and_shield(target);
                 }

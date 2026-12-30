@@ -17,8 +17,8 @@ static inline s32 wrap_angle(s32 angle) {
 }
 
 /* Draws a shaded, textured cylindrical wall using 16 quads. */
-s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, ObjectPosition *center, SpriteFrameState *unused_sprite, s16 rotation,
-                  s32 height, s16 radius, u8 blend_mode, u8 brightness) {
+s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, ObjectPosition *center, SpriteFrameState *unused_sprite,
+                                  s16 rotation, s32 height, s16 radius, u8 blend_mode, u8 brightness) {
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     s16 edge_z;
     s16 segment;
@@ -79,19 +79,19 @@ s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, ObjectPosition *center
         angle = wrap_angle(angle_offset + rotation);
 
         scratch->vertices[2].vx = center->x.w.i +
-            ((rsin(angle) >> 4) * radius >> 8);
+                                  ((rsin(angle) >> 4) * radius >> 8);
         scratch->vertices[0].vx = scratch->vertices[2].vx;
 
-        scratch->vertices[3].vx = center->x.w.i +
-            ((rsin((((segment + 1) % 16) * 0x100 + rotation) % ANGLE_FULL_TURN) >> 4) * radius >> 8);
+        scratch->vertices[3].vx =
+            center->x.w.i + ((rsin((((segment + 1) % 16) * 0x100 + rotation) % ANGLE_FULL_TURN) >> 4) * radius >> 8);
         scratch->vertices[1].vx = scratch->vertices[3].vx;
 
         scratch->vertices[2].vy = center->y.w.i +
-            ((rcos(angle) >> 4) * radius >> 8);
+                                  ((rcos(angle) >> 4) * radius >> 8);
         scratch->vertices[0].vy = scratch->vertices[2].vy;
 
-        scratch->vertices[3].vy = center->y.w.i +
-            ((rcos((((segment + 1) % 16) * 0x100 + rotation) % ANGLE_FULL_TURN) >> 4) * radius >> 8);
+        scratch->vertices[3].vy =
+            center->y.w.i + ((rcos((((segment + 1) % 16) * 0x100 + rotation) % ANGLE_FULL_TURN) >> 4) * radius >> 8);
         scratch->vertices[1].vy = scratch->vertices[3].vy;
 
         scratch->ot_index = RotAverage4(

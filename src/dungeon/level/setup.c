@@ -163,7 +163,7 @@ void reset_dungeon_runtime_state(void) {
         if (progress_stats->floor_number >= FLOOR_PROGRESS_LIMIT) {
             progress_stats->floor_number = FLOOR_PROGRESS_MAX;
         }
-        if ((u32) deepest_floor_alias < (u32) progress_stats->floor_number) {
+        if ((u32)deepest_floor_alias < (u32)progress_stats->floor_number) {
             deepest_floor_alias = progress_stats->floor_number;
         }
     }
@@ -231,7 +231,7 @@ void init_dungeon_floor_state(void) {
         entry_index = dungeon_state->current_entry - SCENE_DEMO_FLOOR_1;
         request_scene_dispatch_state(SCENE_DUNGEON_FLOOR);
         pack_tagged_resource_descriptor(DEMO_FLOOR_SECTORS, GAME_STATE, &floor_request,
-                      (entry_index * DEMO_FLOOR_SECTORS) + DEMO_FLOOR_FIRST_SECTOR);
+                                        (entry_index * DEMO_FLOOR_SECTORS) + DEMO_FLOOR_FIRST_SECTOR);
         Control_CD(CdlReadN, &floor_request, NULL);
         drain_cd_command_queue();
         demo_floor_value = 900;
@@ -317,7 +317,8 @@ void spawn_dungeon_player_and_init_camera(void) {
 retry_position:
             do {
             } while (select_dungeon_spawn_tile(&pos_x, &pos_y) < 0);
-            if (GAME_STATE->dungeon_mode_state != DUNGEON_MODE_STORY || test_resident_bit(F_veldil_dungeon_deatta) != 0) {
+            if (GAME_STATE->dungeon_mode_state != DUNGEON_MODE_STORY ||
+                test_resident_bit(F_veldil_dungeon_deatta) != 0) {
                 position_alias = position;
                 break;
             }
@@ -378,11 +379,14 @@ retry_position:
 
     entity->creature.property_flags &= ~ACTOR_MOTION_HELD;
     do {
-        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(sprite, player_attack_frame_groups[entry_index], 0, 0);
+        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(
+            sprite, player_attack_frame_groups[entry_index], 0, 0);
         equipped_actor_sprite_sources[entry_index] = sprite->source;
-        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(sprite, player_unarmed_attack_frames[entry_index], 0, 0);
+        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(
+            sprite, player_unarmed_attack_frames[entry_index], 0, 0);
         unequipped_actor_sprite_sources[entry_index] = sprite->source;
-        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(sprite, player_attack_followup_frames[entry_index], 0, 0);
+        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(
+            sprite, player_attack_followup_frames[entry_index], 0, 0);
         attack_followup_actor_sprite_sources[entry_index] = sprite->source;
         entry_index--;
     } while (entry_index >= 0);
@@ -391,8 +395,8 @@ retry_position:
     if (get_entity_effect_value(&entity->creature, STATUS_FROG) != 0) {
         sprite->frameTable = player_frog_direction_frames;
         select_record_entry_and_value(sprite,
-            player_frog_direction_frames[VIEW_DIRECTION(entity->creature.facing)],
-            0);
+                                      player_frog_direction_frames[VIEW_DIRECTION(entity->creature.facing)],
+                                      0);
     } else {
         texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(sprite, 0xB0, 0, 1);
         sprite->frameTable = player_wait_frames;
@@ -400,7 +404,8 @@ retry_position:
     bind_angle = &player->actor.creature.facing;
     player->actor.sprite_direction = SPRITE_DIRECTION_UNSET;
     player->floor_turns = 0;
-    entity->creature.facing = ANGLE_QUARTER_TURN - ((g_game_work.view.camera_rotation.parts.viewAngle + ANGLE_STEP / 2) & ANGLE_OCTANT_MASK);
+    entity->creature.facing =
+        ANGLE_QUARTER_TURN - ((g_game_work.view.camera_rotation.parts.viewAngle + ANGLE_STEP / 2) & ANGLE_OCTANT_MASK);
     create_tracked_effect(&scene_object_list_anchor, TRACKED_SHADOW_PLAYER, &sprite->frameTable, bind_angle);
 
     clear_flag_mask = ~ACTOR_CARRYING;
@@ -582,8 +587,7 @@ void init_monster_resource_cache_slots(void) {
         record->ref_count = 0;
         record->factory = NULL;
         record++;
-    }
-    while (next_type1_count < MONSTER_CACHE_FLOOR_SLOTS);
+    } while (next_type1_count < MONSTER_CACHE_FLOOR_SLOTS);
     type3_count = 0;
     record_kind = MONSTER_SLOT_FAMILIAR;
     do {
@@ -596,8 +600,7 @@ void init_monster_resource_cache_slots(void) {
         record->ref_count = 0;
         record->factory = NULL;
         record++;
-    }
-    while (next_type3_count < MONSTER_FAMILIAR_SLOTS);
+    } while (next_type3_count < MONSTER_FAMILIAR_SLOTS);
     record->type = MONSTER_SLOT_SUMMONED;
     record->resource_id = MONSTER_RESOURCE_FREE;
     record->ref_count = 0;
@@ -713,11 +716,13 @@ void init_koh_properties_and_entry_tables(void) {
 
     for (i = CARRIED_ITEM_COUNT - 1; i >= 0; i--) {
         GAME_STATE->carry.items[i] = GAME_STATE->items[i];
-        GAME_STATE->carry.item_list[i] = get_bounded_stride_index((unsigned long)GAME_STATE->item_list[i],
-                                                                  (unsigned long)GAME_STATE->items, sizeof(DungeonItemEntry), CARRIED_ITEM_COUNT);
+        GAME_STATE->carry.item_list[i] =
+            get_bounded_stride_index((unsigned long)GAME_STATE->item_list[i], (unsigned long)GAME_STATE->items,
+                                     sizeof(DungeonItemEntry), CARRIED_ITEM_COUNT);
         GAME_STATE->carry.familiar_records[i] = familiar_record_storage[i];
-        GAME_STATE->carry.familiar_slots[i] = get_bounded_stride_index((unsigned long)familiar_record_slots[i],
-                                                                       (unsigned long)familiar_record_storage, sizeof(FamiliarRecord), FAMILIAR_RECORD_COUNT);
+        GAME_STATE->carry.familiar_slots[i] =
+            get_bounded_stride_index((unsigned long)familiar_record_slots[i], (unsigned long)familiar_record_storage,
+                                     sizeof(FamiliarRecord), FAMILIAR_RECORD_COUNT);
     }
 
     GAME_STATE->carry.dungeon_money = 0;

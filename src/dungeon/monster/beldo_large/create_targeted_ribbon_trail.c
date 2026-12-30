@@ -16,7 +16,7 @@
 /* Seed eight rows of a targeted ribbon. The mode selects red, green or blue and combines with the actor's facing to
  * set launch velocity. */
 void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite,
-                   ObjectPosition *target_position, s32 input_color_mode) {
+                                  ObjectPosition *target_position, s32 input_color_mode) {
     s16 color_mode = input_color_mode;
     ActorRecord *held_source = actor;
     s16 launch_vectors[DIRECTION_COUNT][3][3] = {
@@ -98,8 +98,8 @@ void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, Sp
                 axis = 0;
                 do {
                     ribbon_vertices[payload->ribbon_index]
-                    [pair_index][vertex_index][axis] =
-                        payload->vertices[vertex_index][axis];
+                                   [pair_index][vertex_index][axis] =
+                                       payload->vertices[vertex_index][axis];
                     axis++;
                 } while (axis < 3);
             }

@@ -15,7 +15,8 @@
 #include "shared/audio_commands.h"
 
 /* Copy the indexed record into storage, clear its owner slot, and trigger an effect. */
-void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_arg2, ActorRecord *owner) {
+void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_arg2,
+                             ActorRecord *owner) {
     s32 cleared_flags;
     u8 flags_index;
     DungeonItemEntry *slot_entry;

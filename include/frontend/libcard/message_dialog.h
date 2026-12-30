@@ -44,7 +44,8 @@ extern CardMessageDialogNode card_boot_message_dialog_node;
 void *card_boot_build_message_window_packets(CommandSlot *buffer, CardMessageDialogBody *layout);
 s32 card_boot_close_message_dialog(s32 flagLinkedRecord);
 void card_boot_initialize_dialog_draw_nodes(CardMessageDialogBody *dialog, s32 node_count);
-extern void card_boot_initialize_message_render_templates(ItemMenuDisplayLinks *entity, MenuDisplayBlock *block, StorageVector *vector);
+extern void card_boot_initialize_message_render_templates(ItemMenuDisplayLinks *entity, MenuDisplayBlock *block,
+                                                          StorageVector *vector);
 
 /* The boot dialog uses the same outline colour for both window sizes. */
 #define BOOT_DIALOG_LINE_RGB 0x104058 /* Draw both outlines of the boot message window */

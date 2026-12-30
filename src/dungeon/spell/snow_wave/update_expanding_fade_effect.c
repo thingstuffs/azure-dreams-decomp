@@ -18,7 +18,7 @@ void update_expanding_fade_effect(ExpandingFadeEffectBody *effect, ObjectPositio
     }
     effect->angle += 0x100;
     effect->radius++;
-    effect->height_offset = (u16) (effect->height_offset - 8) - (rand() % 9);
+    effect->height_offset = (u16)(effect->height_offset - 8) - (rand() % 9);
     if (sprite->scale_x < ONE / 4) {
         sprite->scale_x = sprite->scale_y = (sprite->scale_y + 0x40);
     }
@@ -27,11 +27,9 @@ void update_expanding_fade_effect(ExpandingFadeEffectBody *effect, ObjectPositio
         NODE_MARK_REMOVE(effect);
         return;
     }
-    position->x.v = effect_position_source->x.v + (((rsin(effect->angle)
-        >> 4) * effect->radius) << 8);
-    position->y.v = effect_position_source->y.v
-        + (((rcos(effect->angle) >> 4) * effect->radius)
-           << 8);
-    position->z.w.i = (effect_position_source->z.w.i
-        + effect->height_offset);
+    position->x.v = effect_position_source->x.v + (((rsin(effect->angle) >> 4) * effect->radius) << 8);
+    position->y.v = effect_position_source->y.v +
+                    (((rcos(effect->angle) >> 4) * effect->radius) << 8);
+    position->z.w.i = (effect_position_source->z.w.i +
+                       effect->height_offset);
 }

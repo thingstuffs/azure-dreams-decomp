@@ -65,7 +65,8 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion) {
 
     actor = effect_state->effect.caster;
     phase = effect_state->effect.phase;
-    actor_sprite = NODE_HEADER(actor)->sprite; effect_state->ticks_left--;
+    actor_sprite = NODE_HEADER(actor)->sprite;
+    effect_state->ticks_left--;
 
     actor_header = NODE_HEADER(actor);
     switch (phase) {
@@ -76,9 +77,9 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion) {
 
         spell_range = get_spell_range(SPELL_LABIND);
         target_actor = scan_actor_along_heading(actor,
-            actor_sprite->tile_x,
-            actor_sprite->tile_y,
-            actor->creature.facing, spell_range);
+                                                actor_sprite->tile_x,
+                                                actor_sprite->tile_y,
+                                                actor->creature.facing, spell_range);
         actor->creature.target = target_actor;
         if (target_actor == NULL) {
             actor->creature.target_tile_x = actor_sprite->tile_x;
@@ -97,8 +98,9 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion) {
         motion->velocity_x.v /= effect_state->ticks_left;
         motion->velocity_y.w.i = distance_to_tile_center(actor->creature.target_tile_y, (u16)motion->y.w.i);
         motion->velocity_y.v /= effect_state->ticks_left;
-        motion->velocity_z.w.i = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-            actor_header->position->z.w.i - 48) - motion->z.w.i;
+        motion->velocity_z.w.i =
+            sample_terrain_surface_height(motion->x.w.i, motion->y.w.i, actor_header->position->z.w.i - 48) -
+            motion->z.w.i;
         motion->velocity_z.v /= effect_state->ticks_left;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         effect_state->effect.phase++;
@@ -243,7 +245,7 @@ void update_labind_spell(TimedSpellBody *effect_state, ObjectPosition *motion) {
 
 /* Grows one of the four burst sprites, then fades it and removes it. */
 void grow_and_fade_target_burst_sprite(GrowingTargetBurstBody *burst, ObjectPosition *unused_position,
-                   SpriteFrameState *sprite) {
+                                       SpriteFrameState *sprite) {
     *&burst->parent_effect->particle_flags |= SPELL_PART_ALIVE;
     burst->timer--;
     advance_sprite_animation_and_textures(sprite);

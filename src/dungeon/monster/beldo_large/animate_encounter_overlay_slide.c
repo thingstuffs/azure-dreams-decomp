@@ -34,7 +34,8 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition, ObjectPos
 
     case BELDO_OVERLAY_START_ROUND_TRIP:
         next_timer = 17;
-        transition->slide_timer = next_timer; transition->phase++;
+        transition->slide_timer = next_timer;
+        transition->phase++;
         return;
 
     case BELDO_OVERLAY_SLIDE_UP:
@@ -64,7 +65,8 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition, ObjectPos
 
     case BELDO_OVERLAY_BEGIN_EXIT:
         next_timer = 20;
-        transition->slide_timer = next_timer; transition->phase++;
+        transition->slide_timer = next_timer;
+        transition->phase++;
         return;
 
     case BELDO_OVERLAY_SLIDE_UP_AND_REMOVE:

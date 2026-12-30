@@ -20,8 +20,7 @@ void update_player_move_to_target(TownPlayerRecord *player, ObjectPosition *posi
     target_index = town_player_target_adjustment;
     target_y_offsets = player_target_y_offsets;
     target_y_offset = target_y_offsets + target_index;
-    position->velocity_y.v = (player->move_target_y * 0x10000 + *target_y_offset
-        - position->y.v) / player->timer;
+    position->velocity_y.v = (player->move_target_y * 0x10000 + *target_y_offset - position->y.v) / player->timer;
     player->timer--;
     if ((player->timer * 0x10000) <= 0) {
         position->y.v = player->move_target_y * 0x10000 + *target_y_offset;

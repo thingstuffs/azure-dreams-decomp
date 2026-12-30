@@ -31,7 +31,8 @@ enum PicketAttackPhase {
 
 /* Runs Picket's leaping attack: it leaps forward, strikes, glides back to its own tile and spends 1 MP. Off screen it
  * strikes at once. */
-void update_picket_jump_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_picket_jump_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     s32 state;
     s32 direction;
     s32 direction_x;
@@ -56,9 +57,9 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *position, Spri
 
         sprite->frameTable = picket_attack_direction_frames;
         select_sprite_entry(sprite,
-            *(picket_attack_direction_frames +
-              VIEW_DIRECTION(actor->creature.facing)),
-            0);
+                            *(picket_attack_direction_frames +
+                              VIEW_DIRECTION(actor->creature.facing)),
+                            0);
         body->action_phase++;
         return;
     case PICKET_ATTACK_LEAP:

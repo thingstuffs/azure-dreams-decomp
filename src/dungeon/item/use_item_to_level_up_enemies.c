@@ -30,7 +30,7 @@ struct DroppedObjectMotionBody;
 /* Uses the enemy level up item: enemies and confused or brainwashed allies gain a level, but none if the item's user
  * is level 99. */
 s32 use_item_to_level_up_enemies(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *thrown) {
+                                 struct DroppedObjectMotionBody *thrown) {
     ActorRecord *head;
     ActorRecord *node;
 

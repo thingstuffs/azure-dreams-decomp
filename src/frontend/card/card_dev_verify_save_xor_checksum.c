@@ -26,6 +26,6 @@ s32 card_dev_verify_save_xor_checksum(CardDevSaveWork *save) {
 
     card_server_printf(checksum_trace_format, computed_checksum_label, checksum);
     card_server_printf(checksum_trace_format, saved_checksum_label,
-                  save->checksum);
+                       save->checksum);
     return save->checksum == checksum;
 }

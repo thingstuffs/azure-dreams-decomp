@@ -98,7 +98,7 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
         if (input->controller.held != 0) {
             menu->state = TITLE_SHOW_ENTRIES;
         }
-        if ((s16) menu->counter > 0) {
+        if ((s16)menu->counter > 0) {
             return;
         }
         menu->counter = 1800;
@@ -120,7 +120,7 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
             menu->state = TITLE_CHOSEN;
             return;
         }
-        if ((s16) menu->counter > 0) {
+        if ((s16)menu->counter > 0) {
             return;
         }
         menu->state = TITLE_START_DEMO;
@@ -175,8 +175,7 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
             child->update_callback = start_title_menu_after_transition;
             menu->state = TITLE_CLOSE;
             return;
-        case TITLE_CHOICE_NEW_GAME:
-        {
+        case TITLE_CHOICE_NEW_GAME: {
             GameState *gs = GAME_STATE;
             reset_game_state_preserving_session_fields();
             gs->familiar_direction[COLLAR_SLOT_RED] = 5;
@@ -200,8 +199,7 @@ void update_title_menu(TitleMenuBody *menu, ObjectPosition *position) {
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
 
-    case TITLE_START_DEMO:
-    {
+    case TITLE_START_DEMO: {
         u8 next_demo;
         u16 title_flags;
         animation_tick_scale = 2;

@@ -45,7 +45,8 @@ check:
 }
 
 /* Stores the message dialog's owner, result pointer, entry index and mode, and measures the five line message. */
-void card_boot_bind_message_dialog_record(CardMessageDialogBody *dialog, ObjectNodeHeader *owner, s32 entry_index, s32 mode, s32 *result) {
+void card_boot_bind_message_dialog_record(CardMessageDialogBody *dialog, ObjectNodeHeader *owner, s32 entry_index,
+                                          s32 mode, s32 *result) {
     dialog->owner = owner;
     dialog->result = result;
     dialog->entry_index = entry_index;
@@ -54,7 +55,8 @@ void card_boot_bind_message_dialog_record(CardMessageDialogBody *dialog, ObjectN
 }
 
 /* Bind and measure the message, then initialize the dialog's display templates and drawing packets. */
-void card_boot_initialize_message_dialog_layout(CardMessageDialogBody *dialog, ObjectNodeHeader *owner, s32 entry_index, s32 mode, s32 *result) {
+void card_boot_initialize_message_dialog_layout(CardMessageDialogBody *dialog, ObjectNodeHeader *owner, s32 entry_index,
+                                                s32 mode, s32 *result) {
     card_boot_bind_message_dialog_record(dialog, owner, entry_index, mode, result);
     card_boot_initialize_message_render_templates(&dialog->display, &dialog->frame_block, &dialog->frame_vector);
     card_boot_init_dialog_packets(dialog);
@@ -82,7 +84,8 @@ static __inline__ void set_handler(ObjectNodeHeader *base) {
 
 /* Opens the card message dialog with the given message and mode for the owner, closing one already open first.
  * Returns its node. */
-ObjectNodeHeader *card_boot_create_or_reset_message_dialog(ObjectNodeHeader *owner, s32 entry_index, s32 mode, s32 *result) {
+ObjectNodeHeader *card_boot_create_or_reset_message_dialog(ObjectNodeHeader *owner, s32 entry_index, s32 mode,
+                                                           s32 *result) {
     ObjectNodeHeader *base;
     CardMessageDialogBody *dialog;
 

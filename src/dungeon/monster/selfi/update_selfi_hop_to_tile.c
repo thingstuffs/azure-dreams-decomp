@@ -14,7 +14,7 @@
 struct SpriteFrameState;
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 #include "dungeon/actor/state/advance_status_timers_api.h"
-struct ActorRecord; 
+struct ActorRecord;
 
 #include "dungeon/monster/ghosh.h"
 #include "shared/actor_action_flags.h"
@@ -23,7 +23,8 @@ struct ActorRecord;
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates movement toward a tile and completes the timed action. */
-void update_selfi_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_selfi_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor) {
     u16 facing_flags;
     s32 frames_left;
     s32 next_frame;
@@ -100,7 +101,8 @@ void update_selfi_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
         } else {
             if (!(entity_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
                 if (entity_flags & ACTOR_PLAYER_AWARE) {
-                    actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y,
+                    actor->creature.facing = get_rounded_facing_and_rounding_flag(
+                        sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y,
                         &facing_flags);
                 }
             }

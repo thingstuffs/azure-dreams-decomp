@@ -18,11 +18,13 @@ void wait_garuda_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprite
 
 void update_garuda_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void begin_garuda_abduct(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_garuda_abduct(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                         ActorRecord *actor);
 struct ActorRecord *spawn_garuda(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 struct ActorRecord *spawn_garuda_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
-void update_garuda_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_garuda_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor);
 
 extern u8 garuda_spell_direction_frames[];
 

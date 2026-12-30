@@ -13,9 +13,11 @@ u8 *select_hospital_response_by_naoruru_flag(SceneObjectSet *set, s32 unused, s3
 
     set_script_flag_bit(Ft_nyu);
     if (get_script_flag_mask(Fr_hospital_naoruru) == 0) {
-        response = update_entry_flags_and_get_response(hospital_naoruru_clear_position, hospital_position_required_flags, set, person_id);
+        response = update_entry_flags_and_get_response(hospital_naoruru_clear_position,
+                                                       hospital_position_required_flags, set, person_id);
     } else {
-        response = update_entry_flags_and_get_response(hospital_naoruru_set_position, hospital_position_required_flags, set, person_id);
+        response = update_entry_flags_and_get_response(hospital_naoruru_set_position, hospital_position_required_flags,
+                                                       set, person_id);
     }
     return response;
 }

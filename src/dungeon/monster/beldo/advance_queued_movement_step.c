@@ -15,7 +15,8 @@
 #include "dungeon/level/tile.h"
 
 /* Advances a queued movement step and updates position, direction, and timing. */
-void advance_queued_movement_step(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void advance_queued_movement_step(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                  ActorRecord *actor) {
     s32 tile_mask;
     s32 step_count;
     s32 old_x;
@@ -57,11 +58,13 @@ void advance_queued_movement_step(ActorRecord *body, ObjectPosition *unused_posi
         actor->creature.action_param++;
 
         set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
-                      (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                         (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                             ? TILE_PLAYER_SIDE_COUNT_MASK
+                                             : TILE_OTHER_SIDE_COUNT_MASK);
 
         actor->creature.facing =
             get_rounded_facing_and_rounding_flag(old_x, old_y, sprite->tile_x,
-                          sprite->tile_y, &body->action_state_flags);
+                                                 sprite->tile_y, &body->action_state_flags);
     }
     body->action_id = ACTOR_STATE_WALK;
     body->action_callback.handler = NULL;

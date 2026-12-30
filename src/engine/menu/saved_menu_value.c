@@ -14,7 +14,8 @@ static s32 saved_value_output_enabled = 1;
 static s32 selection_menu_saved_value = 0;
 
 /* Pass the saved value when enabled, or zero otherwise. */
-struct ObjectNodeHeader *create_selection_menu_with_saved_value(struct ObjectNodeHeader *unused_owner, s32 unused_argument) {
+struct ObjectNodeHeader *create_selection_menu_with_saved_value(struct ObjectNodeHeader *unused_owner,
+                                                                s32 unused_argument) {
     int selection = 0;
     if (saved_value_output_enabled != 0) {
         selection = selection_menu_saved_value;

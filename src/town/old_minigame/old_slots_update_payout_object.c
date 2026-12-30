@@ -83,7 +83,8 @@ void old_slots_update_payout_object(SlotPayoutBody *pickup, ObjectPosition *posi
                 position->velocity_z.v = -position->velocity_z.v >> 1;
             }
         }
-        if (old_minigame_offset_boxes_overlap(&falling_object_bounds, position, &devkit_view_reference_bounds, &town_motion_state) != 0) {
+        if (old_minigame_offset_boxes_overlap(&falling_object_bounds, position, &devkit_view_reference_bounds,
+                                              &town_motion_state) != 0) {
             s16 *state_word;
 
             scene_value_total += reward_units[pickup->place] * OLD_SLOTS_UNIT;
@@ -97,7 +98,8 @@ void old_slots_update_payout_object(SlotPayoutBody *pickup, ObjectPosition *posi
             pickup->timer = 31;
             pickup->state++;
         }
-        if (old_minigame_offset_boxes_overlap(&falling_object_bounds, position, &devkit_view_reference_bounds, &town_motion_state) != 0) {
+        if (old_minigame_offset_boxes_overlap(&falling_object_bounds, position, &devkit_view_reference_bounds,
+                                              &town_motion_state) != 0) {
             s16 *state_word;
 
             scene_value_total += reward_units[pickup->place] * OLD_SLOTS_UNIT;
@@ -107,7 +109,8 @@ void old_slots_update_payout_object(SlotPayoutBody *pickup, ObjectPosition *posi
         }
         return;
     case SLOT_COIN_BLINKS:
-        if (old_minigame_offset_boxes_overlap(&falling_object_bounds, position, &devkit_view_reference_bounds, &town_motion_state) != 0) {
+        if (old_minigame_offset_boxes_overlap(&falling_object_bounds, position, &devkit_view_reference_bounds,
+                                              &town_motion_state) != 0) {
             s16 *state_word;
 
             scene_value_total += reward_units[pickup->place] * OLD_SLOTS_UNIT;

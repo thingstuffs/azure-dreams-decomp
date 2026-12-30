@@ -23,11 +23,14 @@ struct ObjectPosition;
 /* Starts a pending level-up: when the target is the active actor, no action is pending and the player is not
  * stepping, the player enters the level-up state and the target gains a level. Returns 1 while a level-up is pending
  * and any actor is active. */
-s32 begin_selected_target_level_up(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *target) {
+s32 begin_selected_target_level_up(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite,
+                                   ActorRecord *target) {
     if (!(dungeon_floor_flags & FLOOR_LEVEL_UP_PENDING) || g_dungeon_status.active_actor == NULL) {
         return 0;
     }
-    if (g_dungeon_status.active_actor == target && (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0 && !(g_dungeon_status.flags & TURN_PLAYER_STEP)) {
+    if (g_dungeon_status.active_actor == target &&
+        (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0 &&
+        !(g_dungeon_status.flags & TURN_PLAYER_STEP)) {
         actor_state->action_id = PLAYER_STATE_LEVEL_UP;
         actor_state->action_phase = 0;
         actor_state->action_callback.handler = NULL;

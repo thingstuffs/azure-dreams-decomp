@@ -55,8 +55,7 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *positio
             obj->mode = SNOWBALL_TARGET_LEAVES;
         }
         break;
-    case SNOWBALL_TARGET_HIT:
-    {
+    case SNOWBALL_TARGET_HIT: {
         s16 ground_height;
 
         position->velocity_z.v += WORLD_UNITS(4);
@@ -84,8 +83,7 @@ void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *positio
         position->velocity_y.v -= position->velocity_y.v >> 3;
         break;
     }
-    case SNOWBALL_TARGET_REBOUND:
-    {
+    case SNOWBALL_TARGET_REBOUND: {
         s16 ground_height;
 
         position->velocity_z.v += WORLD_UNITS(4);

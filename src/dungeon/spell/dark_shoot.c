@@ -114,13 +114,13 @@ LitMeshFace *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_heigh
                     if (is_point_in_quad(scratch) != 0) {
                         height =
                             (planes[polygon->normal_uv2.halves.normal_index].vx *
-                             (vertices[polygon->vertex_indices[0]].xy.parts.x -
-                              (s16)scratch->query.query_x) +
+                                 (vertices[polygon->vertex_indices[0]].xy.parts.x -
+                                  (s16)scratch->query.query_x) +
                              planes[polygon->normal_uv2.halves.normal_index].vy *
-                             (vertices[polygon->vertex_indices[0]].xy.parts.y -
-                              scratch->query.query_y) +
+                                 (vertices[polygon->vertex_indices[0]].xy.parts.y -
+                                  scratch->query.query_y) +
                              planes[polygon->normal_uv2.halves.normal_index].vz *
-                             vertices[polygon->vertex_indices[0]].z) /
+                                 vertices[polygon->vertex_indices[0]].z) /
                             planes[polygon->normal_uv2.halves.normal_index].vz;
                         scratch->query.candidate_height = height;
                         height += scratch->query.face_offset;
@@ -288,7 +288,8 @@ s32 random_below_limit(s32 limit) {
 }
 
 /* Advance effect motion and animation, then mark it finished when its lifetime expires. */
-void update_impact_particle_slow_shrink(ImpactParticleWork *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_impact_particle_slow_shrink(ImpactParticleWork *effect, ObjectPosition *position,
+                                        SpriteFrameState *sprite) {
     s32 accel_y;
     s32 accel_z;
 
@@ -460,14 +461,16 @@ void clear_struck_flags_except_player(void) {
     ObjectNodeHeader *node;
 
     actor = primary_actor_record;
-    for (actor = NODE_BODY(actor->creature.next_actor_header); actor != primary_actor_record; actor = NODE_BODY(actor->creature.next_actor_header)) {
+    for (actor = NODE_BODY(actor->creature.next_actor_header); actor != primary_actor_record;
+         actor = NODE_BODY(actor->creature.next_actor_header)) {
         node = NODE_HEADER(actor);
         node->flags &= ~NODE_EFFECT_STRUCK;
     }
 }
 
 /* Projects a textured quad and adds it to the ordering table when visible. */
-void project_visible_textured_quad(ImpactParticleWork *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias) {
+void project_visible_textured_quad(ImpactParticleWork *quad, ObjectPosition *position, SpriteFrameState *render_state,
+                                   s16 depth_bias) {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     POLY_GT4 *packet;
     s32 *packet_words;
@@ -518,11 +521,10 @@ void project_visible_textured_quad(ImpactParticleWork *quad, ObjectPosition *pos
     scratch->vertices[2].vz = quad->corners[2].z;
     scratch->vertices[3].vz = quad->corners[3].z;
 
-    ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
-                             &scratch->vertices[2], &scratch->vertices[3],
-                             &packet_words[GT4_XY0_WORD], &packet_words[GT4_XY1_WORD],
-                             &packet_words[GT4_XY2_WORD], &packet_words[GT4_XY3_WORD],
-                             &scratch->depth_cue, &scratch->gte_flag) - depth_bias - 6;
+    ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
+                           &packet_words[GT4_XY0_WORD], &packet_words[GT4_XY1_WORD], &packet_words[GT4_XY2_WORD],
+                           &packet_words[GT4_XY3_WORD], &scratch->depth_cue, &scratch->gte_flag) -
+               depth_bias - 6;
     scratch->ot_index = ot_index;
 
     if ((u32)ot_index < GPU_ORDER_DEPTH_COUNT) {
@@ -552,8 +554,9 @@ void project_visible_textured_quad(ImpactParticleWork *quad, ObjectPosition *pos
             render_state->color.c.cd = primitive_code;
             draw_flags = scratch->render_flags;
             if (draw_flags & SPRITE_SET_SEMI_TRANS) {
-                render_state->color.c.cd = (draw_flags & SPRITE_SEMI_TRANS) ?
-                    (primitive_code | GPU_CODE_SEMI_TRANS) : (primitive_code & GPU_CODE_CLEAR_SEMI_TRANS);
+                render_state->color.c.cd = (draw_flags & SPRITE_SEMI_TRANS)
+                                               ? (primitive_code | GPU_CODE_SEMI_TRANS)
+                                               : (primitive_code & GPU_CODE_CLEAR_SEMI_TRANS);
             }
 
             packet->code |= render_state->color.c.cd;
@@ -591,7 +594,8 @@ enum ImpactSpinAxis {
 };
 
 /* Updates motion and rotation and marks the object finished when flagged or expired. */
-void update_rotating_ballistic_particle_and_expire(ImpactParticleWork *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_rotating_ballistic_particle_and_expire(ImpactParticleWork *effect, ObjectPosition *position,
+                                                   SpriteFrameState *sprite) {
     s32 x_step;
     u16 offscreen_flag;
     s16 ticks_left;
@@ -618,15 +622,16 @@ void update_rotating_ballistic_particle_and_expire(ImpactParticleWork *effect, O
     offscreen_flag = sprite->flags & SPRITE_OFFSCREEN;
     sprite->flags = offscreen_flag;
     if ((offscreen_flag != 0) || (ticks_left = effect->ticks_left - 1,
-                            effect->ticks_left = ticks_left,
-                            ticks_left <= 0)) {
+                                  effect->ticks_left = ticks_left,
+                                  ticks_left <= 0)) {
         NODE_MARK_REMOVE(effect);
     }
 }
 
 /* Try four times to spawn a textured fragment with random horizontal offsets, velocity and rotation at the supplied
  * height. */
-void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_source, s32 center_x, s16 center_y, s16 center_z) {
+void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_source, s32 center_x, s16 center_y,
+                                         s16 center_z) {
     s32 saved_x;
     s16 iteration;
     ObjectNodeHeader *particle;
@@ -856,7 +861,8 @@ enum ImpactFrameLimit {
 
 /* Head of the strike: grows, waits for the player, then moves down hitting actors and floor in 3 by 3 tiles. The
  * other parts copy the one that owns them. */
-void update_falling_area_defeat_effect(OwnerFollowingWork *effect_in, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_falling_area_defeat_effect(OwnerFollowingWork *effect_in, ObjectPosition *position,
+                                       SpriteFrameState *sprite) {
     ImpactGrid offsets;
     ObjectNodeHeader *owner;
     ObjectPosition *owner_pos;
@@ -902,7 +908,7 @@ void update_falling_area_defeat_effect(OwnerFollowingWork *effect_in, ObjectPosi
                 effect_in->max_index = IMPACT_GROW_LAST_FRAME;
                 effect_in->entry_step = 1;
                 step_entry_index_clamped(sprite, &effect_in->entry_step,
-                              effect_in->min_index, effect_in->max_index);
+                                         effect_in->min_index, effect_in->max_index);
                 copy_effect_transform(&effect_in->transform, sprite->frame_entry);
                 break;
             }
@@ -917,7 +923,7 @@ void update_falling_area_defeat_effect(OwnerFollowingWork *effect_in, ObjectPosi
                 effect_in->max_index = IMPACT_FULL_LAST_FRAME;
                 effect_in->entry_step = state;
                 step_entry_index_clamped(sprite, &effect_in->entry_step,
-                              effect_in->min_index, effect_in->max_index);
+                                         effect_in->min_index, effect_in->max_index);
                 copy_effect_transform(&effect_in->transform, sprite->frame_entry);
             }
             if (primary_actor_record->action_timer == 0) {
@@ -927,8 +933,7 @@ void update_falling_area_defeat_effect(OwnerFollowingWork *effect_in, ObjectPosi
                 effect_in->state++;
             }
             break;
-        case IMPACT_HEAD_DESCEND:
-        {
+        case IMPACT_HEAD_DESCEND: {
             s16 base_x;
             s16 base_y;
             s32 pos_x;
@@ -963,14 +968,14 @@ void update_falling_area_defeat_effect(OwnerFollowingWork *effect_in, ObjectPosi
                                    row * IMPACT_GRID_SIDE * sizeof(SignedPair16);
                     point = &offsets.points[point_offset / sizeof(SignedPair16)];
                     shrink_and_defeat_actors_at_tile(primary_actor,
-                                  (tile_x = point->x, tile_x = (base_x + tile_x) & 0xFFFF),
-                                  (tile_y = base_y + point->y),
-                                  position->z.w.i,
-                                  position->z.w.i - 0x40);
+                                                     (tile_x = point->x, tile_x = (base_x + tile_x) & 0xFFFF),
+                                                     (tile_y = base_y + point->y),
+                                                     position->z.w.i,
+                                                     position->z.w.i - 0x40);
                     check_height_and_burst(NODE_HEADER(effect_in),
-                                  (s16)(position->x.w.i + tile_origin(point->x)),
-                                  (s16)(position->y.w.i + tile_origin(point->y)),
-                                  position->z.w.i, position->velocity_z.v >> 16);
+                                           (s16)(position->x.w.i + tile_origin(point->x)),
+                                           (s16)(position->y.w.i + tile_origin(point->y)),
+                                           position->z.w.i, position->velocity_z.v >> 16);
                 }
             } while (++column < IMPACT_GRID_SIDE);
 
@@ -981,8 +986,7 @@ void update_falling_area_defeat_effect(OwnerFollowingWork *effect_in, ObjectPosi
                 NODE_SET_REMOVE(effect_in);
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             }
-        }
-            break;
+        } break;
         }
     } else {
         if (owner->flags & NODE_REMOVE) {
@@ -1136,7 +1140,8 @@ void select_mesh_entry(SpriteFrameState *sprite, s16 entry_index) {
 }
 
 /* Updates effect motion and visual state, marking the effect inactive when its lifetime expires. */
-void update_impact_particle_fast_shrink(ImpactParticleWork *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_impact_particle_fast_shrink(ImpactParticleWork *effect, ObjectPosition *position,
+                                        SpriteFrameState *sprite) {
     s32 accel_y;
     s32 accel_z;
 
@@ -1232,7 +1237,8 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect) {
 
     switch (effect->spell.phase) {
     case IMPACT_SPELL_BEGIN:
-        start_camera_tracking_if_near(NODE_HEADER(primary_actor_record), &view_reference_entity, CAMERA_FOLLOW_FRAMES, 1024);
+        start_camera_tracking_if_near(NODE_HEADER(primary_actor_record), &view_reference_entity, CAMERA_FOLLOW_FRAMES,
+                                      1024);
         rect_xy = 0x010003A0;
         ((PlayerRecord *)primary_actor_record)->special_attack = PLAYER_ATTACK_SKIP_NORMAL;
         rect[0] = rect_xy;
@@ -1245,7 +1251,8 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect) {
         owner->trail_sprite_source = NULL;
         owner->actor.action_timer = 30;
         impact_effect_update_flag = 1;
-        effect->unk_2A = 0; effect->spell.phase++;
+        effect->unk_2A = 0;
+        effect->spell.phase++;
     /* fallthrough */
     case IMPACT_SPELL_WAIT_RELEASE:
         if ((*effect->spell.context & ACTION_SPELL_RELEASED) == 0) {
@@ -1257,8 +1264,7 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect) {
         effect->spell.phase++;
         return;
 
-    case IMPACT_SPELL_GATHER:
-    {
+    case IMPACT_SPELL_GATHER: {
         u16 timer = effect->elapsed_ticks;
         ActorRecord *effect_owner;
         ObjectPosition *position;
@@ -1271,7 +1277,8 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect) {
             effect->ticks_left = 33;
             effect_owner->action_data.halves.high--;
             effect_owner->tail.player.attack_spell_id = effect->spell.spell_id;
-            facing_angle = primary_actor_record->creature.facing; effect->spell.phase++;
+            facing_angle = primary_actor_record->creature.facing;
+            effect->spell.phase++;
             effect->elapsed_ticks = 0;
             effect->direction = FACING_DIRECTION(facing_angle);
         }
@@ -1298,10 +1305,10 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect) {
             offset_z = (rand() & 0x7F) - 0x40;
 
             create_impact_particle_at_offset(NODE_HEADER(effect), effect->direction,
-                          0x00C0C0C0, 0x28, offset_x, offset_y, offset_z,
-                          position->x.w.i + offsets.entries[effect->direction].x * 128,
-                          position->y.w.i + offsets.entries[effect->direction].y * 128,
-                          position->z.w.i - 116);
+                                             0x00C0C0C0, 0x28, offset_x, offset_y, offset_z,
+                                             position->x.w.i + offsets.entries[effect->direction].x * 128,
+                                             position->y.w.i + offsets.entries[effect->direction].y * 128,
+                                             position->z.w.i - 116);
             particle_index++;
         } while (particle_index < 2);
 
@@ -1333,8 +1340,7 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect) {
         effect->spell.phase++;
         return;
 
-    case IMPACT_SPELL_RESTORE:
-    {
+    case IMPACT_SPELL_RESTORE: {
         u8 tint_red = game_work->view.tint.parts.r;
         s32 impact_updated;
 
@@ -1361,8 +1367,7 @@ void update_dark_shoot_spell(ImpactFadeSpell *effect) {
         }
     }
 
-    case IMPACT_SPELL_FINISH:
-    {
+    case IMPACT_SPELL_FINISH: {
         u16 timer = effect->elapsed_ticks++;
         if ((s16)timer < 4) {
             return;

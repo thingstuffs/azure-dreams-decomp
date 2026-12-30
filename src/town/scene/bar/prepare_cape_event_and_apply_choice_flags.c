@@ -29,4 +29,3 @@ s32 prepare_cape_event_and_apply_choice_flags(SceneObjectSet *set, s32 entry_ind
 
     return result;
 }
-

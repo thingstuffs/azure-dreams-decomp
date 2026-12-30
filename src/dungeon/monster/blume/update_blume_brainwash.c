@@ -33,7 +33,8 @@ enum BlumeBrainwashPhase {
 
 /* Runs Blume's brainwash: sprays particles, tries to toggle the target's brainwashing, then spends 16 MP and returns
  * to its action dispatch. */
-void update_blume_brainwash(ActorRecord *body, ObjectPosition *source_pos, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_blume_brainwash(ActorRecord *body, ObjectPosition *source_pos, SpriteFrameState *sprite,
+                            ActorRecord *actor) {
     SVECTOR attachment_offset;
     SignedPair16 velocity_table[DIRECTION_COUNT] = {
         { 1, 0 }, { 2, 2 }, { 0, 1 }, { -2, 2 }, { -1, 0 }, { -2, -2 }, { 0, -1 }, { 2, -2 }

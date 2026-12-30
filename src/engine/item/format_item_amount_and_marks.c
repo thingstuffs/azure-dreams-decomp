@@ -24,7 +24,8 @@ CommandSlot *format_item_amount_and_marks(SpritePartTexture *glyphs, DungeonItem
     memset(text, ' ', ITEM_MODIFIER_TEXT_BYTES);
     text[0x1F] = 0;
 
-    if ((runtime_dispatch_mode_alias[0] == SCENE_CATEGORY_DUNGEON) && (get_dungeon_item_identification_flags(item) != 0)) {
+    if ((runtime_dispatch_mode_alias[0] == SCENE_CATEGORY_DUNGEON) &&
+        (get_dungeon_item_identification_flags(item) != 0)) {
         return NULL;
     }
 
@@ -42,8 +43,7 @@ CommandSlot *format_item_amount_and_marks(SpritePartTexture *glyphs, DungeonItem
                 text[0] = GLYPH_BAD_MARK;
             }
         }
-    }
-    else {
+    } else {
         if (item->kind == ITEM_KIND_EGG) {
             if (runtime_dispatch_mode_alias[0] != SCENE_CATEGORY_TOWN) {
                 format_int_space_padded(0x64 - item->amount, 3, &text[9]);
@@ -53,20 +53,17 @@ CommandSlot *format_item_amount_and_marks(SpritePartTexture *glyphs, DungeonItem
                 text[0xE] = '9';
                 text[0x12] = '%';
             }
-        }
-        else if (item->kind == ITEM_KIND_BALL) {
+        } else if (item->kind == ITEM_KIND_BALL) {
             format_int_space_padded(item->amount, 2, &text[0xB]);
             convert_string_digits_to_small_glyphs(&text[0xB]);
-        }
-        else if (item->kind == ITEM_KIND_COIN) {
+        } else if (item->kind == ITEM_KIND_COIN) {
             format_int_space_padded(get_coin_value(item), 5, &text[6]);
             convert_string_digits_to_small_glyphs(&text[6]);
             text[0xB] = '\n';
             text[0xC] = '\t';
             text[0xD] = '9';
             text[0x10] = 'G';
-        }
-        else if (name_format == ITEM_FORMAT_EQUIPMENT) {
+        } else if (name_format == ITEM_FORMAT_EQUIPMENT) {
             s8 modifier = item->amount;
             if (modifier != 0) {
                 text[0xA] = (modifier > 0) ? GLYPH_SMALL_PLUS : GLYPH_SMALL_MINUS;

@@ -14,8 +14,7 @@ void update_title_menu_item(TitleMenuSpriteBody *effect, ObjectPosition *motion,
     switch (effect->state) {
     case TITLE_ENTRY_WAITS:
         break;
-    case TITLE_ENTRY_SLIDES:
-    {
+    case TITLE_ENTRY_SLIDES: {
         u16 ticks_left = --effect->ticks;
         if ((s16)ticks_left <= 0) {
             motion->x.v += motion->velocity_x.v;
@@ -25,8 +24,7 @@ void update_title_menu_item(TitleMenuSpriteBody *effect, ObjectPosition *motion,
                 effect->state = TITLE_ENTRY_CENTERS;
             }
         }
-    }
-        break;
+    } break;
     case TITLE_ENTRY_CENTERS:
         motion->x.w.i += (160 - motion->x.w.i) >> 1;
         effect->ticks--;
@@ -50,15 +48,13 @@ void update_title_menu_item(TitleMenuSpriteBody *effect, ObjectPosition *motion,
         else
             sprite->flags &= ~SPRITE_HIDDEN;
         break;
-    case TITLE_ENTRY_LEAVES:
-    {
+    case TITLE_ENTRY_LEAVES: {
         s32 position = motion->x.v;
         if (position <= 0x1FFFFFF) {
             motion->x.v = position + motion->velocity_x.v;
             motion->velocity_x.v += WORLD_UNITS(2);
         }
-    }
-        break;
+    } break;
     case TITLE_ENTRY_REMOVED:
         NODE_MARK_REMOVE(effect);
         break;

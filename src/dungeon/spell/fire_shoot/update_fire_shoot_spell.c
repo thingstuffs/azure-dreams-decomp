@@ -32,7 +32,8 @@ enum ScreenTransitionPhase {
 
 /* Dim green and blue as Fire Shoot's ellipse appears, play the cue and restore the view after the linked attack.
  * Finish when the parts stop updating. */
-void update_fire_shoot_spell(ScreenTransitionSpellBody *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+void update_fire_shoot_spell(ScreenTransitionSpellBody *body, ObjectPosition *unused_position,
+                             SpriteFrameState *unused_sprite) {
     GameWork *screen = &g_game_work;
     GpuRectBuffer upload_rect;
     s32 phase;
@@ -95,7 +96,9 @@ void update_fire_shoot_spell(ScreenTransitionSpellBody *body, ObjectPosition *un
             break;
         }
         primary_actor_record->action_data.halves.high--;
-        play_sound_if_enabled(read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_PAUSED ? AUDIO_PLAY_CD_CUE : AUDIO_RESUME_CD);
+        play_sound_if_enabled(read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_PAUSED
+                                  ? AUDIO_PLAY_CD_CUE
+                                  : AUDIO_RESUME_CD);
         body->spell.phase++;
         break;
 

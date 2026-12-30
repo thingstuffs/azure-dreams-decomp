@@ -14,7 +14,8 @@
 #include "dungeon/effect/sprite/directional_depth_bias.h"
 
 /* Creates a child effect with copied position and sprite data and direction-dependent appearance. */
-void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *source_pos, SpriteFrameState *sprite_template) {
+void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *source_pos,
+                                     SpriteFrameState *sprite_template) {
     ObjectNodeHeader *parent_object;
     SpriteFrameState *sprite;
     ActorRecord *effect_data;

@@ -162,8 +162,7 @@ void old_snowball_update_controller(TownCollectionSequence *sequence) {
         }
         break;
 
-    case SNOWBALL_STAND:
-    {
+    case SNOWBALL_STAND: {
         s32 previous_facing = player->facing;
 
         if (previous_facing > ANGLE_HALF_TURN) {
@@ -187,8 +186,7 @@ void old_snowball_update_controller(TownCollectionSequence *sequence) {
         break;
     }
 
-    case SNOWBALL_AIM:
-    {
+    case SNOWBALL_AIM: {
         SVECTOR points[2];
         SpriteColor colors[2];
         s32 cosine;

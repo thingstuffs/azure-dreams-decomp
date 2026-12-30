@@ -34,7 +34,7 @@ void move_player_forward(PlayerRecord *player, ObjectPosition *motion, SpriteFra
     s32 refresh_ground_mask;
 
     move_result = classify_adjacent_tile_height(actor->creature.facing, motion, sprite,
-                                actor->creature.ground_height, HEIGHT_STEP);
+                                                actor->creature.ground_height, HEIGHT_STEP);
     if (move_result > STEP_NONE) {
         player->actor.action_phase = 0;
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
@@ -56,7 +56,8 @@ void move_player_forward(PlayerRecord *player, ObjectPosition *motion, SpriteFra
                     sprite->frameTable = player_move_frames;
                     set_sprite_animation_frame(
                         sprite,
-                        player_move_frames[NEAREST_DIRECTION(game_work->view.camera_rotation.parts.viewAngle + actor->creature.facing)],
+                        player_move_frames[NEAREST_DIRECTION(game_work->view.camera_rotation.parts.viewAngle +
+                                                             actor->creature.facing)],
                         0, PLAYER_SPRITE_SLOT);
                 }
             }
@@ -123,10 +124,10 @@ void move_player_forward(PlayerRecord *player, ObjectPosition *motion, SpriteFra
 
         idle_sprite = sprite;
         idle_sprite->frameTable = player_wait_frames;
-        set_sprite_animation_frame(
-            idle_sprite,
-            player_wait_frames[NEAREST_DIRECTION(game_work->view.camera_rotation.parts.viewAngle + actor->creature.facing)],
-            0, PLAYER_SPRITE_SLOT);
+        set_sprite_animation_frame(idle_sprite,
+                                   player_wait_frames[NEAREST_DIRECTION(
+                                       game_work->view.camera_rotation.parts.viewAngle + actor->creature.facing)],
+                                   0, PLAYER_SPRITE_SLOT);
         player->actor.action_callback.player_handler = handle_player_input;
         return;
     }

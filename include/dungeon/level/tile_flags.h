@@ -16,6 +16,6 @@ s16 is_next_tile_blocked_or_without_floor(u16 x, u16 y, s16 height, s16 directio
 /* Search the actor ring after entry for a targetable actor on this tile. Exclude entry and return null if none
  * qualifies. */
 struct ActorRecord *find_eligible_entry_at_coordinates(struct ActorRecord *entry,
-                                                      s32 input_x, s32 input_y);
+                                                       s32 input_x, s32 input_y);
 
 #endif

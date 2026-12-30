@@ -20,7 +20,8 @@
 
 /* Keep U-Boat down while its MP is zero, handling damage, pushes, lifts and turns; then let it hover, clear the
  * MP-empty flag and resume. */
-void wait_u_boat_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void wait_u_boat_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     u16 bob_offset;
     u16 height_offset;
     s32 actor_flags;
@@ -73,7 +74,8 @@ void wait_u_boat_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprite
             return;
         }
         if (has_pending_actor_or_turn_action(actor) != 0) {
-            if (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+            if (move_actor_after_in_turn_order(actor,
+                                               NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }

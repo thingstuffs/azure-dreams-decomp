@@ -19,11 +19,14 @@ typedef struct {
     s16 blue_step;
 } OppositeOffsetEffectBody;
 
-void update_pushed_manoeva_item_disguise(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void check_player_damage_and_sleep(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_pushed_manoeva_item_disguise(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                         ActorRecord *actor);
+void check_player_damage_and_sleep(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite,
+                                   ActorRecord *actor);
 
 void spawn_opposite_offset_effect(struct ObjectPosition *source, u32 direction_bits);
-void update_accelerating_fading_sprite(OppositeOffsetEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_accelerating_fading_sprite(OppositeOffsetEffectBody *effect, ObjectPosition *position,
+                                       SpriteFrameState *sprite);
 
 s32 update_monster_recall(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 

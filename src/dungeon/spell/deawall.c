@@ -71,8 +71,8 @@ void apply_fire_protection_unless_reflected(ActorRecord *target, s32 variant, Ac
          * Slot-0 success instead prints the no-effect message; rejected insertion prints success.
          * try_apply_confusion_status uses the nonnegative success test.
          */
-        if ((set_or_clear_actor_status_slot(target, STATUS_FIRE_PROTECT,
-                           get_random_scaled_value(variant & 0xFF) + 2) << 16) != 0) {
+        if ((set_or_clear_actor_status_slot(target, STATUS_FIRE_PROTECT, get_random_scaled_value(variant & 0xFF) + 2)
+             << 16) != 0) {
             if (target->creature.property_flags & ACTOR_PARTY_MEMBER) {
                 display_message_after_actor_name(target, dungeon_flame_protection_gained_tail_message);
                 return;
@@ -91,7 +91,8 @@ void apply_fire_protection_unless_reflected(ActorRecord *target, s32 variant, Ac
 
 /* Projects each linked point and queues a brightness-scaled shaded point
  * followed by a draw-mode packet for it. */
-s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite) {
+s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *first_position,
+                                  SpriteFrameState *unused_sprite) {
     PointRecord *point = first_point;
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
@@ -115,7 +116,7 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
         scratch->position.vz = position->z.w.i;
         scratch->packet_cursor = tile + 1;
         scratch->sort_depth = RotTransPers(&scratch->position, &tile->xy,
-                                       &scratch->depth_cue, &scratch->gte_flag);
+                                           &scratch->depth_cue, &scratch->gte_flag);
 
         if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
             tile->color.word = point->color;
@@ -159,7 +160,7 @@ void fall_and_fade_attached_point(PointRecord *point, ObjectPosition *position) 
     attached_particles_alive = 1;
     if (position->z.w.i <
         sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                      position->z.w.i + 2)) {
+                                      position->z.w.i + 2)) {
         position->z.v += 0x20000 + (rand() & 0xFFF);
     }
 
@@ -171,8 +172,8 @@ void fall_and_fade_attached_point(PointRecord *point, ObjectPosition *position) 
 
 /* Creates a fading point near the parent, at the given offset plus -16 to 15 on each axis; it moves toward the
  * ground. */
-void spawn_falling_attached_point(ObjectNodeHeader *parent, s16 direction, s32 point_color, s16 brightness, s16 offset_x,
-                   s16 offset_y, s16 offset_z) {
+void spawn_falling_attached_point(ObjectNodeHeader *parent, s16 direction, s32 point_color, s16 brightness,
+                                  s16 offset_x, s16 offset_y, s16 offset_z) {
     u32 color = point_color;
     ObjectNodeHeader *spawned;
     PointRecord *point;
@@ -234,8 +235,7 @@ void update_rotating_contracting_effect(RotatingFadeBody *anim, ObjectPosition *
     u8 fade_level;
     s32 first_angle = anim->angle;
 
-    position->x.v = anim->center_x + (anim->radius * rsin((attached_particles_alive = 1,
-        first_angle)) * 0x10);
+    position->x.v = anim->center_x + (anim->radius * rsin((attached_particles_alive = 1, first_angle)) * 0x10);
     position->y.v = anim->center_y + (anim->radius * rcos(anim->angle) * 0x10);
     advance_sprite_animation_and_textures(sprite);
     switch (anim->phase) {
@@ -312,7 +312,6 @@ void update_rotating_contracting_effect(RotatingFadeBody *anim, ObjectPosition *
     if (sprite->flags & SPRITE_OFFSCREEN) {
         NODE_MARK_REMOVE(anim);
     }
-
 }
 
 /* Spell phases for DeaWall, which protects the target against wind attacks. */
@@ -375,8 +374,7 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
         effect_data->spell.phase++;
 
     /* fallthrough */
-    case FIRE_PROTECT_AT_CASTER:
-    {
+    case FIRE_PROTECT_AT_CASTER: {
         ActorRecord *target;
         s8 flight_ticks;
         SpriteFrameState *owner_sprite = caster_node->sprite;
@@ -444,8 +442,7 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
 
         effect_pos->velocity_x.v = direction_offsets.entries[effect_data->direction].x << 16;
         effect_pos->velocity_y.v = direction_offsets.entries[effect_data->direction].y << 16;
-        effect_pos->velocity_z.v = ((effect_data->target_height << 16) -
-            effect_pos->z.v) / effect_data->flight_ticks;
+        effect_pos->velocity_z.v = ((effect_data->target_height << 16) - effect_pos->z.v) / effect_data->flight_ticks;
         flight_ticks = effect_data->flight_ticks;
         effect_data->timer = 0;
         effect_data->spell.phase++;
@@ -470,15 +467,13 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
 
         toggle_deawall_frame(effect_data);
 
-        effect_display->color.c.r = ((deawall_elapsed_squared(effect_data) * 7) << 5) /
-            effect_data->ticks_squared + 0x14;
-        effect_display->color.c.g = (deawall_elapsed_squared(effect_data) << 7) /
-            effect_data->ticks_squared + 0x14;
-        effect_display->color.c.b = (deawall_elapsed_squared(effect_data) << 7) /
-            effect_data->ticks_squared + 0x14;
+        effect_display->color.c.r =
+            ((deawall_elapsed_squared(effect_data) * 7) << 5) / effect_data->ticks_squared + 0x14;
+        effect_display->color.c.g = (deawall_elapsed_squared(effect_data) << 7) / effect_data->ticks_squared + 0x14;
+        effect_display->color.c.b = (deawall_elapsed_squared(effect_data) << 7) / effect_data->ticks_squared + 0x14;
 
         if (is_over_floor_gap_without_target(effect_pos->x.w.i, effect_pos->y.w.i,
-                effect_pos->z.w.i, owner->creature.target) != 0) {
+                                             effect_pos->z.w.i, owner->creature.target) != 0) {
             effect_data->spell.phase = FIRE_PROTECT_FINISH;
             effect_data->timer = 0;
             effect_display->color.c.b = 0;
@@ -542,12 +537,12 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
 
             trig = rsin(anim->angle);
             spawn_pos->x.v = anim->center_x +
-                (anim->radius * trig * 0x10);
+                             (anim->radius * trig * 0x10);
             trig = rcos(anim->angle);
             spawn_pos->y.v = anim->center_y +
-                (anim->radius * trig * 0x10);
+                             (anim->radius * trig * 0x10);
             spawn_pos->z.v = effect_pos->z.v +
-                (entity_height_offsets[owner->creature.target->creature.species] << 16);
+                             (entity_height_offsets[owner->creature.target->creature.species] << 16);
 
             spawn_display = ribbon_node->sprite;
             spawn_display->scale_x = spawn_display->scale_y = ONE;
@@ -563,8 +558,7 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
         }
         break;
 
-    case FIRE_PROTECT_TINT_TARGET:
-    {
+    case FIRE_PROTECT_TINT_TARGET: {
         s32 fade_frame;
         SpriteFrameState *target_display;
 
@@ -621,8 +615,7 @@ void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_p
         break;
     }
 
-    case FIRE_PROTECT_FINISH:
-    {
+    case FIRE_PROTECT_FINISH: {
         u16 old_frame = effect_data->timer;
         s16 next_frame = old_frame + 1;
 

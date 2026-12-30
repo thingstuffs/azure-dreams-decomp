@@ -12,7 +12,8 @@
  * library_pad25_response. */
 u8 *select_library_response_by_sbs07_pad25(SceneObjectSet *set, s32 unused, s32 selection) {
     if (get_script_flag_mask(F_sbs07_pad25) == 0) {
-        return update_entry_flags_and_get_response(library_conditional_response_entries, library_required_entry_flags, set, selection);
+        return update_entry_flags_and_get_response(library_conditional_response_entries, library_required_entry_flags,
+                                                   set, selection);
     }
     return library_pad25_response;
 }

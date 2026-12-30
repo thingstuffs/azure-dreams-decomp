@@ -85,7 +85,8 @@ void update_slot_payout_coin(SlotPayoutBody *pickup, ObjectPosition *position, S
                 position->velocity_z.v = -position->velocity_z.v >> 1;
             }
         }
-        if (offset_boxes_overlap(minigame_pickup_bounds, position, &view_reference_bounds, &view_reference_entity) == 0) {
+        if (offset_boxes_overlap(minigame_pickup_bounds, position, &view_reference_bounds, &view_reference_entity) ==
+            0) {
             return;
         }
         SD_Call(AUDIO_COINS);
@@ -101,7 +102,8 @@ void update_slot_payout_coin(SlotPayoutBody *pickup, ObjectPosition *position, S
             pickup->timer = 31;
             pickup->state++;
         }
-        if (offset_boxes_overlap(minigame_pickup_bounds, position, &view_reference_bounds, &view_reference_entity) == 0) {
+        if (offset_boxes_overlap(minigame_pickup_bounds, position, &view_reference_bounds, &view_reference_entity) ==
+            0) {
             return;
         }
         SD_Call(AUDIO_COINS);
@@ -112,7 +114,8 @@ void update_slot_payout_coin(SlotPayoutBody *pickup, ObjectPosition *position, S
         return;
 
     case SLOT_COIN_BLINKS:
-        if (offset_boxes_overlap(minigame_pickup_bounds, position, &view_reference_bounds, &view_reference_entity) != 0) {
+        if (offset_boxes_overlap(minigame_pickup_bounds, position, &view_reference_bounds, &view_reference_entity) !=
+            0) {
             SD_Call(AUDIO_COINS);
             reward_amount = reward_values[pickup->place] * 100;
             GAME_STATE->town_money += reward_amount;

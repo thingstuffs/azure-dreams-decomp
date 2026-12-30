@@ -53,8 +53,7 @@ void old_tako_update_controller(TakoMinigameState *controller) {
         }
         break;
 
-    case TAKO_GAME_ROUNDS:
-    {
+    case TAKO_GAME_ROUNDS: {
         u16 *controller_flags = &controller->flags;
 
         devkit_player_record.facing = ANGLE_QUARTER_TURN;
@@ -83,7 +82,6 @@ void old_tako_update_controller(TakoMinigameState *controller) {
                      controller->targets[2]->body.throw_index == controller->targets[0]->body.throw_index);
         }
         break;
-
     }
 
     case TAKO_GAME_END:

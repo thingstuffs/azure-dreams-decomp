@@ -185,7 +185,7 @@ static __inline__ void dispatch_player_command(PlayerRecord *player, ObjectPosit
     case LOG_ACTION_POSE:
         player->actor.action_timer = command->payload & LOG_SCRIPT_VALUE_MASK;
         begin_player_directed_pose(player, motion, sprite,
-                                         player_facing_camera_direction_frames, SCRIPT_POSE_FIRST_FRAME);
+                                   player_facing_camera_direction_frames, SCRIPT_POSE_FIRST_FRAME);
         return;
     case LOG_ACTION_CALL_HANDLER:
         actor_command_handlers[command->payload & LOG_SCRIPT_VALUE_MASK]();
@@ -194,7 +194,7 @@ static __inline__ void dispatch_player_command(PlayerRecord *player, ObjectPosit
 }
 
 static __inline__ void step_from_pad(PlayerRecord *player, ObjectPosition *motion,
-                                         SpriteFrameState *sprite, ActorRecord *actor) {
+                                     SpriteFrameState *sprite, ActorRecord *actor) {
     player->actor.action_work.player.input_flags &= ~PLAYER_LANDING_DUE;
     if (actor->creature.state_flags & ACTOR_CONFUSED) {
         actor->creature.facing += generate_random_value() & (DIRECTION_MASK << DIRECTION_SHIFT);
@@ -248,8 +248,8 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion,
         begin_player_sleep_action(player, motion, sprite, actor);
         return;
     }
-    if (can_entity_gain_level(actor)
-        && begin_selected_target_level_up(&player->actor, motion, sprite, actor)) {
+    if (can_entity_gain_level(actor) &&
+        begin_selected_target_level_up(&player->actor, motion, sprite, actor)) {
         return;
     }
 
@@ -292,9 +292,10 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion,
                 /* Extend bit 11 of both angles through bit 15. */
                 /* BYTES: A helper gives the same values but compiles to other code. */
                 actor->creature.facing = (actor->creature.facing & ANGLE_HALF_TURN)
-                    ? (actor->creature.facing | FACING_SIGN_BITS) : (actor->creature.facing & (ANGLE_HALF_TURN - 1));
-                input_angle = (input_angle & ANGLE_HALF_TURN)
-                    ? (input_angle | FACING_SIGN_BITS) : (input_angle & (ANGLE_HALF_TURN - 1));
+                                             ? (actor->creature.facing | FACING_SIGN_BITS)
+                                             : (actor->creature.facing & (ANGLE_HALF_TURN - 1));
+                input_angle = (input_angle & ANGLE_HALF_TURN) ? (input_angle | FACING_SIGN_BITS)
+                                                              : (input_angle & (ANGLE_HALF_TURN - 1));
                 step_toward_facing(actor, input_angle);
                 step_back_action_log(); /* Undo one repeat or cursor advance for the retry. */
             } else {
@@ -319,9 +320,9 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion,
             }
 
             /* The pending prompt of a floor marker (elevator, way out) takes priority over the Square menu. */
-            if ((player->actor.action_work.player.input_flags & PLAYER_ON_MENU_TILE)
-                && has_pending_actor_or_turn_action(actor) == 0
-                && !(g_dungeon_status.flags & TURN_INPUT_HELD)) {
+            if ((player->actor.action_work.player.input_flags & PLAYER_ON_MENU_TILE) &&
+                has_pending_actor_or_turn_action(actor) == 0 &&
+                !(g_dungeon_status.flags & TURN_INPUT_HELD)) {
                 player->actor.action_work.player.input_flags &= ~PLAYER_ON_MENU_TILE;
                 if (get_floor_marker_kind_at_tile(sprite->tile_x, sprite->tile_y) != FLOOR_MARKER_NONE) {
                     begin_player_menu_action(&player->actor, motion, sprite,
@@ -336,10 +337,9 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion,
             }
 
             /* Triangle blocks familiar commands. R2 wins over L2 and chooses slot zero. */
-            if (!(input->controller.held & PAD_TRIANGLE) && (input->controller.held & (PAD_L2 | PAD_R2))
-                && begin_familiar_command_selection(player, motion, sprite,
-                                                    (input->controller.held & PAD_R2) ==
-                                                        0, FAMILIAR_COMMAND_FROM_PAD)) {
+            if (!(input->controller.held & PAD_TRIANGLE) && (input->controller.held & (PAD_L2 | PAD_R2)) &&
+                begin_familiar_command_selection(player, motion, sprite, (input->controller.held & PAD_R2) == 0,
+                                                 FAMILIAR_COMMAND_FROM_PAD)) {
                 return;
             }
 
@@ -349,8 +349,8 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion,
                 &actor->creature.facing);
             if (input_angle != NO_INPUT_ANGLE) {
                 actor->creature.facing = input_angle;
-                if (!(input->controller.held & PAD_TRIANGLE)
-                    && !(player->actor.action_work.player.input_flags & PLAYER_TURNING)) {
+                if (!(input->controller.held & PAD_TRIANGLE) &&
+                    !(player->actor.action_work.player.input_flags & PLAYER_TURNING)) {
                     step_from_pad(player, motion, sprite, actor);
                     if (player->actor.action_id != ACTOR_STATE_NO_OP) {
                         return;

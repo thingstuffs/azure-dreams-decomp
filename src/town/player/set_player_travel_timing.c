@@ -22,7 +22,7 @@ void set_player_travel_timing(TownPlayerRecord *actor, ObjectPosition *position,
     object_index_slots[actor->slot].motion_id = 0;
     actor->sub_callback = &move_player_to_target_on_ground;
     distance = estimate_vector_length((actor->target_x << 16) - position->x.v,
-        (actor->target_y << 16) - position->y.v);
+                                      (actor->target_y << 16) - position->y.v);
     if (distance < 0) {
         distance += 0x1FFFF;
     }

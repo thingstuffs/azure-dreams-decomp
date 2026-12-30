@@ -71,5 +71,4 @@ void card_boot_handle_menu_selection_input(CardChooserBody *menu) {
     card_server_card_diagnostic_printf(dev_card_first_status_format, dev_card_channel_status_names[card_presence[0]]);
     card_server_card_diagnostic_printf(dev_card_second_status_format, dev_card_channel_status_names[card_presence[1]]);
     card_dev_print_status();
-
 }

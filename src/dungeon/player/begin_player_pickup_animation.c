@@ -19,7 +19,8 @@
 
 /* Start the pickup by moving the collected item's sprite from ground level at tile center to the player and playing
  * the pickup sound. */
-void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_position, SpriteFrameState *sprite,
+                                   ActorRecord *actor) {
     ObjectNodeHeader *effect;
     ObjectPosition *transform;
     HeldItemAttachment *effect_state;

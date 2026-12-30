@@ -69,7 +69,7 @@ void update_noise_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
         spawn_tick = body->action_timer;
         if (spawn_tick >= 9 && spawn_tick <= 13) {
-            if ((s16) spawn_tick == 9) {
+            if ((s16)spawn_tick == 9) {
                 play_sound_if_enabled(AUDIO_NOISE_ATTACK);
             }
             for (spawn_count = 0; spawn_count < 2; spawn_count++) {
@@ -114,9 +114,9 @@ void update_noise_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                     position.vx = motion->x.w.i;
                     position.vy = motion->y.w.i;
                     position.vz = motion->z.w.i;
-                    effect_sprite->depth_bias = (effect_depth - RotTransPers(&position,
-                        screen_xy, &depth_cue, &projection_flags))
-                        - (view_direction_depth_biases[VIEW_DIRECTION(particle_body->facing)] * 2);
+                    effect_sprite->depth_bias =
+                        (effect_depth - RotTransPers(&position, screen_xy, &depth_cue, &projection_flags)) -
+                        (view_direction_depth_biases[VIEW_DIRECTION(particle_body->facing)] * 2);
                 }
             }
         }

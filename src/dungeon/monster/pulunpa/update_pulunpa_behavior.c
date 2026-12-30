@@ -108,7 +108,8 @@ void update_pulunpa_turn(ActorRecord *body, ObjectPosition *position, SpriteFram
         }
         if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-                if (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(
+                        actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
@@ -151,10 +152,11 @@ void update_pulunpa_turn(ActorRecord *body, ObjectPosition *position, SpriteFram
     if (!(status_flags & ACTOR_PLAYER_SIDE)) {
         if (room_index >= 0 && (dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
         } else if (!(status_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
-            if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y,
-                reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
-                actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
-                    sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
+            if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
+                                                          reference_tile_object.tile_y) != 0) {
+                actor->creature.facing =
+                    get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
+                                                         reference_tile_object.tile_y, &facing_flags);
             }
         }
     }

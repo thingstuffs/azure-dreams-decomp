@@ -35,4 +35,3 @@ s32 init_catalog_display_nodes(CatalogDisplay *display) {
     display->links.next = catalog_display_node_slots[CATALOG_CURSOR_PART];
     return 1;
 }
-

@@ -74,14 +74,15 @@ void update_salaman_motion_and_facing(ActorRecord *body, ObjectPosition *positio
     part_flags = sprite->flags;
     sprite_offscreen = part_flags & SPRITE_OFFSCREEN;
     if (!sprite_offscreen) {
-        direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT);
+        direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+                     DIRECTION_SHIFT);
         direction &= DIRECTION_MASK;
         if (body->sprite_direction != direction) {
             SpriteSourceEntry **frames = body->action_data.frames;
 
             select_record_entry_and_value(sprite,
-                frames[direction],
-                sprite->frame_index);
+                                          frames[direction],
+                                          sprite->frame_index);
             body->sprite_direction = direction;
         }
 
@@ -113,12 +114,11 @@ void update_salaman_motion_and_facing(ActorRecord *body, ObjectPosition *positio
                 s32 lower_edge = HOVER_HEIGHT;
                 s16 height;
                 sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                    actor->creature.ground_height - HEIGHT_STEP);
+                                              actor->creature.ground_height - HEIGHT_STEP);
                 height = body->height_offset.parts.high;
                 if (lower_edge < height) {
                     body->height_offset.parts.high -= HOVER_STEP;
-                }
-                else if (height < HOVER_HEIGHT - HOVER_BAND) {
+                } else if (height < HOVER_HEIGHT - HOVER_BAND) {
                     body->height_offset.parts.high += HOVER_STEP;
                 }
             }
@@ -129,8 +129,8 @@ void update_salaman_motion_and_facing(ActorRecord *body, ObjectPosition *positio
             body->height_offset.value -= height_adjustment;
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                 target_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                    actor->creature.ground_height - HEIGHT_STEP) -
-                    actor->creature.ground_height;
+                                                              actor->creature.ground_height - HEIGHT_STEP) -
+                                actor->creature.ground_height;
                 old_height = body->height_offset.parts.high;
                 if (body->height_offset.parts.high < target_offset) {
                     body->height_offset.parts.high = old_height + 8;
@@ -157,7 +157,7 @@ void update_salaman_motion_and_facing(ActorRecord *body, ObjectPosition *positio
         refreshed_state = state_flags & ~ACTOR_REFRESH_GROUND;
         actor->creature.state_flags = refreshed_state;
         ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-            actor->creature.ground_height - HEIGHT_STEP);
+                                                      actor->creature.ground_height - HEIGHT_STEP);
         if (ground_height < TERRAIN_NO_FLOOR) {
             body->height_offset.parts.high += actor->creature.ground_height - ground_height;
             actor->creature.ground_height = ground_height;
@@ -165,6 +165,6 @@ void update_salaman_motion_and_facing(ActorRecord *body, ObjectPosition *positio
     }
 
     position->z.w.i = actor->creature.ground_height +
-        body->height_offset.parts.high - body->action_work.parts.high;
+                      body->height_offset.parts.high - body->action_work.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

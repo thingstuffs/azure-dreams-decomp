@@ -6,6 +6,7 @@ struct SpriteFrameState;
 
 #include "common.h"
 
-void stand_player_and_schedule_mode_dispatch(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void stand_player_and_schedule_mode_dispatch(struct TownPlayerRecord *player, struct ObjectPosition *position,
+                                             struct SpriteFrameState *sprite);
 
 #endif

@@ -103,7 +103,12 @@ void update_baloon_defeat(ActorRecord *body, ObjectPosition *position, SpriteFra
             sprite->angle_z += 0x100;
             break;
 
-        case 3: case 4: case 5: case 6: case 7: case 8:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
             body->tail.scratch.baloon.motion.w.i = 0x28;
             sprite->angle_z += ANGLE_STEP;
             break;
@@ -114,17 +119,25 @@ void update_baloon_defeat(ActorRecord *body, ObjectPosition *position, SpriteFra
             sprite->angle_z += 0x100;
             break;
 
-        case 11: case 12: case 13: case 14:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
             body->tail.scratch.baloon.motion.w.i = 0x70;
             sprite->angle_z += 0x100;
             break;
 
-        case 15: case 16: case 17:
+        case 15:
+        case 16:
+        case 17:
             body->tail.scratch.baloon.motion.w.i = 0x60;
             sprite->angle_z += ANGLE_STEP;
             break;
 
-        case 18: case 19: case 20: case 21:
+        case 18:
+        case 19:
+        case 20:
+        case 21:
             body->tail.scratch.baloon.motion.w.i = 0x50;
             sprite->angle_z += 0x80;
             break;

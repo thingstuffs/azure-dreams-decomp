@@ -11,8 +11,8 @@
 
 /* Creates a spark of the given color at the offset from the source, with random sideways speed and gravity;
  * update_landing_particle_fade takes it over. */
-void create_ballistic_landing_particle(ObjectNodeHeader *source, s16 effect_param, s32 launch_color, s16 offset_x, s16 offset_y, s16 offset_z,
-    s32 velocity_z) {
+void create_ballistic_landing_particle(ObjectNodeHeader *source, s16 effect_param, s32 launch_color, s16 offset_x,
+                                       s16 offset_y, s16 offset_z, s32 velocity_z) {
     s32 sprite_scale;
     SpriteFrameState *sprite;
     ScatterLandingSparksOnGridBody *effect_state;

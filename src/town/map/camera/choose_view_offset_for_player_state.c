@@ -28,7 +28,7 @@ void choose_view_offset_for_player_state(MapSecondaryCallbackState *view_state) 
     }
 
     if ((estimate_vector_length(town_position_reference_state.velocity_x.v,
-                       town_position_reference_state.velocity_y.v) > 0xDFFFF) &&
+                                town_position_reference_state.velocity_y.v) > 0xDFFFF) &&
         (map_runtime_state.scene_selector != SCENE_PLACE)) {
         view_state->target_z = 1096;
         view_state->update_view_target = restore_view_depth_when_player_slows;

@@ -12,7 +12,8 @@
 
 #include "shared/sprite_frame_state.h"
 
-void create_offset_sprite_effect(ObjectNodeHeader *parent, s32 color, s16 x_offset, s16 y_offset, s32 z_offset, s32 motion_scale);
+void create_offset_sprite_effect(ObjectNodeHeader *parent, s32 color, s16 x_offset, s16 y_offset, s32 z_offset,
+                                 s32 motion_scale);
 void update_radial_effect_segment(RadialEffectSegmentBody *effect, ObjectPosition *position);
 
 #endif

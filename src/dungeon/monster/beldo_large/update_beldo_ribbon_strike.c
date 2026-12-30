@@ -27,7 +27,8 @@ enum BeldoRibbonAttackPhase {
 
 /* Runs Beldo's ribbon strike: charges, sends the ribbon at the player and sets off their damage reaction, then pauses
  * and returns to turn control. */
-void update_beldo_ribbon_strike(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_beldo_ribbon_strike(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor) {
     s32 form;
     ActorRecord *primary_actor;
     s16 old_timer;
@@ -42,10 +43,11 @@ void update_beldo_ribbon_strike(ActorRecord *body, ObjectPosition *position, Spr
 
     case BELDO_RIBBON_CHARGE:
         body->action_timer--;
-        if (body->action_timer > 0 && !( sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if (body->action_timer > 0 && !(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        body->action_timer = 0; body->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         return;
 
     case BELDO_RIBBON_STRIKE:
@@ -62,13 +64,14 @@ void update_beldo_ribbon_strike(ActorRecord *body, ObjectPosition *position, Spr
             create_player_centered_sequence_effect(body, position, sprite);
         }
         if (body->action_timer == 11) {
-            body->action_timer = 0; body->action_phase++;
+            body->action_timer = 0;
+            body->action_phase++;
             return;
         }
         return;
 
     case BELDO_RIBBON_WAIT_FRAMES:
-        if (!( sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
@@ -99,7 +102,8 @@ void update_beldo_ribbon_strike(ActorRecord *body, ObjectPosition *position, Spr
             }
             break;
         }
-        body->action_timer = 0; body->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         return;
 
     case BELDO_RIBBON_PAUSE:
@@ -107,7 +111,8 @@ void update_beldo_ribbon_strike(ActorRecord *body, ObjectPosition *position, Spr
         if (old_timer < 80) {
             return;
         }
-        body->action_timer = 0; body->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         return;
 
     case BELDO_RIBBON_FINISH:

@@ -90,15 +90,14 @@ void update_gym_minigame(GymState *state_obj) {
             motion->velocity_x.v =
                 (WORLD_UNITS(896) - motion->x.v) / state_obj->timer;
             y_speed = (WORLD_UNITS(896) - motion->y.v) /
-                state_obj->timer;
+                      state_obj->timer;
             motion->velocity_z.v = WORLD_UNITS(-12);
             motion->velocity_y.v = y_speed;
             state_obj->state++;
         }
         break;
 
-    case GYM_GO_TO_PLACE:
-    {
+    case GYM_GO_TO_PLACE: {
         s32 masked_angle;
 
         masked_angle = ((u16)player->facing + ANGLE_STEP) & ANGLE_MASK;
@@ -111,11 +110,9 @@ void update_gym_minigame(GymState *state_obj) {
                 state_obj->state++;
             }
         }
-    }
-        break;
+    } break;
 
-    case GYM_LAND:
-    {
+    case GYM_LAND: {
         ObjectPosition *motion = &view_reference_entity;
         s8 node_flags;
         ObjectNodeHeader **list_head;
@@ -190,8 +187,7 @@ void update_gym_minigame(GymState *state_obj) {
                 state_obj->state++;
             }
         }
-    }
-        break;
+    } break;
 
     case GYM_PICK_UP:
         if (reference_tile_object.flags & SPRITE_ANIM_DONE) {
@@ -200,8 +196,7 @@ void update_gym_minigame(GymState *state_obj) {
         }
         break;
 
-    case GYM_TURN_TO_LANES:
-    {
+    case GYM_TURN_TO_LANES: {
         u16 angle;
 
         angle = (player->facing + (ANGLE_FULL_TURN - ANGLE_STEP)) & ANGLE_MASK;
@@ -210,8 +205,7 @@ void update_gym_minigame(GymState *state_obj) {
             set_player_direction_frames(throw_direction_frames);
             state_obj->state++;
         }
-    }
-        break;
+    } break;
 
     case GYM_THROW:
         if (reference_tile_object.flags & SPRITE_ANIM_DONE) {
@@ -242,8 +236,7 @@ void update_gym_minigame(GymState *state_obj) {
                 position->y.v = WORLD_UNITS(896);
                 position->z.v = WORLD_UNITS(-64);
                 position->velocity_x.v =
-                    (((gym_lane_positions[thrown_object->target] +
-                       thrown_object->target * 8) << 16) - position->x.v) /
+                    (((gym_lane_positions[thrown_object->target] + thrown_object->target * 8) << 16) - position->x.v) /
                     thrown_object->timer;
                 position->velocity_z.v = WORLD_UNITS(-12);
                 position->velocity_y.v = 0x180000 / thrown_object->timer;
@@ -261,8 +254,7 @@ void update_gym_minigame(GymState *state_obj) {
         }
         break;
 
-    case GYM_SEND_LAST:
-    {
+    case GYM_SEND_LAST: {
         s32 player_x;
 
         player_x = view_reference_entity.x.v;
@@ -281,8 +273,7 @@ void update_gym_minigame(GymState *state_obj) {
                 position->y.v = WORLD_UNITS(896);
                 position->z.v = WORLD_UNITS(-64);
                 position->velocity_x.v =
-                    (((gym_lane_positions[thrown_object->target] +
-                       thrown_object->target * 8) << 16) - position->x.v) /
+                    (((gym_lane_positions[thrown_object->target] + thrown_object->target * 8) << 16) - position->x.v) /
                     thrown_object->timer;
                 position->velocity_z.v = WORLD_UNITS(-12);
                 position->velocity_y.v = 0x180000 / thrown_object->timer;
@@ -329,8 +320,7 @@ void update_gym_minigame(GymState *state_obj) {
             }
             state_obj->state++;
         }
-    }
-        break;
+    } break;
 
     case GYM_WAIT_LAST:
         if (player->facing != 0) {

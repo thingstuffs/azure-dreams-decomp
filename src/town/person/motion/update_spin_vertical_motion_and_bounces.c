@@ -12,7 +12,8 @@
 
 /* Spin the person a quarter turn per call while it bounces; after the last bounce, stop it and restore its original
  * heading. */
-void update_spin_vertical_motion_and_bounces(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_spin_vertical_motion_and_bounces(TownObjectRecord *entity, ObjectPosition *position,
+                                             SpriteFrameState *sprite) {
     entity->heading += ANGLE_QUARTER_TURN;
     position->z.v += position->velocity_z.v;
     if (query_ground_height(position) < position->z.w.i) {

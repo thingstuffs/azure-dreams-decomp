@@ -16,7 +16,8 @@
 #include "dungeon/level/movement_limits.h"
 
 /* Advance the actor along its queued path and update movement timing. */
-void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     s32 tile_mask;
     s16 heading;
     s32 x;
@@ -34,7 +35,8 @@ void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, Spri
 
         x = sprite->tile_x;
         y = sprite->tile_y;
-        tile_mask = (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK;
+        tile_mask = (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                                      : TILE_OTHER_SIDE_COUNT_MASK;
         update_map_cell_flags_with_item_limit(x, y, tile_mask);
 
         heading = get_rounded_facing_and_rounding_flag(
@@ -81,5 +83,4 @@ void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, Spri
             body->action_timer = 8 / x;
         }
     }
-
 }

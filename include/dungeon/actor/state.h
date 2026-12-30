@@ -15,15 +15,19 @@ void create_circular_segment_object(s16 package_index);
 void begin_salaman_defeat(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 struct ObjectPosition;
-void update_actor_floor_trap(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *actor);
+void update_actor_floor_trap(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite,
+                             ActorRecord *actor);
 
-s32 check_grounded_and_enable_hover(struct ActorRecord *body, struct ObjectPosition *position, struct SpriteFrameState *sprite, struct ActorRecord *actor);
+s32 check_grounded_and_enable_hover(struct ActorRecord *body, struct ObjectPosition *position,
+                                    struct SpriteFrameState *sprite, struct ActorRecord *actor);
 
 void roll_actor_flag_once(ActorRecord *body, s32 divisor);
 
-void begin_player_item_target_state(struct ActorRecord *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
+void begin_player_item_target_state(struct ActorRecord *body, struct ObjectPosition *unused_position,
+                                    struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
 
-void begin_player_frog_landing_state(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
+void begin_player_frog_landing_state(ActorRecord *body, ObjectPosition *unused_position,
+                                     struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
 
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -32,14 +36,17 @@ void refresh_actor_proximity_state(struct ActorRecord *actor);
 
 s32 try_apply_confusion_status(struct ActorRecord *actor, s32 threshold_input, s32 duration);
 
-struct ActorRecord *merge_creature_abilities_and_state(struct ActorRecord *first, struct ActorRecord *second, struct ActorRecord *destination);
+struct ActorRecord *merge_creature_abilities_and_state(struct ActorRecord *first, struct ActorRecord *second,
+                                                       struct ActorRecord *destination);
 s32 try_apply_poison_effect(struct ActorRecord *target, s16 chance, s16 duration);
 
 s32 is_actor_abduct_proof(ActorRecord *actor);
 
 #include "shared/sprite_frame_state.h"
-s16 choose_creature_action_unless_blocked(ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity, s16 near_range, s16 far_range, s8 *route_room);
-s32 try_begin_actor_sleep(ActorRecord *actor, struct ObjectPosition *unused_position, SpriteFrameState *sprite, u8 *direction_frames);
+s16 choose_creature_action_unless_blocked(ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity,
+                                          s16 near_range, s16 far_range, s8 *route_room);
+s32 try_begin_actor_sleep(ActorRecord *actor, struct ObjectPosition *unused_position, SpriteFrameState *sprite,
+                          u8 *direction_frames);
 
 s32 draw_visible_sprite_chain(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite);
 

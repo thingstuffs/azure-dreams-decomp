@@ -11,7 +11,8 @@
 #include "dungeon/effect/projected_quad_scratch.h"
 
 /* Builds and queues a shaded textured quad with texture-window commands. */
-s32 draw_shaded_textured_quad(MotionCopyQuadBody *quad, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
+s32 draw_shaded_textured_quad(MotionCopyQuadBody *quad, ObjectPosition *position,
+                              struct SpriteFrameState *unused_sprite) {
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     s32 angle;
     s32 axis_offset;
@@ -47,8 +48,12 @@ s32 draw_shaded_textured_quad(MotionCopyQuadBody *quad, ObjectPosition *position
     poly->code = GPU_POLY_GT4 | GPU_CODE_SEMI_TRANS;
     poly->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 640, 256);
     poly->clut = quad->clut;
-    poly->r0 = 0; poly->g0 = 0; poly->b0 = 0;
-    poly->r1 = 0; poly->g1 = 0; poly->b1 = 0;
+    poly->r0 = 0;
+    poly->g0 = 0;
+    poly->b0 = 0;
+    poly->r1 = 0;
+    poly->g1 = 0;
+    poly->b1 = 0;
     poly->r2 = quad->intensity;
     poly->g2 = quad->intensity;
     poly->b2 = quad->intensity;
@@ -56,10 +61,14 @@ s32 draw_shaded_textured_quad(MotionCopyQuadBody *quad, ObjectPosition *position
     poly->g3 = quad->intensity;
     poly->b3 = quad->intensity;
     texture_v = (quad->timer % 4) << 3;
-    poly->u0 = 0; poly->v0 = texture_v;
-    poly->u1 = 63; poly->v1 = texture_v;
-    poly->u2 = 63; poly->v2 = texture_v + 63;
-    poly->u3 = 0; poly->v3 = texture_v + 63;
+    poly->u0 = 0;
+    poly->v0 = texture_v;
+    poly->u1 = 63;
+    poly->v1 = texture_v;
+    poly->u2 = 63;
+    poly->v2 = texture_v + 63;
+    poly->u3 = 0;
+    poly->v3 = texture_v + 63;
     ot_index = RotAverage4(
         &scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
         &scratch->screen[0].word, &scratch->screen[1].word,
@@ -80,21 +89,30 @@ s32 draw_shaded_textured_quad(MotionCopyQuadBody *quad, ObjectPosition *position
         s32 reset_depth;
         s32 reset_blend;
         s32 reset_page_y;
-        reset_depth = TEXTURE_4BIT; reset_blend = BLEND_RATE_ADD; reset_page_y = 256;
-        texture_window.x = texture_window.y = 0; texture_window.h = 255; texture_window.w = 255;
+        reset_depth = TEXTURE_4BIT;
+        reset_blend = BLEND_RATE_ADD;
+        reset_page_y = 256;
+        texture_window.x = texture_window.y = 0;
+        texture_window.h = 255;
+        texture_window.w = 255;
         draw_mode = g_game_work.draw_buffer->packetCursor;
         g_game_work.draw_buffer->packetCursor = draw_mode + 1;
         SetDrawMode(draw_mode, 0, GPU_DITHER_OFF,
-                     GetTPage(reset_depth, reset_blend, 640, reset_page_y) & 0xFFFF,
-                     &texture_window);
-        tex_depth = TEXTURE_4BIT; blend_mode = BLEND_RATE_ADD; page_x = 640;
+                    GetTPage(reset_depth, reset_blend, 640, reset_page_y) & 0xFFFF,
+                    &texture_window);
+        tex_depth = TEXTURE_4BIT;
+        blend_mode = BLEND_RATE_ADD;
+        page_x = 640;
         addPrim(&scratch->ordering_table[scratch->ot_index], draw_mode);
         addPrim(&scratch->ordering_table[scratch->ot_index], poly);
-        texture_window.y = 128; texture_window.x = 0; texture_window.h = 64; texture_window.w = 64;
+        texture_window.y = 128;
+        texture_window.x = 0;
+        texture_window.h = 64;
+        texture_window.w = 64;
         draw_mode_2 = g_game_work.draw_buffer->packetCursor;
         g_game_work.draw_buffer->packetCursor = draw_mode_2 + 1;
         SetDrawMode(draw_mode_2, 0, GPU_DITHER_OFF,
-                     GetTPage(tex_depth, blend_mode, page_x, 256) & 0xFFFF, &texture_window);
+                    GetTPage(tex_depth, blend_mode, page_x, 256) & 0xFFFF, &texture_window);
         addPrim(&scratch->ordering_table[scratch->ot_index], draw_mode_2);
     }
     return 0;

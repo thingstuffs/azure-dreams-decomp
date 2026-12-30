@@ -12,8 +12,8 @@
 
 /* Spawn a vertically flipped red spark for eight ticks at the given offset, with random horizontal velocity and the
  * supplied vertical velocity. */
-void create_short_lived_red_spark(ObjectNodeHeader *source, s16 direction, s32 unused, s16 offset_x, s16 offset_y, s16 offset_z,
-    s32 velocity_z) {
+void create_short_lived_red_spark(ObjectNodeHeader *source, s16 direction, s32 unused, s16 offset_x, s16 offset_y,
+                                  s16 offset_z, s32 velocity_z) {
     s32 color_component;
     s32 sprite_flags;
     SpriteFrameState *sprite;

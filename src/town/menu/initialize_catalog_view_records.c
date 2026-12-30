@@ -3,7 +3,7 @@
 
 /* Initialize the header and its two records from default templates. */
 void init_catalog_view_records(ItemMenuDisplayLinks *header, MenuDisplayBlock *primary_record,
-                                     ItemMenuDisplayPosition *secondary_record) {
+                               ItemMenuDisplayPosition *secondary_record) {
     MenuDisplayBlock *primary_defaults = &display_block_defaults;
     DisplayPositionWords *secondary_defaults = &display_vector_defaults;
     s32 *default_word;

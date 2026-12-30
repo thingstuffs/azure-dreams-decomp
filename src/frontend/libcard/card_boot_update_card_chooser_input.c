@@ -82,5 +82,4 @@ void card_boot_update_card_chooser_input(CardChooserBody *menu) {
     menu->card_presence = *card_presence;
     card_boot_update_paired_choice_animations(menu->choices, card_presence, state_changed);
     noop_card_input_hook();
-
 }

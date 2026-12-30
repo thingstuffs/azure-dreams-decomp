@@ -34,10 +34,12 @@ void old_snowball_create_line_cage(struct TownCollectionSequence *sequence);
 struct TakoProjectileBody;
 void old_wheel_update_spin(BettingWheel *wheel, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void old_mole_update_mole(MoleActorBody *mole, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void old_tako_update_projectile(struct TakoProjectileBody *shot, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void old_tako_update_projectile(struct TakoProjectileBody *shot, struct ObjectPosition *position,
+                                struct SpriteFrameState *sprite);
 
 /* Callbacks and animation data for the older minigames. */
-void old_wheel_update_bouncing_pickup(BettingCoin *coin, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void old_wheel_update_bouncing_pickup(BettingCoin *coin, struct ObjectPosition *position,
+                                      struct SpriteFrameState *sprite);
 
 extern u16 town_motion_state_integer_position_alias[];
 extern char timed_round_finish_label[16];

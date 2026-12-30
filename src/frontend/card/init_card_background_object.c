@@ -5,7 +5,7 @@
 #include "frontend/libcard.h"
 
 /* Create or reset the card background object and initialize its callback. */
-void * init_card_background_object(ObjectNodeHeader *owner, s32 *selection_flag) {
+void *init_card_background_object(ObjectNodeHeader *owner, s32 *selection_flag) {
     ObjectNodeHeader *base;
     CardBackgroundBody *obj;
 

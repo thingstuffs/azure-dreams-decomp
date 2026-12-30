@@ -59,11 +59,11 @@ void update_ring_effect(FollowingColorBlendEffectBody *body, ObjectPosition *pos
     case RING_SPAWN:
         if (body->ring_index == 0) {
             if (create_linked_object_chain(body->spawn_x, body->spawn_y,
-                body->spawn_z, dungeon_player_actor->actor.creature.facing) == NULL) {
+                                           body->spawn_z, dungeon_player_actor->actor.creature.facing) == NULL) {
                 break;
             }
             spawn_screen_copy_ring(body->spawn_x, body->spawn_y,
-                body->spawn_z);
+                                   body->spawn_z);
         }
         body->stage_ticks = 16;
         body->stage++;

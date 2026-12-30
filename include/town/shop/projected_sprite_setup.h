@@ -7,7 +7,9 @@ struct TownObjectRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-void init_animated_town_sprite_c(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void init_animated_town_sprite_d(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void init_animated_town_sprite_c(struct TownObjectRecord *object, struct ObjectPosition *position,
+                                 struct SpriteFrameState *sprite);
+void init_animated_town_sprite_d(struct TownObjectRecord *object, struct ObjectPosition *position,
+                                 struct SpriteFrameState *sprite);
 
 #endif

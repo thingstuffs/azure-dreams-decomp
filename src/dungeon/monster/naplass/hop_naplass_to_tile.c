@@ -22,7 +22,8 @@ struct SpriteFrameState;
 
 /* Wait for the current animation to finish, then hop to the tile centre. When time runs out, pay the step cost,
  * advance statuses and check for a trap. */
-void update_naplass_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_naplass_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor) {
     u16 facing_flags;
     s32 jump_ticks;
     s32 actor_flags;
@@ -57,7 +58,7 @@ void update_naplass_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
             current_y = position->y.w.i - TILE_SIZE / 2;
 
             position->velocity_y.v = ((target_y - current_y) << 16) /
-                body->action_timer;
+                                     body->action_timer;
             body->action_data.height += position->velocity_z.v;
             position->velocity_z.v += WORLD_UNITS(4);
         }

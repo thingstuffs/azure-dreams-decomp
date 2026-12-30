@@ -18,4 +18,3 @@ s32 get_mode_three_adjusted_value(void) {
     print_selection_trace(3);
     return entry_offset + overlay_work_state.image_base;
 }
-

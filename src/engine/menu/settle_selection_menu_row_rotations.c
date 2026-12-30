@@ -5,7 +5,8 @@
 
 /* Turns six menu rows back to no rotation about Y step by step and hands the menu to its input routine once the last
  * one gets there. Input is served meanwhile too. */
-void settle_selection_menu_row_rotations(MenuSelectionBody *menu, struct ObjectPosition *position, MenuDisplayNode *gauge) {
+void settle_selection_menu_row_rotations(MenuSelectionBody *menu, struct ObjectPosition *position,
+                                         MenuDisplayNode *gauge) {
     s32 elem_index;
     for (elem_index = SELECTION_FIRST_ENTRY; elem_index < SELECTION_FIRST_ENTRY + 6; elem_index++) {
         MenuDisplayNode *elem = menu->widgets->rows[elem_index];

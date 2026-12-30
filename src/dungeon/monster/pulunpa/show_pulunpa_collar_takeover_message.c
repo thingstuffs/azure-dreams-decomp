@@ -17,6 +17,7 @@ void show_pulunpa_collar_takeover_message(ActorRecord *actor) {
     message = text_arg;
     cursor = expand_text_control_codes(pulunpa_record_name_message_template, message);
     text_arg = actor;
-    clear_byte_and_advance(expand_text_control_codes(dungeon_pulunpa_collar_took_over_tail_message, append_entity_display_text(text_arg, cursor)));
+    clear_byte_and_advance(expand_text_control_codes(dungeon_pulunpa_collar_took_over_tail_message,
+                                                     append_entity_display_text(text_arg, cursor)));
     display_text_with_fullwidth_adjustment(message);
 }

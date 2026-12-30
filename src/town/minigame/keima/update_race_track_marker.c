@@ -19,8 +19,7 @@ void update_race_track_marker(MenuLineBody *tile) {
     case 0:
         tile->state = state_bits + 1;
         break;
-    case 1:
-    {
+    case 1: {
         ObjectPosition **coords_ref;
         s32 height;
         s32 offset;
@@ -48,4 +47,3 @@ void update_race_track_marker(MenuLineBody *tile) {
         break;
     }
 }
-

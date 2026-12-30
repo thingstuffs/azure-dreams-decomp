@@ -22,7 +22,8 @@
 #include "dungeon/monster/action_entries.h"
 
 /* Takes the next tile of U-Boat's path, submerged or not. Submerged it keeps its frames and claims no tile. */
-void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor) {
     s32 tile_flags;
     s32 direction;
     s16 move_result;
@@ -61,9 +62,9 @@ void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, Sprit
             update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
         }
         direction = get_rounded_facing_and_rounding_flag(old_x, old_y,
-            actor->creature.path_x[actor->creature.action_param],
-            actor->creature.path_y[actor->creature.action_param],
-            &body->action_state_flags);
+                                                         actor->creature.path_x[actor->creature.action_param],
+                                                         actor->creature.path_y[actor->creature.action_param],
+                                                         &body->action_state_flags);
         move_result = check_movement_clearance_and_height(direction, sprite, actor, HEIGHT_STEP);
         sprite->tile_x = actor->creature.path_x[actor->creature.action_param];
         sprite->tile_y = actor->creature.path_y[actor->creature.action_param];
@@ -81,8 +82,8 @@ void advance_u_boat_turn_path(ActorRecord *body, ObjectPosition *position, Sprit
             set_tile_flags_or_count_occupant(new_x, new_y, tile_flags);
         }
         actor->creature.facing = direction;
-        if (move_result == MOVE_UP && (body->tail.scratch.u_boat.submerged == U_BOAT_SURFACED) && !(g_dungeon_status.flags & TURN_FAST) &&
-            !(sprite->flags & SPRITE_OFFSCREEN)) {
+        if (move_result == MOVE_UP && (body->tail.scratch.u_boat.submerged == U_BOAT_SURFACED) &&
+            !(g_dungeon_status.flags & TURN_FAST) && !(sprite->flags & SPRITE_OFFSCREEN)) {
             begin_monster_hop_to_tile(body, position, sprite, actor);
             body->action_callback.handler = NULL;
             actor->creature.state_flags |= ACTOR_REFRESH_GROUND;

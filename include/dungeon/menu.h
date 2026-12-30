@@ -54,7 +54,8 @@ struct DungeonMenuSetupBody;
 void noop_hud_dispatch(struct DungeonMenuSetupBody *unused_menu, struct MenuDisplayNode *unused_node);
 void advance_wrapped_cycle_index(void);
 void or_record_list_halfword_flags(struct SpritePartTexture *record, s32 flag_mask);
-void build_hud_button_label_widget(s16 icon, s32 x, s32 y, s32 label_and_dismissal_or_width, s16 mirrored, u16 fade_in_delay);
+void build_hud_button_label_widget(s16 icon, s32 x, s32 y, s32 label_and_dismissal_or_width, s16 mirrored,
+                                   u16 fade_in_delay);
 union CommandSlot *copy_record_list(union CommandSlot *dest, const struct SpritePartTexture *src);
 struct ObjectNodeHeader *get_item_view_menu(struct ObjectNodeHeader *parent);
 struct ObjectNodeHeader *get_item_view_selection_child(struct ObjectNodeHeader *parent);
@@ -75,7 +76,8 @@ void or_flags_into_record_list(struct SpritePartTexture *record, s32 flags);
 void set_record_flags_and_negate_x(struct SpritePartTexture *record, s32 flags);
 
 struct SelectionBlinkBody;
-void follow_selection_and_blink_sprite(struct SelectionBlinkBody *blink, ObjectPosition *position, SpriteFrameState *sprite);
+void follow_selection_and_blink_sprite(struct SelectionBlinkBody *blink, ObjectPosition *position,
+                                       SpriteFrameState *sprite);
 
 void draw_hud_number_short(s32 first_number, s32 second_number, u16 width, s16 dest_x, u16 dest_y, s16 mode);
 
@@ -110,12 +112,15 @@ typedef struct ViewportSpriteQuadScratch {
 
 /* Callback entry points. */
 void update_map_marker_reveal(MapMarkerRevealBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
-s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosition *position, SpriteFrameState *sprite);
+s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosition *position,
+                                   SpriteFrameState *sprite);
 
-void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y, s32 dismiss_style, s16 mirrored, u16 fade_in_delay);
+void build_item_icon_and_name_widget(struct DungeonItemEntry *item, s32 x, s32 y, s32 dismiss_style, s16 mirrored,
+                                     u16 fade_in_delay);
 void *create_actor_status_panel(ActorRecord *actor);
 
-struct ObjectNodeHeader *create_selection_child_object(struct ObjectNodeHeader *parent_object, s32 type_code, char *text);
+struct ObjectNodeHeader *create_selection_child_object(struct ObjectNodeHeader *parent_object, s32 type_code,
+                                                       char *text);
 void *create_menu_child_object(struct ObjectNodeHeader *parent, s32 initial_resource_kind);
 struct SpritePartTexture *find_record_list_end(struct SpritePartTexture *record);
 void *get_name_entry_preset_name(s32 row_id, s32 entry_index);

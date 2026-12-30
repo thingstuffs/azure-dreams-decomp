@@ -15,7 +15,7 @@ void old_mole_update_counter_text(TextGlyphBody *label) {
     owner = label->owner;
     if (label->state == 0) {
         old_minigame_format_decimal_field_space_padded(*label->number, old_minigame_strlen(label->text),
-            label->text);
+                                                       label->text);
         if (owner->flags & MOLE_GAME_OVER) {
             NODE_SET_REMOVE(label);
             scene_object_flags |= OBJECT_REMOVE_PENDING;

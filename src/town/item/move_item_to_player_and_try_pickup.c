@@ -11,7 +11,7 @@
  * drops it if the list is full.
  */
 void move_item_to_player_and_try_pickup(TownObjectRecord *actor, MovingCollider *collider,
-                   ObjectPosition *motion, SpriteFrameState *sprite) {
+                                        ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 work[5];
     u32 shifted_z;
     u32 delta_y;

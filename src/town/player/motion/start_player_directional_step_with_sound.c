@@ -10,7 +10,8 @@
 
 /* Start a short move in the facing of the slot's motion parameter: select frames, clear slot 1's motion ID and the
  * player's velocity, and play sound 0x519. */
-void start_player_directional_step_with_sound(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void start_player_directional_step_with_sound(TownPlayerRecord *player, ObjectPosition *position,
+                                              struct SpriteFrameState *sprite) {
     ObjectIndexSlot *entries;
     u16 facing;
 

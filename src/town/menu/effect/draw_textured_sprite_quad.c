@@ -56,7 +56,7 @@ void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPositi
     SetPolyFT4(textured_quad);
 
     texture_page = GetTPage(TEXTURE_8BIT, BLEND_RATE_HALF,
-        effect->texture_x & 0xFF80, effect->texture_y);
+                            effect->texture_x & 0xFF80, effect->texture_y);
     textured_quad->tpage = texture_page;
     textured_quad->clut = GetClut(0, 495);
 
@@ -109,10 +109,9 @@ void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPositi
     top_z = scratch->vertices[0].vz - half_height * 2;
     scratch->vertices[0].vz = top_z;
     scratch->vertices[1].vz = top_z;
-    scratch->ordering_depth = RotTransPers4(
-        &scratch->vertices[0], &scratch->vertices[1],
-        vertex2, vertex3,
-        screen_xy0, screen_xy1, screen_xy2, screen_xy3, depth_cue, transform_flags) - 8;
+    scratch->ordering_depth = RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], vertex2, vertex3, screen_xy0,
+                                            screen_xy1, screen_xy2, screen_xy3, depth_cue, transform_flags) -
+                              8;
 
     textured_quad->x0 = scratch->screen[0].point.x;
     textured_quad->y0 = scratch->screen[0].point.y;
@@ -152,7 +151,7 @@ void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPositi
     draw_mode = render_state->packetCursor;
     render_state->packetCursor = draw_mode + 1;
     SetDrawMode(draw_mode, 1, GPU_DITHER_OFF,
-        GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 320, 0), NULL);
+                GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 320, 0), NULL);
     AddPrim(&scratch->ordering_table[scratch->ordering_depth], draw_mode);
     AddPrim(&scratch->ordering_table[scratch->ordering_depth], textured_quad);
 

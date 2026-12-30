@@ -21,7 +21,7 @@
  * recenters, spends MP and updates its status.
  */
 void update_stealth_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
-    ActorRecord *actor) {
+                           ActorRecord *actor) {
     switch (body->action_phase) {
     case ACTOR_ATTACK_STEP_ON:
         body->action_phase = ACTOR_ATTACK_WIND_UP;

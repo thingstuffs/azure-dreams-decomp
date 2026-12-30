@@ -72,7 +72,8 @@ void update_burning_blade_spell(TargetTintWork *effect, ObjectPosition *unused_p
         actor_state->tail.player.attack_spell_variant = effect->spell.variant;
         actor_state = *actor_slot;
         spiral_effect_stop_flag = 0;
-        facing = actor_state->creature.facing; effect->spell.phase++;
+        facing = actor_state->creature.facing;
+        effect->spell.phase++;
         effect->facing = facing;
         break;
     case SPIRAL_DARKENING_DELAY:
@@ -86,7 +87,7 @@ void update_burning_blade_spell(TargetTintWork *effect, ObjectPosition *unused_p
         primary_actor = primary_actor_record;
         effect->timer = 32;
         create_spiral_spawner(NODE_HEADER(effect), effect->facing, effect->spell.variant,
-            primary_actor->creature.target);
+                              primary_actor->creature.target);
         effect->spell.phase++;
         break;
     case SPIRAL_DARKENING_DARKEN_TARGET:
@@ -118,7 +119,8 @@ void update_burning_blade_spell(TargetTintWork *effect, ObjectPosition *unused_p
             target_sprite = NODE_HEADER(target)->sprite;
             target_sprite->color.word = COLOR_NEUTRAL;
         }
-        spiral_effect_stop_flag = 1; effect->spell.phase++;
+        spiral_effect_stop_flag = 1;
+        effect->spell.phase++;
         break;
     case SPIRAL_DARKENING_WAIT_PARTS:
         if ((s16)spiral_part_updates[0] != 0) {
@@ -141,7 +143,8 @@ enum SpiralPartState {
 };
 
 /* Circles a rising, growing sprite around its center; on the stop signal it flies outward, falls and fades out. */
-void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPosition *position,
+                                             SpriteFrameState *sprite) {
     s32 velocity_x;
     s32 velocity_y;
     s32 global_flags;
@@ -182,11 +185,11 @@ void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPositi
         position->x.v =
             (effect->center_x << 16) +
             rcos(effect->orbit_angle) *
-            effect->radius * 8;
+                effect->radius * 8;
         position->y.v =
             (effect->center_y << 16) +
             rsin(effect->orbit_angle) *
-            effect->radius * 8;
+                effect->radius * 8;
 
         effect->velocity_z -= 0x5000;
         effect->radius += 4;
@@ -288,9 +291,9 @@ void update_spiral_spawner(SpiralingEffectObjectBody *effect_state) {
     u16 *counter_base = spiral_part_updates;
     object_addr = NODE_HEADER(effect_state);
     spawn_spiral_effect(object_addr, effect_state->facing, effect_state->spell_variant,
-        primary_actor_record->creature.target, (counter_base[0]++, 0));
+                        primary_actor_record->creature.target, (counter_base[0]++, 0));
     spawn_spiral_effect(object_addr, effect_state->facing, effect_state->spell_variant,
-        primary_actor_record->creature.target, 1);
+                        primary_actor_record->creature.target, 1);
     effect_state->frames_left--;
     if ((effect_state->frames_left < 0) || (spiral_effect_stop_flag != 0)) {
         NODE_MARK_REMOVE(effect_state);

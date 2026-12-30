@@ -31,8 +31,7 @@ void update_bouncing_pickup(BettingCoin *pickup, ObjectPosition *position, Sprit
 
     switch (pickup->state) {
 
-    case WHEEL_COIN_SHOW_COUNT:
-    {
+    case WHEEL_COIN_SHOW_COUNT: {
         s32 denomination;
         s32 scaled_count;
 
@@ -58,8 +57,7 @@ void update_bouncing_pickup(BettingCoin *pickup, ObjectPosition *position, Sprit
         return;
     }
 
-    case WHEEL_COIN_SET_FRAMES:
-    {
+    case WHEEL_COIN_SET_FRAMES: {
         s32 denomination;
 
         sprite->frame_entry = bouncing_pickup_frames;
@@ -95,8 +93,7 @@ void update_bouncing_pickup(BettingCoin *pickup, ObjectPosition *position, Sprit
         pickup->state = WHEEL_COIN_BOUNCE;
         return;
 
-    case WHEEL_COIN_BOUNCE:
-    {
+    case WHEEL_COIN_BOUNCE: {
         s32 floor_z = -0x400000;
         SpritePartCommand *rest_source;
 

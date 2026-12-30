@@ -90,7 +90,7 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
     /* fallthrough */
     case BLOCKABLE_SPELL_AIM:
         if (get_sprite_attachment_vector(owner_base->sprite->source,
-                          owner_base->sprite, &attach_offset, 0) == NULL) {
+                                         owner_base->sprite, &attach_offset, 0) == NULL) {
             if ((owner_base->sprite->flags & SPRITE_OFFSCREEN) == 0) {
                 break;
             }
@@ -110,7 +110,8 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
         if ((self->flags & DEAMIRROR_SPRITE_REGISTERED) == 0) {
             register_node(NODE_HEADER(self), project_sprite_chain);
             projectile_sprite->tpage_abr = BLEND_ADD;
-            projectile_sprite->color.c.r = projectile_sprite->color.c.g = projectile_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+            projectile_sprite->color.c.r = projectile_sprite->color.c.g = projectile_sprite->color.c.b =
+                COLOR_NEUTRAL_LEVEL;
             projectile_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             self->flags |= DEAMIRROR_SPRITE_REGISTERED;
         }
@@ -213,14 +214,15 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
         if (owner->creature.target != NULL) {
             if (self->sound_played == MIRROR_CUE_PENDING) {
                 if (get_byte_coordinate_chebyshev_distance((u8)self->current_tile.tile.x, (u8)self->current_tile.tile.y,
-                                     (u8)owner->creature.target_tile_x, (u8)owner->creature.target_tile_y) < 5) {
+                                                           (u8)owner->creature.target_tile_x,
+                                                           (u8)owner->creature.target_tile_y) < 5) {
                     self->sound_played = MIRROR_CUE_PLAYED;
                     play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 }
             }
         }
-        if (owner->creature.target != NULL &&
-            owner->creature.target_tile_x == self->current_tile.tile.x && owner->creature.target_tile_y == self->current_tile.tile.y) {
+        if (owner->creature.target != NULL && owner->creature.target_tile_x == self->current_tile.tile.x &&
+            owner->creature.target_tile_y == self->current_tile.tile.y) {
             motion->x.w.i = self->target_x;
             motion->y.w.i = self->target_y;
             motion->z.w.i = self->target_z;
@@ -245,7 +247,8 @@ void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, Sprite
 
     case BLOCKABLE_SPELL_IMPACT:
         spawn_target = owner->creature.target;
-        self->child = create_target_tint_and_spark_emitter(self, motion, spawn_target->creature.ground_height, spawn_target);
+        self->child =
+            create_target_tint_and_spark_emitter(self, motion, spawn_target->creature.ground_height, spawn_target);
         if (self->child == NULL) {
             break;
         }
@@ -378,7 +381,8 @@ void tint_target_red_and_emit_sparks(BrighteningFollowerEffectBody *effect, Obje
 
 /* Create a rising spark emitter that tints the target red and starts a ring above the origin. Return the emitter or
  * NULL. */
-void *create_target_tint_and_spark_emitter(TrackingEffect *parent, ObjectPosition *origin, s16 height_limit, ActorRecord *target) {
+void *create_target_tint_and_spark_emitter(TrackingEffect *parent, ObjectPosition *origin, s16 height_limit,
+                                           ActorRecord *target) {
     ObjectPosition *position;
     ObjectNodeHeader *object;
     BrighteningFollowerEffectBody *body;
@@ -398,7 +402,8 @@ void *create_target_tint_and_spark_emitter(TrackingEffect *parent, ObjectPositio
 }
 
 /* Steps a spark's animation every second update and removes the spark when the animation ends. */
-void update_sprite_every_other_tick(SparkBurstEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void update_sprite_every_other_tick(SparkBurstEffectBody *effect, ObjectPosition *unused_position,
+                                    SpriteFrameState *sprite) {
     u16 ticks = effect->animation_ticks;
 
     tint_effect_update_count[0]++;
@@ -464,7 +469,8 @@ enum MirrorEmitterState {
 };
 
 /* Advance an effect through its delay, motion, brightness changes, and periodic emissions. */
-void update_falling_fading_emitter(RisingFadingEmitterBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_falling_fading_emitter(RisingFadingEmitterBody *effect, ObjectPosition *position,
+                                   SpriteFrameState *sprite) {
     s16 state;
     s32 wave_value;
     s16 frame_count;
@@ -635,7 +641,7 @@ void update_spark_effect(JitteredSparkEffectBody *effect, ObjectPosition *positi
 
             y_direction = rsin(effect->heading);
             y_step = ((y_direction * effect->remaining_steps) >> 4) +
-                       (rand() & 0xFFFF);
+                     (rand() & 0xFFFF);
             position->y.v += y_step;
 
             roll = rand();
@@ -643,7 +649,7 @@ void update_spark_effect(JitteredSparkEffectBody *effect, ObjectPosition *positi
         } else {
             position->x.v += rcos(effect->heading) * effect->remaining_steps * 8;
             y_motion = rsin(effect->heading) *
-                      effect->remaining_steps;
+                       effect->remaining_steps;
             z_velocity = position->velocity_z.v;
             z_position = position->z.v;
             position->z.v = z_position + z_velocity;
@@ -660,7 +666,8 @@ void update_spark_effect(JitteredSparkEffectBody *effect, ObjectPosition *positi
 }
 
 /* Queue projected point primitives from a linked list into the ordering table. */
-s32 queue_projected_point_primitives(JitteredSparkEffectBody *node_data, ObjectPosition *position, SpriteFrameState *sprite) {
+s32 queue_projected_point_primitives(JitteredSparkEffectBody *node_data, ObjectPosition *position,
+                                     SpriteFrameState *sprite) {
     GpuContext *render_state;
     void *packet_cursor;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;

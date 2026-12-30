@@ -51,7 +51,8 @@ enum SpeciesCommandFlags {
 };
 
 /* Open the dungeon menu, wait for it to close, then carry out the chosen item, familiar or floor exit request. */
-void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite,
+                                    ActorRecord *actor) {
     s16 tile_x;
     s16 tile_y;
     u8 *anim_table;
@@ -79,7 +80,7 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
             if (get_entity_effect_value(&actor->creature, STATUS_FROG) != 0) {
                 sprite->frameTable = player_frog_direction_frames;
                 select_record_entry_and_value(sprite,
-                    player_frog_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
+                                              player_frog_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0);
             } else {
                 if (actor->creature.state_flags & ACTOR_CARRYING) {
                     anim_table = player_carry_frames;
@@ -88,7 +89,7 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
                 }
                 sprite->frameTable = anim_table;
                 set_sprite_animation_frame(sprite, anim_table[VIEW_DIRECTION(actor->creature.facing)],
-                    0, PLAYER_SPRITE_SLOT);
+                                           0, PLAYER_SPRITE_SLOT);
             }
         }
         player->actor.action_phase++;
@@ -123,7 +124,8 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
     }
     switch (selected_item_action_alias) {
     case MENU_REQUEST_EQUIP:
-        append_packed_action_record(actor, LOG_ACTION_USE_ITEM, get_item_slot_number(selected_item_record_alias.subject.item), 0);
+        append_packed_action_record(actor, LOG_ACTION_USE_ITEM,
+                                    get_item_slot_number(selected_item_record_alias.subject.item), 0);
         if (selected_item_record_alias.subject.item->kind == ITEM_KIND_SHIELD) {
             equip_or_remove_shield(actor, selected_item_record_alias.subject.item);
             selected_item_action_alias = MENU_REQUEST_NONE;
@@ -163,10 +165,12 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
     case MENU_REQUEST_USE:
     case MENU_REQUEST_USE_4:
     case MENU_REQUEST_USE_ON_ITEM:
-        item_result = dispatch_dungeon_category_action(actor, selected_item_record_alias.subject.item, ITEM_ACTION_FROM_MENU, NULL);
+        item_result = dispatch_dungeon_category_action(actor, selected_item_record_alias.subject.item,
+                                                       ITEM_ACTION_FROM_MENU, NULL);
         if (item_result >= 0) {
             item_slot = get_item_slot_number(selected_item_record_alias.subject.item);
-            append_packed_action_record(actor, LOG_ACTION_USE_ITEM, item_slot, get_item_slot_number(selected_item_record_alias.secondary_item));
+            append_packed_action_record(actor, LOG_ACTION_USE_ITEM, item_slot,
+                                        get_item_slot_number(selected_item_record_alias.secondary_item));
             if (item_result > 0) {
                 goto block_64;
             }
@@ -180,13 +184,15 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
         player->actor.action_phase = 3;
         return;
     case MENU_REQUEST_HAVE:
-        append_packed_action_record(actor, LOG_ACTION_HOLD_ITEM, 0, get_item_slot_number(selected_item_record_alias.subject.item));
+        append_packed_action_record(actor, LOG_ACTION_HOLD_ITEM, 0,
+                                    get_item_slot_number(selected_item_record_alias.subject.item));
         begin_holding_item(player, position, sprite, selected_item_record_alias.subject.item);
         selected_item_action_alias = MENU_REQUEST_NONE;
         break;
     case MENU_REQUEST_RETURN:
     case MENU_REQUEST_FREE:
-        append_packed_action_record(actor, LOG_ACTION_FREE_OR_RETURN, 0, get_item_slot_number(selected_item_record_alias.subject.item));
+        append_packed_action_record(actor, LOG_ACTION_FREE_OR_RETURN, 0,
+                                    get_item_slot_number(selected_item_record_alias.subject.item));
         if (selected_item_record_alias.subject.item->flags & ITEM_IN_USE) {
             begin_familiar_removal_if_aware(player, position, sprite, selected_item_record_alias.subject.item);
             selected_item_action_alias = MENU_REQUEST_NONE;
@@ -194,9 +200,10 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
         }
         direction = FACING_DIRECTION(actor->creature.facing);
         if (find_valid_nearby_position(NULL, sprite->tile_x + dir_step_x[direction],
-            sprite->tile_y + dir_step_y[direction], &tile_x, &tile_y) == 0) {
+                                       sprite->tile_y + dir_step_y[direction], &tile_x, &tile_y) == 0) {
             text_buffer = get_unused_text_buffer();
-            text_end = append_entity_display_text(familiar_record_slots[selected_item_record_alias.subject.item->flags & FAMILIAR_RECORD_MASK],
+            text_end = append_entity_display_text(
+                familiar_record_slots[selected_item_record_alias.subject.item->flags & FAMILIAR_RECORD_MASK],
                 expand_text_control_codes(dungeon_menu_no_place_first_lead_message, text_buffer));
             clear_byte_and_advance(expand_text_control_codes(dungeon_menu_no_place_first_period_message, text_end));
             display_text_with_fullwidth_adjustment(text_buffer);
@@ -207,7 +214,8 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
             return;
         }
         text_buffer = get_unused_text_buffer();
-        text_end = append_entity_display_text(familiar_record_slots[selected_item_record_alias.subject.item->flags & FAMILIAR_RECORD_MASK],
+        text_end = append_entity_display_text(
+            familiar_record_slots[selected_item_record_alias.subject.item->flags & FAMILIAR_RECORD_MASK],
             expand_text_control_codes(dungeon_menu_no_place_second_lead_message, text_buffer));
         clear_byte_and_advance(expand_text_control_codes(dungeon_menu_no_place_second_period_message, text_end));
         display_text_with_fullwidth_adjustment(text_buffer);
@@ -248,7 +256,9 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
                 break;
             }
         }
-        if (begin_familiar_command_selection(player, position, sprite, (s16) selected_item_record_alias.subject.familiar_slot, FAMILIAR_COMMAND_FROM_MENU) != 0) {
+        if (begin_familiar_command_selection(player, position, sprite,
+                                             (s16)selected_item_record_alias.subject.familiar_slot,
+                                             FAMILIAR_COMMAND_FROM_MENU) != 0) {
             return;
         }
         selected_item_action_alias = MENU_REQUEST_NONE;
@@ -264,14 +274,16 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
     case MENU_REQUEST_COLLAR_SECOND:
         familiar_slot = selected_item_record_alias.request - MENU_REQUEST_COLLAR_FIRST;
         actor->creature.action_param = familiar_slot;
-        if (request_familiar_deployment_change(player, position, sprite, selected_item_record_alias.subject.item, familiar_slot) == 0) {
+        if (request_familiar_deployment_change(player, position, sprite, selected_item_record_alias.subject.item,
+                                               familiar_slot) == 0) {
             return;
         }
         selected_item_action_alias = MENU_REQUEST_NONE;
         break;
     case MENU_REQUEST_PICK_UP:
     case MENU_REQUEST_PUT_IN:
-        register_item_object_in_free_slot(selected_item_record_alias.subject.item, dungeon_menu_item_bag_full_lead_text, dungeon_menu_item_bag_full_tail_message, BAG_SHOW_SUCCESS_MESSAGE);
+        register_item_object_in_free_slot(selected_item_record_alias.subject.item, dungeon_menu_item_bag_full_lead_text,
+                                          dungeon_menu_item_bag_full_tail_message, BAG_SHOW_SUCCESS_MESSAGE);
         goto block_64;
     case MENU_REQUEST_FLOOR_EXIT:
         begin_special_tile_transition(&player->actor, position, sprite, actor);

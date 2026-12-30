@@ -20,7 +20,8 @@ s32 count_familiars_for_strength_talent(ActorRecord *entity) {
              * Found and documented by the Azure Dreams community
              * (adrando.com/guide/bugs.html).
              */
-            if ((entity->tail.player.familiars[slot_index] != NULL) && (dungeon_player_actor->actor.creature.talent_flags & TALENT_STRENGTH_INCREASED)) {
+            if ((entity->tail.player.familiars[slot_index] != NULL) &&
+                (dungeon_player_actor->actor.creature.talent_flags & TALENT_STRENGTH_INCREASED)) {
                 active_count += 1;
             }
             slot_index -= 1;

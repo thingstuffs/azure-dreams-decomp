@@ -19,13 +19,13 @@ ItemMenuPart **rebuild_pointer_pool(void **buffer_slot, s32 entry_count, s32 cle
     buffer_slot[0] = entries;
     buffer_slot += 1;
     if (entries != NULL) {
-        if (alloc_buffer_array(buffer_slot, ((u32) entry_count >> 4) + 1) == NULL) {
+        if (alloc_buffer_array(buffer_slot, ((u32)entry_count >> 4) + 1) == NULL) {
             entries = NULL;
         } else {
             for (bank = 0; *buffer_slot != NULL; bank++) {
                 banks.parts[bank] = *buffer_slot++;
             }
-            if (alloc_buffer_array(buffer_slot, ((u32) entry_count >> 4) + 1) == NULL) {
+            if (alloc_buffer_array(buffer_slot, ((u32)entry_count >> 4) + 1) == NULL) {
                 entries = NULL;
             } else {
                 for (bank = 0; *buffer_slot != NULL; bank++) {
@@ -35,7 +35,7 @@ ItemMenuPart **rebuild_pointer_pool(void **buffer_slot, s32 entry_count, s32 cle
                     s32 entry_index = 0;
                     ItemMenuPart *record;
                     do {
-                        s32 bank_index = (u32) entry_index >> 4;
+                        s32 bank_index = (u32)entry_index >> 4;
                         s32 record_index = entry_index & 0xF;
                         record = &banks.parts[bank_index][record_index];
                         entries[entry_index] = record;

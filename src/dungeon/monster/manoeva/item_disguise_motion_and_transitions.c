@@ -9,7 +9,8 @@
 
 /* Starts the pending departure or arrival of a party or player side actor, once it has no turn left and the dungeon
  * allows it. */
-void begin_pending_leave_or_arrival(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_pending_leave_or_arrival(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                    ActorRecord *actor) {
     void *active_entity;
     s32 entity_flags;
     s32 party_bit_or_state;
@@ -123,8 +124,8 @@ void update_manoeva_item_disguise_motion(ActorRecord *actor, ObjectPosition *pos
     actor->height_offset.value += position->velocity_z.v;
 
     if (!(actor->action_state_flags & ACTION_NO_LANDING) &&
-        (ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-             actor_alias->creature.ground_height - HEIGHT_STEP)) < TERRAIN_NO_FLOOR) {
+        (ground_height = sample_terrain_surface_height(
+             position->x.w.i, position->y.w.i, actor_alias->creature.ground_height - HEIGHT_STEP)) < TERRAIN_NO_FLOOR) {
         old_height = actor_alias->creature.ground_height;
         if ((actor->height_offset.parts.high + actor_alias->creature.ground_height) < ground_height) {
             actor_alias->creature.state_flags &= ~ACTOR_GROUNDED;
@@ -141,7 +142,7 @@ void update_manoeva_item_disguise_motion(ActorRecord *actor, ObjectPosition *pos
         if (actor_alias->creature.state_flags & ACTOR_REFRESH_GROUND) {
             actor_alias->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
             ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                actor_alias->creature.ground_height - HEIGHT_STEP);
+                                                          actor_alias->creature.ground_height - HEIGHT_STEP);
             actor->height_offset.parts.high += actor_alias->creature.ground_height - ground_height;
             actor_alias->creature.ground_height = ground_height;
         }

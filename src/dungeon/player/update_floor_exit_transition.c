@@ -49,7 +49,8 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
     case FLOOR_EXIT_BEGIN:
         slot_index = 1;
         player->actor.action_timer = 0;
-        create_floor_exit_platform(tile_origin(sprite->tile_x) | TILE_SIZE / 2, tile_origin(sprite->tile_y) | TILE_SIZE / 2);
+        create_floor_exit_platform(tile_origin(sprite->tile_x) | TILE_SIZE / 2,
+                                   tile_origin(sprite->tile_y) | TILE_SIZE / 2);
         class_hues = &teleport_hue_by_class;
         actor->creature.state_flags |= ACTOR_REFRESH_GROUND;
         do {
@@ -146,7 +147,8 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
         town_spawn_y = town_spawn_x;
         town_spawn_z = town_spawn_x;
         (&runtime_dispatch_state)->entry_flags = TOWN_ENTRY_FROM_DUNGEON;
-        request_scene_state_with_parameters(destination_scene, town_spawn_x, town_spawn_y, town_spawn_z, TOWN_ENTRY_FROM_DUNGEON);
+        request_scene_state_with_parameters(destination_scene, town_spawn_x, town_spawn_y, town_spawn_z,
+                                            TOWN_ENTRY_FROM_DUNGEON);
         player->actor.action_phase++;
     /* fallthrough */
     case FLOOR_EXIT_DONE:

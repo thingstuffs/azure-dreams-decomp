@@ -8,7 +8,8 @@
 
 /* Shows the action frames, clears slot 1's motion ID and active flag, restores state dispatch and creates the item's
  * sprite. */
-void create_player_item_effect(TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
+void create_player_item_effect(TownPlayerRecord *player, struct ObjectPosition *position,
+                               struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(slot_position_action_direction_frames, player, sprite);
     object_index_slots[TOWN_PERSON_PLAYER].motion_id = 0;
     player->sub_callback = forward_state_callback_dispatch;

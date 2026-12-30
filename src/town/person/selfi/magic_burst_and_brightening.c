@@ -11,7 +11,8 @@ void create_object_and_brighten(TownObjectRecord *object, struct ObjectPosition 
 
 /* Clear the motion ID, set the sprite to gray at its previous red level plus 32 capped at 255, then restore its
  * animation and script handler. */
-void reset_object_entry_and_brighten(TownObjectRecord *object, struct ObjectPosition *position, SpriteFrameState *sprite) {
+void reset_object_entry_and_brighten(TownObjectRecord *object, struct ObjectPosition *position,
+                                     SpriteFrameState *sprite) {
     u32 intensity;
 
     set_direction_animations(object, sprite, brighten_object_heading_entries);

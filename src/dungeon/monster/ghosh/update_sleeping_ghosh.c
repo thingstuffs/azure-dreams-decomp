@@ -93,8 +93,8 @@ void update_sleeping_ghosh(ActorRecord *body, ObjectPosition *position, SpriteFr
             }
             if (has_pending_actor_or_turn_action(actor) != 0) {
                 if (move_actor_after_in_turn_order(
-                         actor,
-                         NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                        actor,
+                        NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }

@@ -54,39 +54,38 @@ void update_snow_wave_spell(PlacedEffectSpellBody *spell, ObjectPosition *positi
 
     spell->counter++;
     switch (spell->spell.phase) {
-    case LINE_SPELL_BEGIN:
-        {
-            ActorRecord *player_record;
+    case LINE_SPELL_BEGIN: {
+        ActorRecord *player_record;
 
-            player_record = primary_actor_record;
-            spell->counter = 0; spell->spell.phase++;
-            ((PlayerRecord *)player_record)->trail_sprite_source = NULL;
-            create_random_angle_sprite_effect(NODE_HEADER(spell->spell.caster), spell->spell.context);
-        }
+        player_record = primary_actor_record;
+        spell->counter = 0;
+        spell->spell.phase++;
+        ((PlayerRecord *)player_record)->trail_sprite_source = NULL;
+        create_random_angle_sprite_effect(NODE_HEADER(spell->spell.caster), spell->spell.context);
+    }
     /* fallthrough */
-    case LINE_SPELL_WAIT_RELEASE:
-        {
-            ActorRecord *player_state;
-            ActorRecord *facing_player;
+    case LINE_SPELL_WAIT_RELEASE: {
+        ActorRecord *player_state;
+        ActorRecord *facing_player;
 
-            if ((*spell->spell.context & ACTION_SPELL_RELEASED) == 0) {
-                break;
-            }
-            player_state = primary_actor_record;
-            spell->timer = 10;
-            player_state->action_timer = 8;
-            player_state->action_data.halves.high--;
-            player_state->tail.player.attack_spell_id = spell->spell.spell_id;
-            facing_player = primary_actor_record;
-            spell->angle = facing_player->creature.facing;
-            spell->spell.phase++;
-            if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_PAUSED) {
-                play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-                break;
-            }
-            play_sound_if_enabled(AUDIO_RESUME_CD);
+        if ((*spell->spell.context & ACTION_SPELL_RELEASED) == 0) {
             break;
         }
+        player_state = primary_actor_record;
+        spell->timer = 10;
+        player_state->action_timer = 8;
+        player_state->action_data.halves.high--;
+        player_state->tail.player.attack_spell_id = spell->spell.spell_id;
+        facing_player = primary_actor_record;
+        spell->angle = facing_player->creature.facing;
+        spell->spell.phase++;
+        if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_PAUSED) {
+            play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
+            break;
+        }
+        play_sound_if_enabled(AUDIO_RESUME_CD);
+        break;
+    }
 
     case LINE_SPELL_AIM:
         spell->timer--;
@@ -99,7 +98,8 @@ void update_snow_wave_spell(PlacedEffectSpellBody *spell, ObjectPosition *positi
         position->y.v = view_reference_entity.y.v;
         position->z.v = start_player->creature.ground_height << 16;
         reference_sprite = &reference_tile_object;
-        scanned_actor = scan_actor_along_heading(start_player, reference_sprite->tile_x, reference_sprite->tile_y, start_player->creature.facing, SNOW_WAVE_RANGE_TILES);
+        scanned_actor = scan_actor_along_heading(start_player, reference_sprite->tile_x, reference_sprite->tile_y,
+                                                 start_player->creature.facing, SNOW_WAVE_RANGE_TILES);
         spell->target = scanned_actor;
         if (scanned_actor != NULL) {
             target_pos = NODE_HEADER(scanned_actor)->position;
@@ -124,7 +124,7 @@ void update_snow_wave_spell(PlacedEffectSpellBody *spell, ObjectPosition *positi
                 }
 
                 if (is_position_blocked_or_without_floor(target_pos->x.w.i, target_pos->y.w.i,
-                                    target_pos->z.w.i) != 0) {
+                                                         target_pos->z.w.i) != 0) {
                     ActorRecord *player;
 
                     player = primary_actor_record;
@@ -153,7 +153,8 @@ void update_snow_wave_spell(PlacedEffectSpellBody *spell, ObjectPosition *positi
             break;
         }
         spell->timer = 24;
-        hit_actor = spell->target; spell->spell.phase++;
+        hit_actor = spell->target;
+        spell->spell.phase++;
         if (hit_actor != NULL) {
             func_80025508(spell, NODE_HEADER(hit_actor)->position);
         }
@@ -188,8 +189,9 @@ void update_snow_wave_spell(PlacedEffectSpellBody *spell, ObjectPosition *positi
 
         if (spell->target != NULL) {
             ActorRecord *reset_object;
-            apply_attack_power_and_element_effects(spell->target, 10, spell->spell.variant, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
-                          (spell->angle << 9) + ANGLE_HALF_TURN, spell->spell.caster, 1);
+            apply_attack_power_and_element_effects(spell->target, 10, spell->spell.variant,
+                                                   ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
+                                                   (spell->angle << 9) + ANGLE_HALF_TURN, spell->spell.caster, 1);
             reset_object = spell->target;
             target_sprite = NODE_HEADER(reset_object)->sprite;
 

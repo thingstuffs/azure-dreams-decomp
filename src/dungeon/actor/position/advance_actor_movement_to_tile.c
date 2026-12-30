@@ -31,4 +31,3 @@ void walk_salaman_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFra
         body->height_offset.parts.high = HOVER_HEIGHT;
     }
 }
-

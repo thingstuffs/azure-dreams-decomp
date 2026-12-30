@@ -25,7 +25,8 @@ extern s16 sbs17_choice_position_flags[];
 
 u8 *find_theater_entry_value(struct SceneObjectSet *unused_0, s32 unused_1, s32 lookup_key);
 u8 *resolve_entry_with_override_49(struct SceneObjectSet *set, s32 unused, s32 person_id);
-u8 *update_entry_flags_and_get_response(struct ScenePositionEntry *entries, s16 *required_flags, struct SceneObjectSet *set, s32 selection);
+u8 *update_entry_flags_and_get_response(struct ScenePositionEntry *entries, s16 *required_flags,
+                                        struct SceneObjectSet *set, s32 selection);
 
 /* Placed entry points for update_entry_flags_and_get_response. */
 u8 *func_80018044(ScenePositionEntry *entries, s16 *required_flags, struct SceneObjectSet *set, s32 selection);

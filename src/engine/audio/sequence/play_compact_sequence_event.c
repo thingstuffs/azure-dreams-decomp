@@ -51,8 +51,7 @@ s32 play_compact_sequence_event(SequenceTrack *track) {
     case KDT_NOTE_OFF_NO_WAIT:
         audio_sequence_note_off(track->channel, track->running_status, 0);
         return KDT_CONTINUE;
-    case KDT_TEMPO:
-    {
+    case KDT_TEMPO: {
         u32 track_index;
         s32 next_byte = read_sequence_byte(track);
         u32 track_count;
@@ -65,22 +64,19 @@ s32 play_compact_sequence_event(SequenceTrack *track) {
         }
         return 0 < (operand & KDT_NO_WAIT_BIT);
     }
-    case KDT_PITCH_BEND:
-    {
+    case KDT_PITCH_BEND: {
         s32 next_byte = read_sequence_byte(track);
         operand = next_byte;
         set_channel_control_and_notify(track->channel, 0, next_byte & KDT_VALUE_MASK);
         break;
     }
-    case KDT_PROGRAM:
-    {
+    case KDT_PROGRAM: {
         s32 next_byte = read_sequence_byte(track);
         operand = next_byte;
         set_audio_channel_program(track->channel, next_byte & KDT_VALUE_MASK);
         break;
     }
-    case KDT_CHANNEL:
-    {
+    case KDT_CHANNEL: {
         s32 next_byte = read_sequence_byte(track);
         operand = next_byte;
         track->channel = next_byte & MIDI_CHANNEL_MASK;
@@ -91,11 +87,11 @@ s32 play_compact_sequence_event(SequenceTrack *track) {
         track->track_finished = TRACK_FINISHED;
         break;
     default:
-    default_command:
+default_command:
         next_byte_2 = read_sequence_byte(track);
         operand = next_byte_2;
         audio_dispatch_midi_event(track, (track->channel + MIDI_CONTROL_CHANGE) & 0xFF,
-                      saved_command & KDT_VALUE_MASK, next_byte_2 & KDT_VALUE_MASK);
+                                  saved_command & KDT_VALUE_MASK, next_byte_2 & KDT_VALUE_MASK);
     }
 
     return 0 < (operand & KDT_NO_WAIT_BIT);

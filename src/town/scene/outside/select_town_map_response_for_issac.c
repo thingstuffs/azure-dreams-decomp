@@ -26,7 +26,8 @@ u8 *select_town_map_response_for_issac(SceneObjectSet *set, s32 unused, s32 pers
             set_script_flag_bit(Ftt_fkoya_isaku_scene00_first);
         }
     } else {
-        result = update_entry_flags_and_get_response(town_map_state_dependent_response_entries, scene_dispatch_required_flags, set, person_id);
+        result = update_entry_flags_and_get_response(town_map_state_dependent_response_entries,
+                                                     scene_dispatch_required_flags, set, person_id);
     }
     return result;
 }

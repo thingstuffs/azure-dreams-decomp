@@ -25,7 +25,8 @@ void update_blume_attack(ActorRecord *body, ObjectPosition *position, SpriteFram
             return;
         }
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
-        body->action_timer = 0; body->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         return;
 
     case ACTOR_STAGED_ATTACK_START:
@@ -35,7 +36,8 @@ void update_blume_attack(ActorRecord *body, ObjectPosition *position, SpriteFram
         }
         SELECT_VIEW_FRAMES(sprite, blume_strike_direction_frames, actor->creature.facing);
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
-        body->action_timer = 0; body->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         return;
 
     case ACTOR_STAGED_ATTACK_STRIKE:
@@ -44,7 +46,8 @@ void update_blume_attack(ActorRecord *body, ObjectPosition *position, SpriteFram
             return;
         }
         resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE);
-        body->action_timer = 0; body->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         return;
 
     case ACTOR_STAGED_ATTACK_FINISH:

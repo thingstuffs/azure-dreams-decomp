@@ -58,7 +58,7 @@ void update_player_spun_object(TownObjectRecord *object, ObjectPosition *origin,
 
     if (near_x && ((s16)origin_x_or_player_y_gap < 0x81)) {
         speed_sq = (reference_position->velocity_x.w.i * reference_position->velocity_x.w.i) +
-              (reference_position->velocity_y.w.i * reference_position->velocity_y.w.i);
+                   (reference_position->velocity_y.w.i * reference_position->velocity_y.w.i);
         object->work_66 += (s32)(speed_sq + ((u32)speed_sq >> 31)) >> 1;
     }
 
@@ -70,5 +70,4 @@ void update_player_spun_object(TownObjectRecord *object, ObjectPosition *origin,
     mesh->rotation[2] += angle_step;
     raw_angle = (u16)mesh->rotation[2];
     mesh->rotation[2] = raw_angle & ANGLE_MASK;
-
 }

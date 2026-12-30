@@ -172,7 +172,7 @@ void dispatch_object_renderers(void) {
                 node = registered_draw_objects[slot_index];
                 if (node != NULL) {
                     if (!(node->flags & NODE_SKIP_DRAW)) {
-                        for (i = 0; ; i++) {
+                        for (i = 0;; i++) {
                             if (filtered_render_draw_callbacks[i + COVERED_DRAW_CALLBACK_OFFSET] == callback) {
                                 callback(node + 1, node->position, node->sprite);
                                 break;

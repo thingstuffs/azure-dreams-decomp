@@ -8,7 +8,8 @@
 
 /* Make the target the person's new origin and save it in the spawn entry, relative to the tagged building or map
  * variant, then resume normal dispatch. */
-void save_person_target_as_spawn_position(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void save_person_target_as_spawn_position(TownObjectRecord *object, ObjectPosition *position,
+                                          struct SpriteFrameState *sprite) {
     TownSpawnEntry *spawn_entry;
     TownSpawnEntry *written_entry;
     u32 creation_argument;

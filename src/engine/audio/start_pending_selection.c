@@ -59,7 +59,8 @@ void start_pending_selection(void) {
         set_reverb_depth(reverb_depth, reverb_depth);
     }
     sound_playback_state.sequence_slot = claim_free_sequence_slot(
-        audio_selection_record_pointers[sound_playback_state.bank_index][sound_playback_state.pending_selection], AUDIO_BANK_SEQUENCE);
+        audio_selection_record_pointers[sound_playback_state.bank_index][sound_playback_state.pending_selection],
+        AUDIO_BANK_SEQUENCE);
     sound_playback_state.pending_selection = SOUND_SELECTION_NONE;
     sound_playback_state.flags00 &= ~SOUND_SEQUENCE_PAUSED;
     sound_playback_state.flags04 &= ~SOUND_SEQUENCE_WAITS_FOR_BANK;

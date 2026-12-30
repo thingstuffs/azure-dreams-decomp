@@ -88,7 +88,8 @@ void create_slot_machine_objects(void);
 
 /* Callback entry points. */
 struct PairedIndicators;
-s32 draw_depth_sorted_line_nodes(struct PairedIndicators *indicators, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+s32 draw_depth_sorted_line_nodes(struct PairedIndicators *indicators, struct ObjectPosition *unused_position,
+                                 struct SpriteFrameState *unused_sprite);
 void fade_falling_particle_until_done(void *effect, ObjectPosition *position, SpriteFrameState *sprite);
 struct GymMeshWork;
 struct LitMeshSprite;
@@ -117,14 +118,16 @@ extern s32 casino_field_mesh_ids[];            /* mesh ids of the wheel bet fiel
 struct KeimaPathActor;
 
 struct KeimaPathActor;
-void update_racer_sprite_direction(struct KeimaPathActor *orientation, struct KeimaPathActor *actor, SpriteFrameState *sprite);
+void update_racer_sprite_direction(struct KeimaPathActor *orientation, struct KeimaPathActor *actor,
+                                   SpriteFrameState *sprite);
 
 /* Shared minigame effects, object updates and module loaders. */
 void create_timed_sound(s16 timer);
 void draw_scrolling_column(s16 column, s16 tile_index, s16 scroll_y);
 
 struct TurningMeshBody;
-void update_turning_mesh_and_move_player(struct TurningMeshBody *object, ObjectPosition *position, struct LitMeshSprite *mesh_sprite);
+void update_turning_mesh_and_move_player(struct TurningMeshBody *object, ObjectPosition *position,
+                                         struct LitMeshSprite *mesh_sprite);
 
 void create_tako_projectile(TakoProjectileBody *init_data, s32 pos_y, s32 unused_effect_arg);
 s32 create_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
@@ -142,7 +145,8 @@ void load_casino_module(void);
 void load_minigame_module(void);
 /* The town copy of retire_finished_sprite_effect: it plays the animation once and then removes the node. */
 void retire_finished_town_sprite_effect(void *body, ObjectPosition *position, SpriteFrameState *sprite);
-void update_pool_cleaning_effect(struct EffectPhaseTimer16 *effect, ObjectPosition *motion, SpriteFrameState *effect_sprite);
+void update_pool_cleaning_effect(struct EffectPhaseTimer16 *effect, ObjectPosition *motion,
+                                 SpriteFrameState *effect_sprite);
 
 /* The callers pass four arguments to each of these, but none is used. */
 s32 create_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
@@ -167,20 +171,23 @@ struct KeimaSelectionMenu;
 struct TextGlyphBody;
 struct ObjectPosition;
 struct SpriteFrameState;
-void format_pickup_reward_total(struct TextGlyphBody *text_value, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void format_pickup_reward_total(struct TextGlyphBody *text_value, struct ObjectPosition *unused_position,
+                                struct SpriteFrameState *unused_sprite);
 void update_snowball_target(struct SnowballTargetBody *, ObjectPosition *, SpriteFrameState *);
 struct KeimaExitState;
 void format_race_track_time_text(struct KeimaExitState *);
 void update_keima_view_actor_facing_and_frames(struct KeimaPathActor *, ObjectPosition *, SpriteFrameState *);
 void animate_slot_lever(SlotGaugeBody *, ObjectPosition *, struct LitMeshSprite *);
-void update_slot_pay_line_indicators(struct PairedIndicators *indicators, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void update_slot_pay_line_indicators(struct PairedIndicators *indicators, struct ObjectPosition *unused_position,
+                                     struct SpriteFrameState *unused_sprite);
 struct TakoChildBody;
 void update_tako_target(struct TakoChildBody *, ObjectPosition *, SpriteFrameState *);
 void update_tako_minigame(TakoMinigameState *);
 extern ObjectNodeHeader *race_track_payout_widget;
 
 struct KeimaFadeState;
-void update_timed_color_fade(struct KeimaFadeState *effect, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void update_timed_color_fade(struct KeimaFadeState *effect, struct ObjectPosition *unused_position,
+                             struct SpriteFrameState *unused_sprite);
 extern u8 snowball_target_rebound_frames_a[0x28];
 extern u8 snowball_target_rebound_frames_b[0x68];
 extern u8 snowball_target_terminal_hit_frames[0x40];
@@ -190,7 +197,8 @@ extern u8 snowball_target_finish_frames_b[0x28];
 struct TownCollectionLine;
 
 /* Linked copy of draw_translucent_gradient_line_list. */
-s32 draw_translucent_gradient_line_list(struct TownCollectionLine *, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+s32 draw_translucent_gradient_line_list(struct TownCollectionLine *, struct ObjectPosition *unused_position,
+                                        struct SpriteFrameState *unused_sprite);
 
 extern const u8 slot_machine_empty_interaction_script[];
 void count_down_then_remove_glyph(struct TextGlyphBody *object);

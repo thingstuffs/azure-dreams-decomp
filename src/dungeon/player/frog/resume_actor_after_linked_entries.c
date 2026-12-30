@@ -6,7 +6,8 @@
 
 /* Ready the actors other than the player for the turns, party members first, mark the player as having acted and
  * give control back. */
-void resume_actor_after_linked_entries(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void resume_actor_after_linked_entries(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                       ActorRecord *actor) {
     advance_party_turn_fractions(actor->creature.next_actor_header);
     advance_non_party_turn_fractions(actor->creature.next_actor_header);
     g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;

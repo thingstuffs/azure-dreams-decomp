@@ -54,7 +54,8 @@ typedef struct RadialQuadBody {
 } RadialQuadBody;
 
 void update_rotating_quad_effect(RadialQuadBody *, ObjectPosition *, SpriteFrameState *);
-s32 queue_linked_shaded_quads(RadialQuadBody *, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+s32 queue_linked_shaded_quads(RadialQuadBody *, struct ObjectPosition *unused_position,
+                              struct SpriteFrameState *unused_sprite);
 extern u16 radial_ring_active_effect_count[];
 extern s16 radial_sequence_frame_activity_count;
 extern s16 radial_emitter_ring_ready_flag;
@@ -74,7 +75,8 @@ typedef struct RadialColorEffectBody {
     u16 ticks;
 } RadialColorEffectBody;
 void update_radial_color_effect(RadialColorEffectBody *, ObjectPosition *);
-s32 queue_glow_grid_quads(RadialColorEffectBody *unused_effect, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+s32 queue_glow_grid_quads(RadialColorEffectBody *unused_effect, struct ObjectPosition *unused_position,
+                          struct SpriteFrameState *unused_sprite);
 
 /* World points of the glow grid: rows of sixteen. */
 extern RotatingQuadVertex radial_glow_vertices[];

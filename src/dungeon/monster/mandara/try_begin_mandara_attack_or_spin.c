@@ -30,7 +30,7 @@ s16 try_mandara_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         return MONSTER_ATTACK_DEFERRED;
     }
     neighbor = probe_directional_neighbor(actor, sprite->tile_x,
-                           sprite->tile_y, actor->creature.facing);
+                                          sprite->tile_y, actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
         return MONSTER_ATTACK_REJECTED;
     }

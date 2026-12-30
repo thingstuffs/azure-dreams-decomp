@@ -8,7 +8,8 @@
 #include "dungeon/effect/particle.h"
 
 /* Scale effect channels by remaining lifetime, randomize flags, and mark expiration. */
-void update_flickering_layer_sprite(LayeredSpritePulseBody *effect_data, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void update_flickering_layer_sprite(LayeredSpritePulseBody *effect_data, ObjectPosition *unused_position,
+                                    SpriteFrameState *sprite) {
     s16 selected_channel;
     s32 channel_1_scale;
     s32 channel_2_scale;

@@ -13,10 +13,14 @@
 #include "sdk/libgte_matrix.h"
 
 /* Writes the packed start and end colors into the line primitive. */
-static __inline__ void init_line_colors(GradientLinePacket *line, u32 color0, u32 color1) { line->color0.word = color0; line->color1.word = color1; }
+static __inline__ void init_line_colors(GradientLinePacket *line, u32 color0, u32 color1) {
+    line->color0.word = color0;
+    line->color1.word = color1;
+}
 
 /* Draw depth-sorted gradient lines for the linked nodes. */
-s32 draw_gradient_line_chain(FallingParticleEffectBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
+s32 draw_gradient_line_chain(FallingParticleEffectBody *body, struct ObjectPosition *unused_position,
+                             struct SpriteFrameState *unused_sprite) {
     SVECTOR endpoint;
     s32 projection_param;
     s32 projection_flags;
@@ -40,8 +44,7 @@ s32 draw_gradient_line_chain(FallingParticleEffectBody *body, struct ObjectPosit
         endpoint.vy = body->pos_y.w.i;
         endpoint.vz = body->pos_z.w.i;
         start_depth = RotTransPers(&endpoint, &line->xy0, &projection_param, &projection_flags);
-        mean_depth = (start_depth + RotTransPers(&body->tail, &line->xy1, &projection_param,
-                                                 &projection_flags)) >> 1;
+        mean_depth = (start_depth + RotTransPers(&body->tail, &line->xy1, &projection_param, &projection_flags)) >> 1;
         zero = 0;
         if ((u16)mean_depth < GPU_ORDER_DEPTH_LIMIT) {
             addPrim(&game_work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + mean_depth], line);

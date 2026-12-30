@@ -29,9 +29,11 @@
 extern SpritePartCommand shrinking_arc_sprite_source[1];
 static __inline__ s32 radial_coordinate(s32 center, s32 trig, s16 radius);
 void update_shrinking_arc_effect(RandomAngleSpriteEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
-void * create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosition *source_position);
+void *create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosition *source_position);
 void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *origin, s16 step_index, s16 duration);
-void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePointOrbitBody *shape, ObjectPosition *position, s16 scale_num, s16 scale_den);
+void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePointOrbitBody *shape,
+                                                                          ObjectPosition *position, s16 scale_num,
+                                                                          s16 scale_den);
 void queue_perimeter_vertical_quads(FivePointOrbitBody *effect, ObjectPosition *origin, s16 step_in, s16 duration_in);
 
 void draw_screen_overlay_fade(ScreenOverlayFadeBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);

@@ -10,7 +10,8 @@
 #include "town/map/surface_queries.h"
 
 /* Let the player fall under gravity and, on reaching the surface, land and return to standing. */
-void update_falling_actor_and_handle_ground(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_falling_actor_and_handle_ground(TownPlayerRecord *player, ObjectPosition *position,
+                                            SpriteFrameState *sprite) {
     s16 ground_height;
 
     ground_height = query_capped_surface_height(position, &position_query_scratch);

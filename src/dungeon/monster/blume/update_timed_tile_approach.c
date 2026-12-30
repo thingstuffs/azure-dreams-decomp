@@ -26,7 +26,8 @@ struct SpriteFrameState;
 /* Hops Blume to its tile; when the action timer runs out, spends the step's MP, turns an aware enemy toward the player,
  * unless blind or confused, and checks for a floor trap.
  */
-void update_blume_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_blume_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor) {
     u16 facing_flags[4];
     s32 facing_index;
     u32 entity_flags;
@@ -37,7 +38,8 @@ void update_blume_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
             break;
         }
         sprite->frameTable = blume_hop_direction_frames;
-        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+                       DIRECTION_SHIFT;
         select_sprite_entry(sprite, blume_hop_direction_frames[facing_index & DIRECTION_MASK], 0);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
@@ -60,7 +62,7 @@ void update_blume_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
             y_origin = position->y.w.i - TILE_SIZE / 2;
             position->velocity_x.v = x_velocity;
             position->velocity_y.v = ((tile_origin(sprite->tile_y) - y_origin) << 16) /
-                         body->action_count;
+                                     body->action_count;
             body->action_work.height = -rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES)) << 9;
         }
         body->height_offset.value += body->action_work.height;
@@ -80,7 +82,8 @@ void update_blume_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         sprite->frameTable = blume_landing_direction_frames;
-        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+                       DIRECTION_SHIFT;
         select_sprite_entry(sprite, blume_landing_direction_frames[facing_index & DIRECTION_MASK], 0);
         body->action_phase = ACTOR_HOP_RECOVER;
         break;

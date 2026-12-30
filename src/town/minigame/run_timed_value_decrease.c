@@ -19,7 +19,8 @@ void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition
         if ((s16)owner->stage != KEIMA_RACE_GALLOP) {
             break;
         }
-        sequence->timer = 24; sequence->state++;
+        sequence->timer = 24;
+        sequence->state++;
         break;
 
     case 1:

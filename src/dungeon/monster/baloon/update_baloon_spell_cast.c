@@ -47,7 +47,8 @@ static __inline__ void spawn_baloon_spell_burst(ActorRecord *body, ActorRecord *
 
 /* Starts a targeted spell, settles to ground height, emits forward and surrounding particles, then
  * restores its hover. */
-void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor) {
     ActorAbility *ability;
     s16 is_combined;
     s16 effect_count;
@@ -137,7 +138,7 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *position, Sprit
             }
 
             if (create_actor_spell_effect(actor, ability, is_combined,
-                              &body->action_state_flags) == NULL) {
+                                          &body->action_state_flags) == NULL) {
                 return;
             }
             body->action_phase++;
@@ -183,7 +184,7 @@ void update_baloon_spell_cast(ActorRecord *body, ObjectPosition *position, Sprit
         }
 
         floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                              actor->creature.ground_height - HEIGHT_STEP);
+                                                     actor->creature.ground_height - HEIGHT_STEP);
         if ((body->height_offset.parts.high -
              (s16)(floor_height - actor->creature.ground_height)) != 0) {
             return;

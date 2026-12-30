@@ -23,15 +23,18 @@ struct Position;
 
 void update_gaia_shoot_spell(struct EventState *event);
 struct WarpPhaseEffectBody;
-void spawn_warp_trails_then_flash_sprite(struct WarpPhaseEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+void spawn_warp_trails_then_flash_sprite(struct WarpPhaseEffectBody *body, ObjectPosition *position,
+                                         SpriteFrameState *sprite);
 void *create_warp_phase_effect(ObjectPosition *source_pos, ActorRecord *caster);
 void update_warp_trail_sprite(struct WarpTrailMotion *motion, ObjectPosition *position, SpriteFrameState *sprite);
 void *spawn_nine_warp_trail_sprites(ObjectPosition *origin);
 void update_effect_motion_and_speed(MotionRecord *motion, ObjectPosition *position);
 void spawn_warp_scatter_and_screen_copies(ObjectNodeHeader *parent, s16 direction, s32 color);
-void copy_follower_owner_position_and_color(OwnerPositionedSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+void copy_follower_owner_position_and_color(OwnerPositionedSpriteBody *body, ObjectPosition *position,
+                                            SpriteFrameState *sprite);
 void create_warp_follower_sprite(ObjectNodeHeader *owner, s16 angle);
-void update_warp_projectile_and_water_hits(LinkedWarpProjectileBody *entity, ObjectPosition *position, SpriteFrameState *sprite);
+void update_warp_projectile_and_water_hits(LinkedWarpProjectileBody *entity, ObjectPosition *position,
+                                           SpriteFrameState *sprite);
 void *create_linked_sprite_pieces(s16 x, s16 y, s16 z, s16 heading);
 void advance_animation_index_within_bounds(SpriteFrameState *sprite, s16 *index_step, s32 min_index, s32 max_index);
 void set_effect_gte_matrix(MATRIX *base_matrix, ObjectPosition *position, SpriteFrameState *sprite);
@@ -40,7 +43,8 @@ s32 draw_warp_pieces(MATRIX *frame, ObjectPosition *position, SpriteFrameState *
 void *create_fading_copy_effect(MATRIX *source_frame, ObjectPosition *source_position, SpriteFrameState *source_sprite);
 struct WavingSegmentEffectBody;
 struct SpriteFrameState;
-void animate_waving_point_pair_and_fade(struct WavingSegmentEffectBody *body, ObjectPosition *points, struct SpriteFrameState *sprite);
+void animate_waving_point_pair_and_fade(struct WavingSegmentEffectBody *body, ObjectPosition *points,
+                                        struct SpriteFrameState *sprite);
 void *create_waving_warp_trail_segment(s16 x, s16 y, s16 z, s16 angle);
 #include "dungeon/effect/travel.h"
 void *spawn_warp_trail_sprites(s16 x, s16 y, s16 z, s16 angle, s16 single_sprite);

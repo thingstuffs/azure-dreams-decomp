@@ -12,7 +12,8 @@
 
 /* Darkens Stealth until its animation ends, then takes its node off the draw list and spends 8 MP. It stays unseen
  * until the floor shows its monsters; no other actor becomes visible here. */
-void update_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                              ActorRecord *actor) {
     u8 intensity;
     ObjectNodeHeader *node;
 

@@ -18,7 +18,7 @@
 /* Applies the HP change with a damped recoil and recenters the actor; at zero HP starts the defeat sequence in mode
  * 0, else just resumes its actions. */
 void update_ghosh_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
-    ActorRecord *actor) {
+                         ActorRecord *actor) {
     s32 state;
     s16 timer;
     s16 next_timer;
@@ -58,9 +58,9 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *position, SpriteFram
         timer = timer_bits;
         if (timer >= 11) {
             position->velocity_x.v =
-            dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 20;
+                dir_step_x[FACING_DIRECTION(actor->creature.movement_facing)] << 20;
             position->velocity_y.v =
-            dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 20;
+                dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)] << 20;
             sprite->flags |= SPRITE_ANIM_PAUSED;
             return;
         }
@@ -82,13 +82,15 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *position, SpriteFram
             return;
         }
         timer = 4;
-        body->action_timer = timer; body->action_phase++;
+        body->action_timer = timer;
+        body->action_phase++;
         return;
     case ACTOR_RECOIL_RETURN_GLIDE_BACK:
         timer = body->action_timer;
         if (timer != 0) {
             position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 16) / timer;
-            position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_timer;
+            position->velocity_y.v =
+                (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_timer;
         }
         saved_timer = body->action_timer;
         next_timer = saved_timer - 1;

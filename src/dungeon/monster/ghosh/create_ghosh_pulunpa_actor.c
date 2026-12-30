@@ -46,7 +46,9 @@ void create_ghosh_pulunpa_actor(u16 x, u16 y, s32 z) {
         position->x.w.i -= 16;
         position->y.w.i -= 16;
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-            (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                              (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                                  ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                  : TILE_OTHER_SIDE_COUNT_MASK);
         unlink_entity_node(actor);
         ghosh_pulunpa_node = node;
         *(u32 *)&node->update_callback |= NODE_CALLBACK_RUNS;

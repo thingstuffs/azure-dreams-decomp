@@ -41,8 +41,7 @@ void animate_catalog_two_entry_cursor(CatalogDisplay *obj) {
         }
         break;
 
-    case CATALOG_CURSOR_HIDE:
-    {
+    case CATALOG_CURSOR_HIDE: {
         ItemMenuPartPosition *hidden_cursor = obj->parts[CATALOG_CURSOR_PART]->position;
         hidden_cursor->scale_x = hidden_cursor->scale_y = 0;
         return;

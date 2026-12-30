@@ -68,7 +68,7 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
     if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
         if (actor_flags & ACTOR_CONFUSED) {
             found_target = find_adjacent_actor(actor, sprite->tile_x,
-                sprite->tile_y);
+                                               sprite->tile_y);
             if (found_target != NULL) {
                 neighbor_sprite = NODE_HEADER(found_target)->sprite;
                 actor->creature.facing = get_rounded_facing_and_rounding_flag(
@@ -98,8 +98,9 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
                 SpriteFrameState *target;
 
                 target = &reference_tile_object;
-                direction = (actor->creature.approach_direction +
-                             (primary_actor_record->creature.facing >> DIRECTION_SHIFT)) & DIRECTION_MASK;
+                direction =
+                    (actor->creature.approach_direction + (primary_actor_record->creature.facing >> DIRECTION_SHIFT)) &
+                    DIRECTION_MASK;
                 target_x = target->tile_x +
                            dir_step_x[direction];
                 target_y = target->tile_y +
@@ -110,8 +111,8 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
                     return;
                 }
                 new_angle = get_rounded_facing_and_rounding_flag(sprite->tile_x,
-                    sprite->tile_y,
-                                          target_x, target_y, &body->action_state_flags);
+                                                                 sprite->tile_y,
+                                                                 target_x, target_y, &body->action_state_flags);
                 actor->creature.facing = new_angle;
                 if (check_directional_move_and_terrain(new_angle, sprite, actor, HEIGHT_STEP) <= MOVE_BLOCKED) {
                     actor->creature.facing = get_rounded_facing_and_rounding_flag(
@@ -121,7 +122,8 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
                 }
 
                 if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y,
-                        reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
+                                                              reference_tile_object.tile_x,
+                                                              reference_tile_object.tile_y) != 0) {
                     limit_detour = 1;
                 }
             } else {
@@ -133,12 +135,12 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
             select_actor_route_target(sprite, body->route_room, actor, &body->action_state_flags);
         } else if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
             found_target = probe_directional_neighbor(actor, sprite->tile_x,
-                sprite->tile_y,
-                                  actor->creature.facing);
+                                                      sprite->tile_y,
+                                                      actor->creature.facing);
             if ((found_target != NULL) && (found_target->creature.state_flags & ACTOR_PLAYER_SIDE) &&
                 (get_actor_height_difference(found_target, actor) < PATH_STOP_DROP_LIMIT) &&
-                (check_diagonal_side_height((actor->creature.facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
-                    actor->creature.ground_height - HEIGHT_STEP) != 0)) {
+                (check_diagonal_side_height((actor->creature.facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x,
+                                            sprite->tile_y, actor->creature.ground_height - HEIGHT_STEP) != 0)) {
                 actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                 return;
             }
@@ -148,11 +150,11 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
                     sprite->tile_x, sprite->tile_y,
                     target->tile_x, target->tile_y, &body->action_state_flags);
                 if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y, target->tile_x,
-                    target->tile_y) != 0) {
+                                                              target->tile_y) != 0) {
                     if (get_actor_height_difference(primary_actor_record, actor) < PATH_STOP_DROP_LIMIT) {
-                        if (check_diagonal_side_height((actor->creature.facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x,
-                            sprite->tile_y,
-                                actor->creature.ground_height - HEIGHT_STEP) != 0) {
+                        if (check_diagonal_side_height((actor->creature.facing >> DIRECTION_SHIFT) & 0xFFFF,
+                                                       sprite->tile_x, sprite->tile_y,
+                                                       actor->creature.ground_height - HEIGHT_STEP) != 0) {
                             actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
                             return;
                         }
@@ -187,17 +189,22 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
                 sprite->tile_y;
             actor->creature.movement_queue_state++;
             update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-                          (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                                  (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                                      ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                      : TILE_OTHER_SIDE_COUNT_MASK);
             move_direction = FACING_DIRECTION(actor->creature.facing);
             sprite->tile_x += dir_step_x[move_direction];
             sprite->tile_y += dir_step_y[move_direction];
             set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
-                (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                             (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                                 ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                 : TILE_OTHER_SIDE_COUNT_MASK);
             break;
         }
         if (attempt == 0 &&
             (reference_tile_object.tile_x != sprite->tile_x || reference_tile_object.tile_y != sprite->tile_y) &&
-            move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+            move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) !=
+                0) {
             return;
         }
     }
@@ -216,7 +223,7 @@ void choose_baloon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
         return;
     }
     attempt = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                      actor->creature.ground_height - HEIGHT_STEP);
+                                            actor->creature.ground_height - HEIGHT_STEP);
     if (attempt < TERRAIN_NO_FLOOR) {
         actor->creature.ground_height = attempt;
     }

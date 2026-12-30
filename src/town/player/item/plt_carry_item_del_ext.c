@@ -31,7 +31,8 @@ void plt_carry_item_del_ext(void) {
         do {
             linked_object = player->carried_object;
         } while (0);
-        if (linked_object != NULL && (linked_object->collider.head.mode == COLLIDER_ITEM || linked_object->item.kind == ITEM_KIND_TOWN_ITEM)) {
+        if (linked_object != NULL &&
+            (linked_object->collider.head.mode == COLLIDER_ITEM || linked_object->item.kind == ITEM_KIND_TOWN_ITEM)) {
             saved_object->state_callback = unlink_and_remove_scene_object;
             player->carried_object = NULL;
         }

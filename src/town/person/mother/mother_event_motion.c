@@ -37,16 +37,13 @@ void return_mother_event_to_origin(TownObjectRecord *object, ObjectPosition *pos
         return;
     }
 
-    position->x.w.i +=
-        (object->origin_x -
-         position->x.w.i) / frames_left;
-    position->y.w.i +=
-        (object->origin_y -
-         position->y.w.i) / frames_left;
+    position->x.w.i += (object->origin_x - position->x.w.i) / frames_left;
+    position->y.w.i += (object->origin_y - position->y.w.i) / frames_left;
 }
 
 /* Reset the object callback when the shared countdown expires after a zero check result. */
-void reset_mother_event_callback_on_expiry(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite, s32 check_arg) {
+void reset_mother_event_callback_on_expiry(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite,
+                                           s32 check_arg) {
     if (select_object_setup_path(object, motion, sprite) == 0) {
         if (--mother_event_ticks <= 0) {
             start_mother_event_return(object, motion, sprite);
@@ -126,7 +123,6 @@ void choose_mother_event_direction(TownObjectRecord *entity, ObjectPosition *pos
                 break;
             }
         }
-
     }
 
     set_direction_animations(entity, sprite, mother_event_object_entries);

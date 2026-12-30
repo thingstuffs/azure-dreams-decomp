@@ -15,7 +15,8 @@ static inline struct ViewSlot *view_slot_of_work(void *work) {
 }
 
 /* initialize_three_component_interpolation.c */
-void init_three_component_interpolation(struct CameraInterpolationBody *interpolation, s16 *target, s32 duration, s16 *current_values);
+void init_three_component_interpolation(struct CameraInterpolationBody *interpolation, s16 *target, s32 duration,
+                                        s16 *current_values);
 
 /* move_camera_to_reference_entity.c */
 void move_camera_to_reference_entity(void);

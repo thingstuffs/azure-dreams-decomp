@@ -59,8 +59,8 @@ void handle_sequence_meta_event(SequenceTrack *track, s32 event_type) {
         }
         timing_division = audio_sequence_timing_division;
         if (timing_division != SEQ_QUARTER_STEP_30_PPQN) {
-            if (timing_division < 0x1FU ? timing_division == SEQ_HALF_STEP_24_PPQN : timing_division ==
-                SEQ_HALF_STEP_60_PPQN) {
+            if (timing_division < 0x1FU ? timing_division == SEQ_HALF_STEP_24_PPQN
+                                        : timing_division == SEQ_HALF_STEP_60_PPQN) {
                 scaled_tempo = track->tick_step >> 1;
                 track->tick_step = scaled_tempo;
             }

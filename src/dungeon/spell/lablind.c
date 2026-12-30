@@ -20,7 +20,7 @@
 #include "dungeon/system.h"
 
 void (*const lablind_entry)(AttachedProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = update_lablind_spell;
-const SpriteDirectionSteps interpolation_direction_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
+const SpriteDirectionSteps interpolation_direction_offsets = { { { 32, 0 }, { 32, 32 }, { 0, 32 }, { -32, 32 }, { -32, 0 }, { -32, 65504 }, { 0, 65504 }, { 32, 65504 } } };
 
 #include "dungeon/effect/sprite/directional_entries.h"
 #include "dungeon/effect.h"
@@ -52,7 +52,8 @@ void drift_and_grow_particle(ExpandingParticleBody *body, ObjectPosition *positi
 
    /* Accelerate before moving, enlarge the sprite every tick and animate it every other tick. Remove it on expiry
     * or off screen. */
-void update_accelerating_particle(AcceleratingParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_accelerating_particle(AcceleratingParticleBody *effect, ObjectPosition *position,
+                                  SpriteFrameState *sprite) {
     effect->velocity_x += effect->accel_x;
     effect->velocity_y += effect->accel_y;
     effect->velocity_z += effect->accel_z;
@@ -212,8 +213,9 @@ void emit_particles_and_try_confusion(DirectionalParticleChainBody *effect, Obje
                 s16 random_bonus = (generate_random_value() & 3) + 2;
 
                 duration = (effect->spell_variant >> 2) + random_bonus;
-                confusion_threshold = current_spell_effect_variant == SPELL_VARIANT_MAGIC_BALL ? CONFUSION_ALWAYS :
-                    CONFUSION_SPELL_THRESHOLD;
+                confusion_threshold = current_spell_effect_variant == SPELL_VARIANT_MAGIC_BALL
+                                          ? CONFUSION_ALWAYS
+                                          : CONFUSION_SPELL_THRESHOLD;
                 try_apply_confusion_status(effect->target, confusion_threshold, duration);
             }
         }
@@ -272,34 +274,33 @@ void update_lablind_spell(AttachedProjectileSpellBody *body, ObjectPosition *pos
         body->direction = FACING_DIRECTION(angle);
         body->spell.phase++;
     /* fallthrough */
-    case ATTACHED_MOTION_AT_CASTER:
-        {
-            SpriteFrameState *owner_sprite;
+    case ATTACHED_MOTION_AT_CASTER: {
+        SpriteFrameState *owner_sprite;
 
-            owner_sprite = owner_node->sprite;
+        owner_sprite = owner_node->sprite;
 
-            if ((get_sprite_attachment_vector(owner_sprite->source, owner_sprite, &delta, 0) != NULL) ||
-                (owner_node->sprite->flags & SPRITE_OFFSCREEN)) {
-                position->x.w.i = owner_pos->x.w.i;
-                position->y.w.i = owner_pos->y.w.i;
-                position->z.w.i = owner_pos->z.w.i;
+        if ((get_sprite_attachment_vector(owner_sprite->source, owner_sprite, &delta, 0) != NULL) ||
+            (owner_node->sprite->flags & SPRITE_OFFSCREEN)) {
+            position->x.w.i = owner_pos->x.w.i;
+            position->y.w.i = owner_pos->y.w.i;
+            position->z.w.i = owner_pos->z.w.i;
 
-                if (!(owner_node->sprite->flags & SPRITE_OFFSCREEN)) {
-                    position->x.w.i += delta.vx;
-                    position->y.w.i += delta.vy;
-                    position->z.w.i += delta.vz;
-                } else {
-                    position->z.w.i -= 64;
-                }
-
-                if (body->spell.context[0] & ACTION_SPELL_RELEASED) {
-                    body->timer = 0;
-                    body->spell.phase++;
-                    return;
-                }
+            if (!(owner_node->sprite->flags & SPRITE_OFFSCREEN)) {
+                position->x.w.i += delta.vx;
+                position->y.w.i += delta.vy;
+                position->z.w.i += delta.vz;
+            } else {
+                position->z.w.i -= 64;
             }
-            return;
+
+            if (body->spell.context[0] & ACTION_SPELL_RELEASED) {
+                body->timer = 0;
+                body->spell.phase++;
+                return;
+            }
         }
+        return;
+    }
     case ATTACHED_MOTION_LAUNCH:
         effect_node = alloc_flagged_object_node(NODE_WITH_SPRITE);
 

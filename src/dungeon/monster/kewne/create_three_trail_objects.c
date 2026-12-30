@@ -64,7 +64,7 @@ void create_three_trail_objects(ObjectNodeHeader *parent, s16 *source_facing) {
                 palette_rect.h = 1;
                 palette_rect.w = PALETTE_COLORS;
                 palette_rect.x = 0;
-                palette_rect.y = (u32) (((clut_id & CLUT_Y_MASK) - CLUT_ROWS(1)) & 0xFFFF) >> CLUT_Y_SHIFT;
+                palette_rect.y = (u32)(((clut_id & CLUT_Y_MASK) - CLUT_ROWS(1)) & 0xFFFF) >> CLUT_Y_SHIFT;
                 do {
                     LoadImage(&palette_rect, kewne_palette_colors);
                     next_palette_x = palette_rect.x + PALETTE_COLORS;

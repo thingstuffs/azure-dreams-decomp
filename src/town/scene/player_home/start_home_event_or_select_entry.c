@@ -42,7 +42,8 @@ s32 start_event_or_init_selection(s32 fallback_first, s32 fallback_second) {
     }
 
     if (town_event_state->dispatchState == HOME_DISPATCH_READY) {
-        town_scene_root->services->town_rain_in(indexed_values[town_scene_root->services->get_player_homerank(0)], 0x100);
+        town_scene_root->services->town_rain_in(indexed_values[town_scene_root->services->get_player_homerank(0)],
+                                                0x100);
         town_scene_root->services->town_seq_reserve(TOWN_STREAM_STARTUP, AUDIO_PLAY_SEQUENCE);
         town_scene_root->position->default_script = home_default_script;
 

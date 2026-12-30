@@ -31,10 +31,10 @@ s32 move_item_to_list(ItemMenuInputObject *menu) {
             if (menu->preset == 0 && selected_item->kind == ITEM_KIND_FAMILIAR) {
                 move_status = 3;
             } else {
-                dest_slot = menu->lists[menu->destination_index]
-                    + count_nonzero_entries(menu->lists[menu->destination_index]);
+                dest_slot = menu->lists[menu->destination_index] +
+                            count_nonzero_entries(menu->lists[menu->destination_index]);
                 new_item = find_unused_pool_slot(menu->lists[menu->destination_index],
-                    menu->destination_index, dest_capacity);
+                                                 menu->destination_index, dest_capacity);
                 *new_item = *selected_item;
                 dest_slot[0] = new_item;
                 dest_slot[1] = NULL;

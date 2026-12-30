@@ -12,7 +12,8 @@
 
 /* Applies the pending HP change to Kewne, never leaving it at 0 HP, then plays the recoil and settles Kewne on its
  * tile. */
-void update_kewne_uncached_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_kewne_uncached_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                  ActorRecord *actor) {
     s16 ticks_left;
     s32 min_hp;
     s32 state;

@@ -31,7 +31,8 @@ struct TownPlayerRecord;
 
 /* While carrying, handle drops, Triangle jumps and Cross throws. Check for a directional interaction outside the
  * monster hut before walking or standing. */
-void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPosition *position,
+                                           struct SpriteFrameState *sprite) {
     GameWork *input_state;
     struct SVECTOR **plane_ptr;
     MovingCollider *interaction_ctrl;

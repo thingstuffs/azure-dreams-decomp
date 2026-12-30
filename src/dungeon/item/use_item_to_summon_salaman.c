@@ -26,7 +26,7 @@ struct DroppedObjectMotionBody;
 /* Uses the flame circle item: starts the circle that calls a Salaman. A monster eats it instead, and thrown it
  * attacks. */
 s32 use_item_to_summon_salaman(ActorRecord *actor, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *thrown) {
+                               struct DroppedObjectMotionBody *thrown) {
     SpriteFrameState *sprite;
     s32 result;
 
@@ -49,7 +49,7 @@ s32 use_item_to_summon_salaman(ActorRecord *actor, DungeonItemEntry *item, s16 a
     } else {
         sprite = NODE_HEADER(actor)->sprite;
         if (create_five_point_effect(sprite->tile_x, sprite->tile_y, actor->creature.ground_height,
-            ribbon_sprite_entries, 0x5000, 0x202080, &spawn_salaman_on_player_tile) == NULL) {
+                                     ribbon_sprite_entries, 0x5000, 0x202080, &spawn_salaman_on_player_tile) == NULL) {
             result = 0;
             return result;
         }

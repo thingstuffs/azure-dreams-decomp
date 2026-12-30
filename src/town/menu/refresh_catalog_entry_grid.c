@@ -95,7 +95,6 @@ void refresh_catalog_entry_grid(CatalogDisplay *menu) {
                 menu->parts[sprite_slot++]->handler = NULL;
                 menu->parts[sprite_slot++]->handler = NULL;
             }
-
         }
 
         menu->parts[CATALOG_CURSOR_PART]->position->x = catalog_cursor_column_x[menu->column_index];

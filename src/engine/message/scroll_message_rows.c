@@ -22,11 +22,9 @@ void scroll_message_rows(MessageWindow *window) {
             window->texture_rect.y + window->scroll_offset + message_row_heights[window->spacing] * row + 2);
     }
 
-    fill_vram_rect(
-        window->texture_rect.x + window->x_offset,
-        window->texture_rect.y + window->scroll_offset + message_row_heights[window->spacing] * (window->row_count - 1) + 2,
-        window->width / 4,
-        message_row_heights[window->spacing],
-        0, 0, 0);
+    fill_vram_rect(window->texture_rect.x + window->x_offset,
+                   window->texture_rect.y + window->scroll_offset +
+                       message_row_heights[window->spacing] * (window->row_count - 1) + 2,
+                   window->width / 4, message_row_heights[window->spacing], 0, 0, 0);
     window->message_handler = update_message_window;
 }

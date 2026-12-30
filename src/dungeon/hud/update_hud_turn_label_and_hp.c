@@ -82,7 +82,8 @@ void update_hud_turn_label_and_hp(DungeonMenuSetupBody *transition, MenuDisplayN
                 layout = transition->tables.blocks;
                 label_length = strlen(transition->label_text);
                 layout[HUD_TURN_LABEL_NODE].fields.x = ((3 - (label_length / 2)) * 6) + 164;
-                transition->tables.nodes[HUD_TURN_LABEL_NODE].draw_commands = create_label_glyph_entries(transition->label_text, HUD_TURN_LABEL_STYLE);
+                transition->tables.nodes[HUD_TURN_LABEL_NODE].draw_commands =
+                    create_label_glyph_entries(transition->label_text, HUD_TURN_LABEL_STYLE);
                 if (transition->tables.nodes[HUD_TURN_LABEL_NODE].draw_commands == NULL) {
                     return;
                 }
@@ -124,7 +125,8 @@ void update_hud_turn_label_and_hp(DungeonMenuSetupBody *transition, MenuDisplayN
                 transition->tables.nodes[HUD_TURN_LABEL_NODE].vector->position.rotation_x = ANGLE_HALF_TURN;
                 neutral_shade = COLOR_NEUTRAL_LEVEL;
                 color_reset = node->block;
-                color_reset->fields.color.c.r = color_reset->fields.color.c.g = color_reset->fields.color.c.b = neutral_shade;
+                color_reset->fields.color.c.r = color_reset->fields.color.c.g = color_reset->fields.color.c.b =
+                    neutral_shade;
                 paired_color_reset = transition->tables.nodes[HUD_TURN_LABEL_NODE].block;
                 paired_color_reset->fields.color.c.r = paired_color_reset->fields.color.c.g =
                     paired_color_reset->fields.color.c.b = neutral_shade;

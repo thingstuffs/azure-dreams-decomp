@@ -10,7 +10,8 @@
 struct SpriteFrameState;
 
 // Initializes state and applies a table value selected by the combined indices.
-void begin_manoeva_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_manoeva_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
     body->action_phase = 0;
     body->action_count = 3;

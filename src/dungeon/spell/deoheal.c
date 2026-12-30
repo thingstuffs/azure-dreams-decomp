@@ -17,7 +17,8 @@
 #include "dungeon/monster/flame/strip_piece.h"
 
 #define DEOHEAL_CIRCLE_COORDINATE_COUNT 34
-void (*const deoheal_entry)(RadialTargetSpellBody *state_arg, ObjectPosition *motion_arg, SpriteFrameState *draw_info) = update_deoheal_spell;
+void (*const deoheal_entry)(RadialTargetSpellBody *state_arg, ObjectPosition *motion_arg,
+                            SpriteFrameState *draw_info) = update_deoheal_spell;
 
 /* Unless reflected, heals 8 plus a scaled random amount, a quarter more if bit 2 of the current HP is set; limited
  * to the missing HP, shown and applied. */
@@ -69,7 +70,8 @@ void write_fixed_palette_pixels(void) {
  * Animates the sprite, counts the update in the owner's child_updates and marks itself for removal when the animation
  * is done.
  */
-void animate_sprite_once_counting_for_owner(OwnerCounterSpriteBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void animate_sprite_once_counting_for_owner(OwnerCounterSpriteBody *effect, ObjectPosition *unused_position,
+                                            SpriteFrameState *sprite) {
     effect->owner->child_updates++;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
@@ -116,7 +118,8 @@ ObjectNodeHeader *create_owner_counter_sprite_effect(RadialTargetSpellBody *owne
 
 /* Steps a sprite's height, resets its radial position at the height limit, and restarts its completed
    animation. */
-void update_height_offset_and_placement(RadialHeightSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_height_offset_and_placement(RadialHeightSpriteBody *body, ObjectPosition *position,
+                                        SpriteFrameState *sprite) {
     s32 angle;
     s16 height_offset;
 
@@ -138,7 +141,8 @@ void update_height_offset_and_placement(RadialHeightSpriteBody *body, ObjectPosi
 }
 
 /* Creates a black sprite at a random radial offset, saving its origin and a randomized vertical step. */
-ObjectNodeHeader *create_radial_height_offset_effect(RadialTargetSpellBody *owner, ObjectPosition *origin, s16 height_offset, s16 frame) {
+ObjectNodeHeader *create_radial_height_offset_effect(RadialTargetSpellBody *owner, ObjectPosition *origin,
+                                                     s16 height_offset, s16 frame) {
     RadialHeightSpriteBody *body;
     s32 angle;
     SpriteFrameState *sprite;
@@ -175,7 +179,8 @@ ObjectNodeHeader *create_radial_height_offset_effect(RadialTargetSpellBody *owne
 }
 
 /* Projects 16 shaded line segments from scaled points and queues each visible segment with its draw mode. */
-s32 queue_shaded_line_segments(RadialTargetSpellBody *unused_0, ObjectPosition *origin, SpriteFrameState *unused_sprite, s16 point_scale, s16 plane_z, s32 *points, u8 intensity, s16 color_phase) {
+s32 queue_shaded_line_segments(RadialTargetSpellBody *unused_0, ObjectPosition *origin, SpriteFrameState *unused_sprite,
+                               s16 point_scale, s16 plane_z, s32 *points, u8 intensity, s16 color_phase) {
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     GameWork *work = &g_game_work;
     LINE_G2 *line;
@@ -400,8 +405,9 @@ void update_deoheal_spell(RadialTargetSpellBody *body, ObjectPosition *position,
     /* fallthrough */
     case RADIAL_TARGET_AT_CASTER:
         caster_node = NODE_HEADER(caster);
-        if (get_sprite_attachment_offset(caster_node->sprite->source, caster_node->sprite, &flight_work.offset, 0) == NULL
-            && !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
+        if (get_sprite_attachment_offset(caster_node->sprite->source, caster_node->sprite, &flight_work.offset, 0) ==
+                NULL &&
+            !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
 
@@ -464,13 +470,14 @@ void update_deoheal_spell(RadialTargetSpellBody *body, ObjectPosition *position,
         end_tile_y = tile_y;
 
         while (index < SPELL_ASTRAY_TILE_LIMIT) {
-            if (is_next_tile_blocked_or_without_floor(tile_origin(tile_x), tile_origin(tile_y), caster->creature.ground_height,
-                    body->direction << DIRECTION_SHIFT) != 0) {
+            if (is_next_tile_blocked_or_without_floor(tile_origin(tile_x), tile_origin(tile_y),
+                                                      caster->creature.ground_height,
+                                                      body->direction << DIRECTION_SHIFT) != 0) {
                 break;
             }
             terrain_height = sample_terrain_surface_height(tile_center(tile_x + dir_step_x[body->direction]),
-                tile_center(tile_y + dir_step_y[body->direction]),
-                caster->creature.ground_height - HEIGHT_STEP);
+                                                           tile_center(tile_y + dir_step_y[body->direction]),
+                                                           caster->creature.ground_height - HEIGHT_STEP);
             if (terrain_height > TERRAIN_NO_FLOOR ||
                 (s16)(terrain_height - caster->creature.ground_height) < -SPELL_ASTRAY_MAX_RISE) {
                 break;
@@ -564,8 +571,7 @@ void update_deoheal_spell(RadialTargetSpellBody *body, ObjectPosition *position,
         body->spell.phase++;
         break;
 
-    case RADIAL_TARGET_DIM:
-    {
+    case RADIAL_TARGET_DIM: {
         ObjectNodeHeader *cleanup_effect;
 
         for (index = 9; index >= 0; index--) {
@@ -621,7 +627,6 @@ reset_state:
         body->spell.phase = next_state;
         body->timer = 0;
         body->phase_ticks = 0;
-
     }
     body->child_updates = 0;
 }

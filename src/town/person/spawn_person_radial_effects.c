@@ -36,4 +36,3 @@ void spawn_person_radial_effects(ObjectPosition *origin) {
         } while (effects_spawned < effect_count);
     }
 }
-

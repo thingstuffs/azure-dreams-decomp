@@ -40,7 +40,7 @@ s16 try_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     }
 
     target = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y,
-        actor->creature.facing);
+                                        actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, target) == 0) {
         return KEWNE_ATTACK_NONE;
     }

@@ -23,7 +23,7 @@ struct DroppedObjectMotionBody;
 /* Uses the trap hiding item: hides the floor's traps if the player is in a room. A monster eats it instead, and
  * thrown it attacks. */
 s32 make_floor_traps_invisible(ActorRecord *entity, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *thrown) {
+                               struct DroppedObjectMotionBody *thrown) {
     u8 *empty_message;
     DungeonItemEntry *slot;
     DungeonGlobalStatus *dungeon_status;

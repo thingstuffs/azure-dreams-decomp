@@ -69,13 +69,13 @@ void update_noabreath_spell(TimedSpellBody *spell, ObjectPosition *position, Spr
             return;
         }
         caster->creature.target = scan_actor_along_heading(caster, caster_sprite->tile_x, caster_sprite->tile_y,
-            caster->creature.facing, get_spell_range(SPELL_NOABREATH));
+                                                           caster->creature.facing, get_spell_range(SPELL_NOABREATH));
         if (caster->creature.target == NULL) {
             for (distance = 0; distance < 2; distance++) {
                 i = tile_center(caster_sprite->tile_x + step_x * distance);
                 y = tile_center(caster_sprite->tile_y + step_y * distance);
                 if (check_enabled_neighbor_height((u16)i, (u16)y, sample_terrain_surface_height(i, y, TERRAIN_FROM_TOP),
-                    caster->creature.facing, caster->creature.target) != 0) {
+                                                  caster->creature.facing, caster->creature.target) != 0) {
                     break;
                 }
             }
@@ -146,8 +146,8 @@ void update_noabreath_spell(TimedSpellBody *spell, ObjectPosition *position, Spr
 
     case GROUND_TRAIL_HIT:
         if (caster->creature.target != NULL) {
-            apply_attack_power_and_element_effects(caster->creature.target, 0x10, spell->effect.variant, ACTOR_ELEMENT_WIND,
-                caster->creature.facing, caster, 2);
+            apply_attack_power_and_element_effects(caster->creature.target, 0x10, spell->effect.variant,
+                                                   ACTOR_ELEMENT_WIND, caster->creature.facing, caster, 2);
         }
         spell->ticks_left = 16;
         spell->effect.phase++;
@@ -226,8 +226,7 @@ void update_flickering_effect_vertices(GroundTrailParticle *trail_particle) {
         trail_particle->color.c.b = (((rand() & 15) + 10) << 4) / height_or_index;
     }
 
-    trail_particle->angle = (trail_particle->angle + ((rand() & 0xFF)
-                  - (trail_particle->z.w.i << 2))) & ANGLE_MASK;
+    trail_particle->angle = (trail_particle->angle + ((rand() & 0xFF) - (trail_particle->z.w.i << 2))) & ANGLE_MASK;
 
     if (trail_particle->z.v < (s32)0xFFD00000 || trail_particle->state == GROUND_PART_RETIRE) {
         NODE_MARK_REMOVE(trail_particle);
@@ -276,12 +275,10 @@ void update_flickering_effect_vertices(GroundTrailParticle *trail_particle) {
         transform.destination = trail_particle->vertices;
         transform.rotation.vx = transform.rotation.vy = 0;
         transform.rotation.vz = trail_particle->angle;
-        transform.translation.vx = trail_particle->x.w.i
-        + (rcos(trail_particle->orbit_angle
-            + (trail_particle->z.w.i << 4)) >> 8);
-        transform.translation.vy = trail_particle->y.w.i
-        + (rsin(trail_particle->orbit_angle
-            + (trail_particle->z.w.i << 4)) >> 8);
+        transform.translation.vx =
+            trail_particle->x.w.i + (rcos(trail_particle->orbit_angle + (trail_particle->z.w.i << 4)) >> 8);
+        transform.translation.vy =
+            trail_particle->y.w.i + (rsin(trail_particle->orbit_angle + (trail_particle->z.w.i << 4)) >> 8);
         request = &transform;
         z_offset = (u16)trail_particle->z.w.i;
         translation_z = trail_particle->height + (z_offset << 1);
@@ -305,7 +302,8 @@ void update_flickering_effect_vertices(GroundTrailParticle *trail_particle) {
 }
 
 /* Draw four jittered triangles per linked item into the ordering table. */
-s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item, ObjectPosition *unused_position,
+                                  SpriteFrameState *unused_sprite) {
     struct {
         ScratchPair xy;
         s32 projection;
@@ -342,10 +340,11 @@ s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item, ObjectPositio
                 blend_mode = BLEND_RATE_ADD;
             }
             SetDrawMode(draw_mode, 0, GPU_DITHER_OFF,
-                GetTPage(TEXTURE_4BIT, blend_mode, 0, 0) & 0xFFFF, NULL);
+                        GetTPage(TEXTURE_4BIT, blend_mode, 0, 0) & 0xFFFF, NULL);
 
-            depth_index = RotTransPers(&trail_particle->vertices[point_index],
-                &screen.xy.word, &screen.projection, &screen.projection) - 8;
+            depth_index = RotTransPers(&trail_particle->vertices[point_index], &screen.xy.word, &screen.projection,
+                                       &screen.projection) -
+                          8;
 
             triangle->x0 = screen.xy.parts.x + (rand() & 1) + 1;
             triangle->y0 = screen.xy.parts.y + (rand() & 1) + 1;

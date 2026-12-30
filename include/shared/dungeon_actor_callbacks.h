@@ -7,5 +7,6 @@ struct ActorRecord;
 struct PlayerRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
-void handle_player_input(struct PlayerRecord *player, struct ObjectPosition *motion, struct SpriteFrameState *sprite, struct ActorRecord *actor);
+void handle_player_input(struct PlayerRecord *player, struct ObjectPosition *motion, struct SpriteFrameState *sprite,
+                         struct ActorRecord *actor);
 #endif

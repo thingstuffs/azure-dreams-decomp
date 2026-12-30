@@ -80,8 +80,8 @@ void update_u_boat_motion_and_facing(ActorRecord *body, ObjectPosition *position
         if (body->sprite_direction != view_direction) {
             u8 *facing_frames = sprite->frameTable;
             set_sprite_group_frame(sprite,
-                facing_frames[view_direction],
-                sprite->frame_index);
+                                   facing_frames[view_direction],
+                                   sprite->frame_index);
             body->sprite_direction = view_direction;
         }
 
@@ -130,7 +130,8 @@ void update_u_boat_motion_and_facing(ActorRecord *body, ObjectPosition *position
             body->height_offset.value -= bob_offset;
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                 floor_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                    creature->ground_height - HEIGHT_STEP) - creature->ground_height;
+                                                             creature->ground_height - HEIGHT_STEP) -
+                               creature->ground_height;
                 if (floor_offset < body->height_offset.parts.high) {
                     body->height_offset.parts.high = floor_offset;
                     body->fall_ticks = 0;
@@ -155,7 +156,8 @@ void update_u_boat_motion_and_facing(ActorRecord *body, ObjectPosition *position
             body->height_offset.value -= bob_offset;
             if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                 floor_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                    creature->ground_height - HEIGHT_STEP) - creature->ground_height;
+                                                             creature->ground_height - HEIGHT_STEP) -
+                               creature->ground_height;
                 if (floor_offset < body->height_offset.parts.high) {
                     body->height_offset.parts.high = floor_offset;
                     body->fall_ticks = 0;
@@ -192,7 +194,7 @@ void update_u_boat_motion_and_facing(ActorRecord *body, ObjectPosition *position
 
         creature->state_flags = entity_flags & ~ACTOR_REFRESH_GROUND;
         tile_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-            creature->ground_height - HEIGHT_STEP);
+                                                    creature->ground_height - HEIGHT_STEP);
         if (tile_height < TERRAIN_NO_FLOOR) {
             body->height_offset.parts.high += creature->ground_height - tile_height;
             creature->ground_height = tile_height;
@@ -200,6 +202,6 @@ void update_u_boat_motion_and_facing(ActorRecord *body, ObjectPosition *position
     }
 
     position->z.w.i = creature->ground_height +
-        body->height_offset.parts.high - body->action_work.parts.high;
+                      body->height_offset.parts.high - body->action_work.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

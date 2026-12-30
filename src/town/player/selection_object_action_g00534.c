@@ -38,8 +38,8 @@ s32 is_item_drop_refused_on_map(void) {
 void return_town_player_to_standing(void) {
     ObjectNodeHeader *player_node = &scene_object_list_anchor;
     start_player_standing(NODE_BODY(player_node),
-                  player_node->position,
-                  player_node->sprite);
+                          player_node->position,
+                          player_node->sprite);
 }
 
 /* In phase 3, show a rejection message, carry the selected item or return to standing if allocation fails.
@@ -94,7 +94,8 @@ void check_and_carry_selected_item(void) {
             if (selection.item.kind != ITEM_KIND_FAMILIAR) {
                 if (selection.item.kind == ITEM_KIND_EGG) {
                     capacity_index = get_monster_hut_size_index();
-                    if (find_free_entry_index(GAME_STATE->town_monster_entries, town_record_capacities[capacity_index]) == -1) {
+                    if (find_free_entry_index(GAME_STATE->town_monster_entries,
+                                              town_record_capacities[capacity_index]) == -1) {
                         write_resource_command(town_monster_entries_full_message, SCRIPT_OP_WAIT_BUTTON);
                         set_deferred_dispatch_handler(player, position, sprite);
                         town_player_action_callback = start_player_standing;

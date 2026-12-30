@@ -21,7 +21,8 @@ enum KewneIdlePosePhase {
 
 /* Runs Kewne's part of the idle pose: turns Kewne to a set angle to the view and holds until a button is pressed or
  * the player leaves the pose, then restores Kewne's facing. */
-void update_kewne_idle_pose(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_kewne_idle_pose(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                            ActorRecord *actor) {
     ActorRecord *actor_alias = actor;
     s32 heading;
     GameWork *scene_state = &g_game_work;
@@ -32,7 +33,9 @@ void update_kewne_idle_pose(ActorRecord *body, ObjectPosition *unused_position, 
     case KEWNE_IDLE_POSE_TURN:
         heading = actor_alias->creature.facing & ANGLE_MASK;
         actor_alias->creature.facing = heading;
-        if (((ANGLE_QUARTER_TURN - (((u16)scene_state->view.camera_rotation.parts.viewAngle + ANGLE_STEP / 2) & ANGLE_OCTANT_MASK)) & ANGLE_OCTANT_MASK) != heading) {
+        if (((ANGLE_QUARTER_TURN -
+              (((u16)scene_state->view.camera_rotation.parts.viewAngle + ANGLE_STEP / 2) & ANGLE_OCTANT_MASK)) &
+             ANGLE_OCTANT_MASK) != heading) {
             actor_alias->creature.facing = heading + ANGLE_STEP;
             return;
         }

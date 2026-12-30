@@ -14,5 +14,5 @@ void format_pickup_reward_total(TextGlyphBody *text_value, struct ObjectPosition
     }
 
     format_decimal_field_space_padded(pickup_reward_total[0], strlen(text_value->text) - 1,
-              text_value->text);
+                                      text_value->text);
 }

@@ -14,7 +14,8 @@ void layout_last_row_item(CardDevDialogDisplay *dialog) {
     s32 last_index = card_dev_dialog_layouts[layout + 1] - 1;
 
     if (card_dev_dialog_layouts[layout + 2] != 0) {
-        compute_text_word_bounds(card_layout_text_items[table_index][last_index], dialog->selection, &word_start, &word_length, &chars_before);
+        compute_text_word_bounds(card_layout_text_items[table_index][last_index], dialog->selection, &word_start,
+                                 &word_length, &chars_before);
         configure_card_grid_entry(dialog, word_start, word_length, last_index, chars_before);
     }
 }

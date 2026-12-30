@@ -33,7 +33,7 @@ void update_golem_charge_sprite(CopiedRenderObjectBody *body, ObjectPosition *po
     offset_id = GOLEM_EFFECT_ATTACHMENT;
     source_commands = source_sprite->source;
     if (get_sprite_attachment_offset(source_commands, source_sprite,
-                      &offsets, offset_id) != NULL) {
+                                     &offsets, offset_id) != NULL) {
         position->x.w.i += offsets.vx;
         position->y.w.i += offsets.vy;
         position->z.w.i += offsets.vz;

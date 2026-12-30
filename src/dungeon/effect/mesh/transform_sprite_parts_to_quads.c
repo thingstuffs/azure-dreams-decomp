@@ -38,7 +38,8 @@
 }
 
 /* Transform sprite parts into textured quads, queue visible quads, and invoke part callbacks. */
-void transform_sprite_parts_to_quads(struct CentralChildEffectState *callback_body, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
+void transform_sprite_parts_to_quads(struct CentralChildEffectState *callback_body, ObjectPosition *position,
+                                     SpriteFrameState *sprite, s16 depth_bias) {
     enum { TILE_EFFECT_DEPTH_BIAS = 6 };
     MATRIX current_matrix;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
@@ -91,11 +92,12 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *callback_bo
                 SET_PART_ROWS(scratch, part->offset_y, scratch->uv_v_extent);
             }
 
-            scratch->sort_depth = (RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
-                                                &scratch->vertices[2], &scratch->vertices[3],
-                                                (s32 *)&packet->x0, (s32 *)&packet->x1,
-                                                (s32 *)&packet->x2, (s32 *)&packet->x3,
-                                                &scratch->depth_cue, &scratch->gte_flag) - depth_bias) - TILE_EFFECT_DEPTH_BIAS;
+            scratch->sort_depth =
+                (RotAverage4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
+                             (s32 *)&packet->x0, (s32 *)&packet->x1, (s32 *)&packet->x2, (s32 *)&packet->x3,
+                             &scratch->depth_cue, &scratch->gte_flag) -
+                 depth_bias) -
+                TILE_EFFECT_DEPTH_BIAS;
             if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
                 if (SHADED_PART_ON_SCREEN(packet)) {
                     sprite->flags &= ~SPRITE_OFFSCREEN;
@@ -109,16 +111,16 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *callback_bo
                     } else {
                         packet->tex0.halves.attr = sprite->clut + part->clut;
                     }
-                    packet->tex0.halves.uv = scratch->uv_v_start
-                        + scratch->uv_u_start;
-                    packet->tex1.halves.uv = scratch->uv_v_start
-                        + scratch->uv_u_extent;
-                    packet->tex1.halves.attr = sprite->tpage_abr ?
-                        sprite->tpage_abr + (part->tpage & ~BLEND_MASK) : part->tpage;
-                    packet->tex2.halves.uv = scratch->uv_v_extent
-                        + scratch->uv_u_start;
-                    packet->tex3.halves.uv = scratch->uv_v_extent
-                        + scratch->uv_u_extent;
+                    packet->tex0.halves.uv = scratch->uv_v_start +
+                                             scratch->uv_u_start;
+                    packet->tex1.halves.uv = scratch->uv_v_start +
+                                             scratch->uv_u_extent;
+                    packet->tex1.halves.attr =
+                        sprite->tpage_abr ? sprite->tpage_abr + (part->tpage & ~BLEND_MASK) : part->tpage;
+                    packet->tex2.halves.uv = scratch->uv_v_extent +
+                                             scratch->uv_u_start;
+                    packet->tex3.halves.uv = scratch->uv_v_extent +
+                                             scratch->uv_u_extent;
                     if (packet->x0 > packet->x3) {
                         packet->tex1.bytes.u--;
                         packet->tex3.bytes.u--;
@@ -146,7 +148,7 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *callback_bo
                         packet->color0.c.cd = draw_command;
                     }
                     AddPrim(scratch->ordering_table + scratch->sort_depth,
-                        packet);
+                            packet);
                     packet++;
                 }
             }

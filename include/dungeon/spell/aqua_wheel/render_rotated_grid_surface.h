@@ -16,5 +16,6 @@ static __inline__ s32 from_end(s32 length, s32 position) {
 
 /* Build a textured quad grid for each object in the linked list. */
 
-s32 draw_rotated_grid_surface(DirectionalGridEffectBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+s32 draw_rotated_grid_surface(DirectionalGridEffectBody *body, struct ObjectPosition *unused_position,
+                              struct SpriteFrameState *unused_sprite);
 #endif

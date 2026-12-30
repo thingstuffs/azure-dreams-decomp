@@ -34,7 +34,8 @@ typedef struct PulsingEffectWork {
     s16 brightness;
 } PulsingEffectWork;
 
-void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition *unused_position,
+                                      SpriteFrameState *sprite);
 
 /* After 16 ticks, finish one pending action and remove the timer node. */
 typedef struct TimedStatusObjectBody {

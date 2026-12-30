@@ -11,7 +11,8 @@
 
 /* Start the player's jump with its sound and show a frame for the facing; while carrying something, mark the current
  * animation as ended instead of changing frames. */
-void begin_player_jump(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_player_jump(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                       ActorRecord *actor) {
     body->action_id = PLAYER_STATE_JUMP;
     body->action_phase = 0;
     body->action_callback.handler = NULL;

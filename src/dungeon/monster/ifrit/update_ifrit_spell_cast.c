@@ -51,7 +51,8 @@ enum IfritSpellTimer {
 
 /* Starts a targeted spell with two rows of effects, emits impact particles at the sprite attachment, then
  * restores idle. */
-void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     SVECTOR pos;
     SVECTOR delta;
     s16 combined_cast;
@@ -141,7 +142,8 @@ void update_ifrit_spell_cast(ActorRecord *body, ObjectPosition *position, Sprite
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
                 play_sound_if_enabled(AUDIO_SPELL_CAST);
                 create_two_row_object_group(&pos, (ability->id - 1) % SPELL_ELEMENT_COUNT);
-                body->action_timer = IFRIT_PRE_RELEASE_TIMER; body->action_phase++;
+                body->action_timer = IFRIT_PRE_RELEASE_TIMER;
+                body->action_phase++;
                 return;
             }
             return;

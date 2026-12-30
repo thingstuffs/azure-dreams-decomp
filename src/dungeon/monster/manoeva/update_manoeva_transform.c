@@ -42,7 +42,8 @@ enum ManoevaTransformPhase {
 
 /* Manoeva makes a double that looks like the actor or item on the tile ahead, then fades out and leaves the double
  * in its own place. */
-void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor) {
     ActorRecord *target;
     ObjectNodeHeader *spawned_node;
     ObjectNodeHeader *original_node;
@@ -104,7 +105,7 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
 
         if (body->tail.scratch.manoeva.transform_mode == MANOEVA_COPY_ACTOR_OR_ITEM) {
             target = find_eligible_actor_at_tile_and_height(actor, target_x & 0xFFFF, target_y & 0xFFFF,
-                                   actor->creature.ground_height);
+                                                            actor->creature.ground_height);
             actor->creature.target = target;
             if (target != NULL) {
                 species = target->creature.species;
@@ -112,11 +113,12 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
                     text_end = get_unused_text_buffer();
                     text_buffer = text_end;
                     text_end = append_entity_display_text(actor, text_start = text_buffer);
-                    clear_byte_and_advance(
-                        expand_text_control_codes(dungeon_manoeva_transform_refused_period_message,
-                            append_entity_display_text(target,
-                                write_text_byte_and_advance(SCRIPT_OP_NEW_LINE,
-                                    expand_text_control_codes(manoeva_transform_refused_lead_text, text_end)))));
+                    clear_byte_and_advance(expand_text_control_codes(
+                        dungeon_manoeva_transform_refused_period_message,
+                        append_entity_display_text(
+                            target, write_text_byte_and_advance(
+                                        SCRIPT_OP_NEW_LINE,
+                                        expand_text_control_codes(manoeva_transform_refused_lead_text, text_end)))));
                     display_text_with_fullwidth_adjustment(text_start);
                     play_sound_if_enabled(AUDIO_REFUSED);
                     actor->creature.target = NULL;
@@ -127,7 +129,7 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
         if (body->tail.scratch.manoeva.transform_mode <= MANOEVA_COPY_ITEM_ONLY) {
             if (actor->creature.target == NULL) {
                 item_index = find_floor_item_at_tile_and_height(target_x, target_y,
-                                     actor->creature.ground_height);
+                                                                actor->creature.ground_height);
                 if (item_index >= 0) {
                     /* No actor was taken: the target word holds the floor item's index plus one. */
                     *(s32 *)&actor->creature.target = item_index + 1;

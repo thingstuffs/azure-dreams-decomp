@@ -100,13 +100,15 @@ void old_minigame_unlink_scene_list_node(void *); /* 0x8023FB18 */
 s32 old_minigame_offset_boxes_overlap(void *, void *, void *, void *); /* 0x80240810 */
 /* 0x802430A8 */
 void old_minigame_update_actor_with_interaction_state(struct TownPlayerRecord *player,
-    struct ObjectPosition *position, struct SpriteFrameState *sprite);
+                                                      struct ObjectPosition *position, struct SpriteFrameState *sprite);
 /* 0x80243200 */
 void old_minigame_update_actor_movement_and_interaction(struct TownPlayerRecord *player,
-    struct ObjectPosition *position, struct SpriteFrameState *sprite);
+                                                        struct ObjectPosition *position,
+                                                        struct SpriteFrameState *sprite);
 /* 0x802434B0 */
 void old_minigame_update_actor_position_and_interaction(struct TownPlayerRecord *player,
-    struct ObjectPosition *position, struct SpriteFrameState *sprite);
+                                                        struct ObjectPosition *position,
+                                                        struct SpriteFrameState *sprite);
 /* 0x80243A38 */
 void old_minigame_update_actor_interaction_actions(struct TownPlayerRecord *player, struct ObjectPosition *position,
                                                    struct SpriteFrameState *sprite);

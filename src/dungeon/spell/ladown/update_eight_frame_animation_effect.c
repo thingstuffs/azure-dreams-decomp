@@ -17,9 +17,11 @@ enum MirrorCell {
 };
 
 /* Advances an eight-frame animation and flags expiration when its countdown ends. */
-void update_eight_frame_animation_effect(ParticleCleanupEffectBody *anim_state, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void update_eight_frame_animation_effect(ParticleCleanupEffectBody *anim_state, ObjectPosition *unused_position,
+                                         SpriteFrameState *sprite) {
     s32 frame;
-    particle_update_flag = 1; anim_state->timer--;
+    particle_update_flag = 1;
+    anim_state->timer--;
     sprite->scale_x = ONE * 2;
     sprite->scale_y = ONE * 2;
     if (anim_state->frame_delay == 0) {
@@ -40,19 +42,17 @@ void update_eight_frame_animation_effect(ParticleCleanupEffectBody *anim_state, 
             anim_state->part.rect.u0 -= 96;
             anim_state->part.rect.v0 += 32;
             break;
-        case MIRROR_CELL_BOTTOM_RIGHT:
-            {
-                u16 tex_u;
-                s32 tex_v;
-                tex_u = anim_state->part.rect.u0;
-                tex_v = anim_state->part.rect.v0;
-                anim_state->frame = MIRROR_CELL_TOP_LEFT;
-                tex_u -= 96;
-                tex_v -= 32;
-                anim_state->part.rect.u0 = tex_u;
-                anim_state->part.rect.v0 = tex_v;
-            }
-            break;
+        case MIRROR_CELL_BOTTOM_RIGHT: {
+            u16 tex_u;
+            s32 tex_v;
+            tex_u = anim_state->part.rect.u0;
+            tex_v = anim_state->part.rect.v0;
+            anim_state->frame = MIRROR_CELL_TOP_LEFT;
+            tex_u -= 96;
+            tex_v -= 32;
+            anim_state->part.rect.u0 = tex_u;
+            anim_state->part.rect.v0 = tex_v;
+        } break;
         }
     } else {
         anim_state->frame_delay++;

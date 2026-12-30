@@ -11,7 +11,8 @@ struct TownPlayerRecord;
 
 /* Return the player to standing: clear velocity, select standing frames, set dispatch_state_callback_by_mode and
  * clear player_handler_reset_byte. */
-void stand_player_and_schedule_mode_dispatch(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+void stand_player_and_schedule_mode_dispatch(TownPlayerRecord *player, ObjectPosition *position,
+                                             SpriteFrameState *sprite) {
     clear_object_velocity(position);
     dispatch_selected_entry_if_nonzero(standing_direction_frames, player, sprite);
     player->sub_callback = dispatch_state_callback_by_mode;

@@ -80,8 +80,8 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
     /* fallthrough */
     case PARTICLE_CHAIN_AT_CASTER:
         parent_sprite = parent_node->sprite;
-        if ((get_sprite_attachment_vector(parent_sprite->source, parent_sprite, &offset, 0) != NULL)
-            || (parent_node->sprite->flags & SPRITE_OFFSCREEN)) {
+        if ((get_sprite_attachment_vector(parent_sprite->source, parent_sprite, &offset, 0) != NULL) ||
+            (parent_node->sprite->flags & SPRITE_OFFSCREEN)) {
             position->x.w.i = parent_position->x.w.i;
             position->y.w.i = parent_position->y.w.i;
             position->z.w.i = parent_position->z.w.i;
@@ -188,7 +188,8 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
         FOLLOW_BREATH_PARTICLE(effect, position, node, spawn_position);
         if (effect->phase_timer >= 11) {
 
-            effect->phase_timer = 0; effect->spell.phase++;
+            effect->phase_timer = 0;
+            effect->spell.phase++;
         }
         return;
 
@@ -209,7 +210,5 @@ void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition 
                 particle_effect_active = PARTICLE_ACTIVITY_IDLE;
             }
         }
-
     }
 }
-

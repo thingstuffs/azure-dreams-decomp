@@ -7,6 +7,9 @@
 #include "town/scene/object_slots.h"
 #include "town/person/object.h"
 
-void init_hear_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
-    register_object_slot_with_tables(object, TOWN_PERSON_HEAR, town_slot_60_context_state_handlers, town_slot_60_context_indexed_handlers, town_slot_60_context_animation_tables, town_slot_60_context_descriptor);
+void init_hear_person(TownObjectRecord *object, ObjectPosition *unused_position,
+                      struct SpriteFrameState *unused_sprite) {
+    register_object_slot_with_tables(object, TOWN_PERSON_HEAR, town_slot_60_context_state_handlers,
+                                     town_slot_60_context_indexed_handlers, town_slot_60_context_animation_tables,
+                                     town_slot_60_context_descriptor);
 }

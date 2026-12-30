@@ -37,7 +37,8 @@ static __inline__ void init_ripple_quad(SpriteQuadPacket *poly, u32 colour) {
 /* Draw callback of the patch chain. For every patch it projects a 96-wide quad standing at the patch position,
  * takes the screen box of the four points, has the GPU copy that box to the work page and draws it back over
  * itself as four layers of two-line strips, each shifted sideways by a sine of its row. */
-s32 draw_rippled_screen_strips(GrowingTargetRipple *ripple, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
+s32 draw_rippled_screen_strips(GrowingTargetRipple *ripple, struct ObjectPosition *unused_position,
+                               struct SpriteFrameState *unused_sprite) {
     RECT area;
     SVECTOR buffer[4];
     VertexTransformRequest request;

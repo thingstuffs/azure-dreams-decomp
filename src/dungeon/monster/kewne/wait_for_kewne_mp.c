@@ -25,8 +25,7 @@
 void wait_kewne_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
 
     switch (body->action_phase) {
-    case ACTOR_REST_BEGIN:
-    {
+    case ACTOR_REST_BEGIN: {
         u8 *direction_anims;
 
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -41,8 +40,7 @@ void wait_kewne_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteF
         body->action_phase++;
         return;
     }
-    case ACTOR_REST_WAIT:
-    {
+    case ACTOR_REST_WAIT: {
         u32 entity_flags;
 
         if (actor->creature.mp != 0) {
@@ -94,7 +92,7 @@ void wait_kewne_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteF
         if (has_pending_actor_or_turn_action(actor) != 0) {
 
             if (move_actor_after_in_turn_order(actor,
-                    NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                                               NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }

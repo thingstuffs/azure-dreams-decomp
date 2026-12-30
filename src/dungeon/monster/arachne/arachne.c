@@ -44,7 +44,8 @@
 #include "shared/spell_ids.h"
 
 ActorRecord *(*const arachne_spawn_entry)(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) = spawn_arachne;
-void (*const arachne_update_entry)(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part) = update_arachne_motion_and_facing;
+void (*const arachne_update_entry)(ActorRecord *entity, ObjectPosition *motion,
+                                   SpriteFrameState *part) = update_arachne_motion_and_facing;
 
 /* Creates Arachne at a tile. The low two bits of spawn_flags choose the side: 1 a party member, 2 and 3 on the player's
  * side only. When no flag is set the monster sleeps in half of the cases, unless it resists sleep. */
@@ -152,8 +153,8 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
             if (sprite->frameTable != NULL) {
                 u8 *facing_frames = sprite->frameTable;
                 set_sprite_group_frame(sprite,
-                              facing_frames[direction_copy],
-                              sprite->frame_index);
+                                       facing_frames[direction_copy],
+                                       sprite->frame_index);
             }
             entity->sprite_direction = view_direction;
         }
@@ -193,7 +194,7 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
 
     if (!(entity->action_state_flags & ACTION_NO_LANDING)) {
         ground_height = (sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                               entity_base->creature.ground_height - HEIGHT_STEP));
+                                                       entity_base->creature.ground_height - HEIGHT_STEP));
         if (ground_height < TERRAIN_NO_FLOOR) {
             base_height = entity_base->creature.ground_height;
             if (entity->height_offset.parts.high + base_height < ground_height) {
@@ -214,8 +215,8 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
             if (entity_flags & ACTOR_REFRESH_GROUND) {
                 entity_base->creature.state_flags = entity_flags & ~ACTOR_REFRESH_GROUND;
                 ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
-                    tile_center(sprite->tile_y),
-                    entity_base->creature.ground_height - HEIGHT_STEP);
+                                                              tile_center(sprite->tile_y),
+                                                              entity_base->creature.ground_height - HEIGHT_STEP);
                 entity->height_offset.parts.high +=
                     entity_base->creature.ground_height - ground_height;
                 entity_base->creature.ground_height = ground_height;
@@ -229,12 +230,12 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *posit
 
     position->z.w.i = entity_base->creature.ground_height + entity->height_offset.parts.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
-
 }
 
 /* Selects movement, attacks, and spells from actor status, MP, and its position relative to the player. Stands in
  * the banks of Arachne, Block and Unicorn. */
-void dispatch_monster_actions_without_special_wait_on_level_up(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void dispatch_monster_actions_without_special_wait_on_level_up(ActorRecord *body, ObjectPosition *position,
+                                                               SpriteFrameState *sprite, ActorRecord *actor) {
     u8 *idle_frames;
     u16 facing_flags;
     s16 target_angle;
@@ -357,7 +358,8 @@ void dispatch_monster_actions_without_special_wait_on_level_up(ActorRecord *body
             primary_actor = primary_actor_record;
             actor->creature.facing = target_angle;
             if (primary_actor->action_id == ACTOR_STATE_ATTACK) {
-                begin_actor_spell_action(body, position, sprite, arachne_shoot_direction_frames, dispatch_monster_actions_without_special_wait_on_level_up);
+                begin_actor_spell_action(body, position, sprite, arachne_shoot_direction_frames,
+                                         dispatch_monster_actions_without_special_wait_on_level_up);
                 return;
             }
 
@@ -369,7 +371,8 @@ void dispatch_monster_actions_without_special_wait_on_level_up(ActorRecord *body
         case TURN_ACTION_ABILITY_1:
         case TURN_ACTION_ABILITY_2:
         case TURN_ACTION_ABILITY_3:
-            begin_actor_spell_action(body, position, sprite, arachne_shoot_direction_frames, dispatch_monster_actions_without_special_wait_on_level_up);
+            begin_actor_spell_action(body, position, sprite, arachne_shoot_direction_frames,
+                                     dispatch_monster_actions_without_special_wait_on_level_up);
             return;
 
         default:
@@ -383,7 +386,9 @@ void dispatch_monster_actions_without_special_wait_on_level_up(ActorRecord *body
         if ((room_index < 0) ||
             ((dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM) == 0)) {
             if ((actor_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED)) == 0) {
-                if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
+                if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y,
+                                                              reference_tile_object.tile_x,
+                                                              reference_tile_object.tile_y) != 0) {
                     actor->creature.facing = get_rounded_facing_and_rounding_flag(
                         sprite->tile_x, sprite->tile_y,
                         reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
@@ -407,7 +412,8 @@ void dispatch_monster_actions_without_special_wait_on_level_up(ActorRecord *body
 
 /* Advances one stored path step, updates occupied tiles and facing, and selects the movement animation and
  * delay. */
-void advance_actor_path_script_step(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void advance_actor_path_script_step(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                    ActorRecord *actor) {
     s32 next_x;
     s32 next_y;
     s32 step_count;
@@ -509,7 +515,7 @@ void choose_arachne_move(ActorRecord *body, ObjectPosition *position,
     }
 
     actor_flags = refresh_player_awareness(body, sprite, actor,
-        NOTICE_RANGE_TILES, FORGET_RANGE_TILES);
+                                           NOTICE_RANGE_TILES, FORGET_RANGE_TILES);
 
     /* Confusion looks in all directions. Blindness alone only checks ahead. */
     if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
@@ -598,8 +604,8 @@ void choose_arachne_move(ActorRecord *body, ObjectPosition *position,
     } else if (spend_path_step(body, sprite, actor) == 0) {
         close_path_choice(actor);
     } else {
-        turn_or_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
-            tile_center(sprite->tile_y), actor->creature.ground_height - HEIGHT_STEP);
+        turn_or_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
+                                                       actor->creature.ground_height - HEIGHT_STEP);
         update_path_height(actor, turn_or_height);
     }
 }
@@ -608,7 +614,8 @@ void choose_arachne_move(ActorRecord *body, ObjectPosition *position,
  * Sets ACTOR_STATE_HOP_TO_TILE, clears its phase, and selects a camera-relative eight-way sprite entry
  * from arachne_hop_start_direction_frames.
  */
-void begin_arachne_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_arachne_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     u8 *directionTable;
 
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
@@ -683,12 +690,14 @@ void begin_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteFra
 
 /* Chooses a monster's turn: does a wait or a move itself and returns 0; returns 1 when the caller should now carry
  * out the action. */
-s16 resolve_arachne_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move) {
+s16 resolve_arachne_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite,
+                                s32 force_move) {
     s16 turn_choice;
     s32 result;
     ActorRecord *entity = actor;
 
-    turn_choice = choose_creature_action_unless_blocked(position, sprite, entity, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &entity->route_room);
+    turn_choice = choose_creature_action_unless_blocked(position, sprite, entity, NOTICE_RANGE_TILES,
+                                                        FORGET_RANGE_TILES, &entity->route_room);
     if (turn_choice < 0) return 0;
     if ((s16)force_move != 0) {
         choose_arachne_move(entity, position, sprite, entity);
@@ -744,7 +753,8 @@ void walk_arachne_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFra
 }
 
 /* Arcs to the destination tile, updates landing animation, spends MP, and checks for a floor trap. */
-void update_arachne_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_arachne_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor) {
     u16 facing_flags;
     s32 frames_left;
     s32 actor_flags;
@@ -778,7 +788,7 @@ void update_arachne_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
             current_y = position->y.w.i - TILE_SIZE / 2;
 
             position->velocity_y.v = ((target_y - current_y) << 16) /
-                body->action_timer;
+                                     body->action_timer;
             body->action_work.height += position->velocity_z.v;
             position->velocity_z.v += WORLD_UNITS(4);
         }
@@ -898,7 +908,8 @@ void update_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         position->velocity_z.v = 0;
         SELECT_VIEW_FRAMES(sprite, arachne_move_direction_frames, actor->creature.facing);
         timer = 8;
-        body->action_timer = timer; body->action_phase++;
+        body->action_timer = timer;
+        body->action_phase++;
         return;
     case ARACHNE_ATTACK_STEP_BACK:
         shifted_timer = timer << 16;
@@ -931,7 +942,7 @@ void update_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
                 effect_data->expand_ticks_left = 8;
                 effect_data->ground_delta =
                     sample_terrain_surface_height(tile_origin(sprite->tile_x + dir_x),
-                        tile_origin(sprite->tile_y + dir_y), position->z.w.i - 128) -
+                                                  tile_origin(sprite->tile_y + dir_y), position->z.w.i - 128) -
                     position->z.w.i;
                 effect_data->facing = actor->creature.facing;
             }
@@ -958,12 +969,8 @@ void update_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         body->action_phase = ARACHNE_ATTACK_RETURN;
         return;
     case ARACHNE_ATTACK_RETURN:
-        position->velocity_x.v =
-            ((tile_center(sprite->tile_x) << 16) -
-                  position->x.v) >> 1;
-        position->velocity_y.v =
-            ((tile_center(sprite->tile_y) << 16) -
-                  position->y.v) >> 1;
+        position->velocity_x.v = ((tile_center(sprite->tile_x) << 16) - position->x.v) >> 1;
+        position->velocity_y.v = ((tile_center(sprite->tile_y) << 16) - position->y.v) >> 1;
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) ||
             (body->action_timer <= 0)) {
             position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
@@ -992,7 +999,7 @@ enum {
 /* Arachne starts its 32-tick release hold on a step to frame 4, a loop,
  * animation end or an offscreen update. */
 void update_arachne_spell_cast(ActorRecord *body, ObjectPosition *position,
-                                   SpriteFrameState *sprite, ActorRecord *actor) {
+                               SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {
@@ -1008,7 +1015,7 @@ void update_arachne_spell_cast(ActorRecord *body, ObjectPosition *position,
 
         spend_empty_spell_turn(position, sprite, actor);
         return_from_empty_spell(body, actor,
-            dispatch_monster_actions_without_special_wait_on_level_up);
+                                dispatch_monster_actions_without_special_wait_on_level_up);
         return;
     }
 
@@ -1032,7 +1039,7 @@ void update_arachne_spell_cast(ActorRecord *body, ObjectPosition *position,
             return;
         }
         finish_turn_spending_if_left(body, sprite, actor,
-            dispatch_monster_actions_without_special_wait_on_level_up);
+                                     dispatch_monster_actions_without_special_wait_on_level_up);
         return;
     }
 }
@@ -1252,7 +1259,8 @@ void update_arachne_arrival(ActorRecord *body, ObjectPosition *position, SpriteF
 
 /* Keeps the monster asleep, passing its turns with a 1 in 8 chance to wake near the player, then plays its wake-up
  * frames and resumes its actions. */
-void update_sleeping_arachne(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_sleeping_arachne(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     switch (body->action_phase) {
     case ACTOR_REST_BEGIN:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
@@ -1311,8 +1319,8 @@ void update_sleeping_arachne(ActorRecord *body, ObjectPosition *position, Sprite
             }
 
             if (has_pending_actor_or_turn_action(actor) != 0) {
-                if (move_actor_after_in_turn_order(actor,
-                    NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(
+                        actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
@@ -1327,8 +1335,8 @@ void update_sleeping_arachne(ActorRecord *body, ObjectPosition *position, Sprite
                 origin = &reference_tile_object;
                 room_index = sprite->room_index;
                 if ((((room_index == origin->room_index) &&
-                    (room_index >= 0)) ||
-                    (get_tile_chebyshev_distance(origin, sprite) < WAKE_RANGE_TILES)) &&
+                      (room_index >= 0)) ||
+                     (get_tile_chebyshev_distance(origin, sprite) < WAKE_RANGE_TILES)) &&
                     ((generate_random_value() & SLEEP_WAKE_ROLL_MASK) == 0)) {
                     end_actor_status_effects(actor, STATUS_SLEEP);
                 }
@@ -1372,11 +1380,11 @@ void update_sleeping_arachne(ActorRecord *body, ObjectPosition *position, Sprite
 }
 
 /* Waits for MP recovery while processing actor status, then restores the normal animation and movement. */
-void wait_arachne_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void wait_arachne_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor) {
 
     switch (body->action_phase) {
-    case ACTOR_REST_BEGIN:
-    {
+    case ACTOR_REST_BEGIN: {
         u8 *direction_anims;
 
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -1389,8 +1397,7 @@ void wait_arachne_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
         body->action_phase++;
         return;
     }
-    case ACTOR_REST_WAIT:
-    {
+    case ACTOR_REST_WAIT: {
         u32 entity_flags;
 
         if (actor->creature.mp != 0) {
@@ -1433,7 +1440,7 @@ void wait_arachne_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
         }
         if (has_pending_actor_or_turn_action(actor) != 0) {
             if (move_actor_after_in_turn_order(actor,
-                    NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                                               NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
@@ -1448,8 +1455,7 @@ void wait_arachne_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
         actor->creature.state_flags |= ACTOR_HOVERING;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         body->action_phase++;
-    }
-        break;
+    } break;
     case ACTOR_REST_END:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
 
@@ -1490,7 +1496,8 @@ void update_thrown_arachne(ActorRecord *body, ObjectPosition *position, SpriteFr
  * Runs interpolate_actor_to_terrain_tile and installs dispatch_monster_actions_without_special_wait_on_level_up when it
  * returns nonzero.
  */
-void settle_arachne_on_free_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void settle_arachne_on_free_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                 ActorRecord *actor) {
     if (interpolate_actor_to_terrain_tile(body, position, sprite, actor)) {
         body->action_callback.handler = dispatch_monster_actions_without_special_wait_on_level_up;
     }
@@ -1500,7 +1507,8 @@ void settle_arachne_on_free_tile(ActorRecord *body, ObjectPosition *position, Sp
  * Runs update_actor_random_warp and installs dispatch_monster_actions_without_special_wait_on_level_up when it
  * returns nonzero.
  */
-void update_arachne_random_warp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_arachne_random_warp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor) {
     if (update_actor_random_warp(body, position, sprite, actor)) {
         body->action_callback.handler = dispatch_monster_actions_without_special_wait_on_level_up;
     }
@@ -1557,7 +1565,8 @@ enum ArachneWebLayout {
 };
 
 /* Projects the curved grids of linked effects and queues each line segment whose depth index is in range. */
-s32 build_linked_curved_wireframe_grid(ArachneActionEffectBody *body, ObjectPosition *position, SpriteFrameState *unused_sprite) {
+s32 build_linked_curved_wireframe_grid(ArachneActionEffectBody *body, ObjectPosition *position,
+                                       SpriteFrameState *unused_sprite) {
     ArachneGridFrame frame;
     s32 row_y;
     ArachneActionEffectBody *effect;
@@ -1623,11 +1632,9 @@ grid_loop:
         point->vy = row_y / 8;
         angle = col * (ANGLE_FULL_TURN / ARACHNE_WEB_COLUMNS);
         sin_angle = rsin(angle);
-        point->vx = (sin_angle * rsin(
-            ((point->vy << 16) >> 12) + ANGLE_HALF_TURN)) >> 18;
+        point->vx = (sin_angle * rsin(((point->vy << 16) >> 12) + ANGLE_HALF_TURN)) >> 18;
         cos_angle = rcos(angle);
-        point->vz = (cos_angle * rsin(
-            ((point->vy << 16) >> 12) + ANGLE_HALF_TURN)) >> 18;
+        point->vz = (cos_angle * rsin(((point->vy << 16) >> 12) + ANGLE_HALF_TURN)) >> 18;
         col--;
         if (col >= 0) {
             goto grid_loop;
@@ -1642,7 +1649,8 @@ grid_loop:
         frame.transform.rotation_mode = VERTEX_ROT_X_THEN_Y_THEN_Z;
         transform_rotated_vertices(&frame.transform);
 
-        RotTransPersN(&frame.points[0][0], (DVECTOR *)screen_xy, (u16 *)vertex_depths, discarded_outputs, discarded_outputs, frame.transform.count);
+        RotTransPersN(&frame.points[0][0], (DVECTOR *)screen_xy, (u16 *)vertex_depths, discarded_outputs,
+                      discarded_outputs, frame.transform.count);
         row = ARACHNE_WEB_LAST_ROW_OFFSET;
         vertical_xy_row = screen_xy + ARACHNE_WEB_LAST_ROW_OFFSET;
         vertical_depth_row = vertex_depths + ARACHNE_WEB_LAST_ROW_OFFSET;
@@ -1651,8 +1659,7 @@ grid_loop:
             xy = vertical_xy_row + ARACHNE_WEB_LAST_COLUMN;
             vertex_depth = vertical_depth_row + ARACHNE_WEB_LAST_COLUMN;
             while (col >= 0) {
-                ot_index = (vertex_depth[0] +
-                    vertex_depth[-ARACHNE_WEB_COLUMNS]) >> 3;
+                ot_index = (vertex_depth[0] + vertex_depth[-ARACHNE_WEB_COLUMNS]) >> 3;
                 if ((u32)ot_index < GPU_ORDER_DEPTH_COUNT) {
                     display = display_root->draw_buffer;
                     line = display->packetCursor;
@@ -1672,13 +1679,17 @@ grid_loop:
                     line->xy0 = xy[0];
                     line->xy1 = xy[-ARACHNE_WEB_COLUMNS];
 
-                    line->tag = (line->tag & OT_LENGTH_MASK) |
+                    line->tag =
+                        (line->tag & OT_LENGTH_MASK) |
                         ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & addr_mask);
-                    OT_SETADDR(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE), line, -0x1000000, addr_mask);
+                    OT_SETADDR(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE), line,
+                               -0x1000000, addr_mask);
 
-                    mode_packet->tag = (mode_packet->tag & OT_LENGTH_MASK) |
+                    mode_packet->tag =
+                        (mode_packet->tag & OT_LENGTH_MASK) |
                         ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & addr_mask);
-                    OT_SETADDR(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE), mode_packet, OT_LENGTH_MASK, addr_mask);
+                    OT_SETADDR(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE), mode_packet,
+                               OT_LENGTH_MASK, addr_mask);
                 }
                 xy--;
                 vertex_depth--;
@@ -1700,8 +1711,7 @@ grid_loop:
             ring_depth = ring_depth_row + ARACHNE_WEB_LAST_COLUMN;
             while (col >= 0) {
                 s32 next_col = (col + 1) & ARACHNE_WEB_COLUMN_MASK;
-                ot_index = (ring_depth[0] +
-                    depth_base[next_col]) >> 3;
+                ot_index = (ring_depth[0] + depth_base[next_col]) >> 3;
                 if ((u32)ot_index < GPU_ORDER_DEPTH_COUNT) {
                     display = display_root->draw_buffer;
                     line = display->packetCursor;
@@ -1721,13 +1731,17 @@ grid_loop:
                     line->xy0 = ring_xy[0];
                     line->xy1 = xy_base[next_col];
 
-                    line->tag = (line->tag & OT_LENGTH_MASK) |
+                    line->tag =
+                        (line->tag & OT_LENGTH_MASK) |
                         ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & addr_mask);
-                    OT_SETADDR(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE), line, -0x1000000, addr_mask);
+                    OT_SETADDR(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE), line,
+                               -0x1000000, addr_mask);
 
-                    mode_packet->tag = (mode_packet->tag & OT_LENGTH_MASK) |
+                    mode_packet->tag =
+                        (mode_packet->tag & OT_LENGTH_MASK) |
                         ((*(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE))) & addr_mask);
-                    OT_SETADDR(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE), mode_packet, OT_LENGTH_MASK, addr_mask);
+                    OT_SETADDR(ot_index + (display_root->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE), mode_packet,
+                               OT_LENGTH_MASK, addr_mask);
                 }
                 ring_xy--;
                 ring_depth--;
@@ -1749,7 +1763,8 @@ grid_loop:
 }
 
 /* Draws the visible sprites of the linked chain, all with the same vertical vertex offset. */
-s32 project_arachne_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position, SpriteFrameState *sprite) {
+s32 project_arachne_sprite_chain(MonsterTintTransition *initial_payload, ObjectPosition *position,
+                                 SpriteFrameState *sprite) {
     void *payload = initial_payload;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     ObjectNodeHeader *next_node;
@@ -1772,7 +1787,8 @@ s32 project_arachne_sprite_chain(MonsterTintTransition *initial_payload, ObjectP
 }
 
 /* Transforms line endpoints and queues colored line and drawing-mode packets at the adjusted depth. */
-void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
+void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectPosition *position,
+                                      SpriteFrameState *sprite, s16 depth_bias) {
     GpuContext *draw_context;
     FlatLinePacket *line_packet;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
@@ -1834,10 +1850,10 @@ void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectP
     work_base = &g_game_work;
     scratch->vertices[1].vz = scratch->vertices[3].vz = end_z;
     depth_index = RotAverage4(start_vertex, &scratch->vertices[1],
-                          &scratch->vertices[2], &scratch->vertices[3],
-                          &line_packet->first_xy, &line_packet->second_xy,
-                          &line_packet->first_xy, &line_packet->second_xy,
-                          depth_cue, transform_flags);
+                              &scratch->vertices[2], &scratch->vertices[3],
+                              &line_packet->first_xy, &line_packet->second_xy,
+                              &line_packet->first_xy, &line_packet->second_xy,
+                              depth_cue, transform_flags);
     depth_index = depth_index - depth_bias - 6;
     scratch->ot_index = depth_index;
     render_flags = scratch->render_flags;
@@ -1880,7 +1896,8 @@ void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectP
 }
 
 /* Traverses linked effect nodes and projects each node's line endpoints into render packets. */
-s32 queue_line_packets_for_node_chain(ArachneLineSegmentBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+s32 queue_line_packets_for_node_chain(ArachneLineSegmentBody *body, ObjectPosition *position,
+                                      SpriteFrameState *sprite) {
     ArachneLineSegmentBody *chain_body = body;
     ObjectNodeHeader *next_node;
 
@@ -2101,7 +2118,8 @@ void create_wireframe_sphere_effect(ActorRecord *source, ObjectPosition *spawn_p
 
 /* Puts the monster into the replacement state with no turns left; once the choosing is over and no dungeon activity
  * is pending, clears its handler and counts a pending action. */
-void wait_to_begin_arachne_replacement(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
+void wait_to_begin_arachne_replacement(ActorRecord *body, ObjectPosition *unused_position,
+                                       SpriteFrameState *unused_sprite, ActorRecord *actor) {
     s32 replacement_action = MONSTER_STATE_REPLACEMENT;
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -2119,7 +2137,8 @@ void wait_to_begin_arachne_replacement(ActorRecord *body, ObjectPosition *unused
 }
 
 /* Advances the transition sprite, then restores the view tint to neutral and removes the effect. */
-void update_arachne_overlay_then_restore_tint(MonsterTintTransition *entity, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void update_arachne_overlay_then_restore_tint(MonsterTintTransition *entity, ObjectPosition *unused_position,
+                                              SpriteFrameState *sprite) {
     GameWork *game_work = &g_game_work;
     u16 elapsed_ticks;
 
@@ -2153,7 +2172,7 @@ void update_arachne_overlay_then_restore_tint(MonsterTintTransition *entity, Obj
 /* Load Arachne's transition images, tint the view, play the overlay and replace the actor. load_and_replace_actor
  * always returns NULL here, so the last phases, which would restore the new actor's facing, never run. */
 void update_arachne_replacement(ActorRecord *body, ObjectPosition *position,
-    SpriteFrameState *sprite, ActorRecord *actor) {
+                                SpriteFrameState *sprite, ActorRecord *actor) {
     s16 direction;
     u16 previous_ticks;
     u8 cue_seek_done;
@@ -2215,8 +2234,7 @@ void update_arachne_replacement(ActorRecord *body, ObjectPosition *position,
         game_work->view.tint.parts.b +=
             (target_color->b - game_work->view.tint.parts.b) / body->action_timer;
         return;
-    case ACTOR_REPLACE_CREATE_OVERLAY:
-    {
+    case ACTOR_REPLACE_CREATE_OVERLAY: {
         s16 effect_index;
 
         node = alloc_flagged_object_node(NODE_WITH_SPRITE);
@@ -2237,8 +2255,8 @@ void update_arachne_replacement(ActorRecord *body, ObjectPosition *position,
         if (effect_index < 0) {
             effect_index = rand() % REPLACEMENT_EFFECT_COUNT;
         }
-        select_record_entry_and_value(effect_sprite, dungeon_resource_buffer.image_pack
-            + arachne_transition_effect_offsets[effect_index], 0);
+        select_record_entry_and_value(
+            effect_sprite, dungeon_resource_buffer.image_pack + arachne_transition_effect_offsets[effect_index], 0);
         sprite->flags |= SPRITE_HIDDEN;
         body->action_timer = 0;
         body->action_phase++;
@@ -2263,7 +2281,7 @@ void update_arachne_replacement(ActorRecord *body, ObjectPosition *position,
             return;
         }
         if (create_status_linked_render_effect(position, arachne_transition_sprite_source[0],
-            arachne_sprite_vertex_y_offset, &monster_replacement_complete) == NULL) {
+                                               arachne_sprite_vertex_y_offset, &monster_replacement_complete) == NULL) {
             return;
         }
         body->action_timer = 16;
@@ -2305,7 +2323,8 @@ void update_arachne_replacement(ActorRecord *body, ObjectPosition *position,
  * Runs resolve_actor_floor_trap_once and installs dispatch_monster_actions_without_special_wait_on_level_up when it
  * returns positive.
  */
-void update_arachne_floor_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_arachne_floor_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     if (resolve_actor_floor_trap_once(body, position, sprite, actor) > TRAP_RESULT_PENDING) {
         body->action_callback.handler = dispatch_monster_actions_without_special_wait_on_level_up;
     }

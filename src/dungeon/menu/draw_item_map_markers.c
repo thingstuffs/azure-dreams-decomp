@@ -17,7 +17,7 @@ void draw_item_map_markers(void) {
     while (entry_index < GROUND_ITEM_COUNT) {
         if ((entry_state->kind != ITEM_KIND_NONE) && (entry_state->subtype != 0)) {
             create_map_marker(entry_position->x, entry_position->y, 0x802020,
-                FLOOR_ITEMS_VISIBLE, entry_index);
+                              FLOOR_ITEMS_VISIBLE, entry_index);
         }
         entry_position++;
         entry_index += 1;

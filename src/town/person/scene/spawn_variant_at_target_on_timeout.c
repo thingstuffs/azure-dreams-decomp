@@ -6,7 +6,8 @@
 #include "town/person/object.h"
 
 /* Count down, then create the actor's variant object at its target and apply the normal setup. */
-void spawn_variant_at_target_on_timeout(TownObjectRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
+void spawn_variant_at_target_on_timeout(TownObjectRecord *actor, struct ObjectPosition *position,
+                                        struct SpriteFrameState *sprite) {
     actor->timer--;
     if (actor->timer <= 0) {
         func_800CB73C(actor);

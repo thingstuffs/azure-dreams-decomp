@@ -124,8 +124,8 @@ void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *position, 
     /* fallthrough */
     case MIRRORED_SPELL_AT_CASTER:
         parent_sprite = parent_object->sprite;
-        if (get_sprite_attachment_offset(parent_sprite->source, parent_sprite, &offset, 0) == NULL
-            && !(parent_object->sprite->flags & SPRITE_OFFSCREEN)) {
+        if (get_sprite_attachment_offset(parent_sprite->source, parent_sprite, &offset, 0) == NULL &&
+            !(parent_object->sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
         position->x.w.i = parent_position->x.w.i;
@@ -153,8 +153,8 @@ void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *position, 
         flight_target = parent->creature.target;
         if (flight_target != NULL) {
             target_position = NODE_HEADER(flight_target)->position;
-            effect->target_height = (target_position->z.w.i
-                - (entity_height_offsets[flight_target->creature.species] + 64));
+            effect->target_height = (target_position->z.w.i -
+                                     (entity_height_offsets[flight_target->creature.species] + 64));
             origin = NODE_HEADER(parent)->sprite;
             effect->next_tile_x = origin->tile_x + dir_step_x[effect->direction];
             effect->next_tile_y = origin->tile_y + dir_step_y[effect->direction];
@@ -174,10 +174,8 @@ void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *position, 
             effect->flight_ticks = 32;
         }
         position->velocity_x.v = (direction_steps[effect->direction].x << 16);
-        position->velocity_y.v = (direction_steps[effect->direction].y
-            << 16);
-        position->velocity_z.v = (((effect->target_height << 16)
-            - position->z.v) / effect->flight_ticks);
+        position->velocity_y.v = (direction_steps[effect->direction].y << 16);
+        position->velocity_z.v = (((effect->target_height << 16) - position->z.v) / effect->flight_ticks);
         flight_ticks = effect->flight_ticks;
         effect->timer = 0;
         effect->spell.phase++;
@@ -188,13 +186,14 @@ void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *position, 
     case MIRRORED_SPELL_FLY:
         for (trail_index = 0; trail_index < 4; trail_index++) {
             spawn_jittered_child_effect(NODE_HEADER(effect), effect->direction, 0x2020E0, (rand() & 0xFF) | 0x80,
-                0, 0, 0);
+                                        0, 0, 0);
         }
         turn_ladown_sprite(sprite);
         sprite->color.c.r = ladown_brightness(effect);
         sprite->color.c.g = ladown_brightness(effect);
         sprite->color.c.b = ladown_brightness(effect);
-        if (is_over_floor_gap_without_target(position->x.w.i, position->y.w.i, position->z.w.i, parent->creature.target) != 0) {
+        if (is_over_floor_gap_without_target(position->x.w.i, position->y.w.i, position->z.w.i,
+                                             parent->creature.target) != 0) {
             effect->spell.phase = MIRRORED_SPELL_FINISH;
             effect->timer = 0;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
@@ -208,7 +207,8 @@ void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *position, 
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 impact_target = parent->creature.target;
                 target_sprite = NODE_HEADER(impact_target)->sprite;
-                if (impact_target->creature.species < MONSTER_WALL_OF_FIRE || impact_target->creature.species > MONSTER_ROCK) {
+                if (impact_target->creature.species < MONSTER_WALL_OF_FIRE ||
+                    impact_target->creature.species > MONSTER_ROCK) {
                     target_sprite->flags |= SPRITE_ANIM_PAUSED;
                     parent->creature.target->creature.property_flags |= ACTOR_MOTION_HELD;
                 }
@@ -230,8 +230,7 @@ void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *position, 
         position->z.v += position->velocity_z.v;
         create_owner_linked_mirrored_sprite(&effect->spell, position, sprite);
         return;
-    case MIRRORED_SPELL_CAPTURE:
-    {
+    case MIRRORED_SPELL_CAPTURE: {
         s32 rect_width;
         RECT *rect_start;
         SignedPair16 *destination;
@@ -284,8 +283,7 @@ void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *position, 
             PLACE_LADOWN_CHILD(child_effect, still_pos, parent, target_position);
             still_sprite = still_node->sprite;
             still_sprite->scale_y = still_sprite->scale_x = 0x1004;
-            still_sprite->offset_y = ((0
-                - entity_height_offsets[parent->creature.target->creature.species]) / 2);
+            still_sprite->offset_y = ((0 - entity_height_offsets[parent->creature.target->creature.species]) / 2);
             still_sprite->color.c.r = still_sprite->color.c.g = still_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             child_effect->part = particle_cleanup_still_child_command;
             still_sprite->source = &child_effect->part;
@@ -376,7 +374,7 @@ void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *position, 
         effect->timer++;
         for (impact_particle = 0; impact_particle < 3; impact_particle++) {
             spawn_jittered_child_effect(NODE_HEADER(effect), effect->direction, 0x2020E0, (rand() & 0xFF) | 0x80,
-                0, 0, 0);
+                                        0, 0, 0);
         }
         turn_ladown_sprite(sprite);
         if (effect->timer >= 81) {
@@ -395,9 +393,10 @@ void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *position, 
         if (effect->fade_done == 0) {
             return;
         }
-        halve_actor_attack_unless_reflected(parent->creature.target,
-            current_spell_effect_variant != SPELL_VARIANT_MAGIC_BALL ? effect->spell.variant :
-                SPELL_VARIANT_MAGIC_BALL, parent);
+        halve_actor_attack_unless_reflected(
+            parent->creature.target,
+            current_spell_effect_variant != SPELL_VARIANT_MAGIC_BALL ? effect->spell.variant : SPELL_VARIANT_MAGIC_BALL,
+            parent);
         effect->timer = 0;
         effect->spell.phase++;
         return;

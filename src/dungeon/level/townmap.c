@@ -343,7 +343,6 @@ void handle_town_map_input(TownMapBody *body, ObjectPosition *position, SpriteFr
         selection_id = selection_ids[body->selection];
         town_map_selection = selection_id;
     }
-
 }
 
 /*

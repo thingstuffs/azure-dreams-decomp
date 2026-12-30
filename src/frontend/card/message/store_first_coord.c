@@ -9,8 +9,7 @@
 static __inline__ void store_first_coord(
     CardChoiceDisplayNode *node,
     CardDevDialogDisplay *dialog,
-    u32 column_tripled
-    ) {
+    u32 column_tripled) {
     node->block->fields.x =
         (column_tripled << 1) - (dialog->width / 2) + 162;
 }
@@ -22,7 +21,8 @@ static __inline__ void store_second_coord(CardChoiceDisplayNode *node, CardDevDi
 }
 
 /* Position and size the highlight bar and restyle the word's glyphs in the text row. */
-void configure_card_grid_entry(CardDevDialogDisplay *dialog, s32 byte_offset, s32 glyph_count, s32 row, s32 first_glyph) {
+void configure_card_grid_entry(CardDevDialogDisplay *dialog, s32 byte_offset, s32 glyph_count, s32 row,
+                               s32 first_glyph) {
     u32 column_tripled;
     ColorCommand *highlight_command;
     CardChoiceDisplayNode *record;

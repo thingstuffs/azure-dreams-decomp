@@ -17,7 +17,8 @@
 /* actor_render_callbacks[7] receives the same actor in both body slots. */
 /* Slides a struck actor backwards, then removes it if its HP is 0, else centers it on its tile and hands over to
  * update_manoeva_item_disguise_and_fade. */
-void update_manoeva_item_disguise_recoil(ActorRecord *motion_state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
+void update_manoeva_item_disguise_recoil(ActorRecord *motion_state, ObjectPosition *motion, SpriteFrameState *sprite,
+                                         ActorRecord *entity) {
     s16 initial_delay;
     s16 frames_left;
 

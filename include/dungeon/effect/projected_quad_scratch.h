@@ -16,7 +16,10 @@
  * the quads, the updates turn the halves and the drawers load the words. */
 typedef union ScratchPair {
     s32 word;
-    struct { u16 x; u16 y; } parts;
+    struct {
+        u16 x;
+        u16 y;
+    } parts;
 } ScratchPair;
 
 /* The shaded effect drawers project packed screen points into the packet,

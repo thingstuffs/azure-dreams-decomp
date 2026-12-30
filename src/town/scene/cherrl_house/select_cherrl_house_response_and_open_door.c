@@ -17,5 +17,6 @@ u8 *select_cherrl_house_response_and_open_door(SceneObjectSet *set, s32 unused, 
         (get_script_flag_mask(F_cheriru_first_nadia2) == 0)) {
         return NULL;
     }
-    return update_entry_flags_and_get_response(cherrl_house_name_response_entries, scene_state_required_flags, set, person_id);
+    return update_entry_flags_and_get_response(cherrl_house_name_response_entries, scene_state_required_flags, set,
+                                               person_id);
 }

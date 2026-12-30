@@ -8,7 +8,8 @@
 
 /* Creates the task of a screen change. Mode 1 fades the screen out before handler runs; mode 0 fades it in and lets the
  * nodes run again. */
-ObjectNodeHeader *create_deferred_resource_transition_task(s16 mode, s16 fade_frames, ObjectNodeHeader *(*handler)(), void *resource) {
+ObjectNodeHeader *create_deferred_resource_transition_task(s16 mode, s16 fade_frames, ObjectNodeHeader *(*handler)(),
+                                                           void *resource) {
     ScheduleDeferredResourceTransitionBody *payload;
     ObjectNodeHeader *task;
 

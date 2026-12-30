@@ -143,11 +143,13 @@ void update_earth_shaker_spell(TimedSpellBody *effect, ObjectPosition *position)
             ActorRecord *ring_origin = primary_actor_record;
             target = ring_origin;
             while (target != NULL) {
-                target = find_next_actor_in_room_or_adjacent(reference_tile_object.tile_x, reference_tile_object.tile_y, ring_origin, target);
+                target = find_next_actor_in_room_or_adjacent(reference_tile_object.tile_x, reference_tile_object.tile_y,
+                                                             ring_origin, target);
                 if (target != NULL) {
                     if (!(target->creature.state_flags & ACTOR_PLAYER_SIDE)) {
-                        apply_attack_power_and_element_effects(target, 0x10, effect->effect.variant, ACTOR_ELEMENT_WIND | HIT_NOT_REFLECTED, caster->creature.facing,
-                            caster, 2);
+                        apply_attack_power_and_element_effects(target, 0x10, effect->effect.variant,
+                                                               ACTOR_ELEMENT_WIND | HIT_NOT_REFLECTED,
+                                                               caster->creature.facing, caster, 2);
                     }
                 }
             }
@@ -170,7 +172,8 @@ void update_earth_shaker_spell(TimedSpellBody *effect, ObjectPosition *position)
 
 /* Projects each linked sprite effect and queues a textured quad centred on its screen position into
  * the ordering table.  The chain runs through each header's chain_next link. */
-s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *node, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *node, ObjectPosition *unused_position,
+                                    SpriteFrameState *unused_sprite) {
     SVECTOR world_pos;
     PackedScreenPoint screen_points[2];
     s32 projection_scratch;
@@ -192,8 +195,7 @@ s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *node, ObjectPosit
         world_pos.vz = emitter->z.w.i;
         world_pos.vz -= emitter->size >> 1;
         for (i = 0; i < 2; i++) {
-            depth = RotTransPers(&world_pos, &screen_points[i].word,
-                                 &projection_scratch, &projection_scratch) - 8;
+            depth = RotTransPers(&world_pos, &screen_points[i].word, &projection_scratch, &projection_scratch) - 8;
             world_pos.vz += emitter->size;
         }
 
@@ -266,15 +268,9 @@ void update_player_fragment_emitter(TargetFragmentEmitterBody *effect) {
         approach_sprite = &reference_tile_object;
         approach_target = approach_sprite;
         if (get_sprite_attachment_offset(approach_target->source, approach_target, &attachment_offset, 0) != NULL) {
-            effect->x.v +=
-                ((attachment_offset.vx + view_reference_entity.x.w.i) -
-                 effect->x.w.i) << 14;
-            effect->y.v +=
-                ((attachment_offset.vy + view_reference_entity.y.w.i) -
-                 effect->y.w.i) << 14;
-            effect->z.v +=
-                ((attachment_offset.vz + view_reference_entity.z.w.i) -
-                 effect->z.w.i) << 14;
+            effect->x.v += ((attachment_offset.vx + view_reference_entity.x.w.i) - effect->x.w.i) << 14;
+            effect->y.v += ((attachment_offset.vy + view_reference_entity.y.w.i) - effect->y.w.i) << 14;
+            effect->z.v += ((attachment_offset.vz + view_reference_entity.z.w.i) - effect->z.w.i) << 14;
             effect->z.v -=
                 rsin((effect->frame << 11) / FRAGMENT_APPROACH_END) << 9;
         }
@@ -293,15 +289,9 @@ void update_player_fragment_emitter(TargetFragmentEmitterBody *effect) {
         follow_sprite = &reference_tile_object;
         follow_target = follow_sprite;
         if (get_sprite_attachment_offset(follow_target->source, follow_target, &attachment_offset, 0) != NULL) {
-            effect->x.v +=
-                ((attachment_offset.vx + view_reference_entity.x.w.i) -
-                 effect->x.w.i) << 15;
-            effect->y.v +=
-                ((attachment_offset.vy + view_reference_entity.y.w.i) -
-                 effect->y.w.i) << 15;
-            effect->z.v +=
-                ((attachment_offset.vz + view_reference_entity.z.w.i) -
-                 effect->z.w.i) << 15;
+            effect->x.v += ((attachment_offset.vx + view_reference_entity.x.w.i) - effect->x.w.i) << 15;
+            effect->y.v += ((attachment_offset.vy + view_reference_entity.y.w.i) - effect->y.w.i) << 15;
+            effect->z.v += ((attachment_offset.vz + view_reference_entity.z.w.i) - effect->z.w.i) << 15;
         }
         if (effect->frame >= FRAGMENT_LOOP_END) {
             effect->frame = FRAGMENT_LOOP_FIRST;
@@ -362,7 +352,8 @@ void update_player_fragment_emitter(TargetFragmentEmitterBody *effect) {
 }
 
 /* Marks the owner and removes the sprite after its animation completes. */
-void mark_owner_while_sprite_animates(FragmentSpawningEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void mark_owner_while_sprite_animates(FragmentSpawningEffectBody *effect, ObjectPosition *unused_position,
+                                      SpriteFrameState *sprite) {
     TimedSpellBody *owner = effect->spell;
 
     owner->particle_flags |= SPELL_PART_ALIVE;
@@ -411,7 +402,8 @@ void update_radial_grid_age(RadialGridEffectBody *body) {
 }
 
 /* Draw fading radial grids of shaded quads for the linked effects. */
-s32 draw_fading_radial_effect_grid(RadialGridEffectBody *grid, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+s32 draw_fading_radial_effect_grid(RadialGridEffectBody *grid, ObjectPosition *unused_position,
+                                   SpriteFrameState *unused_sprite) {
     SVECTOR vertex;
     s32 screen_grid[RADIAL_GRID_SIDE][RADIAL_GRID_SIDE];
     s32 cue_or_brightness;
@@ -438,7 +430,7 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *grid, ObjectPosition *u
 
         seed_index = 7;
         seed_color = &shades[7];
-        seed_loop:
+seed_loop:
         shade_2 = rsin((seed_index + effect->age) * 1200);
         shade_2 = (shade_2 >> 7) + 32;
         upper_channels = (shade_2 << 8) + (shade_2 << 16);
@@ -458,7 +450,7 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *grid, ObjectPosition *u
                 vertex.vy = effect->origin_y + row * TILE_SIZE;
                 vertex.vz = effect->origin_z;
                 RotTransPers(&vertex, &screen_grid[column][row],
-                    &cue_or_brightness, &projection_flags);
+                             &cue_or_brightness, &projection_flags);
 
                 vertex.vx -= effect->center_x;
                 vertex.vy -= effect->center_y;

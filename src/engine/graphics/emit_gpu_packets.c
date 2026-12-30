@@ -16,7 +16,8 @@ void *emit_gpu_packets(u32 *ot, SpriteFrameState *sprite, CommandSlot **command_
     packets_left = 1;
     /* Copy the full 12-byte command slot through its common member. */
     descriptor.common = (*command_cursor)->common;
-    *command_cursor = build_tinted_command_packet(&sprite->color, &shared_primitive_color, packet, *command_cursor, &descriptor, &packets_left);
+    *command_cursor = build_tinted_command_packet(&sprite->color, &shared_primitive_color, packet, *command_cursor,
+                                                  &descriptor, &packets_left);
 
     while (--packets_left != -1) {
         addPrim(ot, packet);

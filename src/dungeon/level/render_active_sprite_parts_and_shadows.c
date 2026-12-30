@@ -18,7 +18,8 @@
 #include "sdk/libgte.h"
 
 /* Render active dungeon sprite parts and their ground shadows into the ordering table. */
-s32 draw_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+s32 draw_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPosition *unused_position,
+                                         SpriteFrameState *sprite) {
     MATRIX saved_matrix;
     s32 entry_index;
     MATRIX *rotation_matrix;
@@ -113,9 +114,10 @@ s32 draw_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPositio
                             corner_y += scr->uv_v_extent;
                             scr->vertices[2].vy = scr->vertices[3].vy = corner_y;
                             scr->packet_cursor = quad + 1;
-                            scr->sort_depth = RotAverage4(&scr->vertices[0], &scr->vertices[1], &scr->vertices[2],
-                                &scr->vertices[3], (s32 *)&quad->x0, (s32 *)&quad->x1, (s32 *)&quad->x2, (s32 *)&quad->x3,
-                                &scr->depth_cue, &scr->gte_flag);
+                            scr->sort_depth =
+                                RotAverage4(&scr->vertices[0], &scr->vertices[1], &scr->vertices[2], &scr->vertices[3],
+                                            (s32 *)&quad->x0, (s32 *)&quad->x1, (s32 *)&quad->x2, (s32 *)&quad->x3,
+                                            &scr->depth_cue, &scr->gte_flag);
                             if (scr->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
                                 if (SPRITE_ON_SCREEN(quad->x0, quad->y0) |
                                     SPRITE_ON_SCREEN(quad->x1, quad->y1) |
@@ -153,7 +155,8 @@ s32 draw_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPositio
                     scr->matrix_D0.t[0] = 0;
                     scr->matrix_D0.t[1] = 0;
                     scr->matrix_D0.t[2] = 0;
-                    scr->sort_depth = RotTransPers(&scr->position, &scr->screen_origin.word, &scr->depth_cue, &scr->gte_flag);
+                    scr->sort_depth =
+                        RotTransPers(&scr->position, &scr->screen_origin.word, &scr->depth_cue, &scr->gte_flag);
                     projection_matrix->t[2] = scr->sort_depth * 4;
                     scr->sort_depth -= 4;
                     if (scr->sort_depth >= GPU_ORDER_DEPTH_LIMIT) {
@@ -184,8 +187,10 @@ s32 draw_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPositio
                             scr->vertices[0].vy = scr->vertices[1].vy = sprite_corner_y;
                             sprite_corner_y += scr->uv_v_extent;
                             scr->vertices[2].vy = scr->vertices[3].vy = sprite_corner_y;
-                            RotTransPers4(&scr->vertices[0], &scr->vertices[1], &scr->vertices[2], &scr->vertices[3], &scr->projected_vertices[0].word,
-                                &scr->projected_vertices[1].word, &scr->projected_vertices[2].word, &scr->projected_vertices[3].word, &scr->depth_cue, &scr->gte_flag);
+                            RotTransPers4(&scr->vertices[0], &scr->vertices[1], &scr->vertices[2], &scr->vertices[3],
+                                          &scr->projected_vertices[0].word, &scr->projected_vertices[1].word,
+                                          &scr->projected_vertices[2].word, &scr->projected_vertices[3].word,
+                                          &scr->depth_cue, &scr->gte_flag);
                             quad = scr->packet_cursor;
                             scr->packet_cursor = quad + 1;
                             quad->x0 = scr->projected_vertices[0].point.x + scr->screen_origin.point.x;
@@ -232,15 +237,18 @@ s32 draw_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPositio
 
                                 quad->color.word = sprite->color.word;
                                 quad->color.c.cd = GPU_POLY_FT4;
-                                if ((dungeon_floor_flags & FLOOR_TRAPS_VISIBLE) && (floor_objects[entry_index].flags & TRAP_HIDDEN)) {
+                                if ((dungeon_floor_flags & FLOOR_TRAPS_VISIBLE) &&
+                                    (floor_objects[entry_index].flags & TRAP_HIDDEN)) {
                                     quad->color.c.cd = GPU_POLY_FT4 | GPU_CODE_SEMI_TRANS;
                                 }
                                 AddPrim(scr->ordering_table + scr->sort_depth, quad);
                                 if (!(quad->color.c.cd & GPU_CODE_SEMI_TRANS)) {
                                     SetTransMatrix(&saved_matrix);
                                     SetRotMatrix(&saved_matrix);
-                                    scr->position.vz = sample_terrain_surface_height(scr->position.vx, scr->position.vy, shadow_scale.vz = scr->position.vz - 4);
-                                    scr->sort_depth = RotTransPers(&scr->position, &scr->screen_origin.word, &scr->depth_cue, &scr->gte_flag);
+                                    scr->position.vz = sample_terrain_surface_height(
+                                        scr->position.vx, scr->position.vy, shadow_scale.vz = scr->position.vz - 4);
+                                    scr->sort_depth = RotTransPers(&scr->position, &scr->screen_origin.word,
+                                                                   &scr->depth_cue, &scr->gte_flag);
                                     projection_matrix->t[2] = scr->sort_depth * 4;
                                     scr->sort_depth -= 3;
                                     scr->screen_origin.point.x -= 160;
@@ -264,8 +272,9 @@ s32 draw_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPositio
                                     scr->vertices[0].vx += 6;
                                     scr->vertices[1].vx += 6;
                                     RotTransPers4(&scr->vertices[0], &scr->vertices[1], &scr->vertices[2],
-                                        &scr->vertices[3], &scr->projected_vertices[0].word, &scr->projected_vertices[1].word, &scr->projected_vertices[2].word, &scr->projected_vertices[3].word,
-                                        &scr->depth_cue, &scr->gte_flag);
+                                                  &scr->vertices[3], &scr->projected_vertices[0].word,
+                                                  &scr->projected_vertices[1].word, &scr->projected_vertices[2].word,
+                                                  &scr->projected_vertices[3].word, &scr->depth_cue, &scr->gte_flag);
                                     quad->x0 = scr->projected_vertices[0].point.x + scr->screen_origin.point.x;
                                     quad->y0 = scr->projected_vertices[0].point.y + scr->screen_origin.point.y;
                                     quad->x1 = scr->projected_vertices[1].point.x + scr->screen_origin.point.x;
@@ -278,7 +287,8 @@ s32 draw_active_sprite_parts_and_shadows(ActorRecord *unused_body, ObjectPositio
                                     /* BYTES: Writing the palette separately changes the UV transfer. */
                                     *(s32 *)&quad->u0 = scr->uv_v_start + scr->uv_u_start + SHADOW_CLUT_PACKED;
                                     /* BYTES: Writing the texture page separately changes the UV transfer. */
-                                    *(s32 *)&quad->u1 = scr->uv_v_start + scr->uv_u_extent + ((s16)part_header->tpage << 16);
+                                    *(s32 *)&quad->u1 =
+                                        scr->uv_v_start + scr->uv_u_extent + ((s16)part_header->tpage << 16);
                                     /* BYTES: Separate U and V stores change the texture setup. */
                                     *(s16 *)&quad->u2 = scr->uv_v_extent + scr->uv_u_start;
                                     /* BYTES: Separate U and V stores change the texture setup. */

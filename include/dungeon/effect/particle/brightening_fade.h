@@ -28,7 +28,7 @@ typedef struct BallisticTileFragmentBody {
 struct ObjectPosition;
 struct SpriteFrameState;
 s32 draw_chained_tile_fragments(BallisticTileFragmentBody *payload, struct ObjectPosition *position,
-                            struct SpriteFrameState *sprite);
+                                struct SpriteFrameState *sprite);
 
 extern u8 terrain_effect_height_steps[][8];
 

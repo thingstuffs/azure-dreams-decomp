@@ -4,11 +4,11 @@
 
 #include "common.h"
 
-extern u8 saber_hurt_direction_frames[ ];
+extern u8 saber_hurt_direction_frames[];
 extern u8 saber_reset_direction_frames[];
 extern u8 saber_spell_direction_frames[];
 
-extern u8 saber_defeat_direction_frames[ ];
+extern u8 saber_defeat_direction_frames[];
 
 extern u8 saber_move_direction_frames[];
 

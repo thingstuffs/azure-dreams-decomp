@@ -15,7 +15,8 @@
 #include "engine/graphics/sprite_scratch.h"
 
 /* Project depth-sliced quads and link visible packets into the ordering table. */
-void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias) {
+void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPosition *position,
+                                SpriteFrameState *render_state, s16 depth_bias) {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GameWork *render_context = &g_game_work;
     POLY_F4 *packet;
@@ -69,11 +70,10 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
 
             packet = render_context->draw_buffer->packetCursor;
             render_context->draw_buffer->packetCursor = packet + 1;
-            ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
-                                     &scratch->vertices[2], &scratch->vertices[3],
-                                     (s32 *)&packet->x0, (s32 *)&packet->x1,
-                                     (s32 *)&packet->x2, (s32 *)&packet->x3,
-                                     &scratch->depth_cue, &scratch->gte_flag) - depth_bias - 6;
+            ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2],
+                                   &scratch->vertices[3], (s32 *)&packet->x0, (s32 *)&packet->x1, (s32 *)&packet->x2,
+                                   (s32 *)&packet->x3, &scratch->depth_cue, &scratch->gte_flag) -
+                       depth_bias - 6;
             scratch->ot_index = ot_index;
 
             if ((u32)ot_index < GPU_ORDER_DEPTH_COUNT) {
@@ -109,11 +109,10 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
 
         packet = render_context->draw_buffer->packetCursor;
         render_context->draw_buffer->packetCursor = packet + 1;
-        ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
-                                 &scratch->vertices[2], &scratch->vertices[3],
-                                 (s32 *)&packet->x0, (s32 *)&packet->x1,
-                                 (s32 *)&packet->x2, (s32 *)&packet->x3,
-                                 &scratch->depth_cue, &scratch->gte_flag) - depth_bias - 6;
+        ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2],
+                               &scratch->vertices[3], (s32 *)&packet->x0, (s32 *)&packet->x1, (s32 *)&packet->x2,
+                               (s32 *)&packet->x3, &scratch->depth_cue, &scratch->gte_flag) -
+                   depth_bias - 6;
         scratch->ot_index = ot_index;
 
         if ((u32)ot_index < GPU_ORDER_DEPTH_COUNT) {

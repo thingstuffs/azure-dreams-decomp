@@ -23,7 +23,8 @@
 
 /* Hops Baloon to its tile without gravity and shows the landing pose; when the action timer runs out, centers
  * Baloon, spends the step's MP and checks for a trap. */
-void update_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_baloon_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     u16 facing_flags;
     s32 target_x;
     s32 x_offset;

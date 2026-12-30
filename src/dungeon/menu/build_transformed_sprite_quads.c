@@ -27,7 +27,8 @@ typedef struct ViewportStartPackets {
 } ViewportStartPackets;
 
 /* Build and enqueue transformed sprite quads and restore the drawing area. */
-s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosition *position, SpriteFrameState *sprite) {
+s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosition *position,
+                                   SpriteFrameState *sprite) {
     GameWork *game_work = &g_game_work;
     GpuContext *draw_buffer = game_work->draw_buffer;
     ViewportSpriteQuadScratch *scratch = VIEWPORT_SPRITE_QUAD_SCRATCH;
@@ -52,7 +53,7 @@ s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosit
 
     SetDrawArea(&start->clip, &draw_buffer->draw.clip);
     AddPrim(scratch->ordering_table + position->z.w.i,
-                  &start->clip);
+            &start->clip);
 
     scratch->scale.vx = sprite->scale_x;
     scratch->scale.vy = sprite->scale_y;
@@ -121,14 +122,14 @@ s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosit
         (scratch->tex_height + scratch->tex_v) << SPRITE_UV_COMPONENT_BITS;
     scratch->tex_v <<= SPRITE_UV_COMPONENT_BITS;
 
-    packet_view->clut = sprite->clut
-        + sprite_part->clut;
+    packet_view->clut = sprite->clut +
+                        sprite_part->clut;
     /* BYTES: Write the prepared UV pairs as packed values. */
     (*(u16 *)&packet_view->u0) = scratch->tex_v + scratch->tex_u;
     /* BYTES: Writing the texture page separately changes the UV transfer. */
     (*(s32 *)&packet_view->u1) = scratch->tex_v +
-        scratch->tex_width +
-        ((sprite->tpage_abr | (s16)sprite_part->tpage) << 16);
+                                 scratch->tex_width +
+                                 ((sprite->tpage_abr | (s16)sprite_part->tpage) << 16);
     /* BYTES: Separate U and V stores change the texture setup. */
     (*(u16 *)&packet_view->u2) = scratch->tex_height + scratch->tex_u;
     /* BYTES: Separate U and V stores change the texture setup. */
@@ -148,9 +149,9 @@ s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosit
     copied_quad->tpage |= 0x100;
 
     AddPrim(scratch->ordering_table + position->z.w.i,
-                  sprite_quad);
+            sprite_quad);
     AddPrim(scratch->ordering_table + position->z.w.i,
-                  sprite_quad - 1);
+            sprite_quad - 1);
 
     quad = &packets->shade;
     source_end = copied_quad + 1;
@@ -171,11 +172,11 @@ s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosit
     quad->code |= GPU_CODE_SEMI_TRANS;
 
     AddPrim(scratch->ordering_table + position->z.w.i,
-                  packet_cursor);
+            packet_cursor);
     packet_cursor = &packets->mode;
     SetDrawMode(packet_cursor, 0, GPU_DITHER_OFF, BLEND_SUBTRACT, NULL);
     AddPrim(scratch->ordering_table + position->z.w.i,
-                  packet_cursor);
+            packet_cursor);
 
     rect.x = draw_area->view_x;
     rect.y = draw_area->view_y;
@@ -188,7 +189,7 @@ s32 build_transformed_sprite_quads(MapViewportTransition *draw_area, ObjectPosit
 
     SetDrawArea(packet_cursor, &rect);
     AddPrim(scratch->ordering_table + position->z.w.i,
-                  packet_cursor);
+            packet_cursor);
     packet_cursor = packets + 1;
     PopMatrix();
     game_work->draw_buffer->packetCursor = packet_cursor;

@@ -10,7 +10,8 @@
 #include "dungeon/effect/particle.h"
 
 /* Emit randomized particles at the parent-relative position and expire the emitter when its lifetime ends. */
-void emit_randomized_relative_particles(TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite) {
+void emit_randomized_relative_particles(TimedParticleEmitter *emitter, ObjectPosition *position,
+                                        SpriteFrameState *sprite) {
     s32 particle_index;
     u16 jitter;
     s16 coord;
@@ -22,12 +23,12 @@ void emit_randomized_relative_particles(TimedParticleEmitter *emitter, ObjectPos
     FadingMotionParticleBody *particle_state;
 
     parent = emitter->anchor;
-    position->x.w.i = (parent->position->x.w.i
-        + emitter->offset_x);
-    position->y.w.i = (parent->position->y.w.i
-        + emitter->offset_y);
-    position->z.w.i = (parent->position->z.w.i
-        + emitter->offset_z);
+    position->x.w.i = (parent->position->x.w.i +
+                       emitter->offset_x);
+    position->y.w.i = (parent->position->y.w.i +
+                       emitter->offset_y);
+    position->z.w.i = (parent->position->z.w.i +
+                       emitter->offset_z);
     emitter->age++;
     if (emitter->age < 20) {
         particle_index = 0;

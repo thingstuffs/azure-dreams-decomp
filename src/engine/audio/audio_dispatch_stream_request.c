@@ -19,8 +19,7 @@ int select_audio_mode_attenuation(int mode) {
 void audio_dispatch_stream_request(s32 message) {
     s32 message_type = message & AUDIO_OPERATION_MASK;
     switch (message_type) {
-    case AUDIO_OP_PLAY:
-    {
+    case AUDIO_OP_PLAY: {
         s16 signed_mode;
         int fade_level;
         SoundPlaybackState *status;
@@ -74,7 +73,5 @@ void audio_dispatch_stream_request(s32 message) {
     case AUDIO_OP_RESUME:
         audio_handle_stream_control_event(AUDIO_RESUME_STREAM);
         break;
-
     }
-
 }

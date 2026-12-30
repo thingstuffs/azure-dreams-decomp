@@ -137,8 +137,8 @@ static __inline__ void select_tile_model(MapScanScratch *scan, const u16 *cells)
     if (scan->column < 0) {
         scan->cell_index = scan->row_base + (scan->column & TOWN_REPEAT_MASK);
     } else if (scan->column >= scan->column_mask) {
-        scan->cell_index = scan->row_base + scan->column_mask
-                         + (scan->column & TOWN_REPEAT_MASK) - TOWN_REPEAT_MASK;
+        scan->cell_index = scan->row_base + scan->column_mask +
+                           (scan->column & TOWN_REPEAT_MASK) - TOWN_REPEAT_MASK;
     } else {
         scan->cell_index = scan->row_base + scan->column;
     }
@@ -171,7 +171,7 @@ static __inline__ LitMeshQuadPacket *queue_tile_packet(MapScanScratch *scan, Lit
 
 /* Project a dark tile at ground level. Bias its depth toward the back of the ordering table. */
 static __inline__ void project_tile_backing(MapScanScratch *scan, LitMeshQuadPacket *packet,
-                                           s32 *first_xy, const MapTileTextureCoords *uvs) {
+                                            s32 *first_xy, const MapTileTextureCoords *uvs) {
     scan->v[0].z = scan->v[1].z = scan->v[2].z = scan->v[3].z = 0;
     scan->v[0].xy = scan->min_x.parts.x | (scan->scan_y << 16);
     scan->v[1].xy = (u16)(scan->min_x.parts.x + TILE_SIZE) | (scan->scan_y << 16);
@@ -290,7 +290,7 @@ static __inline__ void store_tile_triangle(ShadedTileScratch *scratch, const Lit
 
 /* Translate three corners to world coordinates and leave their projected winding in clip_area. */
 static __inline__ void project_tile_triangle(ShadedTileScratch *scratch, const LitMeshFace *face,
-                                            const MapVertex *vertices, s32 *first_xy) {
+                                             const MapVertex *vertices, s32 *first_xy) {
     store_tile_triangle(scratch, face, vertices);
 
     gte_ldv3(first_xy, &scratch->scan.v[1], &scratch->scan.v[2]);
@@ -392,7 +392,7 @@ void draw_shaded_map_tiles(void) {
     SetColorMatrix(&render_state->view.color_matrix);
     view = &render_state->view;
     SetFogFar(view->fog_far, view->projection_distance);
-    scratch = (ScratchAddress) { (ShadedTileScratch *)0x1F800000 };
+    scratch = (ScratchAddress){ (ShadedTileScratch *)0x1F800000 };
     SetLightMatrix(&render_state->view.light_matrix);
     outline = build_tile_outline(render_state);
 
@@ -483,11 +483,12 @@ void draw_shaded_map_tiles(void) {
                                  * is level and points up. The test checks for negative normal Z and
                                  * zero fractional bits in X and Y. */
                                 /* BYTES: Separate X and Y tests load two halfwords instead of one word. */
-                                if ((scratch.ptr->scan.depth >= TOWN_FAR_FACE_DEPTH
-                                     && (scratch.ptr->scan.v[0].z << 16) < 0
-                                     && (normals[scratch.ptr->scan.last_normal].vz >= 0
-                                         || (*(s32 *)&normals[scratch.ptr->scan.last_normal].vx & TOWN_NORMAL_XY_FRACTIONS)))
-                                    || (u32)scratch.ptr->scan.depth >= TOWN_TILE_DEPTHS) {
+                                if ((scratch.ptr->scan.depth >= TOWN_FAR_FACE_DEPTH &&
+                                     (scratch.ptr->scan.v[0].z << 16) < 0 &&
+                                     (normals[scratch.ptr->scan.last_normal].vz >= 0 ||
+                                      (*(s32 *)&normals[scratch.ptr->scan.last_normal].vx &
+                                       TOWN_NORMAL_XY_FRACTIONS))) ||
+                                    (u32)scratch.ptr->scan.depth >= TOWN_TILE_DEPTHS) {
                                     break;
                                 }
 
@@ -516,8 +517,8 @@ void draw_shaded_map_tiles(void) {
 
                                     /* Prepending the mode here makes the GPU see it before the flat quad. */
                                     setlen(packet, one); /* GPU_DRAW_TPAGE_LENGTH */
-                                    packet->color.word = TOWN_DRAW_MODE_COMMAND
-                                                       | (scratch.ptr->draw_mode & TOWN_DRAW_MODE_MASK);
+                                    packet->color.word = TOWN_DRAW_MODE_COMMAND |
+                                                         (scratch.ptr->draw_mode & TOWN_DRAW_MODE_MASK);
                                 }
                                 packet = queue_tile_packet(&scratch.ptr->scan, packet);
 
@@ -536,8 +537,8 @@ void draw_shaded_map_tiles(void) {
 
                             /* Back faces with negative normal Z take the single-record path. */
                             if (normals[scratch.ptr->face_attr.parts.x].vz < 0) {
-                                if (scratch.ptr->group_counts == one
-                                    && tile_face_sign(scratch.ptr->face_flags) < 0) {
+                                if (scratch.ptr->group_counts == one &&
+                                    tile_face_sign(scratch.ptr->face_flags) < 0) {
                                     break;
                                 }
                                 polygon++;
@@ -547,8 +548,8 @@ void draw_shaded_map_tiles(void) {
                             /* Other back faces stop on a last flag with a zero skip count.
                              * Otherwise they step by the low nibble, even when it is zero. */
                             group_counts = scratch.ptr->group_counts;
-                            if (!(group_counts & LIT_FACES_BEHIND_MASK)
-                                && tile_face_sign(scratch.ptr->face_flags) < 0) {
+                            if (!(group_counts & LIT_FACES_BEHIND_MASK) &&
+                                tile_face_sign(scratch.ptr->face_flags) < 0) {
                                 break;
                             }
                             polygon += group_counts & LIT_GROUP_COUNT_MASK;
@@ -620,8 +621,8 @@ static __inline__ void *queue_tile_window(MapQuadScratch *scratch, DR_MODE *pack
 }
 
 static __inline__ void start_empty_tile_edge(MapQuadScratch *scratch, s32 i) {
-    if (scratch->edges[i].state == TOWN_EDGE_WAITING
-        && scratch->edges[i].start_y <= scratch->scan_y) {
+    if (scratch->edges[i].state == TOWN_EDGE_WAITING &&
+        scratch->edges[i].start_y <= scratch->scan_y) {
         scratch->edges[i].state = TOWN_EDGE_ACTIVE;
     }
 }
@@ -681,8 +682,8 @@ static __inline__ s32 is_town_cell_empty(MapQuadScratch *scratch, const u16 *cel
     if (scratch->cell_x < 0) {
         scratch->cell_index = scratch->row_base + (scratch->cell_x & TOWN_REPEAT_MASK);
     } else if (scratch->cell_x >= scratch->column_mask) {
-        scratch->cell_index = scratch->row_base + scratch->column_mask
-                           + (scratch->cell_x & TOWN_REPEAT_MASK) - TOWN_REPEAT_MASK;
+        scratch->cell_index = scratch->row_base + scratch->column_mask +
+                              (scratch->cell_x & TOWN_REPEAT_MASK) - TOWN_REPEAT_MASK;
     } else {
         scratch->cell_index = scratch->row_base + scratch->cell_x;
     }

@@ -60,7 +60,8 @@ static __inline__ void finish_naplass_sleep(ActorRecord *body, ActorRecord *acto
 
 /* Naplass sleeps and gains 1 HP a turn. It wakes when the status ends, or by chance with the player near. Hit in its
  * sleep, it wakes and attacks. */
-void update_sleeping_naplass(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_sleeping_naplass(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     s32 state_flags;
     s8 region_id;
     u16 sprite_flags;
@@ -116,8 +117,8 @@ void update_sleeping_naplass(ActorRecord *body, ObjectPosition *position, Sprite
                     begin_actor_out_of_mp(body, position, sprite, actor);
                     return;
                 }
-                body->tail.scratch.naplass.saved_facing = ((actor->creature.movement_facing
-                    + ANGLE_HALF_TURN) & ANGLE_MASK);
+                body->tail.scratch.naplass.saved_facing =
+                    ((actor->creature.movement_facing + ANGLE_HALF_TURN) & ANGLE_MASK);
                 return;
             }
         }
@@ -141,7 +142,8 @@ void update_sleeping_naplass(ActorRecord *body, ObjectPosition *position, Sprite
         if (actor->creature.pending_turn_updates == 0)
             return;
         if (has_pending_actor_or_turn_action(actor) != 0) {
-            if (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0)
+            if (move_actor_after_in_turn_order(actor,
+                                               NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0)
                 return;
         }
         update_actor_status_and_mp(actor);

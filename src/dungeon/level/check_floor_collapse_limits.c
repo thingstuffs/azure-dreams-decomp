@@ -14,10 +14,10 @@ enum FloorCollapseLimit {
 
 /* Sets flag 0x400000 once when the blocking flag is clear and either threshold is met. */
 s16 check_floor_collapse_limits(void) {
-    if (!(dungeon_floor_flags & FLOOR_NO_SPAWNS)
-        && (dungeon_player_actor->floor_turns > FLOOR_COLLAPSE_TURN_LIMIT ||
-            GAME_STATE->log.head.write_index > FLOOR_COLLAPSE_LOG_LIMIT)
-        && !(dungeon_floor_flags & FLOOR_COLLAPSE_TRIGGERED)) {
+    if (!(dungeon_floor_flags & FLOOR_NO_SPAWNS) &&
+        (dungeon_player_actor->floor_turns > FLOOR_COLLAPSE_TURN_LIMIT ||
+         GAME_STATE->log.head.write_index > FLOOR_COLLAPSE_LOG_LIMIT) &&
+        !(dungeon_floor_flags & FLOOR_COLLAPSE_TRIGGERED)) {
         dungeon_floor_flags |= FLOOR_COLLAPSE_TRIGGERED;
         return 1;
     }

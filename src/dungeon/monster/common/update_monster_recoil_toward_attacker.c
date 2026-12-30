@@ -13,7 +13,8 @@
 
 /* The monster takes a hit: applies the HP change, makes it slide and returns it to its tile, or starts its defeat at
  * zero HP. */
-void update_monster_recoil_toward_attacker(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_monster_recoil_toward_attacker(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                           ActorRecord *actor) {
     s16 timer;
     ObjectNodeHeader *owner_node;
 
@@ -90,7 +91,7 @@ void update_monster_recoil_toward_attacker(ActorRecord *body, ObjectPosition *po
 
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x,
-            sprite->tile_y);
+                                       sprite->tile_y);
 
         owner_node = g_dungeon_status.pending_display_owner;
         if (owner_node == NODE_HEADER(actor)) {

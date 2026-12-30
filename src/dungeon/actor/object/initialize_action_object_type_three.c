@@ -10,7 +10,8 @@
 #include "town/player/input.h"
 #include "town.h"
 
-void begin_player_movement_for_three_ticks(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void begin_player_movement_for_three_ticks(TownPlayerRecord *player, ObjectPosition *unused_position,
+                                           SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(expiring_movement_direction_frames, player, sprite);
     player->action_callback = update_player_jump_wind_up;
     player->timer = 3;
@@ -29,12 +30,14 @@ void begin_town_player_jump(TownPlayerRecord *player, ObjectPosition *position, 
 }
 
 /* Installs update_player_fall_until_landing and clears the action counter. */
-void begin_player_fall_after_jump(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+void begin_player_fall_after_jump(TownPlayerRecord *player, ObjectPosition *unused_position,
+                                  SpriteFrameState *unused_sprite) {
     player->action_callback = update_player_fall_until_landing;
     player->timer = 0;
 }
 
-void begin_six_tick_player_landing(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void begin_six_tick_player_landing(TownPlayerRecord *player, ObjectPosition *unused_position,
+                                   SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(landing_direction_frames, player, sprite);
     player->action_callback = handle_interactions_until_idle_timeout;
     player->timer = 6;
@@ -60,7 +63,8 @@ void init_movement_action(TownPlayerRecord *player, ObjectPosition *unused_posit
 
 /* Play sound 0x50B and face the input direction relative to the camera if one was given. Start the action with
  * input_action_direction_frames and update_actor_input_actions. */
-void begin_town_player_input_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void begin_town_player_input_action(TownPlayerRecord *player, ObjectPosition *unused_position,
+                                    SpriteFrameState *sprite) {
     SD_Call(AUDIO_PUSH);
     store_input_angle(player);
     dispatch_selected_entry_if_nonzero(input_action_direction_frames, player, sprite);
@@ -68,7 +72,8 @@ void begin_town_player_input_action(TownPlayerRecord *player, ObjectPosition *un
 }
 
 /* Selects interaction_fallback_direction_frames and installs dispatch_actor_interaction_with_fallback with count 6. */
-void init_interaction_fallback_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void init_interaction_fallback_action(TownPlayerRecord *player, ObjectPosition *unused_position,
+                                      SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(interaction_fallback_direction_frames, player, sprite);
     player->action_callback = dispatch_actor_interaction_with_fallback;
     player->timer = 6;
@@ -94,7 +99,8 @@ void begin_town_player_carry(TownPlayerRecord *player, ObjectPosition *unused_po
 
 /* Sets the step sound timer to six and updates the player's facing if a direction is held. Selects the interaction
  * frames and starts update_actor_position_and_interaction. */
-void init_actor_position_interaction_action(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void init_actor_position_interaction_action(TownPlayerRecord *player, ObjectPosition *unused_position,
+                                            SpriteFrameState *sprite) {
     player->step_sound_timer = 6;
     store_input_angle(player);
     dispatch_selected_entry_if_nonzero(position_interaction_direction_frames, player, sprite);
@@ -132,7 +138,8 @@ void begin_town_player_throw(TownPlayerRecord *player, ObjectPosition *unused_po
 }
 
 /* Installs update_actor_interaction_actions and sets the action counter to 19. */
-void install_actor_interaction_handler(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+void install_actor_interaction_handler(TownPlayerRecord *player, ObjectPosition *unused_position,
+                                       SpriteFrameState *unused_sprite) {
     player->action_callback = update_actor_interaction_actions;
     player->timer = 19;
 }

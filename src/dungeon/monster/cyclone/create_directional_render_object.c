@@ -11,7 +11,8 @@
 
 /* Create a half-size sprite at the given origin with the source palette and animation, facing relative to the
  * camera. It grows after a delay. */
-ObjectNodeHeader *create_directional_render_object(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *source_sprite) {
+ObjectNodeHeader *create_directional_render_object(ActorRecord *actor, ObjectPosition *origin,
+                                                   SpriteFrameState *source_sprite) {
     SpriteFrameState *render_data;
     DirectionalRenderObjectBody *object_state;
     ObjectNodeHeader *object;
@@ -34,8 +35,7 @@ ObjectNodeHeader *create_directional_render_object(ActorRecord *actor, ObjectPos
         render_data->clut = clut;
         select_sprite_entry(
             render_data,
-            cyclone_view_direction_entries[
-                VIEW_DIRECTION(object_state->facing_angle)],
+            cyclone_view_direction_entries[VIEW_DIRECTION(object_state->facing_angle)],
             0);
         effect_position = object->position;
         *effect_position = *origin;

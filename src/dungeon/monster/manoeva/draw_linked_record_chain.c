@@ -20,4 +20,3 @@ s32 draw_linked_record_chain(OffsetMotionObjectBody *body, ObjectPosition *posit
         sprite = next->sprite;
     }
 }
-

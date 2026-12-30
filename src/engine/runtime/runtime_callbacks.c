@@ -36,4 +36,3 @@ void remove_runtime_callback(void (*callback)(void)) {
         } while (*entry != NULL);
     }
 }
-

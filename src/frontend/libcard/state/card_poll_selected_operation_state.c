@@ -27,19 +27,17 @@ s32 card_poll_selected_operation_state(void) {
             status = CARD_STATUS_FAILED;
             card_operation_state[0] = CARD_OPERATION_NONE;
             break;
-        case CARD_OPERATION_LOAD:
-            {
-                s32 *completion_flag;
+        case CARD_OPERATION_LOAD: {
+            s32 *completion_flag;
 
-                completion_flag = &card_slot_completion_flags[0];
-                if (card_selected_channel_alias[0] != 0) {
-                    completion_flag = &card_slot_completion_flags[1];
-                }
-                status = CARD_STATUS_UNFORMATTED;
-                *completion_flag = 0;
-                card_operation_state[0] = CARD_OPERATION_NONE;
+            completion_flag = &card_slot_completion_flags[0];
+            if (card_selected_channel_alias[0] != 0) {
+                completion_flag = &card_slot_completion_flags[1];
             }
-            break;
+            status = CARD_STATUS_UNFORMATTED;
+            *completion_flag = 0;
+            card_operation_state[0] = CARD_OPERATION_NONE;
+        } break;
         default:
             status = CARD_STATUS_FAILED;
             break;

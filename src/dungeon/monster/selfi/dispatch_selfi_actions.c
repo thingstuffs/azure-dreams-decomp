@@ -42,7 +42,8 @@ void update_selfi_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameS
             body->action_id = ACTOR_STATE_NO_OP;
         }
         body->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
-        if (!((actor->creature.hp_delta == 0) || (apply_healing_or_begin_recoil(body, position, sprite, ghosh_boss_hurt_direction_frames) == 0))) {
+        if (!((actor->creature.hp_delta == 0) ||
+              (apply_healing_or_begin_recoil(body, position, sprite, ghosh_boss_hurt_direction_frames) == 0))) {
             return;
         }
         if (actor->creature.state_flags & ACTOR_LIFTED) {
@@ -54,14 +55,16 @@ void update_selfi_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         }
     }
     sprite->room_index = find_active_room_at_tile(sprite->tile_x,
-        sprite->tile_y);
+                                                  sprite->tile_y);
     if (actor->creature.pending_turn_updates > 0) {
         if (actor->creature.state_flags & ACTOR_PARALYZED) {
             update_actor_status_and_mp(actor);
             return;
         }
         if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
-            if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) || (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) == 0)) {
+            if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) ||
+                (move_actor_after_in_turn_order(
+                     actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) == 0)) {
                 if (system_update_flags & LOG_SCRIPTED_SCENE) {
                     advance_selfi_command_stream(body, position, sprite);
                     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;

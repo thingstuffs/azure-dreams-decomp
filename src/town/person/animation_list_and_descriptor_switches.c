@@ -3,7 +3,8 @@
 #include "town/person/animation_list_and_descriptor_switches.h"
 #include "town/person.h"
 
-void use_followed_sprite_animations(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
+void use_followed_sprite_animations(TownObjectRecord *object, ObjectPosition *unused_position,
+                                    struct SpriteFrameState *unused_sprite) {
     *object->animation_tables.lists = owner_followed_heading_entries;
     object->descriptor->entries[1] = owner_followed_heading_entries;
 }

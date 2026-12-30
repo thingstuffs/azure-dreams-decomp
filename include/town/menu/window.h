@@ -49,17 +49,20 @@ typedef struct TownWindowRectangle {
 void update_town_spawns_and_camera(void);
 void reset_town_spawn_lists(void);
 void spawn_town_objects_in_view_rectangles(void);
-s32 spawn_town_entry_object(TownSpawnCallback callback, s32 angle_index, s32 state_index, u8 item_slot, u8 variant, u8 height_mode, s32 creation_argument, s16 coord_x, s16 coord_y, TownSpawnEntry *entry);
+s32 spawn_town_entry_object(TownSpawnCallback callback, s32 angle_index, s32 state_index, u8 item_slot, u8 variant,
+                            u8 height_mode, s32 creation_argument, s16 coord_x, s16 coord_y, TownSpawnEntry *entry);
 void init_town_resource_context(TownRectangle **entries);
 void clear_script_entry_statuses(TownRectangle **entries);
 void clear_spawn_entry_active_flags(TownSpawnEntry *records);
 void compute_four_point_coordinate_bounds(u16 *points, SignedPair16 *max_point, SignedPair16 *min_point);
-void collect_overlapping_rectangles(SignedPair16 *query_max, SignedPair16 *query_min, TownRectangle **entries, TownRectangle **matches);
+void collect_overlapping_rectangles(SignedPair16 *query_max, SignedPair16 *query_min, TownRectangle **entries,
+                                    TownRectangle **matches);
 void rectangle_to_four_corners(TownWindowRectangle *rectangle, SignedPair16 *vertices);
 void spawn_eligible_town_objects(TownSpawnEntry *entries, const u16 *bounds, s32 origin_x, s32 origin_y);
 void retire_or_run_record_callback(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void invoke_entity_callback_and_follow_up(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite);
-void update_item_or_suspend_offscreen_collider(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
+void update_item_or_suspend_offscreen_collider(TownObjectRecord *object, ObjectPosition *position,
+                                               SpriteFrameState *sprite);
 void install_state_dispatch_callback(TownObjectRecord *object, ObjectPosition *position);
 s32 store_target_item_amount_subtype_word_and_name(void);
 s32 open_monster_status_window(void);
@@ -71,7 +74,8 @@ s32 kewn_namewin_close_check(void);
 s32 t_soukowin_open(void);
 s32 t_soukowin_close_check(void);
 void init_town_object_by_mode(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
-void update_object_pulse_brightness(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_object_pulse_brightness(TownObjectRecord *object, ObjectPosition *position,
+                                    struct SpriteFrameState *sprite);
 void init_pulsing_item_entity(TownObjectRecord *entity, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 #include "town/map.h"
@@ -124,6 +128,7 @@ void init_child_nico_person(TownObjectRecord *, ObjectPosition *, SpriteFrameSta
 void init_okami_asleep_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 void init_ghosh_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 void create_town_spawn_and_camera_controller(void);
-void init_animated_town_sprite_b(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void init_animated_town_sprite_b(struct TownObjectRecord *object, struct ObjectPosition *position,
+                                 struct SpriteFrameState *sprite);
 
 #endif

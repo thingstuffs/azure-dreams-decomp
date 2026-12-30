@@ -32,14 +32,16 @@ enum BeldoPartOffset {
 
 void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *attachment, ObjectPosition *output_pos,
                               SpriteFrameState *sprite);
-void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition *base_position, SpriteFrameState *sprite_template, s16 offset_id);
+void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition *base_position,
+                                        SpriteFrameState *sprite_template, s16 offset_id);
 
 void walk_beldo_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_beldo_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 void update_beldo_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void advance_queued_movement_step(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_queued_movement_step(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                  ActorRecord *actor);
 struct ActorRecord *spawn_beldo(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_beldo_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -64,7 +66,8 @@ void func_80171BE0(ActorRecord *body, ObjectPosition *position, SpriteFrameState
 extern u8 beldo_effect_pool_script[];
 
 void remove_scene_actor(void);
-s16 return_zero_beldo_hook(ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
+s16 return_zero_beldo_hook(ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
+                           ActorRecord *actor);
 void shift_beldo_entity_tile(s32 offset_index);
 
 /* The owner's frame_index determines when each attached part plays its sound. */

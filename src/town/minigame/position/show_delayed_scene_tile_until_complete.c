@@ -21,7 +21,8 @@ void show_delayed_scene_tile_until_complete(MenuLineBody *tile) {
         }
         flags = tile->panel.flags;
         flags &= ~MENU_LINE_HIDDEN;
-        tile->panel.flags = flags; tile->state++;
+        tile->panel.flags = flags;
+        tile->state++;
         break;
     case 1:
         if (sequence->flags & TOWN_COLLECTION_FINISHED) {

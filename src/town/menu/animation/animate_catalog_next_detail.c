@@ -40,8 +40,7 @@ void animate_catalog_next_detail(CatalogDisplay *obj) {
         }
         break;
 
-    case 15:
-    {
+    case 15: {
         s32 entry_index;
         ItemMenuPart **entries;
         ItemMenuPart *entry;

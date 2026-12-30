@@ -56,8 +56,8 @@ void update_picket_throw_up(ActorRecord *body, ObjectPosition *position, SpriteF
     spend_actor_mp(entity_arg, MP_POINTS(2));
     facing_frames = sprite->frameTable;
     select_sprite_entry(sprite,
-        facing_frames[VIEW_DIRECTION(actor->creature.facing)],
-        0);
+                        facing_frames[VIEW_DIRECTION(actor->creature.facing)],
+                        0);
     body->action_callback.handler = update_picket_turn;
     advance_status_timers(actor);
     actor->creature.pending_turn_updates = 0;

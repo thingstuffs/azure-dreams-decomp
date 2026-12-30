@@ -19,7 +19,8 @@
 
 /* Runs a town object's reaction to the player: a face contact with a matching action returns 1; meeting an airborne
  * player runs MOVABLE_AIRBORNE. */
-s32 dispatch_town_object_contact_actions(TownObjectRecord *object, MovingCollider *collider, ObjectPosition *position, struct SpriteFrameState *sprite) {
+s32 dispatch_town_object_contact_actions(TownObjectRecord *object, MovingCollider *collider, ObjectPosition *position,
+                                         struct SpriteFrameState *sprite) {
     TownStateHandler *handlers;
     MovingCollider *control;
     void (*action_callback)();
@@ -48,7 +49,8 @@ s32 dispatch_town_object_contact_actions(TownObjectRecord *object, MovingCollide
             }
         }
     }
-    if (((town_actor_control.collider.contact_counts[CONTACT_MIN_Z] != 0) && (town_actor_control.collider.slots[CONTACT_MIN_Z] == &collider->head)) ||
+    if (((town_actor_control.collider.contact_counts[CONTACT_MIN_Z] != 0) &&
+         (town_actor_control.collider.slots[CONTACT_MIN_Z] == &collider->head)) ||
         ((collider->contact_counts[CONTACT_MAX_Z] != 0) &&
          (collider->slots[CONTACT_MAX_Z] == &town_actor_control.collider.head))) {
         action_callback = town_player_record.action_callback;
@@ -64,7 +66,8 @@ s32 dispatch_town_object_contact_actions(TownObjectRecord *object, MovingCollide
 
 /* Update an actor that moves over the surface: collide it, let it fall or settle, have it react to the player, and
  * reset its sprite to the first height band unless one of the three surface motion routines is still its callback. */
-void update_actor_surface_motion(TownObjectRecord *actor, MovingCollider *subject, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_actor_surface_motion(TownObjectRecord *actor, MovingCollider *subject, ObjectPosition *motion,
+                                 SpriteFrameState *sprite) {
     s16 surface_height;
     TownStateHandler actor_callback;
     HeightBandValues *bands;
@@ -85,7 +88,8 @@ void update_actor_surface_motion(TownObjectRecord *actor, MovingCollider *subjec
     }
     dispatch_town_object_contact_actions(actor, subject, motion, sprite);
     actor_callback = actor->state_callback;
-    if (actor_callback != update_actor_surface_motion && actor_callback != handle_stopped_actor_collisions && actor_callback != update_actor_with_controlled_motion) {
+    if (actor_callback != update_actor_surface_motion && actor_callback != handle_stopped_actor_collisions &&
+        actor_callback != update_actor_with_controlled_motion) {
         bands = actor->animation_tables.bands;
         if (bands != NULL)
             sprite->source = bands->sources[0];
@@ -94,7 +98,8 @@ void update_actor_surface_motion(TownObjectRecord *actor, MovingCollider *subjec
 
 /* Resolve overlaps and dispatch contact actions for a stopped actor when any contact count or queued flag is set.
  * Outside the three motion handlers, use the first sprite source if the band table exists. */
-void handle_stopped_actor_collisions(TownObjectRecord *state_owner, MovingCollider *collider, ObjectPosition *position, SpriteFrameState *sprite) {
+void handle_stopped_actor_collisions(TownObjectRecord *state_owner, MovingCollider *collider, ObjectPosition *position,
+                                     SpriteFrameState *sprite) {
     s32 slot;
     TownStateHandler current_state;
     HeightBandValues *bands;
@@ -112,7 +117,8 @@ void handle_stopped_actor_collisions(TownObjectRecord *state_owner, MovingCollid
         dispatch_town_object_contact_actions(state_owner, collider, position, sprite);
     }
     current_state = state_owner->state_callback;
-    if (current_state != update_actor_surface_motion && current_state != handle_stopped_actor_collisions && current_state != update_actor_with_controlled_motion) {
+    if (current_state != update_actor_surface_motion && current_state != handle_stopped_actor_collisions &&
+        current_state != update_actor_with_controlled_motion) {
         bands = state_owner->animation_tables.bands;
         if (bands != NULL) {
             sprite->source = bands->sources[0];

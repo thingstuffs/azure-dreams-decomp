@@ -8,7 +8,8 @@
 #include "shared/direction.h"
 
 /* Spin and shrink the object, update both transforms, and mark completion at zero extent. */
-s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *effect, const struct ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
+s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *effect, const struct ObjectPosition *position,
+                                      struct SpriteFrameState *unused_sprite) {
     s32 next_timer;
     SpriteLinkedScratch *scratch = LINKED_SPRITE_SCRATCH;
     VECTOR *translation;

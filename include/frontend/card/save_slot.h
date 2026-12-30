@@ -10,7 +10,10 @@ typedef struct CardSaveSlot {
      * screens (layout_slot_window_entries, card_build_selected_slot_details) test the word whole. */
     union {
         s32 word; /* nonzero when the save was made in the dungeon */
-        struct { s16 dungeon_save_marker; s16 dungeon_exit_pending; } parts;
+        struct {
+            s16 dungeon_save_marker;
+            s16 dungeon_exit_pending;
+        } parts;
     } saved_mode;
     char title[0x10]; /* the player's name */
     u32 play_frames;

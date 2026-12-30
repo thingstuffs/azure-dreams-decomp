@@ -19,11 +19,11 @@ void ease_reaction_position_with_vertical_offset(TownObjectRecord *object, Objec
         return;
     }
     target_node = &scene_object_list_anchor;
-    x_delta = target_node->position->x.w.i
-        - position->x.w.i;
+    x_delta = target_node->position->x.w.i -
+              position->x.w.i;
     position->x.w.i += x_delta / 4;
-    y_delta = target_node->position->y.w.i
-        - position->y.w.i;
+    y_delta = target_node->position->y.w.i -
+              position->y.w.i;
     position->y.w.i += y_delta / 4;
 
     z_delta = position->z.w.i;

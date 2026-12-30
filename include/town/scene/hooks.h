@@ -12,7 +12,8 @@ struct SceneObjectSet;
 void clear_script_flag_db3(void);
 
 /* forward_context_value_options.c */
-void update_resident_flags_node(void *unused_body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void update_resident_flags_node(void *unused_body, struct ObjectPosition *unused_position,
+                                struct SpriteFrameState *unused_sprite);
 
 /* forward_context_value_to_handler.c */
 s32 forward_context_value_to_handler_d(struct SceneObjectSet *first_arg, s32 second_arg);

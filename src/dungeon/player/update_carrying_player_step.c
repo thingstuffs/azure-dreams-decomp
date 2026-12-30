@@ -17,7 +17,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates timed movement and directional animation, then selects the next handler. */
-void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion_in, SpriteFrameState *sprite_in, PlayerRecord *actor_in) {
+void update_carrying_player_step(PlayerRecord *entity_in, ObjectPosition *motion_in, SpriteFrameState *sprite_in,
+                                 PlayerRecord *actor_in) {
     PlayerRecord *entity = entity_in;
     ObjectPosition *motion = motion_in;
     SpriteFrameState *sprite = sprite_in;

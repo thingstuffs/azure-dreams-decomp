@@ -2,7 +2,7 @@
 
 **Azure Dreams (PlayStation, NTSC-U `SLUS-006.14`) rebuilt as readable C that compiles to the retail game's exact bytes.** This page is generated from the ledger by `tools/status.py`; the counts are computed, none is typed in.
 
-Generated 2026-12-30T18:02:12Z. Baseline: first-pass text frozen 2026-09-07.
+Generated 2026-12-30T22:04:24Z. Baseline: first-pass text frozen 2026-09-07.
 
 
 ## At a glance

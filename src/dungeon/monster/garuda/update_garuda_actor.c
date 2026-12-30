@@ -182,7 +182,7 @@ void update_garuda_motion_and_facing(ActorRecord *body, ObjectPosition *position
     if (actor->creature.state_flags & ACTOR_REFRESH_GROUND) {
         actor->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
         delta_or_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-            actor->creature.ground_height - HEIGHT_STEP);
+                                                        actor->creature.ground_height - HEIGHT_STEP);
         if (delta_or_height < TERRAIN_NO_FLOOR) {
             body->height_offset.parts.high += actor->creature.ground_height - delta_or_height;
             actor->creature.ground_height = delta_or_height;
@@ -190,6 +190,6 @@ void update_garuda_motion_and_facing(ActorRecord *body, ObjectPosition *position
     }
 
     position->z.w.i = actor->creature.ground_height + body->height_offset.parts.high -
-        body->action_data.halves.high;
+                      body->action_data.halves.high;
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

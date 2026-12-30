@@ -50,7 +50,7 @@ void update_radial_effect(RadialEffectState *effect) {
         dungeon_status = &g_dungeon_status;
         while (spawn_index >= 0) {
             ObjectNodeHeader *object = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE,
-                &scene_object_list_anchor.next);
+                                                       &scene_object_list_anchor.next);
             if (object != NULL) {
                 SpriteFrameState *sprite;
                 RadialEffectBody *spiral;

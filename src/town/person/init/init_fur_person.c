@@ -9,7 +9,7 @@
 
 /* Sets up TOWN_PERSON_FUR with its handlers and tables, then gives it the replacement animations. */
 void init_fur_person(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
-    register_object_slot_with_tables(object, TOWN_PERSON_FUR, fur_state_handlers, fur_script_action_handlers, fur_animation_lists,
-                  fur_descriptor);
+    register_object_slot_with_tables(object, TOWN_PERSON_FUR, fur_state_handlers, fur_script_action_handlers,
+                                     fur_animation_lists, fur_descriptor);
     use_fur_sprite_animations(object, position, sprite);
 }

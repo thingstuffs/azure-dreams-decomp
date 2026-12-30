@@ -45,17 +45,21 @@ u8 *select_response_by_deepest_floor(struct SceneObjectSet *set, s32 entry_index
         result = fur_shop_override_flag_response;
     } else {
         deepest_floor = get_deepest_floor();
-        if ((get_script_flag_mask(F_sbs22_pad30) == 0) && ((deepest_floor < 5) || (consume_required_flag_once(0x47E, 0x79A) != 0))) {
+        if ((get_script_flag_mask(F_sbs22_pad30) == 0) &&
+            ((deepest_floor < 5) || (consume_required_flag_once(0x47E, 0x79A) != 0))) {
             result = fur_shop_first_depth_response;
             set_script_flag_bit(F_sbs04_pad08);
-        } else if ((get_script_flag_mask(F_sbs22_pad31) == 0) && ((deepest_floor < 0xA) || (consume_required_flag_once(0x47E, 0x79B) != 0))) {
+        } else if ((get_script_flag_mask(F_sbs22_pad31) == 0) &&
+                   ((deepest_floor < 0xA) || (consume_required_flag_once(0x47E, 0x79B) != 0))) {
             result = fur_shop_second_depth_response;
             set_script_flag_bit(F_sbs04_pad08);
-        } else if ((get_script_flag_mask(F_sbs22_pad32) == 0) && ((deepest_floor < 0xF) || (consume_required_flag_once(0x47E, 0x79C) != 0))) {
+        } else if ((get_script_flag_mask(F_sbs22_pad32) == 0) &&
+                   ((deepest_floor < 0xF) || (consume_required_flag_once(0x47E, 0x79C) != 0))) {
             result = fur_shop_third_depth_response;
             set_script_flag_bit(F_sbs04_pad08);
-        } else if ((get_script_flag_mask(F_sbs22_pad33) == 0) && (((deepest_floor < 0x19) && (check_any_entry_matches_predicate() != 0))
-            || (consume_required_flag_once(0x47E, 0x79D) != 0))) {
+        } else if ((get_script_flag_mask(F_sbs22_pad33) == 0) &&
+                   (((deepest_floor < 0x19) && (check_any_entry_matches_predicate() != 0)) ||
+                    (consume_required_flag_once(0x47E, 0x79D) != 0))) {
             result = fur_shop_fourth_depth_response;
             set_script_flag_bit(F_sbs04_pad08);
         } else {

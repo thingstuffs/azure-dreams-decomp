@@ -25,11 +25,11 @@ ActorRecord *find_adjacent_actor(ActorRecord *entity, u16 x, u16 y) {
     sprite = NODE_HEADER(entity)->sprite;
     direction = g_dungeon_status.turn_counter & DIRECTION_MASK;
     for (attempt = 0; attempt < DIRECTION_COUNT; attempt++, direction = (direction + 1) & DIRECTION_MASK) {
-        candidate = find_eligible_actor_at_tile_and_height(entity, (u16)(x + x_offsets[direction]),
-            (u16)(y + y_offsets[direction]), entity->creature.ground_height);
+        candidate = find_eligible_actor_at_tile_and_height(
+            entity, (u16)(x + x_offsets[direction]), (u16)(y + y_offsets[direction]), entity->creature.ground_height);
         if (candidate != NULL) {
             if ((check_diagonal_side_height(direction, sprite->tile_x, sprite->tile_y,
-                entity->creature.ground_height - HEIGHT_STEP) == 0)) {
+                                            entity->creature.ground_height - HEIGHT_STEP) == 0)) {
                 continue;
             }
             return candidate;

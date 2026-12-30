@@ -38,7 +38,7 @@ void apply_tone_parameter_command(AudioChannelControl *command) {
         break;
     case TONE_SET_ATTACK_EXPONENTIAL:
         tone->adsr1 = (tone->adsr1 & 0xFF) | ((TONE_RATE_INPUT_MAX - command->tone_value) << 8) |
-            VAB_EXP_ATTACK_WRITE_BIT;
+                      VAB_EXP_ATTACK_WRITE_BIT;
         break;
     case TONE_SET_DECAY:
         tone->adsr1 = (tone->adsr1 & 0xFF0F) | ((command->tone_value << 1) & VAB_DECAY_MASK);

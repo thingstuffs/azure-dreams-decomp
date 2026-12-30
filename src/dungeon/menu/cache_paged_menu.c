@@ -342,7 +342,7 @@ void poll_paged_menu_input(CachedPagedMenu *menu) {
                 menu->motion.row_transition_progress = 0;
                 menu->motion.previous_row = menu->motion.selected_row;
                 menu->motion.selected_row = advance_index_with_single_wrap(menu->motion.selected_row,
-                                                                   direction, menu->motion.entry_count);
+                                                                           direction, menu->motion.entry_count);
             }
         }
     }
@@ -354,10 +354,11 @@ void run_paged_menu_input(CachedPagedMenu *menu) {
 }
 
 void update_paged_menu_opening(CachedPagedMenu *menu, struct ObjectPosition *position,
-                                       ItemMenuDisplayLinks *display) {
+                               ItemMenuDisplayLinks *display) {
     display->display->x = menu->motion.initial_x + (menu->motion.distance_x * menu->motion.opening_ticks) / 4;
     display->display->y = menu->motion.initial_y + (menu->motion.distance_y * menu->motion.opening_ticks) / 4;
-    display->display->depth = menu->motion.initial_depth + (menu->motion.distance_depth * menu->motion.opening_ticks) / 4;
+    display->display->depth =
+        menu->motion.initial_depth + (menu->motion.distance_depth * menu->motion.opening_ticks) / 4;
     display->position->position.rotation_y = menu->motion.opening_ticks * 256 - ANGLE_QUARTER_TURN;
     if (++menu->motion.opening_ticks >= 5) {
         menu->motion.callback = run_paged_menu_input;
@@ -366,7 +367,7 @@ void update_paged_menu_opening(CachedPagedMenu *menu, struct ObjectPosition *pos
 }
 
 void start_paged_menu_opening(CachedPagedMenu *menu, struct ObjectPosition *position,
-                                     ItemMenuDisplayLinks *display) {
+                              ItemMenuDisplayLinks *display) {
     menu->motion.opening_ticks++;
     display->position->position.rotation_y = ANGLE_QUARTER_TURN - menu->motion.opening_ticks * 256;
     menu->motion.callback = update_paged_menu_opening;
@@ -384,7 +385,8 @@ void update_cached_paged_row_motion(CachedPagedMenu *menu) {
 
     cursor_row = menu->motion.previous_row;
     delta_y = ((menu->motion.selected_row - cursor_row) * (menu->motion.row_transition_progress << 4)) /
-              menu->motion.row_transition_duration + 10;
+                  menu->motion.row_transition_duration +
+              10;
     menu->parts[ITEM_ROW_CURSOR]->position->y = cursor_row * 16 + delta_y;
     for (index = 0; index < menu->motion.entry_count; index++) {
         s32 level = menu->row_highlight[index];
@@ -392,8 +394,9 @@ void update_cached_paged_row_motion(CachedPagedMenu *menu) {
         s32 offset_x;
 
         menu->row_highlight[index] = index == menu->motion.selected_row
-            ? brighten_cached_menu_highlight(level, menu->motion.row_transition_duration, menu->motion.row_transition_progress)
-            : fade_cached_menu_highlight(level);
+                                         ? brighten_cached_menu_highlight(level, menu->motion.row_transition_duration,
+                                                                          menu->motion.row_transition_progress)
+                                         : fade_cached_menu_highlight(level);
         row_panel = menu->parts[ITEM_ROW_PANEL + index];
         offset_x = menu->row_highlight[index];
         row_panel->position->x = offset_x + 52;
@@ -462,8 +465,8 @@ void init_paged_rows(CachedPagedMenu *menu) {
 }
 
 void init_paged_request(CachedPagedMenu *menu, s32 list_index, s32 selected_row,
-                                     ObjectNodeHeader *owner, DungeonItemEntry *item,
-                                     s32 owner_action, s32 source_mode) {
+                        ObjectNodeHeader *owner, DungeonItemEntry *item,
+                        s32 owner_action, s32 source_mode) {
     menu->owner = owner;
     menu->motion.selected_row = selected_row;
     menu->list_position = list_index;
@@ -483,8 +486,8 @@ void init_paged_request(CachedPagedMenu *menu, s32 list_index, s32 selected_row,
 }
 
 void init_paged_menu(CachedPagedMenu *menu, s32 list_index, s32 selected_row,
-                             ObjectNodeHeader *owner, s32 x, s32 y, struct DungeonItemEntry *item,
-                             s32 owner_action, s32 source_mode) {
+                     ObjectNodeHeader *owner, s32 x, s32 y, struct DungeonItemEntry *item,
+                     s32 owner_action, s32 source_mode) {
     init_paged_request(menu, list_index, selected_row, owner, item, owner_action, source_mode);
     init_item_menu_list_position(&menu->motion, &menu->links, &menu->display, &menu->display_position, x, y);
     init_paged_rows(menu);
@@ -509,27 +512,27 @@ s32 prepare_paged_parts(CachedPagedMenu *menu, s32 count) {
 }
 
 ObjectNodeHeader *open_paged_item_menu(ObjectNodeHeader *owner, s32 list_index,
-                                             s32 selected_row, s32 x, s32 y,
-                                             struct DungeonItemEntry *item) {
+                                       s32 selected_row, s32 x, s32 y,
+                                       struct DungeonItemEntry *item) {
     return create_paged_menu_node(owner, list_index, selected_row, x, y, item, PAGED_OWNER_MENU_PAIR,
                                   PAGED_SOURCE_INVENTORY);
 }
 
 ObjectNodeHeader *open_paged_action_item_menu(ObjectNodeHeader *owner, s32 list_index,
-                                                    s32 selected_row, s32 x, s32 y,
-                                                    struct DungeonItemEntry *item, s32 source_mode) {
+                                              s32 selected_row, s32 x, s32 y,
+                                              struct DungeonItemEntry *item, s32 source_mode) {
     return create_paged_menu_node(owner, list_index, selected_row, x, y, item, PAGED_OWNER_ACTION_NODE, source_mode);
 }
 
 ObjectNodeHeader *open_paged_item_menu_with_source(ObjectNodeHeader *owner, s32 list_index,
-                                                         s32 selected_row, s32 x, s32 y,
-                                                         struct DungeonItemEntry *item, s32 source_mode) {
+                                                   s32 selected_row, s32 x, s32 y,
+                                                   struct DungeonItemEntry *item, s32 source_mode) {
     return create_paged_menu_node(owner, list_index, selected_row, x, y, item, PAGED_OWNER_MENU_PAIR, source_mode);
 }
 
 ObjectNodeHeader *create_familiar_assignment_menu(ObjectNodeHeader *owner, s32 list_index,
-                                                         s32 selected_row, s32 x, s32 y,
-                                                         struct DungeonItemEntry *item, s32 slot) {
+                                                  s32 selected_row, s32 x, s32 y,
+                                                  struct DungeonItemEntry *item, s32 slot) {
     ObjectNodeHeader *node = create_paged_menu_node(owner, list_index, selected_row, x, y, item,
                                                     PAGED_OWNER_FAMILIAR_PROMPT, PAGED_SOURCE_INVENTORY);
 
@@ -546,11 +549,11 @@ u8 cached_paged_draw_order[28] = {
     ITEM_ROW_COUNT_DISPLAY, ITEM_ROW_CURSOR, ITEM_ROW_PANEL, 15, 16, 17, 18, 19, ITEM_ROW_LEFT, 3, 4, 5, 6, 7,
     ITEM_ROW_MIDDLE, 9, 10, 11, 12, 13, ITEM_ROW_TEXT, 21, 22, 23, 24, 25, ITEM_ROW_PART_COUNT, 0
 };
-RECT cached_paged_panel_rectangle = {-44, -8, 88, 16};
+RECT cached_paged_panel_rectangle = { -44, -8, 88, 16 };
 
 ObjectNodeHeader *create_paged_menu_node(ObjectNodeHeader *owner, s32 list_index,
-                                               s32 selected_row, s32 x, s32 y, DungeonItemEntry *item,
-                                               s32 owner_action, s32 source_mode) {
+                                         s32 selected_row, s32 x, s32 y, DungeonItemEntry *item,
+                                         s32 owner_action, s32 source_mode) {
     ObjectNodeHeader *node = alloc_list_node(0, &owner->next);
 
     if (node != NULL) {

@@ -7,7 +7,10 @@
 #include "town/person/object_slots.h"
 #include "town/person/object.h"
 
-void init_grandpa_pool_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
-    register_object_slot_with_tables(object, TOWN_PERSON_GRANDPA, town_slot_47_state_handlers, town_slot_47_indexed_handlers, town_slot_47_animation_tables, town_slot_47_descriptor);
+void init_grandpa_pool_person(TownObjectRecord *object, ObjectPosition *unused_position,
+                              struct SpriteFrameState *sprite) {
+    register_object_slot_with_tables(object, TOWN_PERSON_GRANDPA, town_slot_47_state_handlers,
+                                     town_slot_47_indexed_handlers, town_slot_47_animation_tables,
+                                     town_slot_47_descriptor);
     sprite->clut = CLUT_ROWS(1);
 }

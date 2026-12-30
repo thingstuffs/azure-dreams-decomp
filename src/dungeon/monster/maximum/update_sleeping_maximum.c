@@ -29,7 +29,8 @@
 
 /* Keeps Maximum asleep and dimmed, handling damage, pushes, lifts and turns; once it wakes, brightens it again and
  * returns to its actions. */
-void update_sleeping_maximum(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_sleeping_maximum(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     s32 actor_flags;
     s8 room_index;
     DungeonGlobalStatus *dungeon_status;
@@ -104,8 +105,8 @@ void update_sleeping_maximum(ActorRecord *body, ObjectPosition *position, Sprite
         }
         if (has_pending_actor_or_turn_action(actor) != 0) {
             if (move_actor_after_in_turn_order(
-                     actor,
-                     NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                    actor,
+                    NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }

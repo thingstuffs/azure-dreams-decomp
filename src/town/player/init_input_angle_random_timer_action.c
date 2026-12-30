@@ -11,7 +11,8 @@
 
 #include "town/player/periodic_action_effect_g00533_api.h"
 
-void init_input_angle_random_timer_action(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+void init_input_angle_random_timer_action(TownPlayerRecord *player, ObjectPosition *position,
+                                          SpriteFrameState *sprite) {
     player->step_sound_timer = 6;
     store_input_angle(player);
     accelerate_toward_input_angle(position);

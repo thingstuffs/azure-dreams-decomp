@@ -31,8 +31,7 @@ void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, Sprit
         }
         break;
 
-    case BANNER_FADE:
-    {
+    case BANNER_FADE: {
         s32 color;
         s32 color_step;
 
@@ -100,8 +99,9 @@ void create_fading_text_banner(const char *text, s32 position_offset) {
 
     noop_display_setup_hook();
     layout.text.x += (position_offset << 16) >> 14;
-    create_positioned_callback_object(&layout.text, fade_timed_color_object,
-                  &decode_fullwidth_text(banner_decoded_glyph_buffer, text, GLYPH_BASE_STYLE)->part);
+    create_positioned_callback_object(
+        &layout.text, fade_timed_color_object,
+        &decode_fullwidth_text(banner_decoded_glyph_buffer, text, GLYPH_BASE_STYLE)->part);
     create_positioned_callback_object(&layout.sprite, fade_timed_color_object, banner_sprite_commands);
 
     display_obj = alloc_flagged_object_node(NODE_PLAIN_SPRITE);

@@ -138,16 +138,20 @@ struct NodeRemovalCounter;
 void update_node_removal_counter(void *body, struct NodeRemovalCounter *counter);
 
 /* open_view_alternate.c */
-struct ObjectNodeHeader *open_familiar_assignment_item_view(struct ObjectNodeHeader *owner, s32 list_index, struct DungeonItemEntry *item);
+struct ObjectNodeHeader *open_familiar_assignment_item_view(struct ObjectNodeHeader *owner, s32 list_index,
+                                                            struct DungeonItemEntry *item);
 
 /* open_view_default.c */
-struct ObjectNodeHeader *open_familiar_item_view(struct ObjectNodeHeader *owner, s32 list_index, struct DungeonItemEntry *item);
+struct ObjectNodeHeader *open_familiar_item_view(struct ObjectNodeHeader *owner, s32 list_index,
+                                                 struct DungeonItemEntry *item);
 
 /* open_view_primary.c */
-struct ObjectNodeHeader *open_view_primary(struct ObjectNodeHeader *owner, s32 list_index, struct DungeonItemEntry *item);
+struct ObjectNodeHeader *open_view_primary(struct ObjectNodeHeader *owner, s32 list_index,
+                                           struct DungeonItemEntry *item);
 
 /* open_view_secondary.c */
-struct ObjectNodeHeader *open_action_menu_item_view(struct ObjectNodeHeader *owner, s32 list_index, struct DungeonItemEntry *item);
+struct ObjectNodeHeader *open_action_menu_item_view(struct ObjectNodeHeader *owner, s32 list_index,
+                                                    struct DungeonItemEntry *item);
 
 /* release_counted_entries.c */
 void release_counted_entries(void **entries, s32 count);

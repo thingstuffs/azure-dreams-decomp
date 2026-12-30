@@ -31,7 +31,8 @@
 
 /* Finishes the player's lift: goes on to carrying, or lets a struggling creature break free; with nothing lifted,
  * says it is too heavy. */
-void update_lift_object(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *animation, PlayerRecord *owner) {
+void update_lift_object(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *animation,
+                        PlayerRecord *owner) {
     void *message_start;
     s8 *message_text;
     ActorRecord *message_actor;
@@ -70,8 +71,8 @@ void update_lift_object(PlayerRecord *player, ObjectPosition *unused_position, S
             player->actor.action_callback.player_handler = handle_carrying_player_input;
             sprite_alias->frameTable = player_carry_frames;
             set_sprite_animation_frame(sprite_alias,
-                player_carry_frames[VIEW_DIRECTION(owner->actor.creature.facing)],
-                0, PLAYER_SPRITE_SLOT);
+                                       player_carry_frames[VIEW_DIRECTION(owner->actor.creature.facing)],
+                                       0, PLAYER_SPRITE_SLOT);
             return;
         }
 
@@ -86,7 +87,8 @@ void update_lift_object(PlayerRecord *player, ObjectPosition *unused_position, S
                 return;
             }
             play_sound_if_enabled(AUDIO_ATTACK_OR_REACTION);
-            display_message_after_actor_name(player->carried_or_pushed_object, dungeon_lift_object_dislike_tail_message);
+            display_message_after_actor_name(player->carried_or_pushed_object,
+                                             dungeon_lift_object_dislike_tail_message);
 
             entity = player->carried_or_pushed_object;
             held_item_word = *(s32 *)&held_item_record;
@@ -105,8 +107,8 @@ void update_lift_object(PlayerRecord *player, ObjectPosition *unused_position, S
         player->actor.action_callback.player_handler = handle_player_input;
         player_sprite->frameTable = player_wait_frames;
         set_sprite_animation_frame(player_sprite,
-            player_wait_frames[VIEW_DIRECTION(owner->actor.creature.facing)],
-            0, PLAYER_SPRITE_SLOT);
+                                   player_wait_frames[VIEW_DIRECTION(owner->actor.creature.facing)],
+                                   0, PLAYER_SPRITE_SLOT);
         return;
     }
 
@@ -139,6 +141,6 @@ void update_lift_object(PlayerRecord *player, ObjectPosition *unused_position, S
     player->actor.action_callback.player_handler = handle_player_input;
     player_sprite->frameTable = player_wait_frames;
     set_sprite_animation_frame(player_sprite,
-        player_wait_frames[VIEW_DIRECTION(owner->actor.creature.facing)],
-        0, PLAYER_SPRITE_SLOT);
+                               player_wait_frames[VIEW_DIRECTION(owner->actor.creature.facing)],
+                               0, PLAYER_SPRITE_SLOT);
 }

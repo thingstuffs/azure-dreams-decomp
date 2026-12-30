@@ -25,7 +25,7 @@ void blit_tile_block_with_origin(s32 dst_x, s32 dst_y, u16 *src, u16 *dst) {
         while (col < width) {
             tile = *src;
             if (tile != 0) {
-                dst[((row + (s16) dst_y) << TOWN_GRID_SHIFT) + col + (s16) dst_x] = tile;
+                dst[((row + (s16)dst_y) << TOWN_GRID_SHIFT) + col + (s16)dst_x] = tile;
             }
             src++;
             col++;

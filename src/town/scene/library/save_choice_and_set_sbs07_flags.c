@@ -20,4 +20,3 @@ s32 save_choice_and_set_sbs07_flags(SceneObjectSet *row, s32 entry_index) {
     }
     return 0;
 }
-

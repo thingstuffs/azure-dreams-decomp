@@ -123,14 +123,16 @@ void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion
                 while (index < SPELL_ASTRAY_TILE_LIMIT) {
                     grid_x = path_x;
                     grid_y = path_y;
-                    if (is_next_tile_blocked_or_without_floor(tile_origin(grid_x), tile_origin(grid_y), owner->creature.ground_height,
-                            action->direction << DIRECTION_SHIFT) != 0) {
+                    if (is_next_tile_blocked_or_without_floor(tile_origin(grid_x), tile_origin(grid_y),
+                                                              owner->creature.ground_height,
+                                                              action->direction << DIRECTION_SHIFT) != 0) {
                         break;
                     }
                     step_entry = &dir_step_x[action->direction];
                     step_x = step_entry;
-                    floor_height = sample_terrain_surface_height(tile_center(grid_x + *step_x),
-                        tile_center(grid_y + *(&dir_step_y[action->direction])), owner->creature.ground_height - HEIGHT_STEP);
+                    floor_height = sample_terrain_surface_height(
+                        tile_center(grid_x + *step_x), tile_center(grid_y + *(&dir_step_y[action->direction])),
+                        owner->creature.ground_height - HEIGHT_STEP);
                     if (floor_height > TERRAIN_NO_FLOOR ||
                         (s16)(floor_height - owner->creature.ground_height) < -SPELL_ASTRAY_MAX_RISE) {
                         break;
@@ -210,4 +212,3 @@ void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion
     }
     action->child_updates = 0;
 }
-

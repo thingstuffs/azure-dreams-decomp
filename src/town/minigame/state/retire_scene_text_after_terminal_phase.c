@@ -25,4 +25,3 @@ void retire_scene_text_after_terminal_phase(TextGlyphBody *text) {
         break;
     }
 }
-

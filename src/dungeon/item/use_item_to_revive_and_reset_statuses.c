@@ -35,7 +35,9 @@ s32 use_item_to_revive_and_reset_statuses(ActorRecord *actor, DungeonItemEntry *
     }
     if (!ITEM_TARGET_IS_RESUMED(actor)) {
         show_item_feeding_or_hit_message(actor, item, action_type);
-        if (feed_actor_restore_mp(actor, (species_feed_gains[actor->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, NULL) == 0) {
+        if (feed_actor_restore_mp(actor,
+                                  (species_feed_gains[actor->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
+                                  NULL) == 0) {
             place_actor_item(actor, item);
             return 1;
         }
@@ -47,7 +49,8 @@ s32 use_item_to_revive_and_reset_statuses(ActorRecord *actor, DungeonItemEntry *
         msg = status_reset_lead_text;
         buffer = text_cursor;
         text_cursor = expand_text_control_codes(msg, message_start = buffer);
-        clear_byte_and_advance(expand_text_control_codes(status_reset_suffix_text, append_entity_display_text(actor, text_cursor)));
+        clear_byte_and_advance(
+            expand_text_control_codes(status_reset_suffix_text, append_entity_display_text(actor, text_cursor)));
         display_text_with_fullwidth_adjustment(message_start);
     }
     if (actor->creature.state_flags & ACTOR_OUT_OF_ACTION) {

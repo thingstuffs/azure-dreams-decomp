@@ -52,8 +52,8 @@ s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *position
             if (sprite->frameTable != beldo_reset_direction_frames) {
                 sprite->frameTable = beldo_reset_direction_frames;
                 select_sprite_entry(sprite,
-                              beldo_reset_direction_frames[VIEW_DIRECTION(saved_actor->creature.facing)],
-                              sprite->frame_index);
+                                    beldo_reset_direction_frames[VIEW_DIRECTION(saved_actor->creature.facing)],
+                                    sprite->frame_index);
             }
             break;
         }

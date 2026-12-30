@@ -76,14 +76,14 @@ void spawn_radial_effect_objects(ObjectPosition *center, IntVector3 *spread, s32
             ObjectPosition *record_ptr;
 
             source_motion.x.w.i = (center->x.w.i +
-                        scale_random_by_limit(spread->x)) -
-                       (spread->x / 2);
+                                   scale_random_by_limit(spread->x)) -
+                                  (spread->x / 2);
             source_motion.y.w.i = (center->y.w.i +
-                        scale_random_by_limit(spread->y)) -
-                       (spread->y / 2);
+                                   scale_random_by_limit(spread->y)) -
+                                  (spread->y / 2);
             spawn_height = ((u16)center->z.w.i +
-                 scale_random_by_limit(spread->z)) -
-                (spread->z / 2);
+                            scale_random_by_limit(spread->z)) -
+                           (spread->z / 2);
             source_motion.z.w.i = spawn_height;
             source_motion.velocity_x.v = rcos(angle) << 5;
             velocity_y = rsin(angle);

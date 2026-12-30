@@ -28,8 +28,8 @@ void advance_path_motion(ActorRecord *body, ObjectPosition *position, SpriteFram
     s32 next_y;
     s32 player_side;
 
-    if (((s8)actor->creature.movement_queue_state > 0) && (actor->creature.movement_queue_state
-        > actor->creature.action_param)) {
+    if (((s8)actor->creature.movement_queue_state > 0) && (actor->creature.movement_queue_state >
+                                                           actor->creature.action_param)) {
         if (sprite->frameTable != cyclone_move_direction_frames) {
             SELECT_VIEW_FRAMES(sprite, cyclone_move_direction_frames, actor->creature.facing);
         }
@@ -40,8 +40,9 @@ void advance_path_motion(ActorRecord *body, ObjectPosition *position, SpriteFram
             old_cell_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(old_x, old_y, old_cell_mask);
-        heading = get_rounded_facing_and_rounding_flag(old_x, old_y, actor->creature.path_x[actor->creature.action_param], actor->creature.path_y[actor->creature.action_param],
-            &body->action_state_flags);
+        heading = get_rounded_facing_and_rounding_flag(
+            old_x, old_y, actor->creature.path_x[actor->creature.action_param],
+            actor->creature.path_y[actor->creature.action_param], &body->action_state_flags);
         check_movement_clearance_and_height(heading, sprite, actor, HEIGHT_STEP);
         sprite->tile_x = actor->creature.path_x[actor->creature.action_param];
         sprite->tile_y = actor->creature.path_y[actor->creature.action_param];

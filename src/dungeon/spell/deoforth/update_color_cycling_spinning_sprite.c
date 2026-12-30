@@ -7,7 +7,8 @@
 #include "slus.h"
 
 /* Advance effect motion, color, rotation, and size, and flag lifetime expiration. */
-void update_color_cycling_spinning_sprite(ScaledRotationEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_color_cycling_spinning_sprite(ScaledRotationEffectBody *effect, ObjectPosition *position,
+                                          SpriteFrameState *sprite) {
     s16 size;
     s32 color_step;
     s32 color_index;
@@ -24,15 +25,16 @@ void update_color_cycling_spinning_sprite(ScaledRotationEffectBody *effect, Obje
     color_step %= 7;
     color_step += 1;
     advance_sprite_animation_and_textures(sprite);
-    color_index = (s16) color_step;
+    color_index = (s16)color_step;
     sprite->angle_z += 0x300;
     quarter_bias = color_index;
     if (color_index < 0) {
         quarter_bias = color_index + 3;
     }
-    half_color = (s32) (color_index + ((u32) (color_step << 16) >> 31)) >> 1;
+    half_color = (s32)(color_index + ((u32)(color_step << 16) >> 31)) >> 1;
     sprite->color.c.r = (quarter_bias >> 2) << 7;
-    sprite->color.c.g = (((s16) half_color - (((s32) ((s16) half_color + ((u32) (half_color << 16) >> 31)) >> 1) * 2)) << 16) >> 9;
+    sprite->color.c.g =
+        (((s16)half_color - (((s32)((s16)half_color + ((u32)(half_color << 16) >> 31)) >> 1) * 2)) << 16) >> 9;
     sprite->color.c.b = ((color_index - (half_color * 2)) << 16) >> 9;
     size = (0x1400 / effect->lifetime) * effect->elapsed_ticks;
     sprite->scale_x = sprite->scale_y = size;

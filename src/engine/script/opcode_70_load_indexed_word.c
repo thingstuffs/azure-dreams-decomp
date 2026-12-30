@@ -22,8 +22,8 @@ void script_load_table_word_b(MessageWindow *window) {
     address_bytes = cursor + 1;
     window->cursor = address_bytes;
 
-    base_address = address_bytes[0] + (address_bytes[1] << 8)
-        + (address_bytes[2] << 16) + ((u32)address_bytes[3] << 24);
+    base_address =
+        address_bytes[0] + (address_bytes[1] << 8) + (address_bytes[2] << 16) + ((u32)address_bytes[3] << 24);
     window->cursor = address_bytes + 4;
     controller = window->controller;
 

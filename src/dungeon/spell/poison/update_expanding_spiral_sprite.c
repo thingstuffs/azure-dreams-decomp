@@ -20,12 +20,8 @@ void update_expanding_spiral_sprite(ExpandingSpiralBody *body, ObjectPosition *p
     body->angle = angle % ANGLE_FULL_TURN;
     body->radius += 4;
 
-    position->x.w.i = body->center_x +
-        (((rsin(body->angle) >> 4) *
-          body->radius) >> 8);
-    position->y.w.i = body->center_y +
-        (((rcos(body->angle) >> 4) *
-          body->radius) >> 8);
+    position->x.w.i = body->center_x + (((rsin(body->angle) >> 4) * body->radius) >> 8);
+    position->y.w.i = body->center_y + (((rcos(body->angle) >> 4) * body->radius) >> 8);
     sprite->angle_z =
         (0 - ((rcos(body->angle - game_work->view.camera_rotation.parts.viewAngle) >> 4) << 8)) >> 8;
 

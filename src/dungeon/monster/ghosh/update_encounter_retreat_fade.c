@@ -53,8 +53,8 @@ void update_encounter_retreat_fade(void) {
             sprite->tpage_abr = BLEND_ADD;
             sprite->frameTable = ghosh_retreat_fade_direction_frames;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            select_sprite_entry(sprite, ghosh_retreat_fade_direction_frames[VIEW_DIRECTION(actor_alias->creature.facing)],
-                0);
+            select_sprite_entry(sprite,
+                                ghosh_retreat_fade_direction_frames[VIEW_DIRECTION(actor_alias->creature.facing)], 0);
         }
         break;
 

@@ -25,7 +25,8 @@ struct SpriteFrameState;
 
 /* Moves Killer one step with a hop onto the tile; at the end of the step spends its MP, advances status timers and
  * checks for a floor trap. */
-void update_killer_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_killer_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     u16 facing_flags[1];
     s32 direction_index;
     u32 entity_flags;
@@ -36,7 +37,9 @@ void update_killer_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
             break;
         }
         sprite->frameTable = killer_hop_direction_frames;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        direction_index =
+            (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+            DIRECTION_SHIFT;
         select_sprite_entry(sprite, killer_hop_direction_frames[direction_index & DIRECTION_MASK], 0);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
@@ -59,7 +62,7 @@ void update_killer_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
             y_origin = position->y.w.i - TILE_SIZE / 2;
             position->velocity_x.v = x_velocity;
             position->velocity_y.v = ((tile_origin(sprite->tile_y) - y_origin) << 16) /
-                         body->action_data.halves.low;
+                                     body->action_data.halves.low;
             body->action_work.height = -rsin(body->action_data.halves.low * (ANGLE_HALF_TURN / HOP_FRAMES)) << 10;
         }
         body->height_offset.value += body->action_work.height;
@@ -79,7 +82,9 @@ void update_killer_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         sprite->frameTable = killer_landing_direction_frames;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        direction_index =
+            (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+            DIRECTION_SHIFT;
         select_sprite_entry(sprite, killer_landing_direction_frames[direction_index & DIRECTION_MASK], 0);
         body->action_phase++;
         break;

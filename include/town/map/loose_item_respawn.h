@@ -23,7 +23,8 @@ enum TownRespawnQueueSize {
 extern QueuedTownItem town_item_respawn_queue[TOWN_RESPAWN_QUEUE_CAPACITY];
 
 struct SpriteFrameState;
-void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *collider_owner, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *collider_owner, ObjectPosition *position,
+                              struct SpriteFrameState *unused_sprite);
 ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition *position);
 void clear_town_item_respawn_queue(void);
 void enqueue_town_item_for_respawn(DungeonItemEntry *item);

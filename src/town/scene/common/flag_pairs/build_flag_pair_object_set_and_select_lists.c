@@ -34,7 +34,8 @@ void build_flag_pair_object_set_and_select_lists(FlagPairObjectSet *entries, Tow
             if (entry->cd_header != NULL) {
                 choice = find_first_zero_choice_predicate(entry);
                 entry->flags = (entry->flags & ~OBJECT_SET_CHOICE_MASK) | (choice & OBJECT_SET_CHOICE_MASK);
-                next = copy_records_with_control_bits(spawn_cursor, entry->choices.rows[choice].spawn_entries, entry->flags, index);
+                next = copy_records_with_control_bits(spawn_cursor, entry->choices.rows[choice].spawn_entries,
+                                                      entry->flags, index);
                 if (next - 1 != spawn_cursor) {
                     get_or_init_masked_entry(rev_b_keyed_entry_table, entry);
                     entry->object_record = spawn_cursor;
@@ -48,8 +49,9 @@ void build_flag_pair_object_set_and_select_lists(FlagPairObjectSet *entries, Tow
         index++;
     }
 
-    town_scene_root->services->assert_printf(object_count_trace_second_format, spawn_entry_count_expression_second_label,
-        ((u8 *)spawn_cursor - (u8 *)ost_w) / sizeof(*spawn_cursor));
+    town_scene_root->services->assert_printf(object_count_trace_second_format,
+                                             spawn_entry_count_expression_second_label,
+                                             ((u8 *)spawn_cursor - (u8 *)ost_w) / sizeof(*spawn_cursor));
 
     previous_group = 0;
     list_cursor = osel_w - 1;
@@ -74,8 +76,9 @@ void build_flag_pair_object_set_and_select_lists(FlagPairObjectSet *entries, Tow
         } while (row->flags != 0);
     }
 
-    town_scene_root->services->assert_printf(object_count_trace_second_format, object_select_count_expression_second_label,
-        ((u8 *)list_cursor - (u8 *)osel_w) / sizeof(*list_cursor));
+    town_scene_root->services->assert_printf(object_count_trace_second_format,
+                                             object_select_count_expression_second_label,
+                                             ((u8 *)list_cursor - (u8 *)osel_w) / sizeof(*list_cursor));
 
     for (cdhd_cnt = 1, header = rev_b_object_selection_buffer.headers; header->descriptor != NULL; header++) {
         cdhd_cnt++;

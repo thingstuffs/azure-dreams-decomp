@@ -34,8 +34,7 @@ void update_kid_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     direction_x = dir_step_x[direction];
     direction_y = dir_step_y[direction];
     switch (phase) {
-    case ACTOR_HOP_DEFEAT_JUMP:
-    {
+    case ACTOR_HOP_DEFEAT_JUMP: {
         ActorRecord *entity_view = actor;
         u32 entity_flags;
 
@@ -77,8 +76,7 @@ void update_kid_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         body->action_timer = COLOR_NEUTRAL_LEVEL;
         body->action_phase++;
         return;
-    case ACTOR_HOP_DEFEAT_FADE_OUT:
-    {
+    case ACTOR_HOP_DEFEAT_FADE_OUT: {
         ActorRecord *entity_view = actor;
         entity_view->creature.state_flags |= ACTOR_NO_STATUS_TINT;
         position->velocity_z.v += WORLD_UNITS(2);

@@ -76,7 +76,7 @@ void old_tako_update_target(TakoChildBody *target, ObjectPosition *position, Spr
                 particle_y = position->y.v;
                 particle_y += rise_y_offset;
                 old_tako_create_tinted_particle(COLOR_NEUTRAL, x, particle_y,
-                              (random & 0xF) << 16);
+                                                (random & 0xF) << 16);
             }
             break;
         }

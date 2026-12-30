@@ -31,10 +31,10 @@ enum BankSpuSize {
 
 /* Initializes staging-buffer destinations and their parallel offset and size tables. */
 void init_audio_staging_buffers(void) {
-    s32 first_size = AUDIO_BANK_SEQUENCE_SPU_BYTES, second_offset = AUDIO_BANK_COMMON_SPU_BASE, second_size =
-        AUDIO_BANK_COMMON_SPU_BYTES;
-    s32 third_offset = AUDIO_BANK_SCENE_SPU_BASE, third_size = AUDIO_BANK_SCENE_SPU_BYTES, fourth_offset =
-        AUDIO_BANK_SPECIAL_SPU_BASE;
+    s32 first_size = AUDIO_BANK_SEQUENCE_SPU_BYTES, second_offset = AUDIO_BANK_COMMON_SPU_BASE,
+        second_size = AUDIO_BANK_COMMON_SPU_BYTES;
+    s32 third_offset = AUDIO_BANK_SCENE_SPU_BASE, third_size = AUDIO_BANK_SCENE_SPU_BYTES,
+        fourth_offset = AUDIO_BANK_SPECIAL_SPU_BASE;
 
     audio_staging_destinations[AUDIO_BANK_SEQUENCE] = audio_staging_storage;
     audio_staging_destinations[AUDIO_BANK_COMMON] = audio_staging_storage + AUDIO_BANK_COMMON_HEADER_OFFSET;

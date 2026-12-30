@@ -91,11 +91,11 @@ void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion) {
                 particle->update_callback = update_delayed_fading_sprite;
 
                 particle->position->x.v = motion->x.v +
-                    (((rand() & 0x1ff) - 255) << 13);
+                                          (((rand() & 0x1ff) - 255) << 13);
                 particle->position->y.v = motion->y.v +
-                    (((rand() & 0x1ff) - 255) << 13);
+                                          (((rand() & 0x1ff) - 255) << 13);
                 particle->position->z.v = motion->z.v +
-                    (((rand() & 0x1ff) - 255) << 11);
+                                          (((rand() & 0x1ff) - 255) << 11);
 
                 particle_or_target_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 particle_or_target_sprite->scale_x = particle_or_target_sprite->scale_y = ONE;
@@ -118,8 +118,9 @@ void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion) {
         cast_flags = self->effect.context;
         if ((*cast_flags & ACTION_SPELL_RELEASED) == 0)
             return;
-        if ((owner->creature.target = scan_actor_along_heading( owner, owner_sprite->tile_x, owner_sprite->tile_y,
-            owner->creature.facing, get_spell_range(SPELL_NEABRID))) == NULL) {
+        if ((owner->creature.target =
+                 scan_actor_along_heading(owner, owner_sprite->tile_x, owner_sprite->tile_y, owner->creature.facing,
+                                          get_spell_range(SPELL_NEABRID))) == NULL) {
             owner->creature.target_tile_x = owner_sprite->tile_x;
             owner->creature.target_tile_y = owner_sprite->tile_y;
         } else {
@@ -128,7 +129,7 @@ void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion) {
             owner->creature.target_tile_y = particle_or_target_sprite->tile_y;
         }
         if (get_sprite_attachment_offset(owner_object->sprite->source,
-                          owner_object->sprite, &origin_offset, 0) == NULL) {
+                                         owner_object->sprite, &origin_offset, 0) == NULL) {
             origin_offset.vx = origin_offset.vy = origin_offset.vz = 0;
         }
         motion->x.w.i = owner_object->position->x.w.i + origin_offset.vx;
@@ -140,8 +141,8 @@ void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion) {
         motion->velocity_y.w.i = (owner->creature.target_tile_y * TILE_SIZE) - ((u16)motion->y.w.i - TILE_SIZE / 2);
         motion->velocity_y.v /= self->ticks_left;
         motion->velocity_z.w.i = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-            owner_object->position->z.w.i - 48) -
-            ((u16)motion->z.w.i + 176);
+                                                               owner_object->position->z.w.i - 48) -
+                                 ((u16)motion->z.w.i + 176);
         motion->velocity_z.v /= self->ticks_left;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         self->effect.phase++;
@@ -167,7 +168,8 @@ void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion) {
             self->effect.phase = DELAYED_SPRITE_WAIT_PARTS;
             return;
         }
-        self->ticks_left = 20; self->effect.phase++;
+        self->ticks_left = 20;
+        self->effect.phase++;
         return;
 
     case DELAYED_SPRITE_DROP:
@@ -205,7 +207,8 @@ void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion) {
         self->ticks_left--;
         if (self->ticks_left > 0)
             return;
-        self->ticks_left = 13; self->effect.phase++;
+        self->ticks_left = 13;
+        self->effect.phase++;
         return;
 
     case DELAYED_SPRITE_HIT:
@@ -213,8 +216,8 @@ void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion) {
         if (self->ticks_left > 0)
             return;
         if (owner->creature.target != NULL) {
-            apply_attack_power_and_element_effects(owner->creature.target, 10, self->effect.variant, ACTOR_ELEMENT_WATER,
-                          owner->creature.facing, owner, 2);
+            apply_attack_power_and_element_effects(owner->creature.target, 10, self->effect.variant,
+                                                   ACTOR_ELEMENT_WATER, owner->creature.facing, owner, 2);
         }
         self->ticks_left = 16;
         self->effect.phase++;

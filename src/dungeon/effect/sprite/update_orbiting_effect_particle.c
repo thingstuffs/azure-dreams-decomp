@@ -20,7 +20,8 @@ enum OrbitParticlePhase {
 };
 
 /* Updates a rotating effect's motion, color, and lifetime. */
-void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectPosition *position,
+                                     SpriteFrameState *sprite) {
     s32 height_offset;
     SpriteFrameState *particle_sprite = sprite;
     s32 angle_step;
@@ -31,17 +32,16 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
     advance_sprite_animation_and_textures(particle_sprite);
     switch (effect->phase) {
     default:
-        position->x.w.i = effect->origin.x + ((rsin(effect->angle) * effect->radius.w.i)
-            >> 12);
-        position->y.w.i = effect->origin.y + ((rcos(effect->angle) * effect->radius.w.i)
-            >> 12);
+        position->x.w.i = effect->origin.x + ((rsin(effect->angle) * effect->radius.w.i) >>
+                                              12);
+        position->y.w.i = effect->origin.y + ((rcos(effect->angle) * effect->radius.w.i) >>
+                                              12);
         return;
     case ORBIT_PARTICLE_LAUNCH:
         effect->ticks = 16;
         height_offset = (rand() % 96) - 48;
         position->velocity_z.v = (height_offset << 16) / effect->ticks;
-        effect->radius_step = (SquareRoot0(0x900 - (height_offset * height_offset))
-            << 16) / effect->ticks;
+        effect->radius_step = (SquareRoot0(0x900 - (height_offset * height_offset)) << 16) / effect->ticks;
         effect->angle = rand();
         effect->phase++;
     /* fallthrough */
@@ -82,7 +82,7 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
     case ORBIT_PARTICLE_BRIGHTEN:
         effect->angle += (((0 - effect->ticks) * 0x10) + 0x1E0) * effect->turn_direction;
         particle_sprite->color.word += 0x40404;
-        if ((u8) particle_sprite->color.word < 0xF1U) {
+        if ((u8)particle_sprite->color.word < 0xF1U) {
             break;
         }
         particle_sprite->tpage_abr = BLEND_ADD_QUARTER;
@@ -95,7 +95,7 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
         effect->radius.v -= 0x8000;
         effect->angle += (((0 - effect->ticks) * 0x10) + 0x1E0) * effect->turn_direction;
         particle_sprite->color.word += 0xFFE7E7E8;
-        if ((u8) particle_sprite->color.word >= 0x18U) {
+        if ((u8)particle_sprite->color.word >= 0x18U) {
             break;
         }
         effect->phase++;
@@ -103,8 +103,8 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
     case ORBIT_PARTICLE_REMOVE:
         NODE_MARK_REMOVE(effect);
     }
-    position->x.w.i = effect->origin.x + ((rsin(effect->angle) * effect->radius.w.i)
-        >> 12);
-    position->y.w.i = effect->origin.y + ((rcos(effect->angle) * effect->radius.w.i)
-        >> 12);
+    position->x.w.i = effect->origin.x + ((rsin(effect->angle) * effect->radius.w.i) >>
+                                          12);
+    position->y.w.i = effect->origin.y + ((rcos(effect->angle) * effect->radius.w.i) >>
+                                          12);
 }

@@ -26,8 +26,8 @@ DungeonItemEntry *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite
     s32 i;
 
     ground_index = find_floor_item_at_tile_and_height(sprite->tile_x + dir_step_x[direction],
-                                                     sprite->tile_y + dir_step_y[direction],
-                                                     actor->creature.ground_height);
+                                                      sprite->tile_y + dir_step_y[direction],
+                                                      actor->creature.ground_height);
     if (ground_index >= 0) {
         *(s32 *)&picket_item_result = *(s32 *)&dungeon_ground_items[ground_index];
         CLEAR_ITEM_ENTRY(&dungeon_ground_items[ground_index]);
@@ -48,7 +48,8 @@ DungeonItemEntry *take_item_from_tile_ahead_or_neighbor(SpriteFrameState *sprite
                 return NULL;
             }
             count_or_index = (s16)((generate_random_value() & 0xFFFF) % (s16)count_or_index);
-            if (GAME_STATE->items[count_or_index].kind == ITEM_KIND_NONE || GAME_STATE->items[count_or_index].kind == ITEM_KIND_FAMILIAR) {
+            if (GAME_STATE->items[count_or_index].kind == ITEM_KIND_NONE ||
+                GAME_STATE->items[count_or_index].kind == ITEM_KIND_FAMILIAR) {
                 return NULL;
             }
             if (GAME_STATE->items[count_or_index].flags & ITEM_IN_USE) {

@@ -15,7 +15,8 @@ struct SpriteFrameState;
 
 extern u8 bicycle_ride_direction_frames[];
 
-void install_player_bicycle_handlers(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void install_player_bicycle_handlers(struct TownPlayerRecord *player, struct ObjectPosition *unused_position,
+                                     struct SpriteFrameState *sprite);
 void start_player_bicycle_ride(void);
 
 #endif

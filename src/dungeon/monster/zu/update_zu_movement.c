@@ -47,8 +47,8 @@
 #include "engine/scene.h"
 #include "dungeon/monster/turn_handler.h"
 
-ActorRecord *(*const zu_spawn_entry)(s16,s16,s16,s16) = spawn_zu;
-void (*const zu_update_entry)(ActorRecord *,ObjectPosition *,SpriteFrameState *) = update_zu_motion_and_facing;
+ActorRecord *(*const zu_spawn_entry)(s16, s16, s16, s16) = spawn_zu;
+void (*const zu_update_entry)(ActorRecord *, ObjectPosition *, SpriteFrameState *) = update_zu_motion_and_facing;
 #include "common.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
@@ -176,8 +176,8 @@ void update_zu_motion_and_facing(ActorRecord *entity, ObjectPosition *position, 
         if (entity->sprite_direction != view_direction) {
             u8 *facing_frames = sprite->frameTable;
             set_sprite_group_frame(sprite,
-                facing_frames[view_direction],
-                sprite->frame_index);
+                                   facing_frames[view_direction],
+                                   sprite->frame_index);
             entity->sprite_direction = view_direction;
         }
 
@@ -215,8 +215,8 @@ void update_zu_motion_and_facing(ActorRecord *entity, ObjectPosition *position, 
 
             if (!(entity->action_state_flags & ACTION_NO_GRAVITY)) {
                 ground_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                    creature->ground_height - HEIGHT_STEP) -
-                    creature->ground_height;
+                                                              creature->ground_height - HEIGHT_STEP) -
+                                creature->ground_height;
                 if (entity->height_offset.parts.high > ground_offset - 48) {
                     entity->height_offset.parts.high -= HOVER_STEP;
                 } else if (ground_offset - 58 > entity->height_offset.parts.high) {
@@ -229,7 +229,8 @@ void update_zu_motion_and_facing(ActorRecord *entity, ObjectPosition *position, 
             if (!(entity->action_state_flags & ACTION_NO_GRAVITY)) {
 
                 ground_delta = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                    creature->ground_height - HEIGHT_STEP) - creature->ground_height;
+                                                             creature->ground_height - HEIGHT_STEP) -
+                               creature->ground_height;
                 if (entity->height_offset.parts.high > ground_delta) {
                     entity->height_offset.parts.high = ground_delta;
                     entity->fall_ticks = 0;
@@ -253,7 +254,8 @@ void update_zu_motion_and_facing(ActorRecord *entity, ObjectPosition *position, 
             if (!(entity->action_state_flags & ACTION_NO_GRAVITY)) {
 
                 ground_delta = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                    creature->ground_height - HEIGHT_STEP) - creature->ground_height;
+                                                             creature->ground_height - HEIGHT_STEP) -
+                               creature->ground_height;
                 if (entity->height_offset.parts.high > ground_delta) {
                     entity->height_offset.parts.high = ground_delta;
                     entity->fall_ticks = 0;
@@ -275,8 +277,8 @@ void update_zu_motion_and_facing(ActorRecord *entity, ObjectPosition *position, 
 
             if (!(entity->action_state_flags & ACTION_NO_GRAVITY)) {
                 ground_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                    creature->ground_height - HEIGHT_STEP) -
-                    creature->ground_height;
+                                                              creature->ground_height - HEIGHT_STEP) -
+                                creature->ground_height;
                 if (entity->height_offset.parts.high > ground_offset - 48) {
                     entity->height_offset.parts.high -= HOVER_STEP;
                 } else if (ground_offset - 58 > entity->height_offset.parts.high) {
@@ -291,8 +293,8 @@ void update_zu_motion_and_facing(ActorRecord *entity, ObjectPosition *position, 
     if (creature->state_flags & ACTOR_REFRESH_GROUND) {
         creature->state_flags &= ~ACTOR_REFRESH_GROUND;
         ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
-            tile_center(sprite->tile_y),
-            creature->ground_height - HEIGHT_STEP);
+                                                      tile_center(sprite->tile_y),
+                                                      creature->ground_height - HEIGHT_STEP);
         if (ground_height < TERRAIN_NO_FLOOR) {
             entity->height_offset.parts.high += creature->ground_height - ground_height;
             creature->ground_height = ground_height;
@@ -358,7 +360,7 @@ static __inline__ void carry_out_zu_action(enum TurnActionCode action,
 /* Barking is a separate action. Zu resets the hover counter when switching to default
  * frames or starting carried motion. */
 void update_zu_turn(ActorRecord *body, ObjectPosition *position,
-                        SpriteFrameState *sprite, ActorRecord *actor) {
+                    SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_zu_path);
         return;
@@ -542,7 +544,7 @@ void select_zu_movement(ActorRecord *body, ObjectPosition *position,
     }
 
     actor_flags = refresh_player_awareness(body, sprite, actor,
-        NOTICE_RANGE_TILES, FORGET_RANGE_TILES);
+                                           NOTICE_RANGE_TILES, FORGET_RANGE_TILES);
 
     /* Confusion looks in all directions. Blindness alone only checks ahead. */
     if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
@@ -631,8 +633,8 @@ void select_zu_movement(ActorRecord *body, ObjectPosition *position,
     } else if (spend_path_step(body, sprite, actor) == 0) {
         close_path_choice(actor);
     } else {
-        turn_or_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
-            tile_center(sprite->tile_y), actor->creature.ground_height - HEIGHT_STEP);
+        turn_or_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
+                                                       actor->creature.ground_height - HEIGHT_STEP);
         update_path_height(actor, turn_or_height);
     }
 }
@@ -710,8 +712,8 @@ void begin_zu_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
             body->action_phase = 0;
             facing_frames = sprite->frameTable;
             select_sprite_entry(sprite,
-                          facing_frames[VIEW_DIRECTION(actor->creature.facing)],
-                          0);
+                                facing_frames[VIEW_DIRECTION(actor->creature.facing)],
+                                0);
             actor->creature.pending_turn_updates--;
             prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
             body->action_state_flags |= ACTION_NO_GRAVITY;
@@ -733,7 +735,8 @@ s16 resolve_zu_turn_choice(ActorRecord *actor, ObjectPosition *position, SpriteF
     s32 result;
     ActorRecord *entity = actor;   /* the copy is load-bearing: it changes the callee-save order */
 
-    turn_choice = choose_creature_action_unless_blocked(position, sprite, entity, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &entity->route_room);
+    turn_choice = choose_creature_action_unless_blocked(position, sprite, entity, NOTICE_RANGE_TILES,
+                                                        FORGET_RANGE_TILES, &entity->route_room);
     if (turn_choice < 0) return 0;
     if ((s16)force_move != 0) {
         select_zu_movement(entity, position, sprite, entity);
@@ -800,7 +803,8 @@ void walk_zu_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
 
 /* Once a pushed monster's move is over, returns it to its normal behavior unless a floor trap goes off there. */
 void update_pushed_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    if ((update_linked_actor_motion(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
+    if ((update_linked_actor_motion(body, position, sprite, actor) != 0) &&
+        (check_actor_floor_trap(sprite, actor) > 0)) {
         body->action_callback.handler = update_zu_turn;
     }
 }
@@ -876,7 +880,8 @@ void update_zu_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
         if (body->action_timer > 0) {
             return;
         }
-        body->action_timer = 8; body->action_phase++;
+        body->action_timer = 8;
+        body->action_phase++;
         return;
 
     case ZU_ATTACK_AIM:
@@ -973,7 +978,7 @@ void update_zu_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
         }
         position->velocity_x.v = position->velocity_y.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x,
-                      sprite->tile_y);
+                                       sprite->tile_y);
         spend_actor_mp(actor, MP_POINTS(1));
         body->action_callback.handler = update_zu_turn;
         g_dungeon_status.active_actor = NULL;
@@ -989,7 +994,6 @@ void update_zu_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
     default:
         return;
     }
-
 }
 
 #include "common.h"
@@ -1011,7 +1015,7 @@ enum {
 
 /* Zu controls its own height until the pose ends. */
 void update_zu_spell_cast(ActorRecord *body, ObjectPosition *position,
-                            SpriteFrameState *sprite, ActorRecord *actor) {
+                          SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {
@@ -1262,7 +1266,9 @@ void update_zu_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
         distribute_experience_and_report_gains(actor);
         detach_record_and_update_slot_state(actor);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-            (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                              (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                                  ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                  : TILE_OTHER_SIDE_COUNT_MASK);
         unlink_entity_node(actor);
         NODE_MARK_REMOVE(actor);
         return;
@@ -1285,7 +1291,8 @@ void update_zu_recall(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
 #include "shared/sprite_frame_state.h"
 
 /* Removes the actor from the floor: calls advance_actor_removal with the same arguments. */
-void update_monster_removal_second(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_monster_removal_second(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                   ActorRecord *actor) {
     advance_actor_removal(body, position, sprite, actor);
 }
 
@@ -1374,7 +1381,7 @@ void update_sleeping_zu(ActorRecord *body, ObjectPosition *position, SpriteFrame
             ActorRecord *owner = primary_actor_record;
 
             if (move_actor_after_in_turn_order(actor,
-                    NODE_BODY(owner->creature.previous_actor_header)) != 0) {
+                                               NODE_BODY(owner->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
@@ -1447,8 +1454,7 @@ void wait_zu_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFram
     saved_entity = actor;
 #define actor saved_entity
     switch (state) {
-    case ACTOR_REST_BEGIN:
-    {
+    case ACTOR_REST_BEGIN: {
         DungeonGlobalStatus *dungeon_status;
 
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
@@ -1458,7 +1464,8 @@ void wait_zu_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFram
         dungeon_status = &g_dungeon_status;
         dungeon_status->activity_counts.parts.pending_action_count--;
         sprite->frameTable = zu_sleep_direction_frames;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+                    DIRECTION_SHIFT;
         select_sprite_entry(sprite, zu_sleep_direction_frames[direction & DIRECTION_MASK], 0);
         body->action_phase++;
         return;
@@ -1469,7 +1476,8 @@ void wait_zu_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFram
             DungeonGlobalStatus *dungeon_status;
 
             sprite->frameTable = zu_action_direction_frames;
-            direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+                        DIRECTION_SHIFT;
             select_sprite_entry(sprite, zu_action_direction_frames[direction & DIRECTION_MASK], 0);
             actor->creature.state_flags |= ACTOR_HOVERING;
             dungeon_status = &g_dungeon_status;
@@ -1512,7 +1520,7 @@ void wait_zu_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFram
             ActorRecord *owner = primary_actor_record;
 
             if (move_actor_after_in_turn_order(actor,
-                    NODE_BODY(owner->creature.previous_actor_header)) != 0) {
+                                               NODE_BODY(owner->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
@@ -1524,7 +1532,8 @@ void wait_zu_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFram
         }
 
         sprite->frameTable = zu_action_direction_frames;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+                    DIRECTION_SHIFT;
         select_sprite_entry(sprite, zu_action_direction_frames[direction & DIRECTION_MASK], 0);
         actor->creature.state_flags |= ACTOR_HOVERING;
         dungeon_state->activity_counts.parts.pending_action_count++;
@@ -1532,8 +1541,7 @@ void wait_zu_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFram
         body->action_phase++;
         return;
 
-    case ACTOR_REST_END:
-    {
+    case ACTOR_REST_END: {
         DungeonGlobalStatus *dungeon_status;
 
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
@@ -1579,7 +1587,8 @@ void update_carried_zu(ActorRecord *body, ObjectPosition *position, SpriteFrameS
 
 /* Once a thrown monster's flight is over, returns it to its normal behavior unless a floor trap goes off there. */
 void update_thrown_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    if ((update_thrown_actor_travel(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
+    if ((update_thrown_actor_travel(body, position, sprite, actor) != 0) &&
+        (check_actor_floor_trap(sprite, actor) > 0)) {
         body->action_callback.handler = update_zu_turn;
     }
 }
@@ -1590,7 +1599,8 @@ void update_thrown_monster(ActorRecord *body, ObjectPosition *position, SpriteFr
 #include "shared/sprite_frame_state.h"
 
 /* Interpolate the actor toward its terrain tile; once the move finishes, return control to update_zu_turn. */
-void settle_monster_on_free_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void settle_monster_on_free_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                 ActorRecord *actor) {
     if (interpolate_actor_to_terrain_tile(body, position, sprite, actor) != 0) {
         body->action_callback.handler = update_zu_turn;
     }
@@ -1603,7 +1613,8 @@ void settle_monster_on_free_tile(ActorRecord *body, ObjectPosition *position, Sp
 
 /* Run Zu's random warp: it spins and rises; an actor outside the party is removed, a party member lands and returns
  * to update_zu_turn. */
-void update_monster_random_warp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_monster_random_warp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor) {
     if (update_actor_random_warp(body, position, sprite, actor) != 0) {
         body->action_callback.handler = update_zu_turn;
     }
@@ -1615,7 +1626,8 @@ void update_monster_random_warp(ActorRecord *body, ObjectPosition *position, Spr
 #include "shared/sprite_frame_state.h"
 
 /* Restore the bank actor callback after the resident state check succeeds. */
-void update_monster_fade_in(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *unused_actor) {
+void update_monster_fade_in(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                            ActorRecord *unused_actor) {
     if (update_actor_fade_in(body, position, sprite) != 0) {
         body->action_callback.handler = update_zu_turn;
     }
@@ -1717,7 +1729,7 @@ void begin_zu_bark(ActorRecord *body, ObjectPosition *unused_position, SpriteFra
             }
         }
         target = probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y,
-            actor->creature.facing);
+                                            actor->creature.facing);
         table_base = zu_bark_direction_frames;
         actor->creature.target = target;
         SELECT_VIEW_FRAMES(sprite, table_base, actor->creature.facing);
@@ -1740,8 +1752,8 @@ void begin_zu_bark(ActorRecord *body, ObjectPosition *unused_position, SpriteFra
 
 #include "dungeon/actor/timed_visual_scale_steps.h"
 
-const ParameterRecord5 zu_bark_scale_x_steps = {{ONE, 3072, ONE, 6144, 5120}};
-const ParameterRecord5 zu_bark_scale_y_steps = {{ONE, 6144, ONE, 2048, 3072}};
+const ParameterRecord5 zu_bark_scale_x_steps = { { ONE, 3072, ONE, 6144, 5120 } };
+const ParameterRecord5 zu_bark_scale_y_steps = { { ONE, 6144, ONE, 2048, 3072 } };
 
 /* Zu barks at its target: a familiar not set to stand moves to the next AI mode, others may be paralysed; a
  * bark-proof talent stops it. Spends MP (base 8). */
@@ -1792,7 +1804,8 @@ void update_zu_bark(ActorRecord *body, ObjectPosition *position, SpriteFrameStat
         }
         play_sound_if_enabled(AUDIO_ZU_BARK);
 
-        body->action_timer = ZU_BARK_HOLD_TICKS; body->action_phase++;
+        body->action_timer = ZU_BARK_HOLD_TICKS;
+        body->action_phase++;
         return;
     case ZU_BARK_HOLD:
         target = actor->creature.target;
@@ -1802,8 +1815,8 @@ void update_zu_bark(ActorRecord *body, ObjectPosition *position, SpriteFrameStat
                 beam_or_target_node = NODE_HEADER(actor->creature.target);
                 if (timer < ZU_BARK_SCALE_END) {
                     beam_or_target_node->sprite->scale_x = scale_x_steps.scales[timer - ZU_BARK_SCALE_BASE];
-                    beam_or_target_node->sprite->scale_y = scale_y_steps.scales[body->action_timer
-                        - ZU_BARK_SCALE_BASE];
+                    beam_or_target_node->sprite->scale_y = scale_y_steps.scales[body->action_timer -
+                                                                                ZU_BARK_SCALE_BASE];
                 }
             }
         }

@@ -23,11 +23,10 @@ void populate_display_row(DungeonItemEntry *item, ItemMenuPart **parts, s32 row)
     set_display_entry_text_and_position(parts[row + MONSTER_PANEL_DETAIL_NAME_BASE], item_text, text_style[0], 88,
                                         text_y);
     set_menu_part_text_at(parts[row + MONSTER_PANEL_DETAIL_VALUE_BASE],
-                  format_optional_signed_value(item, amount_text), GLYPH_BASE_STYLE, 160, text_y);
+                          format_optional_signed_value(item, amount_text), GLYPH_BASE_STYLE, 160, text_y);
     parts[row + MONSTER_PANEL_DETAIL_ICON_BASE]->handler = get_item_icon(
         item->kind, item->subtype);
     parts[row + MONSTER_PANEL_DETAIL_ICON_BASE]->position->x = -48;
     parts[row + MONSTER_PANEL_DETAIL_ICON_BASE]->position->y =
         (row_offset + 102);
 }
-

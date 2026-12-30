@@ -4,7 +4,8 @@
 #include "dungeon/player/action_handlers_data.h"
 
 /* Sets the action to PLAYER_STATE_ITEM_EFFECT. Without an actor the player only holds after the effect. */
-void begin_deferred_player_item_effect(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *actor) {
+void begin_deferred_player_item_effect(ActorRecord *body, ObjectPosition *unused_position,
+                                       struct SpriteFrameState *unused_sprite, ActorRecord *actor) {
     ActorRecord *player_actor = body;
     player_actor->action_id = PLAYER_STATE_ITEM_EFFECT;
     if (actor == NULL) {

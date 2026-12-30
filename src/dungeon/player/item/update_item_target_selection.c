@@ -18,7 +18,8 @@ enum ItemTargetPhase {
 
 /* Open the item target selector. When it is marked for removal, clear the request and restore normal or carrying
  * input. */
-void update_item_target_selection(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
+void update_item_target_selection(PlayerRecord *player, ObjectPosition *unused_position,
+                                  SpriteFrameState *unused_sprite, ActorRecord *actor) {
     ObjectNodeHeader *target_selector;
 
     switch (player->actor.action_phase) {

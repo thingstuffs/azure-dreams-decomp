@@ -9,7 +9,8 @@
 #include "dungeon/monster/hikewne.h"
 
 /* Sets sprite brightness from the remaining lifetime, advances animation, and flags the expired effect. */
-void apply_countdown_scaled_effect_intensity(HikewneExpandingFadeBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void apply_countdown_scaled_effect_intensity(HikewneExpandingFadeBody *effect, ObjectPosition *unused_position,
+                                             SpriteFrameState *sprite) {
     s32 intensity;
 
     intensity = (effect->ticks_left << 7) / effect->duration;
@@ -22,7 +23,8 @@ void apply_countdown_scaled_effect_intensity(HikewneExpandingFadeBody *effect, O
 }
 
 /* Follows the source position while growing and fading the sprite, then removes it when the timer expires. */
-void grow_and_fade_tracking_sprite(HikewneExpandingFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void grow_and_fade_tracking_sprite(HikewneExpandingFadeBody *effect, ObjectPosition *position,
+                                   SpriteFrameState *sprite) {
     s16 ticks_left;
     s32 brightness;
     u16 scale;
@@ -48,7 +50,8 @@ void grow_and_fade_tracking_sprite(HikewneExpandingFadeBody *effect, ObjectPosit
 }
 
 /* Copies a sprite template into a gray directional effect linked to the source position. */
-void create_tracking_fade_sprite(ActorRecord *unused_body, ObjectPosition *source_pos, SpriteFrameState *sprite_template, ActorRecord *actor) {
+void create_tracking_fade_sprite(ActorRecord *unused_body, ObjectPosition *source_pos,
+                                 SpriteFrameState *sprite_template, ActorRecord *actor) {
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
     HikewneExpandingFadeBody *effect_state;

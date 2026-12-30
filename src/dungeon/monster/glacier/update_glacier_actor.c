@@ -84,7 +84,7 @@ void update_glacier_motion_and_facing(ActorRecord *body, ObjectPosition *positio
 
             if (direction_frames != NULL) {
                 set_sprite_group_frame(sprite_alias, direction_frames[direction_index],
-                              sprite_alias->frame_index);
+                                       sprite_alias->frame_index);
             }
             body->sprite_direction = direction;
         }
@@ -127,11 +127,12 @@ void update_glacier_motion_and_facing(ActorRecord *body, ObjectPosition *positio
                 }
             } else {
                 apply_actor_status_tint((actor->creature.state_flags),
-                              &sprite_alias->color);
+                                        &sprite_alias->color);
             }
         }
     } else {
-        new_flags = (sprite_flags & SPRITE_ANIM_PAUSED) ? (sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
+        new_flags = (sprite_flags & SPRITE_ANIM_PAUSED) ? (sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED)))
+                                                        : (sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
         sprite_alias->flags = new_flags;
     }
 
@@ -148,9 +149,9 @@ flags_done:
 
     body->height_offset.value += position->velocity_z.v;
 
-    if (!(body->action_state_flags & ACTION_NO_LANDING) && (floor_height = sample_terrain_surface_height(position->x.w.i,
-        position->y.w.i,
-                              actor->creature.ground_height - HEIGHT_STEP)) < TERRAIN_NO_FLOOR) {
+    if (!(body->action_state_flags & ACTION_NO_LANDING) &&
+        (floor_height = sample_terrain_surface_height(
+             position->x.w.i, position->y.w.i, actor->creature.ground_height - HEIGHT_STEP)) < TERRAIN_NO_FLOOR) {
         ground_height = actor->creature.ground_height;
         if (body->height_offset.parts.high + ground_height < floor_height) {
             actor->creature.state_flags &= ~ACTOR_GROUNDED;
@@ -167,8 +168,9 @@ flags_done:
         }
         if ((actor->creature.state_flags) & ACTOR_REFRESH_GROUND) {
             actor->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
-            floor_height = sample_terrain_surface_height(tile_center(sprite_alias->tile_x), tile_center(sprite_alias->tile_y),
-                actor->creature.ground_height - HEIGHT_STEP);
+            floor_height =
+                sample_terrain_surface_height(tile_center(sprite_alias->tile_x), tile_center(sprite_alias->tile_y),
+                                              actor->creature.ground_height - HEIGHT_STEP);
             body->height_offset.parts.high +=
                 actor->creature.ground_height - floor_height;
             actor->creature.ground_height = floor_height;
@@ -179,5 +181,4 @@ flags_done:
     position->z.w.i =
         actor->creature.ground_height + body->height_offset.parts.high;
     sprite_alias->flags |= SPRITE_UPDATED_THIS_FRAME;
-
 }

@@ -7,7 +7,8 @@ struct ColorCyclingBurstEffect;
 struct ObjectPosition;
 struct SpriteFrameState;
 
-struct ObjectNodeHeader *create_dimmed_copy_effect(struct ColorCyclingBurstEffect *source, struct ObjectPosition *origin,
-    struct SpriteFrameState *visual_template);
+struct ObjectNodeHeader *create_dimmed_copy_effect(struct ColorCyclingBurstEffect *source,
+                                                   struct ObjectPosition *origin,
+                                                   struct SpriteFrameState *visual_template);
 
 #endif

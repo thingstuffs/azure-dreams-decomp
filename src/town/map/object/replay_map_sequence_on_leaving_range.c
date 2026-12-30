@@ -20,4 +20,3 @@ s32 replay_map_sequence_on_leaving_range(TownRangeEntry *entry) {
     }
     return 0;
 }
-

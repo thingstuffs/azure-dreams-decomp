@@ -10,7 +10,8 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 /* start_player_approach_to_selected_object.c */
-void start_player_approach_to_selected_object(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void start_player_approach_to_selected_object(struct TownPlayerRecord *player, struct ObjectPosition *position,
+                                              struct SpriteFrameState *sprite);
 
 /* plt_carry_item_del_ext.c */
 void plt_carry_item_del_ext(void);
@@ -19,7 +20,8 @@ void plt_carry_item_del_ext(void);
 s32 set_hold_item_callback(void);
 
 /* set_deferred_dispatch_handler.c */
-void set_deferred_dispatch_handler(struct TownPlayerRecord *player, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void set_deferred_dispatch_handler(struct TownPlayerRecord *player, ObjectPosition *unused_position,
+                                   struct SpriteFrameState *unused_sprite);
 
 /* set_player_approach_callback.c */
 s32 set_player_approach_callback(void);

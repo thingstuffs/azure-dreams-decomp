@@ -108,7 +108,9 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
             spell->next_tile_y = caster_sprite->tile_y + dir_step_y[spell->direction];
             spell->flight_ticks = abs(caster->creature.target_tile_x != caster_sprite->tile_x
                                           ? caster->creature.target_tile_x - caster_sprite->tile_x
-                                          : caster->creature.target_tile_y - caster_sprite->tile_y) * 2 - 1;
+                                          : caster->creature.target_tile_y - caster_sprite->tile_y) *
+                                      2 -
+                                  1;
         } else {
             spell->target_height = caster->creature.ground_height - 80;
             spell->flight_ticks = 32;
@@ -129,9 +131,11 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
         for (i = 0; i < 16; i++) {
             /* Sixteen particles jittered around the spell, each with its direction, one colour and a random
              * brightness. */
-            create_jittered_countdown_effect(NODE_HEADER(spell), spell->direction, 0xFF4040, (rand() & 63) | 64, 0, 0, 0);
+            create_jittered_countdown_effect(NODE_HEADER(spell), spell->direction, 0xFF4040, (rand() & 63) | 64, 0, 0,
+                                             0);
         }
-        if (is_over_floor_gap_without_target(position->x.w.i, position->y.w.i, position->z.w.i, caster->creature.target)) {
+        if (is_over_floor_gap_without_target(position->x.w.i, position->y.w.i, position->z.w.i,
+                                             caster->creature.target)) {
             spell->effect.phase = PULSING_SPELL_END;
             spell->timer = 0;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
@@ -161,7 +165,8 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
                 target_position = NODE_HEADER(caster->creature.target)->position;
                 position->x.w.i = target_position->x.w.i;
                 position->y.w.i = target_position->y.w.i;
-                position->z.w.i = target_position->z.w.i - entity_height_offsets[caster->creature.target->creature.species];
+                position->z.w.i =
+                    target_position->z.w.i - entity_height_offsets[caster->creature.target->creature.species];
                 burst_node = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                 if (burst_node) {
                     burst = NODE_BODY(burst_node);
@@ -180,7 +185,8 @@ void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, S
                     burst_position->x.v = target_position->x.v;
                     burst_position->y.v = target_position->y.v;
                     burst_position->z.v = target_position->z.v - WORLD_UNITS(20);
-                    burst_position->z.v = -WORLD_UNITS(entity_height_offsets[caster->creature.target->creature.species] >> 1);
+                    burst_position->z.v =
+                        -WORLD_UNITS(entity_height_offsets[caster->creature.target->creature.species] >> 1);
                     if (burst_position->z.v > -WORLD_UNITS(20)) {
                         burst_position->z.v = -WORLD_UNITS(20);
                     }

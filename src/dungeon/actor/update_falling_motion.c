@@ -17,7 +17,8 @@
 #include "dungeon/actor_callbacks_api.h"
 #include "shared/object_node_flags.h"
 
-void update_falling_motion(TownObjectRecord *owner, MovingCollider *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_falling_motion(TownObjectRecord *owner, MovingCollider *actor, ObjectPosition *motion,
+                           SpriteFrameState *sprite) {
     s16 ground_height;
     s32 ground_height_s32;
 

@@ -44,16 +44,19 @@ s32 create_short_lived_spawner(ObjectPosition *source_motion, s16 duration, s16 
 s32 create_burst_particle_spawner(struct ObjectPosition *origin);
 
 /* create_town_prop_graphic_object.c */
-struct ObjectNodeHeader *create_town_prop_graphic_object(const ObjectPosition *position, void (*update)(), struct SpriteSourceEntry *frames);
+struct ObjectNodeHeader *create_town_prop_graphic_object(const ObjectPosition *position, void (*update)(),
+                                                         struct SpriteSourceEntry *frames);
 
 /* create_positioned_visual_object.c */
-struct ObjectNodeHeader *create_positioned_visual_object(const ObjectPosition *source_pos, void (*update)(), s32 angle, s32 mesh_index);
+struct ObjectNodeHeader *create_positioned_visual_object(const ObjectPosition *source_pos, void (*update)(), s32 angle,
+                                                         s32 mesh_index);
 
 /* update_player_spun_object.c */
 void update_player_spun_object(struct TownObjectRecord *object, ObjectPosition *origin, struct LitMeshSprite *mesh);
 
 /* init_minigame_player_actor.c */
-void init_minigame_player_actor(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
+void init_minigame_player_actor(struct TownPlayerRecord *player, struct ObjectPosition *unused_position,
+                                SpriteFrameState *sprite);
 
 /* init_default_sprite_object.c */
 void init_default_sprite_object(struct TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);

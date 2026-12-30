@@ -18,7 +18,8 @@
 
 /* Turn of a creature Manoeva made: it reacts to hits and pushes, and fades out without MP, asleep, at a level-up or
  * beside a foe. */
-void update_manoeva_item_disguise_and_fade(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_manoeva_item_disguise_and_fade(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                           ActorRecord *actor) {
     DungeonGlobalStatus *dungeon_status = &g_dungeon_status;
 
     if (!(dungeon_status->flags & TURN_ACTORS_MOVE)) {
@@ -59,7 +60,7 @@ void update_manoeva_item_disguise_and_fade(ActorRecord *body, ObjectPosition *po
             }
 
             sprite->room_index = find_active_room_at_tile(sprite->tile_x,
-                                                     sprite->tile_y);
+                                                          sprite->tile_y);
             if (actor->creature.pending_turn_updates <= 0) {
                 return;
             }
@@ -70,7 +71,7 @@ void update_manoeva_item_disguise_and_fade(ActorRecord *body, ObjectPosition *po
                 return;
             }
             if (find_compatible_adjacent_actor(actor, sprite->tile_x,
-                              sprite->tile_y) != NULL) {
+                                               sprite->tile_y) != NULL) {
                 body->tail.scratch.manoeva.disguised = 0;
                 begin_actor_fade_out(body, position, sprite, actor);
                 return;

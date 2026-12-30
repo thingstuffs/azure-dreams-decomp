@@ -18,7 +18,8 @@ struct SVECTOR;
 
 /* Update the player in a timed ground action: fall off a drop or follow the slope, and leave it on time-out, a
  * direction input or Triangle. */
-void update_player_slide_until_timer_or_input(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_player_slide_until_timer_or_input(TownPlayerRecord *player, ObjectPosition *position,
+                                              SpriteFrameState *sprite) {
     GameWork *game_work = &g_game_work;
     s16 surface_height;
 

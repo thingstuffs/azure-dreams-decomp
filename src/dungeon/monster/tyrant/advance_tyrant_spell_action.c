@@ -10,7 +10,7 @@ enum {
 
 /* Tyrant scans ahead for every ordinary spell, even one with a chosen target. */
 void update_tyrant_spell_cast(ActorRecord *body, ObjectPosition *position,
-                                 SpriteFrameState *sprite, ActorRecord *actor) {
+                              SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {

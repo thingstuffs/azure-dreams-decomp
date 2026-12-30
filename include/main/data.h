@@ -22,19 +22,19 @@ struct CardChooserBody;
 
 /* Declared without alignment: the copies of the two templates load them as unaligned words. */
 extern ShadedQuadCommand card_message_window_fill_template __attribute__((aligned(1)));
-extern u8 card_shaded_panel_packet_tags[ ];
+extern u8 card_shaded_panel_packet_tags[];
 extern u8 card_boot_slot_details_chain_indices;
-extern s16 card_saved_flag_bit_indices[ 8 ];
-extern u8 card_saved_building_lookup_bytes[ ];
-extern u8 card_paired_choice_slot_order[ ];
-extern s32 card_paired_choice_display_words[ ];
-extern struct FrameNode *card_paired_choice_cursor_templates[ ];
+extern s16 card_saved_flag_bit_indices[8];
+extern u8 card_saved_building_lookup_bytes[];
+extern u8 card_paired_choice_slot_order[];
+extern s32 card_paired_choice_display_words[];
+extern struct FrameNode *card_paired_choice_cursor_templates[];
 extern s32 card_paired_choice_initial_enables[2];
 extern s32 card_paired_choice_initial_updates[2];
 extern void (*card_chooser_status_callbacks[])(struct CardChooserBody *menu);
-extern char *card_save_description_fragments[ ];
-extern void *card_boot_empty_slot_messages[ 3 ];
-extern u8 card_boot_save_heading_message[ ];
+extern char *card_save_description_fragments[];
+extern void *card_boot_empty_slot_messages[3];
+extern u8 card_boot_save_heading_message[];
 extern SpritePartTexture card_choice_left_label_payload[];
 extern SpritePartTexture card_choice_right_label_payload[];
 extern ObjectNodeHeader card_boot_slot_selection_menu_node;
@@ -48,7 +48,7 @@ extern SpritePartTexture card_dev_command_panel_sprite_commands[];
 extern u32 card_dev_row_left_sprite_commands;
 /* First texture command word for the right row (flags, code and two signed offsets). */
 extern u32 card_dev_row_right_sprite_commands;
-extern s32 card_dev_selected_slot_marker_commands[ ];
+extern s32 card_dev_selected_slot_marker_commands[];
 extern s32 card_dev_slot_option_sprite_commands;
 extern s32 card_dev_selected_slot_sprite_commands;
 extern s32 card_dev_title_layout_sprite_commands;
@@ -64,9 +64,9 @@ extern u8 *settings_volume_heading_label_pointers[2];
 extern u8 *settings_color_section_label_pointers[2];
 extern u8 *settings_color_channel_label_pointers[3];
 extern u8 *settings_footer_label_pointers[27];
-extern u16 settings_cursor_default_x[ ];
-extern u16 settings_cursor_toggled_x[ ];
-extern u16 settings_cursor_y_by_row[ ];
+extern u16 settings_cursor_default_x[];
+extern u16 settings_cursor_toggled_x[];
+extern u16 settings_cursor_y_by_row[];
 extern s32 dev_card_remaining_8k_blocks[2];
 
 /* Static objects supplied by the MAIN card server. */
@@ -79,23 +79,23 @@ typedef struct CardDevSmeObject {
 } CardDevSmeObject;
 extern CardDevSmeObject card_sme_object;
 
-extern u8 card_dialog_frame_flags[ ];
+extern u8 card_dialog_frame_flags[];
 extern s32 card_selected_slot_label_source;
 extern s32 card_dev_slot_option_text;
-extern s16 card_slot_title_separator_text[ ];
-extern s32 card_slot_details_text_source[ ];
-extern s16 card_slot_extra_detail_suffix_text[ ];
-extern s16 card_dev_play_time_separator_text[ ];
-extern s16 card_slot_details_footer_source[ ];
-extern u8 card_dev_low_blocks_top_message[ ];
-extern u8 card_dev_low_blocks_bottom_message[ ];
-extern u8 card_dev_remaining_saves_suffix_text[ ];
-extern short card_dev_save_title_template[ ];
+extern s16 card_slot_title_separator_text[];
+extern s32 card_slot_details_text_source[];
+extern s16 card_slot_extra_detail_suffix_text[];
+extern s16 card_dev_play_time_separator_text[];
+extern s16 card_slot_details_footer_source[];
+extern u8 card_dev_low_blocks_top_message[];
+extern u8 card_dev_low_blocks_bottom_message[];
+extern u8 card_dev_remaining_saves_suffix_text[];
+extern short card_dev_save_title_template[];
 struct CardSaveOperationBody;
 
 struct CardDevAllocatedObject;
 extern void (*card_object_callbacks[])(struct CardDevAllocatedObject *object);
-extern u8 card_dev_dialog_layouts[ ];
+extern u8 card_dev_dialog_layouts[];
 /* The four row labels. */
 extern u8 *card_dev_command_panel_row_label_pointers[CARD_OPTION_COUNT];
 extern u8 card_dev_command_panel_template[];
@@ -103,21 +103,21 @@ extern u8 card_dev_command_panel_template[];
 extern u32 card_dev_slot_window_template;
 /* First packed word of the background dialog link indices. The panel linker takes a separate entry limit. */
 extern u32 card_background_dialog_template;
-extern u8 card_background_border_packet_tag_bytes[ ];
-extern const char *card_slot_extra_detail_prefix_strings[ ];
-extern void *card_slot_status_icon_payloads[ ]; /* ten active icon command lists, then one list drawn for every clear bit */
-extern u8 card_dev_slot_pair_row_mapping[ ] [ 2 ];
+extern u8 card_background_border_packet_tag_bytes[];
+extern const char *card_slot_extra_detail_prefix_strings[];
+extern void *card_slot_status_icon_payloads[]; /* ten active icon command lists, then one list drawn for every clear bit */
+extern u8 card_dev_slot_pair_row_mapping[][2];
 extern s32 card_dev_initial_slot_enabled_flags[2];
 extern s32 card_dev_initial_slot_update_flags[2];
 /* First packed word of the slot row link indices. The panel linker takes a separate entry limit. */
 extern u32 card_dev_slot_rows_template;
 extern s32 card_dev_slot_panel_label_message;
-extern short card_dev_save_header_template[ ];
+extern short card_dev_save_header_template[];
 extern void (*card_dev_chooser_status_callbacks[])(struct CardChooserBody *menu);
-extern s32 card_slot_state_repeat_count[ ];
-extern s32 card_last_polled_slot_state[ ];
-extern s32 card_channel_state_repeat_count[ ];
-extern s32 card_last_polled_channel_event[ ];
+extern s32 card_slot_state_repeat_count[];
+extern s32 card_last_polled_slot_state[];
+extern s32 card_channel_state_repeat_count[];
+extern s32 card_last_polled_channel_event[];
 extern s32 dev_card_sw_done_event;
 extern s32 dev_card_sw_error_event;
 extern s32 dev_card_sw_timeout_event;
@@ -126,8 +126,8 @@ extern s32 dev_card_hw_done_event;
 extern s32 dev_card_hw_error_event;
 extern s32 dev_card_hw_timeout_event;
 extern s32 dev_card_hw_new_event;
-extern s32 card_stable_slot_state[ ];
-extern s32 card_debounced_channel_flags[ ];
+extern s32 card_stable_slot_state[];
+extern s32 card_debounced_channel_flags[];
 extern s32 card_dev_hardware_status;
 extern ObjectNodeHeader card_message_object[];
 extern u16 card_message_object_flags;
@@ -138,8 +138,8 @@ extern ObjectNodeHeader card_dev_slot_object[];
 extern u16 card_slot_object_flags;
 extern u16 card_slot_screen_effect_flags;
 extern ShadedQuadCommand card_dev_dialog_quad_template __attribute__((aligned(1)));
-extern u8 attract_scene_index[ ];
-extern s32 dev_card_directory_counts[ ];
+extern u8 attract_scene_index[];
+extern s32 dev_card_directory_counts[];
 extern u8 save_heading_chain_indices[];
 extern u8 settings_palette_rect[8];
 

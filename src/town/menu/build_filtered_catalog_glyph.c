@@ -41,14 +41,14 @@ static __inline__ void unpack_glyph_bit(FilteredGlyphScratch *scratch, int pair,
 /* The low byte supplies the first four pairs. In each byte higher bits lie farther left.
  * The high nibble holds the left pixel of each pair, the low nibble the right. */
 static __inline__ void unpack_row_bits(FilteredGlyphScratch *scratch, s16 nibble) {
-    unpack_glyph_bit(scratch, 0,  6, nibble);
-    unpack_glyph_bit(scratch, 1,  4, nibble);
-    unpack_glyph_bit(scratch, 2,  2, nibble);
-    unpack_glyph_bit(scratch, 3,  0, nibble);
+    unpack_glyph_bit(scratch, 0, 6, nibble);
+    unpack_glyph_bit(scratch, 1, 4, nibble);
+    unpack_glyph_bit(scratch, 2, 2, nibble);
+    unpack_glyph_bit(scratch, 3, 0, nibble);
     unpack_glyph_bit(scratch, 4, 14, nibble);
     unpack_glyph_bit(scratch, 5, 12, nibble);
     unpack_glyph_bit(scratch, 6, 10, nibble);
-    unpack_glyph_bit(scratch, 7,  8, nibble);
+    unpack_glyph_bit(scratch, 7, 8, nibble);
 }
 
 /* Bit positions around the center pixel. Bits 7 and 0 are adjacent.
@@ -91,26 +91,26 @@ static __inline__ void thicken_pixel(FilteredGlyphScratch *scratch, int x, int d
 static __inline__ void thicken_only_neighbor(FilteredGlyphScratch *scratch, int x) {
     switch (scratch->neighbor_mask) {
     case 1 << GLYPH_NW: thicken_pixel(scratch, x - 1, -1); break;
-    case 1 << GLYPH_N:  thicken_pixel(scratch, x,     -1); break;
+    case 1 << GLYPH_N: thicken_pixel(scratch, x, -1); break;
     case 1 << GLYPH_NE: thicken_pixel(scratch, x + 1, -1); break;
-    case 1 << GLYPH_W:  thicken_pixel(scratch, x - 1,  0); break;
-    case 1 << GLYPH_E:  thicken_pixel(scratch, x + 1,  0); break;
-    case 1 << GLYPH_SW: thicken_pixel(scratch, x - 1,  1); break;
-    case 1 << GLYPH_S:  thicken_pixel(scratch, x,      1); break;
-    case 1 << GLYPH_SE: thicken_pixel(scratch, x + 1,  1); break;
+    case 1 << GLYPH_W: thicken_pixel(scratch, x - 1, 0); break;
+    case 1 << GLYPH_E: thicken_pixel(scratch, x + 1, 0); break;
+    case 1 << GLYPH_SW: thicken_pixel(scratch, x - 1, 1); break;
+    case 1 << GLYPH_S: thicken_pixel(scratch, x, 1); break;
+    case 1 << GLYPH_SE: thicken_pixel(scratch, x + 1, 1); break;
     }
 }
 
 static __inline__ void thicken_neighbor_by_bit(FilteredGlyphScratch *scratch, int x, int bit) {
     switch (bit) {
     case GLYPH_NW: thicken_pixel(scratch, x - 1, -1); break;
-    case GLYPH_N:  thicken_pixel(scratch, x,     -1); break;
+    case GLYPH_N: thicken_pixel(scratch, x, -1); break;
     case GLYPH_NE: thicken_pixel(scratch, x + 1, -1); break;
-    case GLYPH_W:  thicken_pixel(scratch, x - 1,  0); break;
-    case GLYPH_E:  thicken_pixel(scratch, x + 1,  0); break;
-    case GLYPH_SW: thicken_pixel(scratch, x - 1,  1); break;
-    case GLYPH_S:  thicken_pixel(scratch, x,      1); break;
-    case GLYPH_SE: thicken_pixel(scratch, x + 1,  1); break;
+    case GLYPH_W: thicken_pixel(scratch, x - 1, 0); break;
+    case GLYPH_E: thicken_pixel(scratch, x + 1, 0); break;
+    case GLYPH_SW: thicken_pixel(scratch, x - 1, 1); break;
+    case GLYPH_S: thicken_pixel(scratch, x, 1); break;
+    case GLYPH_SE: thicken_pixel(scratch, x + 1, 1); break;
     }
 }
 
@@ -167,13 +167,13 @@ static __inline__ void filter_glyph_pixel(FilteredGlyphScratch *scratch, int x) 
     scratch->neighbor_mask = 0;
     scratch->neighbor_count = 0;
     count_glyph_neighbor(scratch, x - 1, -1, GLYPH_NW);
-    count_glyph_neighbor(scratch, x,     -1, GLYPH_N);
+    count_glyph_neighbor(scratch, x, -1, GLYPH_N);
     count_glyph_neighbor(scratch, x + 1, -1, GLYPH_NE);
-    count_glyph_neighbor(scratch, x - 1,  0, GLYPH_W);
-    count_glyph_neighbor(scratch, x + 1,  0, GLYPH_E);
-    count_glyph_neighbor(scratch, x - 1,  1, GLYPH_SW);
-    count_glyph_neighbor(scratch, x,      1, GLYPH_S);
-    count_glyph_neighbor(scratch, x + 1,  1, GLYPH_SE);
+    count_glyph_neighbor(scratch, x - 1, 0, GLYPH_W);
+    count_glyph_neighbor(scratch, x + 1, 0, GLYPH_E);
+    count_glyph_neighbor(scratch, x - 1, 1, GLYPH_SW);
+    count_glyph_neighbor(scratch, x, 1, GLYPH_S);
+    count_glyph_neighbor(scratch, x + 1, 1, GLYPH_SE);
 
     thicken_stroke(scratch, x);
 }

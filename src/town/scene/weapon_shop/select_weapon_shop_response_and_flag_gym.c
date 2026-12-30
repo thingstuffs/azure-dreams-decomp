@@ -17,7 +17,8 @@ u8 *select_weapon_shop_response_and_flag_gym(SceneObjectSet *set, s32 unused, s3
     u8 *response;
     u8 *result;
 
-    response = update_entry_flags_and_get_response(weapon_shop_gym_build_response_entries, weapon_shop_required_entry_flags, set, selection);
+    response = update_entry_flags_and_get_response(weapon_shop_gym_build_response_entries,
+                                                   weapon_shop_required_entry_flags, set, selection);
     result = response;
     if (resolve_entry_flag(weapon_shop_gym_build_response_entries, set, selection) != 0) {
         if (is_building_in_slot_first_byte(TOWN_BUILDING_GYM) != 0) {

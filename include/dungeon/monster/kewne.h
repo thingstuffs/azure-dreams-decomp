@@ -8,13 +8,18 @@
 #include "shared/sprite_frame_state.h"
 #include "sdk/libgpu_types.h"
 
-void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_actor_path_and_facing(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                   ActorRecord *actor);
 
-void update_sleeping_hovering_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_kewne_trail_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_sleeping_hovering_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                      ActorRecord *actor);
+void update_kewne_trail_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor);
+void update_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                 ActorRecord *actor);
 
-void update_kewne_lunge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_kewne_lunge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor);
 
 void update_kewne_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -56,7 +61,8 @@ struct ActorRecord *spawn_kewne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spa
 
 void update_kewne_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_kewne_idle_pose(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_kewne_idle_pose(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                            ActorRecord *actor);
 
 void begin_kewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -79,7 +85,8 @@ typedef struct SpriteTrailHistory {
 void create_three_trail_objects(struct ObjectNodeHeader *parent, s16 *source_facing);
 void update_effect_fade_and_history(SpriteTrailHistory *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
-void begin_kewne_idle_pose_after_delay(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_kewne_idle_pose_after_delay(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                       ActorRecord *actor);
 
 extern u8 kewne_defeat_direction_frames[];
 extern u8 kewne_ellipse_attack_rise_direction_frames[8];

@@ -25,8 +25,8 @@ DungeonItemEntry *find_familiar_assignment_item(ActorRecord *actor) {
             for (index = 0; index < CARRIED_ITEM_COUNT; index++) {
                 DungeonItemEntry *item = GAME_STATE->item_list[index];
 
-                if (item != NULL && item->kind == ITEM_KIND_FAMILIAR
-                    && (item->flags & FAMILIAR_RECORD_MASK) == slot) {
+                if (item != NULL && item->kind == ITEM_KIND_FAMILIAR &&
+                    (item->flags & FAMILIAR_RECORD_MASK) == slot) {
                     found = item;
                     break;
                 }
@@ -44,7 +44,7 @@ ObjectNodeHeader *begin_familiar_assignment(CachedFamiliarPrompt *prompt) {
     DungeonItemEntry *item = find_familiar_assignment_item(prompt->actors[index]);
 
     return create_familiar_assignment_menu(prompt->owner, prompt->selected_actor_index,
-                                                  0, -180, y, item, prompt->assignment_slot);
+                                           0, -180, y, item, prompt->assignment_slot);
 }
 
 s32 collect_familiar_actors(DungeonItemEntry **items, ActorRecord **actors) {
@@ -88,7 +88,7 @@ void retry_familiar_assignment(CachedFamiliarPrompt *prompt) {
 }
 
 void init_familiar_prompt_request(CachedFamiliarPrompt *prompt, ObjectNodeHeader *owner,
-                                             ActorRecord *actor) {
+                                  ActorRecord *actor) {
     s32 count;
 
     prompt->available_slot_mask = get_familiar_menu_state_mask();
@@ -99,13 +99,12 @@ void init_familiar_prompt_request(CachedFamiliarPrompt *prompt, ObjectNodeHeader
         prompt->selected_actor = actor;
         prompt->current_page = prompt->selected_actor_index / 5;
         prompt->last_page = (prompt->actor_count - 1) / 5;
-
     }
     init_familiar_cursor_shape(&prompt->packets->cursor);
     build_familiar_backdrop(&prompt->packets->backdrop);
     set_item_panel_height(prompt->packets, 0);
     prompt->assignment_slot = select_familiar_assignment_slot(prompt->actors[prompt->selected_actor_index],
-                                                                    COLLAR_SLOT_RED, prompt->available_slot_mask);
+                                                              COLLAR_SLOT_RED, prompt->available_slot_mask);
     prompt->owner = owner;
     NODE_HEADER(prompt)->update_callback = update_familiar_prompt_opening;
 }
@@ -161,9 +160,9 @@ void poll_familiar_prompt_input(CachedFamiliarPrompt *prompt) {
             }
             if (direction != 0) {
                 index = advance_index_with_directional_clamp(prompt->selected_actor_index, direction,
-                                                              prompt->actor_count);
+                                                             prompt->actor_count);
                 slot = select_familiar_assignment_slot(prompt->actors[index], prompt->assignment_slot,
-                                                              prompt->available_slot_mask);
+                                                       prompt->available_slot_mask);
                 shade_familiar_assignment_slots(prompt->parts, slot);
                 prompt->assignment_slot = slot;
                 move_familiar_prompt_selection(prompt, index);
@@ -181,7 +180,7 @@ void poll_familiar_prompt_input(CachedFamiliarPrompt *prompt) {
                 slot = MENU_ACTOR_R2_FAMILIAR;
             }
             index = find_familiar_assignment_actor(slot, prompt->selected_actor_index, prompt->actor_count,
-                                                          prompt->actors);
+                                                   prompt->actors);
             slot = select_familiar_assignment_slot(prompt->actors[index], slot, prompt->available_slot_mask);
             move_familiar_prompt_selection(prompt, index);
             shade_familiar_assignment_slots(prompt->parts, slot);

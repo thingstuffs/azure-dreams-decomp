@@ -33,7 +33,8 @@ enum WeadogSpellPhase {
 
 /* During Weadog's spell, emit three randomly colored, offset effects per visible charge tick while the decremented
  * timer is at least ten. Restore idle frames and advance status timers afterward. */
-void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor) {
     s16 combined_cast;
     u16 particle_count;
     s32 offset_z;
@@ -125,7 +126,6 @@ void update_weadog_spell_cast(ActorRecord *body, ObjectPosition *position, Sprit
             }
             body->action_phase++;
             return;
-
         }
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);

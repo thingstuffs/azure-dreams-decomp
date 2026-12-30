@@ -11,7 +11,8 @@
 #include "dungeon/effect/shaded_quad_scratch.h"
 
 /* Draws each point of the chain as one pixel with additive blending. */
-s32 queue_projected_points_with_additive_blend(PointRecord *point, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
+s32 queue_projected_points_with_additive_blend(PointRecord *point, ObjectPosition *position,
+                                               struct SpriteFrameState *unused_sprite) {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GameWork *globals = &g_game_work;
     GpuContext *render_state = globals->draw_buffer;
@@ -31,7 +32,7 @@ s32 queue_projected_points_with_additive_blend(PointRecord *point, ObjectPositio
 
         scratch->packet_cursor = packet + 1;
         ot_index = RotTransPers(&scratch->position, &packet->xy,
-                                 &scratch->depth_cue, &scratch->gte_flag);
+                                &scratch->depth_cue, &scratch->gte_flag);
         scratch->ot_index = ot_index;
 
         if ((u32)ot_index < GPU_ORDER_DEPTH_LIMIT) {

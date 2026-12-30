@@ -12,6 +12,7 @@ typedef struct CycloneBobbingMotionBody {
     ObjectPosition path;
 } CycloneBobbingMotionBody;
 
-void update_cyclone_bobbing_effect(CycloneBobbingMotionBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
+void update_cyclone_bobbing_effect(CycloneBobbingMotionBody *motion, ObjectPosition *position,
+                                   SpriteFrameState *sprite);
 
 #endif

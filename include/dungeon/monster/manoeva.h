@@ -43,7 +43,8 @@ typedef struct ManoevaTerrainEffectBody {
 } ManoevaTerrainEffectBody;
 
 /* Actor state dispatch. Callers pass the last argument, but it is unused. */
-s32 dispatch_actor_action_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 unused_force_state);
+s32 dispatch_actor_action_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                s32 unused_force_state);
 typedef struct ManoevaParticleBurstBody {
     /* PAD: Bytes 0x00-0x1F keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x20];
@@ -59,7 +60,8 @@ typedef struct TimedColorTransitionState {
 } TimedColorTransitionState;
 
 void advance_actor_turn_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin, SpriteFrameState *source_sprite, s16 attachment_id);
+void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin, SpriteFrameState *source_sprite,
+                                s16 attachment_id);
 void update_manoeva_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 void update_manoeva_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -67,32 +69,41 @@ void update_manoeva_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
 ActorRecord *spawn_manoeva(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 /* Callback entry points. */
-void update_manoeva_stand_in_and_restore(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_manoeva_particle_burst(ManoevaParticleBurstBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_manoeva_stand_in_and_restore(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                         ActorRecord *actor);
+void update_manoeva_particle_burst(ManoevaParticleBurstBody *effect, ObjectPosition *position,
+                                   SpriteFrameState *sprite);
 
 void create_terrain_scaled_actor_effect(ObjectNodeHeader *source, s16 *facing, u8 *action, u16 *flags);
-void launch_manoeva_split_if_allowed(ActorRecord *body, ObjectPosition *origin, SpriteFrameState *source_sprite, ActorRecord *actor);
+void launch_manoeva_split_if_allowed(ActorRecord *body, ObjectPosition *origin, SpriteFrameState *source_sprite,
+                                     ActorRecord *actor);
 
 /* Functions and data declared for other files. */
 void spawn_manoeva_particle_burst(ObjectPosition *origin, SpriteFrameState *source_sprite);
 
-void update_manoeva_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_manoeva_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor);
 
-void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor);
 
-ObjectNodeHeader *spawn_manoeva_transform_stand_in(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+ObjectNodeHeader *spawn_manoeva_transform_stand_in(ActorRecord *body, ObjectPosition *unused_position,
+                                                   SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_manoeva_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_terrain_scaled_actor_effect(struct ManoevaTerrainEffectBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_terrain_scaled_actor_effect(struct ManoevaTerrainEffectBody *effect, struct ObjectPosition *position,
+                                        struct SpriteFrameState *sprite);
 
 extern u8 dungeon_manoeva_transform_refused_period_message[];
 s32 draw_linked_record_chain(OffsetMotionObjectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern ActorActionHandler manoeva_callbacks[];
 
-void begin_manoeva_transform(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_manoeva_transform(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                             ActorRecord *actor);
 
-void begin_manoeva_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_manoeva_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                               ActorRecord *actor);
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 enum ManoevaState {

@@ -26,7 +26,7 @@ struct DroppedObjectMotionBody;
 /* Uses the familiar call item: brings the familiars near the player. A monster eats or drops it instead, and thrown
  * it attacks. */
 s32 apply_familiar_call_item(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *thrown) {
+                             struct DroppedObjectMotionBody *thrown) {
     s32 slot;
     void *message_end;
     void *message_start;

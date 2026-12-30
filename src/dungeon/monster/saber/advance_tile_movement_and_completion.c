@@ -24,7 +24,8 @@
 
 /* Move Saber one step with a hop onto the tile; at the end of the step spend its MP, advance status timers and check
  * for a floor trap. */
-void update_saber_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_saber_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor) {
     s32 move_ticks;
     s32 target_x;
     s32 pos_x;

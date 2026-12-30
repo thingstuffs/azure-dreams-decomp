@@ -76,8 +76,7 @@ void update_gaia_shoot_spell(EventState *event) {
 
     game_work = &g_game_work;
     switch (event->spell.phase) {
-    case WARP_SPELL_BEGIN:
-    {
+    case WARP_SPELL_BEGIN: {
         ActorRecord *player;
         u8 event_option;
 
@@ -166,7 +165,8 @@ enum WarpSourcePhase {
 
 /* Follows the source sprite's offset and spawns the nine warp trail sprites, then brightens and fades
    the effect. */
-void spawn_warp_trails_then_flash_sprite(WarpPhaseEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void spawn_warp_trails_then_flash_sprite(WarpPhaseEffectBody *body, ObjectPosition *position,
+                                         SpriteFrameState *sprite) {
     s16 mode;
     u16 mode_value;
     ObjectPosition *source_position;
@@ -180,7 +180,7 @@ void spawn_warp_trails_then_flash_sprite(WarpPhaseEffectBody *body, ObjectPositi
         source_sprite = body->source_node->sprite;
         if (body->initialized == 0) {
             if (get_sprite_attachment_offset(source_sprite->source, source_sprite,
-                              &body->offset, 0) == NULL) {
+                                             &body->offset, 0) == NULL) {
                 if (source_sprite->flags & SPRITE_OFFSCREEN) {
                     body->offset.vz = -64;
                 }
@@ -303,21 +303,21 @@ void update_warp_trail_sprite(WarpTrailMotion *motion, ObjectPosition *position,
         position->velocity_x.w.i +=
             (motion->current_x +
              ((motion->target_x - motion->current_x) / WARP_TRAIL_STEPS) *
-                     (motion->segment_index + 1) -
+                 (motion->segment_index + 1) -
              position->velocity_x.w.i) /
             motion->timer;
 
         position->velocity_y.w.i +=
             (motion->current_y +
              ((motion->target_y - motion->current_y) / WARP_TRAIL_STEPS) *
-                     (motion->segment_index + 1) -
+                 (motion->segment_index + 1) -
              position->velocity_y.w.i) /
             motion->timer;
 
         position->velocity_z.w.i +=
             (motion->current_z +
              ((motion->target_z - motion->current_z) / WARP_TRAIL_STEPS) *
-                     (motion->segment_index + 1) -
+                 (motion->segment_index + 1) -
              position->velocity_z.w.i) /
             motion->timer;
 
@@ -333,7 +333,8 @@ void update_warp_trail_sprite(WarpTrailMotion *motion, ObjectPosition *position,
             return;
         }
         spawn_blinking_sprite_flash(motion->target_x, motion->target_y, motion->target_z);
-        motion->timer = 5; motion->state++;
+        motion->timer = 5;
+        motion->state++;
         return;
     case WARP_TRAIL_FADE_GREEN:
         sprite->color.c.g -= sprite->color.c.g / motion->timer;
@@ -507,7 +508,8 @@ void spawn_warp_scatter_and_screen_copies(ObjectNodeHeader *parent, s16 directio
 
 /* Copies the owner's position and packed colour each update; removes itself once the owner is marked for
  * removal. */
-void copy_follower_owner_position_and_color(OwnerPositionedSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void copy_follower_owner_position_and_color(OwnerPositionedSpriteBody *body, ObjectPosition *position,
+                                            SpriteFrameState *sprite) {
     ObjectNodeHeader *owner;
     ObjectPosition *owner_pos;
     s32 owner_done;
@@ -568,7 +570,8 @@ enum WarpShotPhase {
 
 /* Projectile update: the lead piece fades in, flies, hits monsters on the new tiles it enters until its hits are used
  * up, and fades out; a linked piece copies the piece it follows. */
-void update_warp_projectile_and_water_hits(LinkedWarpProjectileBody *entity, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_warp_projectile_and_water_hits(LinkedWarpProjectileBody *entity, ObjectPosition *position,
+                                           SpriteFrameState *sprite) {
     ObjectPosition warp_params;
     SVECTOR zero_vec;
     s32 transform_flags;
@@ -636,9 +639,10 @@ void update_warp_projectile_and_water_hits(LinkedWarpProjectileBody *entity, Obj
         position->y.v += position->velocity_y.v;
         position->z.v += position->velocity_z.v;
         sprite->angle_x = ANGLE_QUARTER_TURN;
-        sprite->angle_z = (compute_planar_heading(0, 0, position->velocity_x.v >> 16,
-            position->velocity_y.v >> 16) - ANGLE_QUARTER_TURN);
-        advance_animation_index_within_bounds(sprite, &entity->animation_step, entity->animation_start, entity->animation_end);
+        sprite->angle_z = (compute_planar_heading(0, 0, position->velocity_x.v >> 16, position->velocity_y.v >> 16) -
+                           ANGLE_QUARTER_TURN);
+        advance_animation_index_within_bounds(sprite, &entity->animation_step, entity->animation_start,
+                                              entity->animation_end);
         copy_anim_entry_and_widen_fields(&entity->animation_state, sprite->frame_entry);
         if (sprite->flags & SPRITE_ANIM_ENDED) {
             sprite->frame_index = 0;
@@ -649,7 +653,7 @@ void update_warp_projectile_and_water_hits(LinkedWarpProjectileBody *entity, Obj
             entity->current_tile.tile.y = tile_y;
             if (entity->previous_tile.packed != entity->current_tile.packed) {
                 if (is_position_blocked_or_without_floor(tile_center(entity->current_tile.tile.x),
-                    tile_center(tile_y), position->z.w.i) != 0) {
+                                                         tile_center(tile_y), position->z.w.i) != 0) {
                     entity->fade_ticks = 4;
                     entity->phase = WARP_SHOT_FADE_STOPPED;
                     return;
@@ -672,7 +676,8 @@ void update_warp_projectile_and_water_hits(LinkedWarpProjectileBody *entity, Obj
                                      * Found and documented by the Azure Dreams community
                                      * (adrando.com/guide/bugs.html).
                                      */
-                                    apply_attack_power_and_element_effects(node, 0xC, warp_attack_option, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
+                                    apply_attack_power_and_element_effects(
+                                        node, 0xC, warp_attack_option, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
                                         entity->hit_direction << DIRECTION_SHIFT, warp_spell_caster, 2);
                                 }
                             }
@@ -692,7 +697,7 @@ void update_warp_projectile_and_water_hits(LinkedWarpProjectileBody *entity, Obj
             }
         }
         create_waving_warp_trail_segment(position->x.w.i, position->y.w.i,
-            position->z.w.i, entity->heading);
+                                         position->z.w.i, entity->heading);
         create_fading_copy_effect(&entity->animation_state, position, sprite);
         return;
     } else {
@@ -887,7 +892,7 @@ void set_effect_gte_matrix(MATRIX *base_matrix, ObjectPosition *position, Sprite
         scratch->matrix_50.m[2][2] = ONE;
     scratch->matrix_50.m[0][1] = scratch->matrix_50.m[0][2] =
         scratch->matrix_50.m[1][0] = scratch->matrix_50.m[1][2] =
-        scratch->matrix_50.m[2][0] = scratch->matrix_50.m[2][1] = 0;
+            scratch->matrix_50.m[2][0] = scratch->matrix_50.m[2][1] = 0;
 
     RotMatrixX(sprite->angle_x, &scratch->matrix_50);
     RotMatrixZ(sprite->angle_z, &scratch->matrix_50);
@@ -952,7 +957,8 @@ s32 draw_warp_pieces(MATRIX *frame, ObjectPosition *position, SpriteFrameState *
 }
 
 /* Creates an object and copies the supplied triplet, state fields, and 32-byte data block. */
-void *create_fading_copy_effect(MATRIX *source_frame, ObjectPosition *source_position, SpriteFrameState *source_sprite) {
+void *create_fading_copy_effect(MATRIX *source_frame, ObjectPosition *source_position,
+                                SpriteFrameState *source_sprite) {
     ObjectNodeHeader *object;
     ObjectPosition *position;
     SpriteFrameState *sprite;
@@ -986,7 +992,8 @@ void *create_fading_copy_effect(MATRIX *source_frame, ObjectPosition *source_pos
 }
 
 /* Update two animated points, fade their intensity, and flag expiration. */
-void animate_waving_point_pair_and_fade(WavingSegmentEffectBody *body, ObjectPosition *points, SpriteFrameState *sprite) {
+void animate_waving_point_pair_and_fade(WavingSegmentEffectBody *body, ObjectPosition *points,
+                                        SpriteFrameState *sprite) {
     s32 phase_angle;
     s32 wave_phase;
     s32 backward_offset_x;
@@ -1008,14 +1015,12 @@ void animate_waving_point_pair_and_fade(WavingSegmentEffectBody *body, ObjectPos
     (*warp_effect_counters)++;
     start_wave_x = rsin(phase_angle);
     points->x.v = (body->origin_x << 16) +
-        ((start_wave_x * rcos(body->angle
-            + ANGLE_QUARTER_TURN) * body->wave_radius) >> 7);
+                  ((start_wave_x * rcos(body->angle + ANGLE_QUARTER_TURN) * body->wave_radius) >> 7);
     start_wave_y = rsin(phase_angle);
     points->y.v = (body->origin_y << 16) +
-        ((start_wave_y * rsin(body->angle
-            + ANGLE_QUARTER_TURN) * body->wave_radius) >> 7);
+                  ((start_wave_y * rsin(body->angle + ANGLE_QUARTER_TURN) * body->wave_radius) >> 7);
     points->z.v = (body->origin_z << 16) +
-        ((rcos(phase_angle) * body->wave_radius) << 5);
+                  ((rcos(phase_angle) * body->wave_radius) << 5);
     end_wave_x = rsin(phase_angle);
     direction_x = rcos(body->angle + ANGLE_QUARTER_TURN);
     backward_direction_x = rcos(body->angle + ANGLE_HALF_TURN);
@@ -1023,7 +1028,7 @@ void animate_waving_point_pair_and_fade(WavingSegmentEffectBody *body, ObjectPos
     radial_offset_x *= body->wave_radius;
     backward_offset_x = backward_direction_x * body->segment_length;
     points->velocity_x.v = (body->origin_x << 16) +
-        (radial_offset_x >> 7) + (backward_offset_x << 6);
+                           (radial_offset_x >> 7) + (backward_offset_x << 6);
     end_wave_y = rsin(phase_angle);
     direction_y = rsin(body->angle + ANGLE_QUARTER_TURN);
     backward_direction_y = rsin(body->angle + ANGLE_HALF_TURN);
@@ -1031,9 +1036,9 @@ void animate_waving_point_pair_and_fade(WavingSegmentEffectBody *body, ObjectPos
     radial_offset_y *= body->wave_radius;
     backward_offset_y = backward_direction_y * body->segment_length;
     points->velocity_y.v = (body->origin_y << 16) +
-        (radial_offset_y >> 7) + (backward_offset_y << 6);
+                           (radial_offset_y >> 7) + (backward_offset_y << 6);
     points->velocity_z.v = (body->origin_z << 16) +
-        ((rcos(phase_angle) * body->wave_radius) << 5);
+                           ((rcos(phase_angle) * body->wave_radius) << 5);
     body->segment_length += 2;
     body->wave_phase++;
     intensity = sprite->color.c.g;
@@ -1147,8 +1152,8 @@ void *spawn_warp_trail_sprites(s16 x, s16 y, s16 z, s16 angle, s16 single_sprite
             trail_z = z + step_z;
             for (trail_index = 0; trail_index < 16; trail_index++) {
                 spawn_warp_trail_sprites(trail_x + ((rcos(angle) * rsin(trail_index << 7)) >> 21),
-                              trail_y + ((rsin(angle) * rsin(trail_index << 7)) >> 21),
-                              trail_z, angle, WARP_PATH_SPRITE);
+                                         trail_y + ((rsin(angle) * rsin(trail_index << 7)) >> 21),
+                                         trail_z, angle, WARP_PATH_SPRITE);
                 trail_x += step_x;
                 trail_y += step_y;
                 trail_z += step_z;

@@ -11,7 +11,8 @@
 
 /* Counts down a player action: selects the expiry frames while the timer is 0 and calls start_town_leap_attack when
  * it runs out. */
-void invoke_handler_when_countdown_expires(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+void invoke_handler_when_countdown_expires(TownPlayerRecord *player, ObjectPosition *position,
+                                           SpriteFrameState *sprite) {
     resolve_collision_axis_order((position));
     if (player->timer == 0) {
         dispatch_selected_entry_if_nonzero(countdown_expiry_direction_frames, player, sprite);

@@ -27,7 +27,7 @@ struct DroppedObjectMotionBody;
 /* Uses a holy item: puts a timed Holy Beam on the user's room if it has none. A monster eats it instead, and thrown
  * it attacks. */
 s32 use_item_to_make_room_holy(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *thrown) {
+                               struct DroppedObjectMotionBody *thrown) {
     SpriteFrameState *sprite;
     u8 *text_cursor;
     void *message_start;
@@ -46,8 +46,8 @@ s32 use_item_to_make_room_holy(ActorRecord *target, DungeonItemEntry *item, s16 
     if (!ITEM_TARGET_IS_RESUMED(target)) {
         display_actor_item_status_message(target, item);
         if (feed_actor_restore_mp(target,
-                          species_feed_gains[target->creature.species] & FEED_GAIN_MASK,
-                          item) == 0) {
+                                  species_feed_gains[target->creature.species] & FEED_GAIN_MASK,
+                                  item) == 0) {
             place_actor_item(target, item);
             return 1;
         }
@@ -56,9 +56,9 @@ s32 use_item_to_make_room_holy(ActorRecord *target, DungeonItemEntry *item, s16 
         room_index = sprite->room_index;
         if (room_index >= 0 && !(dungeon_rooms[room_index].flags & ROOM_HOLY_BEAM)) {
             if (create_timed_region_flag_expiry(sprite->tile_x,
-                              sprite->tile_y,
-                              target->creature.ground_height,
-                              item->subtype, room_index) == NULL) {
+                                                sprite->tile_y,
+                                                target->creature.ground_height,
+                                                item->subtype, room_index) == NULL) {
                 return 0;
             }
 

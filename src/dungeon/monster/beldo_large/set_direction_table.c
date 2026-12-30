@@ -34,7 +34,7 @@ static __inline__ void set_direction_table(SpriteFrameState *sprite, ActorRecord
 /* Run an attack of Beldo: strike the pose of its form, send three ribbon trails at the player, pause and give
  * control back. */
 void update_beldo_ribbon_volley(ActorRecord *body, ObjectPosition *position,
-                   SpriteFrameState *sprite, ActorRecord *actor) {
+                                SpriteFrameState *sprite, ActorRecord *actor) {
     s32 form;
     s16 timer_2;
     switch (body->action_phase) {
@@ -60,8 +60,7 @@ void update_beldo_ribbon_volley(ActorRecord *body, ObjectPosition *position,
         play_sound_if_enabled(AUDIO_SPELL_CAST);
         return;
 
-    case BELDO_TRAILS_WAIT_PULSE:
-    {
+    case BELDO_TRAILS_WAIT_PULSE: {
         u16 timer;
 
         timer = --body->action_timer;
@@ -70,8 +69,7 @@ void update_beldo_ribbon_volley(ActorRecord *body, ObjectPosition *position,
         return;
     }
 
-    case BELDO_TRAILS_LAUNCH:
-    {
+    case BELDO_TRAILS_LAUNCH: {
         u16 timer;
         s16 current_timer;
 
@@ -92,8 +90,7 @@ void update_beldo_ribbon_volley(ActorRecord *body, ObjectPosition *position,
         return;
     }
 
-    case BELDO_TRAILS_RECENTER:
-    {
+    case BELDO_TRAILS_RECENTER: {
         s32 pose;
 
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))

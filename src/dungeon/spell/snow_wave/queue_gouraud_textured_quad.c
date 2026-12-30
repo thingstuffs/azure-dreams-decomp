@@ -82,7 +82,7 @@ s32 queue_gouraud_textured_quad(s32 color0, s32 color1, s32 color2, s32 color3) 
     band->vertices[3].vz = (band->positions[3].vz + offsets->z.v) >> 16;
     vertex3 = &band->vertices[3];
     band->ot_index = RotAverage4(vertex0, vertex1, vertex2, vertex3, screen0, screen1, screen2, screen3,
-        depth_cue, transform_flags);
+                                 depth_cue, transform_flags);
     quad->x0 = band->screen[0].parts.x;
     quad->y0 = band->screen[0].parts.y;
     quad->x1 = band->screen[1].parts.x;

@@ -79,7 +79,6 @@ ActorRecord *spawn_barong(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
         actor->route_room = ROUTE_ROOM_NONE;
         actor->action_callback.handler = update_barong_turn;
         try_move_actor_to_valid_position(actor, position, sprite, spawned_actor);
-
     }
     return spawned_actor;
 }

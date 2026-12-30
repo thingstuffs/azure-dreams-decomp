@@ -17,6 +17,7 @@ typedef struct GhoshSideSpriteBody {
     SpritePartTexture sprite_data;
 } GhoshSideSpriteBody;
 
-void raise_ghosh_side_sprite_in_stages(GhoshSideSpriteBody *entity, ObjectPosition *position, SpriteFrameState *unused_sprite);
+void raise_ghosh_side_sprite_in_stages(GhoshSideSpriteBody *entity, ObjectPosition *position,
+                                       SpriteFrameState *unused_sprite);
 
 #endif

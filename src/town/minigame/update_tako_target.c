@@ -50,7 +50,8 @@ void update_tako_target(TakoChildBody *target, ObjectPosition *position, SpriteF
                 particle_x = position->x.v;
                 particle_x += ((random_value & 0xff) - 128) << 14;
                 random_value = rand();
-                create_tinted_animated_particle(COLOR_NEUTRAL, particle_x, position->y.v + 0x80000, (random_value & 0xf) << 16);
+                create_tinted_animated_particle(COLOR_NEUTRAL, particle_x, position->y.v + 0x80000,
+                                                (random_value & 0xf) << 16);
             }
             break;
         }
@@ -75,8 +76,7 @@ void update_tako_target(TakoChildBody *target, ObjectPosition *position, SpriteF
         }
         break;
 
-    case TAKO_TARGET_WAIT:
-    {
+    case TAKO_TARGET_WAIT: {
         s32 timer_left = --target->timer;
         if ((s16)timer_left <= 0) {
             if (target->throw_index == TAKO_THROW_RED_TRAIL) {
@@ -85,8 +85,7 @@ void update_tako_target(TakoChildBody *target, ObjectPosition *position, SpriteF
             position->velocity_z.v = WORLD_UNITS(4);
             target->state = TAKO_TARGET_SINK;
         }
-    }
-        break;
+    } break;
 
     case TAKO_TARGET_SINK:
         if (position->z.v <= 0x7fffff) {
@@ -100,7 +99,8 @@ void update_tako_target(TakoChildBody *target, ObjectPosition *position, SpriteF
                     particle_x <<= 14;
                     particle_x += 0x5600000;
                     random_value = rand();
-                    create_tinted_animated_particle(COLOR_NEUTRAL, particle_x, position->y.v + 0x80000, (random_value & 0xf) << 16);
+                    create_tinted_animated_particle(COLOR_NEUTRAL, particle_x, position->y.v + 0x80000,
+                                                    (random_value & 0xf) << 16);
                 }
             }
             break;
@@ -109,15 +109,13 @@ void update_tako_target(TakoChildBody *target, ObjectPosition *position, SpriteF
         target->state = TAKO_TARGET_REMOVE;
         break;
 
-    case TAKO_TARGET_REMOVE:
-    {
+    case TAKO_TARGET_REMOVE: {
         s32 timer_left = --target->timer;
         if ((s16)timer_left <= 0) {
             unlink_scene_list_node(&target->scene);
             NODE_MARK_REMOVE(target);
         }
     }
-
     }
     target->flags &= ~TAKO_TARGET_DARKEN;
 }

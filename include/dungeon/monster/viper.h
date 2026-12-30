@@ -4,15 +4,18 @@
 #include "dungeon/monster/viper/effect.h"
 #include "shared/sprite_frame_state.h"
 
-void update_viper_swallowed_egg(struct ViperTimedEffectBody *effect, ObjectPosition *position, SpriteFrameState *visual, ActorRecord *unused_actor);
+void update_viper_swallowed_egg(struct ViperTimedEffectBody *effect, ObjectPosition *position, SpriteFrameState *visual,
+                                ActorRecord *unused_actor);
 
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 
 struct ActorRecord *spawn_viper_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-void begin_viper_egg_grab(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_path_with_alternate_directions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_viper_egg_grab(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                          ActorRecord *actor);
+void update_path_with_alternate_directions(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                           ActorRecord *actor);
 void update_thrown_viper(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* ActorRecord.action_state_flags of this monster. */

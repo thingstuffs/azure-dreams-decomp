@@ -4,5 +4,6 @@
 
 void reset_scripted_kewne_action(void) {
     ActorRecord *actor = NODE_BODY(beldo_script_node);
-    actor->action_id = 0; actor->action_timer = 0;
+    actor->action_id = 0;
+    actor->action_timer = 0;
 }

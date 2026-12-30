@@ -18,6 +18,6 @@ struct SpriteFrameState;
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 #include "dungeon/effect/tracked_sprite.h"
 
-void place_manoeva_actor(ObjectNodeHeader *node, ObjectPosition *position,struct SpriteFrameState *sprite, s16 unused);
+void place_manoeva_actor(ObjectNodeHeader *node, ObjectPosition *position, struct SpriteFrameState *sprite, s16 unused);
 
 #endif

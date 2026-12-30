@@ -4,7 +4,8 @@
 #include "shared/object_flags.h"
 
 /* Animate primitive colors and mark the effect finished when its timer expires. */
-void animate_effect_colors(RandomlyRotatedOffsetEffectBody *effect_state, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void animate_effect_colors(RandomlyRotatedOffsetEffectBody *effect_state, ObjectPosition *unused_position,
+                           SpriteFrameState *sprite) {
     s32 scaled_color;
     s32 color_step;
     u8 color;

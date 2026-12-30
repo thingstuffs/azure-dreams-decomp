@@ -79,7 +79,8 @@ void update_fading_ring(MenuRingAnimationState *obj, struct ObjectPosition *cent
 void update_animation_phase_and_frame(MenuAnimationPhaseObject *anim, struct ObjectPosition *unused_position);
 
 void draw_textured_sprite_quad(struct DoorTransitionEffect *effect, struct ObjectPosition *position);
-void step_door_transition_sprite(struct DoorTransitionEffect *effect, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+void step_door_transition_sprite(struct DoorTransitionEffect *effect, struct ObjectPosition *position,
+                                 struct SpriteFrameState *unused_sprite);
 
 /* The first update of a new fading ring: sets its growth rates, timer and radii. From the next update on,
  * update_fading_ring runs it. */

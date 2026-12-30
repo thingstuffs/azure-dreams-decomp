@@ -10,7 +10,8 @@
 #include "dungeon/effect/shaded_quad_scratch.h"
 
 /* Project edge midpoints and queue line and draw-mode packets in the ordering table. */
-void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *position, SpriteFrameState *sprite, s32 depth_bias) {
+void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *position, SpriteFrameState *sprite,
+                              s32 depth_bias) {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GpuContext *render_state = g_game_work.draw_buffer;
     u32 sprite_code;
@@ -58,10 +59,10 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
         scratch->vertices[0].vz = scratch->vertices[2].vz = (geometry->vertices[0][2] + geometry->vertices[1][2]) / 2;
         scratch->vertices[1].vz = scratch->vertices[3].vz = (geometry->vertices[2][2] + geometry->vertices[3][2]) / 2;
 
-        ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
-                                 &packet->first_xy, &packet->second_xy,
-                                 &packet->first_xy, &packet->second_xy,
-                                 &scratch->depth_cue, &scratch->gte_flag) - saved_depth_bias - 6;
+        ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2],
+                               &scratch->vertices[3], &packet->first_xy, &packet->second_xy, &packet->first_xy,
+                               &packet->second_xy, &scratch->depth_cue, &scratch->gte_flag) -
+                   saved_depth_bias - 6;
         scratch->ot_index = ot_index;
 
         render_flags = scratch->render_flags;

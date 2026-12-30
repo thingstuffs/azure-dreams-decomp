@@ -11,7 +11,8 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 /* Resets entity state, selects a new position, and increments the dungeon counter. */
-void begin_actor_random_warp(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_actor_random_warp(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     s32 tile_mask;
     s32 state_flags;
     s32 tile_x;
@@ -37,7 +38,7 @@ void begin_actor_random_warp(ActorRecord *body, ObjectPosition *unused_position,
         tile_x_ptr = &sprite->tile_x;
     }
     sprite->room_index = find_active_room_at_tile(sprite->tile_x,
-        sprite->tile_y);
+                                                  sprite->tile_y);
     refresh_actor_proximity_state(actor);
     g_dungeon_status.activity_counts.parts.pending_action_count++;
 }

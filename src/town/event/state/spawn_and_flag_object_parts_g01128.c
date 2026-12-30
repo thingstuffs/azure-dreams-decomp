@@ -23,7 +23,8 @@ void break_object_into_queued_item(TownObjectRecord *object, s32 unused, ObjectP
 }
 
 /* Unlink the object from the scene and from drawing, and mark it for removal. */
-void unlink_and_remove_scene_object(TownObjectRecord *object, struct MovingCollider *unused_owner, ObjectPosition *unused_position, struct SpriteFrameState *unused_dispatch_param) {
+void unlink_and_remove_scene_object(TownObjectRecord *object, struct MovingCollider *unused_owner,
+                                    ObjectPosition *unused_position, struct SpriteFrameState *unused_dispatch_param) {
     unlink_scene_list_node(object);
     unlink_node_if_registered(object);
     NODE_MARK_REMOVE(object);
@@ -31,7 +32,8 @@ void unlink_and_remove_scene_object(TownObjectRecord *object, struct MovingColli
 
 /* Creates a sprite object with the given update and state routines and optional parent and position; returns its
  * node, or NULL. */
-ObjectNodeHeader *create_town_effect_object(ObjectNodeHeader *parent, ObjectPosition *position, void (*update_callback)(), TownStateHandler state_callback) {
+ObjectNodeHeader *create_town_effect_object(ObjectNodeHeader *parent, ObjectPosition *position,
+                                            void (*update_callback)(), TownStateHandler state_callback) {
     TownObjectRecord *body;
     ObjectPosition *object_position;
     SpriteFrameState *render;
@@ -138,7 +140,7 @@ void spawn_randomized_effect_parts(TownObjectRecord *source_data, ObjectPosition
     part_params = randomized_effect_part_callbacks;
     while (part_index < 6) {
         part_object = create_town_effect_object(NODE_HEADER(source_data), origin, part_params->update_callback,
-            part_params->state_callback);
+                                                part_params->state_callback);
         if (part_object == NULL) {
             break;
         }

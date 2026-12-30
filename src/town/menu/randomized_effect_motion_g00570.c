@@ -69,7 +69,8 @@ void init_scattered_effect_sprite(RandomizedEffectMotionBody *obj, ObjectPositio
 }
 
 /* Updates the transform until the countdown expires, then resets appearance and advances state. */
-void update_motion_and_reset_appearance(RandomizedEffectMotionBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_motion_and_reset_appearance(RandomizedEffectMotionBody *effect, ObjectPosition *position,
+                                        SpriteFrameState *sprite) {
     effect->ticks_left--;
     if (effect->ticks_left < 0) {
         position->velocity_x.v = 0;
@@ -82,7 +83,7 @@ void update_motion_and_reset_appearance(RandomizedEffectMotionBody *effect, Obje
         position->velocity_x.v = 0;
         position->velocity_y.v = 0;
         position->velocity_z.v =
-            ((((u16) scale_random_by_limit(0x1000)) << 1) + 0x2000) << 4;
+            ((((u16)scale_random_by_limit(0x1000)) << 1) + 0x2000) << 4;
         return;
     }
     position->velocity_x.v -= effect->deceleration_x;

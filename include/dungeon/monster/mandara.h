@@ -39,12 +39,14 @@ typedef struct MandaraParticleBody {
 
 void update_mandara_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_mandara_defeat(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_mandara_defeat(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                           ActorRecord *actor);
 
 void update_mandara_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Callback entry points. */
-s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPosition *unused_position, SpriteFrameState *sprite);
+s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPosition *unused_position,
+                                    SpriteFrameState *sprite);
 void fade_out_timed_effect(MandaraWavyStripBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* Body of the node that blend_animation_palette_and_complete runs to blend one palette into another: ticks passed and
@@ -67,7 +69,8 @@ enum MandaraBlendDirection {
 
 void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect);
 
-void update_mandara_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_mandara_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor);
 
 struct ActorRecord *spawn_mandara(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 

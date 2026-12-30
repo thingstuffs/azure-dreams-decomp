@@ -46,18 +46,19 @@ s32 check_building_entity_compatibility(s32 slot_id, s32 entity_id) {
             return 0;
         }
         for (slot_index = 0; slot_index < TOWN_LOT_MONSTER_HUT; slot_index++) {
-            if (GAME_STATE->building_slots[slot_index][BUILDING_SLOT_CURRENT] == (entity_id & 0xFF) || GAME_STATE->building_slots[slot_index][BUILDING_SLOT_PENDING] == (entity_id & 0xFF)) {
+            if (GAME_STATE->building_slots[slot_index][BUILDING_SLOT_CURRENT] == (entity_id & 0xFF) ||
+                GAME_STATE->building_slots[slot_index][BUILDING_SLOT_PENDING] == (entity_id & 0xFF)) {
                 return 0;
             }
         }
         break;
 
     case LOT_REQUIRE_LINK_A:
-    case LOT_REQUIRE_LINK_B:
-    {
+    case LOT_REQUIRE_LINK_B: {
         s32 no_match;
         no_match = 0;
-        if (town_building_records[GAME_STATE->building_slots[slot_id & 0xFF][BUILDING_SLOT_CURRENT]].linked_building_id != (entity_id & 0xFF)) {
+        if (town_building_records[GAME_STATE->building_slots[slot_id & 0xFF][BUILDING_SLOT_CURRENT]]
+                .linked_building_id != (entity_id & 0xFF)) {
             return no_match;
         }
         break;

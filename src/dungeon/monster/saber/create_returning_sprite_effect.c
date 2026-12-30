@@ -56,4 +56,3 @@ void create_returning_sprite_effect(
         select_record_entry_and_value(sprite, shared_sprite_entries, 0);
     }
 }
-

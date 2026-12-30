@@ -23,7 +23,8 @@ void old_snowball_update_round_text(TextGlyphBody *text) {
         if (countdown > 0) {
             return;
         }
-        text->flags &= ~TEXT_HIDDEN; text->state++;
+        text->flags &= ~TEXT_HIDDEN;
+        text->state++;
         return;
     case 1:
         if (sequence->flags & TOWN_COLLECTION_FINISHED) {

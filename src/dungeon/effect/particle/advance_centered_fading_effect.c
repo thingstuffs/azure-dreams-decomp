@@ -9,7 +9,8 @@
 #include "shared/object_flags.h"
 
 /* Advance the effect around its center, fade its color, and flag it when its lifetime ends. */
-void advance_centered_fading_effect(FadingMotionParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void advance_centered_fading_effect(FadingMotionParticleBody *effect, ObjectPosition *position,
+                                    SpriteFrameState *sprite) {
     effect->angle += 0xC8;
     if (effect->angle > ANGLE_FULL_TURN) {
         effect->angle -= ANGLE_FULL_TURN;

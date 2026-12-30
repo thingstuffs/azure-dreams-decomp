@@ -140,7 +140,7 @@ ObjectNodeHeader *create_actor_spell_effect(ActorRecord *actor, ActorAbility *ab
                 target = actor->creature.target;
                 if (target != NULL) {
                     get_tile_chebyshev_distance(NODE_HEADER(actor)->sprite,
-                        NODE_HEADER(target)->sprite);
+                                                NODE_HEADER(target)->sprite);
                     start_camera_tracking_if_near(effect, effect_position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
                 } else {
                     start_camera_tracking_if_near(effect, effect_position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
@@ -155,13 +155,17 @@ ObjectNodeHeader *create_actor_spell_effect(ActorRecord *actor, ActorAbility *ab
         } else {
             reference_sprite = &reference_tile_object;
             if (!(caster_sprite->flags & SPRITE_OFFSCREEN) && !(reference_sprite->flags & SPRITE_OFFSCREEN)) {
-                process_nearby_object_midpoint(reference_sprite, caster_sprite, dungeon_player_actor->actor.creature.ground_height,
+                process_nearby_object_midpoint(
+                    reference_sprite, caster_sprite, dungeon_player_actor->actor.creature.ground_height,
                     actor->creature.ground_height, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
             } else {
                 direction_index = FACING_DIRECTION(dungeon_player_actor->actor.creature.facing);
-                start_camera_tracking_of_point_if_near(NODE_HEADER(actor),
-                    tile_origin(reference_sprite->tile_x) + ((s16)direction_x_offsets[direction_index] >> 1) + TILE_SIZE / 2,
-                    tile_origin(reference_sprite->tile_y) + ((s16)direction_y_offsets[direction_index] >> 1) + TILE_SIZE / 2,
+                start_camera_tracking_of_point_if_near(
+                    NODE_HEADER(actor),
+                    tile_origin(reference_sprite->tile_x) + ((s16)direction_x_offsets[direction_index] >> 1) +
+                        TILE_SIZE / 2,
+                    tile_origin(reference_sprite->tile_y) + ((s16)direction_y_offsets[direction_index] >> 1) +
+                        TILE_SIZE / 2,
                     dungeon_player_actor->actor.creature.ground_height, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
             }
         }
@@ -170,7 +174,7 @@ ObjectNodeHeader *create_actor_spell_effect(ActorRecord *actor, ActorAbility *ab
         } else {
             spend_actor_mp(actor, spell_mp_costs[effect_id] << 8);
         }
-        if ((effect != NULL) && ((s8) actor->creature.species > MONSTER_PLAYER)) {
+        if ((effect != NULL) && ((s8)actor->creature.species > MONSTER_PLAYER)) {
             message_start = get_unused_text_buffer();
             message = append_entity_display_text(actor, message_start);
             message = expand_text_control_codes(spell_cast_verb_text, message);
@@ -221,7 +225,8 @@ SpellEffectUpdate load_spell_effect_code(s16 selection_id, s16 alternate_table, 
         change_result = changed;
         if (change_result != 0) {
             if (alternate_table != SPELL_CAST_NORMAL) {
-                start_sector = (resolve_spell_effect_resource_id(selection_id) * SPELL_EFFECT_SECTORS) + DISC_SPELL_EFFECTS;
+                start_sector =
+                    (resolve_spell_effect_resource_id(selection_id) * SPELL_EFFECT_SECTORS) + DISC_SPELL_EFFECTS;
             } else {
                 start_sector = ((selection_id - 1) * SPELL_EFFECT_SECTORS) + DISC_SPELL_EFFECTS;
             }

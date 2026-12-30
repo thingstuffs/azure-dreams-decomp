@@ -16,8 +16,7 @@ s32 read_map_cell_at_tile(s16 tile_x, s16 tile_y) {
 
     map_state = &g_game_work;
     map_layout = &map_state->map;
-    cell_index = (map_layout->maskX & tile_x)
-        + ((map_layout->maskY & tile_y) << map_layout->shiftX);
+    cell_index = (map_layout->maskX & tile_x) + ((map_layout->maskY & tile_y) << map_layout->shiftX);
     cells = map_state->map.cells;
     return cells[cell_index] & TOWN_CELL_MODEL_MASK;
 }
@@ -63,7 +62,8 @@ void pack_map_row_nibbles(s32 tile_y, u8 *packed_row) {
     s32 entry_index;
 
     for (entry_index = 0; entry_index < MAP_PACKED_WIDTH; entry_index++) {
-        write_wrapped_packed_nibble(find_shared_range_group(read_map_cell_at_tile(entry_index, tile_y) & 0xFFFF), entry_index, MAP_PACKED_WIDTH, packed_row);
+        write_wrapped_packed_nibble(find_shared_range_group(read_map_cell_at_tile(entry_index, tile_y) & 0xFFFF),
+                                    entry_index, MAP_PACKED_WIDTH, packed_row);
     }
 }
 

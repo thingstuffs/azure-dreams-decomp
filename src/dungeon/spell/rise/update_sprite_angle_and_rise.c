@@ -9,7 +9,8 @@
 
 /* Turns a sprite effect by its angle as seen from the camera, raises it each update and removes it when its animation
  * ends. */
-void update_sprite_angle_and_rise(RadialOffsetSpriteEffectBody *angle_source, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_sprite_angle_and_rise(RadialOffsetSpriteEffectBody *angle_source, ObjectPosition *position,
+                                  SpriteFrameState *sprite) {
     sprite->angle_z =
         -((rcos(angle_source->angle - g_game_work.view.camera_rotation.parts.viewAngle) >> 4) << 8) >> 8;
     position->z.w.i -= 8;

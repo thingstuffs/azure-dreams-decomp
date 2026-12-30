@@ -73,7 +73,6 @@ void *create_effect_object_groups(s16 x, s16 y, s16 z) {
                 body->center_y = y;
                 body->center_z = z;
             }
-
         }
         group_index--;
     }

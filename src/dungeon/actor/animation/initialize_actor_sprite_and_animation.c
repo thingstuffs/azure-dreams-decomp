@@ -24,7 +24,8 @@ struct ObjectNodeHeader;
 #include "shared/monster_ids.h"
 
 /* Initialize an entity sprite, its position, and direction-dependent display flags. */
-void init_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPosition *position, SpriteFrameState *sprite, s32 init_flags) {
+void init_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPosition *position, SpriteFrameState *sprite,
+                                     s32 init_flags) {
     u8 *frame_table;
     s16 extra_flags;
     s32 mode;
@@ -52,14 +53,14 @@ void init_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPosition *pos
 
     sprite->room_index =
         find_active_room_at_tile(sprite->tile_x,
-                      sprite->tile_y);
+                                 sprite->tile_y);
     set_record_integer_tile_center(position,
-                  sprite->tile_x,
-                  sprite->tile_y);
+                                   sprite->tile_x,
+                                   sprite->tile_y);
 
     entity_data->creature.ground_height =
         sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                      position->z.w.i - 32);
+                                      position->z.w.i - 32);
 
     sprite->scale_x = sprite->scale_y = ONE;
     sprite->color.word = GPU_COLOR_WORD(GPU_POLY_FT4, 0x808080);
@@ -68,24 +69,24 @@ void init_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPosition *pos
     frame_table = sprite->frameTable;
 
     select_sprite_entry(sprite,
-                  frame_table[VIEW_DIRECTION(entity_data->creature.facing)],
-                  0);
+                        frame_table[VIEW_DIRECTION(entity_data->creature.facing)],
+                        0);
 
     insert_node_before_primary_actor(node);
     if ((entity_data->creature.property_flags & ACTOR_PARTY_MEMBER) == 0) {
         copy_species_name_to_actor(entity_data);
     }
 
-    set_tile_flags_or_count_occupant(sprite->tile_x,
-                  sprite->tile_y,
-                  (entity_data->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+    set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
+                                     (entity_data->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                         ? TILE_PLAYER_SIDE_COUNT_MASK
+                                         : TILE_OTHER_SIDE_COUNT_MASK);
 
     entity_data->creature.movement_queue_state = 0;
     entity_data->creature.state_flags |= ACTOR_REFRESH_GROUND;
     create_tracked_effect(node, TRACKED_SHADOW_STANDARD, &sprite->frameTable, &entity_data->creature.facing);
 
-    if (dir_sprite_flag[
-            VIEW_DIRECTION(entity_data->creature.facing)] != 0) {
+    if (dir_sprite_flag[VIEW_DIRECTION(entity_data->creature.facing)] != 0) {
         sprite->flags |= SPRITE_FLIP_X;
         return;
     }

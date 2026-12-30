@@ -72,8 +72,7 @@ void end_actor_status_effect(ActorRecord *actor, s16 status_id) {
         actor->creature.state_flags &= ~ACTOR_ANGRY;
         SHOW_PARTY_STATUS_END(actor, status_end_action_9_text, message_buffer);
         break;
-    case STATUS_FROG:
-    {
+    case STATUS_FROG: {
         s16 slot_kind_or_index;
         int spawn_flags;
         int tile_mask;
@@ -112,7 +111,8 @@ void end_actor_status_effect(ActorRecord *actor, s16 status_id) {
 
                 create_entity = load_monster_code_module(actor->creature.species, resource, MONSTER_MODULE_WAIT);
                 drain_cd_command_queue();
-                created_actor = create_entity(spawn_flags, sprite->tile_x, sprite->tile_y, actor->creature.ground_height);
+                created_actor =
+                    create_entity(spawn_flags, sprite->tile_x, sprite->tile_y, actor->creature.ground_height);
 
                 created_actor->creature.property_flags = 0;
                 created_actor->creature.state_flags = 0;
@@ -122,7 +122,8 @@ void end_actor_status_effect(ActorRecord *actor, s16 status_id) {
 
                 if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
                     if (actor->creature.movement_queue_state > actor->creature.action_param) {
-                        g_dungeon_status.activity_counts.parts.pending_movement_count -= (actor->creature.movement_queue_state - actor->creature.action_param);
+                        g_dungeon_status.activity_counts.parts.pending_movement_count -=
+                            (actor->creature.movement_queue_state - actor->creature.action_param);
                     }
                 }
                 update_actor_status_and_mp(created_actor);
@@ -133,7 +134,8 @@ void end_actor_status_effect(ActorRecord *actor, s16 status_id) {
 
                     slot_kind_or_index = find_player_familiar_slot(actor);
                     player = dungeon_player_actor;
-                    familiar_record_slots[player->familiar_items[slot_kind_or_index]->flags & FAMILIAR_RECORD_MASK] = created_actor;
+                    familiar_record_slots[player->familiar_items[slot_kind_or_index]->flags & FAMILIAR_RECORD_MASK] =
+                        created_actor;
                     player->actor.tail.player.familiars[slot_kind_or_index] = created_actor;
                 }
 
@@ -150,9 +152,9 @@ void end_actor_status_effect(ActorRecord *actor, s16 status_id) {
                      * (adrando.com/guide/bugs.html).
                      */
                     begin_carried_actor_state(created_actor, NODE_HEADER(created_actor)->position,
-                        NODE_HEADER(created_actor)->sprite, created_actor);
+                                              NODE_HEADER(created_actor)->sprite, created_actor);
                     update_carried_actor(created_actor, NODE_HEADER(created_actor)->position,
-                        NODE_HEADER(created_actor)->sprite, created_actor);
+                                         NODE_HEADER(created_actor)->sprite, created_actor);
                 } else {
                     if (created_actor->creature.mp == 0) {
                         g_dungeon_status.activity_counts.parts.pending_action_count += 1;
@@ -172,30 +174,51 @@ void end_actor_status_effect(ActorRecord *actor, s16 status_id) {
     }
     case STATUS_NO_TILE_OCCUPANCY:
         sprite = NODE_HEADER(actor)->sprite;
-        set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+        set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
+                                         (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                             ? TILE_PLAYER_SIDE_COUNT_MASK
+                                             : TILE_OTHER_SIDE_COUNT_MASK);
         try_move_actor_to_valid_position(actor, NODE_HEADER(actor)->position, sprite, actor);
         break;
     case STATUS_PLAYER_SIDE:
         sprite = NODE_HEADER(actor)->sprite;
-        update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+        update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
+                                              (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                                  ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                  : TILE_OTHER_SIDE_COUNT_MASK);
         actor->creature.state_flags &= ~ACTOR_PLAYER_SIDE;
-        set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+        set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
+                                         (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                             ? TILE_PLAYER_SIDE_COUNT_MASK
+                                             : TILE_OTHER_SIDE_COUNT_MASK);
         break;
     case STATUS_BRAINWASH:
         SHOW_PARTY_STATUS_END(actor, status_end_action_12_text, message_buffer);
         sprite = NODE_HEADER(actor)->sprite;
-        update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+        update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
+                                              (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                                  ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                  : TILE_OTHER_SIDE_COUNT_MASK);
         actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
-        set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+        set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
+                                         (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                             ? TILE_PLAYER_SIDE_COUNT_MASK
+                                             : TILE_OTHER_SIDE_COUNT_MASK);
         break;
     case STATUS_GO_WILD:
         sprite = NODE_HEADER(actor)->sprite;
         actor->action_state_flags &= ~TYRANT_WILD;
-        update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+        update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
+                                              (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                                  ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                  : TILE_OTHER_SIDE_COUNT_MASK);
         if (actor->action_state_flags & TYRANT_PLAYER_SIDE) {
             actor->creature.state_flags |= ACTOR_PLAYER_SIDE;
         }
-        set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+        set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
+                                         (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                             ? TILE_PLAYER_SIDE_COUNT_MASK
+                                             : TILE_OTHER_SIDE_COUNT_MASK);
         sprite->clut = actor->action_data.halves.high;
         break;
     case STATUS_NO_MP_DRAIN:
@@ -214,7 +237,6 @@ void end_actor_status_effect(ActorRecord *actor, s16 status_id) {
         break;
     case STATUS_WIND_PROTECT:
         SHOW_PARTY_STATUS_END(actor, status_end_action_20_text, message_buffer);
-
     }
 
     apply_entity_effects(&actor->creature);

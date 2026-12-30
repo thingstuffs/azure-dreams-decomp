@@ -9,7 +9,8 @@
 
 /* Draws a spell sprite after a delay, steps its animation at intervals and removes it at the end; keeps the spell
  * marked alive. */
-void update_delayed_sprite_animation(DelayedSpellSprite *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void update_delayed_sprite_animation(DelayedSpellSprite *body, ObjectPosition *unused_position,
+                                     SpriteFrameState *sprite) {
     s16 timer;
     TimedSpellBody *spell;
 
@@ -20,7 +21,8 @@ void update_delayed_sprite_animation(DelayedSpellSprite *body, ObjectPosition *u
         body->delay--;
         if (body->delay <= 0) {
             register_node(NODE_HEADER(body), project_sprite_chain);
-            body->delay = body->interval; body->phase++;
+            body->delay = body->interval;
+            body->phase++;
         }
         break;
     case SLED_SPRITE_ANIMATE:

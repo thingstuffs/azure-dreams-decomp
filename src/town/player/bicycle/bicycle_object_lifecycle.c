@@ -91,7 +91,8 @@ void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *
 
         direction_index = quantize_heading_to_sector(entity->heading, entity->direction_count);
         if (entity->direction_index != direction_index) {
-            select_record_entry_and_value(sprite, entity->direction_animations[direction_index].frames, sprite->frame_index);
+            select_record_entry_and_value(sprite, entity->direction_animations[direction_index].frames,
+                                          sprite->frame_index);
             entity->direction_index = direction_index;
         }
 
@@ -110,7 +111,7 @@ void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *
             effect_pos.z.v = position->z.v - WORLD_UNITS(40);
             create_colored_scaled_effect(&effect_pos);
         } else if (position->y.v > WORLD_UNITS(1616) && entity->tail.bicycle.previous_y <= WORLD_UNITS(1616) &&
-            entity->tail.bicycle.older_y <= WORLD_UNITS(1616)) {
+                   entity->tail.bicycle.older_y <= WORLD_UNITS(1616)) {
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_CHANNEL_MAX;
             effect_pos.x.v = position->x.v;
             effect_pos.y.v = WORLD_UNITS(1632);
@@ -134,7 +135,8 @@ void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *
 
 /* Disable the bicycle's collider, stop its motion and start the ride at the view reference position. Set up the
  * sprite callbacks and immediately update the bicycle's position and heading. */
-void start_bicycle_at_view_reference(TownObjectRecord *object, TownObjectRecord *same_object, ObjectPosition *motion, SpriteFrameState *sprite) {
+void start_bicycle_at_view_reference(TownObjectRecord *object, TownObjectRecord *same_object, ObjectPosition *motion,
+                                     SpriteFrameState *sprite) {
     TownAnimationSource *entries;
 
     same_object->collider.head.active = 0;
@@ -155,7 +157,8 @@ void start_bicycle_at_view_reference(TownObjectRecord *object, TownObjectRecord 
 
 /* Saves the bicycle's position and rounds its heading. While the scene anchor runs update_player_on_bicycle,
  * it takes the view's position and the player's display_facing instead. */
-void update_bicycle_position_and_heading(TownObjectRecord *object, TownObjectRecord *same_object, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_bicycle_position_and_heading(TownObjectRecord *object, TownObjectRecord *same_object,
+                                         ObjectPosition *position, SpriteFrameState *sprite) {
     u32 heading;
     ObjectNodeHeader *player_node;
     s32 *saved_position;

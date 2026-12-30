@@ -23,7 +23,7 @@ struct DroppedObjectMotionBody;
 
 /* Use an item: attack with it, queue the player's use, or feed it to the actor, who drops it if the feeding fails. */
 s32 use_item_without_own_effect(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *thrown) {
+                                struct DroppedObjectMotionBody *thrown) {
     s32 item_index;
     s32 category_index;
     ItemRecord *item_entries;

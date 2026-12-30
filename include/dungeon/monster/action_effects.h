@@ -9,7 +9,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 void update_volcano_rock_summon(struct ActorRecord *body, struct ObjectPosition *position,
-                                    struct SpriteFrameState *sprite, struct ActorRecord *actor);
+                                struct SpriteFrameState *sprite, struct ActorRecord *actor);
 void create_tracked_attachment_sprite(struct ActorRecord *body, struct ObjectPosition *base_position,
                                       struct SpriteFrameState *unused_sprite);
 

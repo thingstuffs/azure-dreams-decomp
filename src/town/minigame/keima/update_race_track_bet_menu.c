@@ -170,8 +170,8 @@ void update_race_track_bet_menu(KeimaSelectionMenu *menu) {
         }
         if (input->controller.pressed & PAD_CROSS) {
             SD_Call(AUDIO_MENU_CONFIRM);
-            keima_payout_remaining = menu->quantity * keima_payout_factors[factor_indices[menu->selection].first]
-                * keima_payout_factors[factor_indices[menu->selection].second] * KEIMA_TICKET_PRICE;
+            keima_payout_remaining = menu->quantity * keima_payout_factors[factor_indices[menu->selection].first] *
+                                     keima_payout_factors[factor_indices[menu->selection].second] * KEIMA_TICKET_PRICE;
             keima_selection_mask = pair_masks[menu->selection];
             set_resident_bit(F_sbs10_pad26);
             set_advance_inner_value_callback(keima_panel_object);

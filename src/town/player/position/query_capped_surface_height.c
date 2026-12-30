@@ -25,8 +25,8 @@ s16 query_capped_surface_height(ObjectPosition *position, struct SVECTOR **plane
     local_pos.position.x = position->x.v;
     local_pos.position.y = position->y.v;
     local_pos.position.z = position->z.v - motion->velocity_z.v;
-    candidate_result = find_smallest_corrected_probe_z(&local_pos.position, town_corrected_probe_samples, 4, plane_ptr, min_result,
-                                                     *plane_out);
+    candidate_result = find_smallest_corrected_probe_z(&local_pos.position, town_corrected_probe_samples, 4, plane_ptr,
+                                                       min_result, *plane_out);
     if (candidate_result < min_result) {
         min_result = candidate_result;
         *plane_out = plane;

@@ -33,7 +33,7 @@ static s32 load_item_menu_display_resource(ItemMenuTransition *transition, s32 e
 
 /* Creates a linked item menu display at the requested position and cleans up if resource loading fails. */
 ObjectNodeHeader *create_item_menu_child_at_position(ObjectNodeHeader *parent, s32 x, s32 y, s32 item_index,
-                    s32 entry_count, u8 *entry_ids) {
+                                                     s32 entry_count, u8 *entry_ids) {
     ObjectNodeHeader *object;
     ItemMenuTransition *payload;
 

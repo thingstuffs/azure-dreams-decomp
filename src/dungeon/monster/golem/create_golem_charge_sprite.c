@@ -10,7 +10,8 @@
 
 #include "engine/scene.h"
 /* Creates Golem's charge effect: a translucent sprite at the attachment of the current frame that follows Golem. */
-ObjectNodeHeader *create_golem_charge_sprite(ActorRecord *owner, ObjectPosition *origin, SpriteFrameState *source_sprite) {
+ObjectNodeHeader *create_golem_charge_sprite(ActorRecord *owner, ObjectPosition *origin,
+                                             SpriteFrameState *source_sprite) {
     SVECTOR offsets;
     ObjectNodeHeader *object;
     ObjectNodeHeader *owner_node;
@@ -40,7 +41,7 @@ ObjectNodeHeader *create_golem_charge_sprite(ActorRecord *owner, ObjectPosition 
         *effect_position = *origin;
         offsets.vx = offsets.vy = offsets.vz = 0;
         if (get_sprite_attachment_offset(source_sprite->source, source_sprite,
-                          &offsets, GOLEM_EFFECT_ATTACHMENT) != NULL) {
+                                         &offsets, GOLEM_EFFECT_ATTACHMENT) != NULL) {
             effect_position->x.w.i += offsets.vx;
             effect_position->y.w.i += offsets.vy;
             effect_position->z.w.i += offsets.vz;

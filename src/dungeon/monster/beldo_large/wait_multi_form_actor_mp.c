@@ -20,7 +20,8 @@
 
 /* Keep large Beldo down while its MP is zero, still handling pushes, lifts and turns, then return to multi-form
  * control. */
-void wait_beldo_large_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void wait_beldo_large_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                  ActorRecord *actor) {
     SpriteFrameState *sprite_alias;   /* UNRESOLVED C shape (pin): removing it changes the whole function shape; the source shape that makes it unnecessary has not been found */
 
     u8 *expected_table;
@@ -38,7 +39,9 @@ void wait_beldo_large_mp_recovery(ActorRecord *body, ObjectPosition *position, S
         pose = body->tail.scratch.beldo_large.pose;
         if (pose == 0xE || (pose < 0xF ? pose == 0xD : pose == 0xF)) {
             sprite->frameTable = beldo_large_sleep_direction_frames;
-            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            direction_index =
+                (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+                DIRECTION_SHIFT;
             select_sprite_entry(sprite, beldo_large_sleep_direction_frames[direction_index & DIRECTION_MASK], 0);
         }
         body->action_phase++;
@@ -50,7 +53,9 @@ void wait_beldo_large_mp_recovery(ActorRecord *body, ObjectPosition *position, S
             expected_table = beldo_large_sleep_direction_frames;
             if (current_table != expected_table) {
                 sprite->frameTable = expected_table;
-                direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+                direction_index =
+                    (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+                    DIRECTION_SHIFT;
                 select_sprite_entry(sprite, expected_table[direction_index & DIRECTION_MASK], 0);
             }
         }
@@ -89,7 +94,8 @@ void wait_beldo_large_mp_recovery(ActorRecord *body, ObjectPosition *position, S
             return;
         }
         if (has_pending_actor_or_turn_action(actor) != 0) {
-            if (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+            if (move_actor_after_in_turn_order(actor,
+                                               NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }

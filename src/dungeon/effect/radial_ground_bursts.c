@@ -39,9 +39,9 @@ void spawn_ground_burst_for_tile(ObjectPosition *origin) {
         s16 effect_angle;
 
         source_motion.x.w.i = origin->x.w.i +
-                   (rand() & 0x1F) - 0x10;
+                              (rand() & 0x1F) - 0x10;
         source_motion.y.w.i = origin->y.w.i +
-                   (rand() & 0x1F) - 0x10;
+                              (rand() & 0x1F) - 0x10;
         source_motion.velocity_x.v = rcos(angle) << 5;
         source_motion.velocity_y.v = rsin(angle) << 5;
         effect_angle = angle;

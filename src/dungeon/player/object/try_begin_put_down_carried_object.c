@@ -20,7 +20,8 @@
 #include "dungeon/player.h"
 
 /* Check clearance ahead for a familiar or find floor space for an item before starting and logging the put-down. */
-void begin_put_down_if_space(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_put_down_if_space(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     u32 can_put_down;
     s16 place_x;
     s16 place_y;
@@ -32,11 +33,12 @@ void begin_put_down_if_space(ActorRecord *body, ObjectPosition *position, Sprite
         s32 clearance = check_movement_clearance_and_height(actor->creature.facing, sprite, actor, HEIGHT_STEP);
         clearance <<= 16;
         can_put_down = clearance > 0;
-    } else if (is_next_tile_blocked_or_without_floor(position->x.w.i, position->y.w.i, actor->creature.ground_height, actor->creature.facing) == 0) {
+    } else if (is_next_tile_blocked_or_without_floor(position->x.w.i, position->y.w.i, actor->creature.ground_height,
+                                                     actor->creature.facing) == 0) {
         direction_index = FACING_DIRECTION(actor->creature.facing);
         if (find_valid_floor_item_position(sprite->tile_x + dir_step_x[direction_index],
-            sprite->tile_y + dir_step_y[direction_index], actor->creature.ground_height,
-            &place_x, &place_y, &place_height) != 0) {
+                                           sprite->tile_y + dir_step_y[direction_index], actor->creature.ground_height,
+                                           &place_x, &place_y, &place_height) != 0) {
             can_put_down = 1;
         }
     }

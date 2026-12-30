@@ -96,7 +96,8 @@ extern u8 menu_entry_chain_indices[4];
 
 extern u8 menu_panel_primary_label_commands[];
 extern u8 menu_panel_ratio_indicator_commands[];
-struct FrameNode; extern struct FrameNode name_list_cursor_template;
+struct FrameNode;
+extern struct FrameNode name_list_cursor_template;
 #include "engine/util/field_buffer.h"
 #include "engine/sprite.h"
 #include "dungeon/menu.h"
@@ -140,7 +141,7 @@ struct ItemMenuPart *link_menu_record_nodes(struct ItemMenuPart **parts);
 struct ItemMenuPart *build_menu_entry_chain(struct ItemMenuPart **parts);
 void *init_menu_record_for_mode(MenuProgressCommands *commands, s32 mode);
 void init_menu_header_records(MenuProgressState *unused, ItemMenuDisplayLinks *header,
-                                    MenuDisplayBlock *block, ItemMenuDisplayPosition *position);
+                              MenuDisplayBlock *block, ItemMenuDisplayPosition *position);
 void init_menu_panel_rows(MenuProgressState *panel, struct ItemMenuPart **parts);
 void start_menu_opening_rotation(MenuProgressState *progress, ObjectNodeHeader *parent, s32 resource_kind);
 void init_name_list_panel(MenuProgressState *panel, ObjectNodeHeader *parent, s32 initial_resource_kind);

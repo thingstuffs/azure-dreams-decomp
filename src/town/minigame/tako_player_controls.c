@@ -8,7 +8,8 @@
 
 /* Waiting player's input: Cross starts a timed action; Up or Down moves the player a step, at most one step each way
  * from the start. */
-void handle_player_up_down_and_cross_input(TownPlayerRecord *entity, ObjectPosition *position, SpriteFrameState *sprite) {
+void handle_player_up_down_and_cross_input(TownPlayerRecord *entity, ObjectPosition *position,
+                                           SpriteFrameState *sprite) {
     GameWork *game_work = &g_game_work;
     s32 adjustment;
 
@@ -33,7 +34,8 @@ void handle_player_up_down_and_cross_input(TownPlayerRecord *entity, ObjectPosit
 
 /* Counts down, then restores the standing frames and forward_player_state_update; checks the player's input on every
  * call. */
-void return_player_to_standing_on_timeout(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+void return_player_to_standing_on_timeout(TownPlayerRecord *player, ObjectPosition *position,
+                                          SpriteFrameState *sprite) {
     player->timer--;
     if (player->timer <= 0) {
         dispatch_selected_entry_if_nonzero(standing_direction_frames, player, sprite);

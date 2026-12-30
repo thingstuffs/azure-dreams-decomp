@@ -160,7 +160,7 @@ s32 reopen_cached_pair_panel(CachedItemList *list) {
 
 /* Select the initial page and include the two optional item entries. */
 void init_menu_pair(CachedItemList *list, s32 position,
-                                       ObjectNodeHeader *owner, s32 mode) {
+                    ObjectNodeHeader *owner, s32 mode) {
     DungeonItemEntry *selected;
     s32 initial_position;
     s32 count;

@@ -28,9 +28,10 @@ void card_animate_selection_marker_rows(CardDevCommandPanel *panel) {
 
     for (i = 0; i < CARD_OPTION_COUNT; i++) {
         old_offset = panel->row_offsets[i];
-        panel->row_offsets[i] = i == panel->target_row
-            ? (row_x_step = (8 - old_offset) / (panel->frames - panel->frame + 1), old_offset + row_x_step)
-            : step_down(old_offset);
+        panel->row_offsets[i] =
+            i == panel->target_row
+                ? (row_x_step = (8 - old_offset) / (panel->frames - panel->frame + 1), old_offset + row_x_step)
+                : step_down(old_offset);
         offset = panel->row_offsets[i];
         panel->entries[CARD_OPTION_HIGHLIGHT + i]->block->fields.x = offset + 36;
         panel->entries[CARD_OPTION_LABELS + i]->block->fields.x = offset + 143;

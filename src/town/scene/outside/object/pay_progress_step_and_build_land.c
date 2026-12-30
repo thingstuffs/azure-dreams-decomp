@@ -14,6 +14,6 @@ void pay_progress_step_and_build_land(void) {
     game->town_money -= fountain_payment;
     if (check_fountain_price_reached() != 0) {
         town_scene_root->services->BuildLandBuilding(TOWN_LOT_FOUNTAIN,
-            TOWN_BUILDING_FOUNTAIN);
+                                                     TOWN_BUILDING_FOUNTAIN);
     }
 }

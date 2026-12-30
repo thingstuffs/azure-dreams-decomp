@@ -29,7 +29,8 @@
 
 /* Takes Picket through sleep: plays its sleep animations and sleeping turns, in which it may wake if the player is
  * near, then hands back to its behavior. */
-void update_sleeping_picket(ActorRecord *body, ObjectPosition *position, SpriteFrameState *in_sprite, ActorRecord *in_actor) {
+void update_sleeping_picket(ActorRecord *body, ObjectPosition *position, SpriteFrameState *in_sprite,
+                            ActorRecord *in_actor) {
     ActorRecord *actor = in_actor;
     DungeonGlobalStatus *dungeon_status;
     s32 actor_flags;
@@ -113,7 +114,7 @@ void update_sleeping_picket(ActorRecord *body, ObjectPosition *position, SpriteF
 
         if (has_pending_actor_or_turn_action(actor) != 0) {
             if (move_actor_after_in_turn_order(actor,
-                    NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                                               NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
@@ -128,7 +129,7 @@ void update_sleeping_picket(ActorRecord *body, ObjectPosition *position, SpriteF
             player_sprite = &reference_tile_object;
             room_index = in_sprite->room_index;
             if ((((room_index == player_sprite->room_index) &&
-                        (room_index >= 0)) ||
+                  (room_index >= 0)) ||
                  (get_tile_chebyshev_distance(player_sprite, in_sprite) < WAKE_RANGE_TILES)) &&
                 ((generate_random_value() & SLEEP_WAKE_ROLL_MASK) == 0)) {
                 end_actor_status_effects(actor, STATUS_SLEEP);

@@ -19,7 +19,8 @@
 
 /* Picket steals once no activity is pending: the item is taken here, before the dash, and the message tells how it
  * went. A confused Picket first turns at random. */
-void begin_picket_steal(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_picket_steal(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                        ActorRecord *actor) {
     void *message_start;
     u8 *text_cursor;
     s32 property_flags;
@@ -40,14 +41,21 @@ void begin_picket_steal(ActorRecord *body, ObjectPosition *unused_position, Spri
             item = take_item_from_tile_ahead_or_neighbor(sprite, actor);
             if (item != NULL) {
                 actor->creature.carried_item = *item;
-                text_cursor = append_item_name_with_value(item, expand_text_control_codes(&dungeon_picket_steal_item_lead_message, write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, expand_text_control_codes(&picket_steal_actor_suffix_text,
-                    append_entity_display_text(actor, message_start)))));
+                text_cursor = append_item_name_with_value(
+                    item, expand_text_control_codes(
+                              &dungeon_picket_steal_item_lead_message,
+                              write_text_byte_and_advance(
+                                  SCRIPT_OP_NEW_LINE,
+                                  expand_text_control_codes(&picket_steal_actor_suffix_text,
+                                                            append_entity_display_text(actor, message_start)))));
                 text_cursor = expand_text_control_codes(&dungeon_picket_exclamation_message, text_cursor);
             } else {
-                text_cursor = expand_text_control_codes(&dungeon_picket_steal_failed_tail_message, append_entity_display_text(actor, message_start));
+                text_cursor = expand_text_control_codes(&dungeon_picket_steal_failed_tail_message,
+                                                        append_entity_display_text(actor, message_start));
             }
         } else {
-            text_cursor = expand_text_control_codes(&dungeon_picket_steal_failed_tail_message, append_entity_display_text(actor, message_start));
+            text_cursor = expand_text_control_codes(&dungeon_picket_steal_failed_tail_message,
+                                                    append_entity_display_text(actor, message_start));
         }
         clear_byte_and_advance(text_cursor);
         display_text_with_fullwidth_adjustment(message_start);

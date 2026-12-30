@@ -36,7 +36,8 @@ s32 use_item_to_increase_magic_drain(ActorRecord *target, DungeonItemEntry *item
     if (!ITEM_TARGET_IS_RESUMED(target)) {
         show_item_feeding_or_hit_message(target, item, message_kind);
         if (feed_actor_restore_mp(
-                target, (species_feed_gains[target->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, NULL) == 0) {
+                target, (species_feed_gains[target->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, NULL) ==
+            0) {
             place_actor_item(target, item);
             return 1;
         }

@@ -41,7 +41,7 @@ void init_shop_window_layout(ShopWindow *ui) {
 /* Enable the shop window with the supplied owner, items, selection, count, page limits and price mode. Set its next
  * update to advance the opening animation. */
 void init_shop_window_state(ShopWindow *window, ObjectNodeHeader *owner, s32 selected_entry, s32 entry_count, s32 page,
-                   s32 last_page, DungeonItemEntry *items, s32 price_mode) {
+                            s32 last_page, DungeonItemEntry *items, s32 price_mode) {
     window->active = 1;
     window->selected_entry = selected_entry;
     window->entry_count = entry_count;
@@ -55,9 +55,9 @@ void init_shop_window_state(ShopWindow *window, ObjectNodeHeader *owner, s32 sel
 
 /* Set the shop window's selection and page state, start its opening animation and lay out the five rows. */
 void init_shop_window(ShopWindow *window, ObjectNodeHeader *owner, s32 selected_entry, s32 entry_count,
-                   s32 page, s32 last_page, DungeonItemEntry *items, s32 price_mode) {
+                      s32 page, s32 last_page, DungeonItemEntry *items, s32 price_mode) {
     init_shop_window_state(window, owner, selected_entry, entry_count, page, last_page, items,
-        price_mode);
+                           price_mode);
     init_shop_parts(&window->links, &window->display, &window->position);
     init_shop_window_layout(window);
 }

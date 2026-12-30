@@ -15,7 +15,8 @@ s32 count_selected_inventory_items(DungeonItemEntry *entries) {
     if (item_kind != 0) {
         entry = entries;
         do {
-            if ((entry->flags & SHOP_ENTRY_SELECTED) && (item_kind < ITEM_KIND_BUILDING || item_kind > ITEM_KIND_FURNITURE)) {
+            if ((entry->flags & SHOP_ENTRY_SELECTED) &&
+                (item_kind < ITEM_KIND_BUILDING || item_kind > ITEM_KIND_FURNITURE)) {
                 count += 1;
             }
             entry++;

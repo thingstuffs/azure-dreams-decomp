@@ -27,8 +27,7 @@ s32 CheckBuildBuildingLandNo(u8 record_key, u8 *slots_out) {
 
     switch (record->kind) {
     case BUILD_KIND_PARTNER:
-    case BUILD_KIND_PARTNER_ALT:
-    {
+    case BUILD_KIND_PARTNER_ALT: {
         u32 selected_id;
 
         TownBuildingRecord *records = town_building_records;
@@ -46,8 +45,7 @@ s32 CheckBuildBuildingLandNo(u8 record_key, u8 *slots_out) {
         *slots_out = 0;
         return (u8)slot_count;
     }
-    case BUILD_KIND_HUT_UPGRADE:
-    {
+    case BUILD_KIND_HUT_UPGRADE: {
         TownBuildingRecord *records = town_building_records;
         s32 entry_id = record_key & 0xFF;
         partner_id = records[entry_id].partner_building_id;
@@ -61,15 +59,14 @@ s32 CheckBuildBuildingLandNo(u8 record_key, u8 *slots_out) {
         }
         break;
     }
-    case BUILD_KIND_VACANT_LOT:
-    {
+    case BUILD_KIND_VACANT_LOT: {
         s32 excluded_id = 0;
         slot = 0;
         do {
             slot_index = slot;
             current_id = GAME_STATE->building_slots[slot_index][BUILDING_SLOT_CURRENT];
             if (current_id == record_key || GAME_STATE->building_slots[slot_index][BUILDING_SLOT_PENDING] ==
-                record_key) {
+                                                record_key) {
                 slots_out = slots_start;
                 slot_count = 0;
                 break;

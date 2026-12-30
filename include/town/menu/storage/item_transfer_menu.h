@@ -18,6 +18,6 @@ void collect_storage_item_pointers(DungeonItemEntry **entries, s32 entry_count);
 DungeonItemEntry **create_item_pointer_list(ItemMenuInputObject *menu);
 void write_back_item_table(ItemMenuInputObject *menu);
 void init_item_list_group(ItemMenuInputObject *menu);
-void * open_twin_souko(s32 option);
+void *open_twin_souko(s32 option);
 
 #endif

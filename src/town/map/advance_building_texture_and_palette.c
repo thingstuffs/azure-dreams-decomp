@@ -4,7 +4,8 @@
 #include "sdk/libgpu.h"
 
 /* Advance the animation tick and upload the current texture and palette frames. */
-void update_building_texture_and_palette(BuildingSelectionHandlerBody *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+void update_building_texture_and_palette(BuildingSelectionHandlerBody *body, ObjectPosition *unused_position,
+                                         SpriteFrameState *unused_sprite) {
     s16 phase;
     RECT *rect;
     s32 tile_width;

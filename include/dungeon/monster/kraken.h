@@ -13,7 +13,8 @@ typedef struct KrakenParticleBody {
     s16 lifetime;
 } KrakenParticleBody;
 
-void update_kraken_charge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_kraken_charge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                 ActorRecord *actor);
 
 void update_sleeping_kraken(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_kraken_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);

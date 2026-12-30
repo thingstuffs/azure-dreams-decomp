@@ -88,7 +88,7 @@ static __inline__ void restore_death_idle(ActorRecord *body, SpriteFrameState *s
 
 /* Keep the full motion word across the change to idle or carried motion. */
 void update_death_turn(ActorRecord *body, ObjectPosition *position,
-                            SpriteFrameState *sprite, ActorRecord *actor) {
+                       SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_entity_path_state);
         return;

@@ -6,8 +6,8 @@
 int find_item_data_slot(int kind, int subtype) {
     int entry_index;
     for (entry_index = 0; entry_index < 20; entry_index++) {
-        if (GAME_STATE->item_data_keys[entry_index].category == kind
-            && GAME_STATE->item_data_keys[entry_index].record_index == subtype)
+        if (GAME_STATE->item_data_keys[entry_index].category == kind &&
+            GAME_STATE->item_data_keys[entry_index].record_index == subtype)
             break;
     }
     return entry_index;

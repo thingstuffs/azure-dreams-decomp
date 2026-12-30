@@ -8,7 +8,8 @@
 #include "dungeon/effect/particle/display_copy_records.h"
 
 /* Rotate by 40 angle units per tick and redraw at the center of the 64-by-64 rectangle until expiry. */
-void tick_rotating_rect_effect(RotatingClippedSpriteBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void tick_rotating_rect_effect(RotatingClippedSpriteBody *effect, ObjectPosition *unused_position,
+                               SpriteFrameState *sprite) {
     Rect rect = { 896, 256, 64, 64 };
     SignedPair16 center;
 

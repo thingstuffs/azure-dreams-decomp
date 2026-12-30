@@ -42,7 +42,7 @@ void rotate_actor_movement_queue(SpriteFrameState *sprite, ActorRecord *actor) {
         sprite->tile_x = next_x;
         sprite->tile_y = next_y;
         actor->creature.ground_height = actor->creature.action_param;
-        actor->creature.facing =  actor->creature.movement_facing;
+        actor->creature.facing = actor->creature.movement_facing;
         if (no_occupancy == 0) {
             s32 state_flags;
             u8 tile_x;

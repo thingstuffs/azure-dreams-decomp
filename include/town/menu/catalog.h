@@ -88,7 +88,7 @@ enum CatalogEntry {
 #define CATALOG_EMPTY_SLOT 0xFF /* Mark a slot that has no detail texture yet */
 
 void init_catalog_view_records(ItemMenuDisplayLinks *header, MenuDisplayBlock *primary_record,
-                                     ItemMenuDisplayPosition *secondary_record);
+                               ItemMenuDisplayPosition *secondary_record);
 struct ObjectNodeHeader *create_catalog_display_node(struct ObjectNodeHeader *owner);
 void handle_catalog_grid_input(CatalogDisplay *display);
 void finish_catalog_grid_transition(CatalogDisplay *controller);

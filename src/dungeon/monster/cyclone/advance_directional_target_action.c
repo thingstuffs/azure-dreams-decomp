@@ -16,7 +16,8 @@ struct SpriteFrameState;
 
 /* Runs Cyclone's directed effect: creates it at the animation's cue, then spends 4 MP and returns to dispatch. Off
  * screen no effect is created. */
-void update_cyclone_appetite_change_missed(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_cyclone_appetite_change_missed(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                           ActorRecord *actor) {
     u16 sprite_flags;
 
     switch (body->action_phase) {
@@ -27,7 +28,8 @@ void update_cyclone_appetite_change_missed(ActorRecord *body, ObjectPosition *po
             body->action_phase = CYCLONE_EFFECT_FINISH;
             return;
         }
-        if (!(sprite->frame_index == 1 && (sprite_flags & SPRITE_ANIM_STEPPED)) && (sprite_flags & SPRITE_ANIM_DONE) == 0) {
+        if (!(sprite->frame_index == 1 && (sprite_flags & SPRITE_ANIM_STEPPED)) &&
+            (sprite_flags & SPRITE_ANIM_DONE) == 0) {
             break;
         }
         create_directional_target_object(body, position, sprite);
@@ -71,5 +73,4 @@ void update_cyclone_appetite_change_missed(ActorRecord *body, ObjectPosition *po
         SELECT_VIEW_FRAMES(sprite, cyclone_move_direction_frames, actor->creature.facing);
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
     }
-
 }

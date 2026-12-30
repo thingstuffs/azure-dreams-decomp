@@ -43,7 +43,8 @@ static __inline__ void start_glacier_spell_effect(SpriteFrameState *sprite) {
 
 /* Runs Glacier's spell: casts the chosen ability with an added effect, then puts Glacier back on its tile and ends
  * the action. */
-void update_glacier_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_glacier_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     SVECTOR position_delta;
     s16 is_combined;
     ActorRecord *target;

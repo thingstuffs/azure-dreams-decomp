@@ -41,14 +41,13 @@ void spawn_sprite_at_random_radial_offset(ObjectPosition *origin) {
         render_data->tpage_abr |= BLEND_ADD;
         render_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_data->angle_z =
-            (0 - ((rcos(effect_state->angle -
-                                      scene_state->view.camera_rotation.parts.viewAngle) >> 4) << 8)) >> 8;
+            (0 - ((rcos(effect_state->angle - scene_state->view.camera_rotation.parts.viewAngle) >> 4) << 8)) >> 8;
         register_node(effect, project_sprite_chain);
         position = effect->position;
         position->x.w.i = origin->x.w.i +
-            ((rsin(effect_state->angle) * 2) >> 8);
+                          ((rsin(effect_state->angle) * 2) >> 8);
         position->y.w.i = origin->y.w.i +
-            ((rcos(effect_state->angle) * 2) >> 8);
+                          ((rcos(effect_state->angle) * 2) >> 8);
         position->z.w.i = origin->z.w.i;
     }
 }

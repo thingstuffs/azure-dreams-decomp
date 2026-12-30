@@ -32,7 +32,8 @@ void update_color_fade_effect(CdCueEffectBody *effect, ObjectPosition *unused_po
             return;
         }
         effect->trigger = CUE_SIGNAL_CLEAR;
-        effect->timer = 0; effect->state++;
+        effect->timer = 0;
+        effect->state++;
         return;
     case 1:
         intensity = sprite->color.c.b + 2;
@@ -40,7 +41,8 @@ void update_color_fade_effect(CdCueEffectBody *effect, ObjectPosition *unused_po
         if (effect->timer < 64) {
             return;
         }
-        effect->timer = 0; effect->state++;
+        effect->timer = 0;
+        effect->state++;
         return;
     case 2:
         if ((s16)next_timer < 256) {

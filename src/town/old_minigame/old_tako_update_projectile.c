@@ -175,7 +175,7 @@ void old_tako_update_projectile(TakoProjectileBody *shot, ObjectPosition *positi
             x = (((old_minigame_rand() & 0xFF) - 0x80) << 14) + position->x.v;
             rnd = old_minigame_rand();
             old_tako_create_tinted_particle(TAKO_BURST_PARTICLE_COLOR, x, position->y.v + 0x80000,
-                          ((rnd % 80) << 16) + 0xFFB00000);
+                                            ((rnd % 80) << 16) + 0xFFB00000);
         }
         shot->timer--;
         if (shot->timer <= 0) {

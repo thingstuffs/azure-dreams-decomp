@@ -12,13 +12,15 @@
 
 /* Chooses a monster's turn: does a wait or a move itself and returns 0; returns 1 when the caller should now carry
  * out the action. */
-s16 resolve_monster_move_choice(ActorRecord *initial, ObjectPosition *position, SpriteFrameState *sprite, s32 force_move) {
+s16 resolve_monster_move_choice(ActorRecord *initial, ObjectPosition *position, SpriteFrameState *sprite,
+                                s32 force_move) {
     ActorRecord *actor;
     s16 action;
     s32 result;
 
     actor = initial;
-    action = choose_creature_action_unless_blocked(position, sprite, actor, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &actor->route_room);
+    action = choose_creature_action_unless_blocked(position, sprite, actor, NOTICE_RANGE_TILES, FORGET_RANGE_TILES,
+                                                   &actor->route_room);
     if (action < 0) {
         return 0;
     }

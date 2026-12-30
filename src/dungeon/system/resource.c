@@ -180,7 +180,8 @@ void run_town_object_script(SceneCollider *collider) {
     u16 data_offset;
 
     spawn_entry = object->spawn_entry;
-    if ((spawn_entry != NULL) && (tag_mask = spawn_entry->creation_argument.value & 0xC0000000, tag_mask == 0xC0000000)) {
+    if ((spawn_entry != NULL) &&
+        (tag_mask = spawn_entry->creation_argument.value & 0xC0000000, tag_mask == 0xC0000000)) {
         town_resource_context.slot = object->slot;
         bank = (spawn_entry->creation_argument.value >> RESOURCE_BANK_SHIFT) & RESOURCE_BANK_VALUE_MASK;
         town_resource_context.bank = bank;
@@ -213,8 +214,7 @@ void ensure_packed_resource_list(PackedResourceEntry *entries) {
             ensure_resource_at_front(
                 (packed_fields >> RESOURCE_BANK_SHIFT) & RESOURCE_BANK_VALUE_MASK,
                 (packed_fields & RESOURCE_GROUP_MASK) >> RESOURCE_GROUP_SHIFT,
-                (packed_fields & RESOURCE_ID_MASK) >> RESOURCE_ID_SHIFT
-                );
+                (packed_fields & RESOURCE_ID_MASK) >> RESOURCE_ID_SHIFT);
             entries++;
         } while (entries->descriptor != NULL);
     }

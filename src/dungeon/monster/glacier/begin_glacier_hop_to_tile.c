@@ -8,7 +8,8 @@
 
 /* Starts a hop to a tile: sets that action, makes the sprite wider and lower, and selects the frames for the start of
  * the hop. */
-void begin_glacier_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_glacier_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
     body->action_phase = 0;
     sprite->scale_x = ONE * 5 / 4;

@@ -35,7 +35,8 @@ enum MandaraStripLayout {
  * Projects linked objects into four layers of wavy textured strips and queues them at the average depth of their
  * corners. The sum is not cleared between objects, so each depth holds part of the one before.
  */
-s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPosition *unused_position,
+                                    SpriteFrameState *sprite) {
     RECT bounds;
     RECT texture = { 832, 256, 64, 64 };
     SVECTOR vertices[MANDARA_STRIP_CORNERS];

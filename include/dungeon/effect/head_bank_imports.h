@@ -28,24 +28,39 @@ struct ObjectPosition;
 struct SpriteFrameState;
 struct FadingMotionParticleBody;
 
-void func_7010AE28(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
-void func_7010B30C(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
-void func_7010B864(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
-void func_7010BD54(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
-void func_7010C274(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
-void func_7010C7A8(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
-void func_7010CD00(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
-void func_7010D230(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
-void func_7010D810(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *, struct SpriteFrameState *);
+void func_7010AE28(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *,
+                   struct SpriteFrameState *);
+void func_7010B30C(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *,
+                   struct SpriteFrameState *);
+void func_7010B864(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *,
+                   struct SpriteFrameState *);
+void func_7010BD54(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *,
+                   struct SpriteFrameState *);
+void func_7010C274(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *,
+                   struct SpriteFrameState *);
+void func_7010C7A8(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *,
+                   struct SpriteFrameState *);
+void func_7010CD00(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *,
+                   struct SpriteFrameState *);
+void func_7010D230(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *,
+                   struct SpriteFrameState *);
+void func_7010D810(struct EmitterParticleNode *, struct TimedParticleEmitter *, struct ObjectPosition *,
+                   struct SpriteFrameState *);
 void func_8003A7C4(void *, void *, u32);
 void *func_8003CF18(u32);
 /* Emitter update callbacks: each constructor installs the emitter of its own sector. */
-void update_emitter_and_spawn_particles(struct TimedParticleEmitter *emitter, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void emit_early_scattered_particles(struct TimedParticleEmitter *self, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void spawn_scattered_emitter_particles(struct TimedParticleEmitter *emitter, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void spawn_odd_tick_emitter_effects(struct TimedParticleEmitter *emitter, struct ObjectPosition *origin, struct SpriteFrameState *sprite);
-void spawn_young_emitter_particles(struct TimedParticleEmitter *emitter, struct ObjectPosition *origin, struct SpriteFrameState *sprite);
-void emit_scattered_particles_then_wait_to_expire(struct TimedParticleEmitter *self, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_emitter_and_spawn_particles(struct TimedParticleEmitter *emitter, struct ObjectPosition *position,
+                                        struct SpriteFrameState *sprite);
+void emit_early_scattered_particles(struct TimedParticleEmitter *self, struct ObjectPosition *position,
+                                    struct SpriteFrameState *sprite);
+void spawn_scattered_emitter_particles(struct TimedParticleEmitter *emitter, struct ObjectPosition *position,
+                                       struct SpriteFrameState *sprite);
+void spawn_odd_tick_emitter_effects(struct TimedParticleEmitter *emitter, struct ObjectPosition *origin,
+                                    struct SpriteFrameState *sprite);
+void spawn_young_emitter_particles(struct TimedParticleEmitter *emitter, struct ObjectPosition *origin,
+                                   struct SpriteFrameState *sprite);
+void emit_scattered_particles_then_wait_to_expire(struct TimedParticleEmitter *self, struct ObjectPosition *position,
+                                                  struct SpriteFrameState *sprite);
 
 /* Particle callbacks at the start of each sector. The first sector's orbit and fade routine is present as
  * advance_centered_fading_effect. */

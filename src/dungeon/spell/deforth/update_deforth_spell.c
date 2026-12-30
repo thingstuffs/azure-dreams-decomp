@@ -67,7 +67,8 @@ void update_deforth_spell(FacingTravelSpell *travel, ObjectPosition *motion, reg
     u16 end_tile_x;
     u16 end_tile_y;
     state_index = travel->spell.phase;
-    owner = travel->spell.caster; travel->timer++;
+    owner = travel->spell.caster;
+    travel->timer++;
 
     switch (state_index) {
     case FACING_TRAVEL_BEGIN:
@@ -119,7 +120,7 @@ void update_deforth_spell(FacingTravelSpell *travel, ObjectPosition *motion, reg
             work.offset.vy = y_delta;
 
             z_distance = target_pos->z.w.i -
-                    entity_height_offsets[travel->target->creature.species] - motion->z.w.i;
+                         entity_height_offsets[travel->target->creature.species] - motion->z.w.i;
             z_distance = abs(z_distance);
             work.offset.vz = z_distance;
 
@@ -127,9 +128,10 @@ void update_deforth_spell(FacingTravelSpell *travel, ObjectPosition *motion, reg
 
             motion->velocity_x.v = (target_pos->x.v - motion->x.v) / travel->duration;
             motion->velocity_y.v = (target_pos->y.v - motion->y.v) / travel->duration;
-            motion->velocity_z.v = (target_pos->z.v -
-                          (((entity_height_offsets[travel->target->creature.species] >> 1) * 3) << 16) -
-                          motion->z.v) / travel->duration;
+            motion->velocity_z.v =
+                (target_pos->z.v - (((entity_height_offsets[travel->target->creature.species] >> 1) * 3) << 16) -
+                 motion->z.v) /
+                travel->duration;
             create_random_spin_effect(travel, motion);
             next_state = (u16)travel->spell.phase + 1;
         } else {
@@ -146,15 +148,15 @@ void update_deforth_spell(FacingTravelSpell *travel, ObjectPosition *motion, reg
                 grid_x = tile_x;
                 grid_y = tile_y;
                 if (is_next_tile_blocked_or_without_floor(tile_origin(grid_x), tile_origin(grid_y),
-                                       owner->creature.ground_height,
-                                       travel->direction << DIRECTION_SHIFT) != 0) {
+                                                          owner->creature.ground_height,
+                                                          travel->direction << DIRECTION_SHIFT) != 0) {
                     break;
                 }
                 ground_z = sample_terrain_surface_height(tile_center(grid_x + dir_step_x[travel->direction]),
-                    tile_center(grid_y + dir_step_y[travel->direction]),
-                    owner->creature.ground_height - HEIGHT_STEP);
+                                                         tile_center(grid_y + dir_step_y[travel->direction]),
+                                                         owner->creature.ground_height - HEIGHT_STEP);
                 if (ground_z > TERRAIN_NO_FLOOR || (s16)(ground_z - owner->creature.ground_height) <
-                    -SPELL_ASTRAY_MAX_RISE) {
+                                                       -SPELL_ASTRAY_MAX_RISE) {
                     break;
                 }
                 index++;

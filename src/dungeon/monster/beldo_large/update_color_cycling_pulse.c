@@ -14,7 +14,8 @@ enum PulseChannel {
 };
 
 /* Pulse the color through three phases and mark the effect finished when its timer expires. */
-void update_color_cycling_pulse(ColorCyclingPulseBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void update_color_cycling_pulse(ColorCyclingPulseBody *body, ObjectPosition *unused_position,
+                                SpriteFrameState *sprite) {
     s16 phase;
     s16 remaining;
     s32 red;

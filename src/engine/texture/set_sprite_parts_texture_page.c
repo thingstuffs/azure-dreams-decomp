@@ -24,7 +24,9 @@ void set_sprite_parts_texture_page(SpritePartList *entries) {
                 do {
                     flags_or_page = (*tpage) & ~0x3F;
                     /* BYTES: the loop that runs once makes the add come before the second store, as in the original. */
-                    do { *tpage = flags_or_page; } while (0);
+                    do {
+                        *tpage = flags_or_page;
+                    } while (0);
                     *tpage = flags_or_page + 0xE;
                     tpage += sizeof(SpritePartCommand) / sizeof(*tpage);
                 } while (!((node++)->flags & SPRITE_PART_LAST));

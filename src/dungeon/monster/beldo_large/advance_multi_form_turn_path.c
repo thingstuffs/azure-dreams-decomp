@@ -16,7 +16,8 @@
 #include "dungeon/level/movement_limits.h"
 
 /* Advance the actor along its path and update its animation, facing, and movement timing. */
-void advance_multi_form_turn_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void advance_multi_form_turn_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                  ActorRecord *actor) {
     s32 path_count;
     s32 tile_mask;
     s32 pose;
@@ -65,9 +66,9 @@ void advance_multi_form_turn_path(ActorRecord *body, ObjectPosition *unused_posi
     }
     update_map_cell_flags_with_item_limit(old_x, old_y, tile_mask);
 
-    direction = get_rounded_facing_and_rounding_flag(old_x, old_y,
-                              actor->creature.path_x[actor->creature.action_param],
-                              actor->creature.path_y[actor->creature.action_param], &body->action_state_flags);
+    direction = get_rounded_facing_and_rounding_flag(old_x, old_y, actor->creature.path_x[actor->creature.action_param],
+                                                     actor->creature.path_y[actor->creature.action_param],
+                                                     &body->action_state_flags);
     check_movement_clearance_and_height(direction, sprite, actor, HEIGHT_STEP);
 
     sprite->tile_x =
@@ -77,7 +78,8 @@ void advance_multi_form_turn_path(ActorRecord *body, ObjectPosition *unused_posi
     actor->creature.action_param++;
 
     set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
-                  (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                     (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                                                       : TILE_OTHER_SIDE_COUNT_MASK);
 
     actor->creature.facing = direction;
     body->action_id = ACTOR_STATE_WALK;

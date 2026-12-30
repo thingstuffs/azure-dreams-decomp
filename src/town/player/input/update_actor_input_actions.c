@@ -35,8 +35,7 @@ void update_actor_input_actions(TownPlayerRecord *player, ObjectPosition *positi
             init_action_object(player, position, sprite);
             return;
         }
-    }
-    else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
+    } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
         set_height_and_slope_velocity(position, ground_height, &position_query_scratch);
     }
 
@@ -59,8 +58,7 @@ void update_actor_input_actions(TownPlayerRecord *player, ObjectPosition *positi
             begin_town_attack_wind_up(player, position, sprite);
             return;
         }
-    }
-    else {
+    } else {
         if (game_work->controller.held & PAD_DIRECTIONS) {
             store_input_angle(player);
             if (select_entry_by_input_direction(&town_actor_control.collider) > DIRECTION_ENTRY_NONE) {
@@ -69,5 +67,4 @@ void update_actor_input_actions(TownPlayerRecord *player, ObjectPosition *positi
         }
         init_interaction_fallback_action(player, position, sprite);
     }
-
 }

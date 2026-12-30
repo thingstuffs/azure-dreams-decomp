@@ -8,7 +8,8 @@ u8 *select_mode_response_and_mark_entry(s32 unused_context, s32 unused_arg, s32 
     u8 *result = NULL;
 
     if (person_id == TOWN_PERSON_PATTY) {
-        result = select_fallback_when_below_threshold(restaurant_marked_mode_response_pointers[scene_dispatch_mode_index]);
+        result =
+            select_fallback_when_below_threshold(restaurant_marked_mode_response_pointers[scene_dispatch_mode_index]);
     }
     func_80018570();
     return result;

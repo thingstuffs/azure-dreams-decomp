@@ -45,7 +45,8 @@ void update_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, S
     game_work = &g_game_work;
     switch (egg_bomb->phase) {
     case 0:
-        if (find_valid_nearby_position(NULL, (u16) position->x.w.i >> TILE_SHIFT, (u16) position->y.w.i >> TILE_SHIFT, &spawn_x, &spawn_y) == 0) {
+        if (find_valid_nearby_position(NULL, (u16)position->x.w.i >> TILE_SHIFT, (u16)position->y.w.i >> TILE_SHIFT,
+                                       &spawn_x, &spawn_y) == 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             display_formatted_context_message(egg_bomb_no_room_message);
             (NODE_HEADER(egg_bomb)->flags) = NODE_HEADER(egg_bomb)->flags | NODE_REMOVE;
@@ -54,8 +55,9 @@ void update_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, S
         }
         held_x = spawn_x;
         held_y = spawn_y;
-        monster = load_monster_code_module(egg_bomb->item.subtype,
-            find_or_retain_sprite_resource_slot(egg_bomb->item.subtype, MONSTER_SLOT_SUMMONED), MONSTER_MODULE_WAIT)(MONSTER_SPAWN_HELPER, held_x, held_y, position->z.w.i - 0x20);
+        monster = load_monster_code_module(
+            egg_bomb->item.subtype, find_or_retain_sprite_resource_slot(egg_bomb->item.subtype, MONSTER_SLOT_SUMMONED),
+            MONSTER_MODULE_WAIT)(MONSTER_SPAWN_HELPER, held_x, held_y, position->z.w.i - 0x20);
         egg_bomb->monster = monster;
         if (monster != NULL) {
             void *body;
@@ -89,20 +91,24 @@ void update_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, S
              */
             target_experience = entity_level_thresholds[egg_bomb_level];
             monster->creature.experience = target_experience;
-            if ((u32) target_experience >= (u32) entity_level_thresholds[monster->creature.level]) {
+            if ((u32)target_experience >= (u32)entity_level_thresholds[monster->creature.level]) {
                 s32 *level_thresholds = entity_level_thresholds;
                 do {
                     raise_entity_level(monster, LEVEL_UP_NO_MESSAGE);
-                } while ((u32) level_thresholds[monster->creature.level]
-                    <= (u32) monster->creature.experience);
+                } while ((u32)level_thresholds[monster->creature.level] <=
+                         (u32)monster->creature.experience);
             }
             text_cursor = get_unused_text_buffer();
             clear_opcode = SCRIPT_OP_CLEAR_TEXT_WINDOW;
             text_start = text_cursor;
             message_start = text_start;
             text_cursor = write_text_byte_and_advance(clear_opcode, text_start);
-            clear_byte_and_advance(expand_text_control_codes(egg_bomb_spawn_suffix_text, write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, append_entity_display_text(monster,
-                expand_text_control_codes(egg_bomb_spawn_prefix_text, text_cursor)))));
+            clear_byte_and_advance(expand_text_control_codes(
+                egg_bomb_spawn_suffix_text,
+                write_text_byte_and_advance(
+                    SCRIPT_OP_NEW_LINE,
+                    append_entity_display_text(monster,
+                                               expand_text_control_codes(egg_bomb_spawn_prefix_text, text_cursor)))));
             display_text_with_fullwidth_adjustment(message_start);
             summoned_actor = monster;
             player = &dungeon_player_actor->actor;
@@ -114,8 +120,8 @@ void update_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, S
         break;
     case 1:
         egg_bomb->frames_left--;
-        if ((egg_bomb->frames_left > 0) && !(sprite->flags & SPRITE_OFFSCREEN)
-            && (game_work->controller.pressed == 0)) {
+        if ((egg_bomb->frames_left > 0) && !(sprite->flags & SPRITE_OFFSCREEN) &&
+            (game_work->controller.pressed == 0)) {
             break;
         }
         egg_bomb->phase++;

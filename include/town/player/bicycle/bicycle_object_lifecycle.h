@@ -40,7 +40,9 @@ extern TownAnimationSource *bicycle_start_entries[1];
 
 void create_owned_bicycle(void);
 void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite);
-void start_bicycle_at_view_reference(TownObjectRecord *object, TownObjectRecord *same_object, ObjectPosition *motion, SpriteFrameState *sprite);
-void update_bicycle_position_and_heading(TownObjectRecord *object, TownObjectRecord *same_object, ObjectPosition *position, SpriteFrameState *sprite);
+void start_bicycle_at_view_reference(TownObjectRecord *object, TownObjectRecord *same_object, ObjectPosition *motion,
+                                     SpriteFrameState *sprite);
+void update_bicycle_position_and_heading(TownObjectRecord *object, TownObjectRecord *same_object,
+                                         ObjectPosition *position, SpriteFrameState *sprite);
 
 #endif

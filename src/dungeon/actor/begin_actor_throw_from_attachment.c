@@ -15,7 +15,8 @@
 #include "shared/direction.h"
 
 /* Initialize movement from the source object, set vertical speed, and advance the tile. */
-void begin_actor_throw_from_attachment(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_actor_throw_from_attachment(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                       ActorRecord *actor) {
     SVECTOR height_adjustment;
     SpriteFrameState *source_object;
     ActorRecord *thrower;
@@ -54,16 +55,16 @@ void begin_actor_throw_from_attachment(ActorRecord *body, ObjectPosition *positi
     travel_steps = actor->creature.action_param;
     if (travel_steps != 0) {
         direction = FACING_DIRECTION(actor->creature.movement_facing);
-        target_height = sample_terrain_surface_height(tile_center(sprite->tile_x
-            + dir_step_x[direction] * travel_steps),
-            tile_center(sprite->tile_y + dir_step_y[direction] * travel_steps),
-            position->z.w.i);
+        target_height = sample_terrain_surface_height(
+            tile_center(sprite->tile_x + dir_step_x[direction] * travel_steps),
+            tile_center(sprite->tile_y + dir_step_y[direction] * travel_steps), position->z.w.i);
         travel_duration = actor->creature.action_param + 2;
         actor->creature.action_param = travel_duration;
         if (target_height < TERRAIN_NO_FLOOR) {
             position->velocity_z.v = -((position->z.w.i - target_height) << 15) / travel_duration;
         } else {
-            position->velocity_z.v = -((position->z.w.i - actor->creature.target->creature.ground_height) << 15) / travel_duration;
+            position->velocity_z.v =
+                -((position->z.w.i - actor->creature.target->creature.ground_height) << 15) / travel_duration;
         }
         actor->creature.action_param -= 2;
     }

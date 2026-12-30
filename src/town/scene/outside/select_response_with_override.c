@@ -12,8 +12,9 @@
 u8 *select_response_with_override(struct SceneObjectSet *set, s32 unused, s32 entry_id) {
     u8 *entry_result;
 
-    entry_result = update_entry_flags_and_get_response(town_map_override_response_entries, active_scene_dispatch_required_flags, set, entry_id);
+    entry_result = update_entry_flags_and_get_response(town_map_override_response_entries,
+                                                       active_scene_dispatch_required_flags, set, entry_id);
     return resolve_entry_flag(town_map_override_response_entries, set, entry_id) != 0
-        ? town_map_square_flag_override_response
-    : entry_result;
+               ? town_map_square_flag_override_response
+               : entry_result;
 }

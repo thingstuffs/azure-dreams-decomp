@@ -22,7 +22,8 @@
 
 /* Killer shows a message, leaps and strikes the actor ahead, then spends 16 MP and gets its old luck and anger back.
  * The begin routine raised the luck to 0xFF. */
-void update_killer_get_serious(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_killer_get_serious(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     u8 *message_start;
     s32 velocity_z;
     s32 index;
@@ -47,7 +48,8 @@ void update_killer_get_serious(ActorRecord *body, ObjectPosition *position, Spri
             break;
         }
         sprite->frameTable = killer_get_serious_leap_direction_frames;
-        index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+                DIRECTION_SHIFT;
         select_sprite_entry(sprite, killer_get_serious_leap_direction_frames[index & DIRECTION_MASK], 0);
         body->height_offset.value = 0;
         body->action_state_flags |= ACTION_NO_GRAVITY;
@@ -62,7 +64,8 @@ void update_killer_get_serious(ActorRecord *body, ObjectPosition *position, Spri
             break;
         }
         sprite->frameTable = killer_get_serious_strike_direction_frames;
-        index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+                DIRECTION_SHIFT;
         select_sprite_entry(sprite, killer_get_serious_strike_direction_frames[index & DIRECTION_MASK], 0);
         body->action_timer = 8;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
@@ -77,7 +80,8 @@ void update_killer_get_serious(ActorRecord *body, ObjectPosition *position, Spri
             break;
         }
         sprite->frameTable = killer_get_serious_recover_direction_frames;
-        index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+                DIRECTION_SHIFT;
         select_sprite_entry(sprite, killer_get_serious_recover_direction_frames[index & DIRECTION_MASK], 0);
 
         body->action_phase++;

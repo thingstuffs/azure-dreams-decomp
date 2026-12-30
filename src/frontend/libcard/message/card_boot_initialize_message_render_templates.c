@@ -5,7 +5,8 @@
 #include "frontend/libcard/message.h"
 
 /* Sets up the dialog's frame node with the default block and vector, nothing to draw yet, at x -160, y -72. */
-void card_boot_initialize_message_render_templates(ItemMenuDisplayLinks *entity, MenuDisplayBlock *block, StorageVector *vector) {
+void card_boot_initialize_message_render_templates(ItemMenuDisplayLinks *entity, MenuDisplayBlock *block,
+                                                   StorageVector *vector) {
     MenuDisplayBlock *block_defaults = &display_block_defaults;
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
     s32 *default_rotation_xy;

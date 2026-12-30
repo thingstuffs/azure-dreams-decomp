@@ -21,7 +21,8 @@ struct SVECTOR;
 
 /* Turn the player as the orbit and mesh grow and adjust the motion steps with directional input. Cross can switch
  * actions once the radius reaches 2048. */
-void update_player_with_orbit_effect_input(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void update_player_with_orbit_effect_input(TownPlayerRecord *player, ObjectPosition *position,
+                                           struct SpriteFrameState *sprite) {
     GameWork *game_work;
     Fixed1616 *rotation;
     s16 surface_height;

@@ -31,8 +31,7 @@ void create_ghosh_spread_particle(ObjectNodeHeader *parent, s16 angle, s32 color
         if (spread_mode == GHOSH_SPREAD_WIDE) {
             effect->position->velocity_x.v = ((rand() & 0x7FFF) - 0x4000) << 7;
             effect->position->velocity_y.v = ((rand() & 0x7FFF) - 0x4000) << 7;
-        }
-        else {
+        } else {
             effect->position->velocity_x.v = ((rand() & 0x7FFF) - 0x4000) << 6;
             effect->position->velocity_y.v = ((rand() & 0x7FFF) - 0x4000) << 6;
         }

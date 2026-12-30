@@ -7,7 +7,8 @@
 #include "town/player.h"
 
 /* Move the entity in its current direction until the movement countdown expires. */
-void move_entity_in_current_direction(TownPlayerRecord *move_state, ObjectPosition *position, SpriteFrameState *sprite) {
+void move_entity_in_current_direction(TownPlayerRecord *move_state, ObjectPosition *position,
+                                      SpriteFrameState *sprite) {
     s16 direction;
 
     position->z.w.i = query_ground_height(position);

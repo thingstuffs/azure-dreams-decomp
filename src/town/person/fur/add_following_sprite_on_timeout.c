@@ -8,7 +8,8 @@
 
 /* Count down, then switch to the followed-owner animations, create the sprite that follows the person and apply the
  * normal setup. */
-void add_following_sprite_on_timeout(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void add_following_sprite_on_timeout(TownObjectRecord *object, ObjectPosition *position,
+                                     struct SpriteFrameState *sprite) {
     object->timer--;
     if (object->timer <= 0) {
         use_followed_sprite_animations(object, position, sprite);

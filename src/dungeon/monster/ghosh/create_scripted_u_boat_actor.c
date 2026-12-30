@@ -50,7 +50,9 @@ void create_scripted_u_boat_actor(void) {
         select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(ANGLE_HALF_TURN)], 0);
         sprite->scale_x = sprite->scale_y = ONE;
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-                      (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                              (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                                  ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                  : TILE_OTHER_SIDE_COUNT_MASK);
         unlink_entity_node(actor);
         *(u32 *)&object->update_callback |= NODE_CALLBACK_RUNS;
         create_tracked_fade_sprite(NODE_BODY(object), position, sprite);

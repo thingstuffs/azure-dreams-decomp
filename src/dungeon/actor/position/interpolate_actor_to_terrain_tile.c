@@ -9,7 +9,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Update movement toward the target tile and finalize position and height when the timer expires. */
-s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                      ActorRecord *actor) {
     s32 current_y;
     s32 x_step;
     s16 ticks_left;
@@ -27,8 +28,8 @@ s32 interpolate_actor_to_terrain_tile(ActorRecord *body, ObjectPosition *positio
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         target_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
-            tile_center(sprite->tile_y),
-            actor->creature.ground_height - HEIGHT_STEP);
+                                                      tile_center(sprite->tile_y),
+                                                      actor->creature.ground_height - HEIGHT_STEP);
         if (target_height < TERRAIN_NO_FLOOR) {
             body->height_offset.parts.high += actor->creature.ground_height - target_height;
             actor->creature.ground_height = target_height;

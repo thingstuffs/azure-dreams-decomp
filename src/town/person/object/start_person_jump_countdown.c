@@ -9,7 +9,8 @@
  * Reinitializes entries from the descriptor, clears the indexed motion ID and installs
  * start_jump_after_delay with count 21.
  */
-void start_person_jump_countdown(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void start_person_jump_countdown(TownObjectRecord *object, struct ObjectPosition *unused_position,
+                                 SpriteFrameState *sprite) {
     set_direction_animations(object, sprite, object->descriptor->entries[7]);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = start_jump_after_delay;

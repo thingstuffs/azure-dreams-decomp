@@ -19,7 +19,8 @@ static __inline__ void reset_mole_sprite(SpriteFrameState *anim) {
 }
 
 /* Move the mole to its hole, let it surface and score a hit on overlap before it escapes. */
-void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosition *position,
+                                               SpriteFrameState *sprite) {
     MoleGameController *owner = actor->controller;
     u16 scale_x[6] = { 0x200, 0x600, 0xC00, 0x1400, 0x2000, 0x1800 };
     u16 scale_y[6] = { 0x2800, 0x2000, 0x1400, 0xC00, 0x600, 0xA00 };
@@ -32,8 +33,7 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
     owner->flags |= MOLE_GAME_MOLE_ALIVE;
 
     switch (actor->phase) {
-    case MOLE_BEGIN:
-    {
+    case MOLE_BEGIN: {
         s32 duration;
         delay_roll_or_speed = rand() & 0xF;
         if (owner->spawns_left >= 25) {
@@ -220,7 +220,6 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
             actor->phase = MOLE_LEAVE;
         }
         break;
-
     }
     advance_sprite_animation_and_textures(sprite);
     if ((actor->flags & MOLE_CAN_BE_HIT) && test_three_axis_box_overlap(minigame_actor_bounds, position)) {

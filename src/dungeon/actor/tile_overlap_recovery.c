@@ -8,7 +8,8 @@
 
 /* Moves an actor off a tile that is taken: starts a slide to a free tile nearby, else a random warp. Returns 1 if
  * either started. */
-s32 try_move_actor_to_valid_position(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 try_move_actor_to_valid_position(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                     ActorRecord *actor) {
     s32 move_result;
     s16 old_x;
     s16 old_y;
@@ -29,11 +30,13 @@ s32 try_move_actor_to_valid_position(ActorRecord *body, ObjectPosition *position
         if (move_result != OVERLAP_NO_CHANGE) {
             entity_flags = actor->creature.state_flags | ACTOR_REFRESH_GROUND;
             actor->creature.state_flags = entity_flags;
-            update_map_cell_flags_with_item_limit(old_x, old_y, (entity_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+            update_map_cell_flags_with_item_limit(old_x, old_y,
+                                                  (entity_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                                                     : TILE_OTHER_SIDE_COUNT_MASK);
             post_flags = actor->creature.state_flags;
-            set_tile_flags_or_count_occupant(sprite->tile_x,
-                          sprite->tile_y,
-                          (post_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+            set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
+                                             (post_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                                              : TILE_OTHER_SIDE_COUNT_MASK);
 
             if (move_result == OVERLAP_RELOCATED) {
                 begin_actor_settle(body, position, sprite, actor);
@@ -48,7 +51,8 @@ s32 try_move_actor_to_valid_position(ActorRecord *body, ObjectPosition *position
 }
 
 /* Sets the entity state to ACTOR_STATE_SETTLE, clears its progress, and increments the global counter. */
-void begin_actor_settle(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *unused_actor) {
+void begin_actor_settle(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
+                        ActorRecord *unused_actor) {
     body->action_id = ACTOR_STATE_SETTLE;
     body->action_phase = 0;
     body->action_callback.handler = NULL;

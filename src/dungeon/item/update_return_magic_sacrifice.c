@@ -138,7 +138,8 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         effect_source_actor = &dungeon_player_actor->actor;
         return_magic_effect_object = effect_source_actor;
         if (create_five_point_effect(tile_sprite->tile_x, tile_sprite->tile_y,
-            effect_source_actor->creature.ground_height, return_effect_sprite_source, 0x2800, RETURN_EFFECT_COLOR, &begin_return_magic_for_player_and_familiars) == NULL) {
+                                     effect_source_actor->creature.ground_height, return_effect_sprite_source, 0x2800,
+                                     RETURN_EFFECT_COLOR, &begin_return_magic_for_player_and_familiars) == NULL) {
             return;
         }
         NODE_HEADER(effect->actor)->flags |= NODE_REMOVE;
@@ -153,8 +154,9 @@ void update_return_magic_sacrifice(ReturnMagicEffectBody *effect, ObjectPosition
         effect_source_actor = effect->actor;
         ground_height = effect_source_actor->creature.ground_height;
         return_magic_effect_object = effect_source_actor;
-        if (create_five_point_effect(tile_sprite->tile_x, tile_sprite->tile_y,
-            ground_height, return_effect_sprite_source, 0x2800, RETURN_EFFECT_COLOR, &create_and_store_pending_actor_fade) == NULL) {
+        if (create_five_point_effect(tile_sprite->tile_x, tile_sprite->tile_y, ground_height,
+                                     return_effect_sprite_source, 0x2800, RETURN_EFFECT_COLOR,
+                                     &create_and_store_pending_actor_fade) == NULL) {
             return;
         }
         effect->ticks_left = 60;

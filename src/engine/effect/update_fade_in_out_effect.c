@@ -35,7 +35,8 @@ void update_fade_in_out_effect(CdCueEffectBody *body, ObjectPosition *unused_pos
     case CUE_FADE_WAIT:
         if (body->trigger != CUE_SIGNAL_CLEAR) {
             body->trigger = CUE_SIGNAL_CLEAR;
-            body->timer = 0; body->state++;
+            body->timer = 0;
+            body->state++;
         }
         break;
 
@@ -45,7 +46,8 @@ void update_fade_in_out_effect(CdCueEffectBody *body, ObjectPosition *unused_pos
         if (body->timer < 32) {
             break;
         }
-        body->timer = 0; body->state++;
+        body->timer = 0;
+        body->state++;
         break;
 
     case CUE_FADE_HOLD:

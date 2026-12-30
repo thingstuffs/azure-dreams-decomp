@@ -11,7 +11,7 @@
 
 /* Build a textured Gouraud quad packet with tinted vertex colors and adjusted UV bounds. */
 CommandSlot *build_gouraud_quad_packet(SpriteColor *tint_a, SpriteColor *tint_b, POLY_GT4 *packet,
-                                CommandSlot *command_cursor, SpritePartTexture *command) {
+                                       CommandSlot *command_cursor, SpritePartTexture *command) {
     s8 u_end;
     s8 v_end;
     void *color_1;

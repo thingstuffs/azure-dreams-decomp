@@ -39,7 +39,8 @@ void update_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         if (timer < 4 && !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
-        body->action_timer = 0; body->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         return;
 
     case HIKEWNE_ATTACK_WAIT_BOB_END:
@@ -69,7 +70,8 @@ void update_hikewne_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         return;
 
     case HIKEWNE_ATTACK_STEP_ON:
-        body->action_timer = 0; body->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
     /* fallthrough */
     case HIKEWNE_ATTACK_FINISH:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {

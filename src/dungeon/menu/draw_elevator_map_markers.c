@@ -17,5 +17,4 @@ void draw_elevator_map_markers(void) {
         color = 0x208020;
         create_map_marker(record->x, record->y, color, FLOOR_ELEVATOR_VISIBLE, 0);
     }
-
 }

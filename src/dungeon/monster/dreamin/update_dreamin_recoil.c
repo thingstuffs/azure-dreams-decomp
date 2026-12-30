@@ -86,14 +86,16 @@ void update_dreamin_recoil(ActorRecord *body, ObjectPosition *position, SpriteFr
             begin_actor_defeat_with_frames(body, position, sprite, dreamin_hurt_direction_frames);
         } else {
             duration = 8;
-            body->action_timer = duration; body->action_phase++;
+            body->action_timer = duration;
+            body->action_phase++;
         }
         return;
     case ACTOR_RECOIL_DELAY_SETTLE:
         frames_left = body->action_timer;
         if (frames_left != 0) {
             position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 15) / frames_left;
-            position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 15) / body->action_timer;
+            position->velocity_y.v =
+                (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 15) / body->action_timer;
         }
 
         body->action_timer--;

@@ -9,7 +9,8 @@
 
 /* Creates a lit mesh object at the position with the given angle, mesh index and update callback; returns its node,
  * or null. */
-struct ObjectNodeHeader *create_positioned_visual_object(const ObjectPosition *source_pos, void (*update)(), s32 angle, s32 mesh_index) {
+struct ObjectNodeHeader *create_positioned_visual_object(const ObjectPosition *source_pos, void (*update)(), s32 angle,
+                                                         s32 mesh_index) {
     ObjectNodeHeader *object;
     LitMeshSprite *mesh;
     ObjectPosition *position;

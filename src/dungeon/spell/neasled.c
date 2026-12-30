@@ -75,13 +75,13 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *pos
         sprite->tpage_abr = BLEND_ADD;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         owner->creature.target = scan_actor_along_heading(owner, owner_sprite->tile_x, owner_sprite->tile_y,
-            owner->creature.facing, get_spell_range(SPELL_NEASLED));
+                                                          owner->creature.facing, get_spell_range(SPELL_NEASLED));
         if (owner->creature.target == NULL) {
             for (distance = 0; distance < get_spell_range(SPELL_NEASLED); distance++) {
                 i = tile_center(owner_sprite->tile_x + direction_x * distance);
                 j = tile_center(owner_sprite->tile_y + direction_y * distance);
                 if (check_enabled_neighbor_height((u16)i, (u16)j, sample_terrain_surface_height(i, j, TERRAIN_FROM_TOP),
-                    owner->creature.facing, owner->creature.target) != 0) {
+                                                  owner->creature.facing, owner->creature.target) != 0) {
                     break;
                 }
             }
@@ -91,8 +91,8 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *pos
             object = NODE_HEADER(owner->creature.target);
             part_sprite = object->sprite;
             if ((part_sprite->flags & SPRITE_OFFSCREEN) && (sprite->flags & SPRITE_OFFSCREEN)) {
-                apply_attack_power_and_element_effects(owner->creature.target, 8, effect->spell.variant, ACTOR_ELEMENT_WATER,
-                    owner->creature.facing, owner, 2);
+                apply_attack_power_and_element_effects(owner->creature.target, 8, effect->spell.variant,
+                                                       ACTOR_ELEMENT_WATER, owner->creature.facing, owner, 2);
                 effect->spell.phase = RANGED_SPELL_WAIT_PARTS;
                 return;
             }
@@ -103,7 +103,7 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *pos
         endpoint.y.w.i = tile_center(owner->creature.target_tile_y);
         if (owner->creature.target == NULL) {
             endpoint.z.w.i = sample_terrain_surface_height(endpoint.x.w.i, endpoint.y.w.i,
-                owner_object->position->z.w.i - 48);
+                                                           owner_object->position->z.w.i - 48);
             if (endpoint.z.w.i >= TERRAIN_NO_FLOOR) {
                 endpoint.z.w.i = owner_object->position->z.w.i;
             }
@@ -150,7 +150,8 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *pos
                 request.source = &particle_offset;
                 request.destination = &particle_offset;
                 /* BYTES: 40 for each step, written as 32 and 8; one product differs. */
-                j = 0x300 - (effect->initial_steps - effect->steps_left) * 32 - (effect->initial_steps - effect->steps_left) * 8;
+                j = 0x300 - (effect->initial_steps - effect->steps_left) * 32 -
+                    (effect->initial_steps - effect->steps_left) * 8;
                 particle = NODE_BODY(object);
                 if (j < 0x40) {
                     j = 0x40;
@@ -203,10 +204,10 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *pos
             sprite->frame_ticks = 0;
         }
         effect->steps_left--;
-        if ((position->x.w.i / TILE_SIZE == owner->creature.target_tile_x
-                && position->y.w.i / TILE_SIZE == owner->creature.target_tile_y
-                && effect->steps_left < 0)
-            || effect->steps_left < -32) {
+        if ((position->x.w.i / TILE_SIZE == owner->creature.target_tile_x &&
+             position->y.w.i / TILE_SIZE == owner->creature.target_tile_y &&
+             effect->steps_left < 0) ||
+            effect->steps_left < -32) {
             if (owner->creature.target == NULL) {
                 effect->spell.phase = RANGED_SPELL_FADE_OUT;
                 return;
@@ -228,8 +229,8 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *pos
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & SPRITE_ANIM_DONE) {
             if (owner->creature.target != NULL) {
-                apply_attack_power_and_element_effects(owner->creature.target, 0xA, effect->spell.variant, ACTOR_ELEMENT_WATER,
-                    owner->creature.facing, owner, 2);
+                apply_attack_power_and_element_effects(owner->creature.target, 0xA, effect->spell.variant,
+                                                       ACTOR_ELEMENT_WATER, owner->creature.facing, owner, 2);
                 for (i = 80; i >= 0; i--) {
                     object = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
                     if (object != NULL) {
@@ -278,7 +279,8 @@ void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *pos
 }
 
 /* Move the effect, count down its timer, then fade its sprite to black. */
-void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect, ObjectPosition *position,
+                                         SpriteFrameState *sprite) {
     s32 delta_y;
     s32 delta_z;
     s32 fade_step;
@@ -323,7 +325,8 @@ void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect, Object
 
 /* Move a burst sprite upward ever faster as its sideways speed dies, show it after a short delay, then fade it out
  * and remove it. */
-void update_rising_damped_sprite_effect(SpriteFadeCountdownBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_rising_damped_sprite_effect(SpriteFadeCountdownBody *body, ObjectPosition *position,
+                                        SpriteFrameState *sprite) {
     s32 fade_step;
     body->owner->child_flags |= SPELL_PART_ALIVE;
     position->x.v += position->velocity_x.v;

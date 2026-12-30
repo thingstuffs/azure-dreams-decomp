@@ -19,7 +19,8 @@
 #include "dungeon/effect/shade.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/dungeon_height_query.h"
-void (*const noapoison_entry)(LinkedPathEffectBody *input_ctrl, ObjectPosition *input_motion, SpriteFrameState *render_data) = update_noapoison_spell;
+void (*const noapoison_entry)(LinkedPathEffectBody *input_ctrl, ObjectPosition *input_motion,
+                              SpriteFrameState *render_data) = update_noapoison_spell;
 
 /* Attempts a status effect on compatible, eligible actors within two tiles of the supplied center. */
 void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 variant_or_duration) {
@@ -113,7 +114,8 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
         if (effect->phase_ticks < 8) {
             return;
         }
-        effect->phase_ticks = 0; effect->phase++;
+        effect->phase_ticks = 0;
+        effect->phase++;
         return;
     case SPIRAL_TRAIL_WIDEN:
         grow_point = 0;
@@ -124,16 +126,14 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
         effect->angle += angular_speed;
         do {
             grow_angle = grow_angle_fixed >> 16;
-            radial_product = (rsin(effect->angle + grow_angle)
-                >> 4) * effect->radius;
+            radial_product = (rsin(effect->angle + grow_angle) >> 4) * effect->radius;
             position->x.w.i =
                 (position->velocity_x.w.i + (radial_product >> 8));
-            radial_product = (rcos(effect->angle + grow_angle)
-                >> 4) * effect->radius;
+            radial_product = (rcos(effect->angle + grow_angle) >> 4) * effect->radius;
             position->y.w.i =
                 (position->velocity_y.w.i + (radial_product >> 8));
             if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
-                position->z.w.i) == 0) {
+                                                     position->z.w.i) == 0) {
                 create_randomized_grayscale_effect(effect->owner, position, effect->brightness);
             }
             grow_angle_fixed += 0x05550000;
@@ -142,7 +142,8 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
         if (effect->phase_ticks < 32) {
             return;
         }
-        effect->phase_ticks = 0; effect->phase++;
+        effect->phase_ticks = 0;
+        effect->phase++;
         return;
     case SPIRAL_TRAIL_DARKEN:
         grow_point = 0;
@@ -151,16 +152,14 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
         effect->angle += effect->angular_speed;
         while (grow_point < 3) {
             fade_angle = fade_angle_fixed >> 16;
-            radial_product = (rsin(effect->angle + fade_angle)
-                >> 4) * effect->radius;
+            radial_product = (rsin(effect->angle + fade_angle) >> 4) * effect->radius;
             position->x.w.i =
                 (position->velocity_x.w.i + (radial_product >> 8));
-            radial_product = (rcos(effect->angle + fade_angle)
-                >> 4) * effect->radius;
+            radial_product = (rcos(effect->angle + fade_angle) >> 4) * effect->radius;
             position->y.w.i =
                 (position->velocity_y.w.i + (radial_product >> 8));
             if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
-                position->z.w.i) == 0) {
+                                                     position->z.w.i) == 0) {
                 create_randomized_grayscale_effect(effect->owner, position, effect->brightness);
             }
             fade_angle_fixed += 0x05550000;
@@ -170,7 +169,8 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
         if (effect->phase_ticks < 8) {
             return;
         }
-        effect->phase_ticks = 0; effect->phase++;
+        effect->phase_ticks = 0;
+        effect->phase++;
         return;
     case SPIRAL_TRAIL_END:
 
@@ -222,7 +222,8 @@ void create_grayscale_spiral_effect(LinkedPathEffectBody *owner, ObjectPosition 
 }
 
 /* Shrinks and brightens a sprite, then signals its owner and removes it when the animation finishes. */
-void shrink_and_brighten_effect(DelayAndFadeParticleBody *particle, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void shrink_and_brighten_effect(DelayAndFadeParticleBody *particle, ObjectPosition *unused_position,
+                                SpriteFrameState *sprite) {
     u16 scale;
     u8 brightness;
 
@@ -349,7 +350,8 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *po
     s32 state;
 
     state = input_ctrl->spell.phase;
-    caster = input_ctrl->spell.caster; input_ctrl->timer++;
+    caster = input_ctrl->spell.caster;
+    input_ctrl->timer++;
     switch (state) {
     case LINKED_PATH_SPELL_BEGIN:
         input_ctrl->timer = 0;
@@ -434,8 +436,8 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *po
             s32 advance_direction;
 
             if (is_next_tile_blocked_or_without_floor(tile_origin(cell_x), tile_origin(cell_y),
-                caster->creature.ground_height,
-                input_ctrl->direction << DIRECTION_SHIFT) != 0) {
+                                                      caster->creature.ground_height,
+                                                      input_ctrl->direction << DIRECTION_SHIFT) != 0) {
                 break;
             }
 
@@ -444,8 +446,8 @@ void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *po
             step_x = &dir_step_x[direction];
             probe_z = root_z - HEIGHT_STEP;
             floor_height = sample_terrain_surface_height(tile_center(cell_x + *step_x),
-                tile_center(cell_y + dir_step_y[direction]),
-                probe_z);
+                                                         tile_center(cell_y + dir_step_y[direction]),
+                                                         probe_z);
             if (floor_height > TERRAIN_NO_FLOOR) {
                 break;
             }

@@ -18,7 +18,8 @@ extern u32 RotTransPers4(
     EmptyCallArg);
 
 /* Builds shaded quads from adjacent vertex rows and adds them to the ordering table. */
-s32 draw_adjacent_row_quads(struct RadialColorEffectBody *unused_effect, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
+s32 draw_adjacent_row_quads(struct RadialColorEffectBody *unused_effect, struct ObjectPosition *unused_position,
+                            struct SpriteFrameState *unused_sprite) {
     s32 quad_index = 0;
     PackedShadedQuadScratch *scratch = PACKED_SHADED_QUAD_SCRATCH;
     GpuContext *draw_buffer = g_game_work.draw_buffer;
@@ -92,9 +93,9 @@ s32 draw_adjacent_row_quads(struct RadialColorEffectBody *unused_effect, struct 
                 draw_mode = scratch->packet_cursor;
                 scratch->packet_cursor = draw_mode + 1;
                 SetDrawMode(draw_mode, 0, GPU_DITHER_OFF,
-                              GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), NULL);
+                            GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), NULL);
                 AddPrim(scratch->ordering_table + scratch->ot_index,
-                              draw_mode);
+                        draw_mode);
             }
 
             quad_index++;

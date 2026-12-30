@@ -179,7 +179,8 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
             familiar_slot = find_player_familiar_slot(entity);
             player = primary_actor_record;
             player->tail.player.familiars[familiar_slot] = spawned;
-            update_map_cell_flags_with_item_limit(actor_sprite->tile_x, actor_sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
+            update_map_cell_flags_with_item_limit(actor_sprite->tile_x, actor_sprite->tile_y,
+                                                  TILE_PLAYER_SIDE_COUNT_MASK);
             unlink_entity_node(spawned);
             spawned_node = NODE_HEADER(spawned);
             unlink_node(spawned_node);
@@ -196,7 +197,7 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
         case ENTITY_LOAD_BEGIN:
             load_kind = MONSTER_SLOT_FAMILIAR;
             resource_slot = find_or_retain_sprite_resource_slot(entity->creature.species - 1,
-                                          load_kind);
+                                                                load_kind);
             if (resource_slot != NULL) {
                 entity->creature.species--;
                 set_packed_2bit_flag(entity->creature.species, CATALOG_MARK_AVAILABLE);
@@ -229,7 +230,7 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
             actor_sprite = NODE_HEADER(entity)->sprite;
             spawn = load_monster_code_module(entity->creature.species, resource_slot, MONSTER_MODULE_WAIT);
             replacement = spawn(MONSTER_SPAWN_FAMILIAR, actor_sprite->tile_x, actor_sprite->tile_y,
-                            entity->creature.ground_height - 0x20);
+                                entity->creature.ground_height - 0x20);
             if (replacement != NULL) {
                 replacement->creature.property_flags |= ACTOR_PARTY_MEMBER;
                 familiar_slot = find_player_familiar_slot(entity);
@@ -259,7 +260,7 @@ ActorRecord *load_and_replace_actor(SpriteFrameState *unused_sprite, ActorRecord
                 view_direction = VIEW_DIRECTION(replacement->creature.facing);
                 frames = actor_sprite->frameTable;
                 set_sprite_group_frame(actor_sprite, frames[view_direction],
-                              actor_sprite->frame_index);
+                                       actor_sprite->frame_index);
                 sprite_resource_image_buffer = &dungeon_resource_buffer.sheet;
                 actor_sprite->flags &= ~SPRITE_FLIP_X;
                 monster_replacement_complete = pending_actions;

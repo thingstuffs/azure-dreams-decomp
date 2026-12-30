@@ -17,7 +17,7 @@ enum {
 
 /* Maximum adds a translucent child sprite above the caster. */
 void update_maximum_spell_cast(ActorRecord *body, ObjectPosition *position,
-                                          SpriteFrameState *sprite, ActorRecord *actor) {
+                               SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
     SentinelSpriteNode *child_effect;
     SpriteFrameState *child_sprite;

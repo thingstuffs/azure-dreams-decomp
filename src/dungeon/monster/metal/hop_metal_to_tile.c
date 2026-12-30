@@ -23,7 +23,8 @@
 struct SpriteFrameState;
 
 /* Advance movement to the actor's tile and finish the timed action. */
-void update_metal_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_metal_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor) {
     u16 facing_flags[1];
     s32 direction_index;
     u32 entity_flags;
@@ -34,7 +35,9 @@ void update_metal_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
             break;
         }
         sprite->frameTable = metal_movement_frames;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        direction_index =
+            (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+            DIRECTION_SHIFT;
         select_sprite_entry(sprite, metal_movement_frames[direction_index & DIRECTION_MASK], 0);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->creature.state_flags &= ~ACTOR_GROUNDED;
@@ -57,7 +60,7 @@ void update_metal_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
             current_y = position->y.w.i - TILE_SIZE / 2;
             position->velocity_x.v = x_velocity;
             position->velocity_y.v = ((tile_origin(sprite->tile_y) - current_y) << 16) /
-                         body->action_count;
+                                     body->action_count;
             body->action_work.height = -rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES)) << 10;
         }
         body->height_offset.value += body->action_work.height;
@@ -77,7 +80,9 @@ void update_metal_hop_to_tile(ActorRecord *body, ObjectPosition *position, Sprit
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         sprite->frameTable = metal_landing_direction_frames;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        direction_index =
+            (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+            DIRECTION_SHIFT;
         select_sprite_entry(sprite, metal_landing_direction_frames[direction_index & DIRECTION_MASK], 0);
         body->action_phase++;
         break;

@@ -71,7 +71,8 @@
 #include "dungeon/effect.h"
 
 /* Advances sprite animation and textures for the third argument, leaving the first two unused. */
-void animate_view_marker_sprite(ObjectNodeHeader *unused_first, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void animate_view_marker_sprite(ObjectNodeHeader *unused_first, ObjectPosition *unused_position,
+                                SpriteFrameState *sprite) {
     advance_sprite_animation_and_textures(sprite);
 }
 
@@ -400,7 +401,8 @@ void lift_scripted_map_boundary(void *body) {
     }
 
     clear_player_linked_action_flags();
-    __builtin_memcpy(GAME_STATE->log.entries, map_boundary_lift_timed_sequence, sizeof(map_boundary_lift_timed_sequence));
+    __builtin_memcpy(GAME_STATE->log.entries, map_boundary_lift_timed_sequence,
+                     sizeof(map_boundary_lift_timed_sequence));
     game = GAME_STATE;
     game->log.head.cursor = mode - 1;
     game->log.head.repeat = 0;
@@ -537,7 +539,8 @@ ObjectNodeHeader *find_pulunpa_in_ring(ActorRecord *entity) {
 }
 
 /* Advances particle levels and queues colored quads in the dungeon ordering table. */
-s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, ObjectPosition *position, SpriteFrameState *unused_sprite) {
+s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, ObjectPosition *position,
+                                           SpriteFrameState *unused_sprite) {
     GpuContext *draw_buffer = g_game_work.draw_buffer;
     void *packet_cursor = draw_buffer->packetCursor;
     POLY_G4 *quad;
@@ -574,13 +577,13 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, Objec
         *(u32 *)&quad->red0 = 0;
         *(u32 *)&quad->red1 = 0;
         scratch->vertices[0].vx = scratch->position.vx +
-            ((rcos((particle_offset + (body->cycle << 6)) << 7) << 4) >> 11);
+                                  ((rcos((particle_offset + (body->cycle << 6)) << 7) << 4) >> 11);
         scratch->vertices[1].vx = scratch->vertices[0].vx;
         scratch->vertices[0].vy = scratch->position.vy +
-            ((rsin((particle_offset + (body->cycle << 6)) << 7) << 4) >> 11);
+                                  ((rsin((particle_offset + (body->cycle << 6)) << 7) << 4) >> 11);
         scratch->vertices[1].vy = scratch->vertices[0].vy;
         scratch->vertices[0].vz = scratch->position.vz -
-            body->levels[particle_offset] * 2;
+                                  body->levels[particle_offset] * 2;
         scratch->vertices[1].vz = scratch->vertices[0].vz + 64;
 
         random = rand();
@@ -601,13 +604,13 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, Objec
         quad->blue3 = quad->blue2;
 
         scratch->sort_depth = RotTransPers(&scratch->vertices[0], (s32 *)&quad->x0,
-            depth_cue, projection_flags);
+                                           depth_cue, projection_flags);
         quad = packet_cursor;
         /* BYTES: Copying x and y separately changes the loads of the point. */
         *(u32 *)&quad->x1 = *(u32 *)&quad->x0;
         quad->x1 += 4;
         scratch->sort_depth += RotTransPers(&scratch->vertices[1], (s32 *)&quad->x2,
-            depth_cue, projection_flags);
+                                            depth_cue, projection_flags);
         quad = packet_cursor;
         /* BYTES: Copying x and y separately changes the loads of the point. */
         *(u32 *)&quad->x3 = *(u32 *)&quad->x2;
@@ -617,11 +620,11 @@ s32 draw_linked_particle_effect_primitives(LinkedParticleEffectBody *body, Objec
         setlen(quad, GPU_POLY_G4_LENGTH);
         quad->code = GPU_POLY_G4 | GPU_CODE_SEMI_TRANS;
         AddPrim(scratch->ordering_table + scratch->sort_depth,
-            packet_cursor);
+                packet_cursor);
         packet_cursor += sizeof(POLY_G4);
         SetDrawMode(packet_cursor, 0, GPU_DITHER_OFF, BLEND_ADD_QUARTER, NULL);
         AddPrim(scratch->ordering_table + scratch->sort_depth,
-            packet_cursor);
+                packet_cursor);
         packet_cursor += DR_MODE_BYTES;
         body->drawn_count++;
     }
@@ -689,7 +692,8 @@ void create_linked_particle_controller(ActorRecord *source_actor) {
 }
 
 /* Advances position and selected color channels toward their targets and flags completion. */
-void converge_particle_position_and_color(ConvergingColorParticleBody *transition, ObjectPosition *position, SpriteFrameState *sprite) {
+void converge_particle_position_and_color(ConvergingColorParticleBody *transition, ObjectPosition *position,
+                                          SpriteFrameState *sprite) {
     s32 color_bits;
     u8 next_level;
 
@@ -759,7 +763,8 @@ enum OwnerColorPhase {
 };
 
 /* Position the effect and fade its selected color channels in, then out. */
-void update_owner_attached_color_effect(OwnerAttachedColorBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_owner_attached_color_effect(OwnerAttachedColorBody *effect, ObjectPosition *position,
+                                        SpriteFrameState *sprite) {
     ObjectNodeHeader *effect_base;
     Vec3s offset;
     ObjectPosition *source_pos;
@@ -942,8 +947,8 @@ s32 move_actor_beside_player(void) {
 
     switch (actor->action_phase) {
     case ACTOR_JOIN_PLAYER_FIND_TILE:
-        if (abs(reference_tile_object.tile_x - sprite->tile_x) < 3
-            && abs(reference_tile_object.tile_y - sprite->tile_y) < 3) {
+        if (abs(reference_tile_object.tile_x - sprite->tile_x) < 3 &&
+            abs(reference_tile_object.tile_y - sprite->tile_y) < 3) {
             actor->action_phase = ACTOR_JOIN_PLAYER_SKIP;
             actor->tail.scratch.kewne_uncached.event_state = KEWNE_TALK_FACES_PLAYER;
             return 1;
@@ -957,13 +962,13 @@ s32 move_actor_beside_player(void) {
         }
         while (1) {
             get_offset_map_cell_value_and_flags(reference_tile_object.tile_x, reference_tile_object.tile_y,
-                          direction, &collision_flags);
+                                                direction, &collision_flags);
             if (!(collision_flags & (TILE_OTHER_SIDE_COUNT_MASK | TILE_BLOCKED | TILE_HOVER_ONLY))) {
                 actor->tail.scratch.join_player.tile_x = reference_tile_object.tile_x + offsets.pair[direction].x;
                 actor->tail.scratch.join_player.tile_y = reference_tile_object.tile_y + offsets.pair[direction].y;
                 if (is_position_blocked_or_without_floor(tile_center(actor->tail.scratch.join_player.tile_x),
-                        tile_center(actor->tail.scratch.join_player.tile_y),
-                        view_reference_entity.z.w.i) == 0) {
+                                                         tile_center(actor->tail.scratch.join_player.tile_y),
+                                                         view_reference_entity.z.w.i) == 0) {
                     break;
                 }
             }
@@ -977,16 +982,18 @@ s32 move_actor_beside_player(void) {
         y = abs(actor->tail.scratch.join_player.tile_y - sprite->tile_y);
         actor->action_timer = x < y ? y * 4 : x * 4;
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-            (entity->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                              (entity->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                                  ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                  : TILE_OTHER_SIDE_COUNT_MASK);
         /* fall through */
     case ACTOR_JOIN_PLAYER_WALK:
         x = tile_center(actor->tail.scratch.join_player.tile_x);
         y = tile_center(actor->tail.scratch.join_player.tile_y);
         ground_height = sample_terrain_surface_height(x, y, TERRAIN_FROM_TOP);
         position->velocity_x.v = ((tile_center(actor->tail.scratch.join_player.tile_x) << 16) - position->x.v) /
-            actor->action_timer;
+                                 actor->action_timer;
         position->velocity_y.v = ((tile_center(actor->tail.scratch.join_player.tile_y) << 16) - position->y.v) /
-            actor->action_timer;
+                                 actor->action_timer;
         position->velocity_z.v = ((ground_height - entity->creature.ground_height) << 16) / actor->action_timer;
         entity->creature.ground_height += position->velocity_z.w.i;
         position->velocity_z.v = 0;
@@ -1013,10 +1020,13 @@ s32 move_actor_beside_player(void) {
         position->x.v = tile_center(sprite->tile_x) << 16;
         position->y.v = tile_center(sprite->tile_y) << 16;
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
-        actor->creature.ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, TERRAIN_FROM_TOP);
+        actor->creature.ground_height =
+            sample_terrain_surface_height(position->x.w.i, position->y.w.i, TERRAIN_FROM_TOP);
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
-            (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                         (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                             ? TILE_PLAYER_SIDE_COUNT_MASK
+                                             : TILE_OTHER_SIDE_COUNT_MASK);
         actor->tail.scratch.kewne_uncached.event_state = KEWNE_TALK_FACES_PLAYER;
         return 1;
     }
@@ -1097,7 +1107,8 @@ enum FlameFrameLayout {
 };
 
 /* Builds and queues textured and shaded quads for an effect and advances to the next object. */
-s32 draw_particle_emitter_quads(TerrainParticleEmitterBody *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+s32 draw_particle_emitter_quads(TerrainParticleEmitterBody *body, ObjectPosition *unused_position,
+                                SpriteFrameState *unused_sprite) {
     ParticleFlameScratch *scratch = (ParticleFlameScratch *)0x1F800000;
     SVECTOR *corners = scratch->corners;
     SpriteColor *colors = scratch->colors;

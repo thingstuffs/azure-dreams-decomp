@@ -53,7 +53,7 @@ void update_wall_of_fire(ActorRecord *actor, ObjectPosition *position, SpriteFra
 
     if (!(object->action_state_flags & ACTION_NO_LANDING)) {
         floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-                              (object_base->creature.ground_height) - HEIGHT_STEP);
+                                                     (object_base->creature.ground_height) - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
             if (object->height_offset.parts.high + object_base->creature.ground_height < floor_height) {
                 /* Clears the bit in the 16-bit word action_state_flags, where it is not kept; no effect. */
@@ -71,8 +71,9 @@ void update_wall_of_fire(ActorRecord *actor, ObjectPosition *position, SpriteFra
 
             if ((object_base->creature.state_flags) & ACTOR_REFRESH_GROUND) {
                 object_base->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
-                floor_height = sample_terrain_surface_height(tile_center(actor_sprite->tile_x), tile_center(actor_sprite->tile_y),
-                    (object_base->creature.ground_height) - HEIGHT_STEP);
+                floor_height =
+                    sample_terrain_surface_height(tile_center(actor_sprite->tile_x), tile_center(actor_sprite->tile_y),
+                                                  (object_base->creature.ground_height) - HEIGHT_STEP);
                 object->height_offset.parts.high += (object_base->creature.ground_height) - floor_height;
                 object_base->creature.ground_height = floor_height;
             }
@@ -83,8 +84,7 @@ void update_wall_of_fire(ActorRecord *actor, ObjectPosition *position, SpriteFra
         object_base->creature.state_flags &= ~ACTOR_GROUNDED;
     }
 
-    motion->z.w.i = (object_base->creature.ground_height)
-        + object->height_offset.parts.high;
+    motion->z.w.i = (object_base->creature.ground_height) + object->height_offset.parts.high;
     actor_sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
     object_base->creature.state_flags |= ACTOR_ASLEEP;
 }

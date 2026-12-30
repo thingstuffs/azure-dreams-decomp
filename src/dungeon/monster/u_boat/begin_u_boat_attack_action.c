@@ -10,11 +10,13 @@
 #include "dungeon/effect/camera_follow.h"
 
 /* Starts U-Boat's attack once the action slot is free. A submerged U-Boat surfaces first. */
-void begin_u_boat_attack_or_surface(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_u_boat_attack_or_surface(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                    ActorRecord *actor) {
     if (body->tail.scratch.u_boat.submerged == U_BOAT_SURFACED) {
         actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
         if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
-            apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
+            apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES,
+                                                  CAMERA_FOLLOW_DEPTH);
             if (try_claim_dungeon_action_slot(actor) == 0) {
                 body->action_callback.handler = NULL;
                 body->action_id = ACTOR_STATE_ATTACK;

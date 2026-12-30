@@ -113,8 +113,7 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
         }
     }
     switch (effect->spell.phase) {
-    case COLOR_FLASH_SPELL_WAIT_RELEASE:
-    {
+    case COLOR_FLASH_SPELL_WAIT_RELEASE: {
         ActorRecord *target;
         if ((*effect->spell.context & ACTION_SPELL_RELEASED) == 0) {
             return;
@@ -147,8 +146,8 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
             owner->creature.target_tile_y = sprite->tile_y;
         }
         if (get_sprite_attachment_offset(
-            owner_node->sprite->source,
-            owner_node->sprite, &delta, 0) == NULL) {
+                owner_node->sprite->source,
+                owner_node->sprite, &delta, 0) == NULL) {
             delta.vx = delta.vy = delta.vz = 0;
         }
         motion->x.w.i =
@@ -165,8 +164,8 @@ void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *mot
             get_axis_delta_to_tile_center(owner->creature.target_tile_y, motion->y.w.i);
         motion->velocity_y.v /= effect->wait_ticks;
         motion->velocity_z.w.i = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
-            owner_node->position->z.w.i - 48) -
-            ((u16)motion->z.w.i + 176);
+                                                               owner_node->position->z.w.i - 48) -
+                                 ((u16)motion->z.w.i + 176);
         motion->velocity_z.v /= effect->wait_ticks;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         effect->spell.phase++;
@@ -330,10 +329,11 @@ void update_staged_color_flash_effect(StagedColorFlashBody *effect) {
 }
 
 /* For each node of the chain, draw an upright animated quad and a jittering glow with a random texture and palette. */
-s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node, ObjectPosition *unused_position,
+                                       SpriteFrameState *unused_sprite) {
     GameWork *work = &g_game_work;
-    u32 u_choices[2] = {160, 128};
-    u32 v_choices[2] = {0, 32};
+    u32 u_choices[2] = { 160, 128 };
+    u32 v_choices[2] = { 0, 32 };
     SVECTOR world_pos;
     SignedPair16 points[2];
     s32 scratch;
@@ -424,7 +424,8 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node, ObjectPositio
 }
 
 /* Updates effect motion, waits for its timer, then fades its sprite to black. */
-void fade_effect_sprite_to_black(FadingProjectileEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void fade_effect_sprite_to_black(FadingProjectileEffectBody *effect, ObjectPosition *position,
+                                 SpriteFrameState *sprite) {
     FadingProjectileSpellBody *owner = effect->owner;
     s32 z_velocity;
 

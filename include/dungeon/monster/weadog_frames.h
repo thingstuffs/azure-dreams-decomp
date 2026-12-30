@@ -6,7 +6,7 @@
 
 extern u8 weadog_sleep_direction_frames[];
 extern u8 weadog_attack_direction_frames[];
-extern u8 weadog_idle_direction_frames[ ];
-extern u8 weadog_hop_direction_frames[ ];
+extern u8 weadog_idle_direction_frames[];
+extern u8 weadog_hop_direction_frames[];
 
 #endif

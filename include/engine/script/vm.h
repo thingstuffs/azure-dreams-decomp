@@ -156,7 +156,8 @@ void noop_scene_setup_b(void);
 void func_8003B644(void);
 void noop_scene_resource_setup(void);
 void func_8003C064(void);
-void noop_after_fade_ramp_completion(struct FadeManagerBody *manager, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void noop_after_fade_ramp_completion(struct FadeManagerBody *manager, struct ObjectPosition *position,
+                                     struct SpriteFrameState *sprite);
 
 /* script_wait_loop_counter.c */
 void script_wait_loop_counter(struct MessageWindow *window);

@@ -30,12 +30,12 @@ enum StoragePanelPart {
     STORAGE_PANEL_PART_COUNT = 11, /* Size the extra item pool and stop the draw chain at this index */
 };
 
-static const u8 cached_storage_draw_order[] = {STORAGE_PANEL_RECTANGLE, STORAGE_PANEL_SECOND_CURSOR,
-                                               STORAGE_PANEL_FRAME, STORAGE_PANEL_ICON_BASE, 5, STORAGE_PANEL_NAME_BASE, 7, STORAGE_PANEL_LABEL_BASE, 9, STORAGE_PANEL_CURSOR, STORAGE_PANEL_PREVIOUS_PAGE, STORAGE_PANEL_PART_COUNT};
+static const u8 cached_storage_draw_order[] = { STORAGE_PANEL_RECTANGLE, STORAGE_PANEL_SECOND_CURSOR,
+                                                STORAGE_PANEL_FRAME, STORAGE_PANEL_ICON_BASE, 5, STORAGE_PANEL_NAME_BASE, 7, STORAGE_PANEL_LABEL_BASE, 9, STORAGE_PANEL_CURSOR, STORAGE_PANEL_PREVIOUS_PAGE, STORAGE_PANEL_PART_COUNT };
 
 const RECT cached_storage_panel_rectangles[] = {
-    {-60, -10, 120, 20},
-    {-60, -22, 120, 36},
+    { -60, -10, 120, 20 },
+    { -60, -22, 120, 36 },
 };
 
 /* Build the draw chain for the eleven storage-display parts. */
@@ -45,7 +45,7 @@ ItemMenuPart *link_storage_display_entries(ItemMenuPart **entries) {
 
 /* Copy the display defaults and set the storage panel position. */
 void configure_storage_display_blocks(ItemMenuDisplayLinks *links, MenuDisplayBlock *display,
-                                             ItemMenuDisplayPosition *position) {
+                                      ItemMenuDisplayPosition *position) {
     s32 *defaults = display_block_defaults.words;
     DisplayPositionWords *vector = &display_vector_defaults;
     s32 head;
@@ -257,7 +257,7 @@ void refresh_storage_cursor(CachedStoragePanel *panel) {
     if (panel->extra_entry_count != 0) {
         if (panel->list->selecting_second_item == 0) {
             init_scaled_entry_cursor(&panel->cursor, &shop_cursor_template,
-                                                   &panel->parts[STORAGE_PANEL_CURSOR]->handler);
+                                     &panel->parts[STORAGE_PANEL_CURSOR]->handler);
         } else {
             panel->cursor.output = NULL;
             panel->parts[STORAGE_PANEL_CURSOR]->handler = cached_fixed_cursor;
@@ -371,9 +371,9 @@ CachedMenuRetryResult open_storage_selection_action(CachedStoragePanel *panel) {
     CachedItemList *list = panel->list;
 
     panel->enabled = 0;
-    return open_paged_item_menu_with_source(panel->owner, list->position,
-            0, -180, -128, panel->extra_entries[panel->selected_extra_index],
-            panel->selected_extra_index == 0 && panel->list->extra_entries[1] ? PAGED_SOURCE_HELD : PAGED_SOURCE_FLOOR);
+    return open_paged_item_menu_with_source(
+        panel->owner, list->position, 0, -180, -128, panel->extra_entries[panel->selected_extra_index],
+        panel->selected_extra_index == 0 && panel->list->extra_entries[1] ? PAGED_SOURCE_HELD : PAGED_SOURCE_FLOOR);
 }
 
 void confirm_storage_selection(CachedStoragePanel *panel) {

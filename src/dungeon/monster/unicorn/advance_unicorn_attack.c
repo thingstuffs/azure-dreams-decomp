@@ -78,7 +78,8 @@ void update_unicorn_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
             *(unicorn_attack_strike_direction_frames +
               VIEW_DIRECTION(actor->creature.facing)),
             0);
-        body->action_timer = 8; body->action_phase++;
+        body->action_timer = 8;
+        body->action_phase++;
         return;
 
     case UNICORN_ATTACK_BRAKE:
@@ -154,6 +155,5 @@ void update_unicorn_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         } else {
             actor_update_node_cursor = NODE_HEADER(actor);
         }
-
     }
 }

@@ -20,7 +20,8 @@ struct SpriteFrameState;
 
 /* Cyclone backs up and lunges to strike, or strikes at once offscreen, then spends MP and returns to its action
  * dispatch. */
-void update_cyclone_lunge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_cyclone_lunge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                 ActorRecord *actor) {
     switch (body->action_phase) {
     case ACTOR_STAGED_ATTACK_WIND_UP:
         body->tail.scratch.cyclone.timer = 6;

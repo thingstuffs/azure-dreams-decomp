@@ -16,7 +16,8 @@
 
 /* Slow the player during pickup and stop when the timer turns negative. Suspend the action if a pending interaction
  * opens the item menu, otherwise stand. */
-void slow_player_then_open_pending_item_menu(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void slow_player_then_open_pending_item_menu(TownPlayerRecord *player, ObjectPosition *position,
+                                             struct SpriteFrameState *sprite) {
     resolve_collision_axis_order(position);
     apply_velocity_friction(position);
     player->timer--;

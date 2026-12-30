@@ -64,16 +64,19 @@ void update_motion_and_grow_sprite(BarongGrowingSpriteBody *motion, ObjectPositi
 
 void update_barong_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_barong_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_barong_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor);
 
 /* Callback entry points. */
 void update_tossed_item_motion(TossedItemMotionBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 
-void begin_barong_item_replacement(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_barong_item_replacement(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                   ActorRecord *actor);
 
 void update_barong_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_barong_item_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_in, ActorRecord *actor_in);
+void update_barong_item_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_in,
+                                    ActorRecord *actor_in);
 
 void update_barong_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
@@ -83,9 +86,11 @@ void update_barong_motion_and_facing(ActorRecord *, ObjectPosition *, SpriteFram
 
 extern ActorActionHandler barong_callbacks[];
 
-void create_randomized_item_object(ActorRecord *body, ObjectPosition *source_pos, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void create_randomized_item_object(ActorRecord *body, ObjectPosition *source_pos, SpriteFrameState *unused_sprite,
+                                   ActorRecord *actor);
 s32 select_random_replacement_item(DungeonItemEntry *selection, ActorRecord *actor);
-void begin_barong_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_barong_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                              ActorRecord *actor);
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 #define BARONG_STATE_REPLACE_ITEM 0x17 /* toss out a random item in place of the carried one */

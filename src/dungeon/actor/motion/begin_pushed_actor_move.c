@@ -11,7 +11,8 @@
 
 /* Start a push: move the pushed actor's place on the map one tile along its movement_facing and set it to the pushed
  * state. */
-void begin_pushed_actor_move(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_pushed_actor_move(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     s32 direction_index;
     s32 move_mask;
 

@@ -14,7 +14,7 @@ void refresh_mogura_counter_text(TextGlyphBody *counter_text) {
     controller = counter_text->owner;
     if (counter_text->state == 0) {
         format_decimal_field_space_padded(*counter_text->number, strlen(counter_text->text),
-            counter_text->text);
+                                          counter_text->text);
         if (controller->flags & MOLE_GAME_OVER) {
             NODE_MARK_REMOVE(counter_text);
         }

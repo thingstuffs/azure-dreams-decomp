@@ -65,7 +65,8 @@ typedef struct TrapOwnedTimedEffectBody {
     u8 pad_04[2];
     s16 ticks;
 } TrapOwnedTimedEffectBody;
-void update_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct ObjectPosition *motion_state, struct SpriteFrameState *sprite);
+void update_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct ObjectPosition *motion_state,
+                                struct SpriteFrameState *sprite);
 void apply_frog_status_after_delay(TrapOwnedTimedEffectBody *body);
 void update_reversal_trap_view(s16 *transition);
 
@@ -101,7 +102,7 @@ typedef struct FourOwnerSpriteEffectsBody {
 } FourOwnerSpriteEffectsBody;
 
 void update_prison_trap_side(FourOwnerSpriteEffectsBody *effect, ObjectPosition *position,
-                                 SpriteFrameState *sprite);
+                             SpriteFrameState *sprite);
 
 /* Both retail callers pass 0x10 in the second register; the helper ignores it. */
 void paralyze_by_prison_trap(ActorRecord *target, s32 unused_mask);

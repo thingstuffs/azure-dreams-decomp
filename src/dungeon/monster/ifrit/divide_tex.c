@@ -20,8 +20,9 @@ static __inline__ s16 divide_tex(s16 n) { return n / IFRIT_STRIP_COUNT; }
  * Draws each linked effect as 23 shaded texture strips with a mirrored height profile and center
  * displacement.
  */
-s32 draw_linked_textured_strips(IfritStripEffectBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
-    RECT texture = {832, 256, 64, 64};
+s32 draw_linked_textured_strips(IfritStripEffectBody *body, struct ObjectPosition *unused_position,
+                                struct SpriteFrameState *unused_sprite) {
+    RECT texture = { 832, 256, 64, 64 };
     SVECTOR corners[4];
     VertexTransformRequest request;
     s16 strip_heights[24];

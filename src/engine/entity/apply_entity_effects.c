@@ -148,7 +148,8 @@ void apply_entity_effects(FamiliarRecord *creature) {
     }
 
     appearance_talents = creature->talent_flags;
-    if ((appearance_talents & TALENT_KEEPS_APPEARANCE) && (creature->species >= MONSTER_DRAGON && creature->species <= MONSTER_MAXIMUM) &&
+    if ((appearance_talents & TALENT_KEEPS_APPEARANCE) &&
+        (creature->species >= MONSTER_DRAGON && creature->species <= MONSTER_MAXIMUM) &&
         (creature->carried_item.subtype != ITEM_LEVA_FRUIT)) {
         creature->talent_flags = appearance_talents & ~TALENT_KEEPS_APPEARANCE;
     }

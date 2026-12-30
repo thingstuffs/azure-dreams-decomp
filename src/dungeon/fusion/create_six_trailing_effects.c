@@ -63,4 +63,3 @@ void *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source_
     }
     return object;
 }
-

@@ -20,7 +20,7 @@ enum EllipseSegments {
 
 /* Builds a tinted flat or shaded triangle fan for an ellipse or quarter ellipse. */
 CommandSlot *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tint_b, FanPacket *primitives,
-                                    CommandSlot *record, EllipseFanCommand *style, s32 *out_count, s32 shaded) {
+                                           CommandSlot *record, EllipseFanCommand *style, s32 *out_count, s32 shaded) {
     RotatedCorner edge_pos;
     s32 center_x;
     s32 radius_x;

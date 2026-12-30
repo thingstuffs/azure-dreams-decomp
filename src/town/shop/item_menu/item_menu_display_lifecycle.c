@@ -5,7 +5,8 @@
 #include "town/system_callbacks_api.h"
 
 /* Create a display controller and its child display object. */
-ObjectNodeHeader *create_item_menu_display_controller(ObjectNodeHeader *owner, s32 item_index, s32 x, s32 y, DungeonItemEntry *item) {
+ObjectNodeHeader *create_item_menu_display_controller(ObjectNodeHeader *owner, s32 item_index, s32 x, s32 y,
+                                                      DungeonItemEntry *item) {
     s32 entry_count;
     ObjectNodeHeader *display_object;
     ItemMenuInput *menu_input;
@@ -22,7 +23,8 @@ ObjectNodeHeader *create_item_menu_display_controller(ObjectNodeHeader *owner, s
         menu_input->entry_count = entry_count;
         if (entry_count != 0) {
             object->update_callback = handle_item_menu_input;
-            display_object = create_item_menu_child_at_position(object, x, y, item_index, menu_input->entry_count, menu_input->entry_ids);
+            display_object = create_item_menu_child_at_position(object, x, y, item_index, menu_input->entry_count,
+                                                                menu_input->entry_ids);
             menu_input->list_node = display_object;
             if (display_object == NULL) {
                 release_item_menu_display(menu_input);

@@ -80,7 +80,8 @@ void update_troll_recoil(ActorRecord *body, ObjectPosition *position, SpriteFram
                 s32 current_y = position->y.w.i;
 
                 position->velocity_x.v = velocity_x;
-                position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, current_y) << 16) / body->action_timer;
+                position->velocity_y.v =
+                    (distance_to_tile_center(sprite->tile_y, current_y) << 16) / body->action_timer;
             }
 
             old_timer = body->action_timer--;

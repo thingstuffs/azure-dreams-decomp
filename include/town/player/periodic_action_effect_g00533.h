@@ -21,6 +21,7 @@ struct TownPlayerRecord;
 extern IntVector3 periodic_radial_effect_spread;
 extern ObjectPosition periodic_effect_position;
 
-void update_actor_with_periodic_effect(struct TownPlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_actor_with_periodic_effect(struct TownPlayerRecord *actor, ObjectPosition *position,
+                                       struct SpriteFrameState *sprite);
 
 #endif

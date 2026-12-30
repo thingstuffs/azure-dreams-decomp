@@ -10,7 +10,8 @@
 struct SpriteFrameState;
 
 /* Start Barong's hop to a tile: show its jump start frames for its facing, squashed to three quarters of its height. */
-void begin_barong_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_barong_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                              ActorRecord *actor) {
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
     body->action_phase = 0;
     body->action_count = 2;

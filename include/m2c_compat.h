@@ -17,7 +17,7 @@ typedef unsigned long long u64;
 
 /* Unknown types */
 typedef s32 M2C_UNK;
-typedef s8  M2C_UNK8;
+typedef s8 M2C_UNK8;
 typedef s16 M2C_UNK16;
 typedef s32 M2C_UNK32;
 typedef s64 M2C_UNK64;

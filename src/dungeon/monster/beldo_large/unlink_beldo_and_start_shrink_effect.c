@@ -19,8 +19,9 @@ void unlink_beldo_and_start_shrink_effect(void) {
 
     sprite = root->sprite;
 
-    update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-                  (entity->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+    update_map_cell_flags_with_item_limit(
+        sprite->tile_x, sprite->tile_y,
+        (entity->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
     update_actor_status_and_mp(entity);
     unlink_entity_node(entity);
     beldo_actor_node->update_callback = update_beldo_shrink_and_exit;

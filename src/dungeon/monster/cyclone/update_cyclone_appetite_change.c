@@ -14,7 +14,8 @@
 
 /* Runs Cyclone's appetite spell: a familiar Cyclone cures the target's anorexia, any other tries to inflict it; then
  * spends 4 MP and returns to dispatch. */
-void update_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                    ActorRecord *actor) {
     u16 sprite_flags;
     u16 timer;
     ActorRecord *target;
@@ -107,7 +108,8 @@ void update_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position,
         s32 direction;
 
         sprite->frameTable = cyclone_move_direction_frames;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+                    DIRECTION_SHIFT;
         select_sprite_entry(sprite, cyclone_move_direction_frames[direction & DIRECTION_MASK], 0);
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
     }

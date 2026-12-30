@@ -27,5 +27,4 @@ void fade_keima_panel_when_menu_closes(MenuLineBody *fade) {
         }
         break;
     }
-
 }

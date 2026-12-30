@@ -13,8 +13,8 @@
 
 /* Attach an eight-tick particle at the supplied offset with random horizontal velocity and the given vertical
  * velocity. */
-void create_short_lived_child_particle(ObjectNodeHeader *parent, s16 effect_param, s32 launch_color, s16 offset_x, s16 offset_y,
-                   s16 offset_z, s32 motion_z) {
+void create_short_lived_child_particle(ObjectNodeHeader *parent, s16 effect_param, s32 launch_color, s16 offset_x,
+                                       s16 offset_y, s16 offset_z, s32 motion_z) {
     ColoredLinearParticleBody *effect_state;
     ObjectNodeHeader *effect;
 
@@ -26,9 +26,9 @@ void create_short_lived_child_particle(ObjectNodeHeader *parent, s16 effect_para
         effect->position->z.w.i = parent->position->z.w.i + offset_z;
         effect->sprite->depth_bias = 6;
         effect->position->velocity_x.v =
-        (((rand() & 0x7FFF) - 0x4000) << 4);
+            (((rand() & 0x7FFF) - 0x4000) << 4);
         effect->position->velocity_y.v =
-        (((rand() & 0x7FFF) - 0x4000) << 4);
+            (((rand() & 0x7FFF) - 0x4000) << 4);
         effect_state = NODE_BODY(effect);
         effect->position->velocity_z.v = motion_z;
         effect_state->unk_14 = effect_param;

@@ -6,7 +6,8 @@
 #include "dungeon/effect/shade_callbacks_api.h"
 
 /* Moves a particle while halving its velocity and fading its saved color over the remaining lifetime. */
-void update_damped_effect_motion_and_color(SpriteDecayState *particle, ObjectPosition *position, SpriteFrameState *unused_sprite) {
+void update_damped_effect_motion_and_color(SpriteDecayState *particle, ObjectPosition *position,
+                                           SpriteFrameState *unused_sprite) {
     s16 remaining;
 
     position->x.v += position->velocity_x.v;

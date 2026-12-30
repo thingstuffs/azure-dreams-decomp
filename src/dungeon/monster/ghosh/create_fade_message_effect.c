@@ -11,7 +11,7 @@
 /* Create the object run by fade_scene_for_message, black and with no size at first, and count it as a pending
  * action. */
 void create_fade_message_effect(void) {
-    ObjectNodeHeader * object;
+    ObjectNodeHeader *object;
     ObjectPosition *position;
     SpriteFrameState *sprite;
     GhoshFadeMessageBody *body;

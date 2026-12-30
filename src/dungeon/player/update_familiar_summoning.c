@@ -32,7 +32,8 @@
 
 /* Summons a familiar from the bag for a return or free request: loads and creates it, poses, then asks for its
  * removal and ends the turn. */
-void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
 
     u8 *animation_table;
     void *load_slot;
@@ -55,7 +56,8 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
             return;
         }
         sprite->frameTable = familiar_save_restore_frames;
-        set_sprite_animation_frame(sprite, familiar_save_restore_frames[VIEW_DIRECTION(actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
+        set_sprite_animation_frame(sprite, familiar_save_restore_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+                                   PLAYER_SPRITE_SLOT);
         sprite->flags |= SPRITE_UPLOAD_ALWAYS;
         create_familiar_deployment_effect_with_owner_state(body, position, sprite);
         create_familiar_deployment_overlay(body, position, sprite);
@@ -90,9 +92,8 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
             return;
         }
         map_familiar_spawn_variant_code(selected_item_record_alias.subject.item);
-        familiar = load_monster_code_module(item->subtype, spawn_slot,
-                                          MONSTER_MODULE_WAIT)(MONSTER_SPAWN_HELPER | MONSTER_SPAWN_READY,
-            actor->creature.target_tile_x, actor->creature.target_tile_y,
+        familiar = load_monster_code_module(item->subtype, spawn_slot, MONSTER_MODULE_WAIT)(
+            MONSTER_SPAWN_HELPER | MONSTER_SPAWN_READY, actor->creature.target_tile_x, actor->creature.target_tile_y,
             actor->creature.ground_height - 0x20);
         if (familiar != NULL) {
             actor->creature.target = familiar;
@@ -118,7 +119,8 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
             }
         }
         hold_ticks = 16;
-        body->action_timer = hold_ticks; body->action_phase++;
+        body->action_timer = hold_ticks;
+        body->action_phase++;
         return;
     case SUMMON_HOLD:
         body->action_timer--;

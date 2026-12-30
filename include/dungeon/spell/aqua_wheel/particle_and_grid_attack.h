@@ -9,6 +9,7 @@ struct DirectionalGridEffectBody;
 struct ObjectPosition;
 void update_aqua_wheel_spell(TimedSpellBody *body, struct ObjectPosition *position);
 void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *emitter);
-void animate_sprite_once_marking_spell_alive(FragmentSpawningEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void animate_sprite_once_marking_spell_alive(FragmentSpawningEffectBody *body, ObjectPosition *unused_position,
+                                             SpriteFrameState *sprite);
 void update_directional_grid_segments(struct DirectionalGridEffectBody *effect);
 #endif

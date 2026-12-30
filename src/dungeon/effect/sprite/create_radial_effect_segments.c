@@ -16,7 +16,8 @@
 #define EXPIRING_RING_SEGMENTS 8
 
 /* Creates eight radial effect segments using the source position and render data. */
-void create_radial_effect_segments(ActorRecord *unused_body, ObjectPosition *origin, SpriteFrameState *source_sprite, ActorRecord *actor) {
+void create_radial_effect_segments(ActorRecord *unused_body, ObjectPosition *origin, SpriteFrameState *source_sprite,
+                                   ActorRecord *actor) {
     ObjectNodeHeader *effect;
     ObjectPosition *position;
     RadialEffectSegmentBody *body;

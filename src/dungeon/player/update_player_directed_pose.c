@@ -17,7 +17,8 @@
 
 /* Turn the player to the camera and play a pose; outside scripted scenes add a radial effect and then run any pending
  * item action. */
-void update_player_directed_pose(PlayerRecord *controller, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_player_directed_pose(PlayerRecord *controller, ObjectPosition *position, SpriteFrameState *sprite,
+                                 ActorRecord *actor) {
     SVECTOR query_result;
     s32 direction;
 
@@ -45,19 +46,23 @@ void update_player_directed_pose(PlayerRecord *controller, ObjectPosition *posit
                     controller->actor.action_callback.player_handler = handle_player_input;
                 }
             }
-        } else if ((get_sprite_attachment_offset(sprite->source, sprite, &query_result, 0) != NULL) || (sprite->flags & SPRITE_OFFSCREEN)) {
+        } else if ((get_sprite_attachment_offset(sprite->source, sprite, &query_result, 0) != NULL) ||
+                   (sprite->flags & SPRITE_OFFSCREEN)) {
             create_radial_effect_controller(controller->upgrade_effect_color);
             controller->actor.action_phase++;
         }
         break;
     case DIRECTED_POSE_WAIT_ACTIONS:
-        if ((sprite->flags & SPRITE_OFFSCREEN) || ((s16)g_dungeon_status.activity_counts.parts.pending_action_count < 2)) {
+        if ((sprite->flags & SPRITE_OFFSCREEN) ||
+            ((s16)g_dungeon_status.activity_counts.parts.pending_action_count < 2)) {
             if (controller->pending_item_action != NULL) {
                 begin_deferred_player_item_effect(&controller->actor, position, sprite, actor);
                 return;
             }
             sprite->frameTable = player_facing_camera_end_direction_frames;
-            set_sprite_animation_frame(sprite, player_facing_camera_end_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 2, PLAYER_SPRITE_SLOT);
+            set_sprite_animation_frame(
+                sprite, player_facing_camera_end_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 2,
+                PLAYER_SPRITE_SLOT);
             controller->actor.action_callback.player_handler = handle_player_input;
         }
         break;

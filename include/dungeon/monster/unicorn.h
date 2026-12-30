@@ -6,7 +6,8 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-void update_unicorn_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_unicorn_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor);
 
 struct ActorRecord *spawn_unicorn(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 

@@ -5,7 +5,8 @@
 #include "town/shop/state.h"
 
 // Turn the item's collider off and try to pick it up; if the item list is full, set its motion state and height band sprite again.
-void stop_collider_and_try_item_pickup(TownObjectRecord *actor, MovingCollider *collider, ObjectPosition *motion, SpriteFrameState *sprite) {
+void stop_collider_and_try_item_pickup(TownObjectRecord *actor, MovingCollider *collider, ObjectPosition *motion,
+                                       SpriteFrameState *sprite) {
     s32 scratch[6];
 
     collider->head.active = 0;

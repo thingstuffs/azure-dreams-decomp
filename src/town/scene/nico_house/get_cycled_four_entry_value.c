@@ -13,4 +13,3 @@ s32 get_cycled_four_entry_value(void) {
     table = scene_cycled_choice_values;
     return table.choices[read_script_flag_range(F_sbs34_pad16, 2)];
 }
-

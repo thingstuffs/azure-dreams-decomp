@@ -12,7 +12,8 @@ u8 *select_mode_response_or_none(s32 unused_arg_0, s32 unused_arg_1, s32 person_
     u8 *result = NULL;
 
     if (person_id == TOWN_PERSON_PATTY) {
-        result = select_fallback_when_below_threshold(restaurant_mode_response_or_none_pointers[scene_dispatch_mode_index]);
+        result =
+            select_fallback_when_below_threshold(restaurant_mode_response_or_none_pointers[scene_dispatch_mode_index]);
     }
     return result;
 }

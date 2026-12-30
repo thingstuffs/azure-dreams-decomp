@@ -86,8 +86,8 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
             }
 
             if (has_pending_actor_or_turn_action(actor) != 0) {
-                if (move_actor_after_in_turn_order(actor,
-                    NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(
+                        actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
@@ -102,8 +102,8 @@ void update_sleeping_ifrit(ActorRecord *body, ObjectPosition *position, SpriteFr
                 origin = &reference_tile_object;
                 room_index = sprite->room_index;
                 if ((((room_index == origin->room_index) &&
-                    (room_index >= 0)) ||
-                    (get_tile_chebyshev_distance(origin, sprite) < WAKE_RANGE_TILES)) &&
+                      (room_index >= 0)) ||
+                     (get_tile_chebyshev_distance(origin, sprite) < WAKE_RANGE_TILES)) &&
                     ((generate_random_value() & SLEEP_WAKE_ROLL_MASK) == 0)) {
                     end_actor_status_effects(actor, STATUS_SLEEP);
                 }

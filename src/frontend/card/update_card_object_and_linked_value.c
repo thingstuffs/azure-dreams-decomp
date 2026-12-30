@@ -6,7 +6,8 @@
 #include "shared/object_node_flags.h"
 
 /* Updates the object, and refreshes its value once the task it started is done. */
-void update_card_object_and_linked_value(CardDevLinkedValue *body, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
+void update_card_object_and_linked_value(CardDevLinkedValue *body, struct ObjectPosition *position,
+                                         struct SpriteFrameState *sprite) {
     ObjectNodeHeader *node = NODE_HEADER(body);
 
     func_80047938(body, position, sprite);

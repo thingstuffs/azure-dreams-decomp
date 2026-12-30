@@ -6,7 +6,8 @@
 #include "engine/util.h"
 
 /* Initializes three-component interpolation state and its update callback. */
-void init_three_component_interpolation(CameraInterpolationBody *interpolation, s16 *target, s32 duration, s16 *current_values) {
+void init_three_component_interpolation(CameraInterpolationBody *interpolation, s16 *target, s32 duration,
+                                        s16 *current_values) {
     s32 delta_z;
 
     interpolation->progress = 0;

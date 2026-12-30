@@ -16,7 +16,8 @@
 #include "dungeon/level/tile.h"
 
 /* Advances the actor along its queued path and updates movement timing. */
-void advance_actor_along_queued_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void advance_actor_along_queued_path(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                     ActorRecord *actor) {
     s32 step_count;
     u8 *anim_table;
     s32 old_x;
@@ -38,9 +39,10 @@ void advance_actor_along_queued_path(ActorRecord *body, ObjectPosition *unused_p
         SELECT_VIEW_FRAMES(sprite, hikewne_direction_frames, actor->creature.facing);
     }
 
-    if (sprite->tile_x == actor->creature.path_x[actor->creature.action_param]
-        && sprite->tile_y == actor->creature.path_y[actor->creature.action_param]) {
-        ground_height = (u16)actor->creature.ground_height; body->height_offset.parts.high += 32;
+    if (sprite->tile_x == actor->creature.path_x[actor->creature.action_param] &&
+        sprite->tile_y == actor->creature.path_y[actor->creature.action_param]) {
+        ground_height = (u16)actor->creature.ground_height;
+        body->height_offset.parts.high += 32;
         actor->creature.ground_height = ground_height - 32;
         actor->creature.action_param++;
     } else {

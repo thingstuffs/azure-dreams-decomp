@@ -18,7 +18,8 @@
 #include "dungeon/monster/battnel.h"
 
 /* Advance arcing movement toward the destination tile and finalize the landing. */
-void update_battnel_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_battnel_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor) {
     u16 facing_flags;
     s32 frames_left;
     s32 entity_flags;
@@ -99,5 +100,4 @@ void update_battnel_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
             on_actor_status_updated(actor);
         }
     }
-
 }

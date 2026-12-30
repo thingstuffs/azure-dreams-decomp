@@ -38,8 +38,8 @@ void update_sleeping_frog(ActorRecord *body, ObjectPosition *position, SpriteFra
             direction_table = actor_action_frames;
             sprite->frameTable = direction_table;
             select_record_entry_and_value(sprite,
-                direction_table[VIEW_DIRECTION(actor->creature.facing)],
-                0);
+                                          direction_table[VIEW_DIRECTION(actor->creature.facing)],
+                                          0);
             system_base = &g_dungeon_status;
             system_base->activity_counts.parts.pending_action_count--;
             body->action_phase++;
@@ -85,7 +85,7 @@ void update_sleeping_frog(ActorRecord *body, ObjectPosition *position, SpriteFra
 
         if (has_pending_actor_or_turn_action(actor) != 0) {
             if (move_actor_after_in_turn_order(actor,
-                    NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                                               NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
@@ -100,7 +100,7 @@ void update_sleeping_frog(ActorRecord *body, ObjectPosition *position, SpriteFra
             reference_sprite = &reference_tile_object;
             room_index = sprite->room_index;
             if ((((room_index == reference_sprite->room_index) &&
-                        (room_index >= 0)) ||
+                  (room_index >= 0)) ||
                  (get_tile_chebyshev_distance(reference_sprite, sprite) < WAKE_RANGE_TILES)) &&
                 ((generate_random_value() & SLEEP_WAKE_ROLL_MASK) == 0)) {
                 end_actor_status_effects(actor, STATUS_SLEEP);
@@ -113,8 +113,8 @@ void update_sleeping_frog(ActorRecord *body, ObjectPosition *position, SpriteFra
             direction_table = actor_action_frames;
             sprite->frameTable = direction_table;
             select_record_entry_and_value(sprite,
-                direction_table[VIEW_DIRECTION(actor->creature.facing)],
-                0);
+                                          direction_table[VIEW_DIRECTION(actor->creature.facing)],
+                                          0);
         } else {
             return;
         }

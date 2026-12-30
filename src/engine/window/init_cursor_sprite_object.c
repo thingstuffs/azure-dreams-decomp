@@ -14,14 +14,15 @@
 #include "slus/window_node_list_data.h"
 
 /* Initializes a sprite node, links it to its owner, and applies its initial display state. */
-void init_cursor_sprite_object(MenuChoiceCursorStorage *storage, WindowModel *transform, WindowOverlayBody *overlay, s16 child_index, s32 variant_offset,
-    struct ScriptController *owner) {
+void init_cursor_sprite_object(MenuChoiceCursorStorage *storage, WindowModel *transform, WindowOverlayBody *overlay,
+                               s16 child_index, s32 variant_offset, struct ScriptController *owner) {
     ObjectPosition *position;
     WindowCursorBody *cursor;
     SpriteFrameState *sprite;
     ObjectNodeHeader *node;
 
-    node = init_runtime_node_storage(NODE_WITH_PLAIN_SPRITE, &storage->node, SCENE_NODE_WORDS, &window_node_list_storage.task.header.next);
+    node = init_runtime_node_storage(NODE_WITH_PLAIN_SPRITE, &storage->node, SCENE_NODE_WORDS,
+                                     &window_node_list_storage.task.header.next);
     node->update_callback = update_cursor_blink_colors;
     register_node(node, &draw_linked_sprite_nodes);
     cursor = NODE_BODY(node);
@@ -39,12 +40,18 @@ void init_cursor_sprite_object(MenuChoiceCursorStorage *storage, WindowModel *tr
     cursor->head.draw.render.draw_callback = NULL;
     prepend_embedded_object_node(owner, &cursor->head);
     sprite->color.word = COLOR_BRIGHT_GRAY;
-    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_0, cursor_texture_descriptor_0);
-    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_1, cursor_texture_descriptor_1);
-    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_2, cursor_texture_descriptor_2);
-    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_3, cursor_texture_descriptor_3);
-    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_4, cursor_texture_descriptor_4);
-    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_5, cursor_texture_descriptor_5);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_0,
+                                              cursor_texture_descriptor_0);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_1,
+                                              cursor_texture_descriptor_1);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_2,
+                                              cursor_texture_descriptor_2);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_3,
+                                              cursor_texture_descriptor_3);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_4,
+                                              cursor_texture_descriptor_4);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_5,
+                                              cursor_texture_descriptor_5);
     sprite->source = cursor_texture_descriptor_1;
     sprite->frame_entry = NULL;
     sprite->frame_index = 0;

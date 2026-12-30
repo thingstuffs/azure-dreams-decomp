@@ -77,7 +77,8 @@ s32 update_carried_actor(ActorRecord *body, ObjectPosition *position, SpriteFram
         sprite->tile_x = parent_sprite->tile_x + dir_step_x[FACING_DIRECTION(facing)];
         sprite->tile_y = parent_sprite->tile_y + dir_step_y[FACING_DIRECTION(actor->creature.movement_facing)];
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, actor->creature.ground_height - HEIGHT_STEP);
+        ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
+                                                      actor->creature.ground_height - HEIGHT_STEP);
         if (ground_height < TERRAIN_NO_FLOOR) {
             body->height_offset.parts.high = 0;
             actor->creature.ground_height = ground_height;

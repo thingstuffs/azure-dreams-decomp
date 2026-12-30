@@ -91,7 +91,8 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
         }
         if (actor->creature.town_monster_slot < TOWN_MONSTER_COUNT) {
             create_orbiting_teleport_effect(actor, teleport_hue_by_class[get_entity_class(actor)],
-                actor == dungeon_player_actor->actor.tail.player.familiars[COLLAR_SLOT_RED], TELEPORT_RISE_AWAY);
+                                            actor == dungeon_player_actor->actor.tail.player.familiars[COLLAR_SLOT_RED],
+                                            TELEPORT_RISE_AWAY);
             body->action_timer = 0;
             body->action_phase = ACTOR_REMOVAL_STORE;
             break;

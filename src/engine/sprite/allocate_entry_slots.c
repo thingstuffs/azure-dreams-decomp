@@ -12,5 +12,5 @@ StorageVector **alloc_entry_slots(void **entries, u32 size, s32 skip_limit) {
     if (!alloc_buffer_array(slots, size / MENU_VECTORS_PER_BANK + 1)) {
         slots = NULL;
     }
-    return (StorageVector **) slots;
+    return (StorageVector **)slots;
 }

@@ -81,7 +81,9 @@ void update_flame_sword_spell(TintedSpriteCopySpell *action, ObjectPosition *sav
             burst_sprite->flags = caster_sprite->flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_PAUSED));
             direction_frames = caster_sprite->frameTable;
             burst_sprite->frameTable = direction_frames;
-            view_direction = ((g_game_work.view.camera_rotation.parts.viewAngle + caster->creature.facing) + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            view_direction =
+                ((g_game_work.view.camera_rotation.parts.viewAngle + caster->creature.facing) + ANGLE_STEP / 2) >>
+                DIRECTION_SHIFT;
             direction_frames += view_direction & DIRECTION_MASK;
             select_sprite_entry(burst_sprite, *direction_frames, 0);
             burst_sprite->scale_x = burst_sprite->scale_y = ONE;
@@ -113,8 +115,7 @@ void update_flame_sword_spell(TintedSpriteCopySpell *action, ObjectPosition *sav
             effect_position->z.w.i = coord_integer;
             if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_PAUSED) {
                 sound_command = AUDIO_PLAY_CD_CUE;
-            }
-            else {
+            } else {
                 sound_command = AUDIO_RESUME_CD;
             }
             play_sound_if_enabled(sound_command);

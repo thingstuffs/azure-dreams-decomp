@@ -40,7 +40,7 @@ void update_effect_motion_and_fade(ShortLivedParticleBody *effect, ObjectPositio
         position->velocity_x.v = x_velocity - x_decay;
         position->velocity_y.v -= position->velocity_y.v >> 1;
         sprite->color.word += fade_step;
-        if ((u8) sprite->color.word < 0x11U) {
+        if ((u8)sprite->color.word < 0x11U) {
             NODE_MARK_REMOVE(effect);
         }
         break;

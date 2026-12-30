@@ -20,8 +20,9 @@ void create_minigame_display(SpritePartTexture *glyphs) {
     TextGlyphBody *label;
     void *reward_text;
 
-    create_positioned_callback_object(&banner_positions.text, noop_minigame_display_callback,
-                  &decode_fullwidth_text(glyphs, minigame_display_banner_message_address, GLYPH_BASE_STYLE)->part);
+    create_positioned_callback_object(
+        &banner_positions.text, noop_minigame_display_callback,
+        &decode_fullwidth_text(glyphs, minigame_display_banner_message_address, GLYPH_BASE_STYLE)->part);
     create_positioned_callback_object(&banner_positions.sprite, noop_minigame_display_callback, banner_sprite_commands);
 
     rect_obj = alloc_flagged_object_node(NODE_PLAIN_SPRITE);

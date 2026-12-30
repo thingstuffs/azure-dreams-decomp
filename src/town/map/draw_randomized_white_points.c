@@ -10,7 +10,8 @@
 #include "town/map.h"
 
 /* Draws randomized white points around each object in the linked chain. */
-s32 draw_randomized_white_points(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
+s32 draw_randomized_white_points(TownObjectRecord *object, ObjectPosition *position,
+                                 struct SpriteFrameState *unused_sprite) {
     s16 angle;
     s32 radius_offset;
     TILE_1 *packet;
@@ -49,15 +50,10 @@ s32 draw_randomized_white_points(TownObjectRecord *object, ObjectPosition *posit
             scratch->position.vx =
                 position->x.w.i + ((x_scale * (base_radius + radius_offset)) >> 8);
 
-            scratch->position.vy =
-                position->y.w.i +
-                (((rcos(angle) >> 4) *
-                  (object->work_97 + radius_offset)) >> 8);
+            scratch->position.vy = position->y.w.i + (((rcos(angle) >> 4) * (object->work_97 + radius_offset)) >> 8);
 
             scratch->position.vz =
-                position->z.w.i -
-                (((rsin((point_index % 16) << 6) >> 4) *
-                  (object->work_66 + 0x10)) >> 8);
+                position->z.w.i - (((rsin((point_index % 16) << 6) >> 4) * (object->work_66 + 0x10)) >> 8);
 
             scratch->ot_index = RotTransPers(
                 &scratch->position, (s32 *)scratch, &scratch->depth_cue, &scratch->gte_flag);

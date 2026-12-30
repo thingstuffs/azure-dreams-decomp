@@ -28,7 +28,10 @@ typedef struct CardSaveImage {
      * card and restore the marker in RAM. */
     union {
         s32 words[6014];
-        struct { s16 load_marker; u8 remaining[0x5DF6]; } fields;
+        struct {
+            s16 load_marker;
+            u8 remaining[0x5DF6];
+        } fields;
     } data;
 } CardSaveImage;
 /* The developer checksum reads four more words than the shipping card file. */

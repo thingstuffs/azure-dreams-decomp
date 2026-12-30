@@ -26,7 +26,7 @@ void update_player_breath_burst_against_beldo(EncounterBurstBody *effect) {
     ActorRecord *player_body;
     SpriteFrameState *reference_sprite;
     s32 timer_snapshot;
-    ActorRecord * player;
+    ActorRecord *player;
     s16 state;
     u16 old_timer;
     u16 phase;
@@ -63,7 +63,8 @@ void update_player_breath_burst_against_beldo(EncounterBurstBody *effect) {
         if (effect->ticks == 6) {
             draw_origin[0] = clip.x + (clip.w >> 1);
             draw_origin[1] = clip.y + 0x30;
-            draw_transformed_sprite_with_clip_rect(primary_actor_record, &clip, draw_origin, CLIP_CLEAR_BACKGROUND, state);
+            draw_transformed_sprite_with_clip_rect(primary_actor_record, &clip, draw_origin, CLIP_CLEAR_BACKGROUND,
+                                                   state);
         }
         if (effect->ticks >= 7) {
             if ((effect->ticks & 3) == 3) {
@@ -71,7 +72,7 @@ void update_player_breath_burst_against_beldo(EncounterBurstBody *effect) {
                 burst_x = (s16)((rand() & 0x7F) - 0x40);
                 burst_y = (s16)((rand() & 0x7F) - 0x40);
                 create_timed_offset_motion_effect(player_node, duration, burst_x, burst_y,
-                    (s16)((rand() & 0x7F) - 0x40));
+                                                  (s16)((rand() & 0x7F) - 0x40));
             }
         }
         no_tint_mask = ACTOR_NO_STATUS_TINT;
@@ -109,25 +110,26 @@ void update_player_breath_burst_against_beldo(EncounterBurstBody *effect) {
             do {
                 ramp_count--;
                 create_offset_half_scale_sprite(&view_reference_entity, (rand() & 0x3F) - 0x20, (rand() & 0x3F) - 0x20,
-                    -(rand() & 0x3F) - 0x10);
+                                                -(rand() & 0x3F) - 0x10);
             } while (ramp_count > 0);
         }
         if (effect->ticks >= 60) {
-            effect->ticks = 0; effect->phase++;
+            effect->ticks = 0;
+            effect->phase++;
         }
         return;
     case ENCOUNTER_BURST_EMIT:
         old_timer = effect->ticks++;
         if (old_timer >= 14 && old_timer <= 22) {
             for (late_count = 8; late_count > 0; late_count--) {
-                create_damped_directional_projectile(&view_reference_entity, (rand() & 0x3F) - 0x20, (rand() & 0x3F) - 0x20,
-                    -(rand() & 0x1F) - 0x18);
+                create_damped_directional_projectile(&view_reference_entity, (rand() & 0x3F) - 0x20,
+                                                     (rand() & 0x3F) - 0x20, -(rand() & 0x1F) - 0x18);
             }
         }
         if (effect->ticks < 14) {
             for (early_count = 5; early_count > 0; early_count--) {
                 create_offset_half_scale_sprite(&view_reference_entity, (rand() & 0x3F) - 0x20, (rand() & 0x3F) - 0x20,
-                    -(rand() & 0x3F) - 0x10);
+                                                -(rand() & 0x3F) - 0x10);
             }
         } else {
         }

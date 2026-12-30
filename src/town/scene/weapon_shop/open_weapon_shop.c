@@ -12,5 +12,6 @@ struct ObjectNodeHeader *open_weapon_shop(void) {
 
     init_weapon_shop_goods(&weapon_shop_registered_scene_entries);
 
-    return weapon_shop_grid_handle = town_scene_root->services->open_shop(0, SHOP_PRICE_BUY, 2, weapon_shop_registered_scene_entries.entries);
+    return weapon_shop_grid_handle =
+               town_scene_root->services->open_shop(0, SHOP_PRICE_BUY, 2, weapon_shop_registered_scene_entries.entries);
 }

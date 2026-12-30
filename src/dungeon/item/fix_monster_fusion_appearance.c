@@ -52,8 +52,9 @@ s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *item, s
             if (!(entity->creature.talent_flags & TALENT_KEEPS_APPEARANCE)) {
                 if (entity->creature.carried_item.kind == ITEM_KIND_NONE) {
                     if (feed_actor_restore_mp(entity,
-                            (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
-                            NULL) == 0) {
+                                              (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) &
+                                                  FEED_GAIN_MASK,
+                                              NULL) == 0) {
                         place_actor_item(entity, item);
                         return 1;
                     }
@@ -83,7 +84,10 @@ s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *item, s
         call_entity = entity;
         message_start = text_cursor;
         text_cursor = append_entity_display_text(call_entity, message_start);
-        clear_byte_and_advance(expand_text_control_codes(fusion_appearance_fix_period, append_item_name_with_value(item, expand_text_control_codes(fusion_appearance_fix_lead_text, text_cursor))));
+        clear_byte_and_advance(expand_text_control_codes(
+            fusion_appearance_fix_period,
+            append_item_name_with_value(item,
+                                        expand_text_control_codes(fusion_appearance_fix_lead_text, text_cursor))));
         display_text_with_fullwidth_adjustment(message_start);
         place_actor_item(entity, item);
         return 1;

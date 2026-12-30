@@ -99,8 +99,9 @@ void draw_window_rects(DRAW_DESC *desc) {
         SetPolyG4(gradient_quad);
         SetSemiTrans(gradient_quad, GPU_SEMITRANS_ON);
 
-        gradient_quad->red0 = gradient_quad->green0 = gradient_quad->blue0 = gradient_quad->red1 = gradient_quad->green1 =
-            gradient_quad->red2 = gradient_quad->green2 = gradient_quad->blue2 = gradient_quad->red3 = gradient_quad->green3 = 0;
+        gradient_quad->red0 = gradient_quad->green0 = gradient_quad->blue0 = gradient_quad->red1 =
+            gradient_quad->green1 = gradient_quad->red2 = gradient_quad->green2 = gradient_quad->blue2 =
+                gradient_quad->red3 = gradient_quad->green3 = 0;
         gradient_quad->blue1 = gradient_quad->blue3 = 0x40;
 
         /* BYTES: x and y are copied together as one word; copying the members separately does not match. */

@@ -6,7 +6,8 @@
 #include "town/map.h"
 
 /* Updates three offset points, their projected coordinates, and phase-based intensities. */
-void update_projected_effect_points(SpriteLinkedScratch *ring, s32 phase, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_projected_effect_points(SpriteLinkedScratch *ring, s32 phase, ObjectPosition *position,
+                                    SpriteFrameState *sprite) {
     u32 phase_bits;
     s32 offset_phase;
     s32 double_phase;
@@ -42,8 +43,8 @@ void update_projected_effect_points(SpriteLinkedScratch *ring, s32 phase, Object
     ring->vertices[1].vy += y_offset;
     z_extent = sprite->offset_x;
     ring->vertices[1].vz += z_extent / 2;
-    ring->ordering_depth = ((ring->ordering_depth + RotTransPers(mid_point, &ring->screen[1].word,
-        depth_cue, projection_flags)) / 2) - 8;
+    ring->ordering_depth =
+        ((ring->ordering_depth + RotTransPers(mid_point, &ring->screen[1].word, depth_cue, projection_flags)) / 2) - 8;
     ring->vertices[2].vx += x_offset;
     ring->vertices[2].vy += y_offset;
     ring->vertices[2].vz += sprite->offset_x;

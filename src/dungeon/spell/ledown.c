@@ -95,7 +95,8 @@ void halve_actor_defense_unless_reflected(ActorRecord *entity, s32 chance, Actor
 
 /* Build eight rows of paired textured quads per sprite part and link each packet at the head of the ordering-table
  * entry. */
-void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *effect, u32 *ordering_table, s32 emit_priority) {
+void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *effect, u32 *ordering_table,
+                                  s32 emit_priority) {
     u16 saved_draw_mode;
     ObjectPosition *callback_position;
     SpriteQuadPacket *row_quad;
@@ -189,9 +190,9 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
                 scratch->vertices[2].vy = scratch->vertices[3].vy = edge_y;
             }
             RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
-                &scratch->projected_vertices[0].word, &scratch->projected_vertices[1].word,
-                &scratch->projected_vertices[2].word, &scratch->projected_vertices[3].word,
-                &scratch->depth_cue, &scratch->gte_flag);
+                          &scratch->projected_vertices[0].word, &scratch->projected_vertices[1].word,
+                          &scratch->projected_vertices[2].word, &scratch->projected_vertices[3].word,
+                          &scratch->depth_cue, &scratch->gte_flag);
             packet->xy0.parts.x = scratch->projected_vertices[0].point.x + scratch->screen_origin.point.x;
             packet->xy0.parts.y = scratch->projected_vertices[0].point.y + scratch->screen_origin.point.y;
             packet->xy1.parts.x = (scratch->projected_vertices[1].point.x + scratch->screen_origin.point.x);
@@ -301,7 +302,7 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
                 packet = draw_callback(effect, callback_position, frame, part, packet);
             }
         }
-        if ((s8) part->flags < 0) {
+        if ((s8)part->flags < 0) {
             break;
         }
         part++;
@@ -327,7 +328,8 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
  *
  * Link packet: tag word (next address + length), then payload.
  */
-void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, RECT *clip_rect, StripScreenPoint *screen_pos, u16 clear_rect, s16 draw_mode) {
+void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, RECT *clip_rect, StripScreenPoint *screen_pos,
+                                u16 clear_rect, s16 draw_mode) {
     u16 draw_pos[2];
     s32 y;
     GpuContext *context = g_game_work.draw_buffer;
@@ -374,7 +376,8 @@ void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, RECT *clip
 
 /* Projects each linked point and queues a brightness-scaled shaded tile
  * followed by a draw-mode packet for it. */
-s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite) {
+s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *first_position,
+                                  SpriteFrameState *unused_sprite) {
     PointRecord *point = first_point;
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
@@ -398,7 +401,7 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
         scratch->position.vz = position->z.w.i;
         scratch->packet_cursor = tile + 1;
         scratch->sort_depth = RotTransPers(&scratch->position, &tile->xy,
-                                       &scratch->depth_cue, &scratch->gte_flag);
+                                           &scratch->depth_cue, &scratch->gte_flag);
 
         if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
             tile->color.word = point->color;
@@ -466,7 +469,7 @@ void fall_and_fade_strip_point(PointRecord *point, ObjectPosition *position) {
 /* Creates a fading point near the parent, at the given offset plus -16 to 15 on each axis; it moves toward the
  * ground. */
 void spawn_falling_strip_point(ObjectNodeHeader *parent, s16 direction, s32 point_color, s16 brightness, s16 offset_x,
-                   s16 offset_y, s16 offset_z) {
+                               s16 offset_y, s16 offset_z) {
     u32 color = point_color;
     ObjectNodeHeader *spawned;
     PointRecord *point;
@@ -573,7 +576,8 @@ void tick_strip_effect_countdown(TravelingSpriteEffectBody *mask_child) {
 }
 
 /* Updates a timed brightness pulse and clears the linked object flag on completion. */
-void update_effect_brightness_pulse(TravelingSpriteEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void update_effect_brightness_pulse(TravelingSpriteEffectBody *effect, ObjectPosition *unused_position,
+                                    SpriteFrameState *sprite) {
     ActorRecord *target;
     SpriteFrameState *linked_sprite;
     s16 timer;
@@ -618,9 +622,10 @@ void update_effect_brightness_pulse(TravelingSpriteEffectBody *effect, ObjectPos
 }
 
 /* Builds an inverted pixel mask and updates a timed fade effect. */
-void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    RECT image_rect = {832, 256, 96, 84};
-    RECT mask_rect = {832, 340, 4, 4};
+void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *body, ObjectPosition *unused_position,
+                                       SpriteFrameState *sprite) {
+    RECT image_rect = { 832, 256, 96, 84 };
+    RECT mask_rect = { 832, 340, 4, 4 };
     StripScreenPoint center;
     s32 column;
     s32 row;
@@ -718,9 +723,9 @@ void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *position, S
     s32 part_tpage;
     SpriteFrameState *target_render;
     SVECTOR attachment;
-    RECT clip = {832, 256, 96, 84};
+    RECT clip = { 832, 256, 96, 84 };
     StripScreenPoint destination;
-    s16 direction_steps_table[DIRECTION_COUNT][2] = {{32, 0}, {32, 32}, {0, 32}, {-32, 32}, {-32, 0}, {-32, -32}, {0, -32}, {32, -32}};
+    s16 direction_steps_table[DIRECTION_COUNT][2] = { { 32, 0 }, { 32, 32 }, { 0, 32 }, { -32, 32 }, { -32, 0 }, { -32, -32 }, { 0, -32 }, { 32, -32 } };
     s32 index;
     s32 over_gap;
     s32 chance;
@@ -742,8 +747,7 @@ void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *position, S
 
     switch (state) {
         ObjectPosition *target_motion_m;
-    case PULSING_SPELL_BEGIN:
-    {
+    case PULSING_SPELL_BEGIN: {
         s16 facing;
 
         sprite->color.word = COLOR_NEUTRAL;
@@ -753,7 +757,6 @@ void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *position, S
         traveling_strip_effect_updated[0] = 1;
         effect->direction = FACING_DIRECTION(facing);
         effect->effect.phase++;
-
     }
     /* fallthrough */
     case PULSING_SPELL_AIM:
@@ -798,13 +801,15 @@ void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *position, S
             effect->target_height = target_motion_m->z.w.i - aim_lift;
             caster_render = NODE_HEADER(owner)->sprite;
             effect->next_tile_x = caster_render->tile_x +
-                dir_step_x[effect->direction];
+                                  dir_step_x[effect->direction];
             effect->next_tile_y = caster_render->tile_y +
-                dir_step_y[effect->direction];
+                                  dir_step_y[effect->direction];
 
             effect->flight_ticks = abs(owner->creature.target_tile_x != caster_render->tile_x
                                            ? owner->creature.target_tile_x - caster_render->tile_x
-                                           : owner->creature.target_tile_y - caster_render->tile_y) * 2 - 1;
+                                           : owner->creature.target_tile_y - caster_render->tile_y) *
+                                       2 -
+                                   1;
         } else {
             u16 caster_floor_z = owner->creature.ground_height;
 
@@ -830,11 +835,11 @@ void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *position, S
     case PULSING_SPELL_TRAVEL:
         for (index = 0; index < 4; index++) {
             random_bits = rand();
-            spawn_falling_strip_point(NODE_HEADER(effect), effect->direction, POINT_TRAIL_BLUE, (random_bits & 0xFF) | 0x80, 0,
-                0, 0);
+            spawn_falling_strip_point(NODE_HEADER(effect), effect->direction, POINT_TRAIL_BLUE,
+                                      (random_bits & 0xFF) | 0x80, 0, 0, 0);
         }
         over_gap = is_over_floor_gap_without_target(position->x.w.i, position->y.w.i,
-                               position->z.w.i, owner->creature.target);
+                                                    position->z.w.i, owner->creature.target);
         if (over_gap != 0) {
             effect->effect.phase = PULSING_SPELL_END;
             effect->timer = 0;
@@ -884,8 +889,7 @@ void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *position, S
         position->z.v += position->velocity_z.v;
         return;
 
-    case PULSING_SPELL_IMPACT_DELAY:
-    {
+    case PULSING_SPELL_IMPACT_DELAY: {
         s16 frame;
         ObjectNodeHeader *mask_node;
         ObjectNodeHeader *pulse_node;
@@ -928,7 +932,7 @@ void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *position, S
             destination.x = dest_x;
             destination.y = 410;
             draw_transformed_sprite_with_clip_rect(owner->creature.target, &clip,
-                          &destination, CLIP_CLEAR_BACKGROUND, frame);
+                                                   &destination, CLIP_CLEAR_BACKGROUND, frame);
             clip.x = rect_x;
             second_y = 424;
             clip.y = second_y;
@@ -939,7 +943,7 @@ void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *position, S
             destination.x = dest_x;
             destination.y = second_dest_y;
             draw_transformed_sprite_with_clip_rect(owner->creature.target, &clip,
-                          &destination, CLIP_CLEAR_BACKGROUND, frame);
+                                                   &destination, CLIP_CLEAR_BACKGROUND, frame);
         }
         if ((s16)effect->timer != 4) {
             return;
@@ -1145,8 +1149,7 @@ void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *position, S
         effect->timer = 30;
         return;
 
-    case PULSING_SPELL_END:
-    {
+    case PULSING_SPELL_END: {
         s32 active_flag;
         u16 previous_timer = effect->timer;
         s16 timer = previous_timer + 1;

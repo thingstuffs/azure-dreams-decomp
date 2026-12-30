@@ -124,8 +124,8 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
 
                     packet->tex0.halves.uv = scratchpad->uv_v_start + scratchpad->uv_u_start;
                     packet->tex1.halves.uv = scratchpad->uv_v_start + scratchpad->uv_u_extent;
-                    packet->tex1.halves.attr = sprite->tpage_abr ?
-                        sprite->tpage_abr + (entry->tpage & ~BLEND_MASK) : entry->tpage;
+                    packet->tex1.halves.attr =
+                        sprite->tpage_abr ? sprite->tpage_abr + (entry->tpage & ~BLEND_MASK) : entry->tpage;
                     packet->tex2.halves.uv = scratchpad->uv_v_extent + scratchpad->uv_u_start;
                     packet->tex3.halves.uv = scratchpad->uv_v_extent + scratchpad->uv_u_extent;
 

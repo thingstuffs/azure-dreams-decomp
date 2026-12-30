@@ -9,7 +9,8 @@
 #include "shared/object_node.h"
 
 /* Update the emitter position, spawn particles, and mark it for removal when its lifetime expires. */
-void update_emitter_and_spawn_particles(TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_emitter_and_spawn_particles(TimedParticleEmitter *emitter, ObjectPosition *position,
+                                        SpriteFrameState *sprite) {
     s32 spawn_count;
     ObjectNodeHeader *parent;
     ObjectPosition *particle_pos;
@@ -32,8 +33,10 @@ void update_emitter_and_spawn_particles(TimedParticleEmitter *emitter, ObjectPos
                 particle->body.origin_x = position->x.w.i;
                 particle->body.origin_y = position->y.w.i;
                 particle->header.update_callback = D_8010AA44;
-                particle_pos->x.w.i = particle->body.origin_x + (particle->body.radius * func_7006DD28(particle->body.angle) >> 12);
-                particle_pos->y.w.i = particle->body.origin_y + (particle->body.radius * func_7006DC5C(particle->body.angle) >> 12);
+                particle_pos->x.w.i =
+                    particle->body.origin_x + (particle->body.radius * func_7006DD28(particle->body.angle) >> 12);
+                particle_pos->y.w.i =
+                    particle->body.origin_y + (particle->body.radius * func_7006DC5C(particle->body.angle) >> 12);
                 particle_pos->z.w.i = position->z.w.i - (func_700750E0() & 0x3F);
             }
         }

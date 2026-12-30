@@ -104,7 +104,8 @@ void update_dreamin_turn(ActorRecord *body, ObjectPosition *position, SpriteFram
 
             if ((actor->creature.action_flags & ACTOR_ACTION_PENDING) == 0) {
                 if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-                    if (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                    if (move_actor_after_in_turn_order(
+                            actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                         return;
                     }
                 }
@@ -144,7 +145,8 @@ void update_dreamin_turn(ActorRecord *body, ObjectPosition *position, SpriteFram
                 player = primary_actor_record;
                 actor->creature.facing = facing_angle;
                 if (player->action_id == ACTOR_STATE_ATTACK) {
-                    begin_actor_spell_action(body, position, sprite, dreamin_spell_direction_frames, update_dreamin_turn);
+                    begin_actor_spell_action(body, position, sprite, dreamin_spell_direction_frames,
+                                             update_dreamin_turn);
                     return;
                 }
                                         /* fallthrough */
@@ -200,4 +202,3 @@ void update_dreamin_turn(ActorRecord *body, ObjectPosition *position, SpriteFram
         SELECT_VIEW_FRAMES(sprite, dreamin_direction_frames, actor->creature.facing);
     }
 }
-

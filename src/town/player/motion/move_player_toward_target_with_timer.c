@@ -8,7 +8,8 @@
 #include "shared/sprite_frame_state.h"
 
 /* Approach the saved X and Y over the remaining ticks, then snap there, restore facing and stand. */
-void move_player_toward_target_with_timer(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+void move_player_toward_target_with_timer(TownPlayerRecord *player, ObjectPosition *position,
+                                          SpriteFrameState *sprite) {
     s16 steps_left;
 
     position->z.w.i = query_ground_height(position);

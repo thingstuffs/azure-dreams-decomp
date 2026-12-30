@@ -10,7 +10,8 @@
 
 /* Sets up the player for the minigame: its motion handler, facing and direction frames, and callbacks hooked into two
  * sets of flagged sprite commands. */
-void init_minigame_player_actor(TownPlayerRecord *player, struct ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void init_minigame_player_actor(TownPlayerRecord *player, struct ObjectPosition *unused_position,
+                                SpriteFrameState *sprite) {
     NODE_HEADER(player)->update_callback = &update_player_minigame_motion;
     player->facing_sector = TOWN_SECTOR_UNSET;
     player->facing = 3 * ANGLE_QUARTER_TURN;

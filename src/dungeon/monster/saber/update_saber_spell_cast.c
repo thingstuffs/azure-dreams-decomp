@@ -40,7 +40,8 @@ static __inline__ void start_saber_item_animation(SpriteFrameState *sprite) {
 
 /* Starts a targeted spell, creates an attached sprite effect and briefly changes the actor's palette, then
  * restores idle. */
-void update_saber_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_saber_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     SpellCastEffectBody *effect_state;
     SpriteFrameState *target_sprite;
     ObjectNodeHeader *effect_handle;

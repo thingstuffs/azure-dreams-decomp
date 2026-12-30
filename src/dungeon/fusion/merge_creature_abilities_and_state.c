@@ -120,9 +120,9 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
         if (match_slot >= 0) {
             used[DONOR_SIDE].seen[match_slot] = 1;
         }
-        if (match_slot >= 0
-            && result->creature.abilities[result_primary].stored_level
-                < donor->creature.abilities[match_slot].stored_level) {
+        if (match_slot >= 0 &&
+            result->creature.abilities[result_primary].stored_level <
+                donor->creature.abilities[match_slot].stored_level) {
             merged[next_slot].id = donor->creature.abilities[match_slot].id;
             merged[next_slot].stored_level = donor->creature.abilities[match_slot].stored_level;
         } else {
@@ -140,9 +140,9 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
             used[RESULT_SIDE].seen[match_slot] = 1;
         }
         used[DONOR_SIDE].seen[donor_primary] = 1;
-        if (match_slot >= 0
-            && donor->creature.abilities[donor_primary].stored_level
-                < result->creature.abilities[match_slot].stored_level) {
+        if (match_slot >= 0 &&
+            donor->creature.abilities[donor_primary].stored_level <
+                result->creature.abilities[match_slot].stored_level) {
             merged[next_slot].id = result->creature.abilities[match_slot].id;
             merged[next_slot].stored_level = result->creature.abilities[match_slot].stored_level;
         } else {
@@ -171,22 +171,21 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
         }
         source = source_actor(side, result, donor);
         slot = i >> 1; /* BYTES: With slot in place of each i >> 1 below the code differs. */
-        if (source->creature.abilities[slot].id != SPELL_NONE
-            && seen_rows[side].seen[slot] == 0) {
+        if (source->creature.abilities[slot].id != SPELL_NONE &&
+            seen_rows[side].seen[slot] == 0) {
             ActorRecord *other;
 
             /* BYTES: Each use from here on selects its familiar again. With source and other the code differs. */
             other = other_actor(side, result, donor);
             match_slot = find_ability_slot_by_group(other,
-                source_actor(side, result, donor)->creature.abilities[slot].id);
+                                                    source_actor(side, result, donor)->creature.abilities[slot].id);
             if (match_slot >= 0) {
-                u8 *other_seen = side == RESULT_SIDE
-                    ? used[DONOR_SIDE].seen : seen_rows[RESULT_SIDE].seen;
+                u8 *other_seen = side == RESULT_SIDE ? used[DONOR_SIDE].seen : seen_rows[RESULT_SIDE].seen;
 
                 other_seen[match_slot] = 1;
             }
-            if (match_slot >= 0 && source_actor(side, result, donor)->creature.abilities[i >> 1].stored_level
-                    < other_actor(side, result, donor)->creature.abilities[match_slot].stored_level) {
+            if (match_slot >= 0 && source_actor(side, result, donor)->creature.abilities[i >> 1].stored_level <
+                                       other_actor(side, result, donor)->creature.abilities[match_slot].stored_level) {
                 ActorAbility *out = &merged[next_slot];
 
                 out->id = other_actor(side, result, donor)->creature.abilities[match_slot].id;
@@ -220,8 +219,8 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
      * IDs are the fire, water and wind forms, in that order. */
     for (i = ACTOR_LAST_ABILITY_SLOT; i >= 0; i--) {
         if (merged[i].id != SPELL_NONE) {
-            if (!(spell_definitions[merged[i].id].element_flags
-                  & ACTOR_ELEMENT_MASK & result->creature.property_flags)) {
+            if (!(spell_definitions[merged[i].id].element_flags &
+                  ACTOR_ELEMENT_MASK & result->creature.property_flags)) {
                 if (result->creature.property_flags & ACTOR_ELEMENT_FIRE) {
                     merged[i].id = spell_variant(merged[i].id, FIRE_FORM);
                 } else if (result->creature.property_flags & ACTOR_ELEMENT_WATER) {
@@ -270,8 +269,7 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
     /* If only the donor has a hut slot, the result inherits it even in a preview. */
     hut_action = HUT_UNCHANGED;
     if (result->creature.town_monster_slot < TOWN_MONSTER_COUNT) {
-        hut_action = donor->creature.town_monster_slot < TOWN_MONSTER_COUNT
-            ? CLEAR_DONOR_SLOT : HUT_UNCHANGED;
+        hut_action = donor->creature.town_monster_slot < TOWN_MONSTER_COUNT ? CLEAR_DONOR_SLOT : HUT_UNCHANGED;
     } else if (donor->creature.town_monster_slot < TOWN_MONSTER_COUNT) {
         result->creature.town_monster_slot = donor->creature.town_monster_slot;
         result->creature.taken_from_hut = 1;
@@ -296,9 +294,9 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
         familiar_slot = find_player_familiar_slot(donor);
         donor_item = ((PlayerRecord *)primary_actor_record)->familiar_items[familiar_slot];
         donor_sprite = NODE_HEADER(donor)->sprite;
-        update_map_cell_flags_with_item_limit(donor_sprite->tile_x, donor_sprite->tile_y,
-            donor->creature.state_flags & ACTOR_PLAYER_SIDE
-                ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+        update_map_cell_flags_with_item_limit(
+            donor_sprite->tile_x, donor_sprite->tile_y,
+            donor->creature.state_flags & ACTOR_PLAYER_SIDE ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         unlink_entity_node(donor);
 
         if (hut_action == TRANSFER_DONOR_SLOT) {
@@ -316,13 +314,12 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
         familiar_record_slots[donor_item->flags & FAMILIAR_RECORD_MASK] = NULL;
         clear_item_slot(donor_item);
 
-        if ((result->creature.talent_flags & TALENT_KEEPS_APPEARANCE)
-            && result->creature.species != MONSTER_KEWNE
-            && result->creature.species != MONSTER_KEWNE_FIRST_VISIT) {
+        if ((result->creature.talent_flags & TALENT_KEEPS_APPEARANCE) &&
+            result->creature.species != MONSTER_KEWNE &&
+            result->creature.species != MONSTER_KEWNE_FIRST_VISIT) {
             result->creature.talent_flags &= ~TALENT_KEEPS_APPEARANCE;
         }
         NODE_MARK_REMOVE(donor);
     }
     return result;
 }
-

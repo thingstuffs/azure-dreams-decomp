@@ -9,12 +9,12 @@
 #include "slus.h"
 
 /* Fade both linked actor entries using the two selection states. */
-const u8 cached_party_shade_keys[PARTY_CHOICE_CAPACITY][PARTY_CHOICE_CAPACITY] = {{0, 1}, {1, 0}};
-const SpriteColor cached_party_shade_colors[2] = {{COLOR_NEUTRAL}, {0x00282828}};
+const u8 cached_party_shade_keys[PARTY_CHOICE_CAPACITY][PARTY_CHOICE_CAPACITY] = { { 0, 1 }, { 1, 0 } };
+const SpriteColor cached_party_shade_colors[2] = { { COLOR_NEUTRAL }, { 0x00282828 } };
 
 /* Focus positions at the end of each of the two movement steps. */
-const s16 cached_party_focus_positions[2][2] = {{212, 68}, {-236, -92}};
-const s16 cached_party_focus_targets[2][2] = {{-236, 68}, {212, -92}};
+const s16 cached_party_focus_positions[2][2] = { { 212, 68 }, { -236, -92 } };
+const s16 cached_party_focus_targets[2][2] = { { -236, 68 }, { 212, -92 } };
 
 void shade_party_choices(CachedPartyChoice *choice) {
     s32 index;
@@ -155,14 +155,14 @@ s32 get_party_choice_selection(ObjectNodeHeader *node) {
 s32 create_party_choice_entries(CachedPartyChoice *choice) {
     if (choice->actor_count > 0) {
         s32 index = 0;
-        const u8 (*keys)[PARTY_CHOICE_CAPACITY] = cached_party_shade_keys;
+        const u8(*keys)[PARTY_CHOICE_CAPACITY] = cached_party_shade_keys;
 
         do {
             s32 slot = index + 1;
             s32 key = keys[choice->selected_index][index];
 
-            choice->entries[index] = create_menu_entry_object(choice->actors[index], slot,
-                    choice->spacing * index - 92, key * 12 - 96, 512 + key * 30);
+            choice->entries[index] = create_menu_entry_object(choice->actors[index], slot, choice->spacing * index - 92,
+                                                              key * 12 - 96, 512 + key * 30);
             if (choice->entries[index] == NULL) {
                 return 0;
             }
@@ -294,7 +294,7 @@ void reorder_party_choices(CachedPartyChoice *choice) {
     position_cached_party_choice_entries(choice);
     shade_party_choices(choice);
     sort_with_comparator(ordered, choice->actor_count, sizeof(ordered[0]),
-                            compare_selection_menu_entry_order_for_party);
+                         compare_selection_menu_entry_order_for_party);
     for (index = 0; index < choice->actor_count - 1; index++) {
         link_typed_list_node(ordered[index], ordered[index + 1]);
     }

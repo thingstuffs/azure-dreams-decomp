@@ -25,7 +25,8 @@
 
 /* Position the carried object relative to the player and resolve collisions. The player's action determines whether
  * to run an object handler, remove the object or skip dispatch. */
-void position_carried_object_and_dispatch(TownObjectRecord *object, MovingCollider *collider, ObjectPosition *resolved_pos, struct SpriteFrameState *sprite) {
+void position_carried_object_and_dispatch(TownObjectRecord *object, MovingCollider *collider,
+                                          ObjectPosition *resolved_pos, struct SpriteFrameState *sprite) {
     TownPlayerRecord *player = &town_player_record;
     void *carried_object = player->carried_object;
     void (*action_callback)();
@@ -62,11 +63,15 @@ void position_carried_object_and_dispatch(TownObjectRecord *object, MovingCollid
     } else if (action_callback == dispatch_fallback_request) {
         unlink_and_remove_scene_object(object, collider, resolved_pos, sprite);
     } else {
-        if (!(action_callback == update_actor_with_interaction_state || action_callback == update_actor_movement_and_interaction ||
-              action_callback == update_actor_position_and_interaction || action_callback == update_player_slide_until_actions_resume ||
-              action_callback == steer_rising_player_and_check_throw || action_callback == update_threshold_object_with_interaction ||
-              action_callback == update_actor_movement_with_radial_effects || action_callback == dispatch_deferred_callback ||
-              action_callback == noop_player_action || is_runtime_script_or_map_change_pending() != 0) ||
+        if (!(action_callback == update_actor_with_interaction_state ||
+              action_callback == update_actor_movement_and_interaction ||
+              action_callback == update_actor_position_and_interaction ||
+              action_callback == update_player_slide_until_actions_resume ||
+              action_callback == steer_rising_player_and_check_throw ||
+              action_callback == update_threshold_object_with_interaction ||
+              action_callback == update_actor_movement_with_radial_effects ||
+              action_callback == dispatch_deferred_callback || action_callback == noop_player_action ||
+              is_runtime_script_or_map_change_pending() != 0) ||
             carried_object != collider) {
             handlers = object->state_handlers;
             handlers[MOVABLE_OTHER_ACTION](object, collider, resolved_pos, sprite);

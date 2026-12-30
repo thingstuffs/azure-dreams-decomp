@@ -2,7 +2,8 @@
 #include "frontend/libcard/message.h"
 
 /* Initialize and link two template blocks, applying defaults and a slot-based offset. */
-void card_boot_initialize_slot_window_frame(CardChoiceDisplayNode *node, MenuDisplayBlock *block, DisplayPositionWords *vector, s32 slot_index) {
+void card_boot_initialize_slot_window_frame(CardChoiceDisplayNode *node, MenuDisplayBlock *block,
+                                            DisplayPositionWords *vector, s32 slot_index) {
     MenuDisplayBlock *block_defaults = &display_block_defaults;
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
     s32 *default_rotation_xy;

@@ -31,7 +31,8 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/system.h"
 
-void (*const lodown_entry)(struct LoDownSpell *, struct ObjectPosition *, struct SpriteFrameState *) = update_lodown_spell;
+void (*const lodown_entry)(struct LoDownSpell *, struct ObjectPosition *,
+                           struct SpriteFrameState *) = update_lodown_spell;
 
 /* lodown_copy_rect bounds the target capture, texture and erase grid in VRAM. */
 enum LodownCopyRect {
@@ -42,8 +43,8 @@ enum LodownCopyRect {
 };
 
 /* Place in video memory of the copy of the target. The child effect that clears the copy starts from it too. */
-const Rect lodown_copy_rect = {LODOWN_COPY_X,LODOWN_COPY_Y,LODOWN_COPY_WIDTH,LODOWN_COPY_HEIGHT};
-const Rect rising_clear_cell_rect = {LODOWN_COPY_X,LODOWN_COPY_Y,LODOWN_CLEAR_BLOCK_SIDE,LODOWN_CLEAR_BLOCK_SIDE};
+const Rect lodown_copy_rect = { LODOWN_COPY_X, LODOWN_COPY_Y, LODOWN_COPY_WIDTH, LODOWN_COPY_HEIGHT };
+const Rect rising_clear_cell_rect = { LODOWN_COPY_X, LODOWN_COPY_Y, LODOWN_CLEAR_BLOCK_SIDE, LODOWN_CLEAR_BLOCK_SIDE };
 
 #include "dungeon/effect/screen.h"
 #include "dungeon/system/random_range.h"
@@ -75,7 +76,8 @@ void lower_actor_level_unless_reflected(ActorRecord *target, s32 threshold_arg, 
 }
 
 /* Projects each linked point and queues a brightness-scaled shaded tile followed by a draw-mode packet for it. */
-s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite) {
+s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *first_position,
+                                     SpriteFrameState *unused_sprite) {
     PointRecord *point = first_point;
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
@@ -99,7 +101,7 @@ s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *f
         scratch->position.vz = position->z.w.i;
         scratch->packet_cursor = tile + 1;
         scratch->sort_depth = RotTransPers(&scratch->position, &tile->xy,
-                                       &scratch->depth_cue, &scratch->gte_flag);
+                                           &scratch->depth_cue, &scratch->gte_flag);
 
         if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
             tile->color.word = point->color;
@@ -150,7 +152,7 @@ void fall_and_fade_capture_point(PointRecord *point, ObjectPosition *position) {
     lodown_children_updated = LODOWN_CHILDREN_ACTIVE;
     if (position->z.w.i <
         sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                      position->z.w.i + 2)) {
+                                      position->z.w.i + 2)) {
         position->z.v += 0x20000 + (rand() & 0xFFF);
     }
 
@@ -163,7 +165,7 @@ void fall_and_fade_capture_point(PointRecord *point, ObjectPosition *position) {
 /* Creates a fading point near the parent, at the given offset plus -16 to 15 on each axis; it moves toward the
  * ground. */
 void spawn_falling_capture_point(ObjectNodeHeader *parent, s16 direction, s32 point_color, s16 brightness, s16 offset_x,
-                   s16 offset_y, s16 offset_z) {
+                                 s16 offset_y, s16 offset_z) {
     u32 color = point_color;
     ObjectNodeHeader *spawned;
     PointRecord *point;
@@ -285,7 +287,8 @@ enum LodownCopyStatus {
  * and 44 row indices to clear its VRAM area over 44 updates. Signals the linked state and flags
  * removal when the clearing sequence finishes.
  */
-void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPosition *position,
+                                       struct SpriteFrameState *sprite) {
     Rect capture_rect;
     Rect draw_rect;
     SignedPair16 capture_origin;
@@ -323,7 +326,8 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
         if (effect->timer < 40) {
             return;
         }
-        effect->timer = 0; effect->state++;
+        effect->timer = 0;
+        effect->state++;
         return;
 
     case LODOWN_COPY_LIFT:
@@ -334,24 +338,28 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
         if (effect->timer < 4) {
             return;
         }
-        effect->timer = 0; effect->state++;
+        effect->timer = 0;
+        effect->state++;
         return;
 
     case LODOWN_COPY_RISE_FLATTEN:
         position->z.v -= WORLD_UNITS(16);
-        sprite->scale_y -= ONE / 8; sprite->scale_x += ONE / 8;
+        sprite->scale_y -= ONE / 8;
+        sprite->scale_x += ONE / 8;
         effect->state++;
         return;
 
     case LODOWN_COPY_DROP_STRETCH:
         position->z.v += WORLD_UNITS(24);
-        sprite->scale_y += 0x300; sprite->scale_x -= 0x300;
+        sprite->scale_y += 0x300;
+        sprite->scale_x -= 0x300;
         effect->state++;
         return;
 
     case LODOWN_COPY_REBOUND:
         position->z.v -= WORLD_UNITS(8);
-        sprite->scale_y -= 0x100; sprite->scale_x += 0x100;
+        sprite->scale_y -= 0x100;
+        sprite->scale_x += 0x100;
         effect->state++;
         return;
 
@@ -399,8 +407,7 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
         effect->state++;
                         /* fallthrough */
 
-    case LODOWN_COPY_CLEAR:
-    {
+    case LODOWN_COPY_CLEAR: {
         u32 *clear_pixels;
 
         for (entry = 0; entry < LODOWN_CLEAR_COLUMNS; entry++) {
@@ -426,7 +433,7 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
     }
 }
 
-const UnalignedDirectionSteps rising_effect_octant_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
+const UnalignedDirectionSteps rising_effect_octant_offsets = { { { 32, 0 }, { 32, 32 }, { 0, 32 }, { -32, 32 }, { -32, 0 }, { -32, 65504 }, { 0, 65504 }, { 32, 65504 } } };
 
 /* spell.phase of the spell LoDown. */
 enum LoDownSpellPhase {
@@ -472,8 +479,7 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *position, SpriteFr
     source_pos = owner_base->position;
 
     switch (effect->spell.phase) {
-    case LODOWN_BEGIN:
-    {
+    case LODOWN_BEGIN: {
         s16 owner_facing;
         sprite->color.word = COLOR_NEUTRAL;
         effect->part = lodown_sprite_source;
@@ -485,8 +491,7 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *position, SpriteFr
     }
 
     /* fallthrough */
-    case LODOWN_AT_CASTER:
-    {
+    case LODOWN_AT_CASTER: {
         u16 base_z;
         u16 base_height;
         ActorRecord *target;
@@ -495,7 +500,7 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *position, SpriteFr
         s32 coordinate_steps;
         s32 owner_tile;
         if (get_sprite_attachment_vector(owner_base->sprite->source,
-                owner_base->sprite, &start_offset, 0) == NULL &&
+                                         owner_base->sprite, &start_offset, 0) == NULL &&
             !(owner_base->sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
@@ -567,12 +572,11 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *position, SpriteFr
         effect->travel_steps = effect->steps_left;
         effect->travel_steps_squared =
             (effect->steps_left *
-                  effect->steps_left);
+             effect->steps_left);
         return;
     }
 
-    case LODOWN_FLY:
-    {
+    case LODOWN_FLY: {
         u16 angle;
         u32 particle_index;
         s32 over_gap;
@@ -581,7 +585,7 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *position, SpriteFr
             s32 random_bits = rand();
             particle_shade = (random_bits & 0xFF) | 0x80;
             spawn_falling_capture_point(NODE_HEADER(effect), effect->direction,
-                          0x00202020, particle_shade, 0, 0, 0);
+                                        0x00202020, particle_shade, 0, 0, 0);
         }
         angle = sprite->angle_z + 400;
         sprite->angle_z = angle;
@@ -593,7 +597,7 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *position, SpriteFr
         sprite->color.c.g = lodown_flight_brightness(effect);
         sprite->color.c.b = lodown_flight_brightness(effect);
         over_gap = is_over_floor_gap_without_target(position->x.w.i, position->y.w.i,
-                                  position->z.w.i, owner->creature.target);
+                                                    position->z.w.i, owner->creature.target);
         if (over_gap != 0) {
             effect->spell.phase = LODOWN_FINISH;
             effect->phase_ticks = 0;
@@ -632,8 +636,7 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *position, SpriteFr
         return;
     }
 
-    case LODOWN_COPY_TARGET:
-    {
+    case LODOWN_COPY_TARGET: {
         u16 angle;
         ObjectPosition *child_pos;
         ShuffledSpriteClearBody *child_data;
@@ -655,7 +658,7 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *position, SpriteFr
             capture_point.y = capture_rect.y + 72;
             draw_transformed_sprite_with_clip_rect(owner->creature.target, &capture_rect, &capture_point,
                                                    CLIP_CLEAR_BACKGROUND,
-                          frame);
+                                                   frame);
         }
         spawn_frame = effect->phase_ticks;
         if (spawn_frame != 4) {
@@ -700,8 +703,7 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *position, SpriteFr
         return;
     }
 
-    case LODOWN_TINT_TARGET:
-    {
+    case LODOWN_TINT_TARGET: {
         u16 angle;
         ActorRecord *target;
         SpriteFrameState *target_sprite;
@@ -757,8 +759,7 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *position, SpriteFr
         return;
     }
 
-    case LODOWN_RELEASE:
-    {
+    case LODOWN_RELEASE: {
         ActorRecord *target;
         u8 spell_variant;
         u32 clear_effect_mask;
@@ -779,8 +780,7 @@ void update_lodown_spell(LoDownSpell *effect, ObjectPosition *position, SpriteFr
         return;
     }
 
-    case LODOWN_FINISH:
-    {
+    case LODOWN_FINISH: {
         s16 old_frame;
         s16 frame;
         s32 children_updated;

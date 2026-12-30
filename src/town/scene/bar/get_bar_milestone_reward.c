@@ -47,8 +47,8 @@ u8 *get_bar_milestone_reward(s32 person_id) {
     if (*slot == BAR_REWARD_UNSET) {
         deepest_floor = get_deepest_floor();
         if (deepest_floor < 5 || (event_base = milestone_flag_ids,
-                          events = event_base[index].ids,
-                          get_script_flag_mask(events[0])) == 0) {
+                                  events = event_base[index].ids,
+                                  get_script_flag_mask(events[0])) == 0) {
             award_base = milestone_flag_ids;
             set_script_flag_bit(award_base[index].ids[0]);
             result = BAR_REWARD_FLOOR_FIVE;
@@ -77,4 +77,3 @@ u8 *get_bar_milestone_reward(s32 person_id) {
 
     return milestone_response_table[index].rewards[bar_milestone_award_levels[index] - 1];
 }
-

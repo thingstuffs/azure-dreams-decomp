@@ -59,7 +59,8 @@ ActorRecord *spawn_hikewne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
             state_flags = actor->creature.state_flags | ACTOR_PLAYER_SIDE;
             actor->creature.property_flags = property_flags;
             actor->creature.state_flags = state_flags;
-        } else if ((spawn_flags & ~MONSTER_SPAWN_SIDE_MASK) == 0 && !(actor->creature.property_flags & ACTOR_RESIST_SLEEP) && (generate_random_value() & 1)) {
+        } else if ((spawn_flags & ~MONSTER_SPAWN_SIDE_MASK) == 0 &&
+                   !(actor->creature.property_flags & ACTOR_RESIST_SLEEP) && (generate_random_value() & 1)) {
             set_or_clear_actor_status_slot(actor, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
             sprite->frameTable = hikewne_sleep_direction_frames;
         }

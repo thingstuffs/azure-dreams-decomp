@@ -110,7 +110,7 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *position, Sprit
                 probe_y = (u16)facing_offset_y_or_count;
                 ground_height = sample_terrain_surface_height(probe_x, probe_y, TERRAIN_FROM_TOP);
                 if (check_enabled_neighbor_height(probe_x, probe_y, ground_height, caster_data->creature.facing,
-                                       caster_data->creature.target) != 0) {
+                                                  caster_data->creature.target) != 0) {
                     break;
                 }
                 tiles_ahead++;
@@ -181,7 +181,7 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *position, Sprit
 
     case TRAIL_STRIKE_ADVANCE:
         ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                            caster_node->position->z.w.i - 48);
+                                                      caster_node->position->z.w.i - 48);
         position->z.w.i = ground_height;
         if (ground_height >= TERRAIN_NO_FLOOR) {
             position->z.w.i = caster_node->position->z.w.i;
@@ -295,8 +295,8 @@ void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *position, Sprit
         }
         if (caster_data->creature.target != NULL) {
             apply_attack_power_and_element_effects(caster_data->creature.target, 0x13,
-                          owner->effect.variant, ACTOR_ELEMENT_WATER,
-                          caster_data->creature.facing, caster_data, mode);
+                                                   owner->effect.variant, ACTOR_ELEMENT_WATER,
+                                                   caster_data->creature.facing, caster_data, mode);
         }
         owner->ticks_left = 16;
         owner->effect.phase++;

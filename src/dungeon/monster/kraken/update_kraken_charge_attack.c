@@ -29,7 +29,8 @@ enum KrakenChargePhase {
 
 /* Runs Kraken's charge attack: winds up, rushes the way it faces and strikes, returns to its tile center, then spends
  * 1 MP. */
-void update_kraken_charge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_kraken_charge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                 ActorRecord *actor) {
     s32 dir_x;
     s32 dir_y;
     s32 direction_index;

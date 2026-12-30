@@ -9,5 +9,5 @@ s32 advance_person_sine_offset(TownObjectRecord *object) {
 
     sequence_step = object->sequence_step + 0xCC;
     object->sequence_step = sequence_step;
-    return (s16) (rsin(sequence_step) / 384);
+    return (s16)(rsin(sequence_step) / 384);
 }

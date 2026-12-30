@@ -48,4 +48,3 @@ void init_actor_with_visual_child(TownObjectRecord *object, ObjectPosition *posi
         child_data->linked_object = object;
     }
 }
-

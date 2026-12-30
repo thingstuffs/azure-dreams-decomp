@@ -14,7 +14,8 @@
 /* Spawn the picture-swapping mesh and always mark the caller for removal. */
 #include "town/minigame/object_setup.h"
 
-void spawn_turning_mesh_with_picture_swap(TownObjectRecord *caller_data, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
+void spawn_turning_mesh_with_picture_swap(TownObjectRecord *caller_data, ObjectPosition *unused_position,
+                                          struct SpriteFrameState *unused_sprite) {
     TurningMeshBody *body;
     ObjectPosition *position;
     ObjectNodeHeader *object;

@@ -22,7 +22,8 @@
 
 /* Moves Pulunpa one step with a hop onto the tile; at the end of the step spends its MP, advances status timers and
  * checks for a floor trap. */
-void hop_monster_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void hop_monster_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                         ActorRecord *actor) {
     u32 actor_flags;
     u16 direction_aux;
     u8 move_state;
@@ -44,8 +45,7 @@ void hop_monster_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *posi
         }
                         /* fall through */
 
-    case ACTOR_HOP_AIRBORNE:
-    {
+    case ACTOR_HOP_AIRBORNE: {
         s16 move_ticks;
         s32 target_delta;
         s32 axis_pos;
@@ -89,7 +89,7 @@ void hop_monster_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *posi
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             set_record_integer_tile_center(position,
-                sprite->tile_x, sprite->tile_y);
+                                           sprite->tile_x, sprite->tile_y);
             direction_table = pulunpa_alternate_hop_landing_frames;
             SELECT_VIEW_FRAMES(sprite, direction_table, actor->creature.facing);
             body->action_phase++;
@@ -107,7 +107,7 @@ void hop_monster_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *posi
 
     position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
     set_record_integer_tile_center(position,
-        sprite->tile_x, sprite->tile_y);
+                                   sprite->tile_x, sprite->tile_y);
     spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
     advance_status_timers(actor);
 

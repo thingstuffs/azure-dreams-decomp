@@ -27,7 +27,8 @@ void mia_storker_set(s32 timer, s32 variant, s32 x, s32 y) {
     SpriteFrameState *sprite;
     if (test_resident_bitmap_bit(snf_truth) == 0)
         return;
-    node = create_town_effect_object(&scene_object_list_anchor, NULL, run_object_state_and_facing_sprite, turn_object_after_timeout);
+    node = create_town_effect_object(&scene_object_list_anchor, NULL, run_object_state_and_facing_sprite,
+                                     turn_object_after_timeout);
     if (node == NULL)
         return;
     position = node->position;

@@ -23,7 +23,8 @@
 
 /* After the windup, hop Manoeva along a sine arc to the tile centre. When the action timer expires, pay the step
  * cost, advance statuses and check for a trap. */
-void update_manoeva_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_manoeva_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor) {
     u16 facing_flags;
     s16 move_ticks;
     s32 actor_flags;
@@ -81,7 +82,7 @@ void update_manoeva_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             set_record_integer_tile_center(position, sprite->tile_x,
-                          sprite->tile_y);
+                                           sprite->tile_y);
 
             SELECT_VIEW_FRAMES(sprite, manoeva_hop_landing_frames, actor->creature.facing);
             body->action_phase++;
@@ -93,7 +94,7 @@ void update_manoeva_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
     if (body->action_timer <= 0) {
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x,
-                      sprite->tile_y);
+                                       sprite->tile_y);
         spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
 
@@ -110,9 +111,8 @@ void update_manoeva_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
         } else if (!(actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
             if (actor_flags & ACTOR_PLAYER_AWARE) {
                 actor->creature.facing =
-                    get_rounded_facing_and_rounding_flag(sprite->tile_x,
-                                  sprite->tile_y,
-                                  reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
+                    get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
+                                                         reference_tile_object.tile_y, &facing_flags);
             }
         }
 

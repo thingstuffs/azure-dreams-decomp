@@ -5,7 +5,8 @@
 
 /* Attach the default display block and position vector, then start the item menu at (-60, -60) with zero vertical
  * scale. */
-void init_item_menu_linked_blocks(ItemMenuDisplayLinks *links, MenuDisplayBlock *display, ItemMenuDisplayPosition *position) {
+void init_item_menu_linked_blocks(ItemMenuDisplayLinks *links, MenuDisplayBlock *display,
+                                  ItemMenuDisplayPosition *position) {
     MenuDisplayBlock *display_defaults = &display_block_defaults;
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
     s32 rotation_xy;

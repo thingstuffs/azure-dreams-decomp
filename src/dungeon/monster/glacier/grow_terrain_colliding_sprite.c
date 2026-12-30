@@ -9,13 +9,14 @@
 #include "shared/object_node.h"
 
 /* Updates effect motion and collision, grows its sprite, and flags expired effects. */
-void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPosition *position,
+                                   SpriteFrameState *sprite) {
     s32 height;
 
     position->x.v += effect->velocity_x;
     effect->velocity_x += effect->acceleration_x;
     if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
-                       position->z.w.i) != 0) {
+                                             position->z.w.i) != 0) {
         position->x.v -= effect->velocity_x;
         effect->velocity_x = 0;
         effect->acceleration_x = 0;
@@ -24,7 +25,7 @@ void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPo
     position->y.v += effect->velocity_y;
     effect->velocity_y += effect->acceleration_y;
     if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
-                       position->z.w.i) != 0) {
+                                             position->z.w.i) != 0) {
         position->y.v -= effect->velocity_y;
         effect->velocity_y = 0;
         effect->acceleration_y = 0;
@@ -33,11 +34,9 @@ void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPo
     position->z.v += effect->velocity_z;
     effect->velocity_z += effect->acceleration_z;
     height = position->z.w.i;
-    if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                       position->z.w.i - 4) - 0x10) < height) {
+    if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4) - 0x10) < height) {
         effect->velocity_z = 0;
-        position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-            position->z.w.i - 4) - 17;
+        position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4) - 17;
         position->z.w.frac = 0;
         if (effect->contacted_ground == 0) {
             effect->contacted_ground = 1;

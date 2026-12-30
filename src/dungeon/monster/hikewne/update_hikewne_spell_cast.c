@@ -47,7 +47,8 @@ enum HikewneSpellPhase {
 
 /* Starts a targeted spell, waits for loading, emits directional effects, and restores the actor after
  * either sequence. */
-void update_hikewne_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_hikewne_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     ActorAbility *ability;
     s16 combined_cast;
     ActorRecord *target;
@@ -174,7 +175,8 @@ void update_hikewne_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
                 return;
             }
         }
-        body->action_timer = 0; body->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         return;
 
     case HIKEWNE_SPELL_WAIT_BOB_END:
@@ -264,7 +266,8 @@ void update_hikewne_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
             !(sprite->flags & SPRITE_OFFSCREEN)) {
             return;
         }
-        body->action_timer = 0; body->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         return;
 
     case HIKEWNE_SPELL_ALONE_WAIT_BOB_END:
@@ -321,7 +324,8 @@ void update_hikewne_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
         if (body->action_timer++ < 5) {
             return;
         }
-        body->action_timer = 0; body->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         return;
 
     case HIKEWNE_SPELL_ALONE_END:
@@ -331,5 +335,4 @@ void update_hikewne_spell_cast(ActorRecord *body, ObjectPosition *position, Spri
     default:
         return;
     }
-
 }

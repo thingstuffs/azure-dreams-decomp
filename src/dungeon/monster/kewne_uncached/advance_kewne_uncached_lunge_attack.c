@@ -17,7 +17,8 @@
 
 /* Kewne lunges along the ground, strikes on frame 5 and returns to its tile before spending MP. Offscreen during
  * windup, it strikes immediately. */
-void update_kewne_uncached_lunge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_kewne_uncached_lunge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                        ActorRecord *actor) {
     s32 delta_x;
     s32 delta_y;
     s32 direction;

@@ -13,8 +13,8 @@
 void init_horse_75_person(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     actor->shared_animation = 1;
     sprite->animation_resource = loaded_town_sprite_bundle_slots[0];
-    register_object_slot_with_tables(actor, TOWN_PERSON_HORSE_75, horse_state_handlers, horse_script_action_handlers, horse_animation_lists,
-                  horse_descriptor);
+    register_object_slot_with_tables(actor, TOWN_PERSON_HORSE_75, horse_state_handlers, horse_script_action_handlers,
+                                     horse_animation_lists, horse_descriptor);
 }
 
 /*
@@ -24,8 +24,8 @@ void init_horse_75_person(TownObjectRecord *actor, ObjectPosition *unused_positi
 void init_horse_76_person(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     actor->shared_animation = 1;
     sprite->animation_resource = loaded_town_sprite_bundle_slots[0];
-    register_object_slot_with_tables(actor, TOWN_PERSON_HORSE_76, horse_state_handlers, horse_script_action_handlers, horse_animation_lists,
-                  horse_descriptor);
+    register_object_slot_with_tables(actor, TOWN_PERSON_HORSE_76, horse_state_handlers, horse_script_action_handlers,
+                                     horse_animation_lists, horse_descriptor);
 }
 
 /*
@@ -35,8 +35,8 @@ void init_horse_76_person(TownObjectRecord *actor, ObjectPosition *unused_positi
 void init_horse_77_person(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     actor->shared_animation = 1;
     sprite->animation_resource = loaded_town_sprite_bundle_slots[0];
-    register_object_slot_with_tables(actor, TOWN_PERSON_HORSE_77, horse_state_handlers, horse_script_action_handlers, horse_animation_lists,
-                  horse_descriptor);
+    register_object_slot_with_tables(actor, TOWN_PERSON_HORSE_77, horse_state_handlers, horse_script_action_handlers,
+                                     horse_animation_lists, horse_descriptor);
 }
 
 /*
@@ -46,6 +46,6 @@ void init_horse_77_person(TownObjectRecord *actor, ObjectPosition *unused_positi
 void init_horse_78_person(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     actor->shared_animation = 1;
     sprite->animation_resource = loaded_town_sprite_bundle_slots[0];
-    register_object_slot_with_tables(actor, TOWN_PERSON_HORSE_78, horse_state_handlers, horse_script_action_handlers, horse_animation_lists,
-                  horse_descriptor);
+    register_object_slot_with_tables(actor, TOWN_PERSON_HORSE_78, horse_state_handlers, horse_script_action_handlers,
+                                     horse_animation_lists, horse_descriptor);
 }

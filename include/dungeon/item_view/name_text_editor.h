@@ -53,7 +53,7 @@ ColorCommand *init_variant_packet(ColorCommand *packet, s32 variant);
 void set_descriptor_fields_and_flag(ColorCommand *packet);
 struct ItemMenuPart *build_menu_selection_chain(struct ItemMenuPart **parts);
 void copy_display_defaults_to_menu_parts(void *unused, ItemMenuDisplayLinks *links, MenuDisplayBlock *block,
-                   StorageVector *position);
+                                         StorageVector *position);
 void init_text_editor_display_parts(TextEditorChild *child, struct ItemMenuPart **parts);
 void init_text_editor_child(TextEditorChild *child, ObjectNodeHeader *parent, s32 type_code, char *text);
 void init_selection_child_state(TextEditorChild *child, ObjectNodeHeader *parent, s32 type, char *text);

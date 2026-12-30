@@ -24,13 +24,16 @@ typedef struct FadingEffectMotionObject {
 } FadingEffectMotionObject;
 
 /* init_random_wander_object.c */
-void init_random_wander_object(struct TownObjectRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite);
+void init_random_wander_object(struct TownObjectRecord *body, ObjectPosition *position,
+                               struct SpriteFrameState *sprite);
 
 /* update_effect_motion_and_fade.c */
-void update_effect_motion_and_fade(struct ShortLivedParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_effect_motion_and_fade(struct ShortLivedParticleBody *effect, ObjectPosition *position,
+                                   SpriteFrameState *sprite);
 
 /* update_effect_motion_size_and_brightness.c */
-void update_effect_motion_size_and_brightness(struct TownBurstParticleBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+void update_effect_motion_size_and_brightness(struct TownBurstParticleBody *body, ObjectPosition *position,
+                                              SpriteFrameState *sprite);
 
 /* update_fading_effect_motion.c */
 void update_fading_effect_motion(FadingEffectMotionObject *effect, ObjectPosition *position, SpriteFrameState *sprite);

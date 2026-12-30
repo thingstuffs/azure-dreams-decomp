@@ -5,6 +5,7 @@ void project_position_to_screen(ObjectPosition *position, SpriteFrameState *spri
     scratch->position.vx = position->x.w.i;
     scratch->position.vy = position->y.w.i;
     scratch->position.vz = position->z.w.i;
-    scratch->order.word = RotTransPers(&scratch->position, &scratch->screen_origin.word, &scratch->depth_cue,
-                                         &scratch->gte_flag) + sprite->frame_index;
+    scratch->order.word =
+        RotTransPers(&scratch->position, &scratch->screen_origin.word, &scratch->depth_cue, &scratch->gte_flag) +
+        sprite->frame_index;
 }

@@ -53,7 +53,7 @@ void choose_maximum_move(ActorRecord *body, ObjectPosition *position,
     }
 
     actor_flags = refresh_player_awareness(body, sprite, actor,
-        NOTICE_RANGE_TILES, FORGET_RANGE_TILES);
+                                           NOTICE_RANGE_TILES, FORGET_RANGE_TILES);
 
     /* Confusion looks in all directions. Blindness alone only checks ahead. */
     if (actor_flags & (ACTOR_BLIND | ACTOR_CONFUSED)) {
@@ -90,7 +90,7 @@ void choose_maximum_move(ActorRecord *body, ObjectPosition *position,
         }
     } else {
         found_turn_or_height = find_nearest_floor_item_in_room(sprite, ITEM_KIND_EGG,
-            &target_x, &target_y);
+                                                               &target_x, &target_y);
 
         if (sprite->room_index >= 0 && has_holy_beam(sprite->room_index)) {
             /* Holy Beam takes priority even with an action pending. */
@@ -159,8 +159,8 @@ void choose_maximum_move(ActorRecord *body, ObjectPosition *position,
     } else if (spend_path_step(body, sprite, actor) == 0) {
         close_path_choice(actor);
     } else {
-        found_turn_or_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
-            tile_center(sprite->tile_y), actor->creature.ground_height - HEIGHT_STEP);
+        found_turn_or_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
+                                                             actor->creature.ground_height - HEIGHT_STEP);
         update_path_height(actor, found_turn_or_height);
     }
 }

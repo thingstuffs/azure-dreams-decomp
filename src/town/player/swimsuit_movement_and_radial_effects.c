@@ -7,7 +7,8 @@
 #include "town/player/position.h"
 
 /* Updates actor height, emits periodic effects, and handles the active state. */
-void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *position,
+                                       struct SpriteFrameState *sprite) {
     GameWork *game_work = &g_game_work;
     s16 surface_height;
     s16 step_sound_timer;
@@ -35,7 +36,7 @@ void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *
         effect_pos->y.v = position->y.v;
         effect_pos->z.v = position->z.v - WORLD_UNITS(80);
         spawn_radial_effect_objects(effect_pos, &periodic_radial_effect_spread,
-                      (scale_random_by_limit(2) & 0xFFFF) + 2);
+                                    (scale_random_by_limit(2) & 0xFFFF) + 2);
     }
     state_flags = game_work->controller.held;
     if ((state_flags & PAD_DIRECTIONS) && (state_flags & PAD_CIRCLE)) {
@@ -50,7 +51,8 @@ void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *
 
 /* When the animation finishes, select the periodic action frames and restore update_actor_with_periodic_effect. Run
  * that update on every call. */
-void update_player_periodic_effect_and_check_anim_done(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void update_player_periodic_effect_and_check_anim_done(TownPlayerRecord *player, ObjectPosition *position,
+                                                       struct SpriteFrameState *sprite) {
     if (sprite->flags & SPRITE_ANIM_DONE) {
         dispatch_selected_entry_if_nonzero(periodic_action_direction_frames, player, sprite);
         player->action_callback = &update_actor_with_periodic_effect;

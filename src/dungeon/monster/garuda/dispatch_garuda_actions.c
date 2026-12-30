@@ -90,7 +90,7 @@ static __inline__ void carry_out_garuda_action(enum TurnActionCode action,
 /* The special order carries off the actor ahead. With nobody there, or one that cannot be carried away,
  * Garuda moves instead. */
 void update_garuda_turn(ActorRecord *body, ObjectPosition *position,
-                                      SpriteFrameState *sprite, ActorRecord *actor) {
+                        SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_stored_entity_path);
         return;
@@ -110,7 +110,7 @@ void update_garuda_turn(ActorRecord *body, ObjectPosition *position,
             return;
         }
         if (try_begin_actor_sleep(body, position, sprite,
-                                     garuda_reset_direction_frames) != 0) {
+                                  garuda_reset_direction_frames) != 0) {
             return;
         }
     }

@@ -30,7 +30,8 @@
 
 /* Head of an object chain: rises, gathers at the player, then runs up to 7 tiles ahead with fire attacks and fades.
  * The others copy it. */
-void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPosition *position,
+                                     SpriteFrameState *sprite) {
     SpriteFrameState *effect_sprite;
     SpriteFrameState *anchor_sprite;
     s32 speed_or_ticks;
@@ -59,7 +60,7 @@ void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPos
     sprite_effect_update_count++;
     if (head == NULL) {
         step_entry_index_within_bounds(effect_sprite, &effect_in->frame_step, effect_in->first_frame,
-            effect_in->last_frame);
+                                       effect_in->last_frame);
         func_80026548(&effect_in->transform, effect_sprite->frame_entry);
         switch (effect_in->phase) {
         case LINKED_CHAIN_APPEAR:
@@ -91,10 +92,11 @@ void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPos
         case LINKED_CHAIN_HOLD:
             anchor_sprite = &reference_tile_object;
 
-            attachment_record = get_sprite_attachment_offset(anchor_sprite->source, anchor_sprite, &effect_in->position_offset, 0);
+            attachment_record =
+                get_sprite_attachment_offset(anchor_sprite->source, anchor_sprite, &effect_in->position_offset, 0);
             effect_in->ticks_left--;
-            if (effect_in->ticks_left <= 0 || attachment_record == NULL
-                || (anchor_sprite->flags & SPRITE_OFFSCREEN) != 0) {
+            if (effect_in->ticks_left <= 0 || attachment_record == NULL ||
+                (anchor_sprite->flags & SPRITE_OFFSCREEN) != 0) {
                 if (reference_tile_object.flags & SPRITE_OFFSCREEN) {
                     position->x.w.i = view_reference_entity.x.w.i;
                     position->y.w.i = view_reference_entity.y.w.i;
@@ -116,9 +118,9 @@ void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPos
                 probe_tile_y = effect_in->tile_y;
                 probe_x_or_y_step = tile_center(effect_in->tile_x) & HALF_TILE_COORD_MASK;
                 if (is_next_tile_blocked_or_without_floor(probe_x_or_y_step, tile_center(probe_tile_y),
-                    effect_in->ground_height - HEIGHT_STEP, effect_in->direction << DIRECTION_SHIFT) != 0
-                    || (steps_left = effect_in->steps_left - 1,
-                        effect_in->steps_left = steps_left, steps_left <= 0)) {
+                                                          effect_in->ground_height - HEIGHT_STEP,
+                                                          effect_in->direction << DIRECTION_SHIFT) != 0 ||
+                    (steps_left = effect_in->steps_left - 1, effect_in->steps_left = steps_left, steps_left <= 0)) {
                     effect_in->phase = LINKED_CHAIN_FADE;
                     position->velocity_x.w.i =
                         dir_step_x[effect_in->direction] * 8;
@@ -150,10 +152,11 @@ void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPos
             }
             effect_in->ticks_left--;
             if (effect_in->ticks_left == 2) {
-                target_actor = find_eligible_entry_at_coordinates(&dungeon_player_actor->actor, (u16) effect_in->tile_x,
-                    (u16) effect_in->tile_y);
+                target_actor = find_eligible_entry_at_coordinates(&dungeon_player_actor->actor, (u16)effect_in->tile_x,
+                                                                  (u16)effect_in->tile_y);
                 if (target_actor != NULL) {
-                    apply_attack_power_and_element_effects(target_actor, 0xC, linked_effect_chain_attack_option, ACTOR_ELEMENT_FIRE | HIT_NOT_REFLECTED,
+                    apply_attack_power_and_element_effects(
+                        target_actor, 0xC, linked_effect_chain_attack_option, ACTOR_ELEMENT_FIRE | HIT_NOT_REFLECTED,
                         effect_in->direction << DIRECTION_SHIFT, linked_effect_chain_caster[0], 5);
                 }
             }
@@ -163,12 +166,12 @@ void update_linked_chain_fire_attack(LinkedObjectChainBody *effect_in, ObjectPos
             position->x.v += position->velocity_x.v;
             position->y.v += position->velocity_y.v;
             position->z.v += position->velocity_z.v;
-            position->velocity_x.v -= position->velocity_x.v
-            >> 2;
-            position->velocity_y.v -= position->velocity_x.v
-            >> 2;
-            if ((effect_in->ground_height - 16)
-                < position->z.w.i) {
+            position->velocity_x.v -= position->velocity_x.v >>
+                                      2;
+            position->velocity_y.v -= position->velocity_x.v >>
+                                      2;
+            if ((effect_in->ground_height - 16) <
+                position->z.w.i) {
                 position->z.w.i =
                     (effect_in->ground_height - 16);
             }

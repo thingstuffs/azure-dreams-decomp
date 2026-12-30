@@ -8,8 +8,8 @@
 /* Returns the smallest surface Y found at the position plus an offset, less the offset's Y in whole units, or 0x7FFF
  * when there is none. */
 s16 find_smallest_surface_y_at_probe(IntVector3 *position,
-                                        TownProbeSample *offsets,
-                                        s32 offset_index) {
+                                     TownProbeSample *offsets,
+                                     s32 offset_index) {
     SurfaceQueryScratch query_position;
     TownProbeSample *offset;
     s16 result;

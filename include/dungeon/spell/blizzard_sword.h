@@ -41,7 +41,8 @@ typedef struct OriginFollowingFadeSpriteBody {
 } OriginFollowingFadeSpriteBody;
 
 void update_blizzard_sword_spell(FadingSpriteSequenceBody *, ObjectPosition *, SpriteFrameState *);
-void follow_origin_and_fade_sprite(OriginFollowingFadeSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+void follow_origin_and_fade_sprite(OriginFollowingFadeSpriteBody *body, ObjectPosition *position,
+                                   SpriteFrameState *sprite);
 
 /* Set by this overlay's effects. It is declared as a plain s16 because another form does not match. */
 extern s16 fading_quad_effect_updated;
@@ -66,8 +67,10 @@ typedef struct FadingSequenceChildBody {
     SpritePartTexture sprite_source;
 } FadingSequenceChildBody;
 
-s32 draw_linked_records_zero_depth_bias(struct FadingSequenceChildBody *quad, ObjectPosition *position, SpriteFrameState *sprite);
-void pulse_timed_visual_brightness(struct FadingSequenceChildBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+s32 draw_linked_records_zero_depth_bias(struct FadingSequenceChildBody *quad, ObjectPosition *position,
+                                        SpriteFrameState *sprite);
+void pulse_timed_visual_brightness(struct FadingSequenceChildBody *effect, ObjectPosition *position,
+                                   SpriteFrameState *sprite);
 
 /* Countdown initialized by create_fading_jittered_sprite. */
 typedef struct QuarterColorFadeBody {
@@ -79,6 +82,7 @@ typedef struct QuarterColorFadeBody {
 } QuarterColorFadeBody;
 
 void update_fading_quad_effect(QuarterColorFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
+void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, ObjectPosition *position,
+                                           SpriteFrameState *sprite, s16 depth_bias);
 
 #endif

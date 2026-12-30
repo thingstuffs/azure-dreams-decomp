@@ -13,7 +13,8 @@ enum {
 };
 
 /* Animate a moving effect through color cycling, shrinking, and radial emission. */
-void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, ObjectPosition *position,
+                                        SpriteFrameState *sprite) {
     s16 color_step;
     s32 color_index;
     s16 color_bits;
@@ -35,7 +36,8 @@ void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, Ob
 
     effect = effect_arg;
     effect->owner->child_updates++;
-    color_ticks = effect->color_step; effect->elapsed_ticks++;
+    color_ticks = effect->color_step;
+    effect->elapsed_ticks++;
     effect->color_step = color_ticks + 1;
     effect->orbit_angle += 0x140;
     if (effect->phase != CYCLING_SPRITE_FLY) {
@@ -50,8 +52,9 @@ void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, Ob
         }
         color_half = (s32)(color_bits + (color_shifted >> 31)) >> 1;
         sprite->color.c.r = ((color_quarter_bias >> 2) << 7) + 0x40;
-        sprite->color.c.g = ((((s16)color_half - (((s32)((s16)color_half
-            + ((u32)(color_half << 16) >> 31)) >> 1) * 2)) << 16) >> 9) + 0x40;
+        sprite->color.c.g =
+            ((((s16)color_half - (((s32)((s16)color_half + ((u32)(color_half << 16) >> 31)) >> 1) * 2)) << 16) >> 9) +
+            0x40;
         sprite->color.c.b = (((color_bits - (color_half * 2)) << 16) >> 9) + 0x40;
     }
     sprite->angle_z += 0x300;
@@ -100,7 +103,8 @@ void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, Ob
         }
         effect->elapsed_ticks = 0;
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
-        global_flags = object_flag_block.flags; effect->phase++;
+        global_flags = object_flag_block.flags;
+        effect->phase++;
         object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
     }
 }

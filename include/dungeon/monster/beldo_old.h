@@ -10,7 +10,8 @@ struct ObjectPosition;
 struct SpriteFrameState;
 struct AttachedSpriteWithOffsetBody;
 
-void sync_old_beldo_part_to_owner(struct AttachedSpriteWithOffsetBody *attachment, struct ObjectPosition *output_transform, struct SpriteFrameState *target_part);
+void sync_old_beldo_part_to_owner(struct AttachedSpriteWithOffsetBody *attachment,
+                                  struct ObjectPosition *output_transform, struct SpriteFrameState *target_part);
 
 extern s16 beldo_old_direction_tile_x_steps[8];
 extern s16 beldo_old_direction_tile_y_steps[8];

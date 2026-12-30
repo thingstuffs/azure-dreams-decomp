@@ -13,7 +13,7 @@ void draw_glyph_row(s32 x, s32 y, s32 spacing_index, u8 *glyph_codes) {
 
     do {
         move_glyph_to_grid_position(cursor, column, 0, spacing & 0xFF,
-                      x, y, 1);
+                                    x, y, 1);
         cursor += 2;
         column++;
     } while (*cursor != 0);

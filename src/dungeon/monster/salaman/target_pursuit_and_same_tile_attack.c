@@ -56,7 +56,8 @@ s16 check_adjacent_step_clear(u32 facing, SpriteFrameState *sprite, ActorRecord 
     probe_x = world_x + TILE_SIZE / 2;
     height = actor->creature.ground_height;
     probe_y = world_y + TILE_SIZE / 2;
-    if (check_diagonal_side_height(direction, probe_x >> TILE_SHIFT, probe_y >> TILE_SHIFT, height - height_offset) == 0) {
+    if (check_diagonal_side_height(direction, probe_x >> TILE_SHIFT, probe_y >> TILE_SHIFT, height - height_offset) ==
+        0) {
         return ADJACENT_STEP_BLOCKED;
     }
     probe_x = direction_x_offsets[direction] + probe_x;
@@ -66,8 +67,10 @@ s16 check_adjacent_step_clear(u32 facing, SpriteFrameState *sprite, ActorRecord 
         return ADJACENT_STEP_BLOCKED;
     }
     if (sprite->room_index < 0) {
-        room = find_active_room_at_tile((sprite->tile_x + (u16)dir_step_x[direction]) & 0xFFFF, (sprite->tile_y + (u16)dir_step_y[direction]) & 0xFFFF);
-        if (room >= 0 && (dungeon_rooms[room].flags & ROOM_HOLY_BEAM) && !(actor->creature.state_flags & ACTOR_PLAYER_SIDE)) {
+        room = find_active_room_at_tile((sprite->tile_x + (u16)dir_step_x[direction]) & 0xFFFF,
+                                        (sprite->tile_y + (u16)dir_step_y[direction]) & 0xFFFF);
+        if (room >= 0 && (dungeon_rooms[room].flags & ROOM_HOLY_BEAM) &&
+            !(actor->creature.state_flags & ACTOR_PLAYER_SIDE)) {
             return ADJACENT_STEP_BLOCKED;
         }
     }
@@ -79,7 +82,8 @@ s16 check_adjacent_step_clear(u32 facing, SpriteFrameState *sprite, ActorRecord 
 
 /* Move the actor one tile toward its route target, noting the tile it leaves. When blocked it may be moved in the
  * turn order or give up the move. */
-void step_actor_along_route(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void step_actor_along_route(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                            ActorRecord *actor) {
     s16 next_heading;
     s16 scan_result;
     s32 heading;
@@ -125,8 +129,10 @@ void step_actor_along_route(ActorRecord *body, ObjectPosition *unused_position, 
             sprite->tile_y += dir_step_y[direction_index];
             break;
         }
-        if (scan_result == 0 && (reference_sprite->tile_x != sprite->tile_x || reference_sprite->tile_y != sprite->tile_y)) {
-            if (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+        if (scan_result == 0 &&
+            (reference_sprite->tile_x != sprite->tile_x || reference_sprite->tile_y != sprite->tile_y)) {
+            if (move_actor_after_in_turn_order(actor,
+                                               NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
@@ -147,7 +153,7 @@ void step_actor_along_route(ActorRecord *body, ObjectPosition *unused_position, 
         return;
     }
     scan_result = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-        actor->creature.ground_height - HEIGHT_STEP);
+                                                actor->creature.ground_height - HEIGHT_STEP);
     if (scan_result < TERRAIN_NO_FLOOR) {
         actor->creature.ground_height = scan_result;
     }
@@ -155,7 +161,8 @@ void step_actor_along_route(ActorRecord *body, ObjectPosition *unused_position, 
 
 /* Try a same-tile attack. Return -1 to defer, 0 if out of height range, or consume a pending turn update and return
  * 1 when the attack starts. */
-s32 try_attack_target_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_ptr) {
+s32 try_attack_target_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                           ActorRecord *actor_ptr) {
     s32 attack_distance;
     ActorRecord *target_actor;
     ActorRecord *object;

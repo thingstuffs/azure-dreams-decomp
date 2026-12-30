@@ -8,8 +8,7 @@ static s16 *map_cell_address_at_tile(s32 tile_x, s32 tile_y) {
     s16 *cells;
     s16 cell_index;
 
-    cell_index = (map->maskX & tile_x)
-        + ((s16)(map->maskY & tile_y) << map->shiftX);
+    cell_index = (map->maskX & tile_x) + ((s16)(map->maskY & tile_y) << map->shiftX);
     cells = work->map.cells;
     return cells + cell_index;
 }

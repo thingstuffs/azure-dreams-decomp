@@ -27,12 +27,13 @@ enum WeadogThrowPhase {
 
 /* Runs Weadog's throw: winds up, throws a projectile in an arc and, once it has landed, spends 32 MP and returns to
  * its action dispatch. */
-void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                     ActorRecord *actor) {
     SignedPair16 direction_vectors[DIRECTION_COUNT];
     s32 state;
     u8 *animations;
     s32 direction_index;
-    ObjectNodeHeader * projectile_node;
+    ObjectNodeHeader *projectile_node;
     SpriteFrameState *spawned_sprite;
     WeadogFlightBody *spawned_work;
     ObjectPosition *spawned_pos;

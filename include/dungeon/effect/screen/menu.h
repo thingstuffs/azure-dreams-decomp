@@ -170,23 +170,32 @@ typedef struct OrbitingColorParticleBody {
 void update_familiar_selection_marker(FamiliarMarkerWork *marker, ObjectPosition *position, SpriteFrameState *sprite);
 void update_wrapped_texture_scroll(WrappedTextureScrollBody *scroll_state);
 s32 is_selectable_menu_target(ActorRecord *actor);
-void create_arcing_sprite_with_trail(ObjectNodeHeader *owner, u16 *launch_flags, SpritePartCommand *sprite_source, SpritePartCommand *tail);
+void create_arcing_sprite_with_trail(ObjectNodeHeader *owner, u16 *launch_flags, SpritePartCommand *sprite_source,
+                                     SpritePartCommand *tail);
 
 extern void *screen_effect_target[];
-s32 draw_linked_five_point_sprites(struct FivePointEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+s32 draw_linked_five_point_sprites(struct FivePointEffectBody *effect, ObjectPosition *position,
+                                   SpriteFrameState *sprite);
 s32 draw_linked_quad_chain(PulsingTileSpriteBody *node_payload, ObjectPosition *position, SpriteFrameState *sprite);
-void draw_projected_quad_with_depth_bias(PulsingTileSpriteBody *unused, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
-s32 draw_shaded_quad_chain(OrbitingColorParticleBody *first_particle, ObjectPosition *position, SpriteFrameState *sprite);
+void draw_projected_quad_with_depth_bias(PulsingTileSpriteBody *unused, ObjectPosition *position,
+                                         SpriteFrameState *sprite, s16 depth_bias);
+s32 draw_shaded_quad_chain(OrbitingColorParticleBody *first_particle, ObjectPosition *position,
+                           SpriteFrameState *sprite);
 
 struct StripScreenPoint;
-void draw_textured_ellipse_segments(struct StripScreenPoint *position, DungeonParameters *parameters, u32 *ordering_entry, s32 blend_mode);
+void draw_textured_ellipse_segments(struct StripScreenPoint *position, DungeonParameters *parameters,
+                                    u32 *ordering_entry, s32 blend_mode);
 void update_blinking_sprite_flash(BlinkingFlashBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void draw_shaded_vertical_quad(OrbitingColorParticleBody *body, ObjectPosition *position, SpriteFrameState *sprite, s32 unused_draw_value);
-void update_orbiting_color_particle(OrbitingColorParticleBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+void draw_shaded_vertical_quad(OrbitingColorParticleBody *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               s32 unused_draw_value);
+void update_orbiting_color_particle(OrbitingColorParticleBody *body, ObjectPosition *position,
+                                    SpriteFrameState *sprite);
 void update_arcing_effect(ArcingEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void attenuate_effect_scale_and_brightness(AttenuatingTrailBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void attenuate_effect_scale_and_brightness(AttenuatingTrailBody *body, ObjectPosition *unused_position,
+                                           SpriteFrameState *sprite);
 void update_item_target_marker(ItemTargetMarkerBody *body, ObjectPosition *position, SpriteFrameState *sprite);
-void update_pulsing_sprite_color(PulsingTileSpriteBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void update_pulsing_sprite_color(PulsingTileSpriteBody *effect, ObjectPosition *unused_position,
+                                 SpriteFrameState *sprite);
 
 #endif

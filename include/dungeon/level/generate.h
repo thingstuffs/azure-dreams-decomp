@@ -122,12 +122,14 @@ void fill_inactive_interior_cells(s16 value);
 s16 generate_floor_layout(void);
 void reset_generation_link_scratch(void);
 s16 search_outward_for_eligible_tile(s16 *facing, s32 origin_x, s32 origin_y, s8 *tiles, u8 *exits, s32 radius,
-                  s32 filter_arg);
+                                     s32 filter_arg);
 s32 has_generation_link_within_pair(s16 room_a, s16 room_b);
 s16 connect_rooms_with_corridor(s16 src_dir, s16 dest_dir, s16 src_idx, s16 dest_idx, s8 *room_marks);
-s32 carve_corridor_and_count_steps(CorridorEndpoint *start, CorridorEndpoint *dest, s16 choose_offsets, s16 *bend_offset_x, s16 *bend_offset_y);
-s16 carve_corridor_toward_destination(CorridorEndpoint *start, CorridorEndpoint *dest, s16 choose_offsets, s16 *bend_offset_x, s16 *bend_offset_y,
-                  Fixed1616 *corridor_height, s32 *height_step);
+s32 carve_corridor_and_count_steps(CorridorEndpoint *start, CorridorEndpoint *dest, s16 choose_offsets,
+                                   s16 *bend_offset_x, s16 *bend_offset_y);
+s16 carve_corridor_toward_destination(CorridorEndpoint *start, CorridorEndpoint *dest, s16 choose_offsets,
+                                      s16 *bend_offset_x, s16 *bend_offset_y, Fixed1616 *corridor_height,
+                                      s32 *height_step);
 s16 choose_unblocked_cardinal_direction(s16 x, s16 y, s16 dir);
 void pick_relative_room_edge_point(s16 side, s16 *out_x, s16 *out_y, DungeonRoom *room);
 s32 is_value_within_inclusive_bounds(s16 value, s32 lower_bound, s16 upper_bound);

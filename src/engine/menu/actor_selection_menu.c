@@ -16,8 +16,8 @@ s32 compare_selection_menu_entry_order(void *left, void *right) {
     ObjectNodeHeader *const *left_entry = left;
     ObjectNodeHeader *const *right_entry = right;
 
-    return menu_entry_display_head(*left_entry)->block->fields.depth
-         - menu_entry_display_head(*right_entry)->block->fields.depth;
+    return menu_entry_display_head(*left_entry)->block->fields.depth -
+           menu_entry_display_head(*right_entry)->block->fields.depth;
 }
 
 /* Sorts and relinks the list entries, then runs the list update hooks. */
@@ -66,8 +66,8 @@ s32 create_animated_selection_menu_entries(AnimatedSelectionMenuBody *menu) {
     for (entry_index = 0; entry_index < menu->count; entry_index++) {
         position = selection_menu_animation_keys[menu->selected_index][entry_index];
         entry = create_menu_entry_object(menu->actors[entry_index], entry_index, 24,
-                               position * 12 - 64,
-                               position * 30 + 512);
+                                         position * 12 - 64,
+                                         position * 30 + 512);
         menu->entries[entry_index] = entry;
         if (entry == NULL) {
             return 0;

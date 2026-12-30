@@ -15,5 +15,7 @@
 
 void refresh_storage_page(StorageOwner *storage) {
     func_800B5020(storage->parts);
-    populate_paged_entries_with_brightness(&storage->parts[ITEM_PART_NAME_BASE], &storage->owner->groups[ITEM_MOVE_MENU_STORAGE], storage->owner->lists[ITEM_MOVE_MENU_STORAGE]);
+    populate_paged_entries_with_brightness(&storage->parts[ITEM_PART_NAME_BASE],
+                                           &storage->owner->groups[ITEM_MOVE_MENU_STORAGE],
+                                           storage->owner->lists[ITEM_MOVE_MENU_STORAGE]);
 }

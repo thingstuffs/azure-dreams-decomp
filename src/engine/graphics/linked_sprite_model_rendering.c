@@ -211,7 +211,8 @@ s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transf
 
                 scratch->uv_v_extent <<= SPRITE_UV_COMPONENT_BITS;
                 scratch->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
-                primitive->tex0.word = scratch->uv_v_start + scratch->uv_u_start + ((current_sprite->clut != 0 ? current_sprite->clut : part->clut) << 16);
+                primitive->tex0.word = scratch->uv_v_start + scratch->uv_u_start +
+                                       ((current_sprite->clut != 0 ? current_sprite->clut : part->clut) << 16);
 
                 primitive->tex1.halves.uv = scratch->uv_v_start + scratch->uv_u_extent;
                 if (current_sprite->tpage_abr != 0) {

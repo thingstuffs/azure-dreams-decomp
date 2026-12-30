@@ -13,7 +13,8 @@
 #include "shared/audio_commands.h"
 
 /* Carries out the player's hop to the next tile, then springs a trap there or gives back control. */
-void update_player_hop_to_tile(PlayerRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_player_hop_to_tile(PlayerRecord *action, ObjectPosition *motion, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     u8 state;
     s32 phase_or_speed;
     state = action->actor.action_phase;

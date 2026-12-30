@@ -38,7 +38,8 @@ static __inline__ void follow_segment_tip(FollowingColorEffect *state, ObjectPos
 }
 
 /* Lead the head of the trail back to the player, start the rings below it and fade each following segment in turn. */
-void update_following_color_blend_effect(FollowingColorEffect *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_following_color_blend_effect(FollowingColorEffect *body, ObjectPosition *position,
+                                         SpriteFrameState *sprite) {
     SVECTOR offset;
     VECTOR delta;
     Vec3s angles_or_target;

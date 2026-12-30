@@ -55,15 +55,17 @@ void update_viper_egg_grab(ActorRecord *entity, ObjectPosition *motion, SpriteFr
         entity->tail.scratch.viper.origin_x = motion->x.w.i;
         entity->tail.scratch.viper.origin_y = motion->y.w.i;
         index = find_floor_item_at_tile_and_height(sprite->tile_x + dir_step_x[direction_or_distance],
-                                   sprite->tile_y + dir_step_y[direction_or_distance], actor->creature.ground_height);
+                                                   sprite->tile_y + dir_step_y[direction_or_distance],
+                                                   actor->creature.ground_height);
         floor_items = dungeon_ground_items;
         floor_item = &floor_items[index];
         if (floor_item->kind == ITEM_KIND_EGG) {
             actor->creature.carried_item = *floor_item;
             tiles = dungeon_ground_item_positions;
             tile = &tiles[index];
-            spawned = create_item_render_object(&NODE_HEADER(entity)->next, floor_item, (tile->x << TILE_SHIFT) | TILE_SIZE / 2,
-                                    (tile->y << TILE_SHIFT) | TILE_SIZE / 2, motion->z.w.i);
+            spawned = create_item_render_object(&NODE_HEADER(entity)->next, floor_item,
+                                                (tile->x << TILE_SHIFT) | TILE_SIZE / 2,
+                                                (tile->y << TILE_SHIFT) | TILE_SIZE / 2, motion->z.w.i);
             if (spawned != NULL) {
                 spawned->update_callback = update_viper_swallowed_egg;
                 body = NODE_BODY(spawned);

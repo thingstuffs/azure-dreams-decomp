@@ -56,14 +56,14 @@ void update_sled_spell(TimedSpellBody *spell, ObjectPosition *position, SpriteFr
         position->z.v = caster_node->position->z.v;
         position->velocity_x.v = dx << 19;
         position->velocity_y.v = dy << 19;
-        caster->creature.target = scan_actor_along_heading(caster, caster_sprite->tile_x,
-            caster_sprite->tile_y, caster->creature.facing, get_spell_range(SPELL_SLED));
+        caster->creature.target = scan_actor_along_heading(caster, caster_sprite->tile_x, caster_sprite->tile_y,
+                                                           caster->creature.facing, get_spell_range(SPELL_SLED));
         if (!caster->creature.target) {
             endpoint.x.w.i = tile_center(caster_sprite->tile_x + dx * get_spell_range(SPELL_SLED));
             /* BUG: The no-target endpoint uses tile_x as the origin for both axes. */
             endpoint.y.w.i = tile_center(caster_sprite->tile_x + dy * get_spell_range(SPELL_SLED));
             endpoint.z.w.i = sample_terrain_surface_height(endpoint.x.w.i, endpoint.y.w.i,
-                                                            caster_node->position->z.w.i - 48);
+                                                           caster_node->position->z.w.i - 48);
             if (endpoint.z.w.i > 0) {
                 endpoint.z.w.i = 0;
             }
@@ -72,7 +72,7 @@ void update_sled_spell(TimedSpellBody *spell, ObjectPosition *position, SpriteFr
                 j = tile_center(caster_sprite->tile_y + dy * distance);
                 /* The target is null here, so the neighbor height check runs. */
                 if (check_enabled_neighbor_height((u16)i, (u16)j, sample_terrain_surface_height(i, j, TERRAIN_FROM_TOP),
-                        caster->creature.facing, caster->creature.target) ||
+                                                  caster->creature.facing, caster->creature.target) ||
                     sample_terrain_surface_height(i, j, caster_node->position->z.w.i - 48) >= TERRAIN_NO_FLOOR) {
                     break;
                 }
@@ -116,7 +116,7 @@ void update_sled_spell(TimedSpellBody *spell, ObjectPosition *position, SpriteFr
                     node->position->x.w.i = tile_origin(caster_sprite->tile_x + i * dx) + TILE_SIZE / 2 + dx * (j << 4);
                     node->position->y.w.i = tile_origin(caster_sprite->tile_y + i * dy) + TILE_SIZE / 2 + dy * (j << 4);
                     node->position->z.w.i = sample_terrain_surface_height(node->position->x.w.i,
-                        node->position->y.w.i,
+                                                                          node->position->y.w.i,
                                                                           caster_node->position->z.w.i - 48);
                     if (node->position->z.w.i >= TERRAIN_NO_FLOOR) {
                         node->position->z.w.i = height;
@@ -209,8 +209,8 @@ void update_sled_spell(TimedSpellBody *spell, ObjectPosition *position, SpriteFr
         }
         if (spell->ticks_left < 0) {
             if (caster->creature.target) {
-                apply_attack_power_and_element_effects(caster->creature.target, 8, spell->effect.variant, ACTOR_ELEMENT_FIRE,
-                                                       caster->creature.facing, caster, 2);
+                apply_attack_power_and_element_effects(caster->creature.target, 8, spell->effect.variant,
+                                                       ACTOR_ELEMENT_FIRE, caster->creature.facing, caster, 2);
             }
             spell->ticks_left = 16;
             spell->effect.phase++;

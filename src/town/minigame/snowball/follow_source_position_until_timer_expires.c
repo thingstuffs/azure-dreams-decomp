@@ -5,7 +5,8 @@
 #include "shared/object_node.h"
 
 /* Keeps the effect at its source's position while its animation runs, and removes it when the timer expires. */
-void follow_source_position_until_timer_expires(SceneEffectCopyObject *effect, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void follow_source_position_until_timer_expires(SceneEffectCopyObject *effect, ObjectPosition *position,
+                                                struct SpriteFrameState *sprite) {
     ObjectPosition *source_record;
 
     advance_sprite_animation_and_textures(sprite);

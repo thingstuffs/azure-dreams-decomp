@@ -27,7 +27,8 @@
 
 /* Picks up the item under the player, or only names it. With no item but a pending trap it starts the trap and
  * returns 0; otherwise it returns 1. */
-s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *stats_actor) {
+s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite,
+                        ActorRecord *stats_actor) {
     GameWork *game_work;
     s16 ground_index;
     char *text_cursor;
@@ -53,7 +54,8 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
     s32 item_kind;
 
     game_work = &g_game_work;
-    ground_index = find_floor_item_at_tile_and_height(sprite->tile_x, sprite->tile_y, stats_actor->creature.ground_height);
+    ground_index =
+        find_floor_item_at_tile_and_height(sprite->tile_x, sprite->tile_y, stats_actor->creature.ground_height);
     if (ground_index < 0) {
         if (player->trap_index < 0) {
             return 1;
@@ -64,8 +66,11 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
     message_start = get_unused_text_buffer();
     text_cursor = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start);
     if (held_item_record.kind != ITEM_KIND_NONE) {
-        clear_byte_and_advance(expand_text_control_codes(dungeon_ground_item_underfoot_message_suffix, append_item_name_with_value(&dungeon_ground_items[ground_index], expand_text_control_codes(dungeon_ground_item_you_are_on_first_lead_message,
-            text_cursor))));
+        clear_byte_and_advance(expand_text_control_codes(
+            dungeon_ground_item_underfoot_message_suffix,
+            append_item_name_with_value(
+                &dungeon_ground_items[ground_index],
+                expand_text_control_codes(dungeon_ground_item_you_are_on_first_lead_message, text_cursor))));
         display_text_with_fullwidth_adjustment(message_start);
         return 1;
     }
@@ -74,8 +79,11 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
     if ((GAME_STATE->log.head.flags & LOG_PLAYBACK) == 0) {
         if ((game_work->controller.held & PAD_CIRCLE) != 0) {
             append_packed_action_record(stats_actor, LOG_ACTION_LEAVE_ITEM, 0, 0);
-            clear_byte_and_advance(expand_text_control_codes(dungeon_ground_item_underfoot_message_suffix, append_item_name_with_value(&dungeon_ground_items[ground_index], expand_text_control_codes(dungeon_ground_item_you_are_on_second_lead_message,
-                text_cursor))));
+            clear_byte_and_advance(expand_text_control_codes(
+                dungeon_ground_item_underfoot_message_suffix,
+                append_item_name_with_value(
+                    &dungeon_ground_items[ground_index],
+                    expand_text_control_codes(dungeon_ground_item_you_are_on_second_lead_message, text_cursor))));
             display_text_with_fullwidth_adjustment(message_start);
             return 1;
         }
@@ -90,8 +98,9 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
     }
     ground_items = dungeon_ground_items;
     ground_item = &ground_items[ground_index];
-    if ((ground_item->kind == ITEM_KIND_COIN) || ((ground_item->kind == ITEM_KIND_GOODS) && (ground_item->subtype == ITEM_BLUE_COLLAR))
-        || ((ground_item->kind == ITEM_KIND_EGG) && (ground_item->subtype == MONSTER_HIKEWNE))) {
+    if ((ground_item->kind == ITEM_KIND_COIN) ||
+        ((ground_item->kind == ITEM_KIND_GOODS) && (ground_item->subtype == ITEM_BLUE_COLLAR)) ||
+        ((ground_item->kind == ITEM_KIND_EGG) && (ground_item->subtype == MONSTER_HIKEWNE))) {
         named_item = &dungeon_ground_items[ground_index];
         text_cursor = append_item_name_with_value(named_item, text_cursor);
         if (named_item->kind == ITEM_KIND_COIN) {
@@ -104,8 +113,12 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
         special_item = &special_floor_base[ground_index];
         item_kind = special_item->kind;
         if (item_kind == ITEM_KIND_GOODS) {
-            text_cursor = expand_text_control_codes(dungeon_ground_item_two_familiars_second_line_message, write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, expand_text_control_codes(dungeon_ground_item_two_familiars_first_line_message, write_text_byte_and_advance(SCRIPT_OP_NEW_LINE,
-                text_cursor))));
+            text_cursor = expand_text_control_codes(
+                dungeon_ground_item_two_familiars_second_line_message,
+                write_text_byte_and_advance(
+                    SCRIPT_OP_NEW_LINE,
+                    expand_text_control_codes(dungeon_ground_item_two_familiars_first_line_message,
+                                              write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, text_cursor))));
             player->familiar_slot_state[COLLAR_SLOT_BLUE] = COLLAR_AVAILABLE;
             if (GAME_STATE->familiar_direction[COLLAR_SLOT_RED] != 3) {
                 GAME_STATE->familiar_direction[COLLAR_SLOT_BLUE] = 3;
@@ -126,18 +139,27 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
         *(u32 *)pickup_slot = *(u32 *)consumed_item;
         consumed_item->subtype = 0;
         consumed_item->kind = ITEM_KIND_NONE;
-        update_map_cell_flags_with_item_limit(dungeon_ground_item_positions[consumed_index].x, dungeon_ground_item_positions[consumed_index].y, TILE_HAS_ITEM);
+        update_map_cell_flags_with_item_limit(dungeon_ground_item_positions[consumed_index].x,
+                                              dungeon_ground_item_positions[consumed_index].y, TILE_HAS_ITEM);
         player->action_item = pickup_slot;
     } else {
         item_index = free_item_index;
         list_index = free_list_index;
         if ((item_index < 0) || (list_index < 0)) {
-            text_cursor = expand_text_control_codes(dungeon_ground_item_underfoot_message_suffix, append_item_name_with_value(&dungeon_ground_items[ground_index], expand_text_control_codes(dungeon_ground_item_you_are_on_third_lead_message,
-                write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, expand_text_control_codes(dungeon_ground_item_bag_full_message, text_cursor)))));
+            text_cursor = expand_text_control_codes(
+                dungeon_ground_item_underfoot_message_suffix,
+                append_item_name_with_value(
+                    &dungeon_ground_items[ground_index],
+                    expand_text_control_codes(
+                        dungeon_ground_item_you_are_on_third_lead_message,
+                        write_text_byte_and_advance(
+                            SCRIPT_OP_NEW_LINE,
+                            expand_text_control_codes(dungeon_ground_item_bag_full_message, text_cursor)))));
         } else {
             pickup_index = ground_index;
             floor_source = &dungeon_ground_items[pickup_index];
-            text_cursor = expand_text_control_codes(dungeon_ground_item_obtained_second_tail_message, append_item_name_with_value(floor_source, text_cursor));
+            text_cursor = expand_text_control_codes(dungeon_ground_item_obtained_second_tail_message,
+                                                    append_item_name_with_value(floor_source, text_cursor));
             inventory_slot = &GAME_STATE->items[item_index];
             /* BYTES: Copy the four item bytes with a single word transfer. */
             *(u32 *)inventory_slot = *(u32 *)floor_source;
@@ -145,7 +167,8 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
             player->actor.action_work.player.input_flags |= PLAYER_PICKUP_DUE;
             floor_source->subtype = 0;
             floor_source->kind = ITEM_KIND_NONE;
-            update_map_cell_flags_with_item_limit(dungeon_ground_item_positions[pickup_index].x, dungeon_ground_item_positions[pickup_index].y, TILE_HAS_ITEM);
+            update_map_cell_flags_with_item_limit(dungeon_ground_item_positions[pickup_index].x,
+                                                  dungeon_ground_item_positions[pickup_index].y, TILE_HAS_ITEM);
             player->action_item = inventory_slot;
         }
     }

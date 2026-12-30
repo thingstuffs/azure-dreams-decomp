@@ -18,7 +18,7 @@ void draw_monster_map_markers(void) {
         if ((s8)node->creature.species > MONSTER_PLAYER) {
             sprite = NODE_HEADER(node)->sprite;
             create_map_marker(sprite->tile_x, sprite->tile_y, 0x202080, FLOOR_MONSTERS_VISIBLE,
-                          marker_index++);
+                              marker_index++);
         }
     }
 }

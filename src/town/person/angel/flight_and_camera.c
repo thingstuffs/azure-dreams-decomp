@@ -14,8 +14,9 @@
 void init_angel_person(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     ObjectPosition *shared_position;
 
-    register_object_slot_with_tables(object, TOWN_PERSON_ANGEL, camera_chase_state_handlers, camera_chase_script_action_handlers,
-                  camera_chase_animation_lists, &camera_chase_descriptor);
+    register_object_slot_with_tables(object, TOWN_PERSON_ANGEL, camera_chase_state_handlers,
+                                     camera_chase_script_action_handlers, camera_chase_animation_lists,
+                                     &camera_chase_descriptor);
     position->z.v = WORLD_UNITS(-128);
     object->descriptor->entries[1] = camera_chase_heading_entries;
     NODE_HEADER(object)->update_callback = &set_camera_chase_data;
@@ -51,7 +52,8 @@ void set_camera_chase_data(TownObjectRecord *object, ObjectPosition *position, S
 }
 
 /* Clears the motion ID of the person's slot, then runs reset_person_animation_and_script_handler. */
-void clear_slot_flag_and_update(TownObjectRecord *obj, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
+void clear_slot_flag_and_update(TownObjectRecord *obj, struct ObjectPosition *position,
+                                struct SpriteFrameState *sprite) {
     object_index_slots[obj->slot].motion_id = 0;
     reset_person_animation_and_script_handler(obj, position, sprite);
 }

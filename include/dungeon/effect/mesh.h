@@ -56,7 +56,8 @@ typedef struct TerrainSeekingColoredPointBody {
     s32 z_velocity;
 } TerrainSeekingColoredPointBody;
 void update_colored_point_toward_terrain(TerrainSeekingColoredPointBody *point, ObjectPosition *position);
-s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *render_data, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *render_data,
+                                            struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 /* Projectile callback work at node +0x20. The +0x98 sprite template is
  * installed in sprite->source and its +8 byte is alternated during impact. */
 typedef struct ProjectileEffect {
@@ -180,14 +181,19 @@ typedef struct ParticleState {
 
 /* Callback entry points. */
 struct CentralChildEffectState;
-s32 draw_linked_sprite_parts_as_quads(struct CentralChildEffectState *payload, ObjectPosition *position, SpriteFrameState *sprite);
+s32 draw_linked_sprite_parts_as_quads(struct CentralChildEffectState *payload, ObjectPosition *position,
+                                      SpriteFrameState *sprite);
 struct PointRecord;
-s32 queue_projected_points_with_additive_blend(struct PointRecord *point, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
-void build_visible_tile_quads(TileCoordinateRecord *tiles, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-void update_owner_linked_sprite_effect(OwnerLinkedSpriteEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
+s32 queue_projected_points_with_additive_blend(struct PointRecord *point, struct ObjectPosition *position,
+                                               struct SpriteFrameState *unused_sprite);
+void build_visible_tile_quads(TileCoordinateRecord *tiles, struct ObjectPosition *unused_position,
+                              struct SpriteFrameState *unused_sprite);
+void update_owner_linked_sprite_effect(OwnerLinkedSpriteEffectBody *body, ObjectPosition *unused_position,
+                                       SpriteFrameState *sprite);
 
 /* Functions and data declared for other files. */
-void transform_sprite_parts_to_quads(struct CentralChildEffectState *callback_body, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
+void transform_sprite_parts_to_quads(struct CentralChildEffectState *callback_body, ObjectPosition *position,
+                                     SpriteFrameState *sprite, s16 depth_bias);
 void draw_map_cell_mesh(void);
 
 #include "shared/dungeon_effect_views.h"
@@ -236,7 +242,8 @@ typedef struct FivePointOrbitBody {
     u8 blue;
 } FivePointOrbitBody;
 
-void *create_five_point_orbit_effect(struct ApproachingImpactSpellBody *owner, ObjectPosition *origin, s16 ground_height);
+void *create_five_point_orbit_effect(struct ApproachingImpactSpellBody *owner, ObjectPosition *origin,
+                                     s16 ground_height);
 
 /* Full-screen fade keeps its owning spell active until the countdown ends. */
 typedef struct ScreenOverlayFadeBody {

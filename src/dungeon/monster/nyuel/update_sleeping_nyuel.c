@@ -45,9 +45,8 @@ void update_sleeping_nyuel(ActorRecord *body, ObjectPosition *position, SpriteFr
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x40;
         facing_frames = sprite->frameTable;
         select_sprite_entry(sprite,
-            facing_frames[
-                VIEW_DIRECTION(actor->creature.facing)],
-            0);
+                            facing_frames[VIEW_DIRECTION(actor->creature.facing)],
+                            0);
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->action_phase++;
@@ -104,7 +103,7 @@ void update_sleeping_nyuel(ActorRecord *body, ObjectPosition *position, SpriteFr
                 previous_node = primary_actor->creature.previous_actor_header;
                 previous_actor = NODE_BODY(previous_node);
                 if (move_actor_after_in_turn_order(actor,
-                        previous_actor) != 0) {
+                                                   previous_actor) != 0) {
                     return;
                 }
             }

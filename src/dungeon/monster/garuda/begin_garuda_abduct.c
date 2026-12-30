@@ -13,7 +13,8 @@
 #include "dungeon/data.h"
 
 /* Starts to abduct the actor ahead once no activity is pending, and shows the message that says so. */
-void begin_garuda_abduct(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_garuda_abduct(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                         ActorRecord *actor) {
     u8 *text;
     u8 *text_end;
 
@@ -33,7 +34,7 @@ void begin_garuda_abduct(ActorRecord *body, ObjectPosition *unused_position, Spr
         clear_byte_and_advance(expand_text_control_codes(
             garuda_away_text,
             append_entity_display_text(body->tail.scratch.garuda.target,
-                expand_text_control_codes(garuda_took_text, text_end))));
+                                       expand_text_control_codes(garuda_took_text, text_end))));
         display_text_with_fullwidth_adjustment(text);
     }
 }

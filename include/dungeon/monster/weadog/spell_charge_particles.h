@@ -37,6 +37,7 @@ typedef struct SteeringEffectWork {
 } SteeringEffectWork;
 
 void steer_effect_toward_target(SteeringEffectWork *motion, ObjectPosition *position, struct SpriteFrameState *sprite);
-void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosition *position,
+                                         struct SpriteFrameState *sprite);
 
 #endif

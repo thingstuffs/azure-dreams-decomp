@@ -7,7 +7,8 @@
 
 /* Copies the owner's sprite and position into a tracked directional display with a view-dependent depth
  * offset. */
-void create_owner_linked_directional_object(ActorRecord *owner_data, ObjectPosition *source_position, SpriteFrameState *source_sprite) {
+void create_owner_linked_directional_object(ActorRecord *owner_data, ObjectPosition *source_position,
+                                            SpriteFrameState *source_sprite) {
     ObjectNodeHeader *object;
     OwnerFacingEffectBody *body;
     SpriteFrameState *sprite;

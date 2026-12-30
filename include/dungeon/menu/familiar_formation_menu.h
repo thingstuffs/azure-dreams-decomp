@@ -129,8 +129,10 @@ typedef struct {
 
 ObjectNodeHeader *create_selection_blink_sprite(Objects *owner);
 void update_familiar_formation_menu(Objects *menu, ObjectPosition *position, SpriteFrameState *sprite);
-void update_directional_object_fade(DirectionalPreview *preview_arg, ObjectPosition *position, SpriteFrameState *sprite);
-void update_preview_monster_fade(SelectionPreview *preview_arg, ObjectPosition *position_arg, SpriteFrameState *sprite_arg);
+void update_directional_object_fade(DirectionalPreview *preview_arg, ObjectPosition *position,
+                                    SpriteFrameState *sprite);
+void update_preview_monster_fade(SelectionPreview *preview_arg, ObjectPosition *position_arg,
+                                 SpriteFrameState *sprite_arg);
 void update_selection_menu_controller(SelectionController *controller);
 /* Work shared by the fade controller and its four-quadrant draw callback. */
 typedef struct MenuFadeRect {
@@ -144,9 +146,11 @@ typedef struct MenuFadeRect {
 } MenuFadeRect;
 
 void update_selection_menu_shade(MenuFadeRect *effect, ObjectPosition *position);
-s32 draw_three_by_three_terrain_grid(Objects *formation_menu, struct ObjectPosition *position, struct LitMeshSprite *mesh);
+s32 draw_three_by_three_terrain_grid(Objects *formation_menu, struct ObjectPosition *position,
+                                     struct LitMeshSprite *mesh);
 void draw_camera_facing_sprite(ObjectPosition *position, SpriteFrameState *sprite, s16 world_z, s32 depth_bias);
-s32 queue_four_shaded_quadrants(MenuFadeRect *rect, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+s32 queue_four_shaded_quadrants(MenuFadeRect *rect, struct ObjectPosition *position,
+                                struct SpriteFrameState *unused_sprite);
 
 #include "engine/graphics/sprite_animation.h"
 #include "shared/sprite_source.h"

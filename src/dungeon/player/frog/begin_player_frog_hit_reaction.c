@@ -10,7 +10,8 @@
 
 /* Start the frog player's hit animation for the current facing. One time in four, clear the confusion, sleep and
  * paralysis flags. */
-void begin_player_frog_hit_reaction(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_player_frog_hit_reaction(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                    ActorRecord *actor) {
         /* The table is held in a local to match the original. */
     SpriteSourceEntry **table;
     body->action_id = PLAYER_STATE_FROG_HIT;
@@ -22,5 +23,5 @@ void begin_player_frog_hit_reaction(ActorRecord *body, ObjectPosition *unused_po
     table = player_frog_jump_direction_frames;
     sprite->frameTable = table;
     select_record_entry_and_value(sprite,
-        table[VIEW_DIRECTION(actor->creature.facing)], 0);
+                                  table[VIEW_DIRECTION(actor->creature.facing)], 0);
 }

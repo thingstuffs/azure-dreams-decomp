@@ -100,12 +100,12 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *position
                 render_data = particle->sprite;
                 particle->update_callback = trail_update;
                 particle->position->x.w.i = position->x.w.i +
-                                                 (rand() & 0x1ff) - 256;
+                                            (rand() & 0x1ff) - 256;
                 particle->position->y.w.i = position->y.w.i +
-                                                 (rand() & 0x1ff) - 256;
+                                            (rand() & 0x1ff) - 256;
                 trail_body = NODE_BODY(particle);
                 particle->position->z.w.i = position->z.w.i +
-                                                  (rand() & 0xf) - 8;
+                                            (rand() & 0xf) - 8;
                 trail_body->motion.target_x = position->x.v;
                 trail_body->motion.target_y = position->y.v;
                 trail_body->motion.target_z = position->z.v;
@@ -133,8 +133,7 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *position
 
     mode = effect->spell.phase;
     switch (mode) {
-    case AIMED_PARALYSIS_WAIT_RELEASE:
-    {
+    case AIMED_PARALYSIS_WAIT_RELEASE: {
         void *target;
         s32 delta_x;
         s32 tile_y_gap_or_target_coord;
@@ -144,8 +143,8 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *position
                 offset.vx = offset.vy = 0;
                 offset.vz = (caster_sprite->flags & SPRITE_OFFSCREEN) ? -48 : 0;
             }
-            target = scan_actor_along_heading(actor, caster_sprite->tile_x, caster_sprite->tile_y, actor->creature.facing,
-                                   get_spell_range(SPELL_LOBIND));
+            target = scan_actor_along_heading(actor, caster_sprite->tile_x, caster_sprite->tile_y,
+                                              actor->creature.facing, get_spell_range(SPELL_LOBIND));
             actor->creature.target = target;
             if (target == NULL) {
                 actor->creature.target_tile_x = caster_sprite->tile_x;
@@ -196,7 +195,8 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *position
             position->velocity_y.v = velocity_y << 16;
             sample_x = tile_origin(actor->creature.target_tile_x);
             sample_y = tile_origin(actor->creature.target_tile_y);
-            index_tiles_or_target_coord = sample_terrain_surface_height(sample_x, sample_y, actor_header->position->z.w.i - 48) - 192;
+            index_tiles_or_target_coord =
+                sample_terrain_surface_height(sample_x, sample_y, actor_header->position->z.w.i - 48) - 192;
             position->velocity_z.v = ((index_tiles_or_target_coord - position->z.w.i) / effect->ticks_left) << 16;
             effect->frame = 0;
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
@@ -223,13 +223,13 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *position
         }
         break;
 
-    case AIMED_PARALYSIS_ARRIVE:
-    {
+    case AIMED_PARALYSIS_ARRIVE: {
         u16 frame_counter = effect->frame + 1;
         effect->frame = frame_counter;
         if (effect->ticks_left == mode) {
             if (actor->creature.target != NULL) {
-                particle = alloc_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
+                particle =
+                    alloc_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (particle != NULL) {
                     s32 coordinate;
 
@@ -268,7 +268,8 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *position
 
     case AIMED_PARALYSIS_HIT:
         select_target_sprite_scale(actor->creature.target, effect->ticks_left);
-        if (effect->ticks_left == 6 && try_reflect_spell_with_mirror(actor->creature.target, ACTOR_ELEMENT_WIND, actor) == 0 &&
+        if (effect->ticks_left == 6 &&
+            try_reflect_spell_with_mirror(actor->creature.target, ACTOR_ELEMENT_WIND, actor) == 0 &&
             actor->creature.target != NULL) {
             try_apply_paralysis_effect(actor->creature.target,
                                        current_spell_effect_variant == SPELL_VARIANT_MAGIC_BALL ? 255 : 16, 4);
@@ -279,8 +280,7 @@ void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *position
         effect->spell.phase = AIMED_PARALYSIS_WAIT_PARTS;
         return;
 
-    case AIMED_PARALYSIS_WAIT_PARTS:
-    {
+    case AIMED_PARALYSIS_WAIT_PARTS: {
         s32 effect_flags;
         effect_flags = effect->child_flags;
         if ((effect_flags & SPELL_PART_ALIVE) != 0) {

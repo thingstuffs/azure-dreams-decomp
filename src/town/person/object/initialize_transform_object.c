@@ -7,7 +7,8 @@
 #include "town/data.h"
 
 /* Use the variant as the slot, select the callback by state index and install retire_person_or_run_state_callback. */
-void init_transform_object(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
+void init_transform_object(TownObjectRecord *object, ObjectPosition *unused_position,
+                           struct SpriteFrameState *unused_sprite) {
     NODE_HEADER(object)->update_callback = retire_person_or_run_state_callback;
     object->slot = object->variant;
     object->state_callback = transform_object_state_callbacks[((u8)(object->state_index))];

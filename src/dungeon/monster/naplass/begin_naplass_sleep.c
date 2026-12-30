@@ -16,7 +16,8 @@
 #include "dungeon/actor/state_ids.h"
 
 /* Naplass goes to sleep on purpose, for 4 turns, once no activity is pending. */
-void begin_naplass_sleep(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_naplass_sleep(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                         ActorRecord *actor) {
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (has_pending_dungeon_activity(actor) == 0)) {
         body->action_id = ACTOR_STATE_ASLEEP;

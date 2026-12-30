@@ -22,7 +22,8 @@ struct ObjectPosition;
 
 /* Starts U-Boat's spell once it has the action slot, or joins the player's attack when allowed; shows the facing
  * frames, if given, and counts the action as pending. */
-void begin_u_boat_spell_or_join_attack(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *action_sprite, u8 *frame_table, ActorActionHandler fallback_handler) {
+void begin_u_boat_spell_or_join_attack(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *action_sprite,
+                                       u8 *frame_table, ActorActionHandler fallback_handler) {
     ActorRecord *self;
     ActorRecord *player;
     SpellDefinition *spell_table;
@@ -39,15 +40,16 @@ void begin_u_boat_spell_or_join_attack(ActorRecord *entity, ObjectPosition *posi
     self = entity;
     self->creature.movement_queue_state &= PATH_LENGTH_MASK;
 
-    if ((self->creature.state_flags & ACTOR_PLAYER_SIDE) && (((s16)self->creature.action_flags & ACTOR_ACTION_CODE_MASK) >= TURN_ACTION_COMBINED_1)) {
+    if ((self->creature.state_flags & ACTOR_PLAYER_SIDE) &&
+        (((s16)self->creature.action_flags & ACTOR_ACTION_CODE_MASK) >= TURN_ACTION_COMBINED_1)) {
         combined = 1;
         if ((unsigned short)dungeon_player_actor->actor.action_data.halves.high == 2) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
 
         player = &dungeon_player_actor->actor;
-        if ((player->action_state_flags & PLAYER_ATTACK_JOINABLE) && !(player->action_state_flags & PLAYER_ATTACK_JOINED) &&
-            (u16)player->action_data.halves.high != combined) {
+        if ((player->action_state_flags & PLAYER_ATTACK_JOINABLE) &&
+            !(player->action_state_flags & PLAYER_ATTACK_JOINED) && (u16)player->action_data.halves.high != combined) {
             player->action_data.halves.high = combined;
             player->action_state_flags |= PLAYER_ATTACK_JOINED;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -91,10 +93,10 @@ void begin_u_boat_spell_or_join_attack(ActorRecord *entity, ObjectPosition *posi
             if (spell_def->aim == SPELL_AIM_TARGET) {
                 self->creature.target =
                     scan_actor_along_heading(self,
-                                  action_sprite->tile_x,
-                                  action_sprite->tile_y,
-                                  self->creature.facing,
-                                  spell_def->range);
+                                             action_sprite->tile_x,
+                                             action_sprite->tile_y,
+                                             self->creature.facing,
+                                             spell_def->range);
             }
         }
         entity->action_id = ACTOR_STATE_SPELL;
@@ -107,10 +109,10 @@ void begin_u_boat_spell_or_join_attack(ActorRecord *entity, ObjectPosition *posi
 
     if (frame_table != NULL) {
         action_sprite->frameTable = frame_table;
-        view_direction = (g_game_work.view.camera_rotation.parts.viewAngle + self->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        view_direction = (g_game_work.view.camera_rotation.parts.viewAngle + self->creature.facing + ANGLE_STEP / 2) >>
+                         DIRECTION_SHIFT;
         select_sprite_entry(action_sprite, frame_table[view_direction & DIRECTION_MASK], 0);
     }
 
     g_dungeon_status.activity_counts.parts.pending_action_count++;
-
 }

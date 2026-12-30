@@ -11,7 +11,7 @@ enum {
 /* Ashra starts its three-tick release hold on a step to frame 14, a loop,
  * animation end or an offscreen update. */
 void update_ashra_spell_cast(ActorRecord *body, ObjectPosition *position,
-                                 SpriteFrameState *sprite, ActorRecord *actor) {
+                             SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {

@@ -20,7 +20,8 @@ void card_boot_format_occupied_slot_window(CardSlotWindow *window) {
     entry->draw_commands = &card_boot_occupied_slot_display_payload;
 
     entry = window->pointers[BOOT_SLOT_TITLE];
-    entry->draw_commands = decode_fullwidth_text(window->title_glyphs, card_save_slot_metadata[window->slot_index].title, GLYPH_LABEL_STYLE);
+    entry->draw_commands = decode_fullwidth_text(window->title_glyphs,
+                                                 card_save_slot_metadata[window->slot_index].title, GLYPH_LABEL_STYLE);
     entry->block->fields.x = 240;
     entry->block->fields.y = 145;
 

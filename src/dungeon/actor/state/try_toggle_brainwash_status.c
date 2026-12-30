@@ -53,7 +53,8 @@ u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target) {
                     text_cursor = get_unused_text_buffer();
                     message_start = text_cursor;
                     text_cursor = expand_text_control_codes(brainwash_player_side_prefix_text, text_cursor);
-                    clear_byte_and_advance(expand_text_control_codes(brainwash_period, append_entity_display_text(target, text_cursor)));
+                    clear_byte_and_advance(
+                        expand_text_control_codes(brainwash_period, append_entity_display_text(target, text_cursor)));
                     display_text_with_fullwidth_adjustment(message_start);
                 }
             }

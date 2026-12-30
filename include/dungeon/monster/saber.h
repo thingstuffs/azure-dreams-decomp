@@ -47,20 +47,26 @@ extern u8 saber_sleep_direction_frames[];
 
 void update_saber_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void wait_monster_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void wait_monster_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor);
 
-void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                  ActorRecord *actor);
 void update_saber_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_saber_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_saber_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor);
 
-void walk_monster_to_tile_and_reset_height(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_arg);
+void walk_monster_to_tile_and_reset_height(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite,
+                                           ActorRecord *actor_arg);
 
-void begin_monster_hop_to_tile_from_ground(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_monster_hop_to_tile_from_ground(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                           ActorRecord *actor);
 
 void strike_actors_and_obstacles_on_tile(ActorRecord *actor, s32 target_x, s32 target_y, s32 target_height);
 
-void begin_monster_special_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_monster_special_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                  ActorRecord *actor);
 
 extern u8 saber_hop_start_frames[8];
 
@@ -74,7 +80,8 @@ extern ActorActionHandler saber_callbacks[];
 
 struct ActorRecord *spawn_saber(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void prepare_attack_on_actors_on_tile(ActorRecord *cursor, s32 tile_x, s32 tile_y, s16 target_height);
-void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                      ActorRecord *actor);
 
 struct ActorRecord;
 struct ObjectPosition;
@@ -96,10 +103,12 @@ typedef struct {
     s32 acceleration[3];
 } FadingApproachEffectBody;
 
-void update_timed_effect_depth_against_owner(SpellCastEffectBody *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_timed_effect_depth_against_owner(SpellCastEffectBody *body, struct ObjectPosition *position,
+                                             struct SpriteFrameState *sprite);
 
 #include "shared/object_node.h"
-void create_returning_sprite_effect(ObjectNodeHeader *origin, s16 effect_id, s32 color, s16 duration, s16 offset_x, s16 offset_y, s16 offset_z);
+void create_returning_sprite_effect(ObjectNodeHeader *origin, s16 effect_id, s32 color, s16 duration, s16 offset_x,
+                                    s16 offset_y, s16 offset_z);
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 #define SABER_STATE_BREAK_OBSTACLES 0x17 /* strong attack on the tile ahead, also breaks walls and rocks */
 

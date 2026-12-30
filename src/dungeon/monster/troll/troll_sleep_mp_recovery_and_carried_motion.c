@@ -16,7 +16,8 @@
 #include "dungeon/actor/awareness.h"
 
 /* Runs Troll's sleep and waking with the frames of its weapon. */
-void update_sleeping_troll(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_in) {
+void update_sleeping_troll(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                           ActorRecord *actor_in) {
     u8 *next_anim_table;
     u8 *old_anim_table;
     ActorRecord *actor;
@@ -81,7 +82,8 @@ void update_sleeping_troll(ActorRecord *body, ObjectPosition *position, SpriteFr
                 break;
             case ITEM_HAMMER:
                 sprite->frameTable = troll_sword_wake_direction_frames + 8;
-                select_sprite_entry(sprite, troll_sword_wake_direction_frames[VIEW_DIRECTION(actor->creature.facing) + 8], 0);
+                select_sprite_entry(sprite,
+                                    troll_sword_wake_direction_frames[VIEW_DIRECTION(actor->creature.facing) + 8], 0);
                 break;
             case ITEM_BOW_GUN:
                 SELECT_VIEW_FRAMES(sprite, troll_bow_gun_wake_direction_frames, actor->creature.facing);
@@ -118,7 +120,8 @@ void update_sleeping_troll(ActorRecord *body, ObjectPosition *position, SpriteFr
                 return;
             }
             if (has_pending_actor_or_turn_action(actor) != 0) {
-                if (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(
+                        actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
@@ -128,7 +131,8 @@ void update_sleeping_troll(ActorRecord *body, ObjectPosition *position, SpriteFr
                 SpriteFrameState *player_sprite;
                 player_sprite = &reference_tile_object;
                 room_index = sprite->room_index;
-                if ((room_index == player_sprite->room_index && room_index >= 0) || get_tile_chebyshev_distance(player_sprite, sprite) < WAKE_RANGE_TILES) {
+                if ((room_index == player_sprite->room_index && room_index >= 0) ||
+                    get_tile_chebyshev_distance(player_sprite, sprite) < WAKE_RANGE_TILES) {
                     if (!(generate_random_value() & SLEEP_WAKE_ROLL_MASK)) {
                         end_actor_status_effects(actor, STATUS_SLEEP);
                     }
@@ -171,7 +175,6 @@ void update_sleeping_troll(ActorRecord *body, ObjectPosition *position, SpriteFr
     default:
         return;
     }
-
 }
 
 /* Keeps Troll in the frames for its weapon while its MP is zero, handling damage, pushes, lifts and turns; then
@@ -262,8 +265,8 @@ void wait_troll_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteF
                 return;
             }
             if (has_pending_actor_or_turn_action(actor) != 0) {
-                if (move_actor_after_in_turn_order(actor,
-                        NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(
+                        actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
@@ -368,7 +371,9 @@ void update_carried_troll(ActorRecord *body, ObjectPosition *position, SpriteFra
             return;
         }
         sprite->frameTable = troll_sword_move_direction_frames;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        direction_index =
+            (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+            DIRECTION_SHIFT;
         select_sprite_entry(sprite, troll_sword_move_direction_frames[direction_index & DIRECTION_MASK], 0);
         return;
     case ITEM_HAMMER:
@@ -377,7 +382,9 @@ void update_carried_troll(ActorRecord *body, ObjectPosition *position, SpriteFra
             return;
         }
         sprite->frameTable = troll_hammer_move_direction_frames;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        direction_index =
+            (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+            DIRECTION_SHIFT;
         select_sprite_entry(sprite, troll_hammer_move_direction_frames[direction_index & DIRECTION_MASK], 0);
         return;
     case ITEM_BOW_GUN:
@@ -386,11 +393,12 @@ void update_carried_troll(ActorRecord *body, ObjectPosition *position, SpriteFra
             return;
         }
         sprite->frameTable = troll_bow_gun_move_direction_frames;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        direction_index =
+            (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+            DIRECTION_SHIFT;
         select_sprite_entry(sprite, troll_bow_gun_move_direction_frames[direction_index & DIRECTION_MASK], 0);
         return;
     default:
         return;
     }
-
 }

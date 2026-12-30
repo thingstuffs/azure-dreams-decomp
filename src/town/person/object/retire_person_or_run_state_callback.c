@@ -10,7 +10,8 @@
 typedef void (*Callback)(TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
 
 /* Removes the person once its spawn flag or the window rules it out; otherwise runs its state handler. */
-void retire_person_or_run_state_callback(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void retire_person_or_run_state_callback(TownObjectRecord *object, ObjectPosition *position,
+                                         struct SpriteFrameState *sprite) {
     TownSpawnEntry *spawn_entry;
 
     if (classify_object_by_spawn_flags_and_window(object, position) != TOWN_BOUNDS_KEEP) {

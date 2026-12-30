@@ -16,7 +16,8 @@ enum {
 };
 
 /* Update the effect's color, rotation, growth, motion, and phase transitions. */
-void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, struct ObjectPosition *position, SpriteFrameState *sprite) {
+void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, struct ObjectPosition *position,
+                                        SpriteFrameState *sprite) {
     s16 scale;
     s32 color_bits;
     s16 color_cycle;
@@ -70,7 +71,8 @@ void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, struct 
         if (effect->elapsed_ticks < effect->duration) {
             return;
         }
-        effect->elapsed_ticks = 0; effect->phase++;
+        effect->elapsed_ticks = 0;
+        effect->phase++;
         return;
     case COLOR_BURST_PAUSE:
         if (effect->elapsed_ticks < 12) {
@@ -93,7 +95,8 @@ void animate_color_cycling_sprite_burst(ColorCyclingBurstEffect *effect, struct 
         if (effect->elapsed_ticks < 33) {
             return;
         }
-        effect->elapsed_ticks = 0; effect->phase++;
+        effect->elapsed_ticks = 0;
+        effect->phase++;
         return;
     case COLOR_BURST_FINISH_ANIMATION:
         if (sprite->flags & SPRITE_ANIM_DONE) {

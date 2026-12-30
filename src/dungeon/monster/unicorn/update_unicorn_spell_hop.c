@@ -22,7 +22,7 @@ enum {
 
 /* Unicorn skips the rise offscreen, but still goes through recovery. */
 void update_unicorn_spell_cast(ActorRecord *body, ObjectPosition *position,
-                              SpriteFrameState *sprite, ActorRecord *actor) {
+                               SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {
@@ -38,7 +38,7 @@ void update_unicorn_spell_cast(ActorRecord *body, ObjectPosition *position,
 
         spend_empty_spell_turn(position, sprite, actor);
         return_from_empty_spell(body, actor,
-            dispatch_monster_actions_without_special_wait_on_level_up);
+                                dispatch_monster_actions_without_special_wait_on_level_up);
         return;
     }
 
@@ -111,7 +111,7 @@ void update_unicorn_spell_cast(ActorRecord *body, ObjectPosition *position,
             return;
         }
         finish_turn_spending_if_left(body, sprite, actor,
-            dispatch_monster_actions_without_special_wait_on_level_up);
+                                     dispatch_monster_actions_without_special_wait_on_level_up);
         return;
     }
 }

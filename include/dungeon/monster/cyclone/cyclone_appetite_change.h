@@ -20,7 +20,8 @@ extern u8 cyclone_appetite_direction_frames[];
 
 #include "engine/graphics/select_sprite_entry_api.h"
 
-void face_target_and_begin_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void face_target_and_begin_cyclone_appetite_change(ActorRecord *body, ObjectPosition *position,
+                                                   SpriteFrameState *sprite, ActorRecord *actor);
 
 #include "shared/object_node.h"
 

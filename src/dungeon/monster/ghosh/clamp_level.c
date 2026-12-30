@@ -50,7 +50,7 @@ void update_ghosh_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
     s16 floor_height;
     ActorRecord *party_familiar;
     s32 ghosh_count;
-    u8 * direction_animations;
+    u8 *direction_animations;
     s32 actor_index;
 
     s16 previous_turn_updates;
@@ -65,9 +65,9 @@ void update_ghosh_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
     actor = entity;
     if (entity->creature.experience == 0) {
         ghosh_count = GAME_STATE->ghosh_counter_low | (GAME_STATE->ghosh_counter_high << 8);
-        scaled_level = (u32) ghosh_count >> 2;
+        scaled_level = (u32)ghosh_count >> 2;
         if (ghosh_count < 0) {
-            scaled_level = (u32) (ghosh_count + 3) >> 2;
+            scaled_level = (u32)(ghosh_count + 3) >> 2;
         }
         entity->creature.experience = level_experience_table[clamp_level(scaled_level)] + 1;
         while (level_experience_table[actor->creature.level + 1] <= actor->creature.experience) {
@@ -75,7 +75,8 @@ void update_ghosh_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
         }
     }
     if (entity->tail.scratch.ghosh.mode != GHOSH_END_NOT_PENDING) {
-        if ((g_dungeon_status.active_actor != NULL) || ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 1)) {
+        if ((g_dungeon_status.active_actor != NULL) ||
+            ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 1)) {
             return;
         }
         if (entity->tail.scratch.ghosh.mode == (s16)g_dungeon_status.activity_counts.parts.pending_action_count) {
@@ -175,7 +176,8 @@ void update_ghosh_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
         }
         entity->height_offset.value += position->velocity_z.v;
         if (!(entity->action_state_flags & ACTION_NO_LANDING)) {
-            floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, actor->creature.ground_height - HEIGHT_STEP);
+            floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
+                                                         actor->creature.ground_height - HEIGHT_STEP);
             if (floor_height < TERRAIN_NO_FLOOR) {
                 base_height = actor->creature.ground_height;
                 if ((entity->height_offset.parts.high + base_height) < floor_height) {
@@ -193,8 +195,8 @@ void update_ghosh_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
                 if (actor->creature.state_flags & ACTOR_REFRESH_GROUND) {
                     actor->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
                     floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
-                        tile_center(sprite->tile_y),
-                        actor->creature.ground_height - HEIGHT_STEP);
+                                                                 tile_center(sprite->tile_y),
+                                                                 actor->creature.ground_height - HEIGHT_STEP);
                     entity->height_offset.parts.high += actor->creature.ground_height - floor_height;
                     actor->creature.ground_height = floor_height;
                 }

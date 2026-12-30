@@ -43,7 +43,8 @@ typedef struct MovieState {
     u32 vlc_buffers[2][0xD070 / sizeof(u32)];
 } MovieState;
 
-extern s32 movie_frame_number, movie_stop_frame, movie_x_offset, movie_y_offset, movie_rgb24_mode, movie_uses_full_height;
+extern s32 movie_frame_number, movie_stop_frame, movie_x_offset, movie_y_offset, movie_rgb24_mode,
+    movie_uses_full_height;
 extern u8 movie_cd_status[8];
 extern MovieState *active_movie;
 extern MovieState movie_work_buffer[];

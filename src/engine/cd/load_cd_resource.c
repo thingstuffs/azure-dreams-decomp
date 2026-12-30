@@ -16,6 +16,7 @@ SpriteBundle *loaded_cd_resource_handle = NULL;
 SpriteBundle **load_cd_resource(int resource_id) {
     queue_entity_resource_descriptor_pair(&cd_sprite_metadata_buffer, &cd_sprite_image_buffer, resource_id);
     drain_cd_command_queue();
-    loaded_cd_resource_handle = upload_image_tiles(&cd_sprite_metadata_buffer, 5, CLUT_ID(0, 510), 0xF, &cd_sprite_image_buffer);
+    loaded_cd_resource_handle =
+        upload_image_tiles(&cd_sprite_metadata_buffer, 5, CLUT_ID(0, 510), 0xF, &cd_sprite_image_buffer);
     return &loaded_cd_resource_handle;
 }

@@ -7,7 +7,8 @@
 #include "shared/object_node.h"
 
 /* Fades primitive colors or copies source attributes and propagates completion flags. */
-void fade_effect_primitive(SourceLinkedFadeEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void fade_effect_primitive(SourceLinkedFadeEffectBody *effect, ObjectPosition *unused_position,
+                           SpriteFrameState *sprite) {
     u8 blue;
     SpriteFrameState *source_sprite;
     ActorRecord *source_actor;

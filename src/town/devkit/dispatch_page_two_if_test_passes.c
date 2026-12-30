@@ -11,8 +11,7 @@ s32 dispatch_page_two_if_test_passes(s32 fallback_result) {
     if (test_page_flag_with_targets_clear(2) == 0) {
         set_devkit_flag_for_index(2);
         result = fallback_result;
-    }
-    else {
+    } else {
         clear_devkit_flag_for_index(2);
         page_state = devkit_state_block_pointer;
         page_state->status = page_state->status;

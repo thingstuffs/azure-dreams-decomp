@@ -13,7 +13,8 @@
 #include "dungeon/actor/state_ids.h"
 
 /* Saber strikes the tile ahead: actors there are hit, walls and rocks break. Then it spends 4 MP. */
-void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                  ActorRecord *actor) {
     EffectDirectionOffsets offsets = saber_direction_tile_offsets;
     s32 target_y_or_x_offset;
 
@@ -78,7 +79,7 @@ void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *position, S
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             set_record_integer_tile_center(position,
-                sprite->tile_x, sprite->tile_y);
+                                           sprite->tile_x, sprite->tile_y);
             if (sprite->frameTable != saber_direction_frames) {
                 u8 *facing_frames;
 
@@ -86,8 +87,8 @@ void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *position, S
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
                 facing_frames = sprite->frameTable;
                 select_sprite_entry(sprite,
-                    facing_frames[VIEW_DIRECTION(actor->creature.facing)],
-                    0);
+                                    facing_frames[VIEW_DIRECTION(actor->creature.facing)],
+                                    0);
                 body->action_phase++;
             }
         }

@@ -34,7 +34,7 @@ void spawn_opposite_offset_effect(ObjectPosition *source, u32 direction_bits) {
         y_offset = &dir_step_y[direction];
         motion->x.w.i =
             (source->x.w.i -
-                  (x_offsets[direction] * 16));
+             (x_offsets[direction] * 16));
         motion->y.w.i =
             (source->y.w.i - (*y_offset * 16));
         motion->z.w.i = source->z.w.i;

@@ -57,7 +57,7 @@ static __inline__ void close_path_choice(ActorRecord *actor) {
 static __inline__ void order_attack_if_active(ActorRecord *actor) {
     if (g_dungeon_status.active_actor == actor) {
         actor->creature.action_flags = ACTOR_ACTION_PENDING | ACTOR_ACTION_AUTOMATIC |
-                              TURN_ACTION_ATTACK;
+                                       TURN_ACTION_ATTACK;
     }
 }
 
@@ -67,7 +67,7 @@ static __inline__ s32 action_pending(ActorRecord *actor) {
 
 /* Losing track of the player can invalidate the saved route. */
 static __inline__ u32 refresh_player_awareness(ActorRecord *body, SpriteFrameState *sprite,
-                                             ActorRecord *actor, s32 notice, s32 forget) {
+                                               ActorRecord *actor, s32 notice, s32 forget) {
     update_actor_proximity_flag(sprite, actor, notice, forget, &body->route_room);
     return actor->creature.state_flags;
 }
@@ -83,13 +83,13 @@ static __inline__ ActorRecord *adjacent_actor(ActorRecord *actor, SpriteFrameSta
 /* Across a room boundary only an orthogonal neighbor counts. */
 static __inline__ s16 beside_player(const SpriteFrameState *sprite) {
     return are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y,
-        reference_tile_object.tile_x, reference_tile_object.tile_y);
+                                                     reference_tile_object.tile_x, reference_tile_object.tile_y);
 }
 
 /* Only a diagonal step needs the heights of the two side tiles. */
 static __inline__ s16 side_heights_clear(ActorRecord *actor, SpriteFrameState *sprite) {
     return check_diagonal_side_height(actor->creature.facing >> DIRECTION_SHIFT,
-        sprite->tile_x, sprite->tile_y, actor->creature.ground_height - HEIGHT_STEP);
+                                      sprite->tile_x, sprite->tile_y, actor->creature.ground_height - HEIGHT_STEP);
 }
 
 /* Heights increase downwards, so the signed difference limits only the drop. */
@@ -100,7 +100,7 @@ static __inline__ s32 within_drop_limit(ActorRecord *target, ActorRecord *actor)
 /* Rounding toward a tile also sets the order of the detours. */
 static __inline__ s32 heading_to_tile(ActorRecord *body, SpriteFrameState *sprite, s16 x, s16 y) {
     return get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, x, y,
-        &body->action_state_flags);
+                                                &body->action_state_flags);
 }
 
 static __inline__ void face_sprite_and_stop(ActorRecord *body, SpriteFrameState *sprite,
@@ -125,7 +125,7 @@ static __inline__ void roll_confused_turn(ActorRecord *actor) {
 static __inline__ void face_player(ActorRecord *body, SpriteFrameState *sprite,
                                    ActorRecord *actor) {
     actor->creature.facing = heading_to_tile(body, sprite,
-        reference_tile_object.tile_x, reference_tile_object.tile_y);
+                                             reference_tile_object.tile_x, reference_tile_object.tile_y);
 }
 
 static __inline__ void choose_route_heading(ActorRecord *body, SpriteFrameState *sprite,
@@ -139,8 +139,8 @@ static __inline__ s32 has_holy_beam(s32 room) {
 
 /* The formation tile rotates with the player's facing. */
 static __inline__ s32 formation_direction(ActorRecord *actor) {
-    return (actor->creature.approach_direction +
-            (primary_actor_record->creature.facing >> DIRECTION_SHIFT)) & DIRECTION_MASK;
+    return (actor->creature.approach_direction + (primary_actor_record->creature.facing >> DIRECTION_SHIFT)) &
+           DIRECTION_MASK;
 }
 
 static __inline__ s16 step_clearance(s16 angle, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -196,8 +196,8 @@ static __inline__ s16 try_defer_path_choice(ActorRecord *actor) {
 
 static __inline__ u16 occupancy_mask(ActorRecord *actor) {
     return (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
-        ? TILE_PLAYER_SIDE_COUNT_MASK
-        : TILE_OTHER_SIDE_COUNT_MASK;
+               ? TILE_PLAYER_SIDE_COUNT_MASK
+               : TILE_OTHER_SIDE_COUNT_MASK;
 }
 
 /* Save the tile we leave so rotate_actor_movement_queue can restore the start. */

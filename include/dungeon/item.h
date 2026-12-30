@@ -251,7 +251,8 @@ void set_text_glyph_pair_table(u8 *glyph_pairs);
 struct OwnerAttachedColorBody;
 struct ObjectPosition;
 struct SpriteFrameState;
-void update_owner_attached_color_effect(struct OwnerAttachedColorBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_owner_attached_color_effect(struct OwnerAttachedColorBody *effect, struct ObjectPosition *position,
+                                        struct SpriteFrameState *sprite);
 struct DungeonItemEntry *select_item_record_pointer(s32 selector_id);
 
 /* spawn_floor_monster_from_table uses spawn_mode to select placement or a table entry to preload. */

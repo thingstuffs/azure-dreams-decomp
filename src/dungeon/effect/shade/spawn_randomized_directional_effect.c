@@ -15,7 +15,8 @@
 #include "shared/direction.h"
 
 /* Spawn an effect offset from the source with randomized directional velocity. */
-void spawn_randomized_directional_effect(ObjectNodeHeader *parent, short angle, int base_color, int unused_particle_value) {
+void spawn_randomized_directional_effect(ObjectNodeHeader *parent, short angle, int base_color,
+                                         int unused_particle_value) {
     ObjectPosition *pos_x;
     ObjectPosition *pos_y;
     ObjectPosition *velocity_x;

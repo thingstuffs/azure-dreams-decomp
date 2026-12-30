@@ -28,7 +28,8 @@
 
 /* Runs Pulunpa's takeover: recalls the target familiar off the floor, then spends 8 MP, joins the player's side and
  * follows. */
-void update_pulunpa_familiar_takeover(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_pulunpa_familiar_takeover(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                      ActorRecord *actor) {
     s32 state = body->action_phase;
     ActorRecord *target = actor->creature.target;
     s16 sound_frame;
@@ -71,35 +72,35 @@ void update_pulunpa_familiar_takeover(ActorRecord *body, ObjectPosition *unused_
         body->action_phase++;
         return;
 
-    case 2:
-        {
-            u8 *slot_states;
-            SpriteFrameState *tile;
-            u8 x;
-            u8 y;
-            s32 tile_mask;
+    case 2: {
+        u8 *slot_states;
+        SpriteFrameState *tile;
+        u8 x;
+        u8 y;
+        s32 tile_mask;
 
-            if (!(target->creature.state_flags & ACTOR_SHRINK_DONE)) {
-                return;
-            }
-
-            dungeon_player_actor->actor.tail.player.familiars[body->tail.scratch.pulunpa.slot] = NULL;
-            dungeon_player_actor->familiar_items[body->tail.scratch.pulunpa.slot] = NULL;
-            decrement_monster_entry_count(target->creature.species, MONSTER_SLOT_FAMILIAR);
-            tile = NODE_HEADER(target)->sprite;
-            x = tile->tile_x;
-            y = tile->tile_y;
-            tile_mask = (target->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK;
-            update_map_cell_flags_with_item_limit(x, y, tile_mask);
-            unlink_entity_node(target);
-            NODE_MARK_REMOVE(target);
-
-            slot_states = dungeon_player_actor->familiar_slot_state;
-            slot_states[body->tail.scratch.pulunpa.slot] = COLLAR_HELD_BY_PULUNPA;
-            body->tail.scratch.pulunpa.recalled_slot_plus_one = body->tail.scratch.pulunpa.slot + 1;
-            body->action_phase++;
+        if (!(target->creature.state_flags & ACTOR_SHRINK_DONE)) {
             return;
         }
+
+        dungeon_player_actor->actor.tail.player.familiars[body->tail.scratch.pulunpa.slot] = NULL;
+        dungeon_player_actor->familiar_items[body->tail.scratch.pulunpa.slot] = NULL;
+        decrement_monster_entry_count(target->creature.species, MONSTER_SLOT_FAMILIAR);
+        tile = NODE_HEADER(target)->sprite;
+        x = tile->tile_x;
+        y = tile->tile_y;
+        tile_mask = (target->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                                       : TILE_OTHER_SIDE_COUNT_MASK;
+        update_map_cell_flags_with_item_limit(x, y, tile_mask);
+        unlink_entity_node(target);
+        NODE_MARK_REMOVE(target);
+
+        slot_states = dungeon_player_actor->familiar_slot_state;
+        slot_states[body->tail.scratch.pulunpa.slot] = COLLAR_HELD_BY_PULUNPA;
+        body->tail.scratch.pulunpa.recalled_slot_plus_one = body->tail.scratch.pulunpa.slot + 1;
+        body->action_phase++;
+        return;
+    }
 
     case 3:
         sprite_alias = sprite;

@@ -8,5 +8,5 @@ u32 try_apply_magic_bind_scaled(ActorRecord *source, ActorRecord *target) {
     u8 source_level;
 
     source_level = source->creature.level;
-    return (u32) ~try_apply_magic_bind_status(target, source_level * 4, (source_level >> 2) + 16) >> 31;
+    return (u32)~try_apply_magic_bind_status(target, source_level * 4, (source_level >> 2) + 16) >> 31;
 }

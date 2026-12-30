@@ -13,7 +13,7 @@
 /* Divide the vector into at least one flat line, one per full 16 units on the longer horizontal axis. Both
  * transparency flags must be set for blending. Insert the draw mode ahead of the last segment. */
 void draw_segmented_motion_lines(FlashLineBody *body,
-    ObjectPosition *position, SpriteFrameState *sprite, s32 depth_bias) {
+                                 ObjectPosition *position, SpriteFrameState *sprite, s32 depth_bias) {
     GpuContext **context_ref = &g_game_work.draw_buffer;
     GpuContext *initial_context = *context_ref;
     SegmentedLineScratch *scratch = SEGMENTED_LINE_SCRATCH;
@@ -42,8 +42,7 @@ void draw_segmented_motion_lines(FlashLineBody *body,
     SetTransMatrix(&scratch->transform);
     SetRotMatrix(&scratch->transform);
     scratch->flags = sprite->flags;
-    length = abs(body->vector_x.w.i) <= abs(body->vector_y.w.i)
-        ? abs(body->vector_y.w.i) : abs(body->vector_x.w.i);
+    length = abs(body->vector_x.w.i) <= abs(body->vector_y.w.i) ? abs(body->vector_y.w.i) : abs(body->vector_x.w.i);
     segments = length / 16;
     if (segments == 0) segments = 1;
     for (index = 0; index < segments; index++) {
@@ -55,10 +54,10 @@ void draw_segmented_motion_lines(FlashLineBody *body,
         scratch->point[1].vy = scratch->point[3].vy = body->vector_y.w.i * (index + 1) / segments;
         scratch->point[0].vz = scratch->point[2].vz = body->vector_z.w.i * index / segments;
         scratch->point[1].vz = scratch->point[3].vz = body->vector_z.w.i * (index + 1) / segments;
-        scratch->depth = RotAverage4(&scratch->point[0], &scratch->point[1],
-            &scratch->point[2], &scratch->point[3], &line->first_xy, &line->second_xy,
-            &line->first_xy, &line->second_xy, &scratch->projection,
-            &scratch->projection_flags) - saved_depth_bias - 6;
+        scratch->depth = RotAverage4(&scratch->point[0], &scratch->point[1], &scratch->point[2], &scratch->point[3],
+                                     &line->first_xy, &line->second_xy, &line->first_xy, &line->second_xy,
+                                     &scratch->projection, &scratch->projection_flags) -
+                         saved_depth_bias - 6;
         if (scratch->flags & 8) {
             if (scratch->flags & 4) sprite->color.c.cd |= GPU_CODE_SEMI_TRANS;
             else sprite->color.c.cd &= ~GPU_CODE_SEMI_TRANS;

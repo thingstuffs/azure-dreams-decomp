@@ -14,7 +14,7 @@ s32 get_tile_base_height_at_coordinates(u16 x, u16 y) {
     cellIndex = ((y >> TILE_SHIFT) << game_work->map.shiftX) & 0xFFFF;
     cellIndex += x >> TILE_SHIFT;
     if (cells[cellIndex].kind != CELL_KIND_EMPTY) {
-        return (s16) (0 - cells[cellIndex].height);
+        return (s16)(0 - cells[cellIndex].height);
     }
     return TERRAIN_NO_SURFACE;
 }

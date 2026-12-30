@@ -10,7 +10,8 @@
 
 /* Moves a hovering monster to its tile. On arrival it pays the MP of a step and its status timers run on; unless a
  * floor trap goes off, it goes back to its behavior. In fast turns it is put at hover height at once. */
-void walk_hovering_monster_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void walk_hovering_monster_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                   ActorRecord *actor) {
     if (update_actor_movement_to_tile(body, position, sprite, actor) != 0) {
         spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);

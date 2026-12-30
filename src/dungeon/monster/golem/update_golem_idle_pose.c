@@ -17,7 +17,7 @@ enum GolemIdlePosePhase {
 /* After Golem's frames end, holds it in its alternate pose until a button is held without Select, then restores its
  * behavior. */
 void update_golem_idle_pose(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
-    ActorRecord *actor) {
+                            ActorRecord *actor) {
     GameWork *game_work = &g_game_work;
     u8 state = body->action_phase;
 
@@ -26,12 +26,13 @@ void update_golem_idle_pose(ActorRecord *body, ObjectPosition *position, SpriteF
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             sprite->frameTable = golem_sleep_direction_frames;
             select_sprite_entry(sprite,
-                golem_sleep_direction_frames[NEAREST_DIRECTION(game_work->view.camera_rotation.parts.viewAngle + actor->creature.facing)], 0);
+                                golem_sleep_direction_frames[NEAREST_DIRECTION(
+                                    game_work->view.camera_rotation.parts.viewAngle + actor->creature.facing)],
+                                0);
             body->action_phase++;
         }
         break;
-    case GOLEM_IDLE_POSE_HOLD:
-    {
+    case GOLEM_IDLE_POSE_HOLD: {
         s32 held_buttons = game_work->controller.held;
 
         /*
@@ -43,12 +44,13 @@ void update_golem_idle_pose(ActorRecord *body, ObjectPosition *position, SpriteF
         if (!(held_buttons & PAD_SELECT) && (held_buttons & 0xFFFF)) {
             sprite->frameTable = golem_direction_frames;
             select_sprite_entry(sprite,
-                golem_direction_frames[NEAREST_DIRECTION(game_work->view.camera_rotation.parts.viewAngle + actor->creature.facing)], 0);
+                                golem_direction_frames[NEAREST_DIRECTION(
+                                    game_work->view.camera_rotation.parts.viewAngle + actor->creature.facing)],
+                                0);
             body->action_callback.handler = update_golem_turn;
             body->action_data.halves.high = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
-    }
-        break;
+    } break;
     }
 }

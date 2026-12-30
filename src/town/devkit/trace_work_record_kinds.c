@@ -7,7 +7,8 @@
 void trace_work_record_kinds(OvWork *source) {
     devkit_kseg1_overlay_work_record = *source;
     devkit_page_trace_methods->print(sn_main_value_format, devkit_kseg1_ov_work_source_kind_label, source->kind);
-    devkit_page_trace_methods->print(sn_main_value_format, devkit_kseg1_ov_work_target_kind_label, devkit_kseg1_overlay_work_record.kind);
+    devkit_page_trace_methods->print(sn_main_value_format, devkit_kseg1_ov_work_target_kind_label,
+                                     devkit_kseg1_overlay_work_record.kind);
     devkit_page_trace_methods->print(devkit_kseg1_ov_work_location_format, devkit_kseg1_ov_work_source_filename, 48);
     devkit_page_trace_methods->flush(0);
 }

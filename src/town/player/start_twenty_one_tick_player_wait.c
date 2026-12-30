@@ -14,7 +14,8 @@
 #include "town/player/action_initializers.h"
 #include "town/player.h"
 
-void start_twenty_one_tick_player_wait(TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
+void start_twenty_one_tick_player_wait(TownPlayerRecord *player, struct ObjectPosition *unused_position,
+                                       struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(target_countdown_direction_frames, player, sprite);
     town_action_reset_byte[0] = 0;
     player->sub_callback = &resume_player_dispatch_on_timeout;

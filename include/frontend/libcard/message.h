@@ -41,7 +41,8 @@ struct ItemMenuPart *card_boot_link_message_display_entries(CardChoiceDisplayNod
 struct ItemMenuPart *card_boot_link_slot_window_entries(CardChoiceDisplayNode **entries);
 
 /* dialog_choice_highlight.c */
-void card_boot_measure_dialog_choice_word(u8 *text, s32 word_index, s32 *offset_out, s32 *length_out, s32 *prior_chars_out);
+void card_boot_measure_dialog_choice_word(u8 *text, s32 word_index, s32 *offset_out, s32 *length_out,
+                                          s32 *prior_chars_out);
 
 /* card_boot_check_copy_destination.c */
 void card_boot_check_copy_destination(struct CardSlotMenuState *menu);
@@ -129,7 +130,8 @@ extern CardBootSlotDetailsNode card_boot_slot_details_object;
 
 struct CardChoiceOwner;
 struct CardSlotWindow;
-void card_boot_initialize_slot_window_frame(CardChoiceDisplayNode *node, MenuDisplayBlock *block, DisplayPositionWords *vector, s32 slot_index);
+void card_boot_initialize_slot_window_frame(CardChoiceDisplayNode *node, MenuDisplayBlock *block,
+                                            DisplayPositionWords *vector, s32 slot_index);
 void init_card_choice_templates(CardChoiceDisplayNode *node, MenuDisplayBlock *block, DisplayPositionWords *vector);
 void init_card_choice_nodes(struct CardChoiceOwner *choice, s32 count);
 void init_card_continue_nodes(struct CardCommandPanelBody *panel, s32 count);
@@ -141,7 +143,8 @@ extern CardMessageDialogBody card_boot_message_dialog_body;
 
 extern CardSaveIconPalette card_boot_save_icon_palettes[];
 
-void card_boot_position_dialog_selection_marker(CardMessageDialogBody *dialog, s32 byte_offset, s32 word_length, s32 row, s32 prior_chars);
+void card_boot_position_dialog_selection_marker(CardMessageDialogBody *dialog, s32 byte_offset, s32 word_length,
+                                                s32 row, s32 prior_chars);
 
 /* Linked copy of init_card_continue_templates. */
 void func_800271C0(CardChoiceDisplayNode *entry, MenuDisplayBlock *block, DisplayPositionWords *vector);

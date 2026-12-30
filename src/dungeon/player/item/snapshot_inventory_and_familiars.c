@@ -37,15 +37,18 @@ void snapshot_inventory_and_familiars(PlayerRecord *player_record) {
     }
     for (i = CARRIED_ITEM_COUNT - 1; i >= 0; i--) {
         GAME_STATE->carry.items[i] = GAME_STATE->items[i];
-        GAME_STATE->carry.item_list[i] = get_bounded_stride_index((unsigned long)GAME_STATE->item_list[i],
-                                                                  (unsigned long)GAME_STATE->items, sizeof(DungeonItemEntry), CARRIED_ITEM_COUNT);
+        GAME_STATE->carry.item_list[i] =
+            get_bounded_stride_index((unsigned long)GAME_STATE->item_list[i], (unsigned long)GAME_STATE->items,
+                                     sizeof(DungeonItemEntry), CARRIED_ITEM_COUNT);
         GAME_STATE->carry.familiar_records[i] = familiar_record_storage[i];
-        GAME_STATE->carry.familiar_slots[i] = get_bounded_stride_index((unsigned long)familiar_record_slots[i],
-                                                                      (unsigned long)familiar_record_storage, sizeof(FamiliarRecord), FAMILIAR_RECORD_COUNT);
+        GAME_STATE->carry.familiar_slots[i] =
+            get_bounded_stride_index((unsigned long)familiar_record_slots[i], (unsigned long)familiar_record_storage,
+                                     sizeof(FamiliarRecord), FAMILIAR_RECORD_COUNT);
     }
     for (i = 1; i >= 0; i--) {
-        GAME_STATE->carry.familiar_items[i] = get_bounded_stride_index((unsigned long)player->familiar_items[i],
-                                                                      (unsigned long)GAME_STATE->items, sizeof(DungeonItemEntry), CARRIED_ITEM_COUNT);
+        GAME_STATE->carry.familiar_items[i] =
+            get_bounded_stride_index((unsigned long)player->familiar_items[i], (unsigned long)GAME_STATE->items,
+                                     sizeof(DungeonItemEntry), CARRIED_ITEM_COUNT);
     }
     fruit_counter = GAME_STATE->fruit_counter;
     GAME_STATE->egg_counter_saved = GAME_STATE->egg_counter;

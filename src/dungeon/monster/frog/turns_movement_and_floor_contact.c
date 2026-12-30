@@ -63,8 +63,8 @@ void update_frog_motion_and_facing(ActorRecord *entity, ObjectPosition *position
             unsigned char **direction_table = sprite->frameTable;
             if (direction_table != NULL) {
                 select_record_entry_and_value(sprite,
-                              direction_table[compare_direction],
-                              sprite->frame_index);
+                                              direction_table[compare_direction],
+                                              sprite->frame_index);
             }
             entity->sprite_direction = lookup_direction;
         }
@@ -133,7 +133,7 @@ void update_frog_motion_and_facing(ActorRecord *entity, ObjectPosition *position
 
     if (!(entity->action_state_flags & ACTION_NO_LANDING)) {
         floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                                     actor->creature.ground_height - HEIGHT_STEP);
+                                                     actor->creature.ground_height - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
             if (entity->height_offset.parts.high + actor->creature.ground_height < floor_height) {
                 actor->creature.state_flags &= ~ACTOR_GROUNDED;
@@ -152,8 +152,8 @@ void update_frog_motion_and_facing(ActorRecord *entity, ObjectPosition *position
             if (actor->creature.state_flags & ACTOR_REFRESH_GROUND) {
                 actor->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
                 floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
-                    tile_center(sprite->tile_y),
-                                             actor->creature.ground_height - HEIGHT_STEP);
+                                                             tile_center(sprite->tile_y),
+                                                             actor->creature.ground_height - HEIGHT_STEP);
                 entity->height_offset.parts.high += actor->creature.ground_height - floor_height;
                 actor->creature.ground_height = floor_height;
             }
@@ -217,8 +217,8 @@ void update_frog_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
                 if (sprite->frameTable != anim_table) {
                     sprite->frameTable = anim_table;
                     select_record_entry_and_value(sprite,
-                        anim_table[VIEW_DIRECTION(actor->creature.facing)],
-                        0);
+                                                  anim_table[VIEW_DIRECTION(actor->creature.facing)],
+                                                  0);
                 }
                 body->action_id = ACTOR_STATE_NO_OP;
             }
@@ -251,7 +251,7 @@ void update_frog_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
         }
 
         room_index = find_active_room_at_tile(sprite->tile_x,
-            sprite->tile_y);
+                                              sprite->tile_y);
         sprite->room_index = room_index;
 
         if (actor->creature.pending_turn_updates > 0) {
@@ -271,8 +271,8 @@ void update_frog_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
                 if (!(actor->creature.state_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED))) {
 
                     if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x,
-                            sprite->tile_y, reference_tile_object.tile_x,
-                            reference_tile_object.tile_y) != 0) {
+                                                                  sprite->tile_y, reference_tile_object.tile_x,
+                                                                  reference_tile_object.tile_y) != 0) {
                         actor->creature.facing = get_rounded_facing_and_rounding_flag(
                             sprite->tile_x, sprite->tile_y,
                             reference_tile_object.tile_x, reference_tile_object.tile_y,
@@ -298,12 +298,13 @@ void update_frog_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
     }
     sprite->frameTable = anim_table;
     select_record_entry_and_value(sprite,
-        anim_table[VIEW_DIRECTION(actor->creature.facing)],
-        0);
+                                  anim_table[VIEW_DIRECTION(actor->creature.facing)],
+                                  0);
 }
 
 /* Advance the actor along its queued path and update movement timing. */
-void advance_actor_queued_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void advance_actor_queued_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     void *anim_table;
     s32 tile_mask;
     s16 direction;
@@ -337,9 +338,9 @@ void advance_actor_queued_path(ActorRecord *body, ObjectPosition *position, Spri
         update_map_cell_flags_with_item_limit(old_x, old_y, tile_mask);
 
         direction = get_rounded_facing_and_rounding_flag(old_x, old_y,
-                                  actor->creature.path_x[actor->creature.action_param],
-                                  actor->creature.path_y[actor->creature.action_param],
-                                  &body->action_state_flags);
+                                                         actor->creature.path_x[actor->creature.action_param],
+                                                         actor->creature.path_y[actor->creature.action_param],
+                                                         &body->action_state_flags);
         move_result = check_movement_clearance_and_height(direction, sprite, actor, HEIGHT_STEP);
 
         sprite->tile_x = actor->creature.path_x[actor->creature.action_param];
@@ -378,7 +379,8 @@ void advance_actor_queued_path(ActorRecord *body, ObjectPosition *position, Spri
 
 /* Moves an actor a step for each turn update it has, trying up to eight headings for a free tile and recording the
  * tiles left. */
-void choose_frog_move(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void choose_frog_move(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                      ActorRecord *actor) {
     s32 target_y;
     s32 target_x;
     s16 candidate_heading;
@@ -386,7 +388,7 @@ void choose_frog_move(ActorRecord *body, ObjectPosition *unused_position, Sprite
     s16 target_heading;
     s16 direction;
     s8 *room_cache;
-    void * turn_flags;
+    void *turn_flags;
     s32 flags_or_heading;
     s32 actor_flags;
     s32 target_direction;
@@ -421,21 +423,26 @@ void choose_frog_move(ActorRecord *body, ObjectPosition *unused_position, Sprite
             if (actor_flags & ACTOR_PLAYER_SIDE) {
                 if (actor_flags & ACTOR_PLAYER_AWARE) {
 
-                    target_direction = (actor->creature.approach_direction + (primary_actor_record->creature.facing >> DIRECTION_SHIFT)) & DIRECTION_MASK;
+                    target_direction = (actor->creature.approach_direction +
+                                        (primary_actor_record->creature.facing >> DIRECTION_SHIFT)) &
+                                       DIRECTION_MASK;
                     target_x = reference_tile_object_initial.tile_x + (u16)dir_step_x[target_direction];
                     target_y = reference_tile_object_initial.tile_y + (u16)dir_step_y[target_direction];
-                    if ((sprite->tile_x != (target_x & 0xFFFF))
-                        || (sprite->tile_y != (target_y & 0xFFFF))) {
+                    if ((sprite->tile_x != (target_x & 0xFFFF)) ||
+                        (sprite->tile_y != (target_y & 0xFFFF))) {
                         turn_flags = &body->action_state_flags;
                         target_heading = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, target_x,
-                            target_y, turn_flags);
+                                                                              target_y, turn_flags);
                         actor->creature.facing = target_heading;
-                        if (check_movement_clearance_and_height(target_heading, sprite, actor, HEIGHT_STEP) <= MOVE_BLOCKED) {
-                            actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
-                            sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, turn_flags);
+                        if (check_movement_clearance_and_height(target_heading, sprite, actor, HEIGHT_STEP) <=
+                            MOVE_BLOCKED) {
+                            actor->creature.facing = get_rounded_facing_and_rounding_flag(
+                                sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
+                                reference_tile_object.tile_y, turn_flags);
                         }
                         if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y,
-                            reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
+                                                                      reference_tile_object.tile_x,
+                                                                      reference_tile_object.tile_y) != 0) {
                             limit_turn = 1;
                         }
                         goto init_loop;
@@ -473,16 +480,23 @@ init_loop:
                         sprite->tile_y;
                     actor->creature.movement_queue_state++;
                     update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-                                  (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                                          (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                                              ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                              : TILE_OTHER_SIDE_COUNT_MASK);
                     direction = FACING_DIRECTION(actor->creature.facing);
                     sprite->tile_x += dir_step_x[direction];
                     sprite->tile_y += dir_step_y[direction];
-                    set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y, (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                    set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
+                                                     (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                                         ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                         : TILE_OTHER_SIDE_COUNT_MASK);
                     break;
                 }
                 if (turn_or_height == 0) {
-                    if ((reference_tile_object.tile_x != sprite->tile_x || reference_tile_object.tile_y != sprite->tile_y) &&
-                        move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                    if ((reference_tile_object.tile_x != sprite->tile_x ||
+                         reference_tile_object.tile_y != sprite->tile_y) &&
+                        move_actor_after_in_turn_order(
+                            actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                         return;
                     }
                 }
@@ -493,7 +507,7 @@ init_loop:
                 update_actor_status_and_mp(actor);
                 return;
             }
-            body->route_room =   sprite->room_index;
+            body->route_room = sprite->room_index;
             actor->creature.pending_turn_updates--;
             g_dungeon_status.activity_counts.parts.pending_movement_count++;
             if (actor->creature.pending_turn_updates == 0) {
@@ -503,7 +517,7 @@ mask_and_return:
             }
 
             turn_or_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                actor->creature.ground_height - HEIGHT_STEP);
+                                                           actor->creature.ground_height - HEIGHT_STEP);
             if (turn_or_height < TERRAIN_NO_FLOOR) {
                 actor->creature.ground_height = turn_or_height;
             }
@@ -515,7 +529,8 @@ mask_and_return:
  * Sets ACTOR_STATE_HOP_TO_TILE, clears its substate, and selects movement frames from the actor heading
  * relative to the camera.
  */
-void begin_actor_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_actor_hop_to_tile(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
     body->action_phase = ACTOR_HOP_TAKE_OFF;
     sprite->frameTable = actor_movement_frames;

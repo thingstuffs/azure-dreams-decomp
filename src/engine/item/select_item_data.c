@@ -27,44 +27,38 @@ const char *get_item_label_and_text_style(DungeonItemEntry *item, s32 *out_mode)
     if (runtime_dispatch_mode_alias[0] != SCENE_CATEGORY_TOWN) {
         if (item->kind == ITEM_KIND_FAMILIAR) {
             item_text = get_familiar_item_actor(item)->creature.name;
-        }
-        else {
+        } else {
             item_flags = get_dungeon_item_identification_flags(item);
             if (item_flags != 0) {
                 kind = item->kind;
-                if ((((u32) (kind - ITEM_KIND_SWORD)) < 3U) || ((kind == ITEM_KIND_BALL) && ((item_flags & ITEM_NAME_UNKNOWN) == 0))) {
+                if ((((u32)(kind - ITEM_KIND_SWORD)) < 3U) ||
+                    ((kind == ITEM_KIND_BALL) && ((item_flags & ITEM_NAME_UNKNOWN) == 0))) {
                     item_text =
                         itemCategoryTable[item->kind].records.full[item->subtype].name;
-                }
-                else {
+                } else {
                     item_text =
                         itemCategoryTable[item->kind].records.full[item->subtype].unidentified_name;
                 }
                 *out_mode = GLYPH_IDENTIFICATION_STYLE;
-            }
-            else {
+            } else {
                 categories = itemCategoryTable;
                 category = categories + item->kind;
                 item_text = (category->record_format == 0)
-                    ? category->records.full[item->subtype].name
-                    : category->records.brief[item->subtype].name;
+                                ? category->records.full[item->subtype].name
+                                : category->records.brief[item->subtype].name;
             }
         }
+    } else if (item->kind == ITEM_KIND_FAMILIAR) {
+        item_text = GAME_STATE->item_monsters[item->flags & FAMILIAR_RECORD_MASK].name;
+    } else {
+        ItemCategory *category_table;
+        if (item->kind == ITEM_KIND_SHOP_BUTTON) {
+            *out_mode = GLYPH_SHOP_BUTTON_STYLE;
+        }
+        category_table = itemCategoryTable;
+        category = category_table + item->kind;
+        item_text = (category->record_format == 0) ? category->records.full[item->subtype].name
+                                                   : category->records.brief[item->subtype].name;
     }
-    else
-        if (item->kind == ITEM_KIND_FAMILIAR) {
-            item_text = GAME_STATE->item_monsters[item->flags & FAMILIAR_RECORD_MASK].name;
-        }
-        else {
-            ItemCategory *category_table;
-            if (item->kind == ITEM_KIND_SHOP_BUTTON) {
-                *out_mode = GLYPH_SHOP_BUTTON_STYLE;
-            }
-            category_table = itemCategoryTable;
-            category = category_table + item->kind;
-            item_text = (category->record_format == 0)
-                ? category->records.full[item->subtype].name
-                : category->records.brief[item->subtype].name;
-        }
     return item_text;
 }

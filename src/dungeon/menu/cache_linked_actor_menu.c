@@ -155,9 +155,10 @@ void update_cached_actor_command_row_motion(CachedLinkedActorPanel *panel) {
         s32 level = panel->row_highlight[row];
         s32 slide;
 
-        panel->row_highlight[row] = row == panel->selected_row
-            ? brighten_cached_menu_highlight(level, panel->transition_frames, panel->transition_tick)
-            : fade_cached_menu_highlight(level);
+        panel->row_highlight[row] =
+            row == panel->selected_row
+                ? brighten_cached_menu_highlight(level, panel->transition_frames, panel->transition_tick)
+                : fade_cached_menu_highlight(level);
         slide = panel->row_highlight[row];
         panel->parts[row + 26]->position->x = slide + 77;
         panel->parts[row + 38]->position->x = slide + 143;
@@ -198,7 +199,7 @@ static const u8 linked_actor_grid_draw_order[] __attribute__((aligned(4))) = {
     18, 19, 20, 21, 22, 23, 24, 25, 38, 39, 40, 41, 42, 43,
     44, 45, 46, 47, 48, 49, 50,
 };
-static const u8 linked_actor_panel_draw_order[] __attribute__((aligned(4))) = {0, 1, 50};
+static const u8 linked_actor_panel_draw_order[] __attribute__((aligned(4))) = { 0, 1, 50 };
 
 ItemMenuPart *link_cached_actor_grid_parts(ItemMenuPart **parts) {
     return build_reverse_indexed_chain(parts, linked_actor_grid_draw_order, 50);
@@ -208,7 +209,7 @@ ItemMenuPart *link_cached_actor_panel_parts(ItemMenuPart **parts) {
     return build_reverse_indexed_chain(parts, linked_actor_panel_draw_order, 50);
 }
 
-const RECT cached_actor_command_panel_rectangle __attribute__((aligned(4))) = {-68, -8, 136, 16};
+const RECT cached_actor_command_panel_rectangle __attribute__((aligned(4))) = { -68, -8, 136, 16 };
 
 /* CachedActorActionText.variant selects the species command label and hint. */
 enum SpeciesCommandVariant {
@@ -218,46 +219,46 @@ enum SpeciesCommandVariant {
 
 /* The imported text bank supplies both strings in each species and variant row. */
 CachedActorActionText cached_linked_actor_action_text[28] = {
-    {MONSTER_SABER, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x76c, cached_linked_actor_strings + 0x72c},
-    {MONSTER_SNOWMAN, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x76c,
-     cached_linked_actor_strings + 0x6ec},
-    {MONSTER_NOISE, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x6cc, cached_linked_actor_strings + 0x6a8},
-    {MONSTER_U_BOAT, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x69c, cached_linked_actor_strings + 0x66c},
-    {MONSTER_U_BOAT, SPECIES_COMMAND_SECONDARY, cached_linked_actor_strings + 0x64c,
-     cached_linked_actor_strings + 0x618},
-    {MONSTER_BALOON, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x610, cached_linked_actor_strings + 0x5d8},
-    {MONSTER_DREAMIN, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x5c4,
-     cached_linked_actor_strings + 0x590},
-    {MONSTER_BLUME, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x57c, cached_linked_actor_strings + 0x558},
-    {MONSTER_VOLCANO, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x53c,
-     cached_linked_actor_strings + 0x518},
-    {MONSTER_CYCLONE, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x4fc,
-     cached_linked_actor_strings + 0x4fc},
-    {MONSTER_MANOEVA, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x4e8,
-     cached_linked_actor_strings + 0x4a8},
-    {MONSTER_MANOEVA, SPECIES_COMMAND_SECONDARY, cached_linked_actor_strings + 0x484,
-     cached_linked_actor_strings + 0x448},
-    {MONSTER_BARONG, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x430, cached_linked_actor_strings + 0x3f4},
-    {MONSTER_PICKET, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x3d4, cached_linked_actor_strings + 0x3a0},
-    {MONSTER_PICKET, SPECIES_COMMAND_SECONDARY, cached_linked_actor_strings + 0x38c,
-     cached_linked_actor_strings + 0x358},
-    {MONSTER_WEADOG, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x340, cached_linked_actor_strings + 0x30c},
-    {MONSTER_STEALTH, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x2f8,
-     cached_linked_actor_strings + 0x2b8},
-    {MONSTER_VIPER, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x2ac, cached_linked_actor_strings + 0x278},
-    {MONSTER_NAPLASS, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x26c,
-     cached_linked_actor_strings + 0x234},
-    {MONSTER_ZU, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x21c, cached_linked_actor_strings + 0x1e4},
-    {MONSTER_MANDARA, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x1d8,
-     cached_linked_actor_strings + 0x1b0},
-    {MONSTER_KILLER, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x198, cached_linked_actor_strings + 0x170},
-    {MONSTER_GARUDA, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x160, cached_linked_actor_strings + 0x120},
-    {MONSTER_GLACIER, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x104,
-     cached_linked_actor_strings + 0x0c4},
-    {MONSTER_TYRANT, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x0b4, cached_linked_actor_strings + 0x090},
-    {MONSTER_GOLEM, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x070, cached_linked_actor_strings + 0x038},
-    {MONSTER_BALOON, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x610, cached_linked_actor_strings + 0x000},
-    {0, 0, NULL, NULL},
+    { MONSTER_SABER, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x76c, cached_linked_actor_strings + 0x72c },
+    { MONSTER_SNOWMAN, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x76c,
+      cached_linked_actor_strings + 0x6ec },
+    { MONSTER_NOISE, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x6cc, cached_linked_actor_strings + 0x6a8 },
+    { MONSTER_U_BOAT, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x69c, cached_linked_actor_strings + 0x66c },
+    { MONSTER_U_BOAT, SPECIES_COMMAND_SECONDARY, cached_linked_actor_strings + 0x64c,
+      cached_linked_actor_strings + 0x618 },
+    { MONSTER_BALOON, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x610, cached_linked_actor_strings + 0x5d8 },
+    { MONSTER_DREAMIN, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x5c4,
+      cached_linked_actor_strings + 0x590 },
+    { MONSTER_BLUME, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x57c, cached_linked_actor_strings + 0x558 },
+    { MONSTER_VOLCANO, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x53c,
+      cached_linked_actor_strings + 0x518 },
+    { MONSTER_CYCLONE, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x4fc,
+      cached_linked_actor_strings + 0x4fc },
+    { MONSTER_MANOEVA, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x4e8,
+      cached_linked_actor_strings + 0x4a8 },
+    { MONSTER_MANOEVA, SPECIES_COMMAND_SECONDARY, cached_linked_actor_strings + 0x484,
+      cached_linked_actor_strings + 0x448 },
+    { MONSTER_BARONG, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x430, cached_linked_actor_strings + 0x3f4 },
+    { MONSTER_PICKET, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x3d4, cached_linked_actor_strings + 0x3a0 },
+    { MONSTER_PICKET, SPECIES_COMMAND_SECONDARY, cached_linked_actor_strings + 0x38c,
+      cached_linked_actor_strings + 0x358 },
+    { MONSTER_WEADOG, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x340, cached_linked_actor_strings + 0x30c },
+    { MONSTER_STEALTH, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x2f8,
+      cached_linked_actor_strings + 0x2b8 },
+    { MONSTER_VIPER, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x2ac, cached_linked_actor_strings + 0x278 },
+    { MONSTER_NAPLASS, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x26c,
+      cached_linked_actor_strings + 0x234 },
+    { MONSTER_ZU, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x21c, cached_linked_actor_strings + 0x1e4 },
+    { MONSTER_MANDARA, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x1d8,
+      cached_linked_actor_strings + 0x1b0 },
+    { MONSTER_KILLER, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x198, cached_linked_actor_strings + 0x170 },
+    { MONSTER_GARUDA, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x160, cached_linked_actor_strings + 0x120 },
+    { MONSTER_GLACIER, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x104,
+      cached_linked_actor_strings + 0x0c4 },
+    { MONSTER_TYRANT, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x0b4, cached_linked_actor_strings + 0x090 },
+    { MONSTER_GOLEM, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x070, cached_linked_actor_strings + 0x038 },
+    { MONSTER_BALOON, SPECIES_COMMAND_PRIMARY, cached_linked_actor_strings + 0x610, cached_linked_actor_strings + 0x000 },
+    { 0, 0, NULL, NULL },
 };
 
 void reset_actor_command_row_positions(CachedLinkedActorPanel *panel) {
@@ -307,7 +308,7 @@ s32 prepare_actor_command_parts(CachedLinkedActorPanel *panel, s32 count) {
     panel->parts = rebuild_pointer_pool(resources, count, COMMAND_RESOURCE_SLOTS);
     if (panel->parts != NULL) {
         ItemMenuDisplayPosition **vectors = alloc_entry_slots(resources, COMMAND_ROW_CAPACITY,
-                                                                 COMMAND_RESOURCE_SLOTS);
+                                                              COMMAND_RESOURCE_SLOTS);
 
         if (vectors != NULL) {
             panel->panel_packets = append_allocated_node_body(resources, COMMAND_RESOURCE_SLOTS);
@@ -324,7 +325,7 @@ s32 prepare_actor_command_parts(CachedLinkedActorPanel *panel, s32 count) {
 }
 
 void init_actor_command_linked_blocks(CachedLinkedActorPanel *panel, ItemMenuDisplayLinks *links,
-                                                MenuDisplayBlock *display, ItemMenuDisplayPosition *position) {
+                                      MenuDisplayBlock *display, ItemMenuDisplayPosition *position) {
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
     s32 first_position_word;
 
@@ -707,7 +708,8 @@ void apply_actor_command(CachedLinkedActorPanel *panel) {
     /* This request passes the familiar slot in the item word. */
     selected_item_record_alias.subject.familiar_slot = slot;
     if (action != TURN_ACTION_NONE) {
-        append_packed_action_record(actor, LOG_ACTION_FAMILIAR_ACTION, (s16)panel->actor_index, actor->creature.action_flags);
+        append_packed_action_record(actor, LOG_ACTION_FAMILIAR_ACTION, (s16)panel->actor_index,
+                                    actor->creature.action_flags);
         actor->creature.action_flags |= ACTOR_ACTION_PENDING;
     }
 }
@@ -791,7 +793,7 @@ void poll_actor_command_panel(CachedLinkedActorPanel *panel) {
 }
 
 void bind_actor_command_part_vectors(ItemMenuPart **parts, ItemMenuDisplayPosition **banks,
-                                            ItemMenuDisplayPosition *common) {
+                                     ItemMenuDisplayPosition *common) {
     const u32 vectors_per_bank = MENU_VECTORS_PER_BANK;
     s32 index;
 

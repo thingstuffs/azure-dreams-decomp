@@ -51,27 +51,34 @@ enum BlumeParticlePhase {
     BLUME_PARTICLE_FADE = 1, /* Stop horizontal motion and fade the red and green channels before removal */
 };
 
-void update_blume_brainwash_particle(DirectionalParticlesAndResetActorBody *body, ObjectPosition *position, SpriteFrameState *sprite);
-void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_blume_brainwash_particle(DirectionalParticlesAndResetActorBody *body, ObjectPosition *position,
+                                     SpriteFrameState *sprite);
+void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectPosition *position,
+                                     SpriteFrameState *sprite);
 
 /* Callback entry points. */
 struct BlumeFadingMotionBody;
-void update_fading_motion_effect(struct BlumeFadingMotionBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_fading_motion_effect(struct BlumeFadingMotionBody *effect, ObjectPosition *position,
+                                 SpriteFrameState *sprite);
 
 void update_blume_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void project_sprite_entries_to_quads(struct BlumeFadingMotionBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
+void project_sprite_entries_to_quads(struct BlumeFadingMotionBody *effect, struct ObjectPosition *position,
+                                     struct SpriteFrameState *sprite, s16 depth_bias);
 
-void update_blume_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *action_sprite, ActorRecord *actor_body);
+void update_blume_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *action_sprite,
+                             ActorRecord *actor_body);
 void begin_blume_brainwash(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 struct ActorRecord *spawn_blume(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #include "dungeon/monster/turn_dispatch.h"
 
 void update_blume_arrival(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_blume_random_warp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_blume_random_warp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor);
 void update_blume_fade_in(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 
-void settle_blume_on_free_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void settle_blume_on_free_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor);
 
 extern u8 blume_hop_direction_frames[];
 extern u8 blume_landing_direction_frames[];

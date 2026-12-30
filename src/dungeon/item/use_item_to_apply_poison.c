@@ -35,21 +35,25 @@ s32 use_item_to_apply_poison(ActorRecord *entity, DungeonItemEntry *item, s16 ac
     }
     if (!ITEM_TARGET_IS_RESUMED(entity)) {
         show_item_feeding_or_hit_message(entity, item, action_type);
-        if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, NULL) == 0) {
+        if (feed_actor_restore_mp(
+                entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, NULL) ==
+            0) {
             place_actor_item(entity, item);
             return 1;
         }
     }
     sprite = NODE_HEADER(entity)->sprite;
-    spawn_randomized_particle_burst(tile_origin(sprite->tile_x) | TILE_SIZE / 2, tile_origin(sprite->tile_y) | TILE_SIZE / 2,
-        entity->creature.ground_height, POISON_PARTICLE_RGB, BLEND_ADD, BURST_SOUND_ON);
+    spawn_randomized_particle_burst(tile_origin(sprite->tile_x) | TILE_SIZE / 2,
+                                    tile_origin(sprite->tile_y) | TILE_SIZE / 2, entity->creature.ground_height,
+                                    POISON_PARTICLE_RGB, BLEND_ADD, BURST_SOUND_ON);
     /*
      * BUG: set_or_clear_actor_status_slot returns a slot index (0..3), or -1 when
      * insertion fails. This nonzero test suppresses feedback for success in slot 0 and gives
      * it for failure (-1). try_apply_confusion_status uses the correct nonnegative success
      * test.
      */
-    if (((set_or_clear_actor_status_slot(entity, STATUS_POISON, 8) << 16) != 0) && (entity->creature.property_flags & ACTOR_PARTY_MEMBER)) {
+    if (((set_or_clear_actor_status_slot(entity, STATUS_POISON, 8) << 16) != 0) &&
+        (entity->creature.property_flags & ACTOR_PARTY_MEMBER)) {
         display_message_after_actor_name(entity, poison_applied_message);
     }
     clear_item_slot(item);

@@ -38,32 +38,38 @@ void audio_dispatch_midi_event(SequenceTrack *track, s32 status, s32 first_data,
                     for (track_index = 0; track_index < audio_sequence_track_count; track_index++) {
                         audio_sequence_tracks[track_index].loop_position = audio_sequence_tracks[track_index].position;
                         audio_sequence_tracks[track_index].loop_count = 0x14;
-                        audio_sequence_tracks[track_index].loop_delay_ticks = audio_sequence_tracks[track_index].delay_ticks;
-                        audio_sequence_tracks[track_index].loop_delay_remainder = audio_sequence_tracks[track_index].delay_remainder;
-                        audio_sequence_tracks[track_index].loop_track_finished = audio_sequence_tracks[track_index].track_finished;
-                        audio_sequence_tracks[track_index].loop_running_status = audio_sequence_tracks[track_index].running_status;
+                        audio_sequence_tracks[track_index].loop_delay_ticks =
+                            audio_sequence_tracks[track_index].delay_ticks;
+                        audio_sequence_tracks[track_index].loop_delay_remainder =
+                            audio_sequence_tracks[track_index].delay_remainder;
+                        audio_sequence_tracks[track_index].loop_track_finished =
+                            audio_sequence_tracks[track_index].track_finished;
+                        audio_sequence_tracks[track_index].loop_running_status =
+                            audio_sequence_tracks[track_index].running_status;
                     }
-                }
-                else {
+                } else {
                     track->loop_count = SEQUENCE_LOOP_FOREVER;
                     track->loop_position = track->position;
                 }
-            }
-            else if ((second_data & 0xFF) == SEQUENCE_LOOP_END) {
+            } else if ((second_data & 0xFF) == SEQUENCE_LOOP_END) {
                 if (track->loop_count != 0) {
                     if (track->loop_count < SEQUENCE_LOOP_FOREVER) {
                         track->loop_count--;
                     }
                     if (audio_sequence_multitrack_mode != SEQUENCE_SINGLE_TRACK) {
                         for (track_index = 0; track_index < audio_sequence_track_count; track_index++) {
-                            audio_sequence_tracks[track_index].position = audio_sequence_tracks[track_index].loop_position;
-                            audio_sequence_tracks[track_index].delay_ticks = audio_sequence_tracks[track_index].loop_delay_ticks;
-                            audio_sequence_tracks[track_index].delay_remainder = audio_sequence_tracks[track_index].loop_delay_remainder;
-                            audio_sequence_tracks[track_index].track_finished = audio_sequence_tracks[track_index].loop_track_finished;
-                            audio_sequence_tracks[track_index].running_status = audio_sequence_tracks[track_index].loop_running_status;
+                            audio_sequence_tracks[track_index].position =
+                                audio_sequence_tracks[track_index].loop_position;
+                            audio_sequence_tracks[track_index].delay_ticks =
+                                audio_sequence_tracks[track_index].loop_delay_ticks;
+                            audio_sequence_tracks[track_index].delay_remainder =
+                                audio_sequence_tracks[track_index].loop_delay_remainder;
+                            audio_sequence_tracks[track_index].track_finished =
+                                audio_sequence_tracks[track_index].loop_track_finished;
+                            audio_sequence_tracks[track_index].running_status =
+                                audio_sequence_tracks[track_index].loop_running_status;
                         }
-                    }
-                    else {
+                    } else {
                         track->position = track->loop_position;
                     }
                 }
@@ -80,11 +86,9 @@ void audio_dispatch_midi_event(SequenceTrack *track, s32 status, s32 first_data,
                         do {
                             audio_sequence_tracks[track_index].loop_count = repeat_count;
                             track_index++;
-                        }
-                        while (track_index < (u32) track_count);
+                        } while (track_index < (u32)track_count);
                     }
-                }
-                else {
+                } else {
                     track->loop_count = second_data & 0xFF;
                     return;
                 }

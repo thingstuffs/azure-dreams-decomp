@@ -31,7 +31,8 @@ struct SpriteFrameState;
 
 /* Move the carrying player one tile. Walk on level or fast moves, use the step action for other height changes and
  * resume carrying input if blocked. */
-void move_carrying_player_forward(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data) {
+void move_carrying_player_forward(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite,
+                                  ActorRecord *actor_data) {
     GameWork *game_work;
     s16 move_result;
     u8 direction_index;
@@ -39,7 +40,7 @@ void move_carrying_player_forward(PlayerRecord *player, ObjectPosition *motion, 
 
     game_work = &g_game_work;
     move_result = classify_adjacent_tile_height(actor_data->creature.facing, motion, sprite,
-                           actor_data->creature.ground_height, HEIGHT_STEP);
+                                                actor_data->creature.ground_height, HEIGHT_STEP);
 
     if (move_result > STEP_NONE) {
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
@@ -90,7 +91,8 @@ void move_carrying_player_forward(PlayerRecord *player, ObjectPosition *motion, 
         append_packed_action_record(actor_data, LOG_ACTION_MOVE, 0, 0);
     } else {
         sprite->frameTable = player_carry_frames;
-        direction_index = NEAREST_DIRECTION(game_work->view.camera_rotation.parts.viewAngle + actor_data->creature.facing);
+        direction_index =
+            NEAREST_DIRECTION(game_work->view.camera_rotation.parts.viewAngle + actor_data->creature.facing);
         set_sprite_animation_frame(sprite, player_carry_frames[direction_index], 0, PLAYER_SPRITE_SLOT);
         player->actor.action_callback.player_handler = handle_carrying_player_input;
         return;

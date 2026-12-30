@@ -102,22 +102,33 @@ extern const StagedParticleDirectionTable target_effect_direction_steps;
 extern const RectTable target_particle_texture_rects;
 extern s16 particle_activity;
 extern PackedVec3 staged_particle_sprite_data;
-void create_lingering_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z);
-void shrink_effect_and_step_texture(StagedParticleEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void update_particle_emitting_projectile(StagedParticleEffectBody *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void expand_and_animate_sprite_effect(StagedParticleEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void create_lingering_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *unused_position,
+                                       struct SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y,
+                                       s16 offset_z);
+void shrink_effect_and_step_texture(StagedParticleEffectBody *effect, ObjectPosition *position,
+                                    SpriteFrameState *sprite);
+void update_particle_emitting_projectile(StagedParticleEffectBody *body, struct ObjectPosition *position,
+                                         struct SpriteFrameState *sprite);
+void expand_and_animate_sprite_effect(StagedParticleEffectBody *effect, ObjectPosition *position,
+                                      SpriteFrameState *sprite);
 void fade_out_point(PointRecord *point);
-void update_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
-void create_blue_player_afterimage_spawner(StagedParticleSpell *spell, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void update_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion, ObjectPosition *position,
+                                     SpriteFrameState *sprite);
+void create_blue_player_afterimage_spawner(StagedParticleSpell *spell, ObjectPosition *unused_position,
+                                           struct SpriteFrameState *unused_sprite);
 void spawn_blue_player_afterimage(StagedRectangleSpriteBody *owner);
 void update_ice_finger_spell(StagedParticleSpell *spell, ObjectPosition *position, struct SpriteFrameState *sprite);
-void create_brief_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, s16 x, s16 y, s16 z);
-void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, struct ObjectPosition *position, SpriteFrameState *sprite);
+void create_brief_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *unused_position,
+                                   struct SpriteFrameState *unused_sprite, s16 x, s16 y, s16 z);
+void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, struct ObjectPosition *position,
+                                         SpriteFrameState *sprite);
 void fade_staged_rectangle_sprite(StagedRectangleSpriteBody *effect, s32 unused, SpriteFrameState *sprite);
 void fade_sprite_toward_blue(TimedRectangleChildBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
-void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 direction, s32 color, s32 brightness, s16 x_offset, s16 y_offset, s16 z_offset);
+void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 direction, s32 color, s32 brightness, s16 x_offset,
+                                s16 y_offset, s16 z_offset);
 #include "dungeon/effect/particle.h"
-void create_randomized_paletted_sprite(void *unused_owner, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, s16 x, s16 y, s16 z);
+void create_randomized_paletted_sprite(void *unused_owner, ObjectPosition *unused_position,
+                                       struct SpriteFrameState *unused_sprite, s16 x, s16 y, s16 z);
 
 /* Collision state, countdown, and motion for a randomized paletted sprite. */
 typedef struct RandomizedPalettedSpriteBody {
@@ -137,7 +148,8 @@ typedef struct RandomizedPalettedSpriteBody {
     s32 accel_z;
 } RandomizedPalettedSpriteBody;
 
-void update_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, ObjectPosition *position,
+                                      SpriteFrameState *sprite);
 
 extern SpritePartTexture staged_particle_small_sprite_source;
 extern SpritePartTexture staged_particle_square_sprite_source;

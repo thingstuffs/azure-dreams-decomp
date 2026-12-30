@@ -18,7 +18,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates airborne movement, landing animation, and actor recovery when the timer expires. */
-void update_dreamin_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_dreamin_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor) {
     u16 facing_flags;
     s32 move_ticks;
     s32 origin_x;

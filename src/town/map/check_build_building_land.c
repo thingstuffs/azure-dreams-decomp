@@ -29,8 +29,7 @@ s32 CheckBuildBuildingLand(s32 record_key) {
         return 0;
     switch (record->kind) {
     case BUILD_KIND_PARTNER:
-    case BUILD_KIND_PARTNER_ALT:
-    {
+    case BUILD_KIND_PARTNER_ALT: {
         TownBuildingRecord *records = town_building_records;
         s32 entry_id = key & 0xFF;
         pair_id = records[entry_id].partner_building_id;
@@ -42,8 +41,7 @@ s32 CheckBuildBuildingLand(s32 record_key) {
         }
         return 0;
     }
-    case BUILD_KIND_HUT_UPGRADE:
-    {
+    case BUILD_KIND_HUT_UPGRADE: {
         TownBuildingRecord *records = town_building_records;
         s32 entry_id = key & 0xFF;
         partner_id = records[entry_id].partner_building_id;
@@ -55,8 +53,7 @@ s32 CheckBuildBuildingLand(s32 record_key) {
         }
         return 0;
     }
-    case BUILD_KIND_VACANT_LOT:
-    {
+    case BUILD_KIND_VACANT_LOT: {
         s32 excluded_id = 0;
         slot = 0;
         record_id = key & 0xFF;

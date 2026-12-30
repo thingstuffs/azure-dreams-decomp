@@ -17,7 +17,8 @@
 #include "dungeon/level/movement_limits.h"
 
 /* Advance the entity along its path and update its heading and movement state. */
-void advance_entity_along_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void advance_entity_along_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     s16 heading;
     s32 x_result_or_steps;
     s32 y;
@@ -42,18 +43,20 @@ void advance_entity_along_path(ActorRecord *body, ObjectPosition *position, Spri
 
     x_result_or_steps = sprite->tile_x;
     y = sprite->tile_y;
-    update_map_cell_flags_with_item_limit(x_result_or_steps, y,
-                  (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+    update_map_cell_flags_with_item_limit(
+        x_result_or_steps, y,
+        (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
     heading = get_rounded_facing_and_rounding_flag(x_result_or_steps, y,
-                            actor->creature.path_x[actor->creature.action_param],
-                            actor->creature.path_y[actor->creature.action_param],
-                            &body->action_state_flags);
+                                                   actor->creature.path_x[actor->creature.action_param],
+                                                   actor->creature.path_y[actor->creature.action_param],
+                                                   &body->action_state_flags);
     x_result_or_steps = check_movement_clearance_and_height(heading, sprite, actor, HEIGHT_STEP);
     sprite->tile_x = actor->creature.path_x[actor->creature.action_param];
     sprite->tile_y = actor->creature.path_y[actor->creature.action_param];
     actor->creature.action_param++;
     set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
-                  (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                     (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                                                       : TILE_OTHER_SIDE_COUNT_MASK);
     actor->creature.facing = heading;
 
     if (x_result_or_steps == MOVE_UP) {

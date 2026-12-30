@@ -23,11 +23,11 @@ void move_position_toward_target(TownObjectRecord *object, ObjectPosition *posit
 
         current_x = position->x.v;
         position->x.v = current_x +
-            ((object->target_x << 16) - current_x) / remaining;
+                        ((object->target_x << 16) - current_x) / remaining;
 
         current_y = position->y.v;
         position->y.v = current_y +
-            ((object->target_y << 16) - current_y) / object->timer;
+                        ((object->target_y << 16) - current_y) / object->timer;
     }
 
     position->z.w.i -= 64;

@@ -8,7 +8,8 @@
 #include "slus.h"
 
 /* Moves, slows, drops and spins an effect piece, dims it if fade_color is set and removes it when its lifetime ends. */
-void update_scattered_particle(VariantEffectWithRandomMotionBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_scattered_particle(VariantEffectWithRandomMotionBody *effect, ObjectPosition *position,
+                               SpriteFrameState *sprite) {
     s32 velocity_x;
     u8 brightness;
 

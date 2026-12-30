@@ -62,7 +62,8 @@ enum KeimaRaceLimit {
 /* The entries of KeimaState.times. */
 #define KEIMA_BEST_LAP_TIME 4 /* The slot of the best lap, after the slots of the laps */
 void advance_path_waypoint(struct ObjectPosition *position, struct MinigameProgressPair16 *progress);
-void record_race_track_finisher_after_four_laps(KeimaState *course, struct MinigameProgressPair16 *progress, short lane);
+void record_race_track_finisher_after_four_laps(KeimaState *course, struct MinigameProgressPair16 *progress,
+                                                short lane);
 
 typedef struct WaypointBounds {
     short x;

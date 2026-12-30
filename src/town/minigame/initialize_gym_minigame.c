@@ -76,8 +76,8 @@ s32 create_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 u
         phase_sprite->interaction_script = interaction_script;
 
         init_scene_node_mode_3(&phase_sprite->scene_node,
-                      node->position,
-                      &gym_phase_sprite_collision_bounds);
+                               node->position,
+                               &gym_phase_sprite_collision_bounds);
 
         node->position->x.v = WORLD_UNITS(896);
         node->position->y.v = WORLD_UNITS(960);

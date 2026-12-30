@@ -22,7 +22,8 @@
 
 /* Start Nyuel's six-count hop on a step to frame one, animation completion or an offscreen update. At action
  * timeout, charge a base 3/256 MP, advance statuses and check for a trap. */
-void update_nyuel_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_nyuel_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor) {
     u16 facing_aux;
     s32 move_ticks;
     s32 x_delta;

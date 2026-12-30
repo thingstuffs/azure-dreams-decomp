@@ -20,40 +20,44 @@ void resolve_collider_overlaps(MovingCollider *collider, ObjectPosition *positio
         collider->contact_counts[scratch->face_index] = 0;
     }
 
-    for (scratch->other = collider->head.next; scratch->other != &collider->head; scratch->other = scratch->other->next) {
+    for (scratch->other = collider->head.next; scratch->other != &collider->head;
+         scratch->other = scratch->other->next) {
         scratch->other_position = scratch->other->position;
         scratch->other_bounds = scratch->other->bounds;
         if (scratch->other->active == 0) {
             continue;
         }
 
-        scratch->x_near = position->x.v + scratch->self_bounds->offset_x -
-                          (scratch->other_position->x.v + scratch->other_bounds->offset_x + scratch->other_bounds->size_x);
+        scratch->x_near =
+            position->x.v + scratch->self_bounds->offset_x -
+            (scratch->other_position->x.v + scratch->other_bounds->offset_x + scratch->other_bounds->size_x);
         if (scratch->x_near > 0) {
             continue;
         }
         scratch->x_far = position->x.v + scratch->self_bounds->offset_x + scratch->self_bounds->size_x -
-                          (scratch->other_position->x.v + scratch->other_bounds->offset_x);
+                         (scratch->other_position->x.v + scratch->other_bounds->offset_x);
         if (scratch->x_far < 0) {
             continue;
         }
-        scratch->y_near = position->y.v + scratch->self_bounds->offset_y -
-                          (scratch->other_position->y.v + scratch->other_bounds->offset_y + scratch->other_bounds->size_y);
+        scratch->y_near =
+            position->y.v + scratch->self_bounds->offset_y -
+            (scratch->other_position->y.v + scratch->other_bounds->offset_y + scratch->other_bounds->size_y);
         if (scratch->y_near > 0) {
             continue;
         }
         scratch->y_far = position->y.v + scratch->self_bounds->offset_y + scratch->self_bounds->size_y -
-                          (scratch->other_position->y.v + scratch->other_bounds->offset_y);
+                         (scratch->other_position->y.v + scratch->other_bounds->offset_y);
         if (scratch->y_far < 0) {
             continue;
         }
-        scratch->z_near = position->z.v + scratch->self_bounds->offset_z -
-                          (scratch->other_position->z.v + scratch->other_bounds->offset_z + scratch->other_bounds->size_z);
+        scratch->z_near =
+            position->z.v + scratch->self_bounds->offset_z -
+            (scratch->other_position->z.v + scratch->other_bounds->offset_z + scratch->other_bounds->size_z);
         if (scratch->z_near > 0) {
             continue;
         }
         scratch->z_far = position->z.v + scratch->self_bounds->offset_z + scratch->self_bounds->size_z -
-                          (scratch->other_position->z.v + scratch->other_bounds->offset_z);
+                         (scratch->other_position->z.v + scratch->other_bounds->offset_z);
         if (scratch->z_far < 0) {
             continue;
         }

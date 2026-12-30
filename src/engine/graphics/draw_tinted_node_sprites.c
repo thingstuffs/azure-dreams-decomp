@@ -120,26 +120,28 @@ void draw_tinted_node_sprites(void *parent, struct MenuDisplayNode *node) {
                     work->command.words[2] = cmd->words[2];
                     if (work->command.words[2] != 0) {
                         if (work->command.common.flags & DISPLAY_MIRROR_X) {
-                            s16 cx = work->block.fields.x - work->command.common.x - work->translation.vx - ((u32)work->parent_vector.rotation_z_offset_x >> 16);
+                            s16 cx = work->block.fields.x - work->command.common.x - work->translation.vx -
+                                     ((u32)work->parent_vector.rotation_z_offset_x >> 16);
                             work->corners[0].vx = work->corners[2].vx = cx;
                             cx -= work->command.common.width;
                             work->corners[1].vx = work->corners[3].vx = cx;
                         } else {
-                            s16 cx = work->block.fields.x + work->command.common.x - work->translation.vx - ((u32)work->parent_vector.rotation_z_offset_x >> 16);
+                            s16 cx = work->block.fields.x + work->command.common.x - work->translation.vx -
+                                     ((u32)work->parent_vector.rotation_z_offset_x >> 16);
                             work->corners[0].vx = work->corners[2].vx = cx;
                             cx += work->command.common.width;
                             work->corners[1].vx = work->corners[3].vx = cx;
                         }
 
                         if (work->command.common.flags & DISPLAY_MIRROR_Y) {
-                            s16 cy = work->block.fields.y - work->command.common.y - work->translation.vy
-                                - work->parent_vector.offset_yz;
+                            s16 cy = work->block.fields.y - work->command.common.y - work->translation.vy -
+                                     work->parent_vector.offset_yz;
                             work->corners[0].vy = work->corners[1].vy = cy;
                             cy -= work->command.common.height;
                             work->corners[2].vy = work->corners[3].vy = cy;
                         } else {
-                            s16 cy = work->block.fields.y + work->command.common.y - work->translation.vy
-                                - work->parent_vector.offset_yz;
+                            s16 cy = work->block.fields.y + work->command.common.y - work->translation.vy -
+                                     work->parent_vector.offset_yz;
                             work->corners[0].vy = work->corners[1].vy = cy;
                             cy += work->command.common.height;
                             work->corners[2].vy = work->corners[3].vy = cy;
@@ -190,13 +192,15 @@ void draw_tinted_node_sprites(void *parent, struct MenuDisplayNode *node) {
                         if (packet->xy2.parts.y < screen_y0 || screen_y0 != packet->xy1.parts.y) {
                             work->command.common.height--;
                         }
-                        packet->tex2.bytes.v = packet->tex3.bytes.v = work->command.common.texture.v0 + work->command.common.height;
+                        packet->tex2.bytes.v = packet->tex3.bytes.v =
+                            work->command.common.texture.v0 + work->command.common.height;
                         addPrim(work->ordering_table + work->parent_depth + work->block.fields.order, packet);
                         cmd++;
                         packet = (SpriteQuadPacket *)(&packet->tag + packet->tag.len + 1);
                     } else {
                         packet_count = 1;
-                        cmd = build_tinted_command_packet(&work->parent_tint, &work->block.fields.color, packet, cmd, &work->command, &packet_count);
+                        cmd = build_tinted_command_packet(&work->parent_tint, &work->block.fields.color, packet, cmd,
+                                                          &work->command, &packet_count);
                         while (--packet_count != -1) {
                             addPrim(work->ordering_table + work->parent_depth + work->block.fields.order, packet);
                             packet = (SpriteQuadPacket *)(&packet->tag + packet->tag.len + 1);

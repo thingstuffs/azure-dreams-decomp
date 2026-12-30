@@ -35,7 +35,8 @@ s32 append_scene_list_node(TownSceneListNode *node) {
 }
 
 /* Adds the collider to the scene list; on success gives it the position and bounds, marks it active and sets mode 0. */
-void init_scene_list_node(struct SceneCollider *collider, struct ObjectPosition *position, struct CollisionBounds *bounds) {
+void init_scene_list_node(struct SceneCollider *collider, struct ObjectPosition *position,
+                          struct CollisionBounds *bounds) {
     if (prepend_scene_list_node(collider) != 0) {
         collider->position = position;
         collider->bounds = bounds;

@@ -14,7 +14,8 @@
 #include "town/shop/state.h"
 #include "town/menu/common/money_panel.h"
 
-void init_storage_display_links(ItemMenuDisplayLinks *links, MenuDisplayBlock *display, ItemMenuDisplayPosition *position) {
+void init_storage_display_links(ItemMenuDisplayLinks *links, MenuDisplayBlock *display,
+                                ItemMenuDisplayPosition *position) {
     s32 *defaults = display_block_defaults.words;
     DisplayPositionWords *vector = &display_vector_defaults;
     s32 rotation_xy;

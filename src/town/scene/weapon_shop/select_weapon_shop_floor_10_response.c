@@ -16,7 +16,8 @@ u8 *select_weapon_shop_floor_10_response(SceneObjectSet *set, s32 unused, s32 se
     if (get_deepest_floor() >= 0xA) {
         func_800179A0();
     }
-    result = update_entry_flags_and_get_response(level_10_fallback_entries, weapon_shop_required_entry_flags, set, selection);
+    result = update_entry_flags_and_get_response(level_10_fallback_entries, weapon_shop_required_entry_flags, set,
+                                                 selection);
     if (resolve_entry_flag(level_10_fallback_entries, set, selection) != 0) {
         result = weapon_shop_level_ten_fallback_response;
     }

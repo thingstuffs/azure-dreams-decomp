@@ -8,7 +8,8 @@
  * Part callback: stores the command in pending_sprite_part_commands and sends the drawer to the
  * place before the first command of reference_tile_object.
  */
-void *store_pending_value_and_get_source(void *unused_0, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, SpritePartCommand *part) {
+void *store_pending_value_and_get_source(void *unused_0, ObjectPosition *unused_position,
+                                         SpriteFrameState *unused_sprite, SpritePartCommand *part) {
     SpritePartCommand *commands;
 
     pending_sprite_part_commands[0] = part;

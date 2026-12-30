@@ -40,7 +40,7 @@ ObjectNodeHeader *create_ring_object_group(s16 center_x, s16 center_y, s16 cente
             angle = ring_index << 8;
             position = object->position;
             x_component = rcos(angle) >> 7;
-            x_offset = x_component + (((s16) x_component * radius_scale) >> 2);
+            x_offset = x_component + (((s16)x_component * radius_scale) >> 2);
             y_component = rsin(angle) >> 7;
             y_scale_product = y_component * radius_scale;
             body = NODE_BODY(object);

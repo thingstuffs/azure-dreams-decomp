@@ -24,6 +24,7 @@ typedef struct ScatteredTimedEffectBody {
 /* create_two_effect_groups makes two groups of four jittering copies of a sprite at a position. */
 
 struct SpriteFrameState;
-void create_two_effect_groups(ObjectPosition *position, struct SpriteFrameState *source_visual, ActorRecord *actor, s16 lifetime);
+void create_two_effect_groups(ObjectPosition *position, struct SpriteFrameState *source_visual, ActorRecord *actor,
+                              s16 lifetime);
 
 #endif

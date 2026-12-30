@@ -6,7 +6,8 @@
 #include "dungeon/player/action_handlers_data.h"
 
 /* Put the player turned into a frog into the sleeping state and clear the paralysis flag. */
-void begin_player_frog_sleep(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
+void begin_player_frog_sleep(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
+                             ActorRecord *actor) {
     body->action_id = PLAYER_STATE_FROG_ASLEEP;
     body->action_phase = 0;
     body->action_callback.handler = NULL;

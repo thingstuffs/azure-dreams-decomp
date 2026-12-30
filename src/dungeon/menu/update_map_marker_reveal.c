@@ -51,5 +51,4 @@ void update_map_marker_reveal(MapMarkerRevealBody *body, ObjectPosition *unused_
             }
         }
     }
-
 }

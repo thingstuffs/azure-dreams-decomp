@@ -24,7 +24,8 @@ static __inline__ s16 scan_angle(s32 direction) {
 
 /* Starts Pulunpa's familiar replacement if the player and a familiar are both next to it. Returns 1 if started, 0 if
  * not, -1 if it has to wait. */
-s32 try_begin_pulunpa_familiar_replacement(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 try_begin_pulunpa_familiar_replacement(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                           ActorRecord *actor) {
     ActorRecord *target = NULL;
     u16 player_near = 0;
     u16 rounding_flag;
@@ -33,7 +34,8 @@ s32 try_begin_pulunpa_familiar_replacement(ActorRecord *body, ObjectPosition *un
     s32 direction;
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
-    if ((g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) || (has_pending_actor_or_turn_action(actor) != 0)) {
+    if ((g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) ||
+        (has_pending_actor_or_turn_action(actor) != 0)) {
         return -1;
     }
     for (direction = 0; direction < DIRECTION_COUNT; direction++) {
@@ -56,8 +58,8 @@ s32 try_begin_pulunpa_familiar_replacement(ActorRecord *body, ObjectPosition *un
         body->action_phase = 0;
         body->action_callback.handler = NULL;
         target_sprite = NODE_HEADER(actor->creature.target)->sprite;
-        actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-            target_sprite->tile_x, target_sprite->tile_y, &rounding_flag);
+        actor->creature.facing = get_rounded_facing_and_rounding_flag(
+            sprite->tile_x, sprite->tile_y, target_sprite->tile_x, target_sprite->tile_y, &rounding_flag);
         SELECT_VIEW_FRAMES(sprite, pulunpa_target_facing_frames, actor->creature.facing);
         show_collar_jack_attack_message(actor);
         return 1;

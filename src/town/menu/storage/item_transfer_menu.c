@@ -94,7 +94,7 @@ void init_item_list_group(ItemMenuInputObject *menu) {
 
 /* Open the storage transfer screen with command, carried-item and storage menus. Return the task or null if setup
  * fails. */
-void * open_twin_souko(s32 option) {
+void *open_twin_souko(s32 option) {
     ObjectNodeHeader *command_menu;
     ItemMenuObjectNode *items_menu;
     ObjectNodeHeader *storage_menu;
@@ -106,16 +106,16 @@ void * open_twin_souko(s32 option) {
     if (task == NULL ||
         (init_item_list_group(menu),
          create_item_pointer_list(menu) != NULL &&
-         (set_item_move_source_and_destination(menu, 0),
-          command_menu = create_storage_item_menu(task),
-          menu->menus[ITEM_MOVE_MENU_COMMANDS] = command_menu,
-          command_menu != NULL) &&
-         (items_menu = func_800B3924(task),
-          menu->menus[ITEM_MOVE_MENU_ITEMS] = items_menu != NULL ? &items_menu->header : NULL,
-          items_menu != NULL) &&
-         (storage_menu = create_storage_owner_menu(task),
-          menu->menus[ITEM_MOVE_MENU_STORAGE] = storage_menu,
-          storage_menu != NULL))) {
+             (set_item_move_source_and_destination(menu, 0),
+              command_menu = create_storage_item_menu(task),
+              menu->menus[ITEM_MOVE_MENU_COMMANDS] = command_menu,
+              command_menu != NULL) &&
+             (items_menu = func_800B3924(task),
+              menu->menus[ITEM_MOVE_MENU_ITEMS] = items_menu != NULL ? &items_menu->header : NULL,
+              items_menu != NULL) &&
+             (storage_menu = create_storage_owner_menu(task),
+              menu->menus[ITEM_MOVE_MENU_STORAGE] = storage_menu,
+              storage_menu != NULL))) {
         if (task != NULL) {
             came_bright_set(5);
             obj_disp23_cancel_sw_set(1);

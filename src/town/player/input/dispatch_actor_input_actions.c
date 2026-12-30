@@ -18,7 +18,8 @@ struct TownPlayerRecord;
 #include "town/player/input.h"
 #include "town.h"
 #include "town/scene/resource/resource_install_g00520.h"
-struct TownObjectRecord; struct ObjectPosition;
+struct TownObjectRecord;
+struct ObjectPosition;
 #include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"

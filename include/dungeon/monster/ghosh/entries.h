@@ -9,7 +9,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 void noop_ghosh_action(struct ActorRecord *unused_body, struct ObjectPosition *unused_position,
-                      struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
+                       struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
 
 /* Script commands. The controller passes four words; a routine lists those that it reads. */
 void schedule_player_frame_change(void);
@@ -31,7 +31,8 @@ extern struct Vec3s ghosh_camera_rotation_target;
 extern u8 ghosh_pulunpa_direction_frames[];
 
 /* The companion creator installs the facing update in the node. */
-void update_facing_sprite_actor(struct ActorRecord *actor, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void update_facing_sprite_actor(struct ActorRecord *actor, struct ObjectPosition *unused_position,
+                                struct SpriteFrameState *sprite);
 
 struct DampedFadeBody;
 

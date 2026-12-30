@@ -29,7 +29,7 @@ s32 try_inflict_anorexia(ActorRecord *actor) {
     }
     if (luck_roll < 16) {
         if (set_or_clear_actor_status_slot(actor, STATUS_ANOREXIA,
-                (actor->creature.level >> 2) + 32 + (generate_random_value() & 3)) >= 0) {
+                                           (actor->creature.level >> 2) + 32 + (generate_random_value() & 3)) >= 0) {
             return 1;
         }
     }

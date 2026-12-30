@@ -7,4 +7,3 @@
 void set_devkit_flag_for_index(s32 index) {
     set_indexed_flag(devkit_flag_ids[index]);
 }
-

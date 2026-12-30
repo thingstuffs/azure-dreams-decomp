@@ -48,13 +48,13 @@ void update_kewne_follower(TownObjectRecord *object, ObjectPosition *position, S
     direction_index = quantize_heading_to_sector(object->heading, object->direction_count);
     if (object->direction_index != direction_index) {
         clear_animation_hold_and_select_sprite_frame(object, sprite, object->direction_animations[direction_index],
-                      sprite->frame_index);
+                                                     sprite->frame_index);
         object->direction_index = direction_index;
     }
 
     if ((object->flip_inverted & 1) == 0) {
         if (check_heading_needs_sprite_flip(object->heading,
-                               object->direction_count) == 0) {
+                                            object->direction_count) == 0) {
             sprite_flags = sprite->flags;
                          /* sprite->flags is read separately in each branch, to match the original. */
             sprite_flags -= sprite_flags & SPRITE_FLIP_X;
@@ -63,7 +63,7 @@ void update_kewne_follower(TownObjectRecord *object, ObjectPosition *position, S
         }
     } else {
         if (check_heading_needs_sprite_flip(object->heading,
-                               object->direction_count) != 0) {
+                                            object->direction_count) != 0) {
             sprite_flags = sprite->flags;
 
             sprite_flags &= ~SPRITE_FLIP_X;

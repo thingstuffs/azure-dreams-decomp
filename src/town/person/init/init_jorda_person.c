@@ -9,6 +9,8 @@
 /* Sets up TOWN_PERSON_JORDA with Jorda's handlers, animations and descriptor. */
 #include "town/person/object_slots.h"
 
-void init_jorda_person(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
-    register_object_slot_with_tables(actor, TOWN_PERSON_JORDA, jorda_state_handlers, jorda_script_action_handlers, jorda_animation_lists, jorda_descriptor);
+void init_jorda_person(TownObjectRecord *actor, ObjectPosition *unused_position,
+                       struct SpriteFrameState *unused_sprite) {
+    register_object_slot_with_tables(actor, TOWN_PERSON_JORDA, jorda_state_handlers, jorda_script_action_handlers,
+                                     jorda_animation_lists, jorda_descriptor);
 }

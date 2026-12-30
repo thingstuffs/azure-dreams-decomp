@@ -17,7 +17,8 @@ s32 push_point_to_containing_edges(s32 *x, s32 *y) {
     if (first_min_x != PLAYER_RECTS_END) {
         min_y_side = PLAYER_RECT_MIN_Y;
         for (bounds_index = 0; player_blocking_rects[bounds_index] !=
-             PLAYER_RECTS_END; bounds_index += PLAYER_RECT_WORDS) {
+                               PLAYER_RECTS_END;
+             bounds_index += PLAYER_RECT_WORDS) {
             bounds = &player_blocking_rects[bounds_index];
             edge_dist[PLAYER_RECT_MIN_X] = *x - bounds[PLAYER_RECT_MIN_X];
             if (edge_dist[PLAYER_RECT_MIN_X] > 0) {

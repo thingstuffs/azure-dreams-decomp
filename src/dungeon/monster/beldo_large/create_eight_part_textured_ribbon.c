@@ -14,7 +14,8 @@
 #define RIBBON_STRIPS 8
 
 /* Build eight ribbon strips along the actor's facing, 56 units above the origin. The middle strips last longest. */
-void create_eight_part_textured_ribbon(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite, ObjectPosition *effect_position) {
+void create_eight_part_textured_ribbon(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite,
+                                       ObjectPosition *effect_position) {
     ActorRecord *owner = actor;
     s16 directions[DIRECTION_COUNT][2] = {
         { 10, 0 }, { 7, 7 }, { 0, 10 }, { -7, 7 }, { -10, 0 }, { -7, -7 }, { 0, -10 }, { 7, -7 }
@@ -61,8 +62,10 @@ void create_eight_part_textured_ribbon(ActorRecord *actor, ObjectPosition *origi
             effect->vertices[1][0] = directions[FACING_DIRECTION(owner->creature.facing)][0] * 15;
             effect->vertices[0][1] = directions[FACING_DIRECTION(owner->creature.facing)][1] * 15;
             effect->vertices[1][1] = directions[FACING_DIRECTION(owner->creature.facing)][1] * 15;
-            effect->side_step_x = directions[((owner->creature.facing >> DIRECTION_SHIFT) + 6) & DIRECTION_MASK][0] * 0x3333;
-            effect->side_step_y = directions[((owner->creature.facing >> DIRECTION_SHIFT) + 6) & DIRECTION_MASK][1] * 0x3333;
+            effect->side_step_x =
+                directions[((owner->creature.facing >> DIRECTION_SHIFT) + 6) & DIRECTION_MASK][0] * 0x3333;
+            effect->side_step_y =
+                directions[((owner->creature.facing >> DIRECTION_SHIFT) + 6) & DIRECTION_MASK][1] * 0x3333;
             effect->vertices[1][0] += effect->side_step_x * (segment - 1) / 0x10000;
             effect->vertices[3][0] += effect->side_step_x * (segment - 1) / 0x10000;
             effect->vertices[1][1] += effect->side_step_y * (segment - 1) / 0x10000;

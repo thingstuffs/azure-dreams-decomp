@@ -12,7 +12,10 @@
  * word and then moves y. */
 typedef union PackedScreenPoint {
     s32 word;
-    struct { s16 x; s16 y; } parts;
+    struct {
+        s16 x;
+        s16 y;
+    } parts;
 } PackedScreenPoint;
 
 /* Three signed words used as coordinates or vectors in caller-owned storage.

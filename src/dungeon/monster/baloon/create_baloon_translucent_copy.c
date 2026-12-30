@@ -8,7 +8,7 @@
 
 /* Creates a translucent copy of Baloon's sprite that follows it for four updates. */
 void create_baloon_translucent_copy(void *unused, ObjectPosition *source_motion,
-    SpriteFrameState *source_sprite, ActorRecord *actor) {
+                                    SpriteFrameState *source_sprite, ActorRecord *actor) {
     ObjectNodeHeader *object;
     SpriteFrameState *sprite;
     AnchoredDirectionalObjectBody *body;

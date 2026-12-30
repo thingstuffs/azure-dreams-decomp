@@ -34,4 +34,3 @@ s32 roll_sleep_effect(ActorRecord *actor, s16 chance, s8 duration) {
     }
     return 0;
 }
-

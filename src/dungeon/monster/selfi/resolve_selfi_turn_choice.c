@@ -16,7 +16,8 @@ s16 resolve_selfi_turn_choice(ActorRecord *body, ObjectPosition *position, Sprit
     s16 action_result;
 
     if (entity_data->tail.scratch.ghosh_boss.boss_active != 0) {
-        action_result = choose_creature_action_unless_blocked(position, sprite, entity_data, NOTICE_RANGE_TILES, FORGET_RANGE_TILES, &entity_data->route_room);
+        action_result = choose_creature_action_unless_blocked(position, sprite, entity_data, NOTICE_RANGE_TILES,
+                                                              FORGET_RANGE_TILES, &entity_data->route_room);
         if (action_result < 0) {
             return 0;
         }

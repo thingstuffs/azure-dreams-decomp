@@ -24,7 +24,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Moves the actor to its tile with a hop and completes the timed action. */
-void update_weadog_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_weadog_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     u16 facing_aux;
     s32 move_ticks;
     s32 actor_flags;

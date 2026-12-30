@@ -7,7 +7,8 @@
 #include "town/menu/line_effects.h"
 
 /* Project and enqueue a shaded quad, then enqueue its draw mode packet. */
-void project_and_enqueue_shaded_quad(SVECTOR vertex_0, SVECTOR vertex_1, SVECTOR vertex_2, SVECTOR vertex_3, s32 shade_word) {
+void project_and_enqueue_shaded_quad(SVECTOR vertex_0, SVECTOR vertex_1, SVECTOR vertex_2, SVECTOR vertex_3,
+                                     s32 shade_word) {
     u16 shade = shade_word;
     GpuContext *quad_ctx;
     OutputPair screen_0;
@@ -40,8 +41,8 @@ void project_and_enqueue_shaded_quad(SVECTOR vertex_0, SVECTOR vertex_1, SVECTOR
     SetSemiTrans(quad_packet, GPU_SEMITRANS_ON);
 
     depth_or_page = RotTransPers4(&vertex_0, &vertex_1, &vertex_2, &vertex_3,
-                          (s32 *)&screen_0, (s32 *)&screen_1, (s32 *)&screen_2, (s32 *)&screen_3,
-                          &depth_cue, &transform_flags);
+                                  (s32 *)&screen_0, (s32 *)&screen_1, (s32 *)&screen_2, (s32 *)&screen_3,
+                                  &depth_cue, &transform_flags);
 
     quad_packet->x0 = screen_0.screen_x;
     quad_packet->y0 = screen_0.screen_y;
@@ -120,8 +121,8 @@ void draw_fading_ring(struct ObjectPosition *center_source, s32 radius_a, s32 ra
         segment_count++;
         point_b.vy = offset_ring_coordinate(point_b.vy, scale_trig(rcos(angle), radius_b));
         project_and_enqueue_shaded_quad(prev_a, prev_b,
-                      point_a,
-                      point_b,
-                      shade);
+                                        point_a,
+                                        point_b,
+                                        shade);
     } while (segment_count < 0x10);
 }

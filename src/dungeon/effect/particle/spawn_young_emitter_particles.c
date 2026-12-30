@@ -30,7 +30,8 @@ void spawn_young_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition
                 position->y.w.i += (func_700750E0() & 0x3F) - 0x1F;
                 source_actor = emitter->source;
                 particle->body.origin_z = position->z.w.i;
-                position->z.w.i -= emitter_height_offsets[source_actor->creature.species] + 0x20 - (func_700750E0() & 0xF);
+                position->z.w.i -=
+                    emitter_height_offsets[source_actor->creature.species] + 0x20 - (func_700750E0() & 0xF);
                 particle->header.sprite->color.word = 0;
             }
         }

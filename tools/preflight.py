@@ -47,7 +47,7 @@ import time
 # The paths a landing may change (tools/build/land_make.py); a scratch root that tracks only these and a full
 # checkout of the same tree get the same content id.
 LANDING_PATHS = ('src', 'include', 'config', 'ledger', 'link', 'docs', 'tools', 'Makefile', 'README.md',
-                 'STATUS.md', 'CONTRIBUTING.md', '.gitignore')
+                 'STATUS.md', 'CONTRIBUTING.md', '.gitignore', '.git-blame-ignore-revs')
 # Rewritten by the landing itself after its build (accounting) or written by the lander (the debt baseline for the
 # accepted rises): a receipt's content id leaves them out.
 LANDING_OUTPUTS_RE = re.compile(r'^(STATUS\.md|ledger/levels\.jsonl|src/[^/]+/INDEX\.md|tools/lint/debt_baseline\.json)$')
@@ -578,6 +578,25 @@ class Preflight:
             argv += ['--covered', str(Path(path).resolve())]
         return self.checked('decl-coverage', argv)
 
+    def step_format(self):
+        """The changed C files are laid out as tools/format/format.py lays them out; all files when the program or its rules changed."""
+        tool = 'tools/format/format.py'
+        if not (self.root/tool).is_file():
+            if run(['git', 'cat-file', '-e', '%s:%s' % (self.base, tool)], self.root)[0] == 0:
+                raise StepFailure('this change takes %s out of the tree: no file is checked any more' % tool)
+            return 'the tree has no formatter'
+        files = [p for s, p in self.changed() if s != 'D' and p.startswith(('src/', 'include/')) and p.endswith(('.c', '.h'))]
+        everything = any(p in (tool, 'tools/format/clang-format.yaml') for _, p in self.changed())     # the rules taken away too: the program then fails
+        if not files and not everything:
+            return 'no C file changed'
+        code, out, err = self.tool(tool, '--root', str(self.root), '--check', *([] if everything else files))
+        (self.tmp/'format.log').write_text(out + err)
+        if code == 2 and 'needs clang-format' in err:
+            raise StepSkip('NOT CHECKED: ' + last_line(err))
+        if code:
+            raise StepFailure('%s; first %s; run python3 %s FILES (log %s)' % (last_line(out) or last_line(err), (out.splitlines() or ['?'])[0][:160], tool, self.tmp/'format.log'))
+        return last_line(out)
+
     def step_header_declarations(self):
         """Two headers that declare one routine differently: no compile reports it when no unit includes both."""
         return self.checked('header-declarations', ['tools/lint/decl_agreement.py', '--headers', '--root', str(self.root)])
@@ -858,7 +877,7 @@ class Preflight:
              ('registry', 'regen'), ('layout-inline', 'regen'), ('module-graph', 'regen'), ('link-graph', 'regen'),
              ('ledger-refresh', 'regen'), ('source-index', 'regen'),
              ('scrub', 'gate'), ('new-ledgers', 'gate'), ('added-tokens', 'gate'), ('bridges', 'gate'),
-             ('evidence-values', 'gate'), ('names-paths', 'gate'), ('source-layout', 'gate'), ('debt-scan', 'gate'), ('unions', 'gate'),
+             ('evidence-values', 'gate'), ('names-paths', 'gate'), ('source-layout', 'gate'), ('format', 'gate'), ('debt-scan', 'gate'), ('unions', 'gate'),
              ('ledger-public', 'gate'), ('debt', 'gate'), ('publish-scan', 'gate'), ('retail-text', 'gate'),
              ('slot-names', 'gate'), ('slot-copies', 'gate'), ('bare-ids', 'gate'), ('one-form', 'gate'), ('bound-names', 'gate'), ('callback-names', 'gate'),
              ('bare-blocks', 'gate'),

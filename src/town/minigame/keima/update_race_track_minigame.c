@@ -115,17 +115,17 @@ static __inline__ s32 race_contact_speed(const ObjectPosition *position) {
 }
 
 /* Which way a racer is pushed on contact: sideways to its own velocity, to the side that leaves the greater
- * Manhattan distance to the other racer after one step. Until the test, the two impulses hold these distances. */
+ * Manhattan distance to the other racer after one step. Until the test, the two impulses hold these distances.
+ * The test chooses the greater separation; the second step wins a tie. */
 #define CHOOSE_RACE_IMPULSE(racer, opponent, impulse_x, impulse_y) {                                \
     const ObjectPosition *moving = (racer);                                                         \
-    const ObjectPosition *other = (opponent);                                                       \
-                                                                                                    \
+    const ObjectPosition *other = (opponent); \
+                                                                                                      \
     /* After a step of (+vy, -vx), then after one of (-vy, +vx). */                                 \
     impulse_x = abs(moving->x.w.i + moving->velocity_y.w.i - other->x.w.i) +                        \
                 abs(moving->y.w.i - moving->velocity_x.w.i - other->y.w.i);                         \
     impulse_y = abs(moving->x.w.i - moving->velocity_y.w.i - other->x.w.i) +                        \
                 abs(moving->y.w.i + moving->velocity_x.w.i - other->y.w.i);                         \
-    /* Choose the greater separation. The second step wins a tie. */                                \
     if (impulse_y < impulse_x) {                                                                    \
         impulse_y = -moving->velocity_x.v;                                                          \
         impulse_x = moving->velocity_y.v;                                                           \
@@ -434,9 +434,11 @@ void update_race_track_minigame(KeimaState *game) {
             s32 impulse_y;
 
             /* Racers at least 64 units apart vertically pass over one another. */
-            if (abs(game->runner_positions[index]->z.w.i - game->runner_positions[partner_index]->z.w.i) >= KEIMA_CONTACT_HEIGHT ||
+            if (abs(game->runner_positions[index]->z.w.i - game->runner_positions[partner_index]->z.w.i) >=
+                    KEIMA_CONTACT_HEIGHT ||
                 abs(game->runner_positions[index]->x.w.i - game->runner_positions[partner_index]->x.w.i) +
-                abs(game->runner_positions[index]->y.w.i - game->runner_positions[partner_index]->y.w.i) >= KEIMA_CONTACT_DISTANCE) {
+                        abs(game->runner_positions[index]->y.w.i - game->runner_positions[partner_index]->y.w.i) >=
+                    KEIMA_CONTACT_DISTANCE) {
                 continue;
             }
 
@@ -447,7 +449,8 @@ void update_race_track_minigame(KeimaState *game) {
                 game->runner_positions[index]->velocity_y.v = race_contact_component(rsin(*game->angle[index]));
             }
 
-            CHOOSE_RACE_IMPULSE(game->runner_positions[index], game->runner_positions[partner_index], swap_or_impulse, impulse_y);
+            CHOOSE_RACE_IMPULSE(game->runner_positions[index], game->runner_positions[partner_index], swap_or_impulse,
+                                impulse_y);
             if (index == KEIMA_PLAYER_LANE) {
                 /* Only the player takes this hit. Skip the rest of lane zero's pairs. */
                 deflect_race_player(player, swap_or_impulse, impulse_y);
@@ -458,11 +461,14 @@ void update_race_track_minigame(KeimaState *game) {
 
             /* Two path actors each get an impulse based on their own velocity. */
             if (race_contact_speed(game->runner_positions[partner_index]) < KEIMA_MIN_CONTACT_SPEED) {
-                game->runner_positions[partner_index]->velocity_x.v = race_contact_component(rcos(*game->angle[partner_index]));
-                game->runner_positions[partner_index]->velocity_y.v = race_contact_component(rsin(*game->angle[partner_index]));
+                game->runner_positions[partner_index]->velocity_x.v =
+                    race_contact_component(rcos(*game->angle[partner_index]));
+                game->runner_positions[partner_index]->velocity_y.v =
+                    race_contact_component(rsin(*game->angle[partner_index]));
             }
 
-            CHOOSE_RACE_IMPULSE(game->runner_positions[partner_index], game->runner_positions[index], swap_or_impulse, impulse_y);
+            CHOOSE_RACE_IMPULSE(game->runner_positions[partner_index], game->runner_positions[index], swap_or_impulse,
+                                impulse_y);
             /* BYTES: Removing this unreachable lane-zero test changes the branch layout. */
             if (partner_index == KEIMA_PLAYER_LANE) {
                 deflect_race_player(player, swap_or_impulse, impulse_y);

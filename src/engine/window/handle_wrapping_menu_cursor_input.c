@@ -21,7 +21,8 @@ void handle_wrapping_menu_cursor_input(WindowOverlayBody *window, ObjectPosition
     pressed_buttons = runtime->controller.pressed;
     if (pressed_buttons & PAD_DOWN) {
         SD_Call(AUDIO_CURSOR_MOVE);
-        message = window->message; window->head.child_state[WINDOW_CHOICE_CURSOR]++;
+        message = window->message;
+        window->head.child_state[WINDOW_CHOICE_CURSOR]++;
         cursor = window->head.child_state[WINDOW_CHOICE_CURSOR];
         selection = cursor % (u32)message->choice_count;
         window->head.child_state[WINDOW_CHOICE_CURSOR] = selection;

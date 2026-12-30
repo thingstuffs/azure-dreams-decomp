@@ -10,7 +10,8 @@
 #include "dungeon/data.h"
 
 /* Creates a double-size glowing effect by the given sprite and returns its node, or 0 if none could be made. */
-void * create_large_animation_effect(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *source_sprite) {
+void *create_large_animation_effect(ActorRecord *unused_actor, ObjectPosition *position,
+                                    SpriteFrameState *source_sprite) {
     SVECTOR offsets;
     ObjectNodeHeader *obj;
     ObjectPosition *effect_position;
@@ -34,7 +35,7 @@ void * create_large_animation_effect(ActorRecord *unused_actor, ObjectPosition *
         *effect_position = *position;
         offsets.vx = offsets.vy = offsets.vz = 0;
         if (get_sprite_attachment_offset(source_sprite->source, source_sprite,
-                          &offsets, GOLEM_EFFECT_ATTACHMENT) != NULL) {
+                                         &offsets, GOLEM_EFFECT_ATTACHMENT) != NULL) {
             effect_position->x.w.i += offsets.vx;
             effect_position->y.w.i += offsets.vy;
             effect_position->z.w.i += offsets.vz;

@@ -120,8 +120,8 @@ void update_glacier_turn(ActorRecord *body, ObjectPosition *position, SpriteFram
         if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
 
-                if (move_actor_after_in_turn_order(actor,
-                        NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(
+                        actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
@@ -149,8 +149,7 @@ void update_glacier_turn(ActorRecord *body, ObjectPosition *position, SpriteFram
 
         case TURN_ACTION_COMBINED_1:
         case TURN_ACTION_COMBINED_2:
-        case TURN_ACTION_COMBINED_3:
-        {
+        case TURN_ACTION_COMBINED_3: {
             s16 heading;
 
             heading = get_rounded_facing_and_rounding_flag(

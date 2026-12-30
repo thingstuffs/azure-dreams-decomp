@@ -38,7 +38,8 @@ typedef struct SpriteChainEffectBody {
     s16 ticks_left;
 } SpriteChainEffectBody;
 
-void update_sprite_chain_countdown(SpriteChainEffectBody *counter, ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_sprite_chain_countdown(SpriteChainEffectBody *counter, ObjectPosition *position,
+                                   struct SpriteFrameState *sprite);
 
 #include "engine/scene.h"
 
@@ -71,7 +72,8 @@ typedef struct FloatingNumberWidgetNode {
     FloatingNumberWidget body;
 } FloatingNumberWidgetNode;
 
-void update_floating_number_widget_fade(FloatingNumberWidget *widget, ObjectPosition *unused_position, struct SpriteFrameState *sprite_arg);
+void update_floating_number_widget_fade(FloatingNumberWidget *widget, ObjectPosition *unused_position,
+                                        struct SpriteFrameState *sprite_arg);
 
 /* Frame commands of the actor status panel: create_actor_status_panel stores them as the first entry of the
  * command list that transform_linked_quad_batches walks (QuadBatch.commands points to lists of CommandSlot). */

@@ -47,8 +47,8 @@ s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *item, s16 act
 
     sprite = NODE_HEADER(body)->sprite;
     node = create_central_and_child_effects(sprite->tile_x,
-                           sprite->tile_y,
-                           body->creature.ground_height, 7, item->subtype);
+                                            sprite->tile_y,
+                                            body->creature.ground_height, 7, item->subtype);
     if (node == NULL) {
         return 0;
     }
@@ -56,8 +56,8 @@ s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *item, s16 act
     play_sound_if_enabled(AUDIO_HOLY_BEAM);
     placed_effect = NODE_BODY(node);
     entry_index = place_floor_trap_at_tile(sprite->tile_x,
-                          sprite->tile_y,
-                          body->creature.ground_height, TRAP_ID_HOLY_LIGHT, node);
+                                           sprite->tile_y,
+                                           body->creature.ground_height, TRAP_ID_HOLY_LIGHT, node);
     entries = dungeon_floor_object_positions;
     placed_effect->slot_index = entry_index;
     entries[entry_index].sprite_source = NULL;
@@ -66,17 +66,18 @@ s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *item, s16 act
     text = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start);
 
     if (action_type == ITEM_ACTION_THROW_HIT) {
-        text = append_sixteen_frame_wait(expand_text_control_codes(holy_beam_period,
-                    append_entity_display_text(body, expand_text_control_codes(holy_beam_after_item_name_text,
-                        append_item_name_with_value(item, text)))));
+        text = append_sixteen_frame_wait(expand_text_control_codes(
+            holy_beam_period,
+            append_entity_display_text(body, expand_text_control_codes(holy_beam_after_item_name_text,
+                                                                       append_item_name_with_value(item, text)))));
 
         if (!(body->creature.state_flags & ACTOR_PLAYER_SIDE) &&
             body->creature.species < MONSTER_GHOSH) {
             update_map_cell_flags_with_item_limit(sprite->tile_x,
-                          sprite->tile_y, TILE_OTHER_SIDE_COUNT_MASK);
+                                                  sprite->tile_y, TILE_OTHER_SIDE_COUNT_MASK);
             body->creature.state_flags |= ACTOR_PLAYER_SIDE;
             set_tile_flags_or_count_occupant(sprite->tile_x,
-                          sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
+                                             sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         }
 
         clear_byte_and_advance(text);

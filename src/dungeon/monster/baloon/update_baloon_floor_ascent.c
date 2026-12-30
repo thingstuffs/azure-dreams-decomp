@@ -164,8 +164,8 @@ static __inline__ void start_baloon_animation(SpriteFrameState *sprite, const Ac
     s32 view_direction;
 
     sprite->frameTable = frames;
-    view_direction = (g_game_work.view.camera_rotation.parts.viewAngle +
-                      actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+    view_direction =
+        (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
     select_sprite_entry(sprite, frames[view_direction & DIRECTION_MASK], 0);
 }
 
@@ -231,7 +231,7 @@ static __inline__ void restore_baloon_hover(ActorRecord *body, ObjectPosition *p
     position->x.w.i = tile_center(sprite->tile_x);
     position->y.w.i = tile_center(sprite->tile_y);
     position->z.w.i = actor->creature.ground_height + body->height_offset.parts.high -
-                    body->action_work.parts.high;
+                      body->action_work.parts.high;
 }
 
 /* Runs Baloon's ride up the tower for 32 MP: flies to the player, lifts them, saves the party and moves to the next
@@ -239,7 +239,7 @@ static __inline__ void restore_baloon_hover(ActorRecord *body, ObjectPosition *p
  * back.
  * The dispatcher passes Baloon as both body (ride state) and actor (level, MP and facing). */
 void update_baloon_floor_ascent(ActorRecord *body, ObjectPosition *position,
-                                          SpriteFrameState *sprite, ActorRecord *actor) {
+                                SpriteFrameState *sprite, ActorRecord *actor) {
     s32 target_x;
     s32 target_y;
     s32 target_z;

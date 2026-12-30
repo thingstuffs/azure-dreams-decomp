@@ -8,7 +8,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 void update_noise_turn(struct ActorRecord *body, struct ObjectPosition *position,
-                           struct SpriteFrameState *sprite, struct ActorRecord *actor);
+                       struct SpriteFrameState *sprite, struct ActorRecord *actor);
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 /* Show the flute effect above the actor ahead and try to bind its magic. With no target, show the effect at

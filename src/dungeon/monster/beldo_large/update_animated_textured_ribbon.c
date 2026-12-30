@@ -18,7 +18,8 @@ static __inline__ s16 interpolate_value(s32 delta, s32 step, u16 start) {
 }
 
 /* Builds seven colored effect segments from interpolated coordinates and decrements their source effect lifetime. */
-void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, ObjectPosition *origin, SpriteFrameState *sprite) {
+void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, ObjectPosition *origin,
+                                     SpriteFrameState *sprite) {
     ObjectNodeHeader *node;
     RibbonSegmentBody *segment;
     ObjectPosition *position;
@@ -44,7 +45,10 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, Object
         for (vertex_index = 0; vertex_index < RIBBON_EDGE_VERTICES; vertex_index++) {
             for (axis = 0; axis < 3; axis++) {
                 ribbon_vertices[effect->segment_index][i][vertex_index][axis] =
-                    ribbon_vertices[effect->segment_index][0][vertex_index][axis] + (ribbon_vertices[effect->segment_index][RIBBON_LAST_SAMPLE][vertex_index][axis] - ribbon_vertices[effect->segment_index][0][vertex_index][axis]) * i / RIBBON_SEGMENT_COUNT;
+                    ribbon_vertices[effect->segment_index][0][vertex_index][axis] +
+                    (ribbon_vertices[effect->segment_index][RIBBON_LAST_SAMPLE][vertex_index][axis] -
+                     ribbon_vertices[effect->segment_index][0][vertex_index][axis]) *
+                        i / RIBBON_SEGMENT_COUNT;
             }
         }
     }

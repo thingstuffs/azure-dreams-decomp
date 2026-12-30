@@ -94,8 +94,8 @@ s32 prepare_familiar_prompt(CachedFamiliarPrompt *prompt, s32 count);
 void init_familiar_prompt_request(CachedFamiliarPrompt *prompt, ObjectNodeHeader *owner, ActorRecord *actor);
 void populate_familiar_prompt_parts(CachedFamiliarPrompt *prompt, ItemMenuPart **parts);
 void configure_familiar_prompt_links(CachedFamiliarPrompt *prompt, ItemMenuDisplayLinks *links,
-                                          MenuDisplayBlock *block, ItemMenuDisplayPosition *vector,
-                                          MenuPartCoordinate x, MenuPartCoordinate y);
+                                     MenuDisplayBlock *block, ItemMenuDisplayPosition *vector,
+                                     MenuPartCoordinate x, MenuPartCoordinate y);
 void init_familiar_prompt(CachedFamiliarPrompt *prompt, ObjectNodeHeader *owner, ActorRecord *actor, s32 x, s32 y);
 
 typedef struct CachedFamiliarCursorShape {
@@ -146,7 +146,7 @@ struct CachedFamiliarPromptPackets {
 
 struct DungeonItemEntry;
 ObjectNodeHeader *create_familiar_assignment_menu(ObjectNodeHeader *owner, s32 list_index, s32 selected_row,
-                                                        s32 x, s32 y, struct DungeonItemEntry *item, s32 slot);
+                                                  s32 x, s32 y, struct DungeonItemEntry *item, s32 slot);
 struct DungeonItemEntry *find_familiar_assignment_item(ActorRecord *actor);
 ObjectNodeHeader *begin_familiar_assignment(CachedFamiliarPrompt *prompt);
 void retry_familiar_assignment(CachedFamiliarPrompt *prompt);
@@ -159,8 +159,8 @@ SpritePartCommand *get_familiar_slot_marker(s32 slot);
 s32 find_familiar_assignment_actor(s32 slot, s32 fallback, s32 count, ActorRecord **actors);
 
 ObjectNodeHeader *create_familiar_prompt(ObjectNodeHeader *owner, ActorRecord *actor,
-                                                        s32 x, s32 y);
+                                         s32 x, s32 y);
 ObjectNodeHeader *open_familiar_prompt(ObjectNodeHeader *owner, ActorRecord *actor,
-                                                      s32 x, s32 y);
+                                       s32 x, s32 y);
 
 #endif

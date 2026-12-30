@@ -24,8 +24,8 @@ void create_terrain_scaled_actor_effect(ObjectNodeHeader *source, s16 *facing, u
         render_data = effect->sprite;
         effect_state = NODE_BODY(effect);
         effect->update_callback = &update_terrain_scaled_actor_effect;
-        effect_state->owner_sprite =  source->sprite;
-        effect_state->owner_position =  source->position;
+        effect_state->owner_sprite = source->sprite;
+        effect_state->owner_position = source->position;
         render_data->scale_x = render_data->scale_y = ONE;
         render_data->color.word = COLOR_NEUTRAL;
         render_data->animation_resource = effect_state->owner_sprite->animation_resource;

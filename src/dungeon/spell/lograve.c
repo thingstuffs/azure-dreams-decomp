@@ -45,7 +45,8 @@ enum {
 
 /* Moves an animated sprite outward along its saved angle with a fixed vertical step and removes it
    when animation ends. */
-void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
+void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectPosition *position,
+                                     SpriteFrameState *sprite) {
     s32 y_step_scaled;
     motion->parent->child_updates++;
     advance_sprite_animation_and_textures(sprite);
@@ -119,7 +120,8 @@ void update_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPositio
     u16 previous_angle_z;
 
     body->parent->child_updates++;
-    previous_angle_z = sprite->angle_z; sprite->angle_z += 0x300;
+    previous_angle_z = sprite->angle_z;
+    sprite->angle_z += 0x300;
     old_timer = body->timer;
     state = body->phase;
     state_unsigned = body->phase;
@@ -139,7 +141,8 @@ void update_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPositio
         move_duration = body->move_frames;
         if (move_timer < move_duration)
             return;
-        body->timer = 0; body->phase++;
+        body->timer = 0;
+        body->phase++;
         return;
 
     case ROTATING_LIFT_WAIT:
@@ -159,7 +162,8 @@ void update_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPositio
         if (body->timer < 24) {
             return;
         }
-        body->timer = 0; body->phase++;
+        body->timer = 0;
+        body->phase++;
         return;
 
     case ROTATING_LIFT_REMOVE:
@@ -173,7 +177,7 @@ void update_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPositio
 
 /* Creates a rotating sprite with size and timing from the source, copies its motion, and adjusts
    vertical velocity. */
-void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition *parent_position) {
+void *create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition *parent_position) {
     s16 move_frames;
     s32 size_fixed;
     s32 variant_random;
@@ -208,8 +212,7 @@ void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition
         transform = object->position;
         *transform = *parent_position;
         move_frames = body->move_frames;
-        velocity_z = ((transform->velocity_z.v * move_frames) -
-                          (parent->timer << 19)) / move_frames;
+        velocity_z = ((transform->velocity_z.v * move_frames) - (parent->timer << 19)) / move_frames;
         transform->velocity_z.v = velocity_z;
         return object;
     }
@@ -265,7 +268,7 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
     case TARGET_LIFT_AT_CASTER:
         actor_node = NODE_HEADER(actor);
         if (get_sprite_attachment_offset(actor_node->sprite->source, actor_node->sprite,
-            &flight_work.offset, 0) == NULL) {
+                                         &flight_work.offset, 0) == NULL) {
             if ((actor_node->sprite->flags & SPRITE_OFFSCREEN) == 0) {
                 break;
             }
@@ -303,8 +306,7 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
             position->velocity_y.v =
                 (destination->y.v - position->y.v) / effect->travel_frames;
             position->velocity_z.v =
-                ((actor->creature.target->creature.ground_height << 16) -
-                 position->z.v) / effect->travel_frames;
+                ((actor->creature.target->creature.ground_height << 16) - position->z.v) / effect->travel_frames;
             effect->spell.phase++;
         } else {
             s16 tile_x;
@@ -326,12 +328,12 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
             do {
                 signed_tile_y = (s16)tile_y;
                 if (is_next_tile_blocked_or_without_floor(tile_origin(tile_x), tile_origin(signed_tile_y),
-                                   actor->creature.ground_height,
-                                   effect->direction << DIRECTION_SHIFT) == 0) {
-                    s16 floor = sample_terrain_surface_height(tile_center(tile_x
-                        + dir_step_x[effect->direction]),
-                        tile_center(signed_tile_y + dir_step_y[effect->direction]),
-                        actor->creature.ground_height - HEIGHT_STEP);
+                                                          actor->creature.ground_height,
+                                                          effect->direction << DIRECTION_SHIFT) == 0) {
+                    s16 floor =
+                        sample_terrain_surface_height(tile_center(tile_x + dir_step_x[effect->direction]),
+                                                      tile_center(signed_tile_y + dir_step_y[effect->direction]),
+                                                      actor->creature.ground_height - HEIGHT_STEP);
                     if ((floor <= TERRAIN_NO_FLOOR) && ((s16)(floor - actor->creature.ground_height) >=
                                                         -SPELL_ASTRAY_MAX_RISE)) {
                         u16 next_tile_x;
@@ -462,7 +464,7 @@ void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position,
         }
         effect->target_sprite->angle_z -= ANGLE_HALF_TURN;
         apply_attack_power_and_element_effects(actor->creature.target, 24, effect->spell.variant, ACTOR_ELEMENT_WIND,
-                      (effect->direction << DIRECTION_SHIFT), actor, 1);
+                                               (effect->direction << DIRECTION_SHIFT), actor, 1);
         effect->spell.phase++;
         effect->timer = 0;
         break;

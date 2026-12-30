@@ -15,7 +15,8 @@ struct SVECTOR;
 
 /* Steers the airborne player under gravity; on landing plays a sound and returns to standing, with radial effects
  * on the ground surface. */
-void update_airborne_object_with_land_effects(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void update_airborne_object_with_land_effects(TownPlayerRecord *player, ObjectPosition *position,
+                                              struct SpriteFrameState *sprite) {
     s16 ground_height;
 
     resolve_collision_axis_order(position);

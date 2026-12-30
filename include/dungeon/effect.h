@@ -56,27 +56,34 @@ typedef struct SourceLinkedFadeEffectBody {
     s16 copy_position;
 } SourceLinkedFadeEffectBody;
 void apply_spell_element_bonus(s16 spell_id, ActorRecord *unused_target, ActorRecord *actor);
-void *create_manoeva_actor_at_tile(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_height, struct SpritePartCommand *sprite_source);
+void *create_manoeva_actor_at_tile(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_height,
+                                   struct SpritePartCommand *sprite_source);
 void create_record_with_effect_callback(void);
 struct ActorRecord;
-void *create_actor_value_popup(s32 flags_or_letter, struct ActorRecord *actor, s16 amount_or_label_code, u16 callback_mode);
-void update_manoeva_item_disguise_arrival(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_manoeva_item_disguise_and_fade(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void *create_actor_value_popup(s32 flags_or_letter, struct ActorRecord *actor, s16 amount_or_label_code,
+                               u16 callback_mode);
+void update_manoeva_item_disguise_arrival(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                          ActorRecord *actor);
+void update_manoeva_item_disguise_and_fade(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                           ActorRecord *actor);
 void spawn_ground_burst_for_tile(ObjectPosition *origin);
 void process_nearby_object_midpoint(SpriteFrameState *start_sprite, SpriteFrameState *end_sprite,
-    s16 start_height, s16 end_height, s16 transition_frames, s32 view_offset_z);
+                                    s16 start_height, s16 end_height, s16 transition_frames, s32 view_offset_z);
 void run_indexed_callback_list(s16 list_index);
 void spawn_directed_and_scattered_particles(s32 x, s32 y, s32 z);
 void *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 color, u16 blend_mode, s16 play_sound);
 
-void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_scattered_particle(VariantEffectWithRandomMotionBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite,
+                                   ActorRecord *actor);
+void update_scattered_particle(VariantEffectWithRandomMotionBody *effect, ObjectPosition *position,
+                               SpriteFrameState *sprite);
 
 struct PointRecord;
 struct ObjectPosition;
 
 /* Callback entry points. */
-s32 draw_linked_sprites_with_zero_depth_adjustment(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
+s32 draw_linked_sprites_with_zero_depth_adjustment(ActorRecord *actor, ObjectPosition *position,
+                                                   SpriteFrameState *sprite);
 /* A jitter child shakes about its own spawn point; its other end follows the preceding child's position, when there is
  * one. The controller cycles its seven sprite commands and passes the child's index as the jitter phase. */
 typedef struct JitterEffectBody {
@@ -100,28 +107,37 @@ void follow_sprite_point_and_emit_trail(PayloadObjectBody *body, ObjectPosition 
 struct Other;
 s32 prepare_quarter_damage_return(ActorRecord *target, ActorRecord *source);
 s32 draw_linked_segment_aligned_quads(void *first_body, struct ObjectPosition *position, SpriteFrameState *sprite);
-s16 start_camera_tracking_if_near(struct ObjectNodeHeader *tracked_object, ObjectPosition *target, s32 transition_frames, s32 view_offset_z);
-void start_camera_tracking_of_point_if_near(struct ObjectNodeHeader *object, s32 x, s32 y, s32 height, s32 frames_or_distance, s32 view_offset_z);
+s16 start_camera_tracking_if_near(struct ObjectNodeHeader *tracked_object, ObjectPosition *target,
+                                  s32 transition_frames, s32 view_offset_z);
+void start_camera_tracking_of_point_if_near(struct ObjectNodeHeader *object, s32 x, s32 y, s32 height,
+                                            s32 frames_or_distance, s32 view_offset_z);
 
 struct ObjectNodeHeader;
 struct DungeonItemEntry;
 void *create_item_drop_effect(u32 x, u32 y, s32 z, struct DungeonItemEntry *item);
-void *create_radial_shaded_line_segment(ObjectPosition *origin, s16 angle, s16 radius, s16 height_offset, struct ObjectNodeHeader **allocation_head);
-void transform_mesh_and_append_draw_packets(struct OrbitingTeleportEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite, s32 depth_offset);
+void *create_radial_shaded_line_segment(ObjectPosition *origin, s16 angle, s16 radius, s16 height_offset,
+                                        struct ObjectNodeHeader **allocation_head);
+void transform_mesh_and_append_draw_packets(struct OrbitingTeleportEffectBody *body, ObjectPosition *position,
+                                            SpriteFrameState *sprite, s32 depth_offset);
 
-s32 apply_camera_offset_and_select_target(ObjectNodeHeader *object, struct ObjectPosition *source_pos, s32 transition_frames, s32 view_offset_z);
+s32 apply_camera_offset_and_select_target(ObjectNodeHeader *object, struct ObjectPosition *source_pos,
+                                          s32 transition_frames, s32 view_offset_z);
 
 void adjust_tile_item_and_object_heights(s16 x, s16 y, s16 height_delta);
-void * create_uneven_ground_trap(s32 center_x, s32 center_y, s16 unused_value, ActorRecord *unused_actor, s32 reverse_offset);
+void *create_uneven_ground_trap(s32 center_x, s32 center_y, s16 unused_value, ActorRecord *unused_actor,
+                                s32 reverse_offset);
 void create_bomb_trap_explosion(u16 x, u16 y, s16 z);
 struct ObjectNodeHeader *create_go_up_trap_effect(s16 tile_x, u16 tile_y, s16 height, struct ActorRecord *owner);
 void *create_bomb_trap_ray(s16 tile_x, s16 tile_y, s16 z, s16 angle, s16 render_mode, u16 paired_segment);
 struct DampedParticleBurstBody;
-void damp_effect_motion_and_fade(struct DampedParticleBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+void damp_effect_motion_and_fade(struct DampedParticleBurstBody *body, ObjectPosition *position,
+                                 SpriteFrameState *sprite);
 struct FloorCollapseWork;
 void update_floor_collapse(struct FloorCollapseWork *collapse);
-void draw_sprite_parts_as_quad_grid(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
-void *create_radial_shaded_line_segment(ObjectPosition *origin, s16 angle, s16 radius, s16 height_offset, ObjectNodeHeader **allocation_head);
+void draw_sprite_parts_as_quad_grid(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite,
+                                    s16 depth_bias);
+void *create_radial_shaded_line_segment(ObjectPosition *origin, s16 angle, s16 radius, s16 height_offset,
+                                        ObjectNodeHeader **allocation_head);
 void flag_all_actors_for_ground_refresh(void);
 s32 apply_frog_status_if_eligible(ActorRecord *entity, s8 duration);
 void set_tile_item_and_object_heights(s16 x, s16 y, s16 ground_height);
@@ -130,15 +146,18 @@ s32 spring_bomb_trap(ActorRecord *actor, s16 slot);
 void update_target_tracking_and_transition(struct ViewSlotWork *tracker);
 
 struct ActorValuePopupBody;
-void update_value_popup_fading_out(struct ActorValuePopupBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void update_value_popup_shrinking_out(struct ActorValuePopupBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_value_popup_fading_out(struct ActorValuePopupBody *effect, ObjectPosition *position,
+                                   SpriteFrameState *sprite);
+void update_value_popup_shrinking_out(struct ActorValuePopupBody *effect, ObjectPosition *position,
+                                      SpriteFrameState *sprite);
 
 struct OrbitRingSpell;
 struct ObjectPosition;
 void update_deaheal_spell(struct OrbitRingSpell *spell, struct ObjectPosition *position, SpriteFrameState *sprite);
 /* The callback at 0x80024714 reads only its first argument. */
 struct GrowingTargetRipple;
-s32 draw_rippled_screen_strips(struct GrowingTargetRipple *ripple, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+s32 draw_rippled_screen_strips(struct GrowingTargetRipple *ripple, struct ObjectPosition *unused_position,
+                               struct SpriteFrameState *unused_sprite);
 
 extern u8 egg_bomb_no_room_message[];
 extern u8 egg_bomb_spawn_prefix_text[20];
@@ -156,11 +175,13 @@ s32 choose_random_sign(void);
 
 struct TravelingSpellBody;
 struct SpriteFrameState;
-void update_lesleep_spell(struct TravelingSpellBody *spell, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_lesleep_spell(struct TravelingSpellBody *spell, struct ObjectPosition *position,
+                          struct SpriteFrameState *sprite);
 
 /* The action table forwards the same actor as the first and last arguments. */
 void update_monster_removal(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_carried_manoeva_item_disguise(void *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+void update_carried_manoeva_item_disguise(void *, struct ObjectPosition *, struct SpriteFrameState *,
+                                          struct ActorRecord *);
 
 /* Linked copy of draw_linked_sprites_with_zero_depth_adjustment. */
 s32 draw_linked_ribbon_center_lines(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);

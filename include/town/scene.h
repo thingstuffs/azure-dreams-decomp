@@ -250,7 +250,8 @@ extern SceneChoice square_record_choices[4];
 void func_800C8D34(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 struct SceneCollider;
 struct CollisionBounds;
-void init_secondary_list_record(struct SceneCollider *collider, ObjectPosition *position, struct CollisionBounds *bounds);
+void init_secondary_list_record(struct SceneCollider *collider, ObjectPosition *position,
+                                struct CollisionBounds *bounds);
 
 struct SceneCollider *find_overlapping_active_node(struct SceneCollider *origin);
 
@@ -280,7 +281,8 @@ TownSpawnEntry *build_home_spawn_list_by_flags(s32 selected_index);
 TownSpawnEntry *build_home_triple_slot_spawn_offsets(void);
 struct SceneCollider;
 struct CollisionBounds;
-void init_scene_node_mode_3(struct SceneCollider *collider, struct ObjectPosition *position, struct CollisionBounds *bounds);
+void init_scene_node_mode_3(struct SceneCollider *collider, struct ObjectPosition *position,
+                            struct CollisionBounds *bounds);
 void copy_spawn_xy_offsets(TownSpawnEntry *dest, const struct UnsignedPair16 *src);
 void copy_words(void *dst, void *src, s32 count);
 s32 find_carried_item_index(s32 item_kind, s32 item_id);
@@ -294,7 +296,8 @@ void load_record_list_by_mode(s32 table_index, s32 mode);
 
 u8 *select_town_response_by_pad89_and_chappie(void);
 
-void init_scene_node_mode_1(struct SceneCollider *collider, struct ObjectPosition *position, struct CollisionBounds *bounds);
+void init_scene_node_mode_1(struct SceneCollider *collider, struct ObjectPosition *position,
+                            struct CollisionBounds *bounds);
 
 #include "shared/town_object.h"
 s32 advance_counter_modulo_eight(void);
@@ -302,7 +305,8 @@ void advance_town_events_and_dispatch_entry(void);
 s32 mark_floor_reached_and_apply_choice(struct SceneObjectSet *set, s32 entry_index);
 void blit_default_rectangle(void);
 s32 is_bar_top_flag_set(void);
-void init_scene_node_mode_4(struct SceneCollider *collider, struct ObjectPosition *position, struct CollisionBounds *bounds);
+void init_scene_node_mode_4(struct SceneCollider *collider, struct ObjectPosition *position,
+                            struct CollisionBounds *bounds);
 void set_dispatch_mode_two(void);
 s32 find_eligible_entry(struct SceneObjectSet *set);
 s32 get_deepest_floor_value(void);
@@ -350,7 +354,8 @@ TownSpawnEntry *populate_and_dispatch_entry_records(TownSpawnEntry *dst, TownSpa
 
 void remove_scene_runtime_callback(void);
 
-TownSpawnEntry *copy_records_with_control_bits(TownSpawnEntry *dst, TownSpawnEntry *src, s32 control_bits, s32 set_index);
+TownSpawnEntry *copy_records_with_control_bits(TownSpawnEntry *dst, TownSpawnEntry *src, s32 control_bits,
+                                               s32 set_index);
 TownSpawnEntry *prepare_selected_entry_buffer(s32 entryIndex);
 
 s32 store_two_record_block_in_mode_ten_entry(SceneObjectSet *set, s32 entry_index);
@@ -468,7 +473,8 @@ extern CollisionBounds betting_panel_trigger_bounds;
 extern const u8 devkit_slot_machine_empty_interaction_script[];
 
 extern CollisionBounds devkit_slot_machine_trigger_bounds;
-void old_slots_update_payout_object(struct SlotPayoutBody *pickup, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void old_slots_update_payout_object(struct SlotPayoutBody *pickup, struct ObjectPosition *position,
+                                    struct SpriteFrameState *sprite);
 
 /* old_slots_draw_reel.c */
 void old_slots_draw_reel(s16 column, s16 row, s16 scroll_y);

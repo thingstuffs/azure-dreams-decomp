@@ -63,10 +63,10 @@ void update_battnel_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
             ObjectPosition *height_entry = NODE_HEADER(linked)->position;
             body->action_data.halves.high = height_entry->z.w.i - 52;
         } else {
-            body->action_data.halves.high =
-                sample_terrain_surface_height(tile_origin(sprite->tile_x + x_step),
-                    tile_origin(sprite->tile_y + y_step),
-                    actor->creature.ground_height - 160) - 52;
+            body->action_data.halves.high = sample_terrain_surface_height(tile_origin(sprite->tile_x + x_step),
+                                                                          tile_origin(sprite->tile_y + y_step),
+                                                                          actor->creature.ground_height - 160) -
+                                            52;
         }
         body->action_timer = 2;
         body->action_phase++;

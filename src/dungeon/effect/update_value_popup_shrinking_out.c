@@ -60,7 +60,8 @@ void update_value_popup_shrinking_out(ActorValuePopupBody *effect, ObjectPositio
         fade_frames = --effect->phase_ticks;
         if (fade_frames > 0) {
             brightness = sprite->color.c.b;
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness + ((COLOR_NEUTRAL_LEVEL - brightness) / fade_frames);
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b =
+                brightness + ((COLOR_NEUTRAL_LEVEL - brightness) / fade_frames);
         } else {
             effect->phase++;
         }

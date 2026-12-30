@@ -26,9 +26,9 @@ s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) 
     base_message = get_unused_text_buffer();
     message = base_message;
     if (get_entity_effect_value(&actor->creature, STATUS_ANOREXIA) != 0) {
-        clear_byte_and_advance(expand_text_control_codes(feed_period,
-                                    append_entity_display_text(actor,
-                                                  expand_text_control_codes(feed_refused_anorexia_text, base_message))));
+        clear_byte_and_advance(expand_text_control_codes(
+            feed_period,
+            append_entity_display_text(actor, expand_text_control_codes(feed_refused_anorexia_text, base_message))));
         display_text_with_fullwidth_adjustment(base_message);
         return 0;
     }
@@ -45,9 +45,8 @@ s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) 
     old_mp_fixed = mp_fixed;
     switch (mode) {
     case FEED_GAIN_NONE:
-        message = expand_text_control_codes(feed_period,
-                                append_entity_display_text(actor,
-                                              expand_text_control_codes(feed_no_mp_gain_text, message)));
+        message = expand_text_control_codes(
+            feed_period, append_entity_display_text(actor, expand_text_control_codes(feed_no_mp_gain_text, message)));
         break;
     case FEED_GAIN_SMALL:
         message = append_entity_display_text(actor, message);

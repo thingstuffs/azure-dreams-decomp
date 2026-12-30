@@ -39,4 +39,3 @@ void old_slots_update_bet_label(SlotValueLabel *label) {
         }
     }
 }
-

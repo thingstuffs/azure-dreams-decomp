@@ -9,7 +9,8 @@
 #include "shared/object_node.h"
 
 /* Build projected primitives and draw modes for linked records and add them to the ordering table. */
-s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
+s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record, struct ObjectPosition *unused_position,
+                                     struct SpriteFrameState *unused_sprite) {
     s16 ot_slot;
     GradientLinePacket *primitive;
     DR_MODE *draw_mode;

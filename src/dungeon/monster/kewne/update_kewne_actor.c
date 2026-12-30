@@ -74,8 +74,7 @@ void update_kewne_motion_and_facing(ActorRecord *actor, ObjectPosition *position
     if ((!(actor->creature.state_flags & ACTOR_HOVERING)) && (!(actor->action_state_flags & ACTION_NO_GRAVITY))) {
         position->velocity_z.v += actor->fall_ticks * FALL_SPEED_PER_TICK;
         actor->fall_ticks++;
-    }
-    else {
+    } else {
         actor->fall_ticks = 0;
     }
     actor->height_offset.value += position->velocity_z.v;
@@ -83,13 +82,12 @@ void update_kewne_motion_and_facing(ActorRecord *actor, ObjectPosition *position
     if (actor->sprite_direction != direction_index) {
         u8 *facing_frames = sprite->frameTable;
         set_sprite_group_frame(sprite, facing_frames[direction_index],
-            sprite->frame_index);
+                               sprite->frame_index);
         actor->sprite_direction = direction_index;
     }
     if (dir_sprite_flag[direction_index] != 0) {
         sprite->flags |= SPRITE_FLIP_X;
-    }
-    else {
+    } else {
         sprite->flags &= ~SPRITE_FLIP_X;
     }
     anim_flags = sprite->flags;
@@ -102,24 +100,22 @@ void update_kewne_motion_and_facing(ActorRecord *actor, ObjectPosition *position
             if (!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) {
                 advance_sprite_animation_and_textures(sprite);
             }
-        }
-        else {
+        } else {
             sprite->flags |= SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED;
             creature->state_flags &= ~ACTOR_HOVERING;
         }
         creature->state_flags &= ~ACTOR_GROUNDED;
         offscreen_or_hovering = creature->state_flags & ACTOR_HOVERING;
         if (offscreen_or_hovering) {
-            if ((!(sprite->flags & SPRITE_UPDATED_THIS_FRAME))
-                && (sprite->frameTable == kewne_direction_frames)) {
+            if ((!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) &&
+                (sprite->frameTable == kewne_direction_frames)) {
                 advance_kewne_bob(actor, sprite);
             }
             if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 height_offset = actor->height_offset.parts.high;
                 if (height_offset > HOVER_HEIGHT) {
                     actor->height_offset.parts.high = height_offset - HOVER_STEP;
-                }
-                else if (height_offset < HOVER_HEIGHT - HOVER_BAND) {
+                } else if (height_offset < HOVER_HEIGHT - HOVER_BAND) {
                     actor->height_offset.parts.high = height_offset + HOVER_STEP;
                 }
             }
@@ -128,7 +124,9 @@ void update_kewne_motion_and_facing(ActorRecord *actor, ObjectPosition *position
         /* Fall through with zero flags to share the ground-physics path. */
     default:
         if (offscreen_or_hovering) {
-            sprite->flags = (anim_flags & SPRITE_ANIM_PAUSED) ? (anim_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (anim_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
+            sprite->flags = (anim_flags & SPRITE_ANIM_PAUSED)
+                                ? (anim_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED)))
+                                : (anim_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
             unground_mask = ~ACTOR_GROUNDED;
             actor_flags = creature->state_flags;
             actor_flags &= unground_mask;
@@ -144,7 +142,7 @@ void update_kewne_motion_and_facing(ActorRecord *actor, ObjectPosition *position
             actor->height_offset.value -= bob_offset;
             if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                    creature->ground_height - HEIGHT_STEP);
+                                                              creature->ground_height - HEIGHT_STEP);
                 ground_offset = ground_height - creature->ground_height;
                 if (ground_offset < actor->height_offset.parts.high) {
                     actor->height_offset.parts.high = ground_offset;
@@ -153,8 +151,7 @@ void update_kewne_motion_and_facing(ActorRecord *actor, ObjectPosition *position
                     creature->state_flags |= ACTOR_GROUNDED;
                 }
             }
-        }
-        else {
+        } else {
             if ((!(sprite->flags & SPRITE_UPDATED_THIS_FRAME)) && (sprite->frameTable == kewne_direction_frames)) {
                 advance_kewne_bob(actor, sprite);
             }
@@ -162,8 +159,7 @@ void update_kewne_motion_and_facing(ActorRecord *actor, ObjectPosition *position
                 height_offset = actor->height_offset.parts.high;
                 if (height_offset > HOVER_HEIGHT) {
                     actor->height_offset.parts.high = height_offset - HOVER_STEP;
-                }
-                else if (height_offset < HOVER_HEIGHT - HOVER_BAND) {
+                } else if (height_offset < HOVER_HEIGHT - HOVER_BAND) {
                     actor->height_offset.parts.high = height_offset + HOVER_STEP;
                 }
             }
@@ -174,7 +170,7 @@ void update_kewne_motion_and_facing(ActorRecord *actor, ObjectPosition *position
     if (actor_flags & ACTOR_REFRESH_GROUND) {
         creature->state_flags = actor_flags & ~ACTOR_REFRESH_GROUND;
         ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-            creature->ground_height - HEIGHT_STEP);
+                                                      creature->ground_height - HEIGHT_STEP);
         if (ground_height < TERRAIN_NO_FLOOR) {
             actor->height_offset.parts.high += creature->ground_height - ground_height;
             creature->ground_height = ground_height;

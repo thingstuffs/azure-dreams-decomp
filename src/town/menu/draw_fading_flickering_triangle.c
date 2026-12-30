@@ -60,7 +60,7 @@ void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect) {
         render_state->packetCursor = slot + 1; /* the original leaves room for a four-corner packet */
 
         fade_wave = rsin((effect->ticks_left << 11) /
-                             effect->fade_period);
+                         effect->fade_period);
         intensity = fade_wave / 16;
 
         wave_x2 = rsin(phase_x * 2);

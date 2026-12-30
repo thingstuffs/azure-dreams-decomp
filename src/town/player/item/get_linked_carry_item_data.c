@@ -5,7 +5,8 @@
 #include "shared/item_ids.h"
 
 /* Return the linked record data when its type or data tag qualifies, or zero. */
-DungeonItemEntry *get_linked_carry_item_data(TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
+DungeonItemEntry *get_linked_carry_item_data(TownPlayerRecord *player, struct ObjectPosition *unused_position,
+                                             struct SpriteFrameState *unused_sprite) {
     TownObjectRecord *linked_record = player->carried_object;
 
     if (linked_record != NULL) {

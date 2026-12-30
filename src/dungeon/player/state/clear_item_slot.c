@@ -36,7 +36,8 @@ void clear_item_slot(DungeonItemEntry *item) {
                 (unsigned long)dungeon_player_actor->selected_floor_entry,
                 (unsigned long)dungeon_ground_items, DUNGEON_ITEM_BYTES, 0x40);
             if (record_index >= 0) {
-                update_map_cell_flags_with_item_limit(dungeon_ground_item_positions[record_index].x, dungeon_ground_item_positions[record_index].y, TILE_HAS_ITEM);
+                update_map_cell_flags_with_item_limit(dungeon_ground_item_positions[record_index].x,
+                                                      dungeon_ground_item_positions[record_index].y, TILE_HAS_ITEM);
             }
             CLEAR_ITEM_ENTRY(dungeon_player_actor->selected_floor_entry);
         }

@@ -37,7 +37,8 @@ enum KidAttackPhase {
 
 /* Animates a backward leap and forward strike with particle trails, resolves damage, then recenters and
  * spends MP. */
-void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *actor_sprite, ActorRecord *actor) {
+void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *actor_sprite,
+                            ActorRecord *actor) {
     s32 particle_x_offset;
     s32 index;
     s32 return_x_speed;
@@ -78,7 +79,7 @@ void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
                     particle_motion->origin.vx = motion->x.w.i + (rand() & 0xF) - 8;
                     particle_y_offset = rand();
                     tilt_or_origin_x = -0x500;
-                    particle_y = (u16) motion->y.w.i;
+                    particle_y = (u16)motion->y.w.i;
                     particle_y_offset &= 0xF;
                     particle_motion->rotation.vy = tilt_or_origin_x;
                     particle_y += particle_y_offset;
@@ -87,7 +88,7 @@ void update_kid_leap_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
                     particle_motion->origin.vx = motion->x.w.i + (rand() & 0xF) + particle_x_offset;
                     particle_y_offset = rand();
                     tilt_or_origin_x = -ANGLE_STEP;
-                    particle_y = (u16) motion->y.w.i;
+                    particle_y = (u16)motion->y.w.i;
                     particle_y_offset &= 0xF;
                     particle_motion->rotation.vy = tilt_or_origin_x;
                     particle_y += particle_y_offset;

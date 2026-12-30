@@ -4,7 +4,8 @@
 
 /* Reveals the player's triggered trap unless TRAP_STAYS_HIDDEN keeps it hidden. Returns 0 if the trap was hidden,
  * else 1. */
-s32 reveal_triggered_trap(PlayerRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *unused_target) {
+s32 reveal_triggered_trap(PlayerRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite,
+                          ActorRecord *unused_target) {
     s32 slot;
     DungeonItemEntry *entry;
     s32 no_hidden_trap;

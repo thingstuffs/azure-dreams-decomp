@@ -56,6 +56,6 @@ struct POLY_FT4;
 #include "dungeon/actor.h"
 #include "sdk/libgpu_packets.h"
 struct POLY_FT4 *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *sprite,
-                           union CommandSlot **command_cursor, struct POLY_FT4 *packet);
+                                      union CommandSlot **command_cursor, struct POLY_FT4 *packet);
 
 #endif

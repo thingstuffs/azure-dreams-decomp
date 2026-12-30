@@ -20,8 +20,7 @@ u8 *select_scene_event_text(struct SceneObjectSet *set, s32 index, s32 person_id
     SquareSceneEntry *barten_entry = set;
 
     switch (person_id) {
-    case TOWN_PERSON_BARTEN:
-    {
+    case TOWN_PERSON_BARTEN: {
         u8 *text = get_bar_message_if_sbs32_pad06(barten_entry, index);
         scene_event_results[0] = text;
         if (text != NULL) {
@@ -29,8 +28,7 @@ u8 *select_scene_event_text(struct SceneObjectSet *set, s32 index, s32 person_id
         }
         return bar_address_input_fallback_message;
     }
-    case TOWN_PERSON_OKAMI:
-    {
+    case TOWN_PERSON_OKAMI: {
         u8 *text = select_response_and_set_sbs32_flags();
         scene_event_results[0] = text;
         if (text != NULL) {

@@ -21,7 +21,8 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/data.h"
 #include "dungeon/level/terrain_surface_height_api.h"
-void (*const neapoison_entry)(LinkedTargetEffectBody *ctrl, ObjectPosition *motion, SpriteFrameState *render_data) = update_neapoison_spell;
+void (*const neapoison_entry)(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
+                              SpriteFrameState *render_data) = update_neapoison_spell;
 
 /* Attempts a status effect on compatible, eligible actors within two tiles of the supplied center. */
 void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 variant_or_duration) {
@@ -45,7 +46,8 @@ void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 varian
 
 /* Expands and fades a sprite, restarts at frame 4 after its first completed animation, and removes it
    after the second. */
-void fade_sprite_and_replay_once(RisingReplaySpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void fade_sprite_and_replay_once(RisingReplaySpriteBody *body, ObjectPosition *unused_position,
+                                 SpriteFrameState *sprite) {
     u16 size;
     u8 brightness;
 
@@ -106,7 +108,8 @@ void spawn_expanding_sprite_above_source(LinkedTargetEffectBody *owner, ObjectPo
 
 /* Advances sprite animation, spawns a child at update 10, and removes the effect when its animation
    finishes. */
-void animate_and_spawn_expanding_sprite(RadiusDirectionalEffectsBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void animate_and_spawn_expanding_sprite(RadiusDirectionalEffectsBody *body, ObjectPosition *position,
+                                        SpriteFrameState *sprite) {
     LinkedTargetEffectBody *linked_object;
 
     linked_object = body->owner;
@@ -129,7 +132,8 @@ enum PoisonRayState {
 
 /* Creates a center sprite or sprites along eight radial tile directions, stopping each direction at
    blocked terrain. */
-void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosition *origin, s16 radius_arg, u8 *blocked_dirs) {
+void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosition *origin, s16 radius_arg,
+                                       u8 *blocked_dirs) {
     s16 target_y;
     s16 target_x;
     s32 source_y;
@@ -305,7 +309,7 @@ void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *positi
     case AREA_STATUS_AT_CASTER:
         caster_node = NODE_HEADER(root);
         if (get_sprite_attachment_offset(caster_node->sprite->source,
-                caster_node->sprite, &delta, 0) == NULL &&
+                                         caster_node->sprite, &delta, 0) == NULL &&
             !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
@@ -365,14 +369,15 @@ void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *positi
                 s32 direction_2;
 
                 if (is_next_tile_blocked_or_without_floor(tile_origin(cell_x), tile_origin(cell_y),
-                                       root->creature.ground_height,
-                                       ctrl->direction << DIRECTION_SHIFT) != 0) {
+                                                          root->creature.ground_height,
+                                                          ctrl->direction << DIRECTION_SHIFT) != 0) {
                     break;
                 }
 
                 direction = ctrl->direction;
                 floor_height = sample_terrain_surface_height(tile_center(cell_x + dir_step_x[direction]),
-                    tile_center(cell_y + dir_step_y[direction]), root->creature.ground_height - HEIGHT_STEP);
+                                                             tile_center(cell_y + dir_step_y[direction]),
+                                                             root->creature.ground_height - HEIGHT_STEP);
                 if (floor_height > TERRAIN_NO_FLOOR) {
                     break;
                 }

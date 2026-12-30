@@ -59,9 +59,9 @@ void update_carried_item_drop_effect(ActorRecord *drop, ObjectPosition *position
 
     case PICKET_DROP_PLACE:
         place_item_at_valid_floor_position(drop->tail.scratch.picket_drop.tile_x,
-                      drop->tail.scratch.picket_drop.tile_y,
-                      position->z.w.i - 32,
-                      sprite->source, &drop->creature.carried_item);
+                                           drop->tail.scratch.picket_drop.tile_y,
+                                           position->z.w.i - 32,
+                                           sprite->source, &drop->creature.carried_item);
         NODE_MARK_REMOVE(drop);
 
         return;

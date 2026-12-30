@@ -8,7 +8,8 @@
  * Animates an eight-step effect: moves it during the first five steps, switches to other palettes for the next two,
  * and removes it at step eight.
  */
-void update_cyclone_frame_effect(DirectionalClutEffectBody *anim_state, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_cyclone_frame_effect(DirectionalClutEffectBody *anim_state, ObjectPosition *position,
+                                 SpriteFrameState *sprite) {
     s32 step_bits;
     s32 tick;
     s32 clut_index;

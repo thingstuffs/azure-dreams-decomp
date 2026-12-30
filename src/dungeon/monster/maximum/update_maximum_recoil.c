@@ -16,7 +16,7 @@
 /* Runs Maximum's recoil from a hit: applies the pending HP change, slides Maximum along and returns it to its tile;
  * at 0 HP starts its defeat. */
 void update_maximum_recoil(ActorRecord *body, ObjectPosition *position,
-                   SpriteFrameState *sprite, ActorRecord *actor) {
+                           SpriteFrameState *sprite, ActorRecord *actor) {
     s16 timer;
     s32 direction;
     s32 state;

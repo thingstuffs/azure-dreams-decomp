@@ -15,7 +15,8 @@ struct TownPlayerRecord;
 
 #include "engine/object/test_resident_bitmap_bit_api.h"
 #include "town/player/coordinates.h"
-struct TownObjectRecord; struct ObjectPosition;
+struct TownObjectRecord;
+struct ObjectPosition;
 #include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"
 #include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"
@@ -27,7 +28,8 @@ struct TownObjectRecord; struct ObjectPosition;
 
 /* Short movement action: fall, let Triangle and Cross interrupt it, and end it on timeout or when
  * select_entry_by_input_direction gives no positive result. */
-void update_actor_movement_actions(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void update_actor_movement_actions(TownPlayerRecord *player, ObjectPosition *position,
+                                   struct SpriteFrameState *sprite) {
     GameWork *game_work = &g_game_work;
     s16 ground_height;
     s32 action_result;

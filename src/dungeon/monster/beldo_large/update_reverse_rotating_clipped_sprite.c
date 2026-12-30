@@ -9,7 +9,8 @@
 #include "shared/direction.h"
 
 /* Turns a sprite backwards each update, draws it in a fixed clip rectangle and removes it when its time is up. */
-void update_reverse_rotating_clipped_sprite(RotatingClippedSpriteBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void update_reverse_rotating_clipped_sprite(RotatingClippedSpriteBody *effect, ObjectPosition *unused_position,
+                                            SpriteFrameState *sprite) {
     Rect rect = { 896, 320, 64, 64 };
     SignedPair16 center;
     u16 angle;

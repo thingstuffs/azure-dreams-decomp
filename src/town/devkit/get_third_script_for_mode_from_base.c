@@ -9,5 +9,6 @@
 /* Return the address of the third script of the current mode; the caller's script jumps to it. This build stores the
  * scripts' offsets and adds the image's base word. */
 s32 get_third_script_for_mode_from_base(void) {
-    return overlay_work_state.image_base + scene_signed_adjustment_values_c[scene_signed_adjustment_indices_c[scene_captured_mode]];
+    return overlay_work_state.image_base +
+           scene_signed_adjustment_values_c[scene_signed_adjustment_indices_c[scene_captured_mode]];
 }

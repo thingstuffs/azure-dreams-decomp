@@ -22,7 +22,7 @@ static __inline__ s16 roll_metal_particle_offset(void) {
 
 /* Metal draws particles inward while charging. Release creates a separate burst of up to 20 particles. */
 void update_metal_spell_cast(ActorRecord *body, ObjectPosition *position,
-                                              SpriteFrameState *sprite, ActorRecord *actor) {
+                             SpriteFrameState *sprite, ActorRecord *actor) {
     u16 particle;
     s16 combined_cast = SPELL_CAST_NORMAL;
 

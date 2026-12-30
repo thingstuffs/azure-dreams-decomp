@@ -18,15 +18,18 @@ void announce_familiar_defeat(ActorRecord *actor) {
     familiar = actor;
     if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
         event_flag = &dungeon_event_pending_flag;
-        *event_flag = 1; g_dungeon_status.activity_counts.parts.pending_action_count++;
+        *event_flag = 1;
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
     message_start = get_unused_text_buffer();
-    text_cursor = expand_text_control_codes(familiar_defeated_message, append_entity_display_text(familiar, message_start));
+    text_cursor =
+        expand_text_control_codes(familiar_defeated_message, append_entity_display_text(familiar, message_start));
     if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
-        text_cursor = copy_four_text_bytes(clear_counted_action_address,
-            write_text_byte_and_advance(SCRIPT_OP_CALL_NATIVE, write_text_byte_and_advance(SCRIPT_OP_WAIT_BUTTON, text_cursor)));
+        text_cursor = copy_four_text_bytes(
+            clear_counted_action_address,
+            write_text_byte_and_advance(SCRIPT_OP_CALL_NATIVE,
+                                        write_text_byte_and_advance(SCRIPT_OP_WAIT_BUTTON, text_cursor)));
     }
     clear_byte_and_advance(text_cursor);
     display_text_with_fullwidth_adjustment(message_start);
 }
-

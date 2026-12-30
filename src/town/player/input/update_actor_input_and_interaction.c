@@ -27,7 +27,8 @@ struct TownPlayerRecord;
 #include "town/map/surface_queries.h"
 /* The player's running action: falls or follows the ground, handles Triangle, Cross and directions, and walks again
  * when Circle is released. */
-void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPosition *position,
+                                        SpriteFrameState *sprite) {
     GameWork *input_state = &g_game_work;
     struct SVECTOR **slope_vector;
     s16 sampled_height;
@@ -45,16 +46,14 @@ void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPo
             init_action_object(action_state, position, sprite);
             return;
         }
+    } else if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
+        set_height_and_slope_velocity(position, sampled_height, slope_vector);
     }
-    else
-        if (town_actor_control.collider.contact_counts[CONTACT_MAX_Z] == 0) {
-            set_height_and_slope_velocity(position, sampled_height, slope_vector);
-        }
     action_state->timer--;
     if (action_state->timer <= 0) {
         effect_timer = scale_random_by_limit(4) + 6;
         action_state->timer = effect_timer;
-        spawn_directional_effects(position, ((u16) scale_random_by_limit(2)) + 2);
+        spawn_directional_effects(position, ((u16)scale_random_by_limit(2)) + 2);
     }
     buttons = input_state->controller.pressed;
     if (buttons & PAD_TRIANGLE) {

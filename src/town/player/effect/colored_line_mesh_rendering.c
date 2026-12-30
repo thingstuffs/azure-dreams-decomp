@@ -98,11 +98,10 @@ void queue_random_colored_mesh_lines(MeshQuadRecord *mesh, Fixed1616 origin[3]) 
             add_position_to_vertex(vertex_2, origin);
             add_position_to_vertex(vertex_3, origin);
 
-            scratch->ordering_depth = RotTransPers4(
-                vertex_0, vertex_1, vertex_2, vertex_3,
-                &scratch->screen[0].word, &scratch->screen[1].word,
-                &scratch->screen[2].word, &scratch->screen[3].word,
-                &scratch->depth_cue, &scratch->gte_flag) - 48;
+            scratch->ordering_depth = RotTransPers4(vertex_0, vertex_1, vertex_2, vertex_3, &scratch->screen[0].word,
+                                                    &scratch->screen[1].word, &scratch->screen[2].word,
+                                                    &scratch->screen[3].word, &scratch->depth_cue, &scratch->gte_flag) -
+                                      48;
 
             line->vertices[0].x = scratch->screen[0].point.x;
             line->vertices[0].y = scratch->screen[0].point.y;
@@ -122,7 +121,7 @@ void queue_random_colored_mesh_lines(MeshQuadRecord *mesh, Fixed1616 origin[3]) 
             draw_mode = render_state->packetCursor;
             render_state->packetCursor = draw_mode + 1;
             SetDrawMode(draw_mode, 1, GPU_DITHER_OFF,
-                          GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 320, 0), NULL);
+                        GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 320, 0), NULL);
 
             addPrim(&scratch->ordering_table[scratch->ordering_depth], draw_mode);
             addPrim(&scratch->ordering_table[scratch->ordering_depth], line);
@@ -131,7 +130,7 @@ void queue_random_colored_mesh_lines(MeshQuadRecord *mesh, Fixed1616 origin[3]) 
             draw_mode = render_state->packetCursor;
             render_state->packetCursor = draw_mode + 1;
             SetDrawMode(draw_mode, 1, GPU_DITHER_OFF,
-                          GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 320, 0), NULL);
+                        GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 320, 0), NULL);
 
             quad_indices += 4;
             addPrim(&scratch->ordering_table[scratch->ordering_depth], draw_mode);

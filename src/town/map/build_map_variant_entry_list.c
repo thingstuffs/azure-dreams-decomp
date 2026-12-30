@@ -50,7 +50,9 @@ void build_map_variant_entry_list(void) {
         break;
     default:
         for (i = 0; i < 2; i++) {
-            town_map_entry_list[count++] = town_map_entry_pairs_by_kind[town_map_variants[town_map_selection_state[MAP_SELECTION_BUILDING]].tile_entry][i];
+            town_map_entry_list[count++] =
+                town_map_entry_pairs_by_kind[town_map_variants[town_map_selection_state[MAP_SELECTION_BUILDING]]
+                                                 .tile_entry][i];
         }
         break;
     }

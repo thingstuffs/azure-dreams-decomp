@@ -7,7 +7,8 @@
 #include "dungeon/monster/cyclone_frames.h"
 
 /* Updates object direction and grows it to full scale after an eight-tick delay. */
-void grow_object_after_delay(DirectionalRenderObjectBody *animation, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void grow_object_after_delay(DirectionalRenderObjectBody *animation, ObjectPosition *unused_position,
+                             SpriteFrameState *sprite) {
     s32 direction_index;
     s16 phase;
     u16 phase_u;

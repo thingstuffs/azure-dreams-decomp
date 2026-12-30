@@ -83,8 +83,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
         }
         return;
 
-    case TOWN_BURST_SCATTER:
-    {
+    case TOWN_BURST_SCATTER: {
         void (*burst_callback)();
         SpriteSourceEntry *scatter_frame;
         spawn_index = 0x64;
@@ -130,9 +129,9 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
             }
             spawn_index--;
         }
-        self->timer = 16; self->state++;
+        self->timer = 16;
+        self->state++;
         return;
-
     }
     case TOWN_BURST_WAIT_REMOVAL:
         if (timer < 0) {

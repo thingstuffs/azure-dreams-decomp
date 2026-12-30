@@ -136,7 +136,8 @@ void handle_item_window_input(ItemWindowBody *menu) {
             }
             if (selection_step != 0) {
                 SD_Call(AUDIO_CURSOR_MOVE);
-                menu->selected_action = advance_index_with_single_wrap(selection_step, menu->selected_action, EDITOR_ACTION_COUNT);
+                menu->selected_action =
+                    advance_index_with_single_wrap(selection_step, menu->selected_action, EDITOR_ACTION_COUNT);
                 set_item_window_cursor_row(menu->parts, menu->selected_action);
             }
         }

@@ -41,8 +41,9 @@ struct DroppedObjectMotionBody;
 
 s32 begin_familiar_restoration_effects(void);
 s32 use_item_to_restore_familiars(ActorRecord *target, struct DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *thrown);
-void update_familiar_restoration_effect(FamiliarRestorationBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+                                  struct DroppedObjectMotionBody *thrown);
+void update_familiar_restoration_effect(FamiliarRestorationBody *body, ObjectPosition *position,
+                                        SpriteFrameState *sprite);
 ObjectNodeHeader *create_familiar_restoration_effect(s32 tile_x, s32 tile_y, s32 z);
 
 #endif

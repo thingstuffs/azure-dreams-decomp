@@ -23,7 +23,7 @@
 #define WAIT_BUTTONS (PAD_TRIANGLE | PAD_CIRCLE)
 
 static __inline__ void start_player_frames(SpriteFrameState *sprite, u8 *frames,
-                                          const ActorRecord *actor) {
+                                           const ActorRecord *actor) {
     sprite->frameTable = frames;
     set_sprite_animation_frame(sprite, frames[VIEW_DIRECTION(actor->creature.facing)], 0,
                                PLAYER_SPRITE_SLOT);

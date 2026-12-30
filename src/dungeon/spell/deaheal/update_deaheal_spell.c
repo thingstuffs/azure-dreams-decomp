@@ -110,12 +110,15 @@ void update_deaheal_spell(OrbitRingSpell *spell, ObjectPosition *position, Sprit
             target_position = NODE_HEADER(caster->creature.target)->position;
             delta.vx = abs(target_position->x.w.i - position->x.w.i);
             delta.vy = abs(target_position->y.w.i - position->y.w.i);
-            delta.vz = abs(target_position->z.w.i - (entity_height_offsets[caster->creature.target->creature.species] >> 1) - position->z.w.i);
+            delta.vz = abs(target_position->z.w.i -
+                           (entity_height_offsets[caster->creature.target->creature.species] >> 1) - position->z.w.i);
             SET_RING_FLIGHT_DURATION(spell->duration, delta, i);
             position->velocity_x.w.i = (target_position->x.w.i - position->x.w.i) / spell->duration;
             position->velocity_y.w.i = (target_position->y.w.i - position->y.w.i) / spell->duration;
-            position->velocity_z.w.i = (target_position->z.w.i - (entity_height_offsets[caster->creature.target->creature.species] >> 1) -
-                                  position->z.w.i) / spell->duration;
+            position->velocity_z.w.i =
+                (target_position->z.w.i - (entity_height_offsets[caster->creature.target->creature.species] >> 1) -
+                 position->z.w.i) /
+                spell->duration;
             spell->effect.phase++;
         } else {
             i = 0;
@@ -126,15 +129,16 @@ void update_deaheal_spell(OrbitRingSpell *spell, ObjectPosition *position, Sprit
             while (i < SPELL_ASTRAY_TILE_LIMIT) { /* Search up to eight tiles ahead and aim at the far edge of the last reachable tile. */
                 grid_x = tile_x;
                 grid_y = tile_y;
-                if (is_next_tile_blocked_or_without_floor(tile_origin(grid_x), tile_origin(grid_y), caster->creature.ground_height,
-                                                   spell->direction << DIRECTION_SHIFT)) {
+                if (is_next_tile_blocked_or_without_floor(tile_origin(grid_x), tile_origin(grid_y),
+                                                          caster->creature.ground_height,
+                                                          spell->direction << DIRECTION_SHIFT)) {
                     break;
                 }
                 height = sample_terrain_surface_height(tile_center(grid_x + dir_step_x[spell->direction]),
-                    tile_center(grid_y + dir_step_y[spell->direction]),
+                                                       tile_center(grid_y + dir_step_y[spell->direction]),
                                                        caster->creature.ground_height - HEIGHT_STEP);
                 if (height > TERRAIN_NO_FLOOR || (s16)(height - caster->creature.ground_height) <
-                    -SPELL_ASTRAY_MAX_RISE) {
+                                                     -SPELL_ASTRAY_MAX_RISE) {
                     break;
                 }
                 i++;
@@ -171,7 +175,8 @@ void update_deaheal_spell(OrbitRingSpell *spell, ObjectPosition *position, Sprit
             target_position = NODE_HEADER(caster->creature.target)->position;
             position->x.w.i = target_position->x.w.i;
             position->y.w.i = target_position->y.w.i;
-            position->z.w.i = target_position->z.w.i - (entity_height_offsets[caster->creature.target->creature.species] >> 1);
+            position->z.w.i =
+                target_position->z.w.i - (entity_height_offsets[caster->creature.target->creature.species] >> 1);
             spell->ring = create_randomly_rotated_effect(spell, position);
             for (i = 9; i >= 0; i--) {
                 spell->orbs[i] = create_random_radial_effect(spell, position, i * -25, i);

@@ -20,7 +20,8 @@ extern TownAnimationSource owner_followed_heading_entries[];
 
 struct SpriteFrameState;
 
-void use_followed_sprite_animations(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void use_followed_sprite_animations(TownObjectRecord *object, ObjectPosition *unused_position,
+                                    struct SpriteFrameState *unused_sprite);
 void set_linked_data_pointers_variant_2(TownObjectRecord *object);
 void set_linked_data_field_pointer(TownObjectRecord *object);
 

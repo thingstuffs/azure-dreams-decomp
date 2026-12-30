@@ -10,7 +10,7 @@ enum {
 /* Battnel starts its six-tick release hold on a step to frame 4, a loop,
  * animation end or an offscreen update. */
 void update_battnel_spell_cast(ActorRecord *body, ObjectPosition *position,
-                                SpriteFrameState *sprite, ActorRecord *actor) {
+                               SpriteFrameState *sprite, ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
 
     switch (body->action_phase) {

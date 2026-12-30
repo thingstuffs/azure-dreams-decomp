@@ -30,7 +30,8 @@ void *create_linked_effect_segments(ObjectPosition *position) {
     ObjectNodeHeader *previous_segment;
 
     previous_segment = NULL;
-    angle = compute_planar_heading(view_reference_entity.x.w.i, view_reference_entity.y.w.i, position->x.w.i, position->y.w.i);
+    angle = compute_planar_heading(view_reference_entity.x.w.i, view_reference_entity.y.w.i, position->x.w.i,
+                                   position->y.w.i);
     for (segment_index = 0; segment_index < 0x10; segment_index++) {
         alloc_flags = NODE_WITH_SPRITE;
         if (segment_index != 0) {
@@ -59,8 +60,9 @@ void *create_linked_effect_segments(ObjectPosition *position) {
                 segment_state->target_x = coords->x.w.i + (rcos(angle) >> 5);
                 segment_state->target_y = coords->y.w.i + (rsin(angle) >> 5);
                 segment_state->target_z = coords->z.w.i - 64;
-                compute_direction_angles_between_points(coords->x.w.i, coords->y.w.i, coords->z.w.i, segment_state->target_x,
-                    segment_state->target_y, segment_state->target_z, &segment_state->rotation.vx);
+                compute_direction_angles_between_points(coords->x.w.i, coords->y.w.i, coords->z.w.i,
+                                                        segment_state->target_x, segment_state->target_y,
+                                                        segment_state->target_z, &segment_state->rotation.vx);
                 setup_params.words[0] = RECT_WORD(832, 288);
                 setup_params.words[1] = RECT_WORD(32, 32);
                 draw_textured_ellipse(&shared_effect_ellipse_parameters, &setup_params, ELLIPSE_CLEAR_RECT,

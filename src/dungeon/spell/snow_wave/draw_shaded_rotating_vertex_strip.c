@@ -39,15 +39,15 @@ s32 draw_shaded_rotating_vertex_strip(ShadedVertexStripRecord *strip) {
     }
     shade.v /= 29;
 
-    scratch->positions[0].vx = ((rsin(strip->angle[BAND_FIRST_ROW_LAST] + strip->angle_step) >> 4) *
-                                strip->radius[BAND_FIRST_ROW_LAST]) << 8;
-    scratch->positions[1].vx = ((rsin(strip->angle[BAND_ROW_POINTS] + strip->angle_step) >> 4) *
-                                strip->radius[BAND_ROW_POINTS]) << 8;
+    scratch->positions[0].vx =
+        ((rsin(strip->angle[BAND_FIRST_ROW_LAST] + strip->angle_step) >> 4) * strip->radius[BAND_FIRST_ROW_LAST]) << 8;
+    scratch->positions[1].vx =
+        ((rsin(strip->angle[BAND_ROW_POINTS] + strip->angle_step) >> 4) * strip->radius[BAND_ROW_POINTS]) << 8;
     scratch->positions[2].vx = ((rsin(strip->angle[0] + strip->angle_step) >> 4) * strip->radius[0]) << 8;
-    scratch->positions[0].vy = ((rcos(strip->angle[BAND_FIRST_ROW_LAST] + strip->angle_step) >> 4) *
-                                strip->radius[BAND_FIRST_ROW_LAST]) << 8;
-    scratch->positions[1].vy = ((rcos(strip->angle[BAND_ROW_POINTS] + strip->angle_step) >> 4) *
-                                strip->radius[BAND_ROW_POINTS]) << 8;
+    scratch->positions[0].vy =
+        ((rcos(strip->angle[BAND_FIRST_ROW_LAST] + strip->angle_step) >> 4) * strip->radius[BAND_FIRST_ROW_LAST]) << 8;
+    scratch->positions[1].vy =
+        ((rcos(strip->angle[BAND_ROW_POINTS] + strip->angle_step) >> 4) * strip->radius[BAND_ROW_POINTS]) << 8;
     angle_or_color = strip->angle[0] + strip->angle_step;
     scratch->positions[2].vy = ((rcos(angle_or_color) >> 4) * strip->radius[0]) << 8;
     angle_or_color = (((shade.v * 23) >> 16) & BAND_CHANNEL_MASK) * 0x10101;
@@ -69,14 +69,14 @@ s32 draw_shaded_rotating_vertex_strip(ShadedVertexStripRecord *strip) {
 
         scratch->positions[0].vx = scratch->positions[1].vx;
         scaled_coord = (rsin(strip->angle[segment + BAND_NEXT_ROW_SECOND] + strip->angle_step) >> 4) *
-            strip->radius[segment + BAND_NEXT_ROW_SECOND];
+                       strip->radius[segment + BAND_NEXT_ROW_SECOND];
         scratch->positions[2].vx = scratch->positions[3].vx;
         scratch->positions[1].vx = scaled_coord << 8;
         scaled_coord = (rsin(strip->angle[segment + 1] + strip->angle_step) >> 4) * strip->radius[segment + 1];
         scratch->positions[0].vy = scratch->positions[1].vy;
         scratch->positions[3].vx = scaled_coord << 8;
         scaled_coord = (rcos(strip->angle[segment + BAND_NEXT_ROW_SECOND] + strip->angle_step) >> 4) *
-            strip->radius[segment + BAND_NEXT_ROW_SECOND];
+                       strip->radius[segment + BAND_NEXT_ROW_SECOND];
         scratch->positions[2].vy = scratch->positions[3].vy;
         scratch->positions[1].vy = scaled_coord << 8;
         last_trig_value = rcos(strip->angle[segment + 1] + strip->angle_step);

@@ -8,7 +8,8 @@
 #include "slus/window_choice_data.h"
 
 /* Initialize the object, install its color update callback, and run it once. */
-void init_cursor_color_object(MenuChoiceCursorStorage *object, WindowModel *model, WindowOverlayBody *overlay, s16 index, s16 variant_offset, struct ScriptController *owner) {
+void init_cursor_color_object(MenuChoiceCursorStorage *object, WindowModel *model, WindowOverlayBody *overlay,
+                              s16 index, s16 variant_offset, struct ScriptController *owner) {
     ObjectNodeHeader *node = &object->node;
     WindowCursorBody *cursor;
     ObjectPosition *position;

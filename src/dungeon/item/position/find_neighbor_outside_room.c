@@ -11,7 +11,7 @@ s32 find_neighbor_outside_room(SpriteFrameState *sprite, s16 *direction) {
 
     for (neighbor = 0; neighbor < 8; neighbor++) {
         if ((s16)find_active_room_at_tile((sprite->tile_x + (u16)dir_step_x[neighbor]) & 0xFFFF,
-                          (sprite->tile_y + (u16)dir_step_y[neighbor]) & 0xFFFF) < 0) {
+                                          (sprite->tile_y + (u16)dir_step_y[neighbor]) & 0xFFFF) < 0) {
             *direction = neighbor << 9;
             return 1;
         }

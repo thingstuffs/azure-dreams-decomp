@@ -17,7 +17,8 @@
 
 /* Gives the effect a random angle and creates its parts: four meshes, five spinning sprites at a fixed height and a
  * base mesh. */
-void init_effect_with_child_sprites(TownObjectRecord *parent, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
+void init_effect_with_child_sprites(TownObjectRecord *parent, ObjectPosition *position,
+                                    struct SpriteFrameState *unused_sprite) {
     s32 child_index;
     TownSpawnEntry *spawn_entry;
     s32 particle_y;

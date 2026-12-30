@@ -13,7 +13,7 @@ void update_actors_player_awareness(s16 near_limit, s16 far_limit) {
     if (actor != &dungeon_player_actor->actor) {
         do {
             update_actor_proximity_flag(NODE_HEADER(actor)->sprite, actor, near_limit, far_limit,
-                &actor->route_room);
+                                        &actor->route_room);
             actor = NODE_BODY(actor->creature.next_actor_header);
         } while (actor != &dungeon_player_actor->actor);
     }

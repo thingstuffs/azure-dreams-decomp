@@ -119,7 +119,7 @@ void handle_catalog_detail_input(CatalogDisplay *display) {
             }
             display->selected_entry--;
         } while (!(is_catalog_entry_available(display->selected_entry) & 0xFF) &&
-            display->selected_entry != display->previous_entry);
+                 display->selected_entry != display->previous_entry);
 
         set_catalog_grid_position(display);
         show_catalog_neighbour(display);
@@ -134,7 +134,7 @@ void handle_catalog_detail_input(CatalogDisplay *display) {
                 display->selected_entry = 0;
             }
         } while (!(is_catalog_entry_available(display->selected_entry) & 0xFF) &&
-            display->selected_entry != display->previous_entry);
+                 display->selected_entry != display->previous_entry);
 
         set_catalog_grid_position(display);
         show_catalog_neighbour(display);

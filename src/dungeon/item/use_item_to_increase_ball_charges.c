@@ -28,7 +28,7 @@ struct DroppedObjectMotionBody;
 /* Uses a charging item: adds a charge, up to 99, to the selected ball. A monster eats it instead, and a thrown one
  * attacks. */
 s32 use_item_to_increase_ball_charges(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *thrown) {
+                                      struct DroppedObjectMotionBody *thrown) {
     DungeonMenuItemSelection *selection;
     void *message;
     void *message_end;

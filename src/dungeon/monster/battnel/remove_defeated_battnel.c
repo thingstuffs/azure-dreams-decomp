@@ -18,7 +18,8 @@
 
 /* Finish Battnel's defeat: after pending actions and its animation grant experience and remove Battnel from the
  * floor. */
-void remove_defeated_battnel(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void remove_defeated_battnel(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     s32 property_flags;
     s32 state_flags;
     s32 tile_mask;

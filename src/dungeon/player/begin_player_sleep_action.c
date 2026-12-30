@@ -7,7 +7,8 @@
 #include "shared/actor_status_flags.h"
 
 /* Resets the player's sleep action state and installs the directional sleep animation. */
-void begin_player_sleep_action(PlayerRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *entity) {
+void begin_player_sleep_action(PlayerRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                               ActorRecord *entity) {
     ActorRecord *actor = &body->actor;
     /* The shared data pointer is kept in the local sleep_frames to match the original. */
     u8 *sleep_frames;

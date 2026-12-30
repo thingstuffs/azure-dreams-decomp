@@ -26,7 +26,7 @@
 /* The dispatcher passes four explicit zero arguments. */
 s32 create_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3) {
     TakoMinigameState *parent_state = NULL;
-    void * counter_labels[TAKO_COUNTER_ROWS] = { tako_shot_count_label, tako_score_label };
+    void *counter_labels[TAKO_COUNTER_ROWS] = { tako_shot_count_label, tako_score_label };
     u8 *counter_texts[TAKO_COUNTER_ROWS] = { tako_shot_count_text_buffer, tako_score_text_buffer };
     ObjectNodeHeader *object;
     TakoChildBody *child_state;
@@ -137,4 +137,3 @@ s32 create_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 
 
     return 0;
 }
-

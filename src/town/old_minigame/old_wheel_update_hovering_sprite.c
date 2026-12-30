@@ -13,8 +13,7 @@ void old_wheel_update_hovering_sprite(BettingSign *sign, ObjectPosition *motion_
         sign->state = WHEEL_SIGN_GO;
     }
     switch (sign->state) {
-    case WHEEL_SIGN_COME:
-    {
+    case WHEEL_SIGN_COME: {
         s32 position;
 
         position = motion_data->z.v;
@@ -29,8 +28,7 @@ void old_wheel_update_hovering_sprite(BettingSign *sign, ObjectPosition *motion_
         return;
     }
 
-    case WHEEL_SIGN_SWING:
-    {
+    case WHEEL_SIGN_SWING: {
         s32 old_speed;
         s32 position;
         s32 speed;
@@ -49,8 +47,7 @@ void old_wheel_update_hovering_sprite(BettingSign *sign, ObjectPosition *motion_
         return;
     }
 
-    case WHEEL_SIGN_SWING_BACK:
-    {
+    case WHEEL_SIGN_SWING_BACK: {
         s32 position;
         s32 speed;
 
@@ -66,8 +63,7 @@ void old_wheel_update_hovering_sprite(BettingSign *sign, ObjectPosition *motion_
         return;
     }
 
-    case WHEEL_SIGN_SINE:
-    {
+    case WHEEL_SIGN_SINE: {
         u16 phase;
 
         phase = (sign->phase + 1) & WHEEL_SIGN_PHASE_MASK;

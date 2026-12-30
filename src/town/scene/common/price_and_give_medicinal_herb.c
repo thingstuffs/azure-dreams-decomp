@@ -14,7 +14,7 @@ u32 cache_three_quarters_medicinal_herb_price(void) {
     herb.subtype = ITEM_MEDICINAL_HERB;
     herb.amount = 0;
     herb.flags = 0;
-    scaled_result = (u32) (town_scene_root->services->get_item_buy_money(&herb) * 3) >> 2;
+    scaled_result = (u32)(town_scene_root->services->get_item_buy_money(&herb) * 3) >> 2;
     scene_item_price[0] = scaled_result;
     return scaled_result;
 }

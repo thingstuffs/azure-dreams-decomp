@@ -6,7 +6,8 @@
 #include "slus.h"
 
 /* Counts itself in its spell's line activity, animates the sprite and removes it when the animation loops or ends. */
-void update_owner_linked_sprite_effect(OwnerLinkedSpriteEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void update_owner_linked_sprite_effect(OwnerLinkedSpriteEffectBody *body, ObjectPosition *unused_position,
+                                       SpriteFrameState *sprite) {
     PlacedEffectSpellBody *spell;
 
     spell = body->owner;

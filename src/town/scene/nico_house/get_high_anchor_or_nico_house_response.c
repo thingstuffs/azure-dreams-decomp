@@ -14,7 +14,8 @@ u8 *get_high_anchor_or_nico_house_response(SceneObjectSet *request, s32 unused, 
     u8 *special_data = get_nico_house_response_for_high_anchor(selector);
 
     if (special_data == NULL) {
-        return update_entry_flags_and_get_response(nico_house_low_id_response_entries, nico_house_low_id_required_flags, request, selector);
+        return update_entry_flags_and_get_response(nico_house_low_id_response_entries, nico_house_low_id_required_flags,
+                                                   request, selector);
     }
     return special_data;
 }

@@ -23,8 +23,7 @@ ActorRecord *resolve_familiar_slot_value(int index) {
     s32 menu_index;
     if (is_lifted_familiar_index(index)) {
         actor = ((PlayerRecord *)primary_actor_record)->carried_or_pushed_object;
-    }
-    else {
+    } else {
         actor = familiar_record_slots[index];
     }
     menu_index = get_menu_actor_index(actor);

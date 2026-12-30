@@ -169,20 +169,20 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
                               &scratch_view->projected_vertices[2].word, &scratch_view->projected_vertices[3].word,
                               &scratch_view->depth_cue, &scratch_view->gte_flag);
 
-                packet->xy0.parts.x = scratch_view->projected_vertices[0].point.x
-                    + scratch_view->screen_origin.point.x;
-                packet->xy0.parts.y = scratch_view->projected_vertices[0].point.y
-                    + scratch_view->screen_origin.point.y;
-                packet->xy1.parts.x = scratch_view->projected_vertices[1].point.x
-                    + scratch_view->screen_origin.point.x;
-                packet->xy1.parts.y = scratch_view->projected_vertices[1].point.y
-                    + scratch_view->screen_origin.point.y;
-                packet->xy2.parts.x = scratch_view->projected_vertices[2].point.x
-                    + scratch_view->screen_origin.point.x;
-                packet->xy2.parts.y = scratch_view->projected_vertices[2].point.y
-                    + scratch_view->screen_origin.point.y;
-                packet->xy3.parts.x = scratch_view->projected_vertices[3].point.x
-                    + scratch_view->screen_origin.point.x;
+                packet->xy0.parts.x = scratch_view->projected_vertices[0].point.x +
+                                      scratch_view->screen_origin.point.x;
+                packet->xy0.parts.y = scratch_view->projected_vertices[0].point.y +
+                                      scratch_view->screen_origin.point.y;
+                packet->xy1.parts.x = scratch_view->projected_vertices[1].point.x +
+                                      scratch_view->screen_origin.point.x;
+                packet->xy1.parts.y = scratch_view->projected_vertices[1].point.y +
+                                      scratch_view->screen_origin.point.y;
+                packet->xy2.parts.x = scratch_view->projected_vertices[2].point.x +
+                                      scratch_view->screen_origin.point.x;
+                packet->xy2.parts.y = scratch_view->projected_vertices[2].point.y +
+                                      scratch_view->screen_origin.point.y;
+                packet->xy3.parts.x = scratch_view->projected_vertices[3].point.x +
+                                      scratch_view->screen_origin.point.x;
                 projected_y3 = scratch_view->projected_vertices[3].point.y;
                 origin_dy = scratch_view->screen_origin.point.y;
 
@@ -190,8 +190,8 @@ void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 
                 packet->xy3.parts.y = projected_y3 + origin_dy;
 
                 scratch_view->uv_u_extent += scratch_view->uv_u_start;
-                scratch_view->uv_v_extent = (scratch_view->uv_v_start
-                    + scratch_view->uv_v_extent) << SPRITE_UV_COMPONENT_BITS;
+                scratch_view->uv_v_extent = (scratch_view->uv_v_start + scratch_view->uv_v_extent)
+                                            << SPRITE_UV_COMPONENT_BITS;
                 scratch_view->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
                 uv_word = scratch_view->uv_v_start + scratch_view->uv_u_start;
 

@@ -28,7 +28,8 @@ void register_node_if_unregistered(void *block_data, s32 (*draw_callback)());
 void run_active_node_callbacks(void);
 
 /* update_fade_manager.c */
-void update_fade_manager(struct FadeManagerBody *fade, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_fade_manager(struct FadeManagerBody *fade, struct ObjectPosition *position,
+                         struct SpriteFrameState *sprite);
 
 /* flag_node_for_removal.c */
 void flag_node_for_removal(struct ObjectNodeHeader *node);

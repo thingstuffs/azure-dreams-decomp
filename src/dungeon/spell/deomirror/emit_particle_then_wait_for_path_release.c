@@ -10,7 +10,8 @@
 #include "dungeon/effect/shade/row_quad_colors.h"
 
 /* Runs one particle of a trail: it spawns the next one, waits for the release flag and is removed shortly after. */
-void emit_particle_then_wait_for_path_release(GradientLineParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void emit_particle_then_wait_for_path_release(GradientLineParticleBody *effect, ObjectPosition *position,
+                                              SpriteFrameState *sprite) {
     u16 height_offset;
     s16 radius;
     ObjectPosition *origin;
@@ -34,8 +35,8 @@ void emit_particle_then_wait_for_path_release(GradientLineParticleBody *effect, 
             height_offset += 128;
             effect->height_offset = height_offset;
             create_radial_shaded_line_segment(origin, angle,
-                effect->radius, height_offset,
-                &NODE_HEADER(effect)->next);
+                                              effect->radius, height_offset,
+                                              &NODE_HEADER(effect)->next);
         }
         effect->phase++;
         if (effect->slot == PARTICLE_GRID_RELEASE_SLOT) {

@@ -15,7 +15,7 @@ void create_brief_randomized_particle(ObjectPosition *origin);
 /* create_translucent_gradient_line.c */
 union SpriteColor;
 void create_translucent_gradient_line(TownCollectionLineUpdate update, const SVECTOR *vectors,
-                                       const union SpriteColor *colors, struct TownCollectionSequence *sequence);
+                                      const union SpriteColor *colors, struct TownCollectionSequence *sequence);
 
 /* create_randomized_trail_particle.c */
 void create_randomized_trail_particle(ObjectPosition *source_motion);
@@ -27,7 +27,8 @@ void create_tinted_animated_particle(s32 color, s32 x, s32 y, s32 z);
 void retire_transient_line_effect(struct TownCollectionLine *line);
 
 /* follow_source_position_until_timer_expires.c */
-void follow_source_position_until_timer_expires(SceneEffectCopyObject *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
+void follow_source_position_until_timer_expires(SceneEffectCopyObject *effect, ObjectPosition *position,
+                                                struct SpriteFrameState *sprite);
 
 extern void *betting_column_sprite_sources[];
 extern u8 *button_transition_direction_frames[];
@@ -37,7 +38,8 @@ extern s32 casino_idle_field_mesh_ids[];
 void move_particle_until_animation_ends(void *, ObjectPosition *, struct SpriteFrameState *);
 struct BriefRandomParticleBody;
 struct ObjectPosition;
-void update_particle_until_timeout(struct BriefRandomParticleBody *particle, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+void update_particle_until_timeout(struct BriefRandomParticleBody *particle, struct ObjectPosition *position,
+                                   struct SpriteFrameState *unused_sprite);
 
 /* The color argument of create_tinted_animated_particle selects the particle behavior. */
 enum TakoParticleColor {

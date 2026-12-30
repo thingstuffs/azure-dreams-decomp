@@ -9,7 +9,8 @@
 #include "shared/object_node.h"
 
 /* Update the emitter position, spawn scattered particles, and retire it when its lifetime expires. */
-void spawn_scattered_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition *position, SpriteFrameState *sprite) {
+void spawn_scattered_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition *position,
+                                       SpriteFrameState *sprite) {
     ObjectNodeHeader *parent;
     ObjectPosition *particle_coords;
     EmitterParticleNode *particle;

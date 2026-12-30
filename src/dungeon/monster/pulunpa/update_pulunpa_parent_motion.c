@@ -42,6 +42,4 @@ void update_carried_pulunpa(ActorRecord *body, ObjectPosition *position, SpriteF
     } else {
         return;
     }
-
 }
-

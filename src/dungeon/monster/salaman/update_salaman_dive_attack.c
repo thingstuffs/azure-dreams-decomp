@@ -27,7 +27,8 @@ enum FlameDivePhase {
 
 /* Runs a flame dive: rise, dive with Salam particles, strike and turn back (off screen it strikes at once). Defeat
  * follows the last dive. */
-void update_salaman_dive_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_salaman_dive_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor) {
     s16 restore_ticks;
     s16 restore_ticks_left;
     s16 next_duration;
@@ -82,10 +83,11 @@ void update_salaman_dive_attack(ActorRecord *body, ObjectPosition *position, Spr
         }
         resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing, ATTACK_OWN_TILE);
         next_duration = 4;
-        body->action_timer = next_duration; body->action_phase++;
+        body->action_timer = next_duration;
+        body->action_phase++;
         return;
     case FLAME_DIVE_RECOVER:
-        if (body->tail.scratch.salaman.saved_facing !=  actor->creature.facing) {
+        if (body->tail.scratch.salaman.saved_facing != actor->creature.facing) {
             actor->creature.facing += ANGLE_STEP;
             rotation_done = 0;
         } else {
@@ -97,15 +99,13 @@ void update_salaman_dive_attack(ActorRecord *body, ObjectPosition *position, Spr
             restore_green = body->tail.scratch.salaman.color.c.g;
             restore_blue = body->tail.scratch.salaman.color.c.b;
             body->tail.scratch.salaman.color.c.r = restore_red + ((0x40 - restore_red) / restore_ticks);
-            green = restore_green + ((0x40
-                - restore_green) / body->action_timer);
+            green = restore_green + ((0x40 - restore_green) / body->action_timer);
             body->tail.scratch.salaman.color.c.g = green;
-            body->tail.scratch.salaman.color.c.b = restore_blue + ((0x40
-                - restore_blue) / body->action_timer);
+            body->tail.scratch.salaman.color.c.b = restore_blue + ((0x40 - restore_blue) / body->action_timer);
         } else {
             body->action_timer = 0;
         }
-        phase_or_ticks = (u16) body->action_timer;
+        phase_or_ticks = (u16)body->action_timer;
         restore_ticks_left = phase_or_ticks - 1;
         phase_or_ticks = rotation_done;
         body->action_timer = restore_ticks_left;

@@ -71,7 +71,7 @@ s32 run_floor_trap_effect(s32 handler_id, ActorRecord *actor, s32 slot_id, s8 ig
     s16 slot_index = slot_id;
 
     trap_ignores_luck = ignores_luck;
-    trap_result = floor_trap_effect_handlers[(s16) handler_id](actor, slot_index, slot_id << 16);
+    trap_result = floor_trap_effect_handlers[(s16)handler_id](actor, slot_index, slot_id << 16);
     if (trap_result != TRAP_RESULT_PENDING) {
         if (trap_ignores_luck != TRAP_TRIGGER_BY_STEP) {
             advance_party_turn_fractions(actor->creature.next_actor_header);

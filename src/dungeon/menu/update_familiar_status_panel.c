@@ -47,7 +47,7 @@ void update_familiar_status_panel(ActorStatusPanel *panel, ObjectPosition *posit
 
     color++;
     if (actor->creature.max_hp /
-        ((actor->creature.level >> 1) + 2) >=
+            ((actor->creature.level >> 1) + 2) >=
         actor->creature.hp) {
         color->c.r = -0x80 - phase * 8;
         color->c.g = color->c.b = 0x10;
@@ -62,8 +62,7 @@ void update_familiar_status_panel(ActorStatusPanel *panel, ObjectPosition *posit
     mode = panel->mode;
     panel->frame_count++;
     switch (mode) {
-    case 0:
-    {
+    case 0: {
         u16 anim_offset = sprite->angle_y;
         if (anim_offset != 0) {
             sprite->angle_y = anim_offset + 0x80;
@@ -73,10 +72,8 @@ void update_familiar_status_panel(ActorStatusPanel *panel, ObjectPosition *posit
             panel->mode++;
         }
         sprite->frame_index = 0;
-    }
-        break;
-    case 1:
-    {
+    } break;
+    case 1: {
         s16 signed_offset = sprite->angle_y;
         u16 anim_offset = sprite->angle_y;
         if (signed_offset >= -0x3FF) {
@@ -95,8 +92,7 @@ void update_familiar_status_panel(ActorStatusPanel *panel, ObjectPosition *posit
             NODE_MARK_REMOVE(panel);
             return;
         }
-    }
-        break;
+    } break;
     default:
         sprite->frame_index = 0;
     }

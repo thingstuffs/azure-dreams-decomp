@@ -19,7 +19,8 @@
 #define WIND_TRAIL_CORNERS 4
 
 /* Transforms four colored vertices and queues a visible shaded quad with the requested depth bias. */
-void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias) {
+void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectPosition *position,
+                                       SpriteFrameState *render_state, s16 depth_bias) {
     GpuContext *render_context;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     DR_MODE *mode;
@@ -75,11 +76,10 @@ void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectP
     scratch->vertices[2].vz = quad->vertices[2].z;
     scratch->vertices[3].vz = quad->vertices[3].z;
 
-    ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
-                             &scratch->vertices[2], &scratch->vertices[3],
-                             &packet->xy0.word, &packet->xy1.word,
-                             &packet->xy2.word, &packet->xy3.word,
-                             &scratch->depth_cue, &scratch->gte_flag) - depth_bias - 6;
+    ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
+                           &packet->xy0.word, &packet->xy1.word, &packet->xy2.word, &packet->xy3.word,
+                           &scratch->depth_cue, &scratch->gte_flag) -
+               depth_bias - 6;
     scratch->ot_index = ot_index;
 
     if ((u32)ot_index < GPU_ORDER_DEPTH_COUNT) {
@@ -96,8 +96,8 @@ void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectP
             render_state->color.c.cd = primitive_code;
             render_flags = scratch->render_flags;
             if (render_flags & SPRITE_SET_SEMI_TRANS) {
-                render_state->color.c.cd = (render_flags & SPRITE_SEMI_TRANS) ?
-                    (primitive_code | GPU_CODE_SEMI_TRANS) : (primitive_code & ~GPU_CODE_SEMI_TRANS);
+                render_state->color.c.cd = (render_flags & SPRITE_SEMI_TRANS) ? (primitive_code | GPU_CODE_SEMI_TRANS)
+                                                                              : (primitive_code & ~GPU_CODE_SEMI_TRANS);
             }
 
             packet->color0.word = quad->colors[0].word;
@@ -185,8 +185,8 @@ void animate_paired_sprites_by_timer(EntityEffectSequenceBody *body) {
 }
 /* Eight direction pairs of one step for unit motion,
  * then eight of five steps for the sweep of the trail. */
-const SpriteDirectionSteps rotating_sprite_direction_steps = {{{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, 65535}, {0, 65535}, {1, 65535}}};
-const SpriteDirectionSteps linked_effect_octant_offsets[1] = {{{{5, 0}, {5, 5}, {0, 5}, {-5, 5}, {-5, 0}, {-5, 65531}, {0, 65531}, {5, 65531}}}};
+const SpriteDirectionSteps rotating_sprite_direction_steps = { { { 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 1 }, { -1, 0 }, { -1, 65535 }, { 0, 65535 }, { 1, 65535 } } };
+const SpriteDirectionSteps linked_effect_octant_offsets[1] = { { { { 5, 0 }, { 5, 5 }, { 0, 5 }, { -5, 5 }, { -5, 0 }, { -5, 65531 }, { 0, 65531 }, { 5, 65531 } } } };
 
 /* Moves and animates a sprite while fading its grayscale color in proportion to its remaining lifetime. */
 void fade_moving_effect(EntityEffectSequencePrefix *effect, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -202,7 +202,7 @@ void fade_moving_effect(EntityEffectSequencePrefix *effect, ObjectPosition *posi
     effect->ticks_left = ticks_left - 1;
     advance_sprite_animation_and_textures(sprite);
     brightness = (effect->ticks_left << 7) /
-            effect->duration;
+                 effect->duration;
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
     x = position->x.v;
     dx = position->velocity_x.v;
@@ -217,7 +217,8 @@ void fade_moving_effect(EntityEffectSequencePrefix *effect, ObjectPosition *posi
 
 /* Fades the sprite's grayscale color in proportion to its remaining lifetime and removes it at zero. What creates this
  * sprite is not known. */
-void fade_gray_sprite_by_remaining_life(EntityEffectSequencePrefix *fadeState, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void fade_gray_sprite_by_remaining_life(EntityEffectSequencePrefix *fadeState, ObjectPosition *unused_position,
+                                        SpriteFrameState *sprite) {
     s32 brightness;
     s16 remainingTicks;
 
@@ -270,23 +271,18 @@ void interpolate_quad_geometry_and_fade_colors(EntityEffectSequencePrefix *effec
     effect->ticks_left = ticks_left;
     elapsed_ticks = effect->duration - ticks_left;
     if (sweep_ticks >= elapsed_ticks) {
-        effect->vertices[0].x = effect->vertices[2].x
-            + (effect->sweep[0].x * elapsed_ticks / sweep_ticks);
-        effect->vertices[0].y = effect->vertices[2].y
-            + (effect->sweep[0].y * (effect->duration
-            - effect->ticks_left) / effect->sweep_ticks);
-        effect->vertices[0].z = effect->vertices[2].z
-            + (effect->sweep[0].z * (effect->duration
-            - effect->ticks_left) / effect->sweep_ticks);
-        effect->vertices[1].x = effect->vertices[3].x
-            + (effect->sweep[1].x * (effect->duration
-            - effect->ticks_left) / effect->sweep_ticks);
-        effect->vertices[1].y = effect->vertices[3].y
-            + (effect->sweep[1].y * (effect->duration
-            - effect->ticks_left) / effect->sweep_ticks);
-        effect->vertices[1].z = effect->vertices[3].z
-            + (effect->sweep[1].z * (effect->duration
-            - effect->ticks_left) / effect->sweep_ticks);
+        effect->vertices[0].x = effect->vertices[2].x +
+                                (effect->sweep[0].x * elapsed_ticks / sweep_ticks);
+        effect->vertices[0].y = effect->vertices[2].y +
+                                (effect->sweep[0].y * (effect->duration - effect->ticks_left) / effect->sweep_ticks);
+        effect->vertices[0].z = effect->vertices[2].z +
+                                (effect->sweep[0].z * (effect->duration - effect->ticks_left) / effect->sweep_ticks);
+        effect->vertices[1].x = effect->vertices[3].x +
+                                (effect->sweep[1].x * (effect->duration - effect->ticks_left) / effect->sweep_ticks);
+        effect->vertices[1].y = effect->vertices[3].y +
+                                (effect->sweep[1].y * (effect->duration - effect->ticks_left) / effect->sweep_ticks);
+        effect->vertices[1].z = effect->vertices[3].z +
+                                (effect->sweep[1].z * (effect->duration - effect->ticks_left) / effect->sweep_ticks);
     }
     for (color_index = 0; color_index < WIND_TRAIL_CORNERS; color_index++) {
         effect->colors[color_index].c.r =
@@ -320,7 +316,8 @@ void fade_and_rotate_effect_sprite(EntityEffectSequenceBody *effect, s32 unused,
 }
 
 /* Rotates the sprite and fades its grayscale color in proportion to the countdown, then removes it. */
-void rotate_and_fade_timed_sprite(EntityEffectSequencePrefix *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void rotate_and_fade_timed_sprite(EntityEffectSequencePrefix *effect, ObjectPosition *unused_position,
+                                  SpriteFrameState *sprite) {
     s32 scaled_count;
     s16 count;
     u16 angle;
@@ -518,7 +515,7 @@ static __inline__ s16 trail_coordinate(const LinkedTrailSpellBody *trail, s32 ro
 
 /* Both edges run from the newer sample back to the preceding sample. */
 static __inline__ void set_trail_edges(EntityEffectSequencePrefix *quad, const LinkedTrailSpellBody *trail,
-                                      s32 outer, s32 inner) {
+                                       s32 outer, s32 inner) {
     quad->vertices[0].x = trail_coordinate(trail, outer, 0);
     quad->vertices[0].y = trail_coordinate(trail, outer, 1);
     quad->vertices[0].z = trail_coordinate(trail, outer, 2);
@@ -542,7 +539,7 @@ static __inline__ void copy_trail_colors(EntityEffectSequencePrefix *quad) {
 }
 
 static __inline__ SpriteFrameState *register_trail_strip(ObjectNodeHeader *node,
-                                                        EntityEffectSequenceBody *part) {
+                                                         EntityEffectSequenceBody *part) {
     set_trail_lifetime(&part->prefix, TRAIL_PART_TICKS);
     node->update_callback = fade_quad_vertex_colors;
     register_node(node, draw_linked_effect_chain);
@@ -550,8 +547,8 @@ static __inline__ SpriteFrameState *register_trail_strip(ObjectNodeHeader *node,
 }
 
 static __inline__ SpriteFrameState *register_shaded_strip(ObjectNodeHeader *node,
-                                                         EntityEffectSequenceBody *part,
-                                                         u32 bright_color, u32 dim_color) {
+                                                          EntityEffectSequenceBody *part,
+                                                          u32 bright_color, u32 dim_color) {
     EntityEffectSequencePrefix *quad = &part->prefix;
 
     quad->initial_colors[0].word = bright_color;
@@ -563,13 +560,13 @@ static __inline__ SpriteFrameState *register_shaded_strip(ObjectNodeHeader *node
 }
 
 static __inline__ void configure_trail_strip(EntityEffectSequenceBody *part, SpriteFrameState *sprite,
-                                            const LinkedTrailSpellBody *trail, s32 pair) {
+                                             const LinkedTrailSpellBody *trail, s32 pair) {
     set_trail_blend(sprite, BLEND_ADD);
     set_trail_edges(&part->prefix, trail, pair * 2, pair * 2 + 1);
 }
 
 static __inline__ SpriteFrameState *register_trail_sweep(ObjectNodeHeader *node,
-                                                        EntityEffectSequenceBody *part) {
+                                                         EntityEffectSequenceBody *part) {
     EntityEffectSequencePrefix *quad = &part->prefix;
 
     set_trail_lifetime(quad, TRAIL_PART_TICKS);
@@ -586,8 +583,8 @@ static __inline__ SpriteFrameState *register_trail_sweep(ObjectNodeHeader *node,
 
 /* Start both edges on the outer span. The update moves only vertices 0 and 1. */
 static __inline__ void configure_trail_sweep(EntityEffectSequenceBody *part, SpriteFrameState *sprite,
-                                            const LinkedTrailSpellBody *trail, s32 pair,
-                                            const SpriteDirectionSteps *offsets) {
+                                             const LinkedTrailSpellBody *trail, s32 pair,
+                                             const SpriteDirectionSteps *offsets) {
     EntityEffectSequencePrefix *quad = &part->prefix;
 
     set_trail_blend(sprite, BLEND_ADD);

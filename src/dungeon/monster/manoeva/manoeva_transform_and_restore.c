@@ -17,7 +17,8 @@
 
 /* While Manoeva's stand-in lives, keeps to its tile and fades it out if its monster data is unloaded; once it is
  * removed, takes its record back as Manoeva. */
-void update_manoeva_stand_in_and_restore(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_manoeva_stand_in_and_restore(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                         ActorRecord *actor) {
     ObjectNodeHeader *linked_object;
     ActorRecord *linked_state;
     ActorRecord *linked_actor;
@@ -118,12 +119,13 @@ void update_manoeva_stand_in_and_restore(ActorRecord *body, ObjectPosition *posi
         g_dungeon_status.active_actor = NULL;
     }
     begin_actor_fade_out(linked_state, NODE_HEADER(linked_state)->position,
-                  NODE_HEADER(linked_state)->sprite, linked_state);
+                         NODE_HEADER(linked_state)->sprite, linked_state);
     body->action_phase++;
 }
 
 /* Starts Manoeva's transformation once no activity is pending. */
-void begin_manoeva_transform(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_manoeva_transform(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
 
     if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
         actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -145,7 +147,8 @@ void begin_manoeva_transform(ActorRecord *body, ObjectPosition *unused_position,
 }
 
 /* Starts Manoeva's reappearance, the fade-in after the link, with the sprite unpaused and status tint off. */
-void begin_manoeva_reappearance(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_manoeva_reappearance(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                ActorRecord *actor) {
     body->action_id = MANOEVA_STATE_REAPPEAR;
     body->action_phase = 0;
     body->action_callback.handler = NULL;

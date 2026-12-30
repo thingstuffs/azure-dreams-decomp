@@ -39,8 +39,9 @@ ActorRecord *scan_actor_along_heading(ActorRecord *actor, s32 start_x, s32 start
             actor->creature.target_tile_y = dir_step_y[dir] - y;
             return NULL;
         }
-        if (is_next_tile_blocked_or_without_floor(tile_origin((s16)x), tile_origin((s16)y), actor->creature.ground_height - height,
-            heading << DIRECTION_SHIFT) != 0) {
+        if (is_next_tile_blocked_or_without_floor(tile_origin((s16)x), tile_origin((s16)y),
+                                                  actor->creature.ground_height - height,
+                                                  heading << DIRECTION_SHIFT) != 0) {
             actor->creature.target_tile_x = -x;
             actor->creature.target_tile_y = -y;
             return NULL;

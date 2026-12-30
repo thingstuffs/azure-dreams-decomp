@@ -120,13 +120,16 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
             SpriteFrameState *caster_sprite;
 
             target_position = NODE_HEADER(caster->creature.target)->position;
-            spell->target_height = target_position->z.w.i - (entity_height_offsets[caster->creature.target->creature.species] + 64);
+            spell->target_height =
+                target_position->z.w.i - (entity_height_offsets[caster->creature.target->creature.species] + 64);
             caster_sprite = NODE_HEADER(caster)->sprite;
             spell->next_tile_x = caster_sprite->tile_x + dir_step_x[spell->direction];
             spell->next_tile_y = caster_sprite->tile_y + dir_step_y[spell->direction];
             spell->flight_ticks = abs(caster->creature.target_tile_x != caster_sprite->tile_x
                                           ? caster->creature.target_tile_x - caster_sprite->tile_x
-                                          : caster->creature.target_tile_y - caster_sprite->tile_y) * 2 - 1;
+                                          : caster->creature.target_tile_y - caster_sprite->tile_y) *
+                                      2 -
+                                  1;
         } else {
             spell->target_height = caster->creature.ground_height - 80;
             spell->flight_ticks = 32;
@@ -145,9 +148,11 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
         break;
     case PULSING_SPELL_TRAVEL:
         for (i = 0; i < 4; i++) {
-            spawn_linked_effect_particle(NODE_HEADER(spell), spell->direction, POINT_TRAIL_BLUE, (rand() & 0xFF) | 0x80, 0, 0, 0);
+            spawn_linked_effect_particle(NODE_HEADER(spell), spell->direction, POINT_TRAIL_BLUE, (rand() & 0xFF) | 0x80,
+                                         0, 0, 0);
         }
-        if (is_over_floor_gap_without_target(position->x.w.i, position->y.w.i, position->z.w.i, caster->creature.target)) {
+        if (is_over_floor_gap_without_target(position->x.w.i, position->y.w.i, position->z.w.i,
+                                             caster->creature.target)) {
             spell->effect.phase = PULSING_SPELL_END;
             spell->timer = 0;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
@@ -227,7 +232,8 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
                 target_position = NODE_HEADER(caster->creature.target)->position;
                 child_position->x.v = target_position->x.v;
                 child_position->y.v = target_position->y.v;
-                child_position->z.v = target_position->z.v - (entity_height_offsets[caster->creature.target->creature.species] >> 1);
+                child_position->z.v =
+                    target_position->z.v - (entity_height_offsets[caster->creature.target->creature.species] >> 1);
                 child_sprite = node->sprite;
                 child_sprite->scale_x = child_sprite->scale_y = ONE * 5 / 4;
                 child_sprite->color.c.r = child_sprite->color.c.g = child_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
@@ -270,7 +276,8 @@ void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, Spri
                 child_position = node->position;
                 child_position->x.v = target_position->x.v + ((((rand() & 31) + 16) * random_sign()) << 16);
                 child_position->y.v = target_position->y.v + ((((rand() & 31) + 16) * random_sign()) << 16);
-                child_position->z.v = target_position->z.v - (entity_height_offsets[caster->creature.target->creature.species] << 15) -
+                child_position->z.v = target_position->z.v -
+                                      (entity_height_offsets[caster->creature.target->creature.species] << 15) -
                                       ((rand() & 31) << 16);
                 child_sprite = node->sprite;
                 child_sprite->scale_x = child_sprite->scale_y = ONE / 2;

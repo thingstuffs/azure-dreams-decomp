@@ -7,7 +7,7 @@
 
 /* Advance the position and flag the record and global state when its timer expires. */
 void update_particle_until_timeout(BriefRandomParticleBody *particle, ObjectPosition *position,
-                                    struct SpriteFrameState *unused_sprite) {
+                                   struct SpriteFrameState *unused_sprite) {
     position->x.v += position->velocity_x.v;
     position->y.v += position->velocity_y.v;
     position->z.v += position->velocity_z.v;

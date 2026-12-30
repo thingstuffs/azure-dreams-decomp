@@ -17,7 +17,8 @@ static __inline__ s32 is_last_sprite_part(s8 flags) {
 }
 
 /* Project sprite parts into textured quads and link visible quads into the ordering table. */
-void draw_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
+void draw_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *sprite,
+                             s16 depth_bias) {
     s16 flipped_top_x;
     s16 flipped_bottom_x;
     s16 top_x;
@@ -49,7 +50,8 @@ void draw_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *position
     scratch->position.vy = position->y.w.i;
     scratch->position.vz = position->z.w.i;
     packet = (POLY_GT4 *)render_root->packetCursor;
-    scratch->sort_depth = RotTransPers(&scratch->position, &scratch->screen_origin.word, &scratch->depth_cue, &scratch->gte_flag);
+    scratch->sort_depth =
+        RotTransPers(&scratch->position, &scratch->screen_origin.word, &scratch->depth_cue, &scratch->gte_flag);
     sprite->flags |= SPRITE_OFFSCREEN;
     depth = scratch->sort_depth;
     projection_matrix = &sprite_projection_matrix;
@@ -65,7 +67,8 @@ void draw_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *position
         scratch->input.vz = render_state->view.camera_rotation.parts.viewAngle;
         scratch->angles.vx = sprite->angle_x;
         scratch->angles.vz = render_state->view.view_rotation_offset.vz + (sprite->angle_z - scratch->input.vy);
-        scratch->angles.vy = sprite->angle_y + (((scratch->input.vz + ANGLE_STEP / 2) & (ANGLE_STEP - 1)) - ANGLE_STEP / 2);
+        scratch->angles.vy =
+            sprite->angle_y + (((scratch->input.vz + ANGLE_STEP / 2) & (ANGLE_STEP - 1)) - ANGLE_STEP / 2);
         scratch->extent_x = scratch->matrix_D0.t[0] = sprite->offset_x;
         scratch->extent_y = scratch->matrix_D0.t[1] = sprite->offset_y;
         RotMatrix(&scratch->angles, &scratch->matrix_D0);
@@ -100,8 +103,8 @@ void draw_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *position
                     scratch->vertices[2].vx = flipped_bottom_x;
                     scratch->vertices[3].vx = flipped_bottom_x - scratch->uv_u_extent;
                 } else {
-                    top_x = part->offset_x
-                        - scratch->extent_x;
+                    top_x = part->offset_x -
+                            scratch->extent_x;
                     top_x += top_x / 2;
                     scratch->vertices[0].vx = top_x;
                     top_x += scratch->uv_u_extent + scratch->uv_u_extent / 2;
@@ -111,26 +114,25 @@ void draw_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *position
                     scratch->vertices[3].vx = bottom_left_x + scratch->uv_u_extent;
                 }
                 if ((part->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_Y) {
-                    edge_y = (0 - part->offset_y)
-                        - scratch->extent_y;
+                    edge_y = (0 - part->offset_y) - scratch->extent_y;
                     scratch->vertices[1].vy = edge_y;
                     scratch->vertices[0].vy = edge_y;
                     edge_y -= scratch->uv_v_extent;
                     scratch->vertices[3].vy = edge_y;
                     scratch->vertices[2].vy = edge_y;
                 } else {
-                    edge_y = part->offset_y
-                        - scratch->extent_y;
+                    edge_y = part->offset_y -
+                             scratch->extent_y;
                     scratch->vertices[1].vy = edge_y;
                     scratch->vertices[0].vy = edge_y;
                     edge_y = scratch->uv_v_extent + edge_y;
                     scratch->vertices[3].vy = edge_y;
                     scratch->vertices[2].vy = edge_y;
                 }
-                RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
-                    &scratch->projected_vertices[0].word, &scratch->projected_vertices[1].word,
-                    &scratch->projected_vertices[2].word, &scratch->projected_vertices[3].word,
-                    &scratch->depth_cue, &scratch->gte_flag);
+                RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2],
+                              &scratch->vertices[3], &scratch->projected_vertices[0].word,
+                              &scratch->projected_vertices[1].word, &scratch->projected_vertices[2].word,
+                              &scratch->projected_vertices[3].word, &scratch->depth_cue, &scratch->gte_flag);
                 packet->x0 = scratch->projected_vertices[0].point.x + scratch->screen_origin.point.x;
                 packet->y0 = scratch->projected_vertices[0].point.y + scratch->screen_origin.point.y;
                 packet->x1 = scratch->projected_vertices[1].point.x + scratch->screen_origin.point.x;
@@ -139,10 +141,10 @@ void draw_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *position
                 packet->y2 = scratch->projected_vertices[2].point.y + scratch->screen_origin.point.y;
                 packet->x3 = scratch->projected_vertices[3].point.x + scratch->screen_origin.point.x;
                 packet->y3 = scratch->projected_vertices[3].point.y + scratch->screen_origin.point.y;
-                if (SPRITE_ON_SCREEN(packet->x0, packet->y0)
-                    | SPRITE_ON_SCREEN(packet->x1, packet->y1)
-                    | SPRITE_ON_SCREEN(packet->x2, packet->y2)
-                    | SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
+                if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
+                    SPRITE_ON_SCREEN(packet->x1, packet->y1) |
+                    SPRITE_ON_SCREEN(packet->x2, packet->y2) |
+                    SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
                     sprite->flags &= ~SPRITE_OFFSCREEN;
                     scratch->uv_u_extent += scratch->uv_u_start;
                     scratch->uv_v_extent += scratch->uv_v_start;
@@ -199,7 +201,8 @@ void draw_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *position
                     packet->code = GPU_POLY_GT4;
                     /* BYTES: A word copy changes the color store. */
                     *(u32 *)&packet->r3 = color3;
-                    if ((scratch->sprite_flags & SPRITE_SEMI_TRANS) && (scratch->sprite_flags & SPRITE_SET_SEMI_TRANS)) {
+                    if ((scratch->sprite_flags & SPRITE_SEMI_TRANS) &&
+                        (scratch->sprite_flags & SPRITE_SET_SEMI_TRANS)) {
                         packet->code = GPU_POLY_GT4 | GPU_CODE_SEMI_TRANS;
                     }
                     addPrim(&scratch->ordering_table[scratch->sort_depth], packet);

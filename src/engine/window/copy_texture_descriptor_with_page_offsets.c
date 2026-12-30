@@ -2,7 +2,8 @@
 #include "sdk/libgpu.h"
 
 /* Copy the sprite part and translate its page and UV coordinates into the window. */
-void copy_texture_descriptor_with_page_offsets(TEX_RECT *texture, SpritePartCommand *source, SpritePartCommand *destination) {
+void copy_texture_descriptor_with_page_offsets(TEX_RECT *texture, SpritePartCommand *source,
+                                               SpritePartCommand *destination) {
     u32 *source_words = (u32 *)source;
     u32 *destination_words = (u32 *)destination;
 

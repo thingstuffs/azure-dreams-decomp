@@ -31,7 +31,7 @@ s16 try_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         return MONSTER_ATTACK_DEFERRED;
     }
     target = probe_directional_neighbor(actor, sprite->tile_x,
-                           sprite->tile_y, actor->creature.facing);
+                                        sprite->tile_y, actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, target) == 0) {
         return attack_result;
     }
@@ -75,5 +75,4 @@ s16 try_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     }
     prepare_directional_attack(actor, sprite, actor->creature.facing, ATTACK_ADJACENT_TILE, NULL);
     return attack_result;
-
 }

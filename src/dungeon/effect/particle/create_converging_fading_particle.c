@@ -64,5 +64,4 @@ void create_converging_fading_particle(
         body->base_color.word = velocity_z_acceleration_or_color;
         body->draw_color = color;
     }
-
 }

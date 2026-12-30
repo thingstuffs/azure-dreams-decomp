@@ -23,7 +23,8 @@ struct ActorRecord;
 
 /* Starts the actor's ability as ACTOR_STATE_SPELL when turns allow. A familiar with action code 5 or more must also
  * join the player's attack, else it loses the turn and goes on to next_state. */
-void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_table, ActorActionHandler next_state) {
+void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite,
+                              u8 *direction_table, ActorActionHandler next_state) {
     ActorRecord *object;
     s32 joins_attack;
     SpellDefinition *spell_def;
@@ -91,7 +92,6 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
                         sprite->tile_y,
                         object->creature.facing,
                         spell_def->range);
-
                 }
             }
         } else {
@@ -107,5 +107,4 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
         sprite->flags |= SPRITE_ANIM_PAUSED;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
-
 }

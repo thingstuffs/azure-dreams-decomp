@@ -14,7 +14,8 @@
 
 /* Runs the player's sleep: lets the other actors take their turns until the sleep status ends, then gives control
  * back. */
-void update_player_frog_sleep(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
+void update_player_frog_sleep(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
+                              ActorRecord *actor) {
     s32 state;
         /* Each test result goes through a local to match the original. */
     s32 circle_held;
@@ -32,7 +33,8 @@ void update_player_frog_sleep(ActorRecord *body, ObjectPosition *unused_position
         break;
     case PLAYER_SLEEP_WAIT:
                 /* sleeping_actor is set from actor in two places on purpose; this is needed to match the original. */
-        if ((g_dungeon_status.flags & TURN_INPUT_HELD) == 0 && (body->action_work.player.input_flags & PLAYER_ON_GROUND) != 0) {
+        if ((g_dungeon_status.flags & TURN_INPUT_HELD) == 0 &&
+            (body->action_work.player.input_flags & PLAYER_ON_GROUND) != 0) {
             circle_held = work->controller.held & PAD_CIRCLE;
             sleeping_actor = actor;
             if (circle_held != 0) {

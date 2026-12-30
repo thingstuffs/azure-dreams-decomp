@@ -347,9 +347,10 @@ void handle_menu_grid_input(MenuProgressState *menu) {
     if (input->controller.pressed & PAD_CROSS) {
         SD_Call(AUDIO_MENU_CONFIRM);
         reload_name_entry_page(&menu->resource, menu->page_mode,
-                      (menu->cell_index / NAME_PAGE_CELLS) * NAME_PAGE_CELLS, menu->record_subtype);
+                               (menu->cell_index / NAME_PAGE_CELLS) * NAME_PAGE_CELLS, menu->record_subtype);
         write_text_and_advance_selection(get_item_view_selection_child(menu->parent),
-                      menu->resource.page_text + ((menu->cell_index % NAME_PAGE_CELLS) * TEXT_CELL_BYTES));
+                                         menu->resource.page_text +
+                                             ((menu->cell_index % NAME_PAGE_CELLS) * TEXT_CELL_BYTES));
         if (menu->page_mode == NAME_MENU_RECORDS ||
             is_text_editor_cursor_at_start(menu->parent_body->children[ITEM_VIEW_SELECTION]) != 0) {
             reset_menu_countdown_object(menu);
@@ -406,7 +407,6 @@ void handle_menu_grid_input(MenuProgressState *menu) {
     hide_grid_cursor_and_decoration(menu->entries);
     NODE_HEADER(menu)->update_callback = update_menu_page_switch;
     menu->transition_step = menu->transition_steps;
-
 }
 
 /* Handles vertical menu movement with button repeat, text selection, and close or cancel actions. */
@@ -442,11 +442,11 @@ void handle_menu_button_input(MenuProgressState *menu) {
     if (input->controller.pressed & PAD_CROSS) {
         SD_Call(AUDIO_MENU_CONFIRM);
         reload_name_entry_page(&menu->resource, menu->page_mode,
-                      (menu->cell_index / NAME_PAGE_CELLS) * NAME_PAGE_CELLS,
-                      menu->record_subtype);
+                               (menu->cell_index / NAME_PAGE_CELLS) * NAME_PAGE_CELLS,
+                               menu->record_subtype);
         copy_string_to_object_buffer(get_item_view_selection_child(menu->parent),
-                      menu->resource.page_text +
-                      (menu->cell_index % NAME_PAGE_CELLS) * TEXT_CELL_BYTES);
+                                     menu->resource.page_text +
+                                         (menu->cell_index % NAME_PAGE_CELLS) * TEXT_CELL_BYTES);
         return;
     }
 
@@ -654,7 +654,8 @@ void update_menu_page_switch(MenuProgressState *progress) {
     progress->transition_step--;
     if (progress->transition_step < 0) {
         progress->transition_step = 0;
-        reload_name_entry_page(&progress->resource, progress->page_mode, (progress->cell_index / NAME_PAGE_CELLS) * NAME_PAGE_CELLS, progress->record_subtype);
+        reload_name_entry_page(&progress->resource, progress->page_mode,
+                               (progress->cell_index / NAME_PAGE_CELLS) * NAME_PAGE_CELLS, progress->record_subtype);
         NODE_HEADER(progress)->update_callback = update_menu_list_opening;
     }
     invoke_enabled_menu_callback(progress);
@@ -681,7 +682,9 @@ ItemMenuPart *link_menu_record_nodes(ItemMenuPart **parts) {
 }
 
 /* Links the panel parts in the entry draw order (menu_entry_chain_indices) and returns the chain head. */
-ItemMenuPart *build_menu_entry_chain(ItemMenuPart **parts) { return build_reverse_indexed_chain(parts, menu_entry_chain_indices, MENU_PART_COUNT); }
+ItemMenuPart *build_menu_entry_chain(ItemMenuPart **parts) {
+    return build_reverse_indexed_chain(parts, menu_entry_chain_indices, MENU_PART_COUNT);
+}
 
 /*
  * Copies the two-line template. In mode one it sets both line positions and widths before
@@ -700,7 +703,7 @@ void *init_menu_record_for_mode(MenuProgressCommands *commands, s32 mode) {
 
 /* Copies default header records, links their buffers, and sets menu position and display fields. */
 void init_menu_header_records(MenuProgressState *unused, ItemMenuDisplayLinks *header,
-                                    MenuDisplayBlock *block, ItemMenuDisplayPosition *position) {
+                              MenuDisplayBlock *block, ItemMenuDisplayPosition *position) {
     MenuDisplayBlock *block_defaults = &display_block_defaults;
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
     s32 *first_word;
@@ -777,7 +780,7 @@ void start_menu_opening_rotation(MenuProgressState *progress, ObjectNodeHeader *
 void init_name_list_panel(MenuProgressState *panel, ObjectNodeHeader *parent, s32 initial_resource_kind) {
     start_menu_opening_rotation(panel, parent, initial_resource_kind);
     init_menu_header_records(panel, &panel->display_binding,
-        &panel->display_block, &panel->header_position);
+                             &panel->display_block, &panel->header_position);
     init_menu_panel_rows(panel, panel->entries);
 }
 
@@ -835,7 +838,7 @@ void open_menu_list_for_parent_item(ObjectNodeHeader *node) {
     progress->record_subtype = progress->parent_body->item_index;
     progress->resource.kind = progress->initial_resource_kind;
     reload_name_entry_page(&progress->resource, progress->page_mode, 0,
-        progress->record_subtype);
+                           progress->record_subtype);
     init_menu_record_for_mode(progress->commands, progress->page_mode);
     progress->display_binding.next = link_menu_record_nodes(progress->entries);
     clear_menu_value_objects(progress->entries);

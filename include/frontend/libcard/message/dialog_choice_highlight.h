@@ -11,6 +11,7 @@
 #include "slus.h"
 #include "engine/text.h"
 
-ColorCommand *card_boot_build_choice_highlight_packet(CardMessageDialogBody *dialog, ColorCommand *packet, s32 glyph_count);
+ColorCommand *card_boot_build_choice_highlight_packet(CardMessageDialogBody *dialog, ColorCommand *packet,
+                                                      s32 glyph_count);
 
 #endif

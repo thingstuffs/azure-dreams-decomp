@@ -16,7 +16,8 @@
 
 /* Creates a sprite colored by phase, with random rotation, and stores the center it orbits, offset on Z from the
  * source. */
-void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPosition *source_coords, s16 phase_index, s32 angle) {
+void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPosition *source_coords, s16 phase_index,
+                                  s32 angle) {
     s32 orbit_scale;
     s16 phase_half;
     s16 channel_bit;

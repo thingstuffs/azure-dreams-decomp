@@ -33,7 +33,8 @@ extern ActorActionHandler actor_contact_callbacks[];
 extern SpriteFrameState reference_tile_object_initial __asm__("D_80082E80");
 
 void update_frog_motion_and_facing(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite);
-void advance_actor_queued_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_actor_queued_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor);
 void choose_frog_move(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
 
 #endif

@@ -25,7 +25,8 @@ typedef struct LocalWork {
  * Moves a line effect to a tile or actor, applies damage at an actor target, then draws its
  * accelerating return.
  */
-void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *effect, ObjectPosition *position,
+                                        SpriteFrameState *sprite) {
     SpriteFrameState *owner_sprite;
     LocalWork line_geometry;
 
@@ -36,7 +37,8 @@ void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *effect, Obje
     line_geometry.offset.vx = line_geometry.offset.vy = line_geometry.offset.vz = 0;
     owner_sprite = effect->owner_sprite;
     if ((owner_sprite->flags & ~SPRITE_ANIM_DONE) == 0 &&
-        get_sprite_attachment_offset(owner_sprite->source, owner_sprite, &line_geometry.offset, GOLEM_LINE_ATTACHMENT) != NULL) {
+        get_sprite_attachment_offset(owner_sprite->source, owner_sprite, &line_geometry.offset,
+                                     GOLEM_LINE_ATTACHMENT) != NULL) {
         line_geometry.base.x.w.i += line_geometry.offset.vx;
         line_geometry.base.y.w.i += line_geometry.offset.vy;
         line_geometry.base.z.w.i += line_geometry.offset.vz;
@@ -50,8 +52,7 @@ void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *effect, Obje
     }
 
     switch (effect->phase) {
-    case GOLEM_LINE_BEGIN:
-    {
+    case GOLEM_LINE_BEGIN: {
         ActorRecord *actor = effect->owner;
         u32 punch_direction;
 
@@ -62,8 +63,8 @@ void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *effect, Obje
             punch_direction = FACING_DIRECTION(effect->source_actor->creature.facing);
             effect->target_x.w.i =
                 actor->tail.scratch.golem.tile_x * TILE_SIZE + (1 + dir_step_x[punch_direction]) * (TILE_SIZE / 2);
-            effect->target_y.w.i =
-                effect->owner->tail.scratch.golem.tile_y * TILE_SIZE + (1 + dir_step_y[punch_direction]) * (TILE_SIZE / 2);
+            effect->target_y.w.i = effect->owner->tail.scratch.golem.tile_y * TILE_SIZE +
+                                   (1 + dir_step_y[punch_direction]) * (TILE_SIZE / 2);
             effect->target_z.w.i = line_geometry.base.z.w.i;
 
             line_geometry.offset.vx = abs(effect->target_x.w.i - line_geometry.base.x.w.i);
@@ -81,15 +82,15 @@ void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *effect, Obje
             position->velocity_z.v = 0;
             break;
 
-        case GOLEM_PUNCH_TARGET_LOCKED:
-        {
+        case GOLEM_PUNCH_TARGET_LOCKED: {
             ObjectPosition *target_position;
             s32 axis;
 
             target_position = NODE_HEADER(effect->source_actor->creature.target)->position;
             effect->target_x.v = target_position->x.v;
             effect->target_y.v = target_position->y.v;
-            effect->target_z.v = target_position->z.v - (entity_height_offsets[effect->source_actor->creature.target->creature.species] << 15);
+            effect->target_z.v = target_position->z.v -
+                                 (entity_height_offsets[effect->source_actor->creature.target->creature.species] << 15);
 
             line_geometry.offset.vx = abs(effect->target_x.w.i - line_geometry.base.x.w.i);
             line_geometry.offset.vy = abs(effect->target_y.w.i - line_geometry.base.y.w.i);
@@ -125,8 +126,7 @@ void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *effect, Obje
         break;
     }
 
-    case GOLEM_LINE_FLY_OUT:
-    {
+    case GOLEM_LINE_FLY_OUT: {
         ActorRecord *actor;
 
         position->velocity_x.v /= 2;
@@ -161,8 +161,7 @@ void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *effect, Obje
         break;
     }
 
-    case GOLEM_LINE_WHIRL:
-    {
+    case GOLEM_LINE_WHIRL: {
         s32 angle_roll;
 
         angle_roll = rand();
@@ -170,10 +169,10 @@ void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *effect, Obje
         angle_roll = rand();
         effect->azimuth_angle += ANGLE_QUARTER_TURN + angle_roll % ANGLE_HALF_TURN;
 
-        position->x.v = effect->target_x.v + (((rsin(effect->elevation_angle) >> 4) *
-            (rsin(effect->azimuth_angle) >> 4)) << 5);
-        position->y.v = effect->target_y.v + (((rsin(effect->elevation_angle) >> 4) *
-            (rcos(effect->azimuth_angle) >> 4)) << 5);
+        position->x.v =
+            effect->target_x.v + (((rsin(effect->elevation_angle) >> 4) * (rsin(effect->azimuth_angle) >> 4)) << 5);
+        position->y.v =
+            effect->target_y.v + (((rsin(effect->elevation_angle) >> 4) * (rcos(effect->azimuth_angle) >> 4)) << 5);
         position->z.v = effect->target_z.v + ((rcos(effect->elevation_angle) >> 4) << 13);
 
         if (effect->phase_ticks >= 8) {
@@ -181,7 +180,7 @@ void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *effect, Obje
             if (actor->tail.scratch.golem.charge_state == GOLEM_PUNCH_TARGET_LOCKED) {
                 ActorRecord *source = effect->source_actor;
                 resolve_attack_damage_and_effects(source, effect->owner_sprite,
-                              source->creature.facing, actor->tail.scratch.golem.punch_distance);
+                                                  source->creature.facing, actor->tail.scratch.golem.punch_distance);
             }
             position->velocity_x.v = (line_geometry.base.x.v - position->x.v) >> (effect->travel_steps + 1);
             position->velocity_y.v = (line_geometry.base.y.v - position->y.v) >> (effect->travel_steps + 1);
@@ -194,8 +193,7 @@ void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *effect, Obje
         break;
     }
 
-    case GOLEM_LINE_RETURN:
-    {
+    case GOLEM_LINE_RETURN: {
         SpriteFrameState *return_owner_sprite;
         u16 owner_sprite_flags;
 
@@ -223,8 +221,7 @@ void update_golem_punch_line_and_damage(RandomizedOffsetObjectBody *effect, Obje
     }
 
     /* fallthrough */
-    case GOLEM_LINE_WAIT:
-    {
+    case GOLEM_LINE_WAIT: {
         SpriteFrameState *hold_sprite = effect->owner_sprite;
         if (hold_sprite->frameTable != golem_charged_punch_hold_direction_frames) {
             NODE_MARK_REMOVE(effect);

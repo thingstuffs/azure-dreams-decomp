@@ -7,7 +7,8 @@
 #include "dungeon/monster/ghosh.h"
 
 /* Moves and turns the emitter, spawns six trail particles each update and removes it when its count runs out. */
-void update_dual_variant_burst_emitter(GhoshOverheadBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_dual_variant_burst_emitter(GhoshOverheadBurstBody *body, ObjectPosition *position,
+                                       SpriteFrameState *sprite) {
     ObjectNodeHeader *emitter_node;
 
     emitter_node = NODE_HEADER(body);

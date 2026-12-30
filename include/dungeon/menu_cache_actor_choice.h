@@ -182,7 +182,7 @@ ActorRecord *get_party_choice_actor(ObjectNodeHeader *node);
 
 s32 create_actor_choice_entries(CachedActorChoice *choice);
 ObjectNodeHeader *create_actor_choice(ObjectNodeHeader *owner, s32 actor_index, s32 mode,
-                                             s32 origin_y, s32 directional_enabled);
+                                      s32 origin_y, s32 directional_enabled);
 ObjectNodeHeader *create_fusion_actor_selector(ObjectNodeHeader *owner, s32 actor_index, s32 origin_y);
 void poll_cached_actor_message_cancel(CachedActorMessage *message);
 void start_cached_actor_message_transition(CachedActorMessage *message);
@@ -192,7 +192,7 @@ ObjectNodeHeader *create_floor_exit_message(ObjectNodeHeader *owner, s32 unused_
 void poll_familiar_behavior_panel(CachedFamiliarBehaviorPanel *panel);
 void update_familiar_behavior_motion(CachedFamiliarBehaviorPanel *panel);
 void bind_familiar_behavior_vectors(ItemMenuPart **parts, ItemMenuDisplayPosition **banks,
-                                             ItemMenuDisplayPosition *common);
+                                    ItemMenuDisplayPosition *common);
 extern SpritePartCommand cached_behavior_header_graphic[];
 extern SpritePartCommand cached_behavior_row_graphic[];
 extern FrameNode cached_behavior_cursor_template;
@@ -202,9 +202,9 @@ void confirm_familiar_behavior(ObjectNodeHeader *node);
 void update_familiar_behavior_opening(CachedFamiliarBehaviorPanel *panel);
 void populate_familiar_behavior_labels(CachedFamiliarBehaviorPanel *panel);
 void init_familiar_behavior_display(CachedFamiliarBehaviorPanel *panel,
-                                                  ItemMenuDisplayLinks *links,
-                                                  MenuDisplayBlock *display,
-                                                  ItemMenuDisplayPosition *position);
+                                    ItemMenuDisplayLinks *links,
+                                    MenuDisplayBlock *display,
+                                    ItemMenuDisplayPosition *position);
 void position_familiar_behavior_cursor(CachedFamiliarBehaviorPanel *panel, s32 selected_index);
 void init_familiar_behavior_parts(CachedFamiliarBehaviorPanel *panel);
 void init_familiar_behavior_request(CachedFamiliarBehaviorPanel *panel, ObjectNodeHeader *owner, ActorRecord *actor);

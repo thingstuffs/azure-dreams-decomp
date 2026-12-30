@@ -16,4 +16,3 @@ void change_map_to_pool(void) {
     }
     town_scene_root->services->change_map(&pool_map_change_destination);
 }
-

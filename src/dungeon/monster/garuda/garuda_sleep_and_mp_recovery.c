@@ -90,7 +90,7 @@ void update_sleeping_garuda(ActorRecord *body, ObjectPosition *position, SpriteF
             ActorRecord *primary_actor = primary_actor_record;
 
             if (move_actor_after_in_turn_order(actor,
-                    NODE_BODY(primary_actor->creature.previous_actor_header)) != 0) {
+                                               NODE_BODY(primary_actor->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
@@ -145,12 +145,12 @@ void update_sleeping_garuda(ActorRecord *body, ObjectPosition *position, SpriteF
 
 /* Keep Garuda down while its MP is zero, handling damage, pushes, lifts and turns, then let it hover and clear its
  * MP-empty and sleep flags. */
-void wait_garuda_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void wait_garuda_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     u32 actor_flags;
 
     switch (body->action_phase) {
-    case ACTOR_REST_BEGIN:
-    {
+    case ACTOR_REST_BEGIN: {
         u8 *direction_table;
 
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -214,7 +214,7 @@ void wait_garuda_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprite
         if (has_pending_actor_or_turn_action(actor) != 0) {
 
             if (move_actor_after_in_turn_order(actor,
-                    NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                                               NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }

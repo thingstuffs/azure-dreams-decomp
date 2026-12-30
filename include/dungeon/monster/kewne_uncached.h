@@ -35,11 +35,15 @@ enum KewneTalkState {
 
 struct ObjectNodeHeader;
 
-void update_kewne_uncached_trail_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_kewne_uncached_ellipse_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_kewne_uncached_trail_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                        ActorRecord *actor);
+void update_kewne_uncached_ellipse_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                          ActorRecord *actor);
 
-void update_kewne_uncached_lunge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_kewne_uncached_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_kewne_uncached_lunge_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                        ActorRecord *actor);
+void update_kewne_uncached_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor);
 
 extern u8 kewne_uncached_ellipse_attack_rise_direction_frames[8];
 extern u8 kewne_uncached_ellipse_attack_strike_direction_frames[8];
@@ -55,6 +59,7 @@ extern u8 kewne_uncached_spell_direction_frames[];
 extern u8 kewne_uncached_turn_direction_frames[];
 
 extern u8 kewne_uncached_idle_direction_frames[16];
-void update_carried_kewne_uncached(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+void update_carried_kewne_uncached(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *,
+                                   struct ActorRecord *);
 
 #endif

@@ -39,10 +39,10 @@ void animate_item_drop_effect(ItemDropEffectBody *body, ObjectPosition *position
         return;
     case 2:
         place_item_at_valid_floor_position(body->grid_x,
-                      body->grid_y,
-                      position->z.w.i - 32,
-                      item_effect_descriptor,
-                      &body->item);
+                                           body->grid_y,
+                                           position->z.w.i - 32,
+                                           item_effect_descriptor,
+                                           &body->item);
         NODE_MARK_REMOVE(body);
         return;
     }

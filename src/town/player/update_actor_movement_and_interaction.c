@@ -35,7 +35,8 @@ struct SpriteFrameState;
 
 /* While carrying, handle a fall, Triangle jump, Square pickup or menu, Cross throw and directional interactions.
  * Start walking only if a direction is held. */
-void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPosition *position,
+                                           struct SpriteFrameState *sprite) {
     GameWork *input = &g_game_work;
     s16 ground_height;
     u8 *response_script;
@@ -61,7 +62,8 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
         return;
     }
     if (input->controller.pressed & PAD_SQUARE) {
-        if ((town_actor_control.collider.head.selected != NULL) && (town_actor_control.collider.head.selected->mode == COLLIDER_ITEM)) {
+        if ((town_actor_control.collider.head.selected != NULL) &&
+            (town_actor_control.collider.head.selected->mode == COLLIDER_ITEM)) {
             sync_collision_motion_xyz(position);
             start_player_pick_up_animation(actor, position, sprite);
             town_interaction_pending = 1;
@@ -79,19 +81,21 @@ void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPositi
             begin_town_player_throw(actor, position, sprite);
             return;
         }
-        if ((get_status_active_entry_matching_direction(&town_actor_control.collider) == DIRECTION_ENTRY_SCRIPT) && (is_in_monster_hut_map() == 0)) {
+        if ((get_status_active_entry_matching_direction(&town_actor_control.collider) == DIRECTION_ENTRY_SCRIPT) &&
+            (is_in_monster_hut_map() == 0)) {
             select_entry_by_input_direction(&town_actor_control.collider);
             store_input_angle(actor);
             save_player_pose_and_stop(actor, position, sprite);
             carried = actor->carried_object;
             carried_state_callback = carried->state_callback;
-            if ((carried_state_callback != &update_motion_toward_shared_target) && (carried_state_callback != update_motion_toward_town_target)) {
+            if ((carried_state_callback != &update_motion_toward_shared_target) &&
+                (carried_state_callback != update_motion_toward_town_target)) {
                 if (carried_state_callback != position_carried_object_and_dispatch) {
                     actor->carried_object = NULL;
                 }
             }
             response_script = select_response_text(town_actor_control.collider.head.selected,
-                actor->carried_object);
+                                                   actor->carried_object);
             if (response_script != NULL) {
                 call_script(response_script);
             } else {

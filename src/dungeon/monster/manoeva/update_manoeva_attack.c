@@ -39,7 +39,7 @@ void update_manoeva_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         if (sprite_flags & SPRITE_ANIM_DONE) {
             position->velocity_x.v =
                 position->velocity_y.v =
-                position->velocity_z.v = 0;
+                    position->velocity_z.v = 0;
             SELECT_VIEW_FRAMES(sprite, manoeva_stopped_action_frames, actor->creature.facing);
             create_action_sprite_effect(NODE_HEADER(body));
             body->action_timer = 0;

@@ -80,17 +80,21 @@ typedef struct SettlingTileMeshBody {
 } SettlingTileMeshBody;
 void update_mt_burn_spell(SevenBySevenTileSpellBody *body);
 struct BrighteningFadeBody;
-void update_brightening_fading_effect(struct BrighteningFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_brightening_fading_effect(struct BrighteningFadeBody *effect, ObjectPosition *position,
+                                      SpriteFrameState *sprite);
 void *create_brightening_fading_effect(ObjectPosition *origin, ActorRecord *source_body);
 void update_shaking_tile_mesh(SettlingTileMeshBody *body, ObjectPosition *motion);
 struct ObjectNodeHeader *create_settling_tile_object(s16 world_x, s16 world_y, s16 world_z, s16 height_offset);
 void animate_tile_heights_and_attack_actors(TileGridBody *body, ObjectPosition *origin);
-void project_height_grid_object_quad(SpritePartTexture *unused_tile_part, ObjectPosition *origin, struct SpriteFrameState *sprite, s16 tile_x, s16 tile_y);
+void project_height_grid_object_quad(SpritePartTexture *unused_tile_part, ObjectPosition *origin,
+                                     struct SpriteFrameState *sprite, s16 tile_x, s16 tile_y);
 s32 draw_seven_by_seven_tile_grid(TileGridBody *body, ObjectPosition *position, struct SpriteFrameState *sprite);
 void create_animated_tile_grid(s16 x, s16 y, s16 z);
 struct BallisticTileFragmentBody;
-void update_ballistic_fading_effect(struct BallisticTileFragmentBody *body, ObjectPosition *position, SpriteFrameState *sprite);
-void draw_depth_biased_textured_quad(struct BallisticTileFragmentBody *unused, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
+void update_ballistic_fading_effect(struct BallisticTileFragmentBody *body, ObjectPosition *position,
+                                    SpriteFrameState *sprite);
+void draw_depth_biased_textured_quad(struct BallisticTileFragmentBody *unused, ObjectPosition *position,
+                                     SpriteFrameState *sprite, s16 depth_bias);
 void spawn_ballistic_tile_fragment_particle(s16 x, s16 y, s16 z, s16 tile_col, s16 tile_row);
 void save_tile_surfaces_and_hold_actors(s32 input_x, s32 center_y);
 void restore_saved_map_tile_region(void);
@@ -98,9 +102,11 @@ struct LitMeshFace *select_containing_cell_surface(s32 world_x, s32 world_y, s16
 void draw_buffered_textured_quad_pair(struct RECT *cell_rect, LitMeshFace *face);
 void build_shaded_textured_quad(s32 y_offset, struct RECT *cell_rect, LitMeshFace *source_face, u32 *ordering_table);
 void update_rotating_fading_tile_quad(TerrainTileQuadBody *quad, ObjectPosition *position, SpriteFrameState *sprite);
-s32 project_and_queue_semitransparent_quad(TerrainTileQuadBody *quad, ObjectPosition *unused_position, SpriteFrameState *sprite);
+s32 project_and_queue_semitransparent_quad(TerrainTileQuadBody *quad, ObjectPosition *unused_position,
+                                           SpriteFrameState *sprite);
 void create_terrain_tile_quad(s16 tile_x, s16 tile_y, ObjectPosition *origin);
-void update_flash_trail_and_start_tile_grid(FlashTransitionBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+void update_flash_trail_and_start_tile_grid(FlashTransitionBody *body, ObjectPosition *position,
+                                            SpriteFrameState *sprite);
 void *create_flash_trail_sprites(ObjectPosition *position);
 extern s16 terrain_effect_update_count;
 extern void *bright_effect_source_actor;

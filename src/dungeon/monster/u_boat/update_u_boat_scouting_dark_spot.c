@@ -125,7 +125,8 @@ void update_u_boat_scouting_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition 
         }
         reset_ticks = 20;
 
-        effect->ticks = reset_ticks; effect->phase++;
+        effect->ticks = reset_ticks;
+        effect->phase++;
         break;
 
     case U_BOAT_SCOUT_SPOT_WAIT:

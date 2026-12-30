@@ -31,7 +31,8 @@ s32 emit_linked_segment_chain(MenuAnimationPhaseObject *anim, ObjectPosition *po
 }
 
 /* Emits segments in both angular directions and updates the town output pointer. */
-s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, ObjectPosition *unused_position,
+                                        SpriteFrameState *sprite) {
     SpriteQuadScratch *scratch;
     GameWork *game_work;
     GpuContext *draw_buffer;
@@ -60,7 +61,8 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
     scratch->texture_entries = sprite->source;
     sprite->color.c.cd = commands->code;
 
-    forward_angle = reverse_angle = (u8)object->phase + 0xC00 - ((g_game_work.view.camera_rotation.parts.viewAngle + 0x80) & 0xF00);
+    forward_angle = reverse_angle =
+        (u8)object->phase + 0xC00 - ((g_game_work.view.camera_rotation.parts.viewAngle + 0x80) & 0xF00);
     x = rcos(forward_angle) * 6 - offset_x;
     y = rsin(forward_angle) * 6 - offset_y;
     for (;;) {
@@ -211,10 +213,11 @@ SpriteQuadPacket *project_visible_textured_strips(MenuAnimationPhaseObject *anim
         draw_state->vertices[1].vz += 3584;
         draw_state->vertices[2].vz += 3584;
         draw_state->vertices[3].vz += 3584;
-        if (RotNclip4(&draw_state->vertices[0], &draw_state->vertices[1], &draw_state->vertices[2], &draw_state->vertices[3],
-            &draw_state->projected_vertices[0].word, &draw_state->projected_vertices[1].word,
-            &draw_state->projected_vertices[2].word, &draw_state->projected_vertices[3].word, &draw_state->depth_cue,
-            &draw_state->sort_depth, &draw_state->gte_flag) > 0) {
+        if (RotNclip4(&draw_state->vertices[0], &draw_state->vertices[1], &draw_state->vertices[2],
+                      &draw_state->vertices[3], &draw_state->projected_vertices[0].word,
+                      &draw_state->projected_vertices[1].word, &draw_state->projected_vertices[2].word,
+                      &draw_state->projected_vertices[3].word, &draw_state->depth_cue, &draw_state->sort_depth,
+                      &draw_state->gte_flag) > 0) {
             any_first_two = 0;
             if ((u32)((draw_state->projected_vertices[0].point.x + 32) & 0xFFFF) < 385) {
                 biased_y = draw_state->projected_vertices[0].point.y + 32;
@@ -249,15 +252,19 @@ SpriteQuadPacket *project_visible_textured_strips(MenuAnimationPhaseObject *anim
                 left_quad->xy2.word = draw_state->projected_vertices[2].word;
                 left_quad[1].xy1.word = draw_state->projected_vertices[1].word;
                 left_quad[1].xy3.word = draw_state->projected_vertices[3].word;
-                left_quad->xy1.parts.x = right_quad->xy0.parts.x = ((s16)draw_state->projected_vertices[0].point.x
-                    + (s16)draw_state->projected_vertices[1].point.x) >> 1;
-                left_quad->xy3.parts.x = right_quad->xy2.parts.x = ((s16)draw_state->projected_vertices[2].point.x
-                    + (s16)draw_state->projected_vertices[3].point.x) >> 1;
-                left_quad->xy1.parts.y = right_quad->xy0.parts.y = ((s16)draw_state->projected_vertices[0].point.y
-                    + (s16)draw_state->projected_vertices[1].point.y) >> 1;
-                left_quad->xy3.parts.y = right_quad->xy2.parts.y = ((s16)draw_state->projected_vertices[2].point.y
-                    + (s16)draw_state->projected_vertices[3].point.y) >> 1;
-                strip_offset = (s16) draw_state->vertices[0].vz % 3584;
+                left_quad->xy1.parts.x = right_quad->xy0.parts.x =
+                    ((s16)draw_state->projected_vertices[0].point.x + (s16)draw_state->projected_vertices[1].point.x) >>
+                    1;
+                left_quad->xy3.parts.x = right_quad->xy2.parts.x =
+                    ((s16)draw_state->projected_vertices[2].point.x + (s16)draw_state->projected_vertices[3].point.x) >>
+                    1;
+                left_quad->xy1.parts.y = right_quad->xy0.parts.y =
+                    ((s16)draw_state->projected_vertices[0].point.y + (s16)draw_state->projected_vertices[1].point.y) >>
+                    1;
+                left_quad->xy3.parts.y = right_quad->xy2.parts.y =
+                    ((s16)draw_state->projected_vertices[2].point.y + (s16)draw_state->projected_vertices[3].point.y) >>
+                    1;
+                strip_offset = (s16)draw_state->vertices[0].vz % 3584;
                 draw_state->depth_cue = strip_offset;
                 draw_state->depth_cue = strip_offset / 256;
                 strip_shade = (base_shade + (strip_index * 0xE)) - 0x40;
@@ -297,10 +304,10 @@ SpriteQuadPacket *project_visible_textured_strips(MenuAnimationPhaseObject *anim
                     bottom_v <<= SPRITE_UV_COMPONENT_BITS;
                     draw_state->uv_v_extent = bottom_v;
                     draw_state->uv_u_extent += uv_left;
-                    quad->tex0.word = ((uv_top + draw_state->uv_u_start)
-                        | (texture_entry->clut << 16));
-                    quad->tex1.word = ((draw_state->uv_v_start
-                        + draw_state->uv_u_extent) | ((s16)texture_entry->tpage << 16));
+                    quad->tex0.word = ((uv_top + draw_state->uv_u_start) |
+                                       (texture_entry->clut << 16));
+                    quad->tex1.word =
+                        ((draw_state->uv_v_start + draw_state->uv_u_extent) | ((s16)texture_entry->tpage << 16));
                     quad->tex2.halves.uv = draw_state->uv_v_extent + draw_state->uv_u_start;
                     right_u = (u8)(quad->tex1.bytes.u - 1);
                     quad->tex3.halves.uv = draw_state->uv_v_extent + draw_state->uv_u_extent;
@@ -311,7 +318,7 @@ SpriteQuadPacket *project_visible_textured_strips(MenuAnimationPhaseObject *anim
                     quad->tex2.bytes.v--;
                     quad->tex3.bytes.v--;
                     AddPrim(&draw_state->ordering_table[(texture_entry - draw_state->texture_entries) / 12U],
-                        prim_buffer);
+                            prim_buffer);
                     bucket_index = (texture_entry - draw_state->texture_entries) / 12U;
                     prim_buffer++;
                     texture_entry++;

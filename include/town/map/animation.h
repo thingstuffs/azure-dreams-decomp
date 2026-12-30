@@ -78,8 +78,10 @@ extern u32 building_palette_phase_2[];
 extern u32 building_palette_phase_4[];
 extern u32 building_palette_phase_6[];
 extern SpriteSourceEntry yorozu_pose_return_sprite_source[];
-void update_actor_animation_pose(struct TownObjectRecord *actor, struct ObjectPosition *position, SpriteFrameState *sprite);
-void create_spinning_mesh_and_sprite_group(struct TownObjectRecord *parent, ObjectPosition *position, SpriteFrameState *unused_sprite);
+void update_actor_animation_pose(struct TownObjectRecord *actor, struct ObjectPosition *position,
+                                 SpriteFrameState *sprite);
+void create_spinning_mesh_and_sprite_group(struct TownObjectRecord *parent, ObjectPosition *position,
+                                           SpriteFrameState *unused_sprite);
 
 /* Dimensions of building_upload_rect for texture and palette transfers. */
 enum BuildingUploadSize {

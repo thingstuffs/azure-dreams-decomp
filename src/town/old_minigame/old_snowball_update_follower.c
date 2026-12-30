@@ -9,7 +9,7 @@
 
 /* Animates a follower at the actor's position and marks it for removal when its own countdown ends. */
 void old_snowball_update_follower(SceneEffectCopyObject *follower, ObjectPosition *position,
-                                       struct SpriteFrameState *sprite) {
+                                  struct SpriteFrameState *sprite) {
     u16 remaining;
     ObjectPosition *source_position;
 

@@ -68,7 +68,7 @@ static __inline__ void carry_out_kraken_action(enum TurnActionCode action,
 
 /* Lifting and starting idle frames both clear unk_A8. Idle also resets the integer height offset. */
 void update_kraken_turn(ActorRecord *body, ObjectPosition *position,
-                                         SpriteFrameState *sprite, ActorRecord *actor) {
+                        SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_actor_path_and_facing);
         return;

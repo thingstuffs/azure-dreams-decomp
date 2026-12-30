@@ -17,7 +17,7 @@ own code is C. The rest is Sony's library and a few bytes of hand-written assemb
 and casts.
 
 <!-- generated:status -->
-As of landing 298, from [STATUS.md](STATUS.md):
+As of landing 299, from [STATUS.md](STATUS.md):
 
 | Measurement | Result |
 | --- | --- |
@@ -102,7 +102,7 @@ to the adrando randomizer guide and the Azure Dreams community.
 ## Remaining work
 
 <!-- generated:remaining-work -->
-As of landing 298, from [its account](docs/landings/accuracy_298.md):
+As of landing 299, from [its account](docs/landings/accuracy_299.md):
 
 | What is open | Count |
 | --- | ---: |

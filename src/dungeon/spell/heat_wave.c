@@ -25,7 +25,7 @@ enum {
 /* Computes two orientation angles from the difference between the supplied positions and sets the
    third angle to zero. */
 void compute_direction_angles_between_points(s16 start_x, s16 start_y, s16 start_z, s16 end_x, s16 end_y,
-                   s16 end_z, s16 *angles) {
+                                             s16 end_z, s16 *angles) {
     PositionDelta delta;
     s32 divisor;
 
@@ -49,7 +49,8 @@ void compute_direction_angles_between_points(s16 start_x, s16 start_y, s16 start
 
 /* Follows the source sprite until released, arcs toward the actor, then expands and brightens before
    removal. */
-void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect, ObjectPosition *position,
+                                           SpriteFrameState *sprite) {
     SVECTOR offset;
     s32 state;
     SpriteFrameState *source;
@@ -103,7 +104,7 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
         position->velocity_z.v = (primary_actor_record->creature.ground_height - 0x50) << 16;
 
         if (get_sprite_attachment_offset(actor_direction_sprites[VIEW_DIRECTION(primary_actor_record->creature.facing)],
-                          &reference_tile_object, &offset, 0) != NULL) {
+                                         &reference_tile_object, &offset, 0) != NULL) {
             position->velocity_x.v += offset.vx << 16;
             position->velocity_y.v += offset.vy << 16;
             position->velocity_z.v += offset.vz << 16;
@@ -177,7 +178,8 @@ void create_homing_arc_sprite(ObjectNodeHeader *source_node, u16 *spell_context,
 
 /* Orbits a sprite around its saved position through a transform while rotating, shrinking, and fading
    it to removal. */
-void update_circling_offset_effect(TexturedOffsetObjectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_circling_offset_effect(TexturedOffsetObjectBody *effect, ObjectPosition *position,
+                                   SpriteFrameState *sprite) {
     SVECTOR local_offset;
     SVECTOR rotated_offset;
     s32 y_product;
@@ -191,8 +193,7 @@ void update_circling_offset_effect(TexturedOffsetObjectBody *effect, ObjectPosit
     position->x.v = position->velocity_x.v;
     position->y.v = position->velocity_y.v;
     position->z.v = position->velocity_z.v;
-    local_offset.vx = ((rsin(effect->angle)
-        >> 4) * effect->radius) >> 8;
+    local_offset.vx = ((rsin(effect->angle) >> 4) * effect->radius) >> 8;
     y_product = (rcos(effect->angle) >> 4) * effect->radius;
     local_offset.vz = 0;
     local_offset.vy = y_product >> 8;
@@ -208,9 +209,9 @@ void update_circling_offset_effect(TexturedOffsetObjectBody *effect, ObjectPosit
     brightness = sprite->color.c.b - 8;
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
     if (!brightness || (scale = sprite->scale_y - 0x100,
-        sprite->scale_y = scale, sprite->scale_x = scale,
-        sprite->angle_z = effect->angle, advance_sprite_animation_and_textures(sprite),
-        ((sprite->flags & SPRITE_ANIM_DONE) != 0))) {
+                        sprite->scale_y = scale, sprite->scale_x = scale,
+                        sprite->angle_z = effect->angle, advance_sprite_animation_and_textures(sprite),
+                        ((sprite->flags & SPRITE_ANIM_DONE) != 0))) {
         (NODE_HEADER(effect)->flags) = NODE_HEADER(effect)->flags | NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -275,10 +276,8 @@ void create_textured_offset_object(EffectWithEndpointsBody *source_object) {
         position->velocity_z.v = word_z;
         position->z.v = word_z;
 
-        local_offset.vx = ((rsin(body->angle) >> 4) *
-            body->radius) >> 8;
-        local_offset.vy = ((rcos(body->angle) >> 4) *
-            body->radius) >> 8;
+        local_offset.vx = ((rsin(body->angle) >> 4) * body->radius) >> 8;
+        local_offset.vy = ((rcos(body->angle) >> 4) * body->radius) >> 8;
         local_offset.vz = 0;
         PushMatrix();
         ApplyMatrixSV(&body->transform, &local_offset, &world_offset);
@@ -316,7 +315,7 @@ void move_emitter_and_spawn_orbit_sprites(EffectWithEndpointsBody *body) {
 /* Creates an effect with saved endpoints, one-eighth travel steps, a phase setting, and copied
    transform data. */
 void create_effect_with_endpoints(PlacedEffectSpellBody *owner, ObjectPosition *start_pos, ObjectPosition *end_pos,
-    s16 phase, MATRIX transform, SVECTOR direction) {
+                                  s16 phase, MATRIX transform, SVECTOR direction) {
     s32 start_x;
     s32 start_y;
     s32 start_z;
@@ -342,12 +341,12 @@ void create_effect_with_endpoints(PlacedEffectSpellBody *owner, ObjectPosition *
         body->end_x = end_pos->x.v;
         body->end_y = end_pos->y.v;
         body->end_z = end_pos->z.v;
-        body->step_x = (end_pos->x.v - start_pos->x.v)
-            >> 3;
-        body->step_y = (end_pos->y.v - start_pos->y.v)
-            >> 3;
-        body->step_z = (end_pos->z.v - start_pos->z.v)
-            >> 3;
+        body->step_x = (end_pos->x.v - start_pos->x.v) >>
+                       3;
+        body->step_y = (end_pos->y.v - start_pos->y.v) >>
+                       3;
+        body->step_z = (end_pos->z.v - start_pos->z.v) >>
+                       3;
         body->transform = transform;
         body->direction = direction;
     }
@@ -407,7 +406,7 @@ void update_heat_wave_spell(PlacedEffectSpellBody *effect_arg, ObjectPosition *p
         effect_arg->spell.phase++;
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = NULL;
         create_homing_arc_sprite(NODE_HEADER(effect_arg->spell.caster), effect_arg->spell.context,
-            three_way_target_effect_sprite_source);
+                                 three_way_target_effect_sprite_source);
     /* fallthrough */
     case THREE_WAY_SPELL_WAIT_RELEASE:
         if (*effect_arg->spell.context & ACTION_SPELL_RELEASED) {
@@ -449,7 +448,7 @@ void update_heat_wave_spell(PlacedEffectSpellBody *effect_arg, ObjectPosition *p
         }
         aim_actor = primary_actor_record;
         target = scan_actor_along_heading(primary_actor_record, reference_sprite->tile_x,
-            reference_sprite->tile_y, aim_actor->creature.facing, HEAT_WAVE_RANGE_TILES);
+                                          reference_sprite->tile_y, aim_actor->creature.facing, HEAT_WAVE_RANGE_TILES);
         effect_arg->target = target;
         if (target != NULL) {
             target_pos = NODE_HEADER(target)->position;
@@ -471,7 +470,7 @@ void update_heat_wave_spell(PlacedEffectSpellBody *effect_arg, ObjectPosition *p
                         primary_actor_record->creature.ground_height;
                 }
                 blocked = is_position_blocked_or_without_floor(target_pos->x.w.i, target_pos->y.w.i,
-                    target_pos->z.w.i);
+                                                               target_pos->z.w.i);
                 if (blocked != 0) {
                     aim_actor = primary_actor_record;
                     backtrack_dx = dir_step_x[FACING_DIRECTION(aim_actor->creature.facing)];
@@ -490,13 +489,14 @@ void update_heat_wave_spell(PlacedEffectSpellBody *effect_arg, ObjectPosition *p
             }
         }
         compute_direction_angles_between_points(position->x.w.i, position->y.w.i,
-            position->z.w.i, target_pos->x.w.i,
-            target_pos->y.w.i, target_pos->z.w.i, &direction.vx);
+                                                position->z.w.i, target_pos->x.w.i,
+                                                target_pos->y.w.i, target_pos->z.w.i, &direction.vx);
         RotMatrix(&direction, &transform);
         create_effect_with_endpoints(effect_arg, position, target_pos, phase, transform, direction);
         create_effect_with_endpoints(effect_arg, position, target_pos, phase + 0x555, transform, direction);
         create_effect_with_endpoints(effect_arg, position, target_pos, phase + 0xAAA, transform, direction);
-        effect_arg->timer = 24; effect_arg->spell.phase++;
+        effect_arg->timer = 24;
+        effect_arg->spell.phase++;
         break;
     case THREE_WAY_SPELL_TINT_TARGET:
         tinted_actor = effect_arg->target;
@@ -540,8 +540,8 @@ void update_heat_wave_spell(PlacedEffectSpellBody *effect_arg, ObjectPosition *p
             }
         }
         if (effect_arg->target != NULL) {
-            apply_attack_power_and_element_effects(effect_arg->target, 0xA, effect_arg->spell.variant,
-                ACTOR_ELEMENT_FIRE | HIT_NOT_REFLECTED,
+            apply_attack_power_and_element_effects(
+                effect_arg->target, 0xA, effect_arg->spell.variant, ACTOR_ELEMENT_FIRE | HIT_NOT_REFLECTED,
                 (effect_arg->angle << DIRECTION_SHIFT) + ANGLE_HALF_TURN, effect_arg->spell.caster, 1);
             target_actor = effect_arg->target;
             target_actor->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;

@@ -18,7 +18,8 @@ typedef struct ActorLinkedParticleEffectBody {
     u8 particle_values[0x40]; /* 0 to 31: the age of each particle; 32: the updates so far, which stop at 32 */
 } ActorLinkedParticleEffectBody;
 
-s32 draw_particle_effect_primitives(ActorLinkedParticleEffectBody *body, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+s32 draw_particle_effect_primitives(ActorLinkedParticleEffectBody *body, struct ObjectPosition *position,
+                                    struct SpriteFrameState *unused_sprite);
 void update_actor_linked_particle_effect(ActorLinkedParticleEffectBody *body);
 
 #endif

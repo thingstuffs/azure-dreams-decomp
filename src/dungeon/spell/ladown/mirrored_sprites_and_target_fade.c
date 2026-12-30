@@ -10,7 +10,8 @@
 #include "shared/direction.h"
 
 /* Keeps both sprite scales at normal size and removes the effect when its countdown ends. */
-void expire_effect_at_unit_scale(ParticleCleanupEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void expire_effect_at_unit_scale(ParticleCleanupEffectBody *body, ObjectPosition *unused_position,
+                                 SpriteFrameState *sprite) {
     s32 remaining_ticks;
 
     body->timer -= 1;
@@ -33,7 +34,8 @@ void remove_mirrored_sprite(MirroredSpriteBody *body) {
 
 /* Bobs and pulses a stand-in sprite while the target is hidden, then shows the target again; for wall and rock
  * monsters it is removed at once. */
-void bob_substitute_sprite_over_target(ParticleCleanupEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void bob_substitute_sprite_over_target(ParticleCleanupEffectBody *body, ObjectPosition *position,
+                                       SpriteFrameState *sprite) {
     ActorRecord *target;
     SpriteFrameState *linked_visual;
     s16 ticks_left;
@@ -185,7 +187,8 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
 
 /* Creates a half-scale sprite linked to the owner and target, copying its color and mirroring its
    rotation. */
-void create_owner_linked_mirrored_sprite(SpellEffectHeader *spell, ObjectPosition *source_position, SpriteFrameState *source_sprite) {
+void create_owner_linked_mirrored_sprite(SpellEffectHeader *spell, ObjectPosition *source_position,
+                                         SpriteFrameState *source_sprite) {
     ObjectNodeHeader *node;
     MirroredSpriteBody *body;
     SpriteFrameState *sprite;
@@ -217,4 +220,3 @@ void create_owner_linked_mirrored_sprite(SpellEffectHeader *spell, ObjectPositio
         sprite->source = &body->texture;
     }
 }
-

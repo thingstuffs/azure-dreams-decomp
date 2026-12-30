@@ -33,7 +33,7 @@ void update_interpolated_ribbon(TargetedRibbonBody *ribbon, ObjectPosition *posi
                     ribbon_vertices[ribbon->ribbon_index][0][vertex_index][axis] +
                     (ribbon_vertices[ribbon->ribbon_index][RIBBON_LAST_SAMPLE][vertex_index][axis] -
                      ribbon_vertices[ribbon->ribbon_index][0][vertex_index][axis]) *
-                    step / RIBBON_SEGMENT_COUNT;
+                        step / RIBBON_SEGMENT_COUNT;
                 axis++;
             } while (axis < 3);
         }

@@ -16,13 +16,15 @@ struct MapSecondaryCallbackState;
 void fill_wrapped_tile_pair(s16 start_x, s16 start_y, s16 mode, s16 pair_index);
 
 /* cycle_prop_animation_until_done.c */
-void cycle_prop_animation_until_done(struct TownObjectRecord *self, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
+void cycle_prop_animation_until_done(struct TownObjectRecord *self, struct ObjectPosition *unused_position,
+                                     SpriteFrameState *sprite);
 
 /* flag_nodes_by_id.c */
 void remove_nodes_by_update_callback(void (*update_callback)());
 
 /* initialize_white_points_effect.c */
-void init_white_points_effect(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
+void init_white_points_effect(TownObjectRecord *object, ObjectPosition *position,
+                              struct SpriteFrameState *unused_sprite);
 
 /* initialize_town_camera_states.c */
 void init_town_camera_states(void);
@@ -34,7 +36,8 @@ void init_secondary_view_state(struct MapSecondaryCallbackState *view_state);
 void init_shaded_ring_prop_and_map_tiles(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* cycle_prop_animation.c */
-void cycle_prop_animation(struct TownObjectRecord *prop, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
+void cycle_prop_animation(struct TownObjectRecord *prop, struct ObjectPosition *unused_position,
+                          SpriteFrameState *sprite);
 
 /* initialize_midpoint_tracking.c */
 void init_midpoint_tracking(struct TownCameraState *camera);

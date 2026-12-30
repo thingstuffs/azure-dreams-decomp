@@ -12,7 +12,8 @@
 
 /* Keeps Beldo's sprite part at its owner's position plus the average of the current and previous attachment offsets
  * when available. Copies scale and flags and shades parts 1 and 2 by the owner's animation frame. */
-void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *attachment, ObjectPosition *position_out, SpriteFrameState *part_out) {
+void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *attachment, ObjectPosition *position_out,
+                              SpriteFrameState *part_out) {
     SVECTOR offset;
     SpriteFrameState *source_part;
     ObjectNodeHeader *owner;
@@ -35,7 +36,7 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *attachment, ObjectPo
 
     owner_sprite = owner->sprite;
     if (get_sprite_attachment_offset(owner_sprite->source, owner_sprite, &offset,
-                      attachment->offset_id) != NULL) {
+                                     attachment->offset_id) != NULL) {
         position_out->x.w.i +=
             (offset.vx + attachment->previous_offset_x) / 2;
         position_out->y.w.i +=
@@ -92,4 +93,3 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *attachment, ObjectPo
         NODE_MARK_REMOVE(attachment);
     }
 }
-

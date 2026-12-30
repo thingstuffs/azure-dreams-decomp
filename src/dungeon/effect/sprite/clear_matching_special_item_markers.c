@@ -19,7 +19,8 @@ void remove_town_kewne_familiars(void) {
     match_byte0 = 2;
     entry = &game->town_monster_entries[63];
     do {
-        if (game->town_monster_entries[slot_index].kind == match_byte1 && game->town_monster_entries[slot_index].subtype == match_byte0) {
+        if (game->town_monster_entries[slot_index].kind == match_byte1 &&
+            game->town_monster_entries[slot_index].subtype == match_byte0) {
             record_index = game->town_monster_entries[slot_index].flags & TOWN_MONSTER_RECORD_MASK;
             (record_index + game->town_monsters)->species = TOWN_SLOT_EMPTY_SPECIES;
             CLEAR_ITEM_ENTRY(entry);

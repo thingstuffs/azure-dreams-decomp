@@ -37,8 +37,7 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
     GameWork *orbit_view_work;
 
     switch (state) {
-    case BELDO_CAMERA_FOCUS_BELDO:
-    {
+    case BELDO_CAMERA_FOCUS_BELDO: {
         GameWork *opening_view_work;
 
         camera->timer = 0;
@@ -51,7 +50,8 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         beldo_camera_position[1] = beldo_pos->y.w.i - 0x100;
         beldo_camera_position[2] = beldo_pos->z.w.i;
         opening_view_work = &g_game_work;
-        opening_view_work->view.slot[VIEW_SLOT_POSITION].callback = opening_view_work->view.slot[VIEW_SLOT_ROTATION].callback = NULL;
+        opening_view_work->view.slot[VIEW_SLOT_POSITION].callback =
+            opening_view_work->view.slot[VIEW_SLOT_ROTATION].callback = NULL;
         queue_view_slot(1);
         queue_view_slot(0);
         set_camera_targets(beldo_camera_position, &beldo_camera_rotation, 10);
@@ -66,7 +66,8 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
             target_position = beldo_camera_position;
             target_rotation = &beldo_camera_rotation;
             transition_ticks = 20;
-            camera->timer = 0; camera->state++;
+            camera->timer = 0;
+            camera->state++;
             set_camera_targets(target_position, target_rotation, transition_ticks);
             return;
         }
@@ -80,12 +81,12 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         target_rotation = &dungeon_camera_targets.rotation;
         transition_ticks = 10;
 
-        camera->timer = 0; camera->state++;
+        camera->timer = 0;
+        camera->state++;
         set_camera_targets(target_position, target_rotation, transition_ticks);
         return;
 
-    case BELDO_CAMERA_PAN_TO_MIDPOINT:
-    {
+    case BELDO_CAMERA_PAN_TO_MIDPOINT: {
         s32 y_sum;
         GameWork *focus_view_work;
 
@@ -104,15 +105,15 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         beldo_camera_position[1] = y_sum / 2;
         beldo_camera_position[2] = beldo_pos->z.w.i;
         focus_view_work = &g_game_work;
-        focus_view_work->view.slot[VIEW_SLOT_POSITION].callback = focus_view_work->view.slot[VIEW_SLOT_ROTATION].callback = NULL;
+        focus_view_work->view.slot[VIEW_SLOT_POSITION].callback =
+            focus_view_work->view.slot[VIEW_SLOT_ROTATION].callback = NULL;
         queue_view_slot(1);
         queue_view_slot(0);
         set_camera_targets(beldo_camera_position, &beldo_camera_rotation, 10);
         return;
     }
 
-    case BELDO_CAMERA_QUICK_MIDPOINT:
-    {
+    case BELDO_CAMERA_QUICK_MIDPOINT: {
         s32 y_sum;
         GameWork *turn_view_work;
 
@@ -131,7 +132,8 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
         beldo_camera_position[1] = y_sum / 2;
         beldo_camera_position[2] = beldo_pos->z.w.i;
         turn_view_work = &g_game_work;
-        turn_view_work->view.slot[VIEW_SLOT_POSITION].callback = turn_view_work->view.slot[VIEW_SLOT_ROTATION].callback = NULL;
+        turn_view_work->view.slot[VIEW_SLOT_POSITION].callback =
+            turn_view_work->view.slot[VIEW_SLOT_ROTATION].callback = NULL;
         queue_view_slot(1);
         queue_view_slot(0);
         set_camera_targets(beldo_camera_position, &beldo_camera_rotation, 2);
@@ -154,7 +156,8 @@ void update_encounter_camera_focus(EncounterCameraBody *camera) {
             beldo_camera_position[1] = y_sum_2 / 2;
             beldo_camera_position[2] = beldo_pos->z.w.i;
             orbit_view_work = &g_game_work;
-            orbit_view_work->view.slot[VIEW_SLOT_POSITION].callback = orbit_view_work->view.slot[VIEW_SLOT_ROTATION].callback = NULL;
+            orbit_view_work->view.slot[VIEW_SLOT_POSITION].callback =
+                orbit_view_work->view.slot[VIEW_SLOT_ROTATION].callback = NULL;
             queue_view_slot(1);
             queue_view_slot(0);
             set_camera_targets(beldo_camera_position, &beldo_camera_rotation, 4);

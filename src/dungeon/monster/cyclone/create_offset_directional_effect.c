@@ -11,7 +11,8 @@
 
 /* Creates a Cyclone effect sprite with the palette for its facing, one XY velocity step ahead of the given position.
  * Returns it, or 0 if no node. */
-ObjectNodeHeader *create_offset_directional_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *source_sprite) {
+ObjectNodeHeader *create_offset_directional_effect(ActorRecord *body, ObjectPosition *position,
+                                                   SpriteFrameState *source_sprite) {
     ObjectNodeHeader *effect;
     DirectionalClutEffectBody *direction_state;
     SpriteFrameState *sprite;

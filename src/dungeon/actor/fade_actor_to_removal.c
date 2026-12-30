@@ -18,7 +18,8 @@
 #include "shared/audio_commands.h"
 
 /* Once no action is pending, fade the actor to dark gray and remove it. Return 1 when removed, else 0. */
-s32 fade_actor_to_removal(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 fade_actor_to_removal(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                          ActorRecord *actor) {
 
     s16 fade_frames;
     s32 tile_flags;

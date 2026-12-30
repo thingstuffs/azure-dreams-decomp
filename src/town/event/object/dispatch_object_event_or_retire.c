@@ -14,7 +14,8 @@
 
 /* Retire the object if its spawn or view check fails. Otherwise run its state callback and clamp its position only
  * if it survives. */
-void dispatch_object_event_or_retire(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void dispatch_object_event_or_retire(TownObjectRecord *object, ObjectPosition *position,
+                                     struct SpriteFrameState *sprite) {
     void (*update)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
     TownSpawnEntry *spawn_entry;
 

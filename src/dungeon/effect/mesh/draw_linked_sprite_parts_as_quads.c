@@ -8,7 +8,8 @@ struct ObjectPosition;
 #include "dungeon/effect/mesh.h"
 
 /* Transforms and draws sprite parts as quads for every linked node using each sprite's depth offset. */
-s32 draw_linked_sprite_parts_as_quads(struct CentralChildEffectState *payload, ObjectPosition *position, SpriteFrameState *sprite) {
+s32 draw_linked_sprite_parts_as_quads(struct CentralChildEffectState *payload, ObjectPosition *position,
+                                      SpriteFrameState *sprite) {
     ObjectNodeHeader *next;
     do {
         transform_sprite_parts_to_quads(payload, position, sprite, sprite->depth_bias);

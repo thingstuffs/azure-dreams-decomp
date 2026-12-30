@@ -36,7 +36,9 @@ s32 load_sound_stream_and_sound_set(s16 entry_index, s16 sound_set_index) {
 
         sound_stream_resource_entries[entry_index]->sectors_and_destination &= ~CD_READ_ADDRESS_MASK;
         sound_stream_resource_entries[entry_index]->sectors_and_destination |=
-            ((sound_stream_buffer_index != 0) ? (s32) &sound_stream_secondary_marker_address : (s32) &sound_stream_primary_marker_address) & CD_READ_ADDRESS_MASK;
+            ((sound_stream_buffer_index != 0) ? (s32)&sound_stream_secondary_marker_address
+                                              : (s32)&sound_stream_primary_marker_address) &
+            CD_READ_ADDRESS_MASK;
 
         Control_CD(CdlReadN, sound_stream_resource_entries[entry_index], NULL);
         sound_stream_buffer_entries[sound_stream_buffer_index] = sound_stream_resource_entries[entry_index];

@@ -10,8 +10,9 @@
  * clears SPRITE_OWN_CLUT.
  */
 void init_sung_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
-    register_object_slot_with_tables(object, TOWN_PERSON_SUNG, town_slot_50_shared_state_handlers, town_slot_50_shared_indexed_handlers, town_slot_50_shared_animation_tables,
-                  town_slot_50_shared_descriptor);
+    register_object_slot_with_tables(object, TOWN_PERSON_SUNG, town_slot_50_shared_state_handlers,
+                                     town_slot_50_shared_indexed_handlers, town_slot_50_shared_animation_tables,
+                                     town_slot_50_shared_descriptor);
     sprite->clut = CLUT_ROWS(11);
     sprite->flags &= ~SPRITE_OWN_CLUT;
 }

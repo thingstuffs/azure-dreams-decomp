@@ -28,7 +28,7 @@ struct DroppedObjectMotionBody;
 /* Handles item attacks, player use and feeding. For revival, consumes the item and either restores the selected
  * familiar to half its maximum HP plus one or shows the failure message. */
 s32 use_item_to_revive_selected_actor(ActorRecord *entity, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *thrown) {
+                                      struct DroppedObjectMotionBody *thrown) {
     s32 target_index;
     s32 target_updated;
     DungeonItemEntry *selection;

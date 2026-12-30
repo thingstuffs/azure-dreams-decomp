@@ -23,13 +23,13 @@ void emit_particles_then_expire(TimedParticleEmitter *emitter, ObjectPosition *p
     parent = emitter->anchor;
     position->x.w.i =
         (parent->position->x.w.i +
-              emitter->offset_x);
+         emitter->offset_x);
     position->y.w.i =
         (parent->position->y.w.i +
-              emitter->offset_y);
+         emitter->offset_y);
     position->z.w.i =
         (parent->position->z.w.i +
-              emitter->offset_z);
+         emitter->offset_z);
     emitter->age++;
     if (emitter->age < 20) {
         for (particle_index = 0; particle_index < 4; particle_index++) {

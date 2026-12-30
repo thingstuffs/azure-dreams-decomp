@@ -16,7 +16,10 @@
  * and y apart. */
 typedef union TrackingTilePair {
     s16 packed;
-    struct { s8 x; s8 y; } tile;
+    struct {
+        s8 x;
+        s8 y;
+    } tile;
 } TrackingTilePair;
 
 typedef struct TrackingEffect {

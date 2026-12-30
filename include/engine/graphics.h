@@ -81,14 +81,16 @@ typedef struct QuadWithDrawMode {
 } QuadWithDrawMode;
 
 /* display_command_packets_and_traversal.c */
-union CommandSlot *build_tinted_command_packet(SpriteColor *tint0, SpriteColor *tint1, void *packet, union CommandSlot *command_cursor, union CommandSlot *slot, s32 *packet_count);
+union CommandSlot *build_tinted_command_packet(SpriteColor *tint0, SpriteColor *tint1, void *packet,
+                                               union CommandSlot *command_cursor, union CommandSlot *slot,
+                                               s32 *packet_count);
 
 /* begin_sprite_resource_load.c */
 struct SpriteBundle *begin_sprite_resource_load(s32 species, s32 *callback_state);
 
 /* build_gouraud_quad_packet.c */
 union CommandSlot *build_gouraud_quad_packet(SpriteColor *tint_a, SpriteColor *tint_b, struct POLY_GT4 *packet,
-                                union CommandSlot *command_cursor, SpritePartTexture *command);
+                                             union CommandSlot *command_cursor, SpritePartTexture *command);
 
 /* build_screen_outline.c */
 void build_screen_outline(struct GameView *view, SVECTOR *points, s32 depth);
@@ -105,7 +107,8 @@ struct CdReadCommand *build_sprite_metadata_read_descriptor(s16 record_id, struc
 
 /* build_tinted_gradient_rect.c */
 struct RECT;
-union CommandSlot *build_tinted_gradient_rect(union CommandSlot *command, const struct RECT *rect, const SpriteColor *tint);
+union CommandSlot *build_tinted_gradient_rect(union CommandSlot *command, const struct RECT *rect,
+                                              const SpriteColor *tint);
 
 /* clear_alternate_texture_regions.c */
 void clear_alternate_texture_regions(s16 use_alt_rect);
@@ -120,7 +123,8 @@ void clear_script_controller_requests(struct ScriptController *controller);
 SpriteColor *convert_hsv_to_rgb(u32 hue, s32 saturation, s32 value, SpriteColor *out);
 
 /* update_blinking_cursor_with_bright_idle.c */
-void update_blinking_cursor_with_bright_idle(struct WindowCursorBody *cursor, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void update_blinking_cursor_with_bright_idle(struct WindowCursorBody *cursor, struct ObjectPosition *unused_position,
+                                             struct SpriteFrameState *sprite);
 
 /* copy_processed_vram_tile_backward.c */
 s32 copy_processed_vram_tile_backward(s32 clut_id);
@@ -171,11 +175,14 @@ void fill_vram_rect(s16 x, s16 y, s16 width, s16 height, u8 red, u8 green, u8 bl
 struct SpritePartCommand *find_flagged_record_by_id(struct SpritePartCommand *entry, u32 target_id);
 
 /* move_glyph_to_grid_position.c */
-void move_glyph_to_grid_position(u8 *image_code, s16 grid_x, s16 grid_y, s32 spacing, s16 base_x, s16 base_y, s32 unused_mode);
+void move_glyph_to_grid_position(u8 *image_code, s16 grid_x, s16 grid_y, s32 spacing, s16 base_x, s16 base_y,
+                                 s32 unused_mode);
 
 /* get_sprite_attachment_vector.c */
-struct SpritePartCommand *func_8003DF74(struct SpritePartCommand *table, struct SpriteFrameState *entity, SVECTOR *out_vec, s16 entry_id);
-struct SpritePartCommand *get_sprite_attachment_vector(struct SpritePartCommand *table, struct SpriteFrameState *sprite, SVECTOR *out_vec, s16 entry_id);
+struct SpritePartCommand *func_8003DF74(struct SpritePartCommand *table, struct SpriteFrameState *entity,
+                                        SVECTOR *out_vec, s16 entry_id);
+struct SpritePartCommand *get_sprite_attachment_vector(struct SpritePartCommand *table, struct SpriteFrameState *sprite,
+                                                       SVECTOR *out_vec, s16 entry_id);
 
 /* reset_scene_and_begin_resource_loading.c */
 void reset_scene_and_begin_resource_loading(void);
@@ -236,7 +243,8 @@ typedef union FanPacket {
 
 struct PacketColorWords;
 union CommandSlot *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tint_b, FanPacket *primitives,
-                                    union CommandSlot *record, struct EllipseFanCommand *style, s32 *out_count, s32 shaded);
+                                                 union CommandSlot *record, struct EllipseFanCommand *style,
+                                                 s32 *out_count, s32 shaded);
 
 /* read_vram_blocks_to_buffer.c */
 void decompress_image_from_vram_blocks(void);
@@ -260,7 +268,8 @@ struct SpriteBundle **load_town_sprite_bundle(void);
 struct SpriteBundle **load_alternate_town_sprite_bundle(void);
 
 /* transform_sprite_attachment_point.c */
-void transform_sprite_attachment_point(struct SpriteFrameState *sprite, SpritePartCommand *point, struct SVECTOR *attachment_point);
+void transform_sprite_attachment_point(struct SpriteFrameState *sprite, SpritePartCommand *point,
+                                       struct SVECTOR *attachment_point);
 
 /* copy_and_scale_screen_outline_points.c */
 void copy_and_scale_screen_outline_points(void);
@@ -283,10 +292,12 @@ void load_variant_texture_set(void);
 void set_selection_menu_opening_ratio(struct MenuDisplayNode *gauge, s32 numerator, s32 denominator);
 
 /* advance_selection_menu_opening.c */
-void update_selection_menu_opening(struct MenuSelectionBody *menu, struct ObjectPosition *position, struct MenuDisplayNode *gauge);
+void update_selection_menu_opening(struct MenuSelectionBody *menu, struct ObjectPosition *position,
+                                   struct MenuDisplayNode *gauge);
 
 /* sprite_projection.c */
-void project_sprite_commands(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
+void project_sprite_commands(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite,
+                             s16 depth_bias);
 
 /* set_display_chain_semi_transparency.c */
 struct DisplayCommand;
@@ -311,7 +322,8 @@ void upload_entry_textures_wide(struct SpritePartCommand *entries, struct Sprite
 void upload_tile_image_blocks(u32 *image, s32 tile_id, s32 num_blocks);
 
 /* upload_three_color_gradient_palette.c */
-void upload_three_color_gradient_palette(s32 palette_slot, u8 *rgb_start, u8 *rgb_mid, u8 *rgb_end, s32 blend_row, s32 semitrans_end);
+void upload_three_color_gradient_palette(s32 palette_slot, u8 *rgb_start, u8 *rgb_mid, u8 *rgb_end, s32 blend_row,
+                                         s32 semitrans_end);
 
 /* upload_vram_entry_array.c */
 void upload_vram_entry_array(struct DispatchVramRow *entries);

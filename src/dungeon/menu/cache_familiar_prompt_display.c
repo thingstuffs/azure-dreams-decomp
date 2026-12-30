@@ -13,10 +13,10 @@
 #include "slus/item_menu_primary_page_data.h"
 
 static const CachedFamiliarCursorShape cached_familiar_cursor_shape = {
-    0x80, 0x2a, -56, 9, 64, 64, 128, 0, {0, 0}, 112, 16
+    0x80, 0x2a, -56, 9, 64, 64, 128, 0, { 0, 0 }, 112, 16
 };
 
-static const u8 cached_familiar_marker_parts[4] = {PROMPT_R2_MARKER, PROMPT_L2_MARKER};
+static const u8 cached_familiar_marker_parts[4] = { PROMPT_R2_MARKER, PROMPT_L2_MARKER };
 
 void init_familiar_cursor_shape(CachedFamiliarCursorShape *shape) {
     *shape = cached_familiar_cursor_shape;
@@ -61,7 +61,8 @@ void update_familiar_prompt_page(ItemMenuPart **parts, CachedFamiliarPrompt *pro
 
 void update_familiar_prompt_description(CachedFamiliarPrompt *prompt) {
     if (prompt->actor_count != 0) {
-        submit_script_with_registered_context(monster_species_table[0][prompt->selected_actor->creature.species].description);
+        submit_script_with_registered_context(
+            monster_species_table[0][prompt->selected_actor->creature.species].description);
     } else {
         show_message_and_wait_button(cached_familiar_empty_description);
     }
@@ -93,7 +94,7 @@ void update_familiar_prompt_opening(CachedFamiliarPrompt *prompt) {
     poll_familiar_prompt_input(prompt);
 }
 
-static RECT cached_familiar_backdrop_rect = {-23, -8, 46, 16};
+static RECT cached_familiar_backdrop_rect = { -23, -8, 46, 16 };
 
 void build_familiar_backdrop(OutlinedGradientCommands *backdrop) {
     fill_primitive_pair(backdrop->outline, &cached_familiar_backdrop_rect);
@@ -119,11 +120,11 @@ void populate_familiar_page_labels(ItemMenuPart **parts, CachedFamiliarPrompt *p
         }
         row = index - first;
         parts[row + PROMPT_ICONS]->handler = get_item_icon(ITEM_KIND_FAMILIAR,
-                                                                    prompt->actors[index]->creature.species);
+                                                           prompt->actors[index]->creature.species);
         parts[row + PROMPT_NAMES]->handler = create_label_glyph_entries(prompt->actors[index]->creature.name,
                                                                         GLYPH_BASE_STYLE);
-        parts[row + PROMPT_FAINTED_BASE]->handler = prompt->actors[index]->creature.hp == 0 ?
-            prompt->packets->fainted_marker : NULL;
+        parts[row + PROMPT_FAINTED_BASE]->handler =
+            prompt->actors[index]->creature.hp == 0 ? prompt->packets->fainted_marker : NULL;
     }
     for (; index < first + 5; index++) {
         s32 row = index - first;

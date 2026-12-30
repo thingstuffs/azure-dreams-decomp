@@ -34,13 +34,15 @@
 #include "sdk/rand.h"
 #include "dungeon/effect.h"
 
-void (* const blizzard_sword_entry)(FadingSpriteSequenceBody *, ObjectPosition *, SpriteFrameState *) = update_blizzard_sword_spell;
+void (*const blizzard_sword_entry)(FadingSpriteSequenceBody *, ObjectPosition *,
+                                   SpriteFrameState *) = update_blizzard_sword_spell;
 
 typedef s32 (*FadingSequenceDrawCallback)(FadingSequenceChildBody *record, ObjectPosition *transform,
-                                         SpriteFrameState *sprite);
+                                          SpriteFrameState *sprite);
 
 /* Project and enqueue a shaded quad if its depth and screen bounds are visible. */
-void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
+void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, ObjectPosition *position,
+                                           SpriteFrameState *sprite, s16 depth_bias) {
     GpuContext *render_context;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     DR_MODE *mode;
@@ -96,11 +98,10 @@ void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, Object
     scratch->vertices[2].vz = quad->vertices[2].z;
     scratch->vertices[3].vz = quad->vertices[3].z;
 
-    depth = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
-                          &scratch->vertices[2], &scratch->vertices[3],
-                          &packet->xy0.word, &packet->xy1.word,
-                          &packet->xy2.word, &packet->xy3.word,
-                          &scratch->depth_cue, &scratch->gte_flag) - depth_bias - 6;
+    depth = RotAverage4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
+                        &packet->xy0.word, &packet->xy1.word, &packet->xy2.word, &packet->xy3.word, &scratch->depth_cue,
+                        &scratch->gte_flag) -
+            depth_bias - 6;
     scratch->ot_index = depth;
 
     if ((u32)depth < GPU_ORDER_DEPTH_COUNT) {
@@ -117,8 +118,8 @@ void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, Object
             sprite->color.c.cd = primitive_code;
             draw_flags = scratch->render_flags;
             if (draw_flags & SPRITE_SET_SEMI_TRANS) {
-                sprite->color.c.cd = (draw_flags & SPRITE_SEMI_TRANS) ?
-                    (primitive_code | GPU_CODE_SEMI_TRANS) : (primitive_code & ~GPU_CODE_SEMI_TRANS);
+                sprite->color.c.cd = (draw_flags & SPRITE_SEMI_TRANS) ? (primitive_code | GPU_CODE_SEMI_TRANS)
+                                                                      : (primitive_code & ~GPU_CODE_SEMI_TRANS);
             }
 
             packet->color0.word = quad->colors[0].word;
@@ -142,7 +143,8 @@ void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, Object
 
 /* Draw each linked record with zero depth bias; the next record is chained through each header's
  * chain_next link, and its node supplies the transform and object pointers. */
-s32 draw_linked_records_zero_depth_bias(FadingSequenceChildBody *quad, ObjectPosition *position, SpriteFrameState *sprite) {
+s32 draw_linked_records_zero_depth_bias(FadingSequenceChildBody *quad, ObjectPosition *position,
+                                        SpriteFrameState *sprite) {
     ObjectNodeHeader *node;
 
     for (;;) {
@@ -162,7 +164,8 @@ s32 draw_linked_records_zero_depth_bias(FadingSequenceChildBody *quad, ObjectPos
 /* Position the point is projected from: three 4-byte slots, only the second halfword of each is used. */
 
 /* Draws a chain of points as single additive pixels, each in its own colour scaled by its scale over its scale_max. */
-s32 project_scaled_colored_point(FallingPointEffectBody *body, ObjectPosition *position, SpriteFrameState *unused_sprite) {
+s32 project_scaled_colored_point(FallingPointEffectBody *body, ObjectPosition *position,
+                                 SpriteFrameState *unused_sprite) {
     GpuContext **draw_buffer_slot;
     SpriteQuadScratch *scratch;
     GpuContext *render_state;
@@ -276,7 +279,8 @@ void spawn_falling_quad_point(
 }
 
 /* Decrement the timer, fade the sprite colour, follow the base position, and flag removal at zero. */
-void follow_origin_and_fade_sprite(OriginFollowingFadeSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void follow_origin_and_fade_sprite(OriginFollowingFadeSpriteBody *body, ObjectPosition *position,
+                                   SpriteFrameState *sprite) {
     s32 brightness;
     s16 ticks_left;
     ObjectPosition *base_position;
@@ -344,7 +348,8 @@ void fade_timed_quad_vertices(FadingSequenceChildBody *fade) {
 }
 
 /* Fade and rotate the sprite, shift its part left one unit per tick and remove it at zero. */
-void fade_and_spin_sprite_until_expired(FadingSequenceChildBody *fade, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void fade_and_spin_sprite_until_expired(FadingSequenceChildBody *fade, ObjectPosition *unused_position,
+                                        SpriteFrameState *sprite) {
     s32 intensity;
     s16 ticks_left;
 
@@ -361,7 +366,8 @@ void fade_and_spin_sprite_until_expired(FadingSequenceChildBody *fade, ObjectPos
 }
 
 /* Rotate the sprite and pulse its brightness twice in the final 20 ticks, then remove it. */
-void pulse_timed_visual_brightness(FadingSequenceChildBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void pulse_timed_visual_brightness(FadingSequenceChildBody *effect, ObjectPosition *position,
+                                   SpriteFrameState *sprite) {
     s32 ticks_left;
     u16 brightness;
     u16 node_flags;
@@ -370,19 +376,34 @@ void pulse_timed_visual_brightness(FadingSequenceChildBody *effect, ObjectPositi
     ticks_left = --effect->ticks_left;
     if ((u32)ticks_left < 20U) {
         switch (ticks_left) {
-        case 0: case 9: case 10: case 19:
+        case 0:
+        case 9:
+        case 10:
+        case 19:
             brightness = 0x20;
             break;
-        case 1: case 8: case 11: case 18:
+        case 1:
+        case 8:
+        case 11:
+        case 18:
             brightness = 0x35;
             break;
-        case 2: case 7: case 12: case 17:
+        case 2:
+        case 7:
+        case 12:
+        case 17:
             brightness = 0x50;
             break;
-        case 3: case 6: case 13: case 16:
+        case 3:
+        case 6:
+        case 13:
+        case 16:
             brightness = 0x65;
             break;
-        case 4: case 5: case 14: case 15:
+        case 4:
+        case 5:
+        case 14:
+        case 15:
             brightness = COLOR_NEUTRAL_LEVEL;
             break;
         }
@@ -399,7 +420,8 @@ void pulse_timed_visual_brightness(FadingSequenceChildBody *effect, ObjectPositi
 
 /* Spawn a sprite at the saved origin plus the given offsets and -7 to +8 units of jitter per axis. It falls two
  * units per tick and fades over 20 ticks. */
-void create_fading_jittered_sprite(FadingSpriteSequenceBody *sequence, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z) {
+void create_fading_jittered_sprite(FadingSpriteSequenceBody *sequence, ObjectPosition *unused_position,
+                                   SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z) {
     SpriteFrameState *sprite;
     ObjectPosition *position;
     ObjectNodeHeader *object;
@@ -437,7 +459,8 @@ void create_fading_jittered_sprite(FadingSpriteSequenceBody *sequence, ObjectPos
 }
 
 /* Create a half-size sprite that follows the origin at a fixed, randomly jittered offset and fades over 30 ticks. */
-void create_origin_following_fade_sprite(FadingSpriteSequenceBody *unused_0, ObjectPosition *origin, SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z) {
+void create_origin_following_fade_sprite(FadingSpriteSequenceBody *unused_0, ObjectPosition *origin,
+                                         SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z) {
     u16 jittered_x;
     u16 coord;
     s32 random_value;
@@ -513,7 +536,8 @@ enum FadingSequencePhase {
 }
 
 /* Advance the effect sequence, spawning sprites and particles along its sampled path. */
-void update_blizzard_sword_spell(FadingSpriteSequenceBody *effect, ObjectPosition *effect_position, SpriteFrameState *effect_sprite) {
+void update_blizzard_sword_spell(FadingSpriteSequenceBody *effect, ObjectPosition *effect_position,
+                                 SpriteFrameState *effect_sprite) {
     ObjectPosition *position;
     FadingSequenceChildBody *child_body;
     ObjectNodeHeader *effect_obj;
@@ -567,21 +591,21 @@ void update_blizzard_sword_spell(FadingSpriteSequenceBody *effect, ObjectPositio
 
         if (effect->countdown >= 5 && effect->countdown <= 23) {
             if (get_sprite_attachment_vector(
-                reference_tile_object.source, &reference_tile_object,
-                (SVECTOR *)&effect->attachment, 0) != NULL) {
+                    reference_tile_object.source, &reference_tile_object,
+                    (SVECTOR *)&effect->attachment, 0) != NULL) {
                 for (step = 0; step < 2; step++) {
                     spawn_falling_quad_point(NODE_HEADER(primary_actor_record), 0,
-                                  0xE04040, (rand() & 0x3F) | 0x40,
-                                  effect->attachment.x,
-                                  effect->attachment.y,
-                                  effect->attachment.z);
+                                             0xE04040, (rand() & 0x3F) | 0x40,
+                                             effect->attachment.x,
+                                             effect->attachment.y,
+                                             effect->attachment.z);
                 }
             }
         }
 
         if (effect->countdown == 24) {
             if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object,
-                              (SVECTOR *)&effect->attachment, 0) != NULL) {
+                                             (SVECTOR *)&effect->attachment, 0) != NULL) {
                 SpriteFrameState *sprite;
                 ObjectPosition *world_pos;
 
@@ -598,11 +622,11 @@ void update_blizzard_sword_spell(FadingSpriteSequenceBody *effect, ObjectPositio
                     sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     position = effect_obj->position;
                     position->x.w.i = effect->attachment.x +
-                                          world_pos->x.w.i;
+                                      world_pos->x.w.i;
                     position->y.w.i = effect->attachment.y +
-                                          world_pos->y.w.i;
+                                      world_pos->y.w.i;
                     position->z.w.i = effect->attachment.z +
-                                           world_pos->z.w.i;
+                                      world_pos->z.w.i;
                     sprite = effect_obj->sprite;
                     sprite->scale_x = sprite->scale_y = ONE;
                     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x20;
@@ -629,22 +653,22 @@ void update_blizzard_sword_spell(FadingSpriteSequenceBody *effect, ObjectPositio
             segment = 3;
         }
         if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object,
-                          (SVECTOR *)&effect->attachment, 0) != NULL) {
+                                         (SVECTOR *)&effect->attachment, 0) != NULL) {
             if (effect->countdown == 1) {
                 effect->attachment.z = -12;
             }
-            effect->points[segment * 2].x = effect->attachment.x / 2 + (view_reference_entity.x.w.i
-                - effect->origin_x) / 2;
-            effect->points[segment * 2].y = effect->attachment.y / 2 + (view_reference_entity.y.w.i
-                - effect->origin_y) / 2;
-            effect->points[segment * 2].z = effect->attachment.z / 2 + (view_reference_entity.z.w.i
-                - effect->origin_z) / 2;
-            effect->points[segment * 2 + 1].x = effect->attachment.x / 4 + (view_reference_entity.x.w.i
-                - effect->origin_x) / 2;
-            effect->points[segment * 2 + 1].y = effect->attachment.y / 4 + (view_reference_entity.y.w.i
-                - effect->origin_y) / 2;
-            effect->points[segment * 2 + 1].z = effect->attachment.z / 4 + (view_reference_entity.z.w.i
-                - effect->origin_z) / 2;
+            effect->points[segment * 2].x =
+                effect->attachment.x / 2 + (view_reference_entity.x.w.i - effect->origin_x) / 2;
+            effect->points[segment * 2].y =
+                effect->attachment.y / 2 + (view_reference_entity.y.w.i - effect->origin_y) / 2;
+            effect->points[segment * 2].z =
+                effect->attachment.z / 2 + (view_reference_entity.z.w.i - effect->origin_z) / 2;
+            effect->points[segment * 2 + 1].x =
+                effect->attachment.x / 4 + (view_reference_entity.x.w.i - effect->origin_x) / 2;
+            effect->points[segment * 2 + 1].y =
+                effect->attachment.y / 4 + (view_reference_entity.y.w.i - effect->origin_y) / 2;
+            effect->points[segment * 2 + 1].z =
+                effect->attachment.z / 4 + (view_reference_entity.z.w.i - effect->origin_z) / 2;
         }
 
         if (effect->countdown == 4) {
@@ -755,16 +779,16 @@ void update_blizzard_sword_spell(FadingSpriteSequenceBody *effect, ObjectPositio
                 s32 spawn_dy;
                 s32 spawn_dz;
                 spawn_dx = (s16)((effect->points[2].x +
-                          (effect->points[0].x - effect->points[2].x) * step / 6)
-                              << 1);
+                                  (effect->points[0].x - effect->points[2].x) * step / 6)
+                                 << 1);
                 spawn_dy = (s16)((effect->points[2].y +
-                          (effect->points[0].y - effect->points[2].y) * step / 6)
-                              << 1);
+                                  (effect->points[0].y - effect->points[2].y) * step / 6)
+                                 << 1);
                 spawn_dz = (s16)((effect->points[2].z +
-                          (effect->points[0].z - effect->points[2].z) * step / 6)
-                              << 1);
+                                  (effect->points[0].z - effect->points[2].z) * step / 6)
+                                 << 1);
                 create_fading_jittered_sprite(effect, effect_position, effect_sprite,
-                    spawn_dx, spawn_dy, spawn_dz);
+                                              spawn_dx, spawn_dy, spawn_dz);
             }
         }
         if (effect->countdown == 2) {
@@ -773,16 +797,16 @@ void update_blizzard_sword_spell(FadingSpriteSequenceBody *effect, ObjectPositio
                 s32 spawn_dy;
                 s32 spawn_dz;
                 spawn_dx = (s16)((effect->points[4].x +
-                          (effect->points[2].x - effect->points[4].x) * step / 12)
-                              << 1);
+                                  (effect->points[2].x - effect->points[4].x) * step / 12)
+                                 << 1);
                 spawn_dy = (s16)((effect->points[4].y +
-                          (effect->points[2].y - effect->points[4].y) * step / 12)
-                              << 1);
+                                  (effect->points[2].y - effect->points[4].y) * step / 12)
+                                 << 1);
                 spawn_dz = (s16)((effect->points[4].z +
-                          (effect->points[2].z - effect->points[4].z) * step / 12)
-                              << 1);
+                                  (effect->points[2].z - effect->points[4].z) * step / 12)
+                                 << 1);
                 create_fading_jittered_sprite(effect, effect_position, effect_sprite,
-                    spawn_dx, spawn_dy, spawn_dz);
+                                              spawn_dx, spawn_dy, spawn_dz);
             }
         }
         if (effect->countdown != 1) {
@@ -790,17 +814,15 @@ void update_blizzard_sword_spell(FadingSpriteSequenceBody *effect, ObjectPositio
         }
         for (step = 0; step < 2; step++) {
             s32 spawn_dz;
-            spawn_dz = (s16)((effect->points[6].z +
-                      (effect->points[4].z - effect->points[6].z) * step / 2) << 1);
-            create_fading_jittered_sprite(effect, effect_position, effect_sprite,
+            spawn_dz = (s16)((effect->points[6].z + (effect->points[4].z - effect->points[6].z) * step / 2) << 1);
+            create_fading_jittered_sprite(
+                effect, effect_position, effect_sprite,
                 (effect->points[6].x + (effect->points[4].x - effect->points[6].x) * step / 2) << 1,
-                    ((effect->points[6].y + (effect->points[4].y
-                    - effect->points[6].y) * step / 2) << 1), spawn_dz);
+                ((effect->points[6].y + (effect->points[4].y - effect->points[6].y) * step / 2) << 1), spawn_dz);
         }
         return;
 
-    case FADING_SEQUENCE_AT_TARGET:
-    {
+    case FADING_SEQUENCE_AT_TARGET: {
         s32 offset_z;
         ActorRecord *target;
         ObjectPosition *target_position;
@@ -832,6 +854,5 @@ void update_blizzard_sword_spell(FadingSpriteSequenceBody *effect, ObjectPositio
             return;
         }
         fading_quad_effect_updated = 0;
-
     }
 }

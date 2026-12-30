@@ -17,10 +17,12 @@ u8 *select_library_response_by_random_countdown(SceneObjectSet *set, s32 unused,
     update_script_flags_by_key(library_active_entry_response_entries, set, entry_key);
     if (get_script_flag_mask(scene_request_flag_id) == 0 &&
         resolve_entry_flag(library_active_entry_response_entries, set, entry_key) == 0) {
-        town_scene_root->event_data[town_scene_root->entry_index].status.countdown = town_scene_root->services->rand_sn(3);
+        town_scene_root->event_data[town_scene_root->entry_index].status.countdown =
+            town_scene_root->services->rand_sn(3);
         decrement_entry_counter_if_flag();
     }
     return update_entry_flags_and_get_response(
-        &library_active_entry_response_entries[town_scene_root->event_data[town_scene_root->entry_index].status.countdown],
+        &library_active_entry_response_entries[town_scene_root->event_data[town_scene_root->entry_index]
+                                                   .status.countdown],
         library_required_entry_flags, set, entry_key);
 }

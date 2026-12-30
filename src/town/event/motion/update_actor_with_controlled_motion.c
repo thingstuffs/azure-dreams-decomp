@@ -20,8 +20,8 @@ typedef void (*TownCallback)(TownObjectRecord *, struct MovingCollider *, Object
 
 /* Update a movable town object: while the player in input control presses one of its faces, shift both alike; then
  * let it fall or settle on the surface. */
-void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingCollider *subject, ObjectPosition *motion,
-                   SpriteFrameState *sprite) {
+void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingCollider *subject,
+                                         ObjectPosition *motion, SpriteFrameState *sprite) {
     MovingCollider *control = &town_actor_control.collider;
     ObjectNodeHeader *scene_node;
     TownPlayerRecord *player;
@@ -33,10 +33,10 @@ void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingC
     s32 control_index;
     HeightBandValues *bands;
 
-    if ((control->head.selected != &subject->head) || ((control_index = control->selected_face), control->contact_counts[control_index] != 1)
-        || ((player = NODE_BODY(&scene_object_list_anchor)),
-            (town_callback = &player->action_callback),
-            (*town_callback != update_actor_input_actions))) {
+    if ((control->head.selected != &subject->head) ||
+        ((control_index = control->selected_face), control->contact_counts[control_index] != 1) ||
+        ((player = NODE_BODY(&scene_object_list_anchor)), (town_callback = &player->action_callback),
+         (*town_callback != update_actor_input_actions))) {
         set_actor_motion_and_height_sprite(actor, &subject->head, motion, sprite);
     } else {
         scene_node = &scene_object_list_anchor;

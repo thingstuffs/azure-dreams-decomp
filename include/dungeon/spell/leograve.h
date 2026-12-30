@@ -108,18 +108,22 @@ extern SpritePartCommand orbit_projectile_sprite_source[];
 #include "shared/entity_height_offsets.h"
 struct ViewSlotWork;
 void interpolate_view_parameters(struct ViewSlotWork *tracker);
-s32 begin_view_parameter_transition(ObjectNodeHeader *unused, ObjectPosition *target_position, s32 transition_frames_left, s16 view_offset_z);
-void update_decelerating_sprite_effect(DeceleratingSpriteEffect *effect, ObjectPosition *position, SpriteFrameState *sprite);
+s32 begin_view_parameter_transition(ObjectNodeHeader *unused, ObjectPosition *target_position,
+                                    s32 transition_frames_left, s16 view_offset_z);
+void update_decelerating_sprite_effect(DeceleratingSpriteEffect *effect, ObjectPosition *position,
+                                       SpriteFrameState *sprite);
 void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition *origin, ActorRecord *actor);
 void queue_screen_flash_tile(ScreenFlashBody *flash, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void create_translucent_screen_quad(TargetedDamageSpell *owner);
-void update_completion_counting_particle(TargetCompletionEffectBody *body, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void update_completion_counting_particle(TargetCompletionEffectBody *body, ObjectPosition *unused_position,
+                                         struct SpriteFrameState *sprite);
 void *create_rotating_particle_sprite(OrbitProjectileBody *projectile, ObjectPosition *origin);
 ObjectNodeHeader *create_orbit_projectile_trail(OrbitProjectileBody *source, ObjectPosition *origin, s16 size_step);
 void burst_orbit_projectile(OrbitProjectileBody *projectile, ObjectPosition *position, struct SpriteFrameState *sprite);
 void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *position, struct SpriteFrameState *sprite);
 void *create_orbit_projectile(AttachedRandomAngleEffectBody *source, ObjectPosition *start_pos);
-void update_growing_radial_sprite(AttachedRandomAngleEffectBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_growing_radial_sprite(AttachedRandomAngleEffectBody *effect, ObjectPosition *position,
+                                  struct SpriteFrameState *sprite);
 void *create_growing_radial_sprite(TargetedDamageSpell *owner, ObjectPosition *src_transform, s16 effect_index);
 void update_leograve_spell(TargetedDamageSpell *action, ObjectPosition *position, SpriteFrameState *sprite);
 #endif

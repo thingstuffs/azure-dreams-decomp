@@ -18,8 +18,9 @@ typedef struct Ent Ent;
  * 255. */
 void begin_killer_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
-    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)
-        && (apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH), try_claim_dungeon_action_slot(actor) == 0)) {
+    if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0) &&
+        (apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH),
+         try_claim_dungeon_action_slot(actor) == 0)) {
         body->action_callback.handler = NULL;
         body->action_phase = 0;
         if (body->action_state_flags & KILLER_GET_SERIOUS_CHOSEN) {
@@ -46,4 +47,3 @@ void begin_killer_attack(ActorRecord *body, ObjectPosition *position, SpriteFram
         }
     }
 }
-

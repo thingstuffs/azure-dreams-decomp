@@ -8,8 +8,7 @@
 void fade_manager_step_black(
     FadeManagerBody *manager,
     ObjectPosition *unused_position,
-    SpriteFrameState *sprite
-    ) {
+    SpriteFrameState *sprite) {
     s32 intensity;
 
     intensity = sprite->color.c.b - 0x10;

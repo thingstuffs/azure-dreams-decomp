@@ -8,7 +8,9 @@
 #include "town/scene/object_slots.h"
 
 void init_kay_person(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    register_object_slot_with_tables(object, TOWN_PERSON_KAY, mee_kay_dancer_state_handlers, mee_kay_dancer_script_action_handlers, mee_kay_dancer_animation_lists, mee_kay_dancer_descriptor);
+    register_object_slot_with_tables(object, TOWN_PERSON_KAY, mee_kay_dancer_state_handlers,
+                                     mee_kay_dancer_script_action_handlers, mee_kay_dancer_animation_lists,
+                                     mee_kay_dancer_descriptor);
     sprite->clut = 2;
     sprite->flags &= ~SPRITE_OWN_CLUT;
 }

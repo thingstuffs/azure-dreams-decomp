@@ -118,7 +118,7 @@ void update_golem_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameS
             return;
         }
         if (((sprite->tile_x == reference_tile_object.tile_x &&
-            sprite->tile_y == reference_tile_object.tile_y)) &&
+              sprite->tile_y == reference_tile_object.tile_y)) &&
             (body->tail.scratch.golem.charge_state == GOLEM_PUNCH_UNCHARGED)) {
             consume_golem_charge(body, actor);
             choose_monster_move_reaiming_while_pending(body, position, sprite, actor);
@@ -127,8 +127,8 @@ void update_golem_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameS
 
         if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-                if (move_actor_after_in_turn_order(actor,
-                        NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(
+                        actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
@@ -188,8 +188,7 @@ void update_golem_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameS
 
         case TURN_ACTION_COMBINED_1:
         case TURN_ACTION_COMBINED_2:
-        case TURN_ACTION_COMBINED_3:
-        {
+        case TURN_ACTION_COMBINED_3: {
             s16 heading;
 
             heading = get_rounded_facing_and_rounding_flag(
@@ -221,9 +220,11 @@ void update_golem_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameS
         if (body->tail.scratch.golem.charge_state == GOLEM_PUNCH_UNCHARGED) {
             u32 status_flags = actor->creature.state_flags;
             if (!(status_flags & ACTOR_PLAYER_SIDE)) {
-                if (!((s8)room_index >= 0 && (dungeon_rooms[(s8)room_index].flags & ROOM_HOLY_BEAM)) && !(status_flags & (ACTOR_CONFUSED | ACTOR_PARALYZED | ACTOR_BLIND))) {
+                if (!((s8)room_index >= 0 && (dungeon_rooms[(s8)room_index].flags & ROOM_HOLY_BEAM)) &&
+                    !(status_flags & (ACTOR_CONFUSED | ACTOR_PARALYZED | ACTOR_BLIND))) {
                     if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y,
-                            reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
+                                                                  reference_tile_object.tile_x,
+                                                                  reference_tile_object.tile_y) != 0) {
                         actor->creature.facing = get_rounded_facing_and_rounding_flag(
                             sprite->tile_x, sprite->tile_y,
                             reference_tile_object.tile_x, reference_tile_object.tile_y, &heading_flags);

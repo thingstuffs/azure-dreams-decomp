@@ -15,7 +15,8 @@ u8 *select_mode_response_marking_patty_new(s32 unused_0, s32 unused_1, s32 perso
 
     if (person_id == TOWN_PERSON_PATTY) {
         set_script_flag_bit(Ft_paty_new);
-        result = select_fallback_when_below_threshold(restaurant_patty_new_mode_response_pointers[scene_dispatch_mode_index]);
+        result = select_fallback_when_below_threshold(
+            restaurant_patty_new_mode_response_pointers[scene_dispatch_mode_index]);
     } else if (person_id == TOWN_PERSON_GHOSH) {
         result = restaurant_kind_six_response;
     } else if (person_id == TOWN_PERSON_PLAYER) {

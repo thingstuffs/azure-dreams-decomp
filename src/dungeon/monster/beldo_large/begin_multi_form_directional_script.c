@@ -39,8 +39,8 @@ void begin_multi_form_directional_script(void) {
     sprite = node->sprite;
     dungeon_floor_flags |= FLOOR_MENU_BLOCKED;
     actor = NODE_BODY(node);
-    heading = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,
-        reference_tile_object.tile_x, reference_tile_object.tile_y, &rounding_flag);
+    heading = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
+                                                   reference_tile_object.tile_y, &rounding_flag);
     actor->creature.facing = heading;
     beldo_script_timer = 0;
     encounter_script_cursor = beldo_directional_action_scripts[FACING_DIRECTION(heading)];
@@ -59,4 +59,3 @@ void begin_multi_form_directional_script(void) {
     }
     upload_encounter_palette();
 }
-

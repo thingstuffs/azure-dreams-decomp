@@ -9,7 +9,8 @@
 
 /* Once Ghosh's action script 17 is chosen, raises this sprite fast, plays the coin sound, raises it slowly and
  * removes it. */
-void raise_ghosh_side_sprite_in_stages(GhoshSideSpriteBody *entity, ObjectPosition *position, SpriteFrameState *unused_sprite) {
+void raise_ghosh_side_sprite_in_stages(GhoshSideSpriteBody *entity, ObjectPosition *position,
+                                       SpriteFrameState *unused_sprite) {
     ObjectNodeHeader *ghosh_node = ghosh_actor_node;
     s32 state = entity->stage;
     u16 initial_state;

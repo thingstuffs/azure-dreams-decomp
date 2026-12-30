@@ -18,7 +18,8 @@ void run_object_state_and_facing_sprite(TownObjectRecord *object, ObjectPosition
     if (!(NODE_HEADER(object)->flags & NODE_REMOVE)) {
         entry_index = quantize_heading_to_sector(object->heading, object->direction_count);
         if (object->direction_index != entry_index) {
-            clear_animation_hold_and_select_sprite_frame(object, sprite, object->direction_animations[entry_index], sprite->frame_index);
+            clear_animation_hold_and_select_sprite_frame(object, sprite, object->direction_animations[entry_index],
+                                                         sprite->frame_index);
             object->direction_index = entry_index;
         }
         if (check_heading_needs_sprite_flip(object->heading, object->direction_count) != 0) {

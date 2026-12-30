@@ -17,7 +17,8 @@
 #include "engine/graphics/lit_mesh.h"
 
 /* Transform, shade, and enqueue visible textured quads for the model. */
-void transform_shade_and_queue_model_quads(MATRIX *piece_matrix, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
+void transform_shade_and_queue_model_quads(MATRIX *piece_matrix, ObjectPosition *position, SpriteFrameState *sprite,
+                                           s16 depth_bias) {
     LitMeshDrawScratch *scratch;
     ShadedModelQuad *face;
     PackedQuadVertex *positions;
@@ -104,10 +105,10 @@ void transform_shade_and_queue_model_quads(MATRIX *piece_matrix, ObjectPosition 
         scratch->vertices[3].packed.xy = xy;
         scratch->vertices[3].packed.z = positions[z_index3].z;
         scratch->depth = RotAverage4(&scratch->vertices[0].vector, &scratch->vertices[1].vector,
-                              &scratch->vertices[2].vector, &scratch->vertices[3].vector,
-                              &packet->xy0.word, &packet->xy1.word,
-                              &packet->xy2.word, &packet->xy3.word,
-                              &scratch->depth_cue, &scratch->gte_flag);
+                                     &scratch->vertices[2].vector, &scratch->vertices[3].vector,
+                                     &packet->xy0.word, &packet->xy1.word,
+                                     &packet->xy2.word, &packet->xy3.word,
+                                     &scratch->depth_cue, &scratch->gte_flag);
 
         switch (sprite->flags & (SPRITE_FLIP_X | SPRITE_FLIP_Y)) {
         case 0:
@@ -127,13 +128,13 @@ void transform_shade_and_queue_model_quads(MATRIX *piece_matrix, ObjectPosition 
             scratch->depth -= depth_bias;
             if (scratch->depth < GPU_ORDER_DEPTH_LIMIT) {
                 NormalColorCol(&normals[face->normals[0]],
-                              base_color, &packet->color0.c);
+                               base_color, &packet->color0.c);
                 NormalColorCol(&normals[face->normals[1]],
-                              base_color, &packet->color1.c);
+                               base_color, &packet->color1.c);
                 NormalColorCol(&normals[face->normals[2]],
-                              base_color, &packet->color2.c);
+                               base_color, &packet->color2.c);
                 NormalColorCol(&normals[face->normals[3]],
-                              base_color, &packet->color3.c);
+                               base_color, &packet->color3.c);
 
                 /* Keep the UV pair and selector in one word store. */
                 packet->uv0.word = face->uv0_clut;
@@ -154,7 +155,7 @@ void transform_shade_and_queue_model_quads(MATRIX *piece_matrix, ObjectPosition 
                     }
                 }
                 AddPrim(scratch->ordering_table + scratch->depth,
-                              packet);
+                        packet);
                 packet++;
                 sprite->flags &= ~SPRITE_OFFSCREEN;
             }
@@ -172,7 +173,8 @@ void transform_shade_and_queue_model_quads(MATRIX *piece_matrix, ObjectPosition 
 
 /* Queues a visible rectangle copy for each node of the linked chain at its projected position less the depth bias,
  * and returns 0. */
-s32 queue_linked_visible_rectangle_copies(RectangleCopy *first_copy, ObjectPosition *first_position, SpriteFrameState *sprite) {
+s32 queue_linked_visible_rectangle_copies(RectangleCopy *first_copy, ObjectPosition *first_position,
+                                          SpriteFrameState *sprite) {
     RectangleCopy *copy = first_copy;
     ObjectPosition *position = first_position;
     SpriteFrameState *current_sprite = sprite;
@@ -185,7 +187,7 @@ s32 queue_linked_visible_rectangle_copies(RectangleCopy *first_copy, ObjectPosit
         scratch->position.vz = position->z.w.i;
         scratch->sort_depth =
             RotTransPers(&scratch->position, &scratch->screen_origin.word,
-                          &scratch->depth_cue, &scratch->gte_flag) -
+                         &scratch->depth_cue, &scratch->gte_flag) -
             current_sprite->depth_bias;
         queue_visible_rectangle_copy(copy, scratch);
         next_node = NODE_HEADER(copy)->chain_next;
@@ -245,8 +247,8 @@ void queue_visible_rectangle_copy(RectangleCopy *copy_rect, SpriteQuadScratch *s
             if (((dest_x + width) < 320) && (dest_y >= 0)) {
                 height = copy_rect->height;
                 if (((dest_y + height) < OVERLAY_BUFFER_HEIGHT) && (source_x >= 0) && ((source_x + width) < 320) &&
-                    (source_y >= 0)
-                    && ((source_y + height) < OVERLAY_BUFFER_HEIGHT)) {
+                    (source_y >= 0) &&
+                    ((source_y + height) < OVERLAY_BUFFER_HEIGHT)) {
                     source_rect.x = scratch->screen_origin.point.x;
                     buffer_y = (s16)scratch->screen_origin.point.y;
                     if ((s16)second_buffer) {
@@ -255,7 +257,8 @@ void queue_visible_rectangle_copy(RectangleCopy *copy_rect, SpriteQuadScratch *s
                     source_rect.y = buffer_y;
                     source_rect.w = copy_rect->width;
                     source_rect.h = copy_rect->height;
-                    SetDrawMove(cursor, &source_rect, source_x + copy_rect->delta_x, (s16)buffer_y + copy_rect->delta_y);
+                    SetDrawMove(cursor, &source_rect, source_x + copy_rect->delta_x,
+                                (s16)buffer_y + copy_rect->delta_y);
                     packet = cursor;
                     cursor++;
                     AddPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + scratch->sort_depth], packet);

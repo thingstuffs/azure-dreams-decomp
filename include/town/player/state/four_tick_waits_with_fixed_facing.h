@@ -13,7 +13,9 @@ struct ObjectPosition;
 
 #include "town/player/action_reset_data.h"
 
-void start_facing_zero_four_tick_player_wait(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void start_half_turn_four_tick_player_wait(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void start_facing_zero_four_tick_player_wait(struct TownPlayerRecord *player, struct ObjectPosition *position,
+                                             struct SpriteFrameState *sprite);
+void start_half_turn_four_tick_player_wait(struct TownPlayerRecord *player, struct ObjectPosition *position,
+                                           struct SpriteFrameState *sprite);
 
 #endif

@@ -36,7 +36,8 @@ enum {
 
 /* Casts Barong's spell with randomly colored particles, then recenters Barong and ends the turn once no actor is
  * active. */
-void update_barong_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_barong_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor) {
     ActorAbility *ability;
     s16 combined_cast;
     ActorRecord *target;
@@ -272,6 +273,5 @@ void update_barong_spell_cast(ActorRecord *body, ObjectPosition *position, Sprit
         actor->creature.pending_turn_updates--;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
-
     }
 }

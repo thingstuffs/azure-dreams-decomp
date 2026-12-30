@@ -128,8 +128,7 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *posit
             actor->state = SNOWBALL_ACTOR_LIFTED;
         }
         break;
-    case SNOWBALL_ACTOR_LIFTED:
-    {
+    case SNOWBALL_ACTOR_LIFTED: {
         ObjectPosition *target = &town_motion_state;
         s32 target_height;
         s32 base_height;
@@ -146,8 +145,7 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *posit
             position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             actor->state = SNOWBALL_ACTOR_CARRY_STAND;
         }
-    }
-        break;
+    } break;
     case SNOWBALL_ACTOR_CARRY_STAND:
     case SNOWBALL_ACTOR_CARRY_AIM:
     case SNOWBALL_ACTOR_CARRY_CURVE:
@@ -175,11 +173,9 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *posit
         }
         break;
     case SNOWBALL_ACTOR_ROLL:
-        velocity_component = (sequence->speed
-            >> 12) * old_minigame_rsin(sequence->angle);
+        velocity_component = (sequence->speed >> 12) * old_minigame_rsin(sequence->angle);
         position->velocity_x.v = velocity_component;
-        velocity_component = ((0 - sequence->speed)
-            >> 12) * old_minigame_rcos(sequence->angle);
+        velocity_component = ((0 - sequence->speed) >> 12) * old_minigame_rcos(sequence->angle);
         position->velocity_y.v = velocity_component;
         if (velocity_component > WORLD_UNITS(-4)) {
             position->velocity_y.v = WORLD_UNITS(-4);
@@ -213,7 +209,8 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *posit
                 loop_index = 1;
                 actor->flags |= SNOWBALL_PERFECT_ROUND;
                 do {
-                    spawned_object = old_minigame_allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &old_minigame_node_list);
+                    spawned_object = old_minigame_allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT,
+                                                                     &old_minigame_node_list);
                     if (spawned_object != NULL) {
                         follower_sprite = spawned_object->sprite;
                         old_minigame_register_node(spawned_object, old_minigame_project_sprite_chain);
@@ -224,7 +221,8 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *posit
                         follower->timer = 120;
                         follower->source = position;
                         spawned_object->update_callback = old_snowball_update_follower;
-                        old_minigame_select_record_entry_and_value(follower_sprite, collection_follower_sprite_frames, (s16)(loop_index * 4));
+                        old_minigame_select_record_entry_and_value(follower_sprite, collection_follower_sprite_frames,
+                                                                   (s16)(loop_index * 4));
                     }
                 } while (--loop_index >= 0);
             } else {
@@ -330,7 +328,8 @@ void old_snowball_update_actor(TownCollectionActor *actor, ObjectPosition *posit
         sprite->tpage_abr = BLEND_ADD_QUARTER;
         sprite->color.word = count_sum_or_color;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        animation_descriptor = collection_actor_fadeout_frames; actor->state++;
+        animation_descriptor = collection_actor_fadeout_frames;
+        actor->state++;
         break;
     case SNOWBALL_ACTOR_FADE:
         sprite->color.word += 0xFFF7F7F8;

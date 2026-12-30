@@ -18,7 +18,8 @@
 #include "shared/audio_commands.h"
 
 /* Animate a hop and return to the entity's tile, then restore its facing and behavior. */
-void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite,
+                                 ActorRecord *actor) {
     PlayerActionHandler next_behavior;
     s16 frames_left;
     u16 return_duration;
@@ -40,15 +41,15 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
         if (player->actor.action_timer != 0) {
             position->x.v += rcos(actor->creature.facing + ANGLE_QUARTER_TURN) << 6;
             position->y.v += rsin(actor->creature.facing + ANGLE_QUARTER_TURN) << 6;
-            player->actor.height_offset.parts.high = (0 - rsin(player->actor.action_timer
-                << 8)) >> 8;
+            player->actor.height_offset.parts.high = (0 - rsin(player->actor.action_timer << 8)) >> 8;
         }
         player->actor.action_timer--;
         if (player->actor.action_timer > 0) {
             return;
         }
         sprite->frameTable = player_landing_direction_frames;
-        set_sprite_animation_frame(sprite, player_landing_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
+        set_sprite_animation_frame(sprite, player_landing_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+                                   PLAYER_SPRITE_SLOT);
         player->actor.height_offset.parts.high = 0;
         player->actor.action_phase++;
         return;
@@ -67,9 +68,9 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
         frames_left = player->actor.action_timer;
         if (frames_left != 0) {
             position->x.v += (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 16) / frames_left;
-            position->y.v += (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / player->actor.action_timer;
-            player->actor.height_offset.parts.high = (0 - rsin(player->actor.action_timer
-                << 8)) >> 8;
+            position->y.v +=
+                (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / player->actor.action_timer;
+            player->actor.height_offset.parts.high = (0 - rsin(player->actor.action_timer << 8)) >> 8;
         }
         player->actor.action_timer--;
         if (player->actor.action_timer > 0) {
@@ -79,7 +80,8 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
         player->actor.height_offset.parts.high = 0;
         player->actor.action_phase++;
         sprite->frameTable = player_landing_direction_frames;
-        set_sprite_animation_frame(sprite, player_landing_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
+        set_sprite_animation_frame(sprite, player_landing_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+                                   PLAYER_SPRITE_SLOT);
         return;
     case HOP_RETURN_FINISH:
         g_dungeon_status.activity_counts.parts.pending_action_count--;

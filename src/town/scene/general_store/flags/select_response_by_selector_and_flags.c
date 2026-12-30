@@ -20,7 +20,8 @@ u8 *select_response_by_selector_and_flags(SceneObjectSet *set, s32 entry_index, 
                 return scene_result_fallback;
             }
         }
-        response = update_entry_flags_and_get_response(fur_shop_selector_nine_response_entries, fur_shop_response_required_flags, set, person_id);
+        response = update_entry_flags_and_get_response(fur_shop_selector_nine_response_entries,
+                                                       fur_shop_response_required_flags, set, person_id);
         if (resolve_entry_flag(fur_shop_selector_nine_response_entries, set, person_id) != 0) {
             response = fur_shop_flagged_selector_response;
         }

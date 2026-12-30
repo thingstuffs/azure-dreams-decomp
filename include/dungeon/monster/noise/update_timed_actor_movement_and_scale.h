@@ -16,5 +16,6 @@ struct SpriteFrameState;
 
 extern u8 noise_hop_direction_frames[];
 extern u8 noise_landing_direction_frames[];
-void update_noise_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_noise_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor);
 #endif

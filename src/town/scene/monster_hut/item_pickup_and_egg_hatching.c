@@ -18,7 +18,8 @@
 
 /* Bob the item up and down; when the player has selected it, start its move to the player or unlink it, as the
  * player's action asks. */
-void bob_item_and_check_player_action(TownObjectRecord *entity, SceneCollider *collider, ObjectPosition *motion, SpriteFrameState *sprite) {
+void bob_item_and_check_player_action(TownObjectRecord *entity, SceneCollider *collider, ObjectPosition *motion,
+                                      SpriteFrameState *sprite) {
     s32 previous_pos;
 
     previous_pos = motion->z.v;
@@ -40,7 +41,8 @@ void bob_item_and_check_player_action(TownObjectRecord *entity, SceneCollider *c
  * Moves the item toward the player; when the timer ends, adds it to the item list and updates the hut records, or
  * puts it back if the list is full.
  */
-void move_slot_item_to_player_and_try_pickup(TownObjectRecord *entity, MovingCollider *collider, ObjectPosition *motion, SpriteFrameState *sprite) {
+void move_slot_item_to_player_and_try_pickup(TownObjectRecord *entity, MovingCollider *collider, ObjectPosition *motion,
+                                             SpriteFrameState *sprite) {
     s32 unused_work[5];
     TownSpawnEntry *spawn_entry;
     TownSpawnEntry *cleared_entry;
@@ -90,7 +92,8 @@ void move_slot_item_to_player_and_try_pickup(TownObjectRecord *entity, MovingCol
  * Stops the item and starts it bobbing 32 units up at a random phase; its slot becomes 0x58 for an egg, 0x59
  * otherwise.
  */
-void start_entity_bob(TownObjectRecord *entity, MovingCollider *collider, ObjectPosition *position, SpriteFrameState *unused_sprite) {
+void start_entity_bob(TownObjectRecord *entity, MovingCollider *collider, ObjectPosition *position,
+                      SpriteFrameState *unused_sprite) {
     s32 egg_kind;
     collider->head.mode = COLLIDER_SCRIPT;
     collider->head.active = 1;
@@ -104,15 +107,15 @@ void start_entity_bob(TownObjectRecord *entity, MovingCollider *collider, Object
     egg_kind = ITEM_KIND_EGG;
     if (entity->item.kind != egg_kind) {
         entity->slot = 0x59;
-    }
-    else {
+    } else {
         entity->slot = 0x58;
     }
 }
 
 /* Start the item's move to the player: turn its collider off and, for a familiar, copy its town record into
  * town_slot_snapshot. */
-void start_slot_entity_move_toward_view(TownObjectRecord *entity, SceneCollider *collider, ObjectPosition *unused_motion, SpriteFrameState *unused_sprite) {
+void start_slot_entity_move_toward_view(TownObjectRecord *entity, SceneCollider *collider,
+                                        ObjectPosition *unused_motion, SpriteFrameState *unused_sprite) {
     u8 item_kind;
     void *callback;
 
@@ -150,11 +153,12 @@ DungeonItemEntry *get_target_itemp(void) {
  * Bobs the item about its rest height. When the player has selected it and runs approach_move_target_until_timeout,
  * spawns a motion burst and a ring, plays sound 0x513 and creates the town monster.
  */
-void bob_entity_and_wait_for_event(TownObjectRecord *object, SceneCollider *collider, ObjectPosition *position, SpriteFrameState *sprite) {
+void bob_entity_and_wait_for_event(TownObjectRecord *object, SceneCollider *collider, ObjectPosition *position,
+                                   SpriteFrameState *sprite) {
     SceneCollider *selected;
 
-    position->z.v = object->tail.item.rest_height
-        + (rsin(object->timer) << 7);
+    position->z.v = object->tail.item.rest_height +
+                    (rsin(object->timer) << 7);
     object->timer += 64;
     selected = town_actor_control.collider.head.selected;
     if ((selected == collider) && (town_player_record.action_callback == approach_move_target_until_timeout)) {
@@ -169,7 +173,8 @@ void bob_entity_and_wait_for_event(TownObjectRecord *object, SceneCollider *coll
  * Jitters Z by -8 through 7 world units and pulses opposite X/Y scales around 0x1000 using a countdown-driven sine
  * wave. Restores both scales and starts the item's bobbing when the countdown expires.
  */
-void jitter_and_pulse_entity_scale(TownObjectRecord *entity, MovingCollider *collider, ObjectPosition *position, SpriteFrameState *sprite) {
+void jitter_and_pulse_entity_scale(TownObjectRecord *entity, MovingCollider *collider, ObjectPosition *position,
+                                   SpriteFrameState *sprite) {
     s32 scale_x_wave;
     s32 scale_y_wave;
 
@@ -186,7 +191,8 @@ void jitter_and_pulse_entity_scale(TownObjectRecord *entity, MovingCollider *col
 }
 
 /* Stops drawing the item and sets bob_entity_and_wait_for_event to run. */
-void unlink_entity_and_set_bob_handler(TownObjectRecord *object, SceneCollider *unused_entry, ObjectPosition *unused_motion, SpriteFrameState *unused_sprite) {
+void unlink_entity_and_set_bob_handler(TownObjectRecord *object, SceneCollider *unused_entry,
+                                       ObjectPosition *unused_motion, SpriteFrameState *unused_sprite) {
     unlink_node_if_registered(object);
     object->state_callback = &bob_entity_and_wait_for_event;
 }
@@ -194,7 +200,8 @@ void unlink_entity_and_set_bob_handler(TownObjectRecord *object, SceneCollider *
 /* Save the 0x54-byte monster snapshot for the town slot and sync the familiar kind and record index with the item.
  * Select its sprite by subtype and flags and start a ten-tick jitter and pulse.
  */
-void create_town_monster_and_start_jitter(TownObjectRecord *entity, SceneCollider *unused_entry, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void create_town_monster_and_start_jitter(TownObjectRecord *entity, SceneCollider *unused_entry,
+                                          ObjectPosition *unused_position, SpriteFrameState *sprite) {
     TownSlotSnapshot *snapshots;
     s32 property_flags;
     s32 slot_index;
@@ -214,7 +221,8 @@ void create_town_monster_and_start_jitter(TownObjectRecord *entity, SceneCollide
     __builtin_memcpy(GAME_STATE->town_monsters[record_index].name, get_default_creature_name(entity->item.subtype),
                      CREATURE_DEFAULT_NAME_SIZE);
     game = GAME_STATE;
-    game->town_monster_entries[slot_index].flags = (game->town_monster_entries[slot_index].flags & ~TOWN_MONSTER_RECORD_MASK) | record_index;
+    game->town_monster_entries[slot_index].flags =
+        (game->town_monster_entries[slot_index].flags & ~TOWN_MONSTER_RECORD_MASK) | record_index;
     /* The slot index is set after the snapshot has been copied. */
     game->town_monsters[record_index].town_monster_slot = slot_index;
     entity->item.kind = game->town_monster_entries[slot_index].kind;

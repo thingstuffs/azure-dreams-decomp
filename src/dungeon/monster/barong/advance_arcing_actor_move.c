@@ -21,7 +21,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates an actor's arcing move to its tile and finishes the action when its timer expires. */
-void update_barong_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_barong_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     s32 move_ticks;
     s32 target_x;
     s32 pos_x;
@@ -35,8 +36,7 @@ void update_barong_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
     u8 *idle_anims;
 
     switch (body->action_phase) {
-    case ACTOR_HOP_TAKE_OFF:
-    {
+    case ACTOR_HOP_TAKE_OFF: {
         u8 *phase_anims;
 
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
@@ -84,8 +84,7 @@ void update_barong_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
             body->action_phase++;
         }
                         /* fallthrough */
-    case ACTOR_HOP_LAND:
-    {
+    case ACTOR_HOP_LAND: {
         u8 *phase_anims;
 
         if (actor->creature.state_flags & ACTOR_GROUNDED) {
@@ -97,8 +96,7 @@ void update_barong_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
             sprite->scale_y = ONE * 3 / 4;
             body->action_phase++;
         }
-    }
-        break;
+    } break;
     case ACTOR_HOP_RECOVER:
         idle_anims = barong_direction_frames;
         if (sprite->frameTable != idle_anims) {

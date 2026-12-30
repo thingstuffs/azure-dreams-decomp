@@ -19,7 +19,7 @@
 /* Garuda strikes two ticks after winding up or immediately offscreen, then recenters, pays a base cost of 1 MP and
  * advances status timers. */
 void update_garuda_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
-    ActorRecord *actor) {
+                          ActorRecord *actor) {
     switch (body->action_phase) {
     case ACTOR_ATTACK_STEP_ON:
         body->action_phase = ACTOR_ATTACK_WIND_UP;

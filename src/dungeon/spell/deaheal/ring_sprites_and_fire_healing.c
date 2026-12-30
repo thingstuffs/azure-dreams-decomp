@@ -32,7 +32,7 @@ void apply_small_random_fire_hp_gain(ActorRecord *target, s32 variant, ActorReco
 
 /* Loops the sprite's animation at a random angle each update and counts itself in the owner's busy. */
 void animate_randomly_rotated_sprite(OrbitRingSpell **source_ref, ObjectPosition *unused_position,
-                   SpriteFrameState *sprite) {
+                                     SpriteFrameState *sprite) {
     s32 random_value;
 
     (*source_ref)->busy += 1;
@@ -77,7 +77,8 @@ ObjectNodeHeader *create_randomly_rotated_sprite(struct OrbitRingSpell *owner, O
 }
 
 /* Animates the sprite and counts it in the busy member of the spell that create_black_animated_sprite stored. */
-void update_counted_sprite_animation(OrbitRingSpell **owner, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void update_counted_sprite_animation(OrbitRingSpell **owner, ObjectPosition *unused_position,
+                                     SpriteFrameState *sprite) {
     OrbitRingSpell *spell = *owner;
 
     spell->busy++;
@@ -142,7 +143,8 @@ void cycle_sprite_height_and_position(RadialRingSpriteBody *ring, ObjectPosition
 }
 
 /* Creates a gray animated sprite around the origin at a random angle, with a randomized vertical step. */
-ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owner, ObjectPosition *origin, s16 initial_height, s16 frame_index) {
+ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owner, ObjectPosition *origin, s16 initial_height,
+                                              s16 frame_index) {
     ObjectNodeHeader *result;
     RadialRingSpriteBody *effect_data;
     s16 angle;
@@ -190,7 +192,8 @@ ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owner, Obje
 }
 
 /* Increments the referenced object counter and stores a random angle modulo 0x1000 in the target. */
-void randomize_counted_sprite_angle(OrbitRingSpell **object_ref, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void randomize_counted_sprite_angle(OrbitRingSpell **object_ref, ObjectPosition *unused_position,
+                                    SpriteFrameState *sprite) {
     s32 random_value;
     s32 random_quotient;
 

@@ -9,7 +9,8 @@
 #include "shared/direction.h"
 
 /* Mark inactive objects or advance their wrapped 12-bit state value. */
-void spin_object_until_flag_clears(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void spin_object_until_flag_clears(TownObjectRecord *object, ObjectPosition *unused_position,
+                                   SpriteFrameState *sprite) {
     s32 raw_angle;
     if (object->spawn_entry->active == 0) {
         unlink_node_if_registered(object);

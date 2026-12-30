@@ -22,7 +22,8 @@ s32 get_min_surface_probe_capped(ObjectPosition *motion, struct SVECTOR **plane_
     query.position.x = motion->x.v;
     query.position.y = motion->y.v;
     query.position.z = motion->z.v - motion->velocity_z.v;
-    candidate = find_smallest_corrected_probe_z(&query.position, surface_probe_sample_offsets, 4, &plane, minimum, *plane_out);
+    candidate =
+        find_smallest_corrected_probe_z(&query.position, surface_probe_sample_offsets, 4, &plane, minimum, *plane_out);
     if (candidate < minimum) {
         minimum = candidate;
         *plane_out = plane;

@@ -62,7 +62,7 @@ void *turn_actor_into_frog(ActorRecord *body) {
 
         view_sector = (g_game_work.view.camera_rotation.parts.viewAngle + body->creature.facing + ANGLE_STEP / 2) >> 7;
         select_record_entry_and_value(sprite,
-                      actor_action_frames[(view_sector >> 2) & DIRECTION_MASK], 0);
+                                      actor_action_frames[(view_sector >> 2) & DIRECTION_MASK], 0);
         object->action_work.parts.ticks = 20;
         sprite->flags |= SPRITE_OFFSCREEN;
         sprite->clut = 0;

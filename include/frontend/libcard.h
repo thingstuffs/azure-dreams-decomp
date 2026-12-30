@@ -224,7 +224,8 @@ void card_boot_save_selected_slot(CardSaveMenuBody *menu);
 void card_boot_select_copy_source_slot(struct CardSlotMenuState *menu);
 
 /* card_boot_set_centered_rectangle.c */
-struct OutlinedGradientCommands *card_boot_set_centered_rectangle(struct OutlinedGradientCommands *target, s32 width, s32 height);
+struct OutlinedGradientCommands *card_boot_set_centered_rectangle(struct OutlinedGradientCommands *target, s32 width,
+                                                                  s32 height);
 
 /* card_boot_set_menu_choice.c */
 void card_boot_set_menu_choice(CardChooser *chooser, s32 selected_channel);
@@ -357,10 +358,13 @@ struct ItemMenuPart *link_save_heading_draw_nodes(struct ItemMenuPart **input);
 
 /* message_dialog_lifecycle.c */
 void card_boot_measure_five_line_message(CardMenuEntry *entry);
-void card_boot_bind_message_dialog_record(CardMessageDialogBody *dialog, ObjectNodeHeader *owner, s32 entry_index, s32 mode, s32 *result);
-void card_boot_initialize_message_dialog_layout(struct CardMessageDialogBody *dialog, ObjectNodeHeader *owner, s32 entry_index, s32 mode, s32 *result);
+void card_boot_bind_message_dialog_record(CardMessageDialogBody *dialog, ObjectNodeHeader *owner, s32 entry_index,
+                                          s32 mode, s32 *result);
+void card_boot_initialize_message_dialog_layout(struct CardMessageDialogBody *dialog, ObjectNodeHeader *owner,
+                                                s32 entry_index, s32 mode, s32 *result);
 void card_boot_activate_message_dialog(CardMessageDialogBody *dialog);
-ObjectNodeHeader *card_boot_create_or_reset_message_dialog(ObjectNodeHeader *owner, s32 entry_index, s32 mode, s32 *result);
+ObjectNodeHeader *card_boot_create_or_reset_message_dialog(ObjectNodeHeader *owner, s32 entry_index, s32 mode,
+                                                           s32 *result);
 
 /* slot_window_layout.c */
 void card_boot_format_occupied_slot_window(struct CardSlotWindow *window);

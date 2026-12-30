@@ -40,24 +40,29 @@ struct TownRectangle;
 extern struct TownRectangle *town_script_state_slots[];
 struct TownRectangle **reset_script_rect_list(void);
 struct TownRectangle **append_scaled_rect_to_script_list(s32 x, s32 y, s32 width, s32 height,
-                                                        struct TownRectangle *rectangle);
+                                                         struct TownRectangle *rectangle);
 
 s32 classify_town_object_by_flag_and_view(struct TownObjectRecord *object, struct ObjectPosition *position);
 
 #include "shared/town_object.h"
 #include "shared/entity.h"
 struct DungeonItemEntry;
-struct ObjectNodeHeader *move_inventory_item_into_town_object(struct DungeonItemEntry *item, Fixed1616 source_position[3], s32 use_alternate);
+struct ObjectNodeHeader *move_inventory_item_into_town_object(struct DungeonItemEntry *item,
+                                                              Fixed1616 source_position[3], s32 use_alternate);
 s16 *get_cached_catalog_glyph(u16 char_code);
 struct CardDevSlotDetails;
 struct ObjectNodeHeader;
-void init_randomized_scale_timer(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
-void update_opposing_scale_effect(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 unused_3);
+void init_randomized_scale_timer(TownObjectRecord *object, ObjectPosition *unused_position,
+                                 SpriteFrameState *unused_sprite);
+void update_opposing_scale_effect(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite,
+                                  s32 unused_3);
 u8 is_catalog_entry_available(u8 index);
-void noop_door_transition_hook(struct DoorTransitionEffect *unused_effect, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void noop_door_transition_hook(struct DoorTransitionEffect *unused_effect, struct ObjectPosition *unused_position,
+                               struct SpriteFrameState *unused_sprite);
 s32 store_target_item_amount_and_subtype_word(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
 
-void update_effect_ramp_and_spawn_pair(TownObjectRecord *object, struct ObjectPosition *unused_object, struct IntVector3 *origin, SpriteFrameState *sprite);
+void update_effect_ramp_and_spawn_pair(TownObjectRecord *object, struct ObjectPosition *unused_object,
+                                       struct IntVector3 *origin, SpriteFrameState *sprite);
 void draw_random_tinted_triangle_outlines(struct DoorTransitionEffect *effect);
 void draw_fading_ring(struct ObjectPosition *center_source, s32 radius_a, s32 radius_b, s16 shade);
 void init_catalog_entry_packets(void);
@@ -72,7 +77,8 @@ void run_record_handler_if_active(TownObjectRecord *object, ObjectPosition *posi
 void update_catalog_scroll_availability(struct CatalogDisplay *display);
 void update_scale_effect_and_advance(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-void set_familiar_sprite_by_subtype_and_flags(struct TownObjectRecord *owner, struct SpriteFrameState *sprite, s32 subtype, s32 flags);
+void set_familiar_sprite_by_subtype_and_flags(struct TownObjectRecord *owner, struct SpriteFrameState *sprite,
+                                              s32 subtype, s32 flags);
 
 void spawn_randomized_motion_burst(ObjectPosition *origin);
 

@@ -18,7 +18,8 @@ void card_dev_layout_occupied_slot_entries(CardDevMenu10 *window) {
     element->display.draw_commands = &card_dev_selected_slot_sprite_commands;
 
     element = window->entries[DEV_SLOT_TITLE];
-    element->display.draw_commands = func_80051B50(window->title_text, card_slot_header_cache[window->slot_index].title, CARD_TEXT_NORMAL);
+    element->display.draw_commands =
+        func_80051B50(window->title_text, card_slot_header_cache[window->slot_index].title, CARD_TEXT_NORMAL);
     element->display.block->fields.x = 240;
     element->display.block->fields.y = 145;
 

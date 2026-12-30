@@ -36,7 +36,9 @@ s32 apply_monster_mp_drain_item(ActorRecord *entity, DungeonItemEntry *item, s16
     if (entity->creature.species >= 1 && entity->creature.species <= MONSTER_FROG && !ITEM_TARGET_IS_RESUMED(entity)) {
         show_item_feeding_or_hit_message(entity, item, action_type);
         was_mp_empty = (entity->creature.state_flags >> 3) & 1;
-        if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, NULL) == 0) {
+        if (feed_actor_restore_mp(
+                entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, NULL) ==
+            0) {
             place_actor_item(entity, item);
             return 1;
         }

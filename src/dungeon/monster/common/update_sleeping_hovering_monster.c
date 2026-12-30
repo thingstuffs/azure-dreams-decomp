@@ -38,7 +38,8 @@ static inline void wake_hovering_monster(ActorRecord *actor, SpriteFrameState *s
 
 /* Keeps the monster asleep, passing its turns with a 1 in 8 chance to wake near the player, then sets it hovering
  * again and resumes its actions. */
-void update_sleeping_hovering_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_sleeping_hovering_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                      ActorRecord *actor) {
     s32 actor_flags;
     u16 height_offset;
     u16 bob_offset;
@@ -98,7 +99,7 @@ void update_sleeping_hovering_monster(ActorRecord *body, ObjectPosition *positio
         }
         if (has_pending_actor_or_turn_action(actor) != 0) {
             if (move_actor_after_in_turn_order(actor,
-                    NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                                               NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }

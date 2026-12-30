@@ -35,7 +35,8 @@ void update_person_object(TownObjectRecord *object, ObjectPosition *position, Sp
     if (!(NODE_HEADER(object)->flags & NODE_REMOVE)) {
         direction_index = quantize_heading_to_sector(object->heading, object->direction_count);
         if (object->direction_index != direction_index) {
-            select_record_entry_and_value(sprite, object->direction_animations[direction_index].frames, sprite->frame_index);
+            select_record_entry_and_value(sprite, object->direction_animations[direction_index].frames,
+                                          sprite->frame_index);
             object->direction_index = direction_index;
         }
 

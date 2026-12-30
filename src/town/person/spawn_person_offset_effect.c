@@ -36,7 +36,7 @@ void spawn_person_offset_effect(ObjectPosition *radial_source, s16 angle) {
         y_step = &dir_step_y[direction];
         motion->x.w.i =
             (radial_source->x.w.i -
-                  (x_steps[direction] * 16));
+             (x_steps[direction] * 16));
         motion->y.w.i =
             (radial_source->y.w.i - (*y_step * 16));
         motion->z.w.i = radial_source->z.w.i;

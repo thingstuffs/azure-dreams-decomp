@@ -85,7 +85,8 @@ enum TeleportSaturation {
 };
 
 /* Transform mesh triangles, shade visible vertices, and append draw packets to the ordering table. */
-void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite, s32 depth_offset) {
+void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, ObjectPosition *position,
+                                            SpriteFrameState *sprite, s32 depth_offset) {
     MATRIX saved_matrix;
     s16 depth_bias = depth_offset;
     MeshTransformScratch *scratch;
@@ -123,7 +124,7 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
     scratch->origin.vz = scratch->local_matrix.t[2] = position->z.w.i;
 
     origin_depth = RotTransPers(&scratch->origin, &scratch->origin_screen,
-                           &PACKED_SHADED_QUAD_SCRATCH->depth_cue, &PACKED_SHADED_QUAD_SCRATCH->gte_flag);
+                                &PACKED_SHADED_QUAD_SCRATCH->depth_cue, &PACKED_SHADED_QUAD_SCRATCH->gte_flag);
     scratch->origin_depth = origin_depth - depth_bias;
     ReadRotMatrix(&saved_matrix);
     RotMatrix((SVECTOR *)&sprite->angle_x, &scratch->local_matrix);
@@ -310,14 +311,14 @@ void *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 color, u16 blend_
 
 /* Advance effect motion, fade its color, and mark it finished when its timer expires. */
 void update_falling_fading_effect(VerticalParticleBurstBody *effect_data, ObjectPosition *position,
-                                    SpriteFrameState *sprite) {
+                                  SpriteFrameState *sprite) {
     u8 brightness;
 
     position->z.v += position->velocity_z.v;
     position->velocity_z.v += 0x2000;
     advance_sprite_animation_and_textures(sprite);
-    brightness = sprite->color.c.r
-        - (sprite->color.c.r / effect_data->remaining_ticks);
+    brightness = sprite->color.c.r -
+                 (sprite->color.c.r / effect_data->remaining_ticks);
     sprite->color.c.r = brightness;
     sprite->color.c.g = brightness;
     sprite->color.c.b = brightness;
@@ -713,13 +714,15 @@ void update_floor_collapse(FloorCollapseWork *collapse) {
 
 /* Create the floor collapse node, whose update routine runs the collapse. */
 void create_record_with_effect_callback(void) {
-    ObjectNodeHeader *node = init_runtime_node_storage(0, &floor_collapse_node.header, COLLAPSE_NODE_WORDS, &scene_object_list_anchor.next);
+    ObjectNodeHeader *node =
+        init_runtime_node_storage(0, &floor_collapse_node.header, COLLAPSE_NODE_WORDS, &scene_object_list_anchor.next);
 
     node->update_callback = update_floor_collapse;
 }
 
 /* Follow chain_next and draw each sprite's parts as a quad grid with zero depth bias. */
-s32 draw_linked_sprites_with_zero_depth_adjustment(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {
+s32 draw_linked_sprites_with_zero_depth_adjustment(ActorRecord *actor, ObjectPosition *position,
+                                                   SpriteFrameState *sprite) {
     ActorRecord *chain_body = actor;
     ObjectNodeHeader *next_node;
 
@@ -755,8 +758,7 @@ static __inline__ void set_grid_transform(SpriteQuadScratch *scratch, const Spri
     scratch->angles.vz = sprite->angle_z - scratch->input.vy;
 
     /* Add the deviation of the view angle from the nearest of eight directions. */
-    scratch->angles.vy = ((scratch->input.vz + ANGLE_STEP / 2) & (ANGLE_STEP - 1))
-        - ANGLE_STEP / 2 + sprite->angle_y;
+    scratch->angles.vy = ((scratch->input.vz + ANGLE_STEP / 2) & (ANGLE_STEP - 1)) - ANGLE_STEP / 2 + sprite->angle_y;
 
     /* Translate back by the pivot subtracted from each part. */
     scratch->extent_x = scratch->matrix_D0.t[0] = sprite->offset_x;
@@ -950,14 +952,14 @@ void draw_sprite_parts_as_quad_grid(ActorRecord *actor, ObjectPosition *position
                  * Across columns, X follows edges 0-1 and 2-3. Down rows, Y follows 0-2 and 1-3. */
                 u_step = scratch->uv_u_extent / GRID_SIDE;
                 v_step = scratch->uv_v_extent / GRID_SIDE;
-                top_x_step = grid_edge_step((s16)scratch->projected_vertices[1].point.x
-                                          - (s16)scratch->projected_vertices[0].point.x);
-                left_y_step = grid_edge_step((s16)scratch->projected_vertices[2].point.y
-                                           - (s16)scratch->projected_vertices[0].point.y);
-                bottom_x_step = grid_edge_step((s16)scratch->projected_vertices[3].point.x
-                                             - (s16)scratch->projected_vertices[2].point.x);
-                right_y_step = grid_edge_step((s16)scratch->projected_vertices[3].point.y
-                                            - (s16)scratch->projected_vertices[1].point.y);
+                top_x_step = grid_edge_step((s16)scratch->projected_vertices[1].point.x -
+                                            (s16)scratch->projected_vertices[0].point.x);
+                left_y_step = grid_edge_step((s16)scratch->projected_vertices[2].point.y -
+                                             (s16)scratch->projected_vertices[0].point.y);
+                bottom_x_step = grid_edge_step((s16)scratch->projected_vertices[3].point.x -
+                                               (s16)scratch->projected_vertices[2].point.x);
+                right_y_step = grid_edge_step((s16)scratch->projected_vertices[3].point.y -
+                                              (s16)scratch->projected_vertices[1].point.y);
 
                 /* The bottom of one row becomes the top of the next on each side. */
                 texture_v = scratch->uv_v_start;
@@ -1051,7 +1053,7 @@ ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z
     ObjectNodeHeader *parent;
     ObjectNodeHeader *child;
     CentralChildEffectState *body;
-    ObjectPosition * center;
+    ObjectPosition *center;
     ObjectPosition *child_coord;
     SpriteFrameState *render;
     s16 child_angle_y;
@@ -1150,7 +1152,8 @@ void update_target_tracking_and_transition(ViewSlotWork *tracker) {
     tracker->target_point.x = tracker->target->x.w.i;
     tracker->target_point.y = tracker->target->y.w.i;
     target_pos = tracker->target;
-    target_height = sample_terrain_surface_height(target_pos->x.w.i, target_pos->y.w.i, target_pos->z.w.i - HEIGHT_STEP);
+    target_height =
+        sample_terrain_surface_height(target_pos->x.w.i, target_pos->y.w.i, target_pos->z.w.i - HEIGHT_STEP);
     tracker->target_point.z = target_height;
     if (target_height > TERRAIN_NO_FLOOR) {
         tracker->target_point.z = tracker->target->z.w.i;
@@ -1170,7 +1173,8 @@ void update_target_tracking_and_transition(ViewSlotWork *tracker) {
 
 /* If the target is within 192 units of the player on x and y, makes the camera track it and returns change flags;
  * else returns 0. */
-s16 start_camera_tracking_if_near(ObjectNodeHeader *tracked_object, ObjectPosition *target, s32 transition_frames, s32 view_offset_z) {
+s16 start_camera_tracking_if_near(ObjectNodeHeader *tracked_object, ObjectPosition *target, s32 transition_frames,
+                                  s32 view_offset_z) {
     s32 distance;
     s32 target_coord;
     s32 change_flags;
@@ -1218,7 +1222,8 @@ s16 start_camera_tracking_if_near(ObjectNodeHeader *tracked_object, ObjectPositi
 }
 
 /* If the point is within 192 units on each horizontal axis, save its coordinates and start camera tracking there. */
-void start_camera_tracking_of_point_if_near(ObjectNodeHeader *object, s32 x, s32 y, s32 height, s32 frames_or_distance, s32 view_offset_z) {
+void start_camera_tracking_of_point_if_near(ObjectNodeHeader *object, s32 x, s32 y, s32 height, s32 frames_or_distance,
+                                            s32 view_offset_z) {
     s32 saved_frames;
 
     saved_frames = frames_or_distance;
@@ -1244,7 +1249,8 @@ void start_camera_tracking_of_point_if_near(ObjectNodeHeader *object, s32 x, s32
 
 /* For an object near the player, point the camera half a direction offset ahead of source_pos along its facing.
  * Return 0. */
-s32 apply_camera_offset_and_select_target(ObjectNodeHeader *object, struct ObjectPosition *source_pos, s32 transition_frames, s32 view_offset_z) {
+s32 apply_camera_offset_and_select_target(ObjectNodeHeader *object, struct ObjectPosition *source_pos,
+                                          s32 transition_frames, s32 view_offset_z) {
     s32 delta;
     s32 source_coord;
     s32 x_offset_index;
@@ -1288,7 +1294,7 @@ s32 apply_camera_offset_and_select_target(ObjectNodeHeader *object, struct Objec
 
 /* Process the midpoint of two objects when it is near the reference position. */
 void process_nearby_object_midpoint(SpriteFrameState *start_sprite, SpriteFrameState *end_sprite,
-    s16 start_height, s16 end_height, s16 transition_frames, s32 view_offset_z) {
+                                    s16 start_height, s16 end_height, s16 transition_frames, s32 view_offset_z) {
     s32 frame_pad[2];
     s32 coord;
     s32 mid_coord;
@@ -1372,7 +1378,8 @@ void ease_camera_to_target_then_follow_player(ViewSlotWork *camera) {
         camera->phase += 1;
         return;
     case VIEW_START_FOLLOWING:
-        start_camera_tracking_if_near(NODE_HEADER(dungeon_player_actor), &view_reference_entity, CAMERA_FOLLOW_FRAMES, camera_depth_target[0]);
+        start_camera_tracking_if_near(NODE_HEADER(dungeon_player_actor), &view_reference_entity, CAMERA_FOLLOW_FRAMES,
+                                      camera_depth_target[0]);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     }
 }

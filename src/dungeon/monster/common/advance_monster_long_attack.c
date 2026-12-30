@@ -19,7 +19,8 @@
 
 /* Run Ashra's long attack: strike at animation frame 6 (at once off screen), then spend 1 MP, finish the turn and
  * return to choosing actions. */
-void update_monster_long_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_monster_long_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor) {
     s32 state;
 
     state = body->action_phase;

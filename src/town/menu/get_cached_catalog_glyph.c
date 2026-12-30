@@ -54,7 +54,7 @@ s16 *get_cached_catalog_glyph(u16 char_code) {
     }
 
     glyph_data = build_filtered_catalog_glyph(char_code,
-                               &catalog_glyph_pixels[last_entry->pixel_offset]);
+                                              &catalog_glyph_pixels[last_entry->pixel_offset]);
     if (glyph_data != &catalog_glyph_pixels[last_entry->pixel_offset]) {
         return NULL;
     }

@@ -18,7 +18,8 @@ enum OwnerPulsePhase {
 };
 
 /* Updates a pulsing effect through growth, activation, and shrinkage before marking it for removal. */
-void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosition *position,
+                                        SpriteFrameState *sprite) {
     s8 brightness;
     s32 pulse_boost;
     s32 phase;

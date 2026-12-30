@@ -21,7 +21,7 @@ void place_manoeva_actor(ObjectNodeHeader *node, ObjectPosition *position, Sprit
 
     actor->creature.ground_height =
         sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                      position->z.w.i - 32);
+                                      position->z.w.i - 32);
 
     sprite->scale_x = sprite->scale_y = ONE;
     sprite->color.word = GPU_COLOR_WORD(GPU_POLY_FT4, 0x808080);
@@ -29,7 +29,8 @@ void place_manoeva_actor(ObjectNodeHeader *node, ObjectPosition *position, Sprit
     insert_node_before_primary_actor(node);
 
     set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
-                  (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                     (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                                                       : TILE_OTHER_SIDE_COUNT_MASK);
 
     actor->tail.scratch.manoeva.disguised = 1;
     actor->creature.movement_queue_state = 0;
@@ -40,7 +41,7 @@ void place_manoeva_actor(ObjectNodeHeader *node, ObjectPosition *position, Sprit
 /* Creates a Manoeva on a tile with the given sprite parts; the spawn flags set whether it joins the player's side.
  * Returns its record, or NULL. */
 void *create_manoeva_actor_at_tile(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_height,
-                    SpritePartCommand *sprite_source) {
+                                   SpritePartCommand *sprite_source) {
     s16 saved_tile_x;
     SpriteFrameState *sprite;
     s16 saved_height;

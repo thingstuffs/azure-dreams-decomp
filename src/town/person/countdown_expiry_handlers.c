@@ -9,7 +9,8 @@
 #include "town/person/object.h"
 #include "town/system.h"
 /* Decrement the countdown and call reset_person_animation_and_script_handler when it reaches zero or becomes negative. */
-void run_setup_on_timer_expiry(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
+void run_setup_on_timer_expiry(TownObjectRecord *object, struct ObjectPosition *position,
+                               struct SpriteFrameState *sprite) {
     object->timer--;
     if (object->timer <= 0) {
         reset_person_animation_and_script_handler(object, position, sprite);
@@ -18,7 +19,8 @@ void run_setup_on_timer_expiry(TownObjectRecord *object, struct ObjectPosition *
 
 /* Counts the timer down; at zero or below, replaces the handler with run_person_script_motion and clears the slot's
  * active flag. */
-void install_handler_on_timer_expiry(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
+void install_handler_on_timer_expiry(TownObjectRecord *object, struct ObjectPosition *position,
+                                     struct SpriteFrameState *sprite) {
     object->timer--;
     if (object->timer <= 0) {
         install_object_handler_and_clear_slot_flag(object, position, sprite);

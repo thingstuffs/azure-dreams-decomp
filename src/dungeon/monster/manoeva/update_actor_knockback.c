@@ -91,7 +91,8 @@ void update_manoeva_recoil(ActorRecord *body, ObjectPosition *position, SpriteFr
         timer = body->action_timer;
         if (timer != 0) {
             position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 15) / timer;
-            position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 15) / body->action_timer;
+            position->velocity_y.v =
+                (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 15) / body->action_timer;
         }
 
         body->tail.scratch.manoeva.timer--;
@@ -106,7 +107,7 @@ void update_manoeva_recoil(ActorRecord *body, ObjectPosition *position, SpriteFr
 
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x,
-            sprite->tile_y);
+                                       sprite->tile_y);
 
         owner_node = g_dungeon_status.pending_display_owner;
         if (owner_node == NODE_HEADER(actor)) {

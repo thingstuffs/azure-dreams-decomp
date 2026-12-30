@@ -98,7 +98,7 @@ void update_sleeping_kid(ActorRecord *body, ObjectPosition *position, SpriteFram
                 current_body = actor;
                 current_actor = current_body;
                 if (move_actor_after_in_turn_order(current_actor,
-                        NODE_BODY(primary_actor->creature.previous_actor_header)) != 0) {
+                                                   NODE_BODY(primary_actor->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }

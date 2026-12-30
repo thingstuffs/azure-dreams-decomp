@@ -6,7 +6,8 @@
 
 /* Get the attachment offset. If the point is missing, use 64 units above the sprite when the animation loops or
  * ends, otherwise return null. */
-SpritePartCommand *get_sprite_attachment_offset(SpritePartCommand *records, SpriteFrameState *sprite, SVECTOR *out_vec, s16 record_id) {
+SpritePartCommand *get_sprite_attachment_offset(SpritePartCommand *records, SpriteFrameState *sprite, SVECTOR *out_vec,
+                                                s16 record_id) {
     SVECTOR attachment_point;
     SpritePartCommand *record;
 

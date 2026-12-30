@@ -7,7 +7,9 @@
 #include "dungeon/effect/screen.h"
 
 /* Create a positioned effect and set its animation and lifetime parameters. */
-ObjectNodeHeader *create_jittering_effect(ObjectNodeHeader *previous, s32 x, s32 y, s32 z, ObjectPosition *position, struct SpritePartCommand *command, s16 blend_selector, ObjectPosition *anchor, s32 phase) {
+ObjectNodeHeader *create_jittering_effect(ObjectNodeHeader *previous, s32 x, s32 y, s32 z, ObjectPosition *position,
+                                          struct SpritePartCommand *command, s16 blend_selector, ObjectPosition *anchor,
+                                          s32 phase) {
     ObjectNodeHeader *node;
     ObjectPosition *effect_position;
     JitterEffectBody *jitter;

@@ -9,7 +9,8 @@
 #include "town/map/object.h"
 
 /* Create a sprite at the supplied position with the given update, neutral color, unit scale and frame zero. */
-struct ObjectNodeHeader *create_town_prop_graphic_object(const ObjectPosition *position, void (*update)(), struct SpriteSourceEntry *frames) {
+struct ObjectNodeHeader *create_town_prop_graphic_object(const ObjectPosition *position, void (*update)(),
+                                                         struct SpriteSourceEntry *frames) {
     SpriteFrameState *render_data;
     ObjectNodeHeader *object;
     ObjectPosition *object_pos;

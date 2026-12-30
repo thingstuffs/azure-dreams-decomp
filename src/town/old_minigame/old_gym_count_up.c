@@ -10,4 +10,3 @@ void old_gym_count_up(GymTimerBody *body) {
     counter = ++body->counter;
     func_8003B0B8(gym_timer_format, (s16)counter);
 }
-

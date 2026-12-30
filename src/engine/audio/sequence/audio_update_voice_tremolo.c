@@ -12,16 +12,13 @@ void audio_update_voice_tremolo(SoundVoiceRecord *voice) {
     if (voice->tremolo_target_depth != 0) {
         if (voice->tremolo_delay_ticks != voice->tremolo_delay) {
             voice->tremolo_delay_ticks++;
-        }
-        else {
+        } else {
             if (voice->tremolo_ramp_ticks >= voice->tremolo_ramp_length) {
                 voice->tremolo_depth = voice->tremolo_target_depth;
-            }
-            else {
+            } else {
                 if (voice->tremolo_ramp_ticks != 0) {
                     voice->tremolo_depth += voice->tremolo_depth_step;
-                }
-                else {
+                } else {
                     voice->tremolo_depth = voice->tremolo_depth_step;
                 }
                 voice->tremolo_ramp_ticks++;
@@ -40,8 +37,7 @@ void audio_update_voice_tremolo(SoundVoiceRecord *voice) {
                 if (scaled_offset > 0) {
                     scaled_offset = -scaled_offset;
                 }
-            }
-            else {
+            } else {
                 s8 wave;
                 s32 phase_mag = phase;
                 wave = phase_mag << 1;
@@ -55,8 +51,7 @@ void audio_update_voice_tremolo(SoundVoiceRecord *voice) {
             }
             if (scaled_offset != 0) {
                 voice->tremolo_offset = (scaled_offset / 256);
-            }
-            else {
+            } else {
                 voice->tremolo_offset = 0;
             }
         }
@@ -67,16 +62,14 @@ void audio_update_voice_tremolo(SoundVoiceRecord *voice) {
             volume = voice->left_volume + voice->tremolo_offset;
             if (volume < 0) {
                 volume = 0;
-            }
-            else if (volume >= 0x4000) {
+            } else if (volume >= 0x4000) {
                 volume = 0x3FFF;
             }
             voice_tremolo_left_volume_alias[0] = volume;
             volume = voice->right_volume + voice->tremolo_offset;
             if (volume < 0) {
                 volume = 0;
-            }
-            else if (volume >= 0x4000) {
+            } else if (volume >= 0x4000) {
                 volume = 0x3FFF;
             }
             audio_voice_request.volume.right = volume;

@@ -40,4 +40,3 @@ void select_record_by_four_flags(void) {
 
     town_scene_root->position->variables[4] = (s32)home_flag_pattern_fallback_value;
 }
-

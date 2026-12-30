@@ -18,7 +18,8 @@
 
 /* Fade the defeated Mandara on screen, distribute experience and update its tile occupancy before unlinking it and
  * marking it for removal. */
-void update_mandara_defeat(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_mandara_defeat(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                           ActorRecord *actor) {
     s32 entity_flags;
     ObjectNodeHeader *owner_node;
     s32 tile_x;

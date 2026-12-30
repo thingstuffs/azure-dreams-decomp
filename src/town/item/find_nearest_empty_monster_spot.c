@@ -35,4 +35,3 @@ s32 find_nearest_empty_monster_spot(s32 record_set, ObjectPosition *position) {
     }
     return best_distance == 0x7FFFFFFF ? -1 : records[nearest].item_slot;
 }
-

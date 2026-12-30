@@ -86,7 +86,6 @@ void steer_effect_toward_target(SteeringEffectWork *motion, ObjectPosition *posi
             motion->accel_z = -0x1000;
         }
     }
-
 }
 
 /* SteeringEffectWork.state controls the path and color of Weadog’s moving point. */
@@ -96,7 +95,8 @@ enum WeadogPointState {
 };
 
 /* Advance the effect, then move and fade it until its timer expires. */
-void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosition *position,
+                                         struct SpriteFrameState *sprite) {
     s32 state;
 
     state = effect->state;

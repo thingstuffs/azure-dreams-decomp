@@ -6,12 +6,14 @@
 #include "dungeon/actor/motion.h"
 #include "shared/sprite_part_command.h"
 void *turn_actor_into_frog(ActorRecord *body);
-void begin_player_frog_sleep(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void begin_player_frog_sleep(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
+                             ActorRecord *actor);
 
 void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* dungeon/actor/animation/initialize_actor_sprite_and_animation.c */
-void init_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPosition *position, SpriteFrameState *sprite, s32 init_flags);
+void init_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPosition *position, SpriteFrameState *sprite,
+                                     s32 init_flags);
 
 extern u16 spawn_animation_vram_rows[];
 extern SpritePartTexture linked_effect_direction_entries[];

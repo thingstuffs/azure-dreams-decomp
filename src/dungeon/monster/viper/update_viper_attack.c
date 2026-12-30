@@ -108,7 +108,8 @@ void update_viper_attack(ActorRecord *body, ObjectPosition *position, SpriteFram
         return;
     case VIPER_ATTACK_STRIKE:
         if (sprite->frame_index < VIPER_TRAIL_FIRST_FRAME) {
-            if (get_sprite_attachment_offset(sprite->source, sprite, &body->tail.scratch.viper.attach_position, 0) == NULL) {
+            if (get_sprite_attachment_offset(sprite->source, sprite, &body->tail.scratch.viper.attach_position, 0) ==
+                NULL) {
                 body->tail.scratch.viper.attach_position.vx = body->tail.scratch.viper.attach_position.vy =
                     body->tail.scratch.viper.attach_position.vz = 0;
             }
@@ -127,7 +128,7 @@ void update_viper_attack(ActorRecord *body, ObjectPosition *position, SpriteFram
                 trail->y1 = body->tail.scratch.viper.attach_position.vy;
                 trail->z1 = body->tail.scratch.viper.attach_position.vz;
                 if (get_sprite_attachment_offset(sprite->source, sprite,
-                        &body->tail.scratch.viper.attach_position, 0) == NULL) {
+                                                 &body->tail.scratch.viper.attach_position, 0) == NULL) {
                     body->tail.scratch.viper.attach_position.vx = body->tail.scratch.viper.attach_position.vy =
                         body->tail.scratch.viper.attach_position.vz = 0;
                 }

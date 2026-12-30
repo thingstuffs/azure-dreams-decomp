@@ -45,5 +45,4 @@ void animate_catalog_grid_cursor(CatalogDisplay *display) {
     display->parts[CATALOG_CURSOR_PART]->vector->position.offset_y = display->parts[CATALOG_CURSOR_PART]->position->y;
     cursor_position = display->parts[CATALOG_CURSOR_PART]->position;
     cursor_position->scale_x = cursor_position->scale_y = ONE / 2;
-
 }

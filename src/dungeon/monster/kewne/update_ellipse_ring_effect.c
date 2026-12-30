@@ -71,7 +71,7 @@ void update_ellipse_ring_effect(KewneEllipseEffect *ring, ObjectPosition *positi
         draw_region.center_y = draw_y;
 
         emit_concentric_ellipse_quads(16, 16, 0, 0, center_x, draw_region.center_y,
-                      &ring->center_color, &ring->rim_color, packet_list, 0, KEWNE_RING_SEGMENTS);
+                                      &ring->center_color, &ring->rim_color, packet_list, 0, KEWNE_RING_SEGMENTS);
 
         rect_page = g_game_work.draw_buffer;
         rect_packet = rect_page->packetCursor;
@@ -125,7 +125,7 @@ void update_ellipse_ring_effect(KewneEllipseEffect *ring, ObjectPosition *positi
         position->z.w.i = ring->source_position->z.w.i - 12;
         do {
             spawn_randomized_motion_sprite(NODE_HEADER(ring), FACING_DIRECTION(*ring->source_facing),
-                0xFF);
+                                           0xFF);
             next_steps = steps_left - 1;
             steps_left = next_steps;
         } while (next_steps > 0);
@@ -224,8 +224,8 @@ static __inline__ s16 project_ring_coordinate(s32 radius, s32 trig, u16 center) 
 
 /* Emit colored quads between two concentric elliptical arcs. */
 void emit_concentric_ellipse_quads(u16 radius_a_x, u16 radius_a_y, u16 radius_b_x, u16 radius_b_y,
-                   u16 center_x, s16 center_y, s32 *color_b_ptr, s32 *color_a_ptr,
-                   u32 *draw_bucket, s32 start_segment, s32 end_segment) {
+                                   u16 center_x, s16 center_y, s32 *color_b_ptr, s32 *color_a_ptr,
+                                   u32 *draw_bucket, s32 start_segment, s32 end_segment) {
     GameWork *work = &g_game_work;
     s16 limit;
     s16 segment;

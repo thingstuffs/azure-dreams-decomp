@@ -94,10 +94,10 @@ s32 execute_actor_script_command(ActorRecord *actor, ObjectPosition *position, S
                 select_sprite_entry(sprite, ghosh_actor_command_f0_direction_frames[direction_index], 0);
             }
             if (create_five_point_effect(sprite->tile_x,
-                              sprite->tile_y,
-                              actor->creature.ground_height,
-                              return_effect_sprite_source, 0x2800, RETURN_EFFECT_COLOR,
-                              start_actor_fade_effect) == NULL) {
+                                         sprite->tile_y,
+                                         actor->creature.ground_height,
+                                         return_effect_sprite_source, 0x2800, RETURN_EFFECT_COLOR,
+                                         start_actor_fade_effect) == NULL) {
                 return 0;
             }
             actor->action_timer = 0;
@@ -105,7 +105,6 @@ s32 execute_actor_script_command(ActorRecord *actor, ObjectPosition *position, S
             g_dungeon_status.activity_counts.parts.pending_action_count += GHOSH_RETURN_PENDING_ACTIONS;
         }
         break;
-
     }
 
     update_actor_status_and_mp(actor);

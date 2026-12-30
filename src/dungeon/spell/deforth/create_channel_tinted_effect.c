@@ -12,7 +12,8 @@
 #include "dungeon/effect.h"
 
 /* Creates a colored object, copies its transform, and applies a vertical offset. */
-ObjectNodeHeader *create_channel_tinted_effect(ColorCyclingShrinkEffect *source, ObjectPosition *transform, s16 color_index, s32 z_offset) {
+ObjectNodeHeader *create_channel_tinted_effect(ColorCyclingShrinkEffect *source, ObjectPosition *transform,
+                                               s16 color_index, s32 z_offset) {
     s16 color_channel;
     u16 pos_z;
     SpriteFrameState *sprite;

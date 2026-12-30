@@ -15,7 +15,8 @@ enum DeploymentOverlayState {
 };
 
 /* Updates an object's scale and brightness through its transition modes. */
-void update_familiar_deployment_overlay(FamiliarDeploymentOverlayBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void update_familiar_deployment_overlay(FamiliarDeploymentOverlayBody *body, ObjectPosition *unused_position,
+                                        SpriteFrameState *sprite) {
     u16 grow_scale;
     u16 scale_or_ticks;
     u8 dimmed_brightness;
@@ -52,7 +53,8 @@ void update_familiar_deployment_overlay(FamiliarDeploymentOverlayBody *body, Obj
         }
         if (body->overlay_variant == DEPLOY_OVERLAY_SHRINK_ON_SAVE) {
             scale_or_ticks = 8;
-            body->ticks_left = scale_or_ticks; body->mode++;
+            body->ticks_left = scale_or_ticks;
+            body->mode++;
             return;
         }
         NODE_MARK_REMOVE(body);

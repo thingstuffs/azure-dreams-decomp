@@ -51,7 +51,8 @@ enum DeathSpellFrame {
 
 /* Starts a targeted spell, emits returning particles and a 20-particle burst, then restores the actor's
  * idle state. */
-void update_death_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_death_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     ActorAbility *ability;
     s16 combined_cast;
     u16 i;
@@ -115,7 +116,8 @@ void update_death_spell_cast(ActorRecord *body, ObjectPosition *position, Sprite
                     COPY_SPELL_TARGET_TILE(actor, target_sprite);
                 }
             } else {
-                actor->creature.target = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y, actor->creature.facing, SPELL_CAST_SCAN_TILES);
+                actor->creature.target = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y,
+                                                                  actor->creature.facing, SPELL_CAST_SCAN_TILES);
                 actor->creature.target_tile_x = abs(actor->creature.target_tile_x);
                 actor->creature.target_tile_y = abs(actor->creature.target_tile_y);
             }
@@ -164,8 +166,8 @@ void update_death_spell_cast(ActorRecord *body, ObjectPosition *position, Sprite
         }
         if (body->action_timer >= 7) {
             for (i = 0; i < 5; i++) {
-                create_parent_return_effect(NODE_HEADER(body), 0, COLOR_BRIGHT_GRAY, (rand() & 0xFF) | 0x80, (rand() & 0x7F) - 0x40,
-                                            (rand() & 0x7F) - 0x40, (rand() & 0x7F) - 0x40);
+                create_parent_return_effect(NODE_HEADER(body), 0, COLOR_BRIGHT_GRAY, (rand() & 0xFF) | 0x80,
+                                            (rand() & 0x7F) - 0x40, (rand() & 0x7F) - 0x40, (rand() & 0x7F) - 0x40);
             }
         }
         if (!(body->action_timer & 1) || body->action_timer < 19) {
@@ -195,13 +197,15 @@ void update_death_spell_cast(ActorRecord *body, ObjectPosition *position, Sprite
         fade->base_red = fade->base_green = fade->base_blue = COLOR_NEUTRAL_LEVEL;
         return;
     case DEATH_SPELL_RELEASE:
-        if ((sprite->frame_index == DEATH_SPELL_RELEASE_FRAME && (sprite->flags & SPRITE_ANIM_STEPPED)) || (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if ((sprite->frame_index == DEATH_SPELL_RELEASE_FRAME && (sprite->flags & SPRITE_ANIM_STEPPED)) ||
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
             body->action_timer = 20;
             body->action_state_flags |= ACTION_SPELL_RELEASED;
             body->action_phase++;
             for (i = 0; i < 20; i++) {
-                spawn_parent_offset_random_motion_effect(NODE_HEADER(body), 0, COLOR_BRIGHT_GRAY, (rand() & 0xFF) | 0x80, 0, 0, 0);
+                spawn_parent_offset_random_motion_effect(NODE_HEADER(body), 0, COLOR_BRIGHT_GRAY,
+                                                         (rand() & 0xFF) | 0x80, 0, 0, 0);
             }
         }
         return;

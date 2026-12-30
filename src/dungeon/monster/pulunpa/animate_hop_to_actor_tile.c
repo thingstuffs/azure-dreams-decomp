@@ -23,7 +23,8 @@
 
 /* When the current animation ends, hop to the tile centre. At timeout, pay the step cost, advance statuses, check
  * poison damage again and test for a trap. */
-void update_pulunpa_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_pulunpa_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor) {
     u16 facing_flags;
     s32 target_x;
     s32 current_x;
@@ -54,8 +55,8 @@ void update_pulunpa_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
             position->velocity_x.v = ((target_x - current_x) << 16) / hop_frames;
             position->velocity_y.v =
                 ((tile_origin(sprite->tile_y) -
-                  (current_y = position->y.w.i - TILE_SIZE / 2)) <<
-                 16) /
+                  (current_y = position->y.w.i - TILE_SIZE / 2))
+                 << 16) /
                 body->action_count;
             body->action_work.height =
                 (-rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES))) << 9;
@@ -76,18 +77,17 @@ void update_pulunpa_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spr
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
             set_record_integer_tile_center(position, sprite->tile_x,
-                          sprite->tile_y);
+                                           sprite->tile_y);
             SELECT_VIEW_FRAMES(sprite, pulunpa_hop_landing_frames, actor->creature.facing);
             body->action_phase++;
         }
-
     }
 
     body->action_timer--;
     if (body->action_timer <= 0) {
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x,
-                      sprite->tile_y);
+                                       sprite->tile_y);
         spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {

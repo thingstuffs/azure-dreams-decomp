@@ -41,7 +41,7 @@ struct ObjectPosition;
 /* Turns Unicorn to the front, loads its transition effects, fades the view tint and sends out orbiting sprites, then
  * has the staged loader replace it. */
 void update_unicorn_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
-    ActorRecord *actor) {
+                                ActorRecord *actor) {
     s16 direction;
     u16 previous_ticks;
     u8 cue_seek_done;
@@ -103,8 +103,7 @@ void update_unicorn_replacement(ActorRecord *body, ObjectPosition *position, Spr
         game_work->view.tint.parts.b +=
             (target_color->b - game_work->view.tint.parts.b) / body->action_timer;
         return;
-    case ACTOR_REPLACE_CREATE_OVERLAY:
-    {
+    case ACTOR_REPLACE_CREATE_OVERLAY: {
         s16 effect_index;
 
         node = alloc_flagged_object_node(NODE_WITH_SPRITE);
@@ -126,7 +125,8 @@ void update_unicorn_replacement(ActorRecord *body, ObjectPosition *position, Spr
         if (effect_index < 0) {
             effect_index = rand() % REPLACEMENT_EFFECT_COUNT;
         }
-        select_record_entry_and_value(effect_sprite, dungeon_resource_buffer.image_pack + unicorn_effect_sprite_record_offsets[effect_index], 0);
+        select_record_entry_and_value(
+            effect_sprite, dungeon_resource_buffer.image_pack + unicorn_effect_sprite_record_offsets[effect_index], 0);
         sprite->flags |= SPRITE_HIDDEN;
         body->action_timer = 0;
         body->action_phase++;
@@ -157,7 +157,7 @@ void update_unicorn_replacement(ActorRecord *body, ObjectPosition *position, Spr
             return;
         }
         if (create_status_linked_render_effect(position, unicorn_transition_sprite_source[0],
-            unicorn_sprite_vertex_y_offset, &monster_replacement_complete) == NULL) {
+                                               unicorn_sprite_vertex_y_offset, &monster_replacement_complete) == NULL) {
             return;
         }
         body->action_timer = 16;

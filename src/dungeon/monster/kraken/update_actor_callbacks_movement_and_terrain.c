@@ -84,8 +84,8 @@ void update_kraken_motion_and_facing(ActorRecord *body, ObjectPosition *position
         if (update_callback != NULL) {
             update_callback(body, position, sprite, body);
         }
-        ((s32 (**)(void *, void *, void *, void *)) & kraken_action_handlers)
-        [body->action_id](body, position, sprite, body);
+        ((s32(**)(void *, void *, void *, void *)) & kraken_action_handlers)
+            [body->action_id](body, position, sprite, body);
         if (previous_turn_updates != body->creature.pending_turn_updates) {
             try_move_actor_to_valid_position(body, position, sprite, body);
         }
@@ -106,8 +106,8 @@ void update_kraken_motion_and_facing(ActorRecord *body, ObjectPosition *position
             if (body->sprite_direction != view_direction) {
                 u8 *facing_frames = sprite->frameTable;
                 set_sprite_group_frame(sprite,
-                    facing_frames[view_direction],
-                    sprite->frame_index);
+                                       facing_frames[view_direction],
+                                       sprite->frame_index);
                 body->sprite_direction = view_direction;
             }
             if (dir_sprite_flag[view_direction] != 0) {
@@ -135,8 +135,8 @@ void update_kraken_motion_and_facing(ActorRecord *body, ObjectPosition *position
                 body->height_offset.value -= height_adjustment;
                 if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                     floor_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                        actor_base->creature.ground_height - HEIGHT_STEP) -
-                        actor_base->creature.ground_height;
+                                                                 actor_base->creature.ground_height - HEIGHT_STEP) -
+                                   actor_base->creature.ground_height;
                     if (floor_offset < body->height_offset.parts.high) {
                         body->height_offset.parts.high = floor_offset;
                         body->fall_ticks = 0;
@@ -161,8 +161,8 @@ void update_kraken_motion_and_facing(ActorRecord *body, ObjectPosition *position
                 body->height_offset.value -= height_adjustment;
                 if (!(body->action_state_flags & ACTION_NO_GRAVITY)) {
                     floor_offset = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                        actor_base->creature.ground_height - HEIGHT_STEP) -
-                        actor_base->creature.ground_height;
+                                                                 actor_base->creature.ground_height - HEIGHT_STEP) -
+                                   actor_base->creature.ground_height;
                     if (floor_offset < body->height_offset.parts.high) {
                         body->height_offset.parts.high = floor_offset;
                         body->fall_ticks = 0;
@@ -178,16 +178,15 @@ void update_kraken_motion_and_facing(ActorRecord *body, ObjectPosition *position
         if (actor_flags & ACTOR_REFRESH_GROUND) {
             actor_base->creature.state_flags = actor_flags & ~ACTOR_REFRESH_GROUND;
             tile_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
-                tile_center(sprite->tile_y),
-                actor_base->creature.ground_height - HEIGHT_STEP);
+                                                        tile_center(sprite->tile_y),
+                                                        actor_base->creature.ground_height - HEIGHT_STEP);
             if (tile_height < TERRAIN_NO_FLOOR) {
                 body->height_offset.parts.high += actor_base->creature.ground_height - tile_height;
                 actor_base->creature.ground_height = tile_height;
             }
         }
         position->z.w.i = body->tail.scratch.kraken.height_offset.w.i +
-            (actor_base->creature.ground_height + body->height_offset.parts.high);
+                          (actor_base->creature.ground_height + body->height_offset.parts.high);
         sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
     }
-
 }

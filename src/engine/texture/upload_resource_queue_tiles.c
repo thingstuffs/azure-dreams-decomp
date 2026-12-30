@@ -14,7 +14,9 @@ static SpriteBundle *runtime_texture_resource_handle = NULL;
 SpriteBundle **load_and_publish_texture_resource_pair(int resource_id) {
     queue_entity_resource_descriptor_pair(&resource_queue_input_buffer, &resource_queue_image_buffer, resource_id);
     drain_cd_command_queue();
-    runtime_texture_resource_handle = upload_image_tiles(&resource_queue_input_buffer, QUEUE_OTHER_PAGE_OFFSET, CLUT_ID(0, 484), SPRITE_DEFAULT_PAGE_OFFSET, &resource_queue_image_buffer);
+    runtime_texture_resource_handle =
+        upload_image_tiles(&resource_queue_input_buffer, QUEUE_OTHER_PAGE_OFFSET, CLUT_ID(0, 484),
+                           SPRITE_DEFAULT_PAGE_OFFSET, &resource_queue_image_buffer);
     return &runtime_texture_resource_handle;
 }
 
@@ -26,7 +28,9 @@ SpriteBundle **queue_cd_resource(s32 id) {
 
 /* Uploads image tiles from the fixed resource buffers and publishes the texture handle. */
 void upload_resource_queue_tiles(u32 unused_state) {
-    runtime_texture_resource_handle = upload_image_tiles(&resource_queue_input_buffer, QUEUE_OTHER_PAGE_OFFSET, CLUT_ID(0, 484), SPRITE_DEFAULT_PAGE_OFFSET, &resource_queue_image_buffer);
+    runtime_texture_resource_handle =
+        upload_image_tiles(&resource_queue_input_buffer, QUEUE_OTHER_PAGE_OFFSET, CLUT_ID(0, 484),
+                           SPRITE_DEFAULT_PAGE_OFFSET, &resource_queue_image_buffer);
 }
 
 /* Relocates sprite metadata, patches texture and palette IDs, and publishes the fixed resource buffer. */

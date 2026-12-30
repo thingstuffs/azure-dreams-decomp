@@ -36,7 +36,7 @@ s32 begin_familiar_restoration_effects(void) {
         if (familiar != NULL) {
             sprite = NODE_HEADER(familiar)->sprite;
             create_familiar_restoration_effect(sprite->tile_x, sprite->tile_y,
-                          familiar->creature.ground_height);
+                                               familiar->creature.ground_height);
         }
     }
 
@@ -47,7 +47,7 @@ struct DroppedObjectMotionBody;
 /* Uses the recovery circle item: starts the circle that restores familiars. A monster eats it instead, and thrown it
  * attacks. */
 s32 use_item_to_restore_familiars(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *thrown) {
+                                  struct DroppedObjectMotionBody *thrown) {
     SpriteFrameState *target_data;
 
     if (action_type == ITEM_ACTION_THROW_HIT) {
@@ -67,8 +67,9 @@ s32 use_item_to_restore_familiars(ActorRecord *target, DungeonItemEntry *item, s
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     } else {
         target_data = NODE_HEADER(target)->sprite;
-        if (create_five_point_effect(target_data->tile_x, target_data->tile_y,
-            target->creature.ground_height, full_recovery_circle_sprite_sources, 0x2800, 0x802020, begin_familiar_restoration_effects) == NULL) {
+        if (create_five_point_effect(target_data->tile_x, target_data->tile_y, target->creature.ground_height,
+                                     full_recovery_circle_sprite_sources, 0x2800, 0x802020,
+                                     begin_familiar_restoration_effects) == NULL) {
             return 0;
         }
         display_formatted_context_message(full_recovery_circle_message);
@@ -79,7 +80,8 @@ s32 use_item_to_restore_familiars(ActorRecord *target, DungeonItemEntry *item, s
 
 /* Grows the sprite, then restores both of the player's familiars (attack, defense, statuses, HP, MP), circles
  * particles around it and fades out. */
-void update_familiar_restoration_effect(FamiliarRestorationBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_familiar_restoration_effect(FamiliarRestorationBody *body, ObjectPosition *position,
+                                        SpriteFrameState *sprite) {
     s32 object_index;
     s32 step_index;
     s16 mode = body->phase;
@@ -132,8 +134,8 @@ void update_familiar_restoration_effect(FamiliarRestorationBody *body, ObjectPos
             grow_angle = body->orbit_angle + 0x100;
             body->orbit_angle = grow_angle;
             create_orbiting_color_particle(position->x.w.i, position->y.w.i, position->z.w.i, grow_angle,
-                          body->particle_height, body->angle_delta, 0x802020,
-                          body->orbit_radius_shift);
+                                           body->particle_height, body->angle_delta, 0x802020,
+                                           body->orbit_radius_shift);
         }
         body->ticks_left--;
         if (body->ticks_left > 0)
@@ -151,8 +153,8 @@ void update_familiar_restoration_effect(FamiliarRestorationBody *body, ObjectPos
             fade_angle = body->orbit_angle + 0x100;
             body->orbit_angle = fade_angle;
             create_orbiting_color_particle(position->x.w.i, position->y.w.i, position->z.w.i, fade_angle,
-                          body->particle_height, body->angle_delta, 0x802020,
-                          body->orbit_radius_shift);
+                                           body->particle_height, body->angle_delta, 0x802020,
+                                           body->orbit_radius_shift);
         }
         body->ticks_left--;
         if (body->ticks_left > 0)

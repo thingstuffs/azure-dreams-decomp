@@ -24,6 +24,6 @@ void init_shaded_line_sprite_templates(void) {
         template->data.texture.width = 252;
         template->data.texture.height = CUE_TEXT_ROWS;
         record_index++;
-        template++;
+        template ++;
     }
 }

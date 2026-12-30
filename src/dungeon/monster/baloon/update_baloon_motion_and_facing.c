@@ -117,8 +117,8 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *positio
             actor->height_offset.value -= saved_bob_offset;
             if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 landing_delta = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                                      actor_alias->creature.ground_height - HEIGHT_STEP) -
-                        actor_alias->creature.ground_height;
+                                                              actor_alias->creature.ground_height - HEIGHT_STEP) -
+                                actor_alias->creature.ground_height;
                 if (landing_delta < actor->height_offset.parts.high) {
                     actor->height_offset.parts.high = landing_delta;
                     actor->fall_ticks = 0;
@@ -173,8 +173,8 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *positio
             actor->height_offset.value -= bob_offset;
             if (!(actor->action_state_flags & ACTION_NO_GRAVITY)) {
                 ground_delta = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                                      actor_alias->creature.ground_height - HEIGHT_STEP) -
-                        actor_alias->creature.ground_height;
+                                                             actor_alias->creature.ground_height - HEIGHT_STEP) -
+                               actor_alias->creature.ground_height;
                 if (ground_delta < actor->height_offset.parts.high) {
                     actor->height_offset.parts.high = ground_delta;
                     actor->fall_ticks = 0;
@@ -217,7 +217,7 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *positio
     if (actor_flags & ACTOR_REFRESH_GROUND) {
         actor_alias->creature.state_flags = actor_flags & ~ACTOR_REFRESH_GROUND;
         ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-            actor_alias->creature.ground_height - HEIGHT_STEP);
+                                                      actor_alias->creature.ground_height - HEIGHT_STEP);
         if (ground_height < TERRAIN_NO_FLOOR) {
             actor->height_offset.parts.high += actor_alias->creature.ground_height - ground_height;
             actor_alias->creature.ground_height = ground_height;

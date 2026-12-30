@@ -9,7 +9,7 @@
 /* Copy the display defaults into the gauge's block and vector. Clear draw commands and start the gauge closed at
  * (-108, -16) with draw order 4. */
 void init_selection_menu_root_blocks(struct MenuSelectionBody *owner, MenuDisplayNode *gauge,
-                       MenuDisplayBlock *block, StorageVector *vector) {
+                                     MenuDisplayBlock *block, StorageVector *vector) {
     MenuDisplayBlock *primary_defaults = &display_block_defaults;
     DisplayPositionWords *secondary_defaults = &display_vector_defaults;
     s32 *default_rotation;

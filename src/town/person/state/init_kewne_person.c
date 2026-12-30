@@ -13,6 +13,6 @@
 void init_kewne_person(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     actor->shared_animation = 1;
     sprite->animation_resource = loaded_town_sprite_bundle_slots[0];
-    register_object_slot_with_tables(actor, TOWN_PERSON_KEWNE, town_slot_2_state_handlers, town_slot_2_indexed_handlers, town_slot_2_animation_tables,
-                  town_slot_2_descriptor);
+    register_object_slot_with_tables(actor, TOWN_PERSON_KEWNE, town_slot_2_state_handlers, town_slot_2_indexed_handlers,
+                                     town_slot_2_animation_tables, town_slot_2_descriptor);
 }

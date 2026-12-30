@@ -11,7 +11,8 @@
 #include "dungeon/item.h"
 
 /* Starts Tyrant's rage once no activity is pending, and shows its message. */
-void begin_tyrant_go_wild(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_tyrant_go_wild(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                          ActorRecord *actor) {
     s32 tile_mask;
     void *msg;
     void *msg_actor;

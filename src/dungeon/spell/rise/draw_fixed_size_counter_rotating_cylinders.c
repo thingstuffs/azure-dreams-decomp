@@ -4,7 +4,8 @@
 #include "dungeon/effect/orbit_burst_spell.h"
 
 /* Draw concentric cylinders of radii 32 and 24, with the inner one turning twice as fast in the opposite direction. */
-s32 draw_fixed_size_counter_rotating_cylinders(OrbitBurstSpell *spell, ObjectPosition *center, SpriteFrameState *sprite) {
+s32 draw_fixed_size_counter_rotating_cylinders(OrbitBurstSpell *spell, ObjectPosition *center,
+                                               SpriteFrameState *sprite) {
     s32 height = 320;
     u16 spell_age;
 

@@ -179,8 +179,9 @@ void update_familiar_formation_menu(Objects *menu, ObjectPosition *position, Spr
         /* fallthrough */
     case SELECTION_MENU_INPUT:
         if (selection_blink_timer[0] == 0) {
-            input_facing = resolve_player_input_facing((sprite->angle_z >> DIRECTION_SHIFT) & DIRECTION_MASK,
-                &dungeon_player_actor->actor.action_work.player.input_flags, NULL);
+            input_facing =
+                resolve_player_input_facing((sprite->angle_z >> DIRECTION_SHIFT) & DIRECTION_MASK,
+                                            &dungeon_player_actor->actor.action_work.player.input_flags, NULL);
             if (input_facing != NO_INPUT_ANGLE && (game_work->controller.pressed & PAD_DIRECTIONS)) {
                 input_facing >>= DIRECTION_SHIFT;
                 direction = input_facing & DIRECTION_MASK;
@@ -192,10 +193,11 @@ void update_familiar_formation_menu(Objects *menu, ObjectPosition *position, Spr
                     x += dir_step_x[direction];
                     y += dir_step_y[direction];
                 }
-                if (menu->extra[menu->selected_slot == MENU_ACTOR_R2_FAMILIAR ? MENU_ACTOR_L2_FAMILIAR :
-                                MENU_ACTOR_R2_FAMILIAR] != NULL) {
-                    other_sprite = menu->extra[menu->selected_slot == MENU_ACTOR_R2_FAMILIAR ? MENU_ACTOR_L2_FAMILIAR :
-                                        MENU_ACTOR_R2_FAMILIAR]->sprite;
+                if (menu->extra[menu->selected_slot == MENU_ACTOR_R2_FAMILIAR ? MENU_ACTOR_L2_FAMILIAR
+                                                                              : MENU_ACTOR_R2_FAMILIAR] != NULL) {
+                    other_sprite = menu->extra[menu->selected_slot == MENU_ACTOR_R2_FAMILIAR ? MENU_ACTOR_L2_FAMILIAR
+                                                                                             : MENU_ACTOR_R2_FAMILIAR]
+                                       ->sprite;
                     if (x == other_sprite->tile_x && y == other_sprite->tile_y) {
                         x += dir_step_x[direction];
                         y += dir_step_y[direction];
@@ -213,22 +215,26 @@ void update_familiar_formation_menu(Objects *menu, ObjectPosition *position, Spr
                 selected_slot = menu->selected_slot;
                 preview_sprite = menu->extra[selected_slot]->sprite;
                 familiar = player->tail.player.familiars[selected_slot];
-                direction = get_rounded_facing_and_rounding_flag(FORMATION_CENTER_COORD, FORMATION_CENTER_COORD, preview_sprite->tile_x, preview_sprite->tile_y, &y);
+                direction = get_rounded_facing_and_rounding_flag(FORMATION_CENTER_COORD, FORMATION_CENTER_COORD,
+                                                                 preview_sprite->tile_x, preview_sprite->tile_y, &y);
                 approach_direction = (direction >> DIRECTION_SHIFT) & DIRECTION_MASK;
                 if (((approach_direction - DIRECTION_QUARTER_TURN) & DIRECTION_MASK) !=
                     GAME_STATE->familiar_direction[menu->selected_slot]) {
                     approach_direction = (approach_direction - DIRECTION_QUARTER_TURN) & DIRECTION_MASK;
                     GAME_STATE->familiar_direction[menu->selected_slot] = approach_direction;
                     familiar->creature.approach_direction = approach_direction;
-                    append_packed_action_record(&dungeon_player_actor->actor, LOG_ACTION_FAMILIAR_FORMATION, menu->selected_slot, approach_direction);
-                    if (GAME_STATE->familiar_direction[menu->selected_slot == MENU_ACTOR_R2_FAMILIAR ?
-                                                       MENU_ACTOR_L2_FAMILIAR : MENU_ACTOR_R2_FAMILIAR] ==
+                    append_packed_action_record(&dungeon_player_actor->actor, LOG_ACTION_FAMILIAR_FORMATION,
+                                                menu->selected_slot, approach_direction);
+                    if (GAME_STATE->familiar_direction[menu->selected_slot == MENU_ACTOR_R2_FAMILIAR
+                                                           ? MENU_ACTOR_L2_FAMILIAR
+                                                           : MENU_ACTOR_R2_FAMILIAR] ==
                         GAME_STATE->familiar_direction[menu->selected_slot]) {
-                        GAME_STATE->familiar_direction[menu->selected_slot == MENU_ACTOR_R2_FAMILIAR ?
-                                                       MENU_ACTOR_L2_FAMILIAR : MENU_ACTOR_R2_FAMILIAR]++;
-                        GAME_STATE->familiar_direction[menu->selected_slot == MENU_ACTOR_R2_FAMILIAR ?
-                                                       MENU_ACTOR_L2_FAMILIAR :
-                                                           MENU_ACTOR_R2_FAMILIAR] &= DIRECTION_MASK;
+                        GAME_STATE->familiar_direction[menu->selected_slot == MENU_ACTOR_R2_FAMILIAR
+                                                           ? MENU_ACTOR_L2_FAMILIAR
+                                                           : MENU_ACTOR_R2_FAMILIAR]++;
+                        GAME_STATE->familiar_direction[menu->selected_slot == MENU_ACTOR_R2_FAMILIAR
+                                                           ? MENU_ACTOR_L2_FAMILIAR
+                                                           : MENU_ACTOR_R2_FAMILIAR] &= DIRECTION_MASK;
                     }
                 }
                 if (last_frame_ticks != 0) {
@@ -308,7 +314,8 @@ void update_familiar_formation_menu(Objects *menu, ObjectPosition *position, Spr
 }
 
 /* Fades a directional actor sprite in and out with the selection menu while updating its facing animation. */
-void update_directional_object_fade(DirectionalPreview *preview_arg, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_directional_object_fade(DirectionalPreview *preview_arg, ObjectPosition *position,
+                                    SpriteFrameState *sprite) {
     DirectionalPreview *preview;
     u16 update_count;
     s32 fade_ticks;
@@ -346,7 +353,8 @@ void update_directional_object_fade(DirectionalPreview *preview_arg, ObjectPosit
         preview->fade_ticks--;
         if (preview->fade_ticks <= 0) {
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x40;
-            preview->fade_ticks = 0; preview->phase++;
+            preview->fade_ticks = 0;
+            preview->phase++;
         }
                         /* fall through */
     case PREVIEW_FADE_HOLD:
@@ -376,8 +384,8 @@ void update_directional_object_fade(DirectionalPreview *preview_arg, ObjectPosit
     if (preview->direction != direction) {
         preview->direction = direction;
         frames = sprite->frameTable;
-        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(sprite, frames[direction],
-                      sprite->frame_index, 2);
+        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(
+            sprite, frames[direction], sprite->frame_index, 2);
     }
     step_actor_animation(sprite, 2);
     if (dir_sprite_flag[direction] != 0) {
@@ -390,7 +398,8 @@ void update_directional_object_fade(DirectionalPreview *preview_arg, ObjectPosit
 
 /* Fades a familiar preview in and out and moves it, runs the familiar's own update at the menu's angle, and tints it
  * at half strength if unselected. */
-void update_preview_monster_fade(SelectionPreview *preview_arg, ObjectPosition *position_arg, SpriteFrameState *sprite_arg) {
+void update_preview_monster_fade(SelectionPreview *preview_arg, ObjectPosition *position_arg,
+                                 SpriteFrameState *sprite_arg) {
     s16 move_ticks;
     s32 start_y;
     s32 facing;
@@ -475,10 +484,10 @@ void update_preview_monster_fade(SelectionPreview *preview_arg, ObjectPosition *
     move_ticks = preview_alias->move_ticks;
     if (move_ticks != 0) {
         position->x.v += ((((sprite->tile_x - FORMATION_CENTER_COORD) << TILE_SHIFT) - position->x.w.i) << 16) /
-            move_ticks;
+                         move_ticks;
         position->y.v +=
             ((((sprite->tile_y - FORMATION_CENTER_COORD) << TILE_SHIFT) - position->y.w.i) << 16) /
-                preview_alias->move_ticks;
+            preview_alias->move_ticks;
         preview_alias->move_ticks--;
         if (preview_alias->move_ticks <= 0) {
             preview_alias->move_ticks = 0;
@@ -658,7 +667,8 @@ void update_selection_menu_controller(SelectionController *controller) {
             species = MONSTER_KEWNE_FIRST_VISIT;
         }
 
-        factory = load_monster_code_module(species, find_or_retain_sprite_resource_slot(species, MONSTER_SLOT_FAMILIAR), MONSTER_MODULE_WAIT);
+        factory = load_monster_code_module(species, find_or_retain_sprite_resource_slot(species, MONSTER_SLOT_FAMILIAR),
+                                           MONSTER_MODULE_WAIT);
         drain_cd_command_queue();
         preview_actor = factory(MONSTER_SPAWN_FAMILIAR, 0, 0, source->creature.ground_height);
         if (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_FIRST_VISIT && species == MONSTER_KEWNE_FIRST_VISIT) {
@@ -749,7 +759,8 @@ void update_selection_menu_shade(MenuFadeRect *effect, ObjectPosition *position)
         light_frames = effect->frames_left;
         if (light_frames != 0) {
             light_color = effect->color.c.b;
-            effect->color.c.r = effect->color.c.g = effect->color.c.b = (light_color + ((0x60 - light_color) / light_frames));
+            effect->color.c.r = effect->color.c.g = effect->color.c.b =
+                (light_color + ((0x60 - light_color) / light_frames));
         }
         effect->frames_left--;
         if (effect->frames_left > 0) {
@@ -842,33 +853,47 @@ s32 draw_three_by_three_terrain_grid(Objects *formation_menu, ObjectPosition *po
     prim = game_work->draw_buffer->packetCursor;
     scratch->vertices[0].packed.xy = 0;
     scratch->vertices[0].packed.z = 0;
-    scratch->depth_base = RotTransPers(&scratch->vertices[0].vector, &scratch->projected_origin, &scratch->depth_cue, &scratch->gte_flag) - 39;
+    scratch->depth_base = RotTransPers(&scratch->vertices[0].vector, &scratch->projected_origin, &scratch->depth_cue,
+                                       &scratch->gte_flag) -
+                          39;
     for (row = 0, cell_index = 0; row < FORMATION_GRID_SIDE; row++) {
         cell_x = -96;
         for (col = 0; col < FORMATION_GRID_SIDE; col++, cell_index++) {
             if (menu_mesh_cells[cell_index].face_list_index != 0) {
                 for (face = geometry->cell_faces[menu_mesh_cells[cell_index].face_list_index];; face++) {
                     /* BYTES: x and y are stored as one word; two member stores, or one to the word member, change the code. */
-                    *(s32 *)&scratch->vertices[0].vector.vx = (u16)(vertices[face->vertex_indices[0]].xy.parts.x + cell_x) | ((cell_y + vertices[face->vertex_indices[0]].xy.parts.y) << 16);
-                    xy1 = (u16)(vertices[face->vertex_indices[1]].xy.parts.x + cell_x) | ((cell_y + vertices[face->vertex_indices[1]].xy.parts.y) << 16);
-                    xy2 = (u16)(vertices[face->vertex_indices[2]].xy.parts.x + cell_x) | ((cell_y + vertices[face->vertex_indices[2]].xy.parts.y) << 16);
-                    xy3 = (u16)(vertices[face->vertex_indices[3]].xy.parts.x + cell_x) | ((cell_y + vertices[face->vertex_indices[3]].xy.parts.y) << 16);
-                    scratch->vertices[0].packed.z = vertices[face->vertex_indices[0]].z - menu_mesh_cells[cell_index].bias;
+                    *(s32 *)&scratch->vertices[0].vector.vx =
+                        (u16)(vertices[face->vertex_indices[0]].xy.parts.x + cell_x) |
+                        ((cell_y + vertices[face->vertex_indices[0]].xy.parts.y) << 16);
+                    xy1 = (u16)(vertices[face->vertex_indices[1]].xy.parts.x + cell_x) |
+                          ((cell_y + vertices[face->vertex_indices[1]].xy.parts.y) << 16);
+                    xy2 = (u16)(vertices[face->vertex_indices[2]].xy.parts.x + cell_x) |
+                          ((cell_y + vertices[face->vertex_indices[2]].xy.parts.y) << 16);
+                    xy3 = (u16)(vertices[face->vertex_indices[3]].xy.parts.x + cell_x) |
+                          ((cell_y + vertices[face->vertex_indices[3]].xy.parts.y) << 16);
+                    scratch->vertices[0].packed.z =
+                        vertices[face->vertex_indices[0]].z - menu_mesh_cells[cell_index].bias;
                     /* BYTES: x and y are stored as one word; two member stores, or one to the word member, change the code. */
                     *(s32 *)&scratch->vertices[1].vector.vx = xy1;
-                    scratch->vertices[1].packed.z = vertices[face->vertex_indices[1]].z - menu_mesh_cells[cell_index].bias;
+                    scratch->vertices[1].packed.z =
+                        vertices[face->vertex_indices[1]].z - menu_mesh_cells[cell_index].bias;
                     /* BYTES: x and y are stored as one word; two member stores, or one to the word member, change the code. */
                     *(s32 *)&scratch->vertices[2].vector.vx = xy2;
-                    scratch->vertices[2].packed.z = vertices[face->vertex_indices[2]].z - menu_mesh_cells[cell_index].bias;
+                    scratch->vertices[2].packed.z =
+                        vertices[face->vertex_indices[2]].z - menu_mesh_cells[cell_index].bias;
                     /* BYTES: x and y are stored as one word; two member stores, or one to the word member, change the code. */
                     *(s32 *)&scratch->vertices[3].vector.vx = xy3;
-                    scratch->vertices[3].packed.z = vertices[face->vertex_indices[3]].z - menu_mesh_cells[cell_index].bias;
-                    scratch->facing = RotAverageNclip4(&scratch->vertices[0].vector, &scratch->vertices[1].vector, &scratch->vertices[2].vector, &scratch->vertices[3].vector,
-                        &prim->xy0, &prim->xy1, &prim->xy2, &prim->xy3, &scratch->depth_cue, &scratch->depth, &scratch->gte_flag);
+                    scratch->vertices[3].packed.z =
+                        vertices[face->vertex_indices[3]].z - menu_mesh_cells[cell_index].bias;
+                    scratch->facing = RotAverageNclip4(&scratch->vertices[0].vector, &scratch->vertices[1].vector,
+                                                       &scratch->vertices[2].vector, &scratch->vertices[3].vector,
+                                                       &prim->xy0, &prim->xy1, &prim->xy2, &prim->xy3,
+                                                       &scratch->depth_cue, &scratch->depth, &scratch->gte_flag);
                     if (scratch->facing > 0) {
                         scratch->depth -= scratch->depth_base;
                         if (scratch->depth > 0 && scratch->depth < GPU_ORDER_DEPTH_COUNT) {
-                            NormalColorCol(&normals[face->normal_uv2.halves.normal_index], &game_work->view.tint.parts, &prim->color.c);
+                            NormalColorCol(&normals[face->normal_uv2.halves.normal_index], &game_work->view.tint.parts,
+                                           &prim->color.c);
                             prim->uv_clut.word = face->uv_clut;
                             prim->uv_page.word = face->uv_page;
                             prim->uv2 = face->normal_uv2.halves.uv2;
@@ -910,7 +935,8 @@ s32 draw_three_by_three_terrain_grid(Objects *formation_menu, ObjectPosition *po
 
     if (formation_menu->main != NULL) {
         scratch->vertex_y_offset = 0;
-        project_sprite_commands(NODE_BODY(formation_menu->main), formation_menu->main->position, formation_menu->main->sprite, scratch->depth_base);
+        project_sprite_commands(NODE_BODY(formation_menu->main), formation_menu->main->position,
+                                formation_menu->main->sprite, scratch->depth_base);
         main_node = formation_menu->main;
         menu_mesh_cells[FORMATION_CENTER_CELL].bias = -2;
         draw_camera_facing_sprite(main_node->position, main_node->sprite, -2, scratch->depth_base);
@@ -918,8 +944,10 @@ s32 draw_three_by_three_terrain_grid(Objects *formation_menu, ObjectPosition *po
     for (i = 0; i < FORMATION_SLOT_COUNT; i++) {
         if (formation_menu->extra[i] != NULL) {
             scratch->vertex_y_offset = 0;
-            project_sprite_commands(NODE_BODY(formation_menu->extra[i]), formation_menu->extra[i]->position, formation_menu->extra[i]->sprite, scratch->depth_base);
-            draw_camera_facing_sprite(formation_menu->extra[i]->position, formation_menu->extra[i]->sprite, 0, scratch->depth_base);
+            project_sprite_commands(NODE_BODY(formation_menu->extra[i]), formation_menu->extra[i]->position,
+                                    formation_menu->extra[i]->sprite, scratch->depth_base);
+            draw_camera_facing_sprite(formation_menu->extra[i]->position, formation_menu->extra[i]->sprite, 0,
+                                      scratch->depth_base);
         }
     }
     blink_node = formation_menu->sprite;

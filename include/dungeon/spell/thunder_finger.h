@@ -22,7 +22,8 @@ typedef struct TransitionParticlePayload {
     PackedResource resource;
 } TransitionParticlePayload;
 
-void fade_primitive_effect(TransitionParticlePayload *particle, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void fade_primitive_effect(TransitionParticlePayload *particle, ObjectPosition *unused_position,
+                           SpriteFrameState *sprite);
 void update_thunder_finger_spell(struct PaletteTransitionSpellBody *, ObjectPosition *, SpriteFrameState *);
 extern const RectTable linked_particle_texture_rects;
 /* Sprite source of the display a free rectangle slot shows. */

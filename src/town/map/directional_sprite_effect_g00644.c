@@ -67,7 +67,8 @@ void move_directional_sprite_effect(void *object_data, ObjectPosition *position,
 }
 
 /* Waits 60 updates, plays the sprite animation to its end, selects entry 0 again and repeats. */
-void update_directional_sprite_loop(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void update_directional_sprite_loop(TownObjectRecord *object, ObjectPosition *unused_position,
+                                    SpriteFrameState *sprite) {
     switch (object->phase) {
     case 0:
         object->timer = 60;

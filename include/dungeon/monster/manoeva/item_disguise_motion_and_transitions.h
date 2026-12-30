@@ -18,6 +18,7 @@
 #include "dungeon/effect.h"
 extern ActorActionHandler actor_render_callbacks[];
 
-void begin_pending_leave_or_arrival(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_pending_leave_or_arrival(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                    ActorRecord *actor);
 
 #endif

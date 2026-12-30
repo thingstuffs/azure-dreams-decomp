@@ -6,5 +6,6 @@
 void fill_paged_menu_slots(AlternateStorageOwner *menu) {
     ItemMenuInputObject *source = menu->source;
 
-    fill_ten_paged_output_slots(&menu->parts[ITEM_PART_ICON_BASE], &source->groups[ITEM_MOVE_MENU_ITEMS], source->lists[ITEM_MOVE_MENU_ITEMS]);
+    fill_ten_paged_output_slots(&menu->parts[ITEM_PART_ICON_BASE], &source->groups[ITEM_MOVE_MENU_ITEMS],
+                                source->lists[ITEM_MOVE_MENU_ITEMS]);
 }

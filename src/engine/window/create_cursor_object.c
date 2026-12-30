@@ -14,13 +14,14 @@
 #include "engine/object.h"
 
 /* Creates a window's cursor sprite, placed by the message controller's mode. */
-void create_cursor_object(ObjectNodeHeader *task_buffer, WindowModel *model, WindowOverlayBody *window, s16 child_index, struct ScriptController *owner) {
+void create_cursor_object(ObjectNodeHeader *task_buffer, WindowModel *model, WindowOverlayBody *window, s16 child_index,
+                          struct ScriptController *owner) {
     WindowCursorBody *cursor;
     SpriteFrameState *render_data;
     ObjectNodeHeader *task;
 
     task = init_runtime_node_storage(0x11, task_buffer, SCENE_NODE_WORDS,
-                                           &window_node_list_storage.task.header.next);
+                                     &window_node_list_storage.task.header.next);
     task->update_callback = update_cursor_callback;
     register_node(task, &draw_linked_sprite_nodes);
     cursor = NODE_BODY(task);

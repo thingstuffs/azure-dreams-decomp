@@ -199,7 +199,7 @@ finish:
         coords->y.v = target[1];
         coords->z.v = target[2];
         spawn_blinking_sprite_flash(coords->x.w.i, coords->y.w.i,
-                      coords->z.w.i);
+                                    coords->z.w.i);
         NODE_HEADER(self)->flags |= NODE_REMOVE;
         global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         self->state++;
@@ -237,8 +237,8 @@ loop_top:
             (arc_height << 7);
 
         created = create_jittering_effect(self->last_node, start_x, start_y, start_z,
-                                coords, self->command, TRAIL_BLEND_ADD_QUARTER,
-                                self->last_position, iteration);
+                                          coords, self->command, TRAIL_BLEND_ADD_QUARTER,
+                                          self->last_position, iteration);
         if (created != NULL) {
             self->last_node = created;
             self->last_position = created->position;

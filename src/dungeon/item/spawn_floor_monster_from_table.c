@@ -86,8 +86,9 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
         }
 
         /* BYTES: The table place is kept in bytes, in a halfword; a plain index or a division by 2 gives other code. */
-        entry_offset = (mode < FLOOR_SPAWN_FIXED_BASE) ?
-                         ((generate_random_value() & FLOOR_SPAWN_INDEX_MASK) * sizeof(FloorMonsterSpawn)) : fixed_entry_offset;
+        entry_offset = (mode < FLOOR_SPAWN_FIXED_BASE)
+                           ? ((generate_random_value() & FLOOR_SPAWN_INDEX_MASK) * sizeof(FloorMonsterSpawn))
+                           : fixed_entry_offset;
         spawn_table = g_dungeon_status.monster_spawn_table;
         raw_variant = spawn_table[entry_offset / sizeof(FloorMonsterSpawn)].level;
         spawn_level = raw_variant;

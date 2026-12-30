@@ -62,7 +62,8 @@ void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute) {
             break;
 
         case IMAGE_PALETTES:
-            upload_vram_row_and_cache(base + command->header.source, cmd->args.upload.clut_id, cmd->args.upload.palette_count, (s16)cmd->args.upload.flags);
+            upload_vram_row_and_cache(base + command->header.source, cmd->args.upload.clut_id,
+                                      cmd->args.upload.palette_count, (s16)cmd->args.upload.flags);
             DrawSync(GPU_SYNC_WAIT);
             break;
 
@@ -81,7 +82,8 @@ void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute) {
             flags_or_color_count = cmd->args.upload.palette_count << PALETTE_BLOCK_SHIFT;
             color = palettes;
             color++;
-            for (index_flags_or_relocations = 1; index_flags_or_relocations < flags_or_color_count; index_flags_or_relocations++) {
+            for (index_flags_or_relocations = 1; index_flags_or_relocations < flags_or_color_count;
+                 index_flags_or_relocations++) {
                 *color++ |= PALETTE_STP_BIT;
             }
             goto masked_tile;
@@ -91,19 +93,20 @@ void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute) {
             palette_colors = palettes;
             flags_or_color_count = cmd->args.upload.palette_count;
             color = palettes;
-            for (index_flags_or_relocations = 0; index_flags_or_relocations < flags_or_color_count; index_flags_or_relocations++) {
+            for (index_flags_or_relocations = 0; index_flags_or_relocations < flags_or_color_count;
+                 index_flags_or_relocations++) {
                 color++;
                 for (color_idx = 1; color_idx < PALETTE_COLORS; color_idx++, color++) {
                     *color |= PALETTE_STP_BIT;
                 }
             }
 
-    masked_tile:
+masked_tile:
             flags_or_color_count = cmd->args.upload.flags;
             clut_id = cmd->args.upload.clut_id;
             palette_count = cmd->args.upload.palette_count;
             flags_or_color_count |= PALETTES_NOT_KEPT;
-    convert_flags:
+convert_flags:
             index_flags_or_relocations = flags_or_color_count << 16;
 
             upload_vram_row_and_cache(palette_colors, clut_id, palette_count, index_flags_or_relocations >> 16);
@@ -116,7 +119,7 @@ void run_cd_image_commands(CdReadCommand *read, u8 *load_done, s32 execute) {
 
         case IMAGE_COPY:
             memcpy(command->args.copy.destination, base + command->header.source,
-                command->args.copy.size);
+                   command->args.copy.size);
             break;
 
         case IMAGE_RELOCATE:

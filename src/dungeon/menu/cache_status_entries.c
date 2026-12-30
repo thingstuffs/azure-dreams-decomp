@@ -11,7 +11,7 @@
 #define CACHED_STATUS_TEMPLATE_COUNT 4
 #define CACHED_STATUS_ICON_COUNT 2
 
-const u8 menu_opening_icon_order[4] = {5, 3};
+const u8 menu_opening_icon_order[4] = { 5, 3 };
 
 SpritePartCommand *cached_opening_status_template_by_type[CACHED_STATUS_TEMPLATE_COUNT] = {
     &cached_opening_status_templates[0],

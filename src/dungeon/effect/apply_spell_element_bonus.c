@@ -19,31 +19,25 @@ void apply_spell_element_bonus(s16 spell_id, ActorRecord *unused_target, ActorRe
     DungeonItemEntry *noabrid_weapon;
 
     switch ((s16)get_weapon_spell_id(spell_id)) {
-    case SPELL_BREATH:
-    {
+    case SPELL_BREATH: {
         s32 attack_bonus =
-            actor->creature.attack_power * current_spell_effect_variant / (current_spell_effect_variant
-            + 1);
+            actor->creature.attack_power * current_spell_effect_variant / (current_spell_effect_variant + 1);
         actor->creature.property_flags |=
             ACTOR_ELEMENT_FIRE;
         actor->creature.attack_power += attack_bonus;
         return;
     }
-    case SPELL_NEABREATH:
-    {
+    case SPELL_NEABREATH: {
         s32 attack_bonus =
-            actor->creature.attack_power * current_spell_effect_variant / (current_spell_effect_variant
-            + 1);
+            actor->creature.attack_power * current_spell_effect_variant / (current_spell_effect_variant + 1);
         actor->creature.property_flags |=
             ACTOR_ELEMENT_WATER;
         actor->creature.attack_power += attack_bonus;
         return;
     }
-    case SPELL_NOABREATH:
-    {
+    case SPELL_NOABREATH: {
         s32 attack_bonus =
-            actor->creature.attack_power * current_spell_effect_variant / (current_spell_effect_variant
-            + 1);
+            actor->creature.attack_power * current_spell_effect_variant / (current_spell_effect_variant + 1);
         actor->creature.property_flags |=
             ACTOR_ELEMENT_WIND;
         actor->creature.attack_power += attack_bonus;
@@ -55,11 +49,12 @@ void apply_spell_element_bonus(s16 spell_id, ActorRecord *unused_target, ActorRe
         if (brid_weapon->kind == ITEM_KIND_WAND) {
             if (brid_weapon->subtype == (ITEM_SCARLET_WAND)) {
                 actor->creature.attack_power += actor->creature.attack_power * current_spell_effect_variant * 2 /
-                    (current_spell_effect_variant + 1);
+                                                (current_spell_effect_variant + 1);
                 return;
             }
-            actor->creature.attack_power += actor->creature.attack_power * (current_spell_effect_variant
-                + (current_spell_effect_variant >> 1)) / (current_spell_effect_variant + 1);
+            actor->creature.attack_power += actor->creature.attack_power *
+                                            (current_spell_effect_variant + (current_spell_effect_variant >> 1)) /
+                                            (current_spell_effect_variant + 1);
             return;
         }
         bonus_base = actor->creature.attack_power - ((get_clamped_attack_bonus(actor) << 16) >> 15);
@@ -67,9 +62,9 @@ void apply_spell_element_bonus(s16 spell_id, ActorRecord *unused_target, ActorRe
             bonus_base = 0;
         }
         if (actor->creature.weapon->subtype == ITEM_FIRE_SWORD) {
-            actor->creature.attack_power += (bonus_base * (current_spell_effect_variant
-                + (current_spell_effect_variant >> 1))) / (current_spell_effect_variant
-                + 1);
+            actor->creature.attack_power +=
+                (bonus_base * (current_spell_effect_variant + (current_spell_effect_variant >> 1))) /
+                (current_spell_effect_variant + 1);
         } else {
             actor->creature.attack_power +=
                 (bonus_base * current_spell_effect_variant) / (current_spell_effect_variant + 1);
@@ -81,11 +76,12 @@ void apply_spell_element_bonus(s16 spell_id, ActorRecord *unused_target, ActorRe
         if (neabrid_weapon->kind == ITEM_KIND_WAND) {
             if (neabrid_weapon->subtype == (ITEM_STREAM_WAND)) {
                 actor->creature.attack_power += actor->creature.attack_power * current_spell_effect_variant * 2 /
-                    (current_spell_effect_variant + 1);
+                                                (current_spell_effect_variant + 1);
                 return;
             }
-            actor->creature.attack_power += actor->creature.attack_power * (current_spell_effect_variant
-                + (current_spell_effect_variant >> 1)) / (current_spell_effect_variant + 1);
+            actor->creature.attack_power += actor->creature.attack_power *
+                                            (current_spell_effect_variant + (current_spell_effect_variant >> 1)) /
+                                            (current_spell_effect_variant + 1);
             return;
         }
         bonus_base = actor->creature.attack_power - ((get_clamped_attack_bonus(actor) << 16) >> 15);
@@ -93,9 +89,9 @@ void apply_spell_element_bonus(s16 spell_id, ActorRecord *unused_target, ActorRe
             bonus_base = 0;
         }
         if (actor->creature.weapon->subtype == ITEM_BLIZZARD_SWORD) {
-            actor->creature.attack_power += (bonus_base * (current_spell_effect_variant
-                + (current_spell_effect_variant >> 1))) / (current_spell_effect_variant
-                + 1);
+            actor->creature.attack_power +=
+                (bonus_base * (current_spell_effect_variant + (current_spell_effect_variant >> 1))) /
+                (current_spell_effect_variant + 1);
         } else {
             actor->creature.attack_power +=
                 (bonus_base * current_spell_effect_variant) / (current_spell_effect_variant + 1);
@@ -107,11 +103,12 @@ void apply_spell_element_bonus(s16 spell_id, ActorRecord *unused_target, ActorRe
         if (noabrid_weapon->kind == ITEM_KIND_WAND) {
             if (noabrid_weapon->subtype == (ITEM_GULF_WAND)) {
                 actor->creature.attack_power += actor->creature.attack_power * current_spell_effect_variant * 2 /
-                    (current_spell_effect_variant + 1);
+                                                (current_spell_effect_variant + 1);
                 return;
             }
-            actor->creature.attack_power += actor->creature.attack_power * (current_spell_effect_variant
-                + (current_spell_effect_variant >> 1)) / (current_spell_effect_variant + 1);
+            actor->creature.attack_power += actor->creature.attack_power *
+                                            (current_spell_effect_variant + (current_spell_effect_variant >> 1)) /
+                                            (current_spell_effect_variant + 1);
             return;
         }
         bonus_base = actor->creature.attack_power - ((get_clamped_attack_bonus(actor) << 16) >> 15);
@@ -119,9 +116,9 @@ void apply_spell_element_bonus(s16 spell_id, ActorRecord *unused_target, ActorRe
             bonus_base = 0;
         }
         if (actor->creature.weapon->subtype == ITEM_GULFWIND_SWORD) {
-            actor->creature.attack_power += (bonus_base * (current_spell_effect_variant
-                + (current_spell_effect_variant >> 1))) / (current_spell_effect_variant
-                + 1);
+            actor->creature.attack_power +=
+                (bonus_base * (current_spell_effect_variant + (current_spell_effect_variant >> 1))) /
+                (current_spell_effect_variant + 1);
         } else {
             actor->creature.attack_power +=
                 (bonus_base * current_spell_effect_variant) / (current_spell_effect_variant + 1);

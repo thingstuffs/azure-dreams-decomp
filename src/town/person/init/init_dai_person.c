@@ -7,5 +7,7 @@
 #include "town/person/object.h"
 
 void init_dai_person(TownObjectRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
-    register_object_slot_with_tables(body, TOWN_PERSON_DAI, town_slot_35_shared_state_handlers, town_slot_35_shared_indexed_handlers, town_slot_35_shared_animation_tables, town_slot_35_shared_descriptor);
+    register_object_slot_with_tables(body, TOWN_PERSON_DAI, town_slot_35_shared_state_handlers,
+                                     town_slot_35_shared_indexed_handlers, town_slot_35_shared_animation_tables,
+                                     town_slot_35_shared_descriptor);
 }

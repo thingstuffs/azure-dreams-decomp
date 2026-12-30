@@ -13,7 +13,7 @@ void card_dev_write_selected_save(CardDevSaveDestinationScreen *screen) {
     s32 written;
 
     init_save_header_buffer(save, screen->selection,
-                  screen->mode);
+                            screen->mode);
     written = card_dev_write_save_via_temporary_path(screen->selection, save);
     state_base = NODE_HEADER(screen);
     if (written == 0) {

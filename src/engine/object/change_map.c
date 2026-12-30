@@ -71,11 +71,11 @@ void change_map(struct InputRecord *map_request) {
     }
 
     request_scene_state_with_parameters(map_request->scene_selector,
-                  position_entry->x_offset +
-                        (map_request->x_offset + position_entry->origin_x),
-                  position_entry->y_offset +
-                        (map_request->y_offset + position_entry->origin_y),
-                  0, runtime_transition_flags_alias[0] ^ TOWN_ENTRY_PLACE_MAP);
+                                        position_entry->x_offset +
+                                            (map_request->x_offset + position_entry->origin_x),
+                                        position_entry->y_offset +
+                                            (map_request->y_offset + position_entry->origin_y),
+                                        0, runtime_transition_flags_alias[0] ^ TOWN_ENTRY_PLACE_MAP);
 
     GAME_STATE->log.head.flags &= ~LOG_RESTORE;
     check_result = has_active_script_handler(&runtime_script_state);

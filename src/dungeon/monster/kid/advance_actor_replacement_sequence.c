@@ -104,8 +104,7 @@ void update_kid_replacement(ActorRecord *body, ObjectPosition *position, SpriteF
         game_work->view.tint.parts.b +=
             (target_color->b - game_work->view.tint.parts.b) / body->action_timer;
         return;
-    case ACTOR_REPLACE_CREATE_OVERLAY:
-    {
+    case ACTOR_REPLACE_CREATE_OVERLAY: {
         s16 effect_index;
         s16 ray_index;
 
@@ -127,7 +126,8 @@ void update_kid_replacement(ActorRecord *body, ObjectPosition *position, SpriteF
         if (effect_index < 0) {
             effect_index = rand() % REPLACEMENT_EFFECT_COUNT;
         }
-        select_record_entry_and_value(effect_sprite, &dungeon_resource_buffer.image_pack[kid_fade_effect_image_offsets[effect_index]], 0);
+        select_record_entry_and_value(
+            effect_sprite, &dungeon_resource_buffer.image_pack[kid_fade_effect_image_offsets[effect_index]], 0);
         sprite->flags |= SPRITE_HIDDEN;
         body->action_timer = 0;
         body->action_phase++;
@@ -154,7 +154,8 @@ void update_kid_replacement(ActorRecord *body, ObjectPosition *position, SpriteF
         if (body->action_phase != ACTOR_REPLACE_REMOVE_OLD) {
             return;
         }
-        if (create_status_linked_render_effect(position, replacement_effect_sprite_source, kid_sprite_vertex_y_offset, &monster_replacement_complete) == NULL) {
+        if (create_status_linked_render_effect(position, replacement_effect_sprite_source, kid_sprite_vertex_y_offset,
+                                               &monster_replacement_complete) == NULL) {
             return;
         }
         body->action_timer = 16;

@@ -18,7 +18,8 @@
 
 /* The random warp of an actor: it spins and rises. An actor outside the party is then removed; a party member lands
  * on its new tile. Returns 1 when a party member has landed. */
-s32 update_actor_random_warp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 update_actor_random_warp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     s32 tile_mask;
     u8 tile_x;
     u8 tile_y;
@@ -49,8 +50,8 @@ s32 update_actor_random_warp(ActorRecord *body, ObjectPosition *position, Sprite
             NODE_MARK_REMOVE(actor);
         } else {
             actor->creature.ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
-                tile_center(sprite->tile_y),
-                TERRAIN_FROM_TOP);
+                                                                          tile_center(sprite->tile_y),
+                                                                          TERRAIN_FROM_TOP);
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             actor->creature.state_flags &= ~ACTOR_UNAVAILABLE;
             body->action_timer = 16;

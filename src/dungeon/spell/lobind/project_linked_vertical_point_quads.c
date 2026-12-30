@@ -7,7 +7,8 @@
 #include "dungeon/effect.h"
 
 /* Projects two vertical points per linked node and queues a textured quad using the node's tile index. */
-s32 project_linked_vertical_point_quads(DirectionalEffectWork *current_effect, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
+s32 project_linked_vertical_point_quads(DirectionalEffectWork *current_effect, ObjectPosition *position,
+                                        struct SpriteFrameState *unused_sprite) {
     SVECTOR world_pos;
     DVECTOR screen_points[2];
     s32 projection_outputs[2]; /* the depth cue and the flag that RotTransPers returns both go to the first word,

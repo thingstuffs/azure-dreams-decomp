@@ -45,8 +45,8 @@ void update_beldo_large_motion_and_facing(ActorRecord *body, ObjectPosition *pos
     s32 signed_height;
     s32 height_offset;
 
-    if (body->tail.scratch.beldo_large.step == 0 &&
-        !(GAME_STATE->log.head.flags & LOG_PLAYBACK) && (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
+    if (body->tail.scratch.beldo_large.step == 0 && !(GAME_STATE->log.head.flags & LOG_PLAYBACK) &&
+        (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
         body->tail.scratch.beldo_large.step = 1;
         queue_pool_service_script(beldo_first_update_pool_script);
         body->creature.pending_turn_updates = 0;
@@ -124,8 +124,9 @@ void update_beldo_large_motion_and_facing(ActorRecord *body, ObjectPosition *pos
         }
         apply_actor_status_tint(actor->creature.state_flags, &sprite->color);
     } else {
-        sprite->flags = (sprite_flags & SPRITE_ANIM_PAUSED) ?
-                                (sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED))) : (sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
+        sprite->flags = (sprite_flags & SPRITE_ANIM_PAUSED)
+                            ? (sprite_flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED)))
+                            : (sprite_flags | (SPRITE_ANIM_DONE | SPRITE_ANIM_STEPPED));
     }
 
     position->x.v += position->velocity_x.v;
@@ -140,7 +141,7 @@ void update_beldo_large_motion_and_facing(ActorRecord *body, ObjectPosition *pos
 
     if (!(body->action_state_flags & ACTION_NO_LANDING) &&
         ((terrain_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                           actor->creature.ground_height - HEIGHT_STEP)),
+                                                         actor->creature.ground_height - HEIGHT_STEP)),
          terrain_height < TERRAIN_NO_FLOOR)) {
         height_offset = body->height_offset.parts.high;
         signed_height = actor->creature.ground_height;
@@ -161,7 +162,7 @@ void update_beldo_large_motion_and_facing(ActorRecord *body, ObjectPosition *pos
         if (actor_flags & ACTOR_REFRESH_GROUND) {
             actor->creature.state_flags = actor_flags & ~ACTOR_REFRESH_GROUND;
             terrain_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                                   actor->creature.ground_height - HEIGHT_STEP);
+                                                           actor->creature.ground_height - HEIGHT_STEP);
             body->height_offset.parts.high += actor->creature.ground_height - terrain_height;
             actor->creature.ground_height = terrain_height;
         }
@@ -170,7 +171,7 @@ void update_beldo_large_motion_and_facing(ActorRecord *body, ObjectPosition *pos
     }
 
     position->z.w.i = body->tail.scratch.beldo_large.shake_step +
-                              (actor->creature.ground_height +
-                               body->height_offset.parts.high);
+                      (actor->creature.ground_height +
+                       body->height_offset.parts.high);
     sprite->flags |= SPRITE_UPDATED_THIS_FRAME;
 }

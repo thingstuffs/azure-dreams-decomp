@@ -37,7 +37,8 @@ const UnalignedDirectionSteps dungeon_18f4800_offsets = { {
 } };
 
 /* Projects linked points and queues visible square particles with color scaled by each point's intensity. */
-s32 draw_actor_effect_points(ReturningParticleBody *particle, ObjectPosition *position, SpriteFrameState *unused_sprite) {
+s32 draw_actor_effect_points(ReturningParticleBody *particle, ObjectPosition *position,
+                             SpriteFrameState *unused_sprite) {
     GameWork *game_work = &g_game_work;
     GpuContext *draw_buffer =
         g_game_work.draw_buffer;
@@ -61,7 +62,7 @@ s32 draw_actor_effect_points(ReturningParticleBody *particle, ObjectPosition *po
         scratch->packet_cursor = tile_prim + 1;
 
         scratch->sort_depth = RotTransPers(&scratch->position, &tile_prim->xy,
-            &scratch->depth_cue, &scratch->gte_flag);
+                                           &scratch->depth_cue, &scratch->gte_flag);
 
         if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
             tile_prim->color.word = particle->color;
@@ -122,7 +123,8 @@ void accelerate_particle_toward_source(ReturningParticleBody *motion, ObjectPosi
 
 /* Creates a particle at an offset from the parent that accelerates back toward it, and lives for at most about an
  * eighth of initial_intensity updates. */
-void create_accelerating_return_particle(ObjectNodeHeader *parent, s32 direction, s32 color, s32 initial_intensity, s32 offset_x, s32 offset_y, s32 offset_z) {
+void create_accelerating_return_particle(ObjectNodeHeader *parent, s32 direction, s32 color, s32 initial_intensity,
+                                         s32 offset_x, s32 offset_y, s32 offset_z) {
     s16 intensity;
     ReturningParticleBody *point;
     ObjectNodeHeader *effect;
@@ -295,10 +297,11 @@ void update_loblind_spell(Actor33 *spell, ObjectPosition *position, SpriteFrameS
 
     case BLIND_SPELL_FLY:
         if (is_over_floor_gap_without_target(position->x.w.i, position->y.w.i,
-                           position->z.w.i, caster->creature.target) != 0) {
+                                             position->z.w.i, caster->creature.target) != 0) {
             goto state1_cleanup;
         }
-        angle = sprite->angle_z; sprite->angle_z += 0x300;
+        angle = sprite->angle_z;
+        sprite->angle_z += 0x300;
         if (angle < -0x300 || angle > 0xD00) {
             sprite->angle_z = angle - 0xD00;
         }
@@ -364,8 +367,7 @@ state1_cleanup:
         if (spell->timer84 < 5) {
             sprite->scale_y += 3000;
             sprite->scale_x = sprite->scale_y;
-        }
-        else if (sprite->scale_x >= 0x1001) {
+        } else if (sprite->scale_x >= 0x1001) {
             if (sprite->scale_x >= 0x2EE1) {
                 spell->step88 = 700;
             }
@@ -406,7 +408,7 @@ state1_cleanup:
             offset_y_2 = (s16)((rand() & 0x7F) - 0x40);
             offset_z_2 = (s16)((rand() & 0x7F) - 0x40);
             create_accelerating_return_particle(NODE_HEADER(spell), spell->direction, COLOR_BRIGHT_GRAY,
-                          shade_2, offset_x_2, offset_y_2, offset_z_2);
+                                                shade_2, offset_x_2, offset_y_2, offset_z_2);
         }
         return;
 
@@ -421,7 +423,7 @@ state1_cleanup:
             offset_y = (s16)((rand() & 0x7F) - 0x40);
             offset_z = (s16)((rand() & 0x7F) - 0x40);
             create_accelerating_return_particle(NODE_HEADER(spell), spell->direction, COLOR_BRIGHT_GRAY,
-                          shade, offset_x, offset_y, offset_z);
+                                                shade, offset_x, offset_y, offset_z);
         }
 
         sprite->angle_z += spell->angular_velocity;
@@ -461,22 +463,21 @@ state1_cleanup:
         }
         return;
 
-    case BLIND_SPELL_FINISH:
-        {
-            s32 old_timer;
-            old_timer = spell->timer82;
-            spell->timer82 = old_timer + 1;
-            if ((s16)(old_timer + 1) >= 21) {
-                s32 child_updated;
-                child_updated = actor_effect_particle_update_flag[0];
-                spell->timer82 = old_timer;
-                if (child_updated == 0) {
-                    g_dungeon_status.active_actor = NULL;
-                    NODE_MARK_REMOVE(spell);
-                    return;
-                }
-                actor_effect_particle_update_flag[0] = 0;
+    case BLIND_SPELL_FINISH: {
+        s32 old_timer;
+        old_timer = spell->timer82;
+        spell->timer82 = old_timer + 1;
+        if ((s16)(old_timer + 1) >= 21) {
+            s32 child_updated;
+            child_updated = actor_effect_particle_update_flag[0];
+            spell->timer82 = old_timer;
+            if (child_updated == 0) {
+                g_dungeon_status.active_actor = NULL;
+                NODE_MARK_REMOVE(spell);
+                return;
             }
+            actor_effect_particle_update_flag[0] = 0;
         }
+    }
     }
 }

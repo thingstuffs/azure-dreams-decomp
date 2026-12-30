@@ -40,7 +40,7 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
             sprite->scale_x = sprite->scale_y -= 0x140;
         }
         if (get_sprite_attachment_offset(reference_tile_object.source,
-                                                   &reference_tile_object, &offset, 0)) {
+                                         &reference_tile_object, &offset, 0)) {
             int ticks = effect->ticks;
             effect->x.v += (offset.vx + view_reference_entity.x.w.i - effect->x.w.i) << 14;
             effect->y.v += (offset.vy + view_reference_entity.y.w.i - effect->y.w.i) << 14;
@@ -68,7 +68,7 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
         }
         last_particle = 9;
         if (get_sprite_attachment_offset(reference_tile_object.source,
-                                                   &reference_tile_object, &offset, 0)) {
+                                         &reference_tile_object, &offset, 0)) {
             effect->x.v += (offset.vx + view_reference_entity.x.w.i - effect->x.w.i) << 15;
             effect->y.v += (offset.vy + view_reference_entity.y.w.i - effect->y.w.i) << 15;
             effect->z.v += (offset.vz + view_reference_entity.z.w.i - effect->z.w.i) << 15;
@@ -82,7 +82,7 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
     case ATTACHED_BURST_EMIT_UPWARD:
         last_particle = 10;
         if (get_sprite_attachment_offset(reference_tile_object.source,
-                                                   &reference_tile_object, &offset, 0)) {
+                                         &reference_tile_object, &offset, 0)) {
             effect->x.v += (offset.vx + view_reference_entity.x.w.i - effect->x.w.i) << 15;
             effect->y.v += (offset.vy + view_reference_entity.y.w.i - effect->y.w.i) << 15;
             effect->z.v += (offset.vz + view_reference_entity.z.w.i - effect->z.w.i) << 15;
@@ -130,8 +130,9 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
             child->parent = effect->parent;
             node->position->x.v = effect->x.v + (((rand() & 1023) - 511) << (shift + burst));
             node->position->y.v = effect->y.v + (((rand() & 1023) - 511) << (shift + burst));
-            node->position->z.v = effect->z.v + (((rand() & 1023) - 511)
-                                         << (effect->phase == ATTACHED_BURST_EMIT_UPWARD ? shift + 1 : shift - 1));
+            node->position->z.v =
+                effect->z.v +
+                (((rand() & 1023) - 511) << (effect->phase == ATTACHED_BURST_EMIT_UPWARD ? shift + 1 : shift - 1));
             if (effect->phase != ATTACHED_BURST_EMIT_UPWARD) {
                 node->position->velocity_z.v = 0;
             } else {

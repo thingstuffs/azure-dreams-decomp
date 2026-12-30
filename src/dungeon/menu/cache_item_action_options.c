@@ -103,8 +103,8 @@ void build_item_action_options(CachedPagedMenu *menu) {
             } else {
                 menu->entry_ids[index++] = OPTION_SELECT;
             }
-            menu->entry_ids[index++] = actor->creature.town_monster_slot >= TOWN_MONSTER_FREE_THRESHOLD ? OPTION_FREE :
-                OPTION_RETURN;
+            menu->entry_ids[index++] =
+                actor->creature.town_monster_slot >= TOWN_MONSTER_FREE_THRESHOLD ? OPTION_FREE : OPTION_RETURN;
             if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
                 menu->entry_ids[index++] = OPTION_LINE_UP;
                 if (actor->creature.state_flags & ACTOR_PLAYER_AWARE) {

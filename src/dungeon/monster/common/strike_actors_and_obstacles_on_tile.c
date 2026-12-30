@@ -40,7 +40,8 @@ void strike_actors_and_obstacles_on_tile(ActorRecord *actor, s32 target_x, s32 t
                 height = node_position->z.w.i;
                 if (((center_height + ATTACK_HEIGHT_REACH) >= height) && (low_height < height)) {
                     ActorRecord *current = actor;
-                    if (current->creature.species >= MONSTER_WALL_OF_FIRE && current->creature.species <= MONSTER_ROCK) {
+                    if (current->creature.species >= MONSTER_WALL_OF_FIRE &&
+                        current->creature.species <= MONSTER_ROCK) {
                         s16 angle;
                         SignedPair16 *offset;
 
@@ -58,18 +59,17 @@ void strike_actors_and_obstacles_on_tile(ActorRecord *actor, s32 target_x, s32 t
                         spawn_radial_particle_burst(
                             position->x.w.i + (offset->x * 32),
                             position->y.w.i +
-                                  ((offset->y << 16) >> 11),
+                                ((offset->y << 16) >> 11),
                             position->z.w.i - 32,
                             owner->creature.property_flags,
                             angle);
                     } else {
                         resolve_attack_damage_and_effects(owner, owner_sprite,
-                            owner->creature.facing, ATTACK_ADJACENT_TILE);
+                                                          owner->creature.facing, ATTACK_ADJACENT_TILE);
                     }
                 }
             }
             actor = NODE_BODY(actor->creature.next_actor_header);
         } while (actor != head);
     }
-
 }

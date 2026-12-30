@@ -42,6 +42,8 @@ typedef struct SpriteFadeCountdownBody {
 #include "dungeon/effect/sprite/shared_entries.h"
 extern SpriteSourceEntry directional_spell_launch_sprite_frames;
 void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void update_rising_damped_sprite_effect(SpriteFadeCountdownBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect, ObjectPosition *position,
+                                         SpriteFrameState *sprite);
+void update_rising_damped_sprite_effect(SpriteFadeCountdownBody *body, ObjectPosition *position,
+                                        SpriteFrameState *sprite);
 #endif

@@ -17,7 +17,8 @@ enum OrbRampLimit {
 void update_timed_value_ramp_effect(OrbChildEffect *effect) {
     s32 value_index;
 
-    pulsing_orb_part_updated = ORB_PART_UPDATED; effect->ticks--;
+    pulsing_orb_part_updated = ORB_PART_UPDATED;
+    effect->ticks--;
     effect->wave_phase += 200;
     effect->interval++;
     if (effect->interval >= 2) {

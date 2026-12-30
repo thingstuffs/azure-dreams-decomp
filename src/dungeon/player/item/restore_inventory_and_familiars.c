@@ -96,8 +96,8 @@ void restore_inventory_and_familiars(PlayerRecord *player, ActorRecord *actor, u
                         place_x = rand_x;
                         place_y = rand_y;
                     }
-                    familiar = load_monster_code_module(item->subtype, resource, MONSTER_MODULE_WAIT)(MONSTER_SPAWN_FAMILIAR, place_x, place_y,
-                                                                      actor->creature.ground_height);
+                    familiar = load_monster_code_module(item->subtype, resource, MONSTER_MODULE_WAIT)(
+                        MONSTER_SPAWN_FAMILIAR, place_x, place_y, actor->creature.ground_height);
                     player->actor.tail.player.familiars[slot] = familiar;
                     if (familiar != NULL) {
                         init_monster_from_stats(familiar, familiar->creature.species);

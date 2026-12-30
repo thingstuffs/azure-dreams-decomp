@@ -32,7 +32,7 @@ s16 try_golem_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     }
 
     target_actor = probe_directional_neighbor(actor, sprite->tile_x,
-        sprite->tile_y, actor->creature.facing);
+                                              sprite->tile_y, actor->creature.facing);
     if (check_entity_interaction_compatibility(((actor)), target_actor) == 0) {
         result = MONSTER_ATTACK_REJECTED;
         return result;

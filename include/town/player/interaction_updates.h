@@ -6,9 +6,12 @@ struct ObjectPosition;
 struct SpriteFrameState;
 struct TownObjectRecord;
 
-void update_actor_movement_and_interaction(struct TownPlayerRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void update_actor_position_and_interaction(struct TownPlayerRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_actor_movement_and_interaction(struct TownPlayerRecord *actor, struct ObjectPosition *position,
+                                           struct SpriteFrameState *sprite);
+void update_actor_position_and_interaction(struct TownPlayerRecord *actor, struct ObjectPosition *position,
+                                           struct SpriteFrameState *sprite);
 /* An action routine installed in the player body; no C definition yet. */
-void update_threshold_object_with_interaction(struct TownPlayerRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_threshold_object_with_interaction(struct TownPlayerRecord *actor, struct ObjectPosition *position,
+                                              struct SpriteFrameState *sprite);
 
 #endif

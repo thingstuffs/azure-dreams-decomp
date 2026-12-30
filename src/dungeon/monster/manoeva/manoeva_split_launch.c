@@ -21,8 +21,8 @@ s16 check_adjacent_tile_height(s16 tile_x, s16 tile_y, s32 height, s16 direction
     }
     if (!(tile_flags & (TILE_OCCUPANT_COUNT_MASK | TILE_BLOCKED | TILE_HOVER_ONLY))) {
         sample = sample_terrain_surface_height(tile_center(tile_x + dir_step_x[direction]),
-            tile_center(tile_y + dir_step_y[direction]),
-            height - HEIGHT_STEP);
+                                               tile_center(tile_y + dir_step_y[direction]),
+                                               height - HEIGHT_STEP);
         *sample_out = sample;
         if (sample < TERRAIN_NO_FLOOR) {
             return 1;
@@ -33,7 +33,8 @@ s16 check_adjacent_tile_height(s16 tile_x, s16 tile_y, s32 height, s16 direction
 
 /* Launches Manoeva's split: a copy flies to a free tile to become another Manoeva. Not if its target is the player
  * holding the Vital Sword, or at 32 monsters. */
-void launch_manoeva_split_if_allowed(ActorRecord *body, ObjectPosition *origin, SpriteFrameState *source_sprite, ActorRecord *actor) {
+void launch_manoeva_split_if_allowed(ActorRecord *body, ObjectPosition *origin, SpriteFrameState *source_sprite,
+                                     ActorRecord *actor) {
     Vec3s world_offset;
     Vec3s local_offset;
     s16 target_height;
@@ -64,17 +65,20 @@ void launch_manoeva_split_if_allowed(ActorRecord *body, ObjectPosition *origin, 
     if (g_dungeon_status.monster_count >= FLOOR_MONSTER_LIMIT) {
         return;
     }
-    if (!find_or_retain_sprite_resource_slot(actor->creature.species, MONSTER_SLOT_FLOOR) && !find_or_retain_sprite_resource_slot(actor->creature.species, MONSTER_SLOT_FAMILIAR)) {
+    if (!find_or_retain_sprite_resource_slot(actor->creature.species, MONSTER_SLOT_FLOOR) &&
+        !find_or_retain_sprite_resource_slot(actor->creature.species, MONSTER_SLOT_FAMILIAR)) {
         return;
     }
 
     direction = ((actor->creature.facing >> DIRECTION_SHIFT) + DIRECTION_HALF_TURN) & DIRECTION_MASK;
-    initial_result = check_adjacent_tile_height(source_sprite->tile_x, source_sprite->tile_y, origin->z.w.i, direction, &target_height) << 16;
+    initial_result = check_adjacent_tile_height(source_sprite->tile_x, source_sprite->tile_y, origin->z.w.i, direction,
+                                                &target_height)
+                     << 16;
     if (initial_result == 0) {
         for (trial_dir = 0; trial_dir < DIRECTION_COUNT; trial_dir++) {
             if (check_adjacent_tile_height(source_sprite->tile_x + dir_step_x[direction],
-                                   source_sprite->tile_y + dir_step_y[direction],
-                                   origin->z.w.i, trial_dir, &target_height) != 0) {
+                                           source_sprite->tile_y + dir_step_y[direction],
+                                           origin->z.w.i, trial_dir, &target_height) != 0) {
                 target_x = (u16)dir_step_x[trial_dir] + (source_sprite->tile_x + (u16)dir_step_x[direction]);
                 target_y = (u16)dir_step_y[trial_dir] + (source_sprite->tile_y + (u16)dir_step_y[direction]);
                 break;
@@ -131,5 +135,4 @@ void launch_manoeva_split_if_allowed(ActorRecord *body, ObjectPosition *origin, 
     travel_body->parent_transform_mode = transform_mode;
 
     g_dungeon_status.activity_counts.parts.pending_action_count++;
-
 }

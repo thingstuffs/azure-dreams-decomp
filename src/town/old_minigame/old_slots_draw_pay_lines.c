@@ -6,7 +6,8 @@
 #include "town/devkit/old_minigame_imports.h"
 
 /* Builds line and draw-state packets for visible list items and links them by depth. */
-s32 old_slots_draw_pay_lines(PairedIndicators *indicators, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
+s32 old_slots_draw_pay_lines(PairedIndicators *indicators, struct ObjectPosition *unused_position,
+                             struct SpriteFrameState *unused_sprite) {
     DevkitMinigameDrawBuffer **render_context;
     DevkitMinigameDrawBuffer *line_buffer;
     DevkitMinigameDrawBuffer *line_pool;
@@ -45,7 +46,8 @@ s32 old_slots_draw_pay_lines(PairedIndicators *indicators, struct ObjectPosition
             func_8006DBBC(line_packet, 1);
             start_depth = func_8006BC50(&indicators->first.vx, &line_packet->first_xy, &cue_and_flag[0], flag_out);
             depth_index = (start_depth + func_8006BC50(&indicators->second.vx, &line_packet->second_xy,
-                &cue_and_flag[0], flag_out)) >> 1;
+                                                       &cue_and_flag[0], flag_out)) >>
+                          1;
             if ((u16)depth_index < 0x200) {
                 depth_index = (s16)depth_index;
                 addPrim(&(*render_context)->buckets[depth_index], line_packet);

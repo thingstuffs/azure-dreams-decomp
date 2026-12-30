@@ -5,7 +5,8 @@
 
 /* Handle interaction input; if the action did not change and the animation is done, call
  * start_player_standing. */
-void update_player_interactions_until_anim_done(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_player_interactions_until_anim_done(TownPlayerRecord *player, ObjectPosition *position,
+                                                SpriteFrameState *sprite) {
     void *previous_action;
 
     previous_action = player->action_callback;

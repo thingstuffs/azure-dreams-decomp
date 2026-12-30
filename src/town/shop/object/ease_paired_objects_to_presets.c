@@ -18,7 +18,7 @@ void ease_paired_objects_to_presets(ItemMenuInputObject *pair_state) {
     u8 preset;
     u8 shade;
     ItemMenuDisplayLinks *links;
-    u8 (*presets)[2];
+    u8(*presets)[2];
     SpriteColor *shades;
 
     index = 0;

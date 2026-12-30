@@ -40,7 +40,8 @@ void create_beldo_item_effect(void) {
             source_pos->z.w.i;
         source_z = source_pos->z.w.i;
         object_pos->y.w.i -= 320;
-        object_pos->velocity_z.w.i = source_z; object_pos->z.w.i -= 32;
+        object_pos->velocity_z.w.i = source_z;
+        object_pos->z.w.i -= 32;
         sprite = object->sprite;
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->depth_bias = 6;

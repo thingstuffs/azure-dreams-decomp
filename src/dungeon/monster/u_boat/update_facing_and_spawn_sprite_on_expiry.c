@@ -16,7 +16,8 @@
 #include "dungeon/effect/shade_callbacks_api.h"
 
 /* Update sprite facing and animation, then spawn an effect when the countdown expires. */
-void update_facing_and_spawn_sprite_on_expiry(UBoatSpellEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_facing_and_spawn_sprite_on_expiry(UBoatSpellEffectBody *body, ObjectPosition *position,
+                                              SpriteFrameState *sprite) {
     SVECTOR delta;
     s16 facing;
     u8 *direction_frames;

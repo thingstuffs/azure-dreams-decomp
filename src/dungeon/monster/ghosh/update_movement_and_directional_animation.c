@@ -23,7 +23,7 @@
 /* Hop Ghosh to its tile center. When the action timer expires, face the player if Ghosh is an aware opponent with
  * clear sight and no confusion, then check for a trap. */
 void update_ghosh_hop_to_tile(ActorRecord *body, ObjectPosition *position,
-                                                SpriteFrameState *sprite, ActorRecord *actor) {
+                              SpriteFrameState *sprite, ActorRecord *actor) {
     u16 facing_flags;
     s32 move_ticks;
     s32 target_x;
@@ -50,10 +50,8 @@ void update_ghosh_hop_to_tile(ActorRecord *body, ObjectPosition *position,
             current_x = position->x.w.i - TILE_SIZE / 2;
             position->velocity_x.v = ((target_x - current_x) << 16) / move_ticks;
             current_y = position->y.w.i - TILE_SIZE / 2;
-            position->velocity_y.v = ((tile_origin(sprite->tile_y) - current_y)
-                << 16) / body->action_count;
-            body->action_work.height = (0 - rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES)))
-                << 10;
+            position->velocity_y.v = ((tile_origin(sprite->tile_y) - current_y) << 16) / body->action_count;
+            body->action_work.height = (0 - rsin(body->action_count * (ANGLE_HALF_TURN / HOP_FRAMES))) << 10;
         }
         body->height_offset.value += body->action_work.height;
         body->action_count--;
@@ -106,8 +104,9 @@ void update_ghosh_hop_to_tile(ActorRecord *body, ObjectPosition *position,
         } else {
             if (!(entity_flags & (ACTOR_BLIND | ACTOR_CONFUSED))) {
                 if (entity_flags & ACTOR_PLAYER_AWARE) {
-                    actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
-                        sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
+                    actor->creature.facing = get_rounded_facing_and_rounding_flag(
+                        sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y,
+                        &facing_flags);
                 }
             }
         }
@@ -117,4 +116,3 @@ void update_ghosh_hop_to_tile(ActorRecord *body, ObjectPosition *position,
         }
     }
 }
-

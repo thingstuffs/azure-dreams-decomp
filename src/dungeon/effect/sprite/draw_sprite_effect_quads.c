@@ -9,7 +9,8 @@
 #include "shared/sprite_part_command.h"
 
 /* Build visible textured quads for the matching sprite and link them into the ordering table. */
-void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *parent, SpritePartCommand *placement, SpriteQuadPacket *packet) {
+void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *parent,
+                               SpritePartCommand *placement, SpriteQuadPacket *packet) {
     SpriteQuadScratch *scratch;
     s32 index;
     BlockSpriteBody *sprite_block;
@@ -85,10 +86,10 @@ void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *unused_positi
                     placed_y = scratch->vertices[3].vy + placement->offset_y;
                     scratch->vertices[2].vy = scratch->vertices[3].vy = placed_y;
                 }
-                RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
-                    &scratch->projected_vertices[0].word, &scratch->projected_vertices[1].word, &scratch->projected_vertices[2].word, &scratch->projected_vertices[3].word,
-                    &scratch->depth_cue,
-                    &scratch->gte_flag);
+                RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2],
+                              &scratch->vertices[3], &scratch->projected_vertices[0].word,
+                              &scratch->projected_vertices[1].word, &scratch->projected_vertices[2].word,
+                              &scratch->projected_vertices[3].word, &scratch->depth_cue, &scratch->gte_flag);
                 packet->xy0.parts.x = scratch->projected_vertices[0].point.x + scratch->screen_origin.point.x;
                 packet->xy0.parts.y = scratch->projected_vertices[0].point.y + scratch->screen_origin.point.y;
                 packet->xy1.parts.x = scratch->projected_vertices[1].point.x + scratch->screen_origin.point.x;
@@ -114,8 +115,8 @@ void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *unused_positi
                     }
                     scratch->uv_v_extent <<= SPRITE_UV_COMPONENT_BITS;
                     scratch->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
-                    packet->tex0.word = (scratch->uv_v_start + scratch->uv_u_start)
-                        + ((parent->clut + part_command->clut) << 16);
+                    packet->tex0.word =
+                        (scratch->uv_v_start + scratch->uv_u_start) + ((parent->clut + part_command->clut) << 16);
                     packet->tex1.halves.uv = scratch->uv_v_start + scratch->uv_u_extent;
                     blend_mode = parent->tpage_abr;
                     if (blend_mode != 0) {
@@ -153,7 +154,7 @@ void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *unused_positi
                     packet++;
                 }
             }
-            if ((s8) part_command->flags < 0) {
+            if ((s8)part_command->flags < 0) {
                 break;
             }
             part_command++;

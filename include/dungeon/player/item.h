@@ -42,20 +42,26 @@ enum HeldItemExpiry {
 void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *position,
                                  struct SpriteFrameState *sprite);
 
-void begin_player_eating(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *unused_actor);
-ObjectNodeHeader *begin_holding_item(PlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite, struct DungeonItemEntry *item);
+void begin_player_eating(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite,
+                         ActorRecord *unused_actor);
+ObjectNodeHeader *begin_holding_item(PlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite,
+                                     struct DungeonItemEntry *item);
 void set_thrown_item_attack_and_luck(struct ActorRecord *actor, struct DungeonItemEntry *item);
 void snapshot_inventory_familiar_records(void);
-void begin_deferred_player_item_effect(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *actor);
+void begin_deferred_player_item_effect(ActorRecord *body, ObjectPosition *unused_position,
+                                       struct SpriteFrameState *unused_sprite, ActorRecord *actor);
 
 /* Sets the action to PLAYER_STATE_USE_ITEM, or to the next one (0x2D) when actor_or_null is null. */
-void begin_mode_selected_item_action(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *actor);
+void begin_mode_selected_item_action(ActorRecord *body, ObjectPosition *unused_position,
+                                     struct SpriteFrameState *unused_sprite, ActorRecord *actor);
 
-s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite, struct ActorRecord *stats_actor);
+s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite,
+                        struct ActorRecord *stats_actor);
 
 s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_selector, s16 secondary_selector);
 
-void update_item_target_selection(PlayerRecord *player, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *actor);
+void update_item_target_selection(PlayerRecord *player, ObjectPosition *unused_position,
+                                  struct SpriteFrameState *unused_sprite, ActorRecord *actor);
 
 void snapshot_inventory_and_familiars(PlayerRecord *player);
 

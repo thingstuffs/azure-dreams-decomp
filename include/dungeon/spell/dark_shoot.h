@@ -32,7 +32,8 @@ typedef struct ImpactFadeSpell {
 
 struct LitMeshFace *find_impact_surface_polygon(s32, s32, s16);
 void create_shrink_and_defeat_effect(struct ObjectNodeHeader *target, ObjectPosition *position);
-void project_visible_textured_quad(struct ImpactParticleWork *quad, struct ObjectPosition *position, struct SpriteFrameState *render_state, s16 depth_bias);
+void project_visible_textured_quad(struct ImpactParticleWork *quad, struct ObjectPosition *position,
+                                   struct SpriteFrameState *render_state, s16 depth_bias);
 /* The leading transform receives the expanded sprite entry for the owner-following effect. */
 typedef struct OwnerFollowingWork {
     MATRIX transform;
@@ -52,13 +53,14 @@ typedef struct OwnerFollowingWork {
     s32 accel_z;
 } OwnerFollowingWork;
 
-void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_source, s32 center_x, s16 center_y, s16 center_z);
+void spawn_randomized_textured_particles(struct OwnerFollowingWork *unused_source, s32 center_x, s16 center_y,
+                                         s16 center_z);
 /* Retail callers pass promoted scalar words; the callee reads their low halves. */
 ObjectNodeHeader *func_80025CE8(s16 x, s16 y, s16 z, s16 angle);
 void copy_effect_transform(MATRIX *dst, AnimEntry *src);
 void step_entry_index_clamped(SpriteFrameState *sprite, s16 *index_step, s32 min_index, s32 max_index);
 void select_mesh_entry(SpriteFrameState *sprite, s16 entry_index);
-void create_impact_particle_at_offset(struct ObjectNodeHeader *,s32,s32,s32,s16,s16,s16,s16,s16,s16);
+void create_impact_particle_at_offset(struct ObjectNodeHeader *, s32, s32, s32, s16, s16, s16, s16, s16, s16);
 void update_dark_shoot_spell(ImpactFadeSpell *effect);
 #include "engine/node/registration.h"
 extern s16 impact_effect_update_flag;
@@ -124,7 +126,8 @@ void scale_effect_by_phase(struct ScalingImpactBody *effect);
 void update_impact_particle_slow_shrink(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
 void update_shrink_and_defeat_effect(struct ScalingImpactBody *, ObjectPosition *);
 s32 draw_linked_meshes(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
-void update_rotating_ballistic_particle_and_expire(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
+void update_rotating_ballistic_particle_and_expire(ImpactParticleWork *, struct ObjectPosition *,
+                                                   struct SpriteFrameState *);
 void update_falling_area_defeat_effect(struct OwnerFollowingWork *, struct ObjectPosition *, struct SpriteFrameState *);
 void update_impact_particle_fast_shrink(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
 /* One model slot per impact link (include/dungeon/effect/screen/transform_shade_and_queue_model_quads.h). */

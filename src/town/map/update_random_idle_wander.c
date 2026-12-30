@@ -22,7 +22,8 @@ enum WanderPhase {
 };
 
 /* Updates random idle actions, bounded wandering, and sprite animation. */
-void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, s32 unused_context) {
+void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite,
+                               s32 unused_context) {
     SpriteSourceEntry *anim_script;
     s16 *x_steps;
     s16 *y_steps;

@@ -159,7 +159,9 @@ void update_baloon_teleport(ActorRecord *body, ObjectPosition *position, SpriteF
 
     case BALOON_TELEPORT_APPEAR:
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-            (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                              (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                                  ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                  : TILE_OTHER_SIDE_COUNT_MASK);
         tries_left = 0x20;
         old_x = sprite->tile_x;
         old_y = sprite->tile_y;
@@ -183,18 +185,20 @@ void update_baloon_teleport(ActorRecord *body, ObjectPosition *position, SpriteF
         position->x.w.i = tile_center(sprite->tile_x);
         position->y.w.i = tile_center(sprite->tile_y);
         appear_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-            -512);
+                                                      -512);
         appear_height -= 17;
         position->z.w.i = appear_height;
         body->height_offset.parts.high = HOVER_HEIGHT;
         body->action_work.height = 0;
         actor->creature.ground_height = -512;
         ground_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-            -512);
+                                                      -512);
         actor->creature.ground_height = ground_height;
 
         set_tile_flags_or_count_occupant(sprite->tile_x, sprite->tile_y,
-            (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                         (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                             ? TILE_PLAYER_SIDE_COUNT_MASK
+                                             : TILE_OTHER_SIDE_COUNT_MASK);
         refresh_actor_proximity_state(actor);
         spend_actor_mp(actor, MP_POINTS(16));
         body->action_callback.handler = update_baloon_turn;

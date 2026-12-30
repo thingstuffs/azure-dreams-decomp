@@ -151,7 +151,8 @@ MonsterResourceSlot *find_monster_entry_by_type_and_id(s16 entry_id, s32 entry_t
     if (entry_index < MONSTER_CACHED_SLOTS) {
         entry_type = raw_type;
         do {
-            if ((entry_type == MONSTER_SLOT_FLOOR || entry_type == MONSTER_SLOT_FAMILIAR) && entry->type != entry_type) {
+            if ((entry_type == MONSTER_SLOT_FLOOR || entry_type == MONSTER_SLOT_FAMILIAR) &&
+                entry->type != entry_type) {
                 return NULL;
             }
             if (entry->resource_id == entry_id) {

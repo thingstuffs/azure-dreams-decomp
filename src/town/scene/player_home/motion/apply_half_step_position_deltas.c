@@ -18,10 +18,10 @@ void apply_half_step_position_deltas(SignedPair16 *deltas) {
     town_scene_root->services->anyone_now_pos_get(TOWN_PERSON_PLAYER);
     first_delta = deltas->x;
     first_target = town_scene_root->position;
-    shifted_delta = (u32) first_delta << 16;
-    first_target->variables[TOWN_VAR_X] += (s32) (((s32) shifted_delta >> 16) + (shifted_delta >> 31)) >> 1;
+    shifted_delta = (u32)first_delta << 16;
+    first_target->variables[TOWN_VAR_X] += (s32)(((s32)shifted_delta >> 16) + (shifted_delta >> 31)) >> 1;
     second_delta = deltas->y;
     second_target = town_scene_root->position;
-    shifted_delta = (u32) second_delta << 16;
-    second_target->variables[TOWN_VAR_Y] += (s32) (((s32) shifted_delta >> 16) + (shifted_delta >> 31)) >> 1;
+    shifted_delta = (u32)second_delta << 16;
+    second_target->variables[TOWN_VAR_Y] += (s32)(((s32)shifted_delta >> 16) + (shifted_delta >> 31)) >> 1;
 }

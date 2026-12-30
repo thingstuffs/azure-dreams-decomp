@@ -43,7 +43,8 @@ void *teleport_familiar_near_player(ActorRecord *actor, s16 familiar_slot) {
             tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(old_x, old_y, tile_mask);
-        if (find_valid_nearby_position(NULL, reference_tile_object.tile_x, reference_tile_object.tile_y, &tile_x, &tile_y) == 0) {
+        if (find_valid_nearby_position(NULL, reference_tile_object.tile_x, reference_tile_object.tile_y, &tile_x,
+                                       &tile_y) == 0) {
             tile_x = actor_sprite->tile_x;
             source_height = actor->creature.ground_height;
             source_y = actor_sprite->tile_y;
@@ -51,11 +52,11 @@ void *teleport_familiar_near_player(ActorRecord *actor, s16 familiar_slot) {
             task_data->height = source_height;
         } else {
             target_height = sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y),
-                                          actor->creature.ground_height - HEIGHT_STEP);
+                                                          actor->creature.ground_height - HEIGHT_STEP);
             task_data->height = target_height;
             if (target_height > TERRAIN_NO_FLOOR) {
                 task_data->height = sample_terrain_surface_height(tile_center(tile_x), tile_center(tile_y),
-                                                        TERRAIN_FROM_TOP);
+                                                                  TERRAIN_FROM_TOP);
             }
         }
         actor_sprite->tile_x = tile_x;
@@ -68,7 +69,9 @@ void *teleport_familiar_near_player(ActorRecord *actor, s16 familiar_slot) {
         target_actor = task_data->target;
         task_data->tile_y = actor_sprite->tile_y;
         set_tile_flags_or_count_occupant(actor_sprite->tile_x, actor_sprite->tile_y,
-                      (target_actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                         (target_actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                             ? TILE_PLAYER_SIDE_COUNT_MASK
+                                             : TILE_OTHER_SIDE_COUNT_MASK);
     }
     return task;
 }

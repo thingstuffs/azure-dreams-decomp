@@ -20,11 +20,11 @@
 
 /* Keeps the monster down while its MP is zero, passing its turns, then sets it hovering again, clears the MP-empty
  * flag and resumes its actions. */
-void wait_hovering_monster_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void wait_hovering_monster_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                       ActorRecord *actor) {
 
     switch (body->action_phase) {
-    case ACTOR_REST_BEGIN:
-    {
+    case ACTOR_REST_BEGIN: {
         u8 *direction_anims;
 
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -37,8 +37,7 @@ void wait_hovering_monster_mp_recovery(ActorRecord *body, ObjectPosition *positi
         body->action_phase++;
         return;
     }
-    case ACTOR_REST_WAIT:
-    {
+    case ACTOR_REST_WAIT: {
         u32 entity_flags;
 
         if (actor->creature.mp != 0) {
@@ -89,7 +88,7 @@ void wait_hovering_monster_mp_recovery(ActorRecord *body, ObjectPosition *positi
         }
         if (has_pending_actor_or_turn_action(actor) != 0) {
             if (move_actor_after_in_turn_order(actor,
-                    NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                                               NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }
@@ -104,8 +103,7 @@ void wait_hovering_monster_mp_recovery(ActorRecord *body, ObjectPosition *positi
         actor->creature.state_flags |= ACTOR_HOVERING;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         body->action_phase++;
-    }
-        break;
+    } break;
     case ACTOR_REST_END:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
 

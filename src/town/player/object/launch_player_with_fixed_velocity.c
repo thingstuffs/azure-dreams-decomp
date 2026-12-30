@@ -12,7 +12,8 @@
 
 /* Launch the player with a fixed velocity and facing, to fall until update_actor_and_select_ground_handler finds the
  * ground. */
-void launch_player_with_fixed_velocity(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void launch_player_with_fixed_velocity(TownPlayerRecord *player, ObjectPosition *position,
+                                       struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(target_countdown_direction_frames, player, sprite);
     player->sub_callback = &update_actor_and_select_ground_handler;
     clear_object_velocity(position);

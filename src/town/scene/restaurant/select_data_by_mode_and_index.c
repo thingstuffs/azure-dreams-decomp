@@ -13,7 +13,8 @@ u8 *select_data_by_mode_and_index(s32 unused_0, s32 unused_1, s32 person_id) {
     u8 *result = NULL;
 
     if (person_id == TOWN_PERSON_PATTY) {
-        result = select_fallback_when_below_threshold(restaurant_patty_love_mode_response_pointers[scene_dispatch_mode_index]);
+        result = select_fallback_when_below_threshold(
+            restaurant_patty_love_mode_response_pointers[scene_dispatch_mode_index]);
         set_script_flag_bit(Ft_paty_love);
     } else if (person_id == TOWN_PERSON_PLAYER) {
         if (scene_dispatch_mode_index != 3) {
@@ -27,4 +28,3 @@ u8 *select_data_by_mode_and_index(s32 unused_0, s32 unused_1, s32 person_id) {
 
     return result;
 }
-

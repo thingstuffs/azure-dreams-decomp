@@ -11,7 +11,8 @@
 
 /* Selects the move frames, clears the slot's motion ID and velocity, and sets move_player_toward_target with a timer
  * of 10. */
-void start_player_move_to_target_height(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void start_player_move_to_target_height(TownPlayerRecord *player, ObjectPosition *position,
+                                        struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(target_move_direction_frames, player, sprite);
     object_index_slots[player->slot].motion_id = 0;
     player->timer = 10;

@@ -11,7 +11,8 @@
 
 /* During a script or pending map change, remove the current transform object if the player's action is
  * invoke_object_state_callback. */
-void remove_current_person_on_script(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+void remove_current_person_on_script(TownObjectRecord *object, ObjectPosition *unused_position,
+                                     SpriteFrameState *unused_sprite) {
     TownObjectRecord *current_object;
 
     if (is_runtime_script_or_map_change_pending() != 0) {

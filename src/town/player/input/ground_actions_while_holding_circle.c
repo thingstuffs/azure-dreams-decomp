@@ -36,7 +36,8 @@ void update_actor_ground_and_input(TownPlayerRecord *player, ObjectPosition *pos
 
 /* Runs the ground and input update; if the action stays, ends it when Circle is up, or starts the input fallback when
  * the player is not moving. */
-void update_player_until_circle_release_or_stop(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_player_until_circle_release_or_stop(TownPlayerRecord *player, ObjectPosition *position,
+                                                SpriteFrameState *sprite) {
     void *previous_action;
     GameWork *game_work = &g_game_work;
 

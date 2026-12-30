@@ -83,8 +83,7 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
         effect->state++;
         break;
 
-    case POOL_CLEAN_BRIGHTEN:
-    {
+    case POOL_CLEAN_BRIGHTEN: {
         s32 channel_max;
         s32 palette_high_bit;
 
@@ -139,8 +138,7 @@ void update_pool_cleaning_effect(EffectPhaseTimer16 *effect, ObjectPosition *mot
         }
         break;
 
-    case POOL_CLEAN_FADE_BACK:
-    {
+    case POOL_CLEAN_FADE_BACK: {
         s32 channel_max;
         s32 palette_high_bit;
 

@@ -50,4 +50,3 @@ void poison_nearby_actors(s16 center_x, s16 center_y, ActorRecord *source, s32 p
         target = NODE_BODY(target->creature.next_actor_header);
     } while (target != &dungeon_player_actor->actor);
 }
-

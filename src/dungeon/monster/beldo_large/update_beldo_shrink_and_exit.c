@@ -43,8 +43,7 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
     }
     phase = actor->action_id;
     switch (phase) {
-    case BELDO_EFFECT_SHRINK:
-    {
+    case BELDO_EFFECT_SHRINK: {
         s32 shrink_offset_z;
         beldo_actor->creature.facing = get_rounded_facing_and_rounding_flag(
             sprite->tile_x, sprite->tile_y,
@@ -65,8 +64,7 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
         }
         break;
     }
-    case BELDO_EFFECT_PARTICLES_AND_SPARKS:
-    {
+    case BELDO_EFFECT_PARTICLES_AND_SPARKS: {
         s32 burst_offset_z;
         beldo_actor->creature.facing = get_rounded_facing_and_rounding_flag(
             sprite->tile_x, sprite->tile_y,
@@ -77,7 +75,8 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
         }
         actor->action_timer++;
         if (!(actor->action_timer & 1)) {
-            create_offset_half_scale_spark(position, (rand() & 0x1F) - 0xF, (rand() & 0x1F) - 0xF, -(rand() & 0x1F) - 0xA);
+            create_offset_half_scale_spark(position, (rand() & 0x1F) - 0xF, (rand() & 0x1F) - 0xF,
+                                           -(rand() & 0x1F) - 0xA);
         }
         if (!(actor->action_timer & 7))
             play_sound_if_enabled(AUDIO_EXPLOSION);
@@ -93,7 +92,8 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
         if (!(actor->action_timer & 7))
             play_sound_if_enabled(AUDIO_EXPLOSION);
         if (!(actor->action_timer & 1)) {
-            create_offset_half_scale_spark(position, (rand() & 0x1F) - 0xF, (rand() & 0x1F) - 0xF, -(rand() & 0x1F) - 0xA);
+            create_offset_half_scale_spark(position, (rand() & 0x1F) - 0xF, (rand() & 0x1F) - 0xF,
+                                           -(rand() & 0x1F) - 0xA);
         }
         break;
     case BELDO_ENCOUNTER_TURN_AWAY:
@@ -109,7 +109,8 @@ void update_beldo_shrink_and_exit(ActorRecord *actor, ObjectPosition *position, 
         if (actor->action_timer < 14)
             break;
         actor->action_timer = 0;
-        direction_offsets = beldo_large_direction_offsets; actor->action_id++;
+        direction_offsets = beldo_large_direction_offsets;
+        actor->action_id++;
         table_angle = beldo_actor->creature.facing;
         table_index = FACING_DIRECTION(table_angle);
         position->velocity_x.v = direction_offsets[table_index * 2] * 0x30000;

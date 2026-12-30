@@ -33,13 +33,13 @@ enum CdCommandMode {
 
 u8 cd_command_mode_byte = CD_MODE_INITIAL;
 u32 *cd_read_tail_word_address = NULL;
-SlusCdResult cd_command_result = {0};
+SlusCdResult cd_command_result = { 0 };
 u8 cd_verify_read_tail = 0;
 u16 cd_read_tail_failures = 0;
 u16 cd_stream_status_latch = 0;
 s32 cd_read_sync_result = 0;
 u32 cd_last_requested_location = 0;
-CdReadCommand cd_queue_buffered_read = {0, 0};
+CdReadCommand cd_queue_buffered_read = { 0, 0 };
 
 /* Set the pointed-to flag. */
 void set_byte_one(unsigned char *flag) {
@@ -123,8 +123,7 @@ CdQueueEntry *Control_CD(s32 event_code, void *event_data, void *payload) {
     case CD_QUEUE_CALLBACK:
         return enqueue_cd_command_record(CD_QUEUE_CALLBACK, event_data, payload);
     case CdlReadN:
-    case 0xFE:
-    {
+    case 0xFE: {
         const CdReadCommand *command = event_data;
 
         cd_last_requested_location = command->location;
@@ -206,10 +205,10 @@ void service_cd_command_queue(void) {
     CdQueueEntry *queue, *command;
     int state;
     int sync_result, retries;
-    u8  status;
+    u8 status;
     int head_index;
-    u8  location[8];
-    u8  sync_status[CD_RESULT_BYTES];
+    u8 location[8];
+    u8 sync_status[CD_RESULT_BYTES];
 
 process_queue:
     driver = &cd_driver_prefix[0];
@@ -249,8 +248,7 @@ process_queue:
                 cd_command_read_index++;
                 break;
 
-            case CdlReadN:
-            {
+            case CdlReadN: {
                 CdReadCommand *read_info;
                 u32 packed_read_info, sector_count;
                 u32 *read_buffer;
@@ -269,7 +267,8 @@ process_queue:
                 if (sector_count == 0) {
                     u8 *phase = cd_command_phase;
                     cd_command_phase[0] = CD_PHASE_IDLE;
-                    CD_QUEUE_HEAD(phase)++;
+                    CD_QUEUE_HEAD(phase)
+                    ++;
                     break;
                 }
                 cd_read_tail_word_address = read_buffer + (sector_count << CD_SECTOR_WORD_SHIFT) - 1;
@@ -312,7 +311,8 @@ process_queue:
                 CD_POLL_OR_BREAK(sync_result, sync_status);
                 cd_command_status_flags[0] = CD_COMMAND_CLEAR;
                 driver->status = CD_DRIVER_STATUS_CLEAR;
-                if (CdControl(CdlSetfilter, cd_command_records[cd_command_read_index].parameters.command.parameters, CDBUF) == 0)
+                if (CdControl(CdlSetfilter, cd_command_records[cd_command_read_index].parameters.command.parameters,
+                              CDBUF) == 0)
                     break;
                 cd_command_phase[0] = CD_PHASE_IDLE;
                 cd_command_read_index++;
@@ -322,7 +322,8 @@ process_queue:
                 CD_POLL_OR_BREAK(sync_result, sync_status);
                 cd_command_status_flags[0] = CD_COMMAND_CLEAR;
                 driver->status = CD_DRIVER_STATUS_CLEAR;
-                if (CdControl(CdlSetmode, cd_command_records[cd_command_read_index].parameters.command.parameters, CDBUF) == 0)
+                if (CdControl(CdlSetmode, cd_command_records[cd_command_read_index].parameters.command.parameters,
+                              CDBUF) == 0)
                     break;
                 cd_command_phase[0] = CD_PHASE_IDLE;
                 cd_command_read_index++;
@@ -419,20 +420,19 @@ process_queue:
             u32 opcode;
             opcode = cd_command_records[cd_command_read_index].command;
             switch (opcode) {
-            case CD_QUEUE_DROPPED:
-                {
-                    u8 *phase_base_for_head;
-                    s16 idle_state;
-                    int old_head;
-                    idle_state = CD_PHASE_IDLE;
-                    cd_command_phase[0] = idle_state;
-                    phase_base_for_head = cd_command_phase;
-                    old_head = CD_QUEUE_HEAD(phase_base_for_head);
-                    cd_driver_prefix[0].status = CD_DRIVER_STATUS_CLEAR;
-                    cd_command_status_flags[0] = CD_COMMAND_CLEAR;
-                    CD_QUEUE_HEAD(phase_base_for_head) = (old_head + 1) & (CD_QUEUE_LENGTH - 1);
-                    goto process_queue;
-                }
+            case CD_QUEUE_DROPPED: {
+                u8 *phase_base_for_head;
+                s16 idle_state;
+                int old_head;
+                idle_state = CD_PHASE_IDLE;
+                cd_command_phase[0] = idle_state;
+                phase_base_for_head = cd_command_phase;
+                old_head = CD_QUEUE_HEAD(phase_base_for_head);
+                cd_driver_prefix[0].status = CD_DRIVER_STATUS_CLEAR;
+                cd_command_status_flags[0] = CD_COMMAND_CLEAR;
+                CD_QUEUE_HEAD(phase_base_for_head) = (old_head + 1) & (CD_QUEUE_LENGTH - 1);
+                goto process_queue;
+            }
 
             case CdlReadN:
                 sync_result = CdSync(CD_SYNC_POLL, CDBUF);
@@ -468,7 +468,8 @@ process_queue:
                     phase = cd_command_phase;
                     cd_command_phase[0] = CD_PHASE_IDLE;
                     cd_driver_prefix[0].status = CD_DRIVER_COMPLETE;
-                    CD_QUEUE_HEAD(phase)++;
+                    CD_QUEUE_HEAD(phase)
+                    ++;
                     cd_command_status_flags[0] |= CD_COMMAND_READ_COMPLETE;
                     cd_driver_prefix[0].read_completion_count++;
                     break;
@@ -560,7 +561,6 @@ process_queue:
                 if (status & CD_STATUS_PLAY)
                     cd_command_phase[0] = CD_PHASE_IDLE;
                 break;
-
             }
         }
     } else {

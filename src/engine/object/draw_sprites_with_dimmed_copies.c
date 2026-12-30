@@ -211,8 +211,8 @@ static __inline__ void fill_sprite_packet(SpriteQuadPacket *prim, SpriteLinkedSc
     scratch->uv_v_start <<= SPRITE_UV_COMPONENT_BITS;
 
     /* Corner 0 combines the sprite and part CLUT values. Corner 1 carries the page. */
-    prim->tex0.word = scratch->uv_v_start + scratch->uv_u_start
-                    + ((render_state->clut + record->clut) << SPRITE_CLUT_SHIFT);
+    prim->tex0.word = scratch->uv_v_start + scratch->uv_u_start +
+                      ((render_state->clut + record->clut) << SPRITE_CLUT_SHIFT);
     if (pass != ORIGINAL_PASS) {
         set_sprite_uv1_and_page(prim, scratch, render_state, record, BLEND_ADD);
     } else {

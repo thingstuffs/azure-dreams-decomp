@@ -22,6 +22,6 @@
 #include "engine/node/registration.h"
 struct ObjectNodeHeader;
 
-void update_damped_motion_and_fade_effect(DampedFadeBody *,ObjectPosition *);
+void update_damped_motion_and_fade_effect(DampedFadeBody *, ObjectPosition *);
 
 #endif

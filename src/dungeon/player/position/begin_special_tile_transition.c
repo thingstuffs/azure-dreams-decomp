@@ -18,7 +18,8 @@
 #include "shared/dungeon_floor.h"
 
 /* Begin the floor exit. Fade out at the way out, or switch modes and mark items at the second tower entrance. */
-void begin_special_tile_transition(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_special_tile_transition(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                   ActorRecord *actor) {
     s16 tile_type;
     s16 slot_index;
 

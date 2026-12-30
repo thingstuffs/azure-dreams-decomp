@@ -113,7 +113,8 @@ typedef struct HeightRestoreTask {
 void tick_height_restore_effect(HeightRestoreTask *task);
 
 /* update_orbiting_teleport_effect.c */
-void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPosition *position,
+                                     struct SpriteFrameState *sprite);
 
 extern u8 orbiting_particle_sprite_source[];
 

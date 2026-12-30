@@ -31,7 +31,8 @@ void trget_psn_ang_set(s32 object_slot, s32 angle_index) {
         if (object_index == object_data->slot) {
             if (object_index == 1) {
                 update_callback = entry->update_callback;
-                if (update_callback != update_object_position_or_cleanup && update_callback != update_person_state_and_facing_sprite) {
+                if (update_callback != update_object_position_or_cleanup &&
+                    update_callback != update_person_state_and_facing_sprite) {
                     TownPlayerRecord *player = NODE_BODY(object);
 
                     player->facing = angle;
@@ -42,7 +43,7 @@ void trget_psn_ang_set(s32 object_slot, s32 angle_index) {
             object_data->origin_heading = angle;
             object_data->heading = angle;
             set_direction_animations(object_data, entry->sprite,
-                          descriptor->entries[1]);
+                                     descriptor->entries[1]);
         }
     }
 }

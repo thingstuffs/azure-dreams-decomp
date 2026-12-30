@@ -9,8 +9,8 @@
 #include "sdk/libc.h"
 
 /* Spawn an effect at an offset from the source with randomized horizontal velocity. */
-void create_short_lived_colored_particle(ObjectNodeHeader *source, s16 effect_param, s32 launch_color, s16 offset_x, s16 offset_y, s16 offset_z,
-    s32 velocity_z) {
+void create_short_lived_colored_particle(ObjectNodeHeader *source, s16 effect_param, s32 launch_color, s16 offset_x,
+                                         s16 offset_y, s16 offset_z, s32 velocity_z) {
     SpriteFrameState *sprite;
     ColoredLinearParticleBody *effect_state;
     ObjectNodeHeader *effect;

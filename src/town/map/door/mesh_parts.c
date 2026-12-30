@@ -7,8 +7,9 @@
 #include "shared/object_node.h"/* Allocate an object and initialize its payload, display transform, and color. */
 #include "town/menu/position_callbacks_api.h"
 #include "town/menu/state_callbacks_api.h"
-struct ObjectNodeHeader *create_door_display_object(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin, s32 part_index, DoorDisplayCallback update,
-    DoorDisplayCallback initialize) {
+struct ObjectNodeHeader *create_door_display_object(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry,
+                                                    ObjectPosition *origin, s32 part_index, DoorDisplayCallback update,
+                                                    DoorDisplayCallback initialize) {
     ObjectNodeHeader *obj = alloc_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &NODE_HEADER(owner)->next);
     SpriteFrameState *mesh;
     DoorDisplayBody *payload;
@@ -38,12 +39,14 @@ struct ObjectNodeHeader *create_door_display_object(struct TownObjectRecord *own
 }
 
 /* Create objects with descending indices until allocation fails or index zero is reached. */
-s32 create_display_object_series(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin, s32 count) {
+s32 create_display_object_series(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin,
+                                 s32 count) {
     s32 index;
     index = count;
     do {
         index -= 1;
-        if (create_door_display_object(owner, spawn_entry, origin, index, &run_door_part_while_spawn_active, &init_mirrored_door_mesh_part) == NULL) {
+        if (create_door_display_object(owner, spawn_entry, origin, index, &run_door_part_while_spawn_active,
+                                       &init_mirrored_door_mesh_part) == NULL) {
             index += 1;
             break;
         }
@@ -89,7 +92,8 @@ void init_mirrored_door_mesh_part(DoorDisplayBody *door, ObjectPosition *positio
 }
 
 /* Turn the door part's mesh by the door's present opening angle, in the opposite direction for part 0. */
-void turn_door_part_by_signed_owner_heading(DoorDisplayBody *door, ObjectPosition *unused_position, struct LitMeshSprite *mesh) {
+void turn_door_part_by_signed_owner_heading(DoorDisplayBody *door, ObjectPosition *unused_position,
+                                            struct LitMeshSprite *mesh) {
     TownObjectRecord *owner = door->owner;
 
     if (door->part_index != 0) {
@@ -101,6 +105,8 @@ void turn_door_part_by_signed_owner_heading(DoorDisplayBody *door, ObjectPositio
 
 /* Creates a display object with the default update (flag_inactive_object_or_run_callback) and setup
  * (init_door_mesh_to_follow_heading). */
-struct ObjectNodeHeader *create_default_display_object(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry, ObjectPosition *origin, s32 part_index) {
-    return create_door_display_object(owner, spawn_entry, origin, part_index, flag_inactive_object_or_run_callback, init_door_mesh_to_follow_heading);
+struct ObjectNodeHeader *create_default_display_object(struct TownObjectRecord *owner, TownSpawnEntry *spawn_entry,
+                                                       ObjectPosition *origin, s32 part_index) {
+    return create_door_display_object(owner, spawn_entry, origin, part_index, flag_inactive_object_or_run_callback,
+                                      init_door_mesh_to_follow_heading);
 }

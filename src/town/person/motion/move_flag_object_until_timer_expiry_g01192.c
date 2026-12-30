@@ -1,7 +1,8 @@
 #include "town/person/motion/timed_flag_object_steps.h"
 
 /* Moves the object by fixed steps until its timer expires, then advances the state. */
-void move_flag_object_until_timer_expiry(TownObjectRecord *object, TownCf814Obj *target, struct SpriteFrameState *unused_sprite, s32 duration, s32 step_x, s32 step_y) {
+void move_flag_object_until_timer_expiry(TownObjectRecord *object, TownCf814Obj *target,
+                                         struct SpriteFrameState *unused_sprite, s32 duration, s32 step_x, s32 step_y) {
     s32 initial_dx = step_x;
     s16 sequence_step = object->sequence_step;
     s32 initial_dy = step_y;
@@ -33,17 +34,20 @@ void move_flag_object_until_timer_expiry(TownObjectRecord *object, TownCf814Obj 
 }
 
 /* Calls move_flag_object_until_timer_expiry with state, position, sprite, 32, 0, - 4. */
-void move_flag_object_toward_negative_y(TownObjectRecord *object, TownCf814Obj *position, struct SpriteFrameState *sprite) {
+void move_flag_object_toward_negative_y(TownObjectRecord *object, TownCf814Obj *position,
+                                        struct SpriteFrameState *sprite) {
     move_flag_object_until_timer_expiry(object, position, sprite, 32, 0, -4);
 }
 
 /* Count down from 16, stepping by (-4, 8) on the 15 ticks before expiry. */
-void move_flag_object_by_step_16_minus_4_plus_8(TownObjectRecord *object, TownCf814Obj *position, struct SpriteFrameState *sprite) {
+void move_flag_object_by_step_16_minus_4_plus_8(TownObjectRecord *object, TownCf814Obj *position,
+                                                struct SpriteFrameState *sprite) {
     move_flag_object_until_timer_expiry(object, position, sprite, 16, -4, 8);
 }
 
 /* Count down from 16, stepping by (8, -4) on the 15 ticks before expiry. */
-void move_flag_object_by_step_16_plus_8_minus_4(TownObjectRecord *object, TownCf814Obj *position, struct SpriteFrameState *sprite) {
+void move_flag_object_by_step_16_plus_8_minus_4(TownObjectRecord *object, TownCf814Obj *position,
+                                                struct SpriteFrameState *sprite) {
     move_flag_object_until_timer_expiry(object, position, sprite, 16, 8, -4);
 }
 
@@ -53,16 +57,19 @@ void move_flag_object_by_step_16_minus_8(TownObjectRecord *object, TownCf814Obj 
 }
 
 /* Count down from 16, stepping by (8, 4) on the 15 ticks before expiry. */
-void move_flag_object_by_step_16_plus_8_plus_4(TownObjectRecord *object, TownCf814Obj *position, struct SpriteFrameState *sprite) {
+void move_flag_object_by_step_16_plus_8_plus_4(TownObjectRecord *object, TownCf814Obj *position,
+                                               struct SpriteFrameState *sprite) {
     move_flag_object_until_timer_expiry(object, position, sprite, 16, 8, 4);
 }
 
 /* Count down from 16, stepping by (-4, -8) on the 15 ticks before expiry. */
-void move_flag_object_by_step_16_minus_4_minus_8(TownObjectRecord *object, TownCf814Obj *position, struct SpriteFrameState *sprite) {
+void move_flag_object_by_step_16_minus_4_minus_8(TownObjectRecord *object, TownCf814Obj *position,
+                                                 struct SpriteFrameState *sprite) {
     move_flag_object_until_timer_expiry(object, position, sprite, 16, -4, -8);
 }
 
 /* Update object movement with a 32-tick duration and a positive Y step of 4. */
-void move_flag_object_by_step_32_plus_y_4(TownObjectRecord *state, TownCf814Obj *object, struct SpriteFrameState *sprite) {
+void move_flag_object_by_step_32_plus_y_4(TownObjectRecord *state, TownCf814Obj *object,
+                                          struct SpriteFrameState *sprite) {
     move_flag_object_until_timer_expiry(state, object, sprite, 32, 0, 4);
 }

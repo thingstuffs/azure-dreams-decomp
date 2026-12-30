@@ -7,7 +7,7 @@
 
 /* Create a translucent line with a color at each endpoint and attach the supplied sequence and update callback. */
 void create_translucent_gradient_line(TownCollectionLineUpdate update, const SVECTOR *vectors,
-                                       const SpriteColor *colors, TownCollectionSequence *sequence) {
+                                      const SpriteColor *colors, TownCollectionSequence *sequence) {
     ObjectNodeHeader *effect;
     TownCollectionLine *line;
     s32 pair_index;

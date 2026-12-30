@@ -16,6 +16,7 @@ struct Motion;
 
 extern s32 selected_face_owner_flag_indices[];
 
-s32 dispatch_town_object_contact_actions(TownObjectRecord *object, MovingCollider *collider, ObjectPosition *position, struct SpriteFrameState *sprite);
+s32 dispatch_town_object_contact_actions(TownObjectRecord *object, MovingCollider *collider, ObjectPosition *position,
+                                         struct SpriteFrameState *sprite);
 
 #endif

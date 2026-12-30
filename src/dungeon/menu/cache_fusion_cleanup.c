@@ -49,7 +49,7 @@ ObjectNodeHeader *create_cached_fusion_menu(ObjectNodeHeader *owner, s32 index) 
                     break;
                 }
                 menu->confirmation_panel = create_menu_entry_object(preview,
-                                                                       CACHED_STATUS_PREVIEW_SLOT, 82, -116, 512);
+                                                                    CACHED_STATUS_PREVIEW_SLOT, 82, -116, 512);
                 if (menu->confirmation_panel != NULL) {
                     node->update_callback = poll_fusion_confirmation;
                     menu->indicator_node = create_fusion_indicator();

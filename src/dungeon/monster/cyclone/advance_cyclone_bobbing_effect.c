@@ -13,7 +13,8 @@ struct ObjectPosition;
 #include "dungeon/effect/camera_follow.h"
 
 /* Grow the sprite and bob it along its path for 32 ticks, then mark it for removal four ticks later. */
-void update_cyclone_bobbing_effect(CycloneBobbingMotionBody *motion, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_cyclone_bobbing_effect(CycloneBobbingMotionBody *motion, ObjectPosition *position,
+                                   SpriteFrameState *sprite) {
     s16 frame_count;
     ObjectNodeHeader *object;
 
@@ -46,5 +47,4 @@ void update_cyclone_bobbing_effect(CycloneBobbingMotionBody *motion, ObjectPosit
     if (sprite->flags & SPRITE_ANIM_DONE) {
         select_sprite_entry(sprite, 0x47, 0);
     }
-
 }

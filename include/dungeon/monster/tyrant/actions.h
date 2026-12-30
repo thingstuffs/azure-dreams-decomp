@@ -16,6 +16,7 @@ s16 try_tyrant_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
 /* up to two hops while on screen, then for 8 to 15 turns, or until its MP run out, it
  * attacks anyone, its own side too */
 #define TYRANT_STATE_GO_WILD 0x17
-void begin_tyrant_go_wild(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_tyrant_go_wild(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                          ActorRecord *actor);
 
 #endif

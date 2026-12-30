@@ -15,7 +15,8 @@ enum BlumeParticleLatch {
 /* Update effect motion, collisions, sprite growth, and timed fading.
  * BUG: the velocity is already cut to two thirds when a hit takes the step back in x or y, so a third of the step
  * stays and the sprite ends less than six units nearer the wall. */
-void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectPosition *position,
+                                     SpriteFrameState *sprite) {
     s32 move_height;
     s32 fade_height;
     s32 phase;
@@ -25,7 +26,7 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
         position->x.v += effect->velocity_x;
         effect->velocity_x = (effect->velocity_x * 2) / 3;
         if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
-            position->z.w.i) != 0) {
+                                                 position->z.w.i) != 0) {
             position->x.v -= effect->velocity_x;
             effect->velocity_x = 0;
             effect->acceleration_x = 0;
@@ -33,7 +34,7 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
         position->y.v += effect->velocity_y;
         effect->velocity_y = (effect->velocity_y * 2) / 3;
         if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
-            position->z.w.i) != 0) {
+                                                 position->z.w.i) != 0) {
             position->y.v -= effect->velocity_y;
             effect->velocity_y = 0;
             effect->acceleration_y = 0;
@@ -41,12 +42,12 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
         position->z.v += effect->velocity_z;
         effect->velocity_z += effect->acceleration_z;
         move_height = position->z.w.i;
-        if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-            position->z.w.i - 4) - 0x10) < move_height) {
+        if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4) - 0x10) <
+            move_height) {
             effect->velocity_z = 0;
             position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                position->z.w.i - 4)
-            - 17;
+                                                            position->z.w.i - 4) -
+                              17;
             position->z.w.frac = 0;
             if (effect->phase_latch == BLUME_PARTICLE_LATCH_ARMED) {
                 effect->phase_latch = BLUME_PARTICLE_LATCH_USED;
@@ -94,12 +95,12 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
         position->z.v += effect->velocity_z;
         effect->velocity_z += effect->acceleration_z;
         fade_height = position->z.w.i;
-        if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-            position->z.w.i - 4) - 0x10) < fade_height) {
+        if ((sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4) - 0x10) <
+            fade_height) {
             effect->velocity_z = 0;
             position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                position->z.w.i - 4)
-            - 17;
+                                                            position->z.w.i - 4) -
+                              17;
             position->z.w.frac = 0;
             if (effect->phase_latch == BLUME_PARTICLE_LATCH_ARMED) {
                 effect->phase_latch = phase;

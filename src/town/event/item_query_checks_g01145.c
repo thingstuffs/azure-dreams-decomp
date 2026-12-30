@@ -180,7 +180,7 @@ void increment_query_group_count_capped_at_three(s32 entry_index) {
     GameState *game = GAME_STATE;
 
     game->speaker_resource_states[entry_index].query_count++;
-    if ((u32) (game->speaker_resource_states[entry_index].query_count & 0xFF) >= ITEM_QUERY_OVERFLOW) {
+    if ((u32)(game->speaker_resource_states[entry_index].query_count & 0xFF) >= ITEM_QUERY_OVERFLOW) {
         game->speaker_resource_states[entry_index].query_count = ITEM_QUERY_CAP;
     }
 }
@@ -210,7 +210,8 @@ void *find_active_node_by_update_callback(void (*update_callback)()) {
     result = NULL;
     while (node != NULL) {
         next = node->next;
-        if ((s32)node->update_callback < 0 && !(node->flags & NODE_SKIP_CALLBACK) && node->update_callback == update_callback) {
+        if ((s32)node->update_callback < 0 && !(node->flags & NODE_SKIP_CALLBACK) &&
+            node->update_callback == update_callback) {
             return node;
         }
         node = next;
@@ -229,7 +230,7 @@ void remove_carry_item_and_retry_sound(void) {
     player = &town_player_record;
     node = NODE_HEADER(player);
     if ((get_linked_carry_item_data(player, node->position,
-                       node->sprite) != NULL) &&
+                                    node->sprite) != NULL) &&
         ((carried = player->carried_object) != NULL) &&
         (carried->item.kind == ITEM_KIND_TOWN_ITEM) && (carried->item.subtype == ITEM_MUSIC_BOX)) {
         retry_sound_sequence_when_ready();

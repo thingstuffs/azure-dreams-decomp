@@ -11,7 +11,8 @@
 
 /* Once the animation loops or ends, switch the person to the mode 13 handlers, animations and descriptor, with
  * inverted mirroring. */
-void install_flipped_actor_tables_on_anim_done(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+void install_flipped_actor_tables_on_anim_done(TownObjectRecord *object, ObjectPosition *position,
+                                               SpriteFrameState *sprite) {
     if (sprite->flags & SPRITE_ANIM_DONE) {
         set_direction_animations(object, sprite, cherrl_in_bed_animation_entries);
         object_index_slots[object->slot].motion_id = 0;

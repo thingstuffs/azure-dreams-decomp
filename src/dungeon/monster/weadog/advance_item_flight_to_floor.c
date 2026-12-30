@@ -29,7 +29,7 @@ interpolate:
             motion->travel_started++;
 
             tile_distance = abs(position->velocity_x.w.i - motion->tile_x) +
-                abs(position->velocity_y.w.i - motion->tile_y);
+                            abs(position->velocity_y.w.i - motion->tile_y);
             switch (tile_distance) {
             case 0:
                 travel_frames = 4;
@@ -53,9 +53,9 @@ interpolate:
 
         if (--motion->travel_frames != 0) {
             position->x.w.i += (position->velocity_x.w.i * TILE_SIZE + TILE_CENTER_OFFSET - position->x.w.i) /
-                motion->travel_frames;
+                               motion->travel_frames;
             position->y.w.i += (position->velocity_y.w.i * TILE_SIZE + TILE_CENTER_OFFSET - position->y.w.i) /
-                motion->travel_frames;
+                               motion->travel_frames;
             position->z.w.i += (position->velocity_z.w.i - position->z.w.i) / motion->travel_frames;
         }
         if (motion->travel_frames <= 0) {
@@ -64,7 +64,7 @@ interpolate:
             meat.amount = 0;
             meat.flags = 0;
             place_item_at_valid_floor_position(position->velocity_x.w.i, position->velocity_y.w.i,
-                          position->velocity_z.w.i, sprite->source, &meat);
+                                               position->velocity_z.w.i, sprite->source, &meat);
             motion->owner->action_data.halves.low = WEADOG_THROW_COMPLETE;
             NODE_MARK_REMOVE(motion);
             return;
@@ -79,11 +79,12 @@ fall:
         sprite->scale_x = sprite->scale_y -= 0xC8;
         fall_height = position->z.w.i;
         if (sample_terrain_surface_height(tile_origin(motion->tile_x), tile_origin(motion->tile_y),
-                          position->z.w.i - HEIGHT_STEP) - 7 <
+                                          position->z.w.i - HEIGHT_STEP) -
+                7 <
             fall_height) {
             position->z.w.i = sample_terrain_surface_height(tile_origin(motion->tile_x),
-                tile_origin(motion->tile_y),
-                position->z.w.i - HEIGHT_STEP);
+                                                            tile_origin(motion->tile_y),
+                                                            position->z.w.i - HEIGHT_STEP);
             position->z.w.frac = 0;
             motion->owner->action_data.halves.low = WEADOG_THROW_COMPLETE;
             NODE_MARK_REMOVE(motion);
@@ -102,9 +103,9 @@ fall:
         if (motion->tile_x + tile_steps[motion->direction].x == position->x.w.i / TILE_SIZE &&
             motion->tile_y + tile_steps[motion->direction].y == position->y.w.i / TILE_SIZE) {
             if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
-                position->z.w.i) != 0 ||
+                                                     position->z.w.i) != 0 ||
                 sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                                  position->z.w.i) >= TERRAIN_NO_FLOOR) {
+                                              position->z.w.i) >= TERRAIN_NO_FLOOR) {
                 position->x.v -= motion->velocity_x;
                 motion->velocity_x = 0;
                 motion->acceleration_x = 0;
@@ -121,10 +122,12 @@ fall:
         motion->velocity_z += motion->gravity;
         move_height = position->z.w.i;
         if (sample_terrain_surface_height(tile_origin(motion->tile_x), tile_origin(motion->tile_y),
-            position->z.w.i - HEIGHT_STEP) - 16 < move_height) {
+                                          position->z.w.i - HEIGHT_STEP) -
+                16 <
+            move_height) {
             position->z.w.i = sample_terrain_surface_height(tile_origin(motion->tile_x),
-                tile_origin(motion->tile_y),
-                position->z.w.i - HEIGHT_STEP);
+                                                            tile_origin(motion->tile_y),
+                                                            position->z.w.i - HEIGHT_STEP);
             position->z.w.frac = 0;
             motion->acceleration_y = 0;
             motion->velocity_y = 0;
@@ -132,9 +135,9 @@ fall:
             motion->velocity_x = 0;
             motion->phase++;
             if (find_valid_floor_item_position(motion->tile_x, motion->tile_y,
-                               position->z.w.i - 32,
-                               &position->velocity_x.w.i, &position->velocity_y.w.i,
-                               &position->velocity_z.w.i) != 0)
+                                               position->z.w.i - 32,
+                                               &position->velocity_x.w.i, &position->velocity_y.w.i,
+                                               &position->velocity_z.w.i) != 0)
                 return;
             motion->phase = WEADOG_FLIGHT_SHRINK_AND_FALL;
             motion->velocity_z = -0x80000;
@@ -142,4 +145,3 @@ fall:
         }
     }
 }
-

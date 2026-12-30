@@ -45,7 +45,8 @@ enum NoiseFlutePhase {
 
 /* Noise plays: a sprite appears at the target, or at Noise without one. After 45 ticks, or at once off screen, it
  * tries to bind the target's magic and spends 4 MP. */
-void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     SVECTOR delta;
     DepthProjectionWork projection;
     TimedActorVisualEffectBody *effect_body;
@@ -124,7 +125,7 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
             if (actor->creature.target == NULL) {
                 owner_sprite = owner->sprite;
                 if (get_sprite_attachment_offset(owner_sprite->source,
-                                                           owner_sprite, &delta, 0) != NULL) {
+                                                 owner_sprite, &delta, 0) != NULL) {
                     spawn_position->x.w.i += delta.vx;
                     spawn_position->y.w.i += delta.vy;
                     spawn_position->z.w.i += delta.vz;
@@ -133,7 +134,7 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
                 projection.position.vy = spawn_position->y.w.i;
                 projection.position.vz = spawn_position->z.w.i;
                 effect_depth = RotTransPers(&projection.position, &projection.screen_xy,
-                    &projection.depth_cue, &projection.gte_flag);
+                                            &projection.depth_cue, &projection.gte_flag);
                 coordinate = ((u16)(anchor_pos->x.w.i));
                 projection.position.vx = coordinate;
                 coordinate = ((u16)(anchor_pos->y.w.i));
@@ -141,7 +142,7 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
                 coordinate = ((u16)(anchor_pos->z.w.i));
                 projection.position.vz = coordinate;
                 anchor_depth = RotTransPers(&projection.position, &projection.screen_xy,
-                    &projection.depth_cue, &projection.gte_flag);
+                                            &projection.depth_cue, &projection.gte_flag);
                 direction_bias = view_direction_depth_biases[VIEW_DIRECTION(effect_body->direction)];
                 effect_sprite->depth_bias = effect_depth - anchor_depth - (direction_bias << 1);
                 continue;
@@ -182,8 +183,7 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
         }
         body->action_phase++;
         return;
-    case NOISE_FLUTE_FINISH:
-    {
+    case NOISE_FLUTE_FINISH: {
         ActorRecord *target = actor->creature.target;
         if (target != NULL) {
             try_apply_magic_bind_scaled(actor, target);

@@ -14,7 +14,8 @@
 
 /* Start recoil with the normal or effect damage pose, end carrying and give the player a one-in-two chance to clear
  * sleep, paralysis and confusion. */
-void begin_player_damage_reaction(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_player_damage_reaction(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                  ActorRecord *actor) {
     s32 hurt_mask;
     u8 *direction_entry;
     s32 hurt_mask_2;

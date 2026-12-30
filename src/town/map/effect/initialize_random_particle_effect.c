@@ -16,7 +16,8 @@
 #include "town/menu/window.h"
 
 /* Initialize a random effect angle and spawn its particle and textured children. */
-void init_random_particle_effect(TownObjectRecord *parent_core, ObjectPosition *position, struct SpriteFrameState *unused_sprite) {
+void init_random_particle_effect(TownObjectRecord *parent_core, ObjectPosition *position,
+                                 struct SpriteFrameState *unused_sprite) {
     s32 random_value;
     s32 angle;
     s32 child_index;

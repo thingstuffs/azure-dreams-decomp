@@ -22,21 +22,23 @@ extern u8 player_wait_frames[8];
 
 s16 has_action_input_without_modifier(void);
 
-void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite,
+                                  ActorRecord *actor);
 
 /* The turn coordinator supplies all four actor contexts; this input step only reads actor. */
 s32 update_dungeon_camera_from_pad(ActorRecord *body, ObjectPosition *unused_position,
-    SpriteFrameState *unused_sprite, ActorRecord *unused_actor);
+                                   SpriteFrameState *unused_sprite, ActorRecord *unused_actor);
 
 #include "shared/dungeon_actor_callbacks.h"
 
 void handle_sleeping_player_input(PlayerRecord *controller, ObjectPosition *motion,
-    SpriteFrameState *sprite, ActorRecord *actor);
+                                  SpriteFrameState *sprite, ActorRecord *actor);
 
 PlayerActionHandler refresh_actor_lists_and_select_controller(
     ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 
-void begin_player_familiar_fusion(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void begin_player_familiar_fusion(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
+                                  ActorRecord *actor);
 
 /* The action code (the LOG_ACTION_CODE_MASK bits) of the action log entry last played back, 0 while the player gives
  * the input. */

@@ -73,15 +73,18 @@ void init_alternate_storage_cursors(AlternateStorageOwner *record);
 struct ObjectPosition;
 struct TownObjectRecord;
 struct SpriteFrameState;
-void move_item_to_player_and_try_pickup(struct TownObjectRecord *actor, struct MovingCollider *collider, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
-void collide_until_timeout_then_retarget(struct TownObjectRecord *object, struct MovingCollider *collider, struct ObjectPosition *position, s32 sprite);
+void move_item_to_player_and_try_pickup(struct TownObjectRecord *actor, struct MovingCollider *collider,
+                                        struct ObjectPosition *motion, struct SpriteFrameState *sprite);
+void collide_until_timeout_then_retarget(struct TownObjectRecord *object, struct MovingCollider *collider,
+                                         struct ObjectPosition *position, s32 sprite);
 
 void update_item_menu_object_animation(struct ItemMenuTransition *transition);
 u8 *clear_bytes(void *data, s32 length);
 void add_item_and_store_familiar_snapshot(s32 entry_index, const struct DungeonItemEntry *item);
 void format_and_display_entity_stats(struct ActorRecord *actor, ItemMenuPart **panels);
 void init_storage_cursor(struct StorageOwner *storage);
-void init_storage_display_links(struct ItemMenuDisplayLinks *links, union MenuDisplayBlock *display, ItemMenuDisplayPosition *position);
+void init_storage_display_links(struct ItemMenuDisplayLinks *links, union MenuDisplayBlock *display,
+                                ItemMenuDisplayPosition *position);
 ItemMenuPart *link_shop_nodes_in_configured_order(struct ShopWindowWidgets *node_table);
 void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display);
 s32 set_hut_slot_target(s32 entryIndex);
@@ -95,7 +98,8 @@ void position_storage_menu_cursors(ObjectNodeHeader *node);
 struct ShopMenu;
 struct ItemMenuInputObject;
 void close_item_move_menu(struct ItemMenuInputObject *menu);
-void init_shop_window(struct ShopWindow *window, ObjectNodeHeader *owner, s32 selected_entry, s32 entry_count, s32 page, s32 last_page, DungeonItemEntry *items, s32 price_mode);
+void init_shop_window(struct ShopWindow *window, ObjectNodeHeader *owner, s32 selected_entry, s32 entry_count, s32 page,
+                      s32 last_page, DungeonItemEntry *items, s32 price_mode);
 s32 get_item_list_capacity(s32 mode);
 void close_shop(struct ShopMenu *shop);
 void fade_menu_side_indicators(struct ItemMenuObject *menu);
@@ -143,7 +147,8 @@ void remove_monster_status_object(struct ObjectNodeHeader *object);
 
 void release_storage_item_menu(struct ObjectNodeHeader *object);
 
-ObjectNodeHeader *create_item_menu_display_controller(ObjectNodeHeader *owner, s32 item_index, s32 x, s32 y, DungeonItemEntry *item);
+ObjectNodeHeader *create_item_menu_display_controller(ObjectNodeHeader *owner, s32 item_index, s32 x, s32 y,
+                                                      DungeonItemEntry *item);
 
 struct ShopFirstCallbackObject;
 s32 queue_monster_status_reload(struct ShopFirstCallbackObject *);

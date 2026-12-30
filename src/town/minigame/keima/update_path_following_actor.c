@@ -88,7 +88,7 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *position
         sprite->frameTable = directions;
         sprite->animation_resource = sprite_config;
         select_sprite_entry(sprite, path_actor_direction_frames[VIEW_DIRECTION(actor->facing)],
-            0);
+                            0);
         actor->state++;
         break;
     case KEIMA_RUNNER_SET_VIEW:

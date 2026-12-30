@@ -68,7 +68,8 @@ u8 *select_next_dialogue_line(void) {
         service_result = town_scene_root->services->get_player_homerank(0);
         if (service_result > HOME_RANK_BASE) {
             GameState *town = town_scene_root->town_state;
-            if (town->building_slots[TOWN_LOT_TEMPLE][BUILDING_SLOT_CURRENT] != TOWN_BUILDING_TEMPLE && town->building_slots[TOWN_LOT_TEMPLE][BUILDING_SLOT_PENDING] != TOWN_BUILDING_TEMPLE) {
+            if (town->building_slots[TOWN_LOT_TEMPLE][BUILDING_SLOT_CURRENT] != TOWN_BUILDING_TEMPLE &&
+                town->building_slots[TOWN_LOT_TEMPLE][BUILDING_SLOT_PENDING] != TOWN_BUILDING_TEMPLE) {
                 if (get_script_flag_mask(F_ie_otera_no_sasoi_once) == 0) {
                     set_script_flag_bit(F_ie_otera_no_sasoi_once);
                     return home_temple_first_response;

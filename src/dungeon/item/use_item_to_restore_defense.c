@@ -30,7 +30,9 @@ s32 use_item_to_restore_defense(ActorRecord *entity, DungeonItemEntry *item, s16
 
     if (!ITEM_TARGET_IS_RESUMED(entity)) {
         show_item_feeding_or_hit_message(entity, item, use_type);
-        if (feed_actor_restore_mp(entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, NULL) == 0) {
+        if (feed_actor_restore_mp(
+                entity, (species_feed_gains[entity->creature.species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, NULL) ==
+            0) {
             place_actor_item(entity, item);
             return 1;
         }

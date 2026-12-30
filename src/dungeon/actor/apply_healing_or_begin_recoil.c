@@ -8,11 +8,13 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-static void apply_actor_delta_and_cap_value(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+static void apply_actor_delta_and_cap_value(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                            ActorRecord *actor);
 
 /* Applies a pending HP gain and returns 0; otherwise starts ACTOR_STATE_RECOIL, with the given frames unless
  * paralyzed, and returns 1. */
-s32 apply_healing_or_begin_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames) {
+s32 apply_healing_or_begin_recoil(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                  u8 *direction_frames) {
     if (body->creature.hp_delta > 0) {
         apply_actor_delta_and_cap_value(body, position, sprite, body);
         return 0;
@@ -31,7 +33,8 @@ s32 apply_healing_or_begin_recoil(ActorRecord *body, ObjectPosition *position, S
 }
 
 /* Applies the actor's hp_delta to its HP, then caps HP at max_hp; the first three arguments are unused. */
-static void apply_actor_delta_and_cap_value(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+static void apply_actor_delta_and_cap_value(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                            ActorRecord *actor) {
     u8 limit;
 
     (void)body;

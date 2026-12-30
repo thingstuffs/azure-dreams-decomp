@@ -96,7 +96,6 @@ void old_wheel_update_spin(BettingWheel *wheel, ObjectPosition *position, Sprite
             wheel->target.x.v = WORLD_UNITS(864);
             wheel->target.y.v = WORLD_UNITS(864);
         }
-
     }
 
     coordinate = &wheel->previous_x;
@@ -104,7 +103,7 @@ void old_wheel_update_spin(BettingWheel *wheel, ObjectPosition *position, Sprite
     wheel->previous_y = old_wheel_player_y;
 
     bet_term = game->bet /
-        ((game->selection << 8) + 0x300);
+               ((game->selection << 8) + 0x300);
     selection_step = (3 - game->selection) << 5;
     bet_step = bet_term + 0x40;
     step = selection_step + bet_step;
@@ -198,7 +197,8 @@ void old_wheel_update_spin(BettingWheel *wheel, ObjectPosition *position, Sprite
             light_upload.rect.x = 122 + dx_angle_shift_or_index * 16;
             light_upload.rect.w = 6;
             light_phase = (wheel->phase_value >> 1) + dx_angle_shift_or_index;
-            old_minigame_LoadImage(&light_upload.rect, collection_center_image_cycle_tiles_alias + ((light_phase % WHEEL_ICON_FRAME_COUNT) << 5));
+            old_minigame_LoadImage(&light_upload.rect, collection_center_image_cycle_tiles_alias +
+                                                           ((light_phase % WHEEL_ICON_FRAME_COUNT) << 5));
         }
         if (wheel->phase_value++ >= 0xC6) {
             wheel->phase = WHEEL_SPIN_STANDS;

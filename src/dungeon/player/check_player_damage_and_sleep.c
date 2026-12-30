@@ -7,7 +7,8 @@
 #include "dungeon/actor/state_ids.h"
 
 /* Checks the player's HP change and sleep: starts the damage reaction, applies healing and starts the sleep action. */
-void check_player_damage_and_sleep(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void check_player_damage_and_sleep(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite,
+                                   ActorRecord *actor) {
     s16 hp_delta;
 
     hp_delta = actor->creature.hp_delta;

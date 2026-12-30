@@ -103,8 +103,8 @@ typedef struct CentralChildEffectState {
 ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z, s16 channels, s16 tile_flag_mode);
 
 void update_falling_fading_effect(VerticalParticleBurstBody *effect_data,
-                                    ObjectPosition *position,
-                                    SpriteFrameState *sprite);
+                                  ObjectPosition *position,
+                                  SpriteFrameState *sprite);
 
 #include "engine/scene.h"
 extern SpritePartCommand central_effect_image[];

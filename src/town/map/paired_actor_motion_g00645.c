@@ -35,7 +35,8 @@ enum ToriPhase {
 /* TownObjectRecord.tail.bird.sound_played tracks the current bird interaction. */
 #define TORI_SOUND_PLAYED 1 /* Play the bird sound once and rearm it when the interaction ends */
 
-void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, s32 unused_fourth) {
+void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite,
+                                      s32 unused_fourth) {
     s32 *sequence;
     s32 home_dx_or_ground_height;
 
@@ -164,8 +165,7 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
         }
         break;
 
-    case TORI_CLIMB_SLOWLY:
-    {
+    case TORI_CLIMB_SLOWLY: {
         s32 descent_reference_z;
         s32 floor_fixed;
         s16 floor;
@@ -230,7 +230,6 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
         unlink_scene_list_node(actor);
         unlink_node_if_registered(actor);
         NODE_MARK_REMOVE(actor);
-
     }
 
     advance_sprite_animation_and_textures(sprite);

@@ -33,8 +33,8 @@
 
 /* Gives the selected familiar key 0 and the other key 1. These keys set brightness, vertical position and depth as
  * the selection changes. */
-const u8 cached_actor_shade_keys[PARTY_CHOICE_CAPACITY][PARTY_CHOICE_CAPACITY] = {{0, 1}, {1, 0}};
-const SpriteColor cached_actor_shade_colors[2] = {{COLOR_NEUTRAL}, {0x00282828}};
+const u8 cached_actor_shade_keys[PARTY_CHOICE_CAPACITY][PARTY_CHOICE_CAPACITY] = { { 0, 1 }, { 1, 0 } };
+const SpriteColor cached_actor_shade_colors[2] = { { COLOR_NEUTRAL }, { 0x00282828 } };
 
 void shade_actor_choices(CachedActorChoice *choice) {
     s32 index;
@@ -148,7 +148,7 @@ void update_actor_choice(CachedActorChoice *choice) {
 
 s32 create_actor_choice_entries(CachedActorChoice *choice) {
     s32 index = 0;
-    const u8 (*keys)[PARTY_CHOICE_CAPACITY] = cached_actor_shade_keys;
+    const u8(*keys)[PARTY_CHOICE_CAPACITY] = cached_actor_shade_keys;
 
     while (index < PARTY_CHOICE_CAPACITY) {
         ActorRecord *actor = choice->actors[index];
@@ -157,8 +157,9 @@ s32 create_actor_choice_entries(CachedActorChoice *choice) {
             s32 key = keys[choice->selected_index][index];
             s32 offset_y = key * 12 - 92;
 
-            choice->entries[index] = create_menu_entry_object(choice->actors[index], index + 1,
-                choice->spacing * index - 92, choice->origin_y + offset_y, 512 + key * 30);
+            choice->entries[index] =
+                create_menu_entry_object(choice->actors[index], index + 1, choice->spacing * index - 92,
+                                         choice->origin_y + offset_y, 512 + key * 30);
             if (choice->entries[index] == NULL) {
                 return 0;
             }
@@ -172,7 +173,7 @@ s32 create_actor_choice_entries(CachedActorChoice *choice) {
 }
 
 ObjectNodeHeader *create_actor_choice(ObjectNodeHeader *owner, s32 actor_index, s32 mode,
-                                             s32 origin_y, s32 directional_enabled) {
+                                      s32 origin_y, s32 directional_enabled) {
     ObjectNodeHeader *node = alloc_flagged_object_node(0);
     if (node != NULL) {
         CachedActorChoice *choice = NODE_BODY(node);
@@ -272,7 +273,8 @@ void style_familiar_behavior_row(ItemMenuPart *part, ItemMenuPart *label, s32 in
     dim = -128 - fade * 2;
     position = part->position;
     position->color.c.r = position->color.c.g = position->color.c.b = dim;
-    convert_hsv_to_rgb(128, (s16)(base_saturation - saturation_loss / 8), (s16)(HSV_VALUE_MAX - fade * 4), &label->position->color);
+    convert_hsv_to_rgb(128, (s16)(base_saturation - saturation_loss / 8), (s16)(HSV_VALUE_MAX - fade * 4),
+                       &label->position->color);
 }
 
 void update_familiar_behavior_motion(CachedFamiliarBehaviorPanel *panel) {
@@ -292,8 +294,8 @@ void update_familiar_behavior_motion(CachedFamiliarBehaviorPanel *panel) {
         u32 shade = panel->highlight[row];
 
         panel->highlight[row] = row > panel->selected_index
-            ? fade_cached_menu_highlight(shade)
-            : brighten_familiar_row(shade);
+                                    ? fade_cached_menu_highlight(shade)
+                                    : brighten_familiar_row(shade);
         style_familiar_behavior_row(panel->parts[row + 7], panel->parts[row + 2],
                                     row, panel->highlight[row]);
     }
@@ -313,7 +315,8 @@ void confirm_familiar_behavior(ObjectNodeHeader *node) {
         s16 command_mode = mode;
 
         set_familiar_ai_mode(actor_index, command_mode);
-        append_packed_action_record(&dungeon_player_actor->actor, LOG_ACTION_FAMILIAR_BEHAVIOR, actor_index, command_mode);
+        append_packed_action_record(&dungeon_player_actor->actor, LOG_ACTION_FAMILIAR_BEHAVIOR, actor_index,
+                                    command_mode);
     }
 }
 
@@ -349,9 +352,9 @@ void populate_familiar_behavior_labels(CachedFamiliarBehaviorPanel *panel) {
 }
 
 void init_familiar_behavior_display(CachedFamiliarBehaviorPanel *panel,
-                                                  ItemMenuDisplayLinks *links,
-                                                  MenuDisplayBlock *display,
-                                                  ItemMenuDisplayPosition *position) {
+                                    ItemMenuDisplayLinks *links,
+                                    MenuDisplayBlock *display,
+                                    ItemMenuDisplayPosition *position) {
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
     s32 first_position_word;
 
@@ -418,7 +421,8 @@ void init_familiar_behavior_request(CachedFamiliarBehaviorPanel *panel, ObjectNo
     init_cached_compact_panel_rectangle(&panel->packets->backdrop);
 }
 
-void configure_familiar_behavior_panel(CachedFamiliarBehaviorPanel *panel, ObjectNodeHeader *owner, ActorRecord *actor) {
+void configure_familiar_behavior_panel(CachedFamiliarBehaviorPanel *panel, ObjectNodeHeader *owner,
+                                       ActorRecord *actor) {
     init_familiar_behavior_request(panel, owner, actor);
     init_familiar_behavior_display(panel, &panel->links, &panel->display, &panel->position);
     init_familiar_behavior_parts(panel);
@@ -447,8 +451,8 @@ void remove_familiar_behavior_panel(CachedFamiliarBehaviorPanel *panel) {
 }
 
 /* The reverse link builder stops at the first index equal to the part count. */
-u8 cached_familiar_behavior_draw_order[16] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0, 0};
-RECT cached_familiar_behavior_rectangle = {-60, -36, 120, 72};
+u8 cached_familiar_behavior_draw_order[16] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0, 0 };
+RECT cached_familiar_behavior_rectangle = { -60, -36, 120, 72 };
 
 void reorder_actor_choices(CachedActorChoice *choice) {
     ObjectNodeHeader *ordered[PARTY_CHOICE_CAPACITY];
@@ -458,7 +462,7 @@ void reorder_actor_choices(CachedActorChoice *choice) {
         ordered[index] = choice->entries[index];
     }
     sort_with_comparator(ordered, choice->actor_count, sizeof(ordered[0]),
-                            compare_selection_menu_entry_order);
+                         compare_selection_menu_entry_order);
     for (index = 0; index < choice->actor_count - 1; index++) {
         link_typed_list_node(ordered[index], ordered[index + 1]);
     }
@@ -512,7 +516,7 @@ void release_actor_choice(ObjectNodeHeader *node) {
 }
 
 void bind_familiar_behavior_vectors(ItemMenuPart **parts, ItemMenuDisplayPosition **banks,
-                                            ItemMenuDisplayPosition *common) {
+                                    ItemMenuDisplayPosition *common) {
     const u32 vectors_per_bank = MENU_VECTORS_PER_BANK;
     s32 index;
 

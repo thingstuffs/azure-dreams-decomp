@@ -41,7 +41,8 @@ void update_staged_motion_effect(CdCueEffectBody *effect, ObjectPosition *positi
         position->x.v = WORLD_UNITS(256);
         position->y.v = WORLD_UNITS(144);
         position->z.v = WORLD_UNITS(112);
-        effect->timer = 0; effect->state++;
+        effect->timer = 0;
+        effect->state++;
         return;
 
     case STAGED_WAIT_ENTRY:
@@ -50,7 +51,8 @@ void update_staged_motion_effect(CdCueEffectBody *effect, ObjectPosition *positi
             return;
         }
         effect->trigger = CUE_SIGNAL_CLEAR;
-        effect->timer = 0; effect->state++;
+        effect->timer = 0;
+        effect->state++;
         return;
 
     case STAGED_MOVE_OUT:

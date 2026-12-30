@@ -42,33 +42,27 @@ CommandSlot *build_positioned_text_glyphs(SpritePartTexture *glyphs, char *text,
                 text += 1;
                 space_x = x + 8;
                 x = space_x + spacing;
-            }
-            else if (char_code == '\n') {
+            } else if (char_code == '\n') {
                 text += 1;
                 x = 0;
                 y += 8;
-            }
-            else if (char_code == '\t') {
+            } else if (char_code == '\t') {
                 text += 1;
                 if (*text == 's') {
                     text += 1;
                     spacing = *text - '0';
-                }
-                else {
+                } else {
                     x += (*text - '0') * (spacing + 8);
                 }
                 text += 1;
-            }
-            else if (char_code == '\b') {
+            } else if (char_code == '\b') {
                 text = read_decimal_digit_value(text + 1, &style);
-            }
-            else if (char_code == '\f') {
+            } else if (char_code == '\f') {
                 char *next_text;
                 next_text = read_decimal_digit_value(text + 1, &x_offset);
                 x += x_offset;
                 text = next_text;
-            }
-            else {
+            } else {
                 SpritePartTexture *glyph = glyphs;
                 s8 draw_code;
                 s32 glyph_width;
@@ -89,13 +83,11 @@ CommandSlot *build_positioned_text_glyphs(SpritePartTexture *glyphs, char *text,
                 x += glyph_width + spacing;
             }
             text_byte = *text;
-        }
-        while (text_byte != 0);
+        } while (text_byte != 0);
     }
     if (glyphs != first_glyph) {
         glyphs[-1].flags |= SPRITE_PART_LAST;
-    }
-    else {
+    } else {
         first_glyph = NULL;
     }
     /* The glyphs are textured parts, one kind of the commands that a list may hold. */

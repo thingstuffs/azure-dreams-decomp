@@ -35,7 +35,7 @@ void create_jittered_landing_spark(ObjectNodeHeader *source) {
         effect->position->y.w.i = base_y + y_jitter;
         effect->position->z.w.i =
             (source->position->z.w.i -
-                  256);
+             256);
         effect_transform = effect->position;
         effect_transform->velocity_x.v = effect_transform->velocity_y.v = 0;
         effect->position->velocity_z.v = WORLD_UNITS(32);

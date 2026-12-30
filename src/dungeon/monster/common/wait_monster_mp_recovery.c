@@ -21,7 +21,8 @@
 
 /* Keeps Saber down while its MP is zero, handling pushes, lifts and turns, then gets it up and returns to its
  * behavior. */
-void wait_monster_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void wait_monster_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor) {
     s32 entity_flags;
     s32 direction;
     DungeonGlobalStatus *dungeon_status;
@@ -33,7 +34,8 @@ void wait_monster_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->frameTable = saber_sleep_direction_frames;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+                    DIRECTION_SHIFT;
         select_sprite_entry(sprite, saber_sleep_direction_frames[direction & DIRECTION_MASK], 0);
         body->action_phase++;
         return;
@@ -43,7 +45,8 @@ void wait_monster_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
             DungeonGlobalStatus *activity_status;
 
             sprite->frameTable = saber_action_direction_frames;
-            direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+                        DIRECTION_SHIFT;
             select_sprite_entry(sprite, saber_action_direction_frames[direction & DIRECTION_MASK], 0);
             activity_status = &g_dungeon_status;
             activity_status->activity_counts.parts.pending_action_count++;
@@ -76,8 +79,8 @@ void wait_monster_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
                 return;
             }
             if (has_pending_actor_or_turn_action(actor) != 0) {
-                if (move_actor_after_in_turn_order(actor,
-                        NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(
+                        actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
                 update_actor_status_and_mp(actor);
@@ -89,7 +92,8 @@ void wait_monster_mp_recovery(ActorRecord *body, ObjectPosition *position, Sprit
                 return;
             }
             sprite->frameTable = saber_action_direction_frames;
-            direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->creature.facing + ANGLE_STEP / 2) >>
+                        DIRECTION_SHIFT;
             select_sprite_entry(sprite, saber_action_direction_frames[direction & DIRECTION_MASK], 0);
             dungeon_status->activity_counts.parts.pending_action_count++;
         }

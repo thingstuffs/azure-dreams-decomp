@@ -12,7 +12,8 @@
 u8 *select_response_by_object_active_flag(SceneObjectSet *set, s32 unused, s32 person_id) {
     void *lookupResult;
 
-    lookupResult = update_entry_flags_and_get_response(town_map_object_active_response_entries, scene_dispatch_required_flags, set, person_id);
+    lookupResult = update_entry_flags_and_get_response(town_map_object_active_response_entries,
+                                                       scene_dispatch_required_flags, set, person_id);
     if (get_total_progress_state() != 0) {
         if (get_script_flag_mask(Ftt_pad34) == 0) {
             return town_object_active_pad34_clear_response;

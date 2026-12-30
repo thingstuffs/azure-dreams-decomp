@@ -37,7 +37,10 @@ typedef struct DisplayCommand {
     /* 0x01 */ u8 code;   /* GPU primitive code (0x28, 0x2C, 0x38, 0x3C, 0x48), or 0x80 plus an escape */
     /* 0x02 */ s8 x;      /* left edge, relative to the node position */
     /* 0x03 */ s8 y;      /* top edge, relative to the node position */
-    /* 0x04 */ struct { u16 tpage, clut; u8 u0, v0; } texture; /* of a textured quad (0x2C, 0x2E) */
+    /* 0x04 */ struct {
+        u16 tpage, clut;
+        u8 u0, v0;
+    } texture; /* of a textured quad (0x2C, 0x2E) */
     /* 0x0A */ u8 width;
     /* 0x0B */ u8 height;
 } DisplayCommand;

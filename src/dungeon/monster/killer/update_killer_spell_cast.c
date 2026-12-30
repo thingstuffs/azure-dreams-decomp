@@ -35,7 +35,8 @@
 
 /* Starts a targeted spell with two effect rows, keeps its child at the actor's position, and releases it
  * on completion. */
-void update_killer_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_killer_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor) {
     s16 combined_cast = SPELL_CAST_NORMAL;
     SentinelSpriteNode *afterimage = NULL;
     ActorRecord *target;
@@ -158,7 +159,7 @@ void update_killer_spell_cast(ActorRecord *body, ObjectPosition *position, Sprit
             direction = VIEW_DIRECTION(actor->creature.facing);
             select_sprite_entry(effect_sprite, animations[direction], 0);
             if (create_actor_spell_effect(actor, ability, combined_cast,
-                              &body->action_state_flags) == NULL) {
+                                          &body->action_state_flags) == NULL) {
                 return;
             }
             body->action_state_flags &= ~KILLER_AFTERIMAGE_MADE;

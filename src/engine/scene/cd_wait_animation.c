@@ -120,8 +120,9 @@ void draw_cd_wait_sprite_trail(s32 blend_step) {
         sprite_key[1] = 0;
         do {
             sprite_key[0] = scene_sprite_glyph_ids[sprite_index];
-            glyph = &build_positioned_text_glyphs(&scene_sprite_object_storage[sprite_index], sprite_key,
-                                                  GLYPH_BASE_STYLE)->part;
+            glyph =
+                &build_positioned_text_glyphs(&scene_sprite_object_storage[sprite_index], sprite_key, GLYPH_BASE_STYLE)
+                     ->part;
             glyph->offset_x = glyph->offset_y = -4;
             if (sprite_index == 0) {
                 scene_sprite_list_base = glyph;
@@ -144,9 +145,11 @@ void draw_cd_wait_sprite_trail(s32 blend_step) {
         s16 edge_y;
 
         path_index = sprite_index * 2;
-        scratch->translation.vx = scene_sprite_x_history[path_index] +
+        scratch->translation.vx =
+            scene_sprite_x_history[path_index] +
             (scene_sprite_x_history[path_index + 2] - scene_sprite_x_history[path_index]) * blend_step / 8;
-        scratch->translation.vy = scene_sprite_y_history[path_index] +
+        scratch->translation.vy =
+            scene_sprite_y_history[path_index] +
             (scene_sprite_y_history[path_index + 2] - scene_sprite_y_history[path_index]) * blend_step / 8;
         TransMatrix(&scratch->matrix_50, &scratch->translation);
         RotMatrix(&scratch->rotation.vector, &scratch->matrix_50);
@@ -200,13 +203,15 @@ void draw_cd_wait_sprite_trail(s32 blend_step) {
             packet->u1 = right_u;
         }
         if (packet->y0 > packet->y3) {
-            u8 bottom_v = packet->v3; packet->v3 += 0xFF;
+            u8 bottom_v = packet->v3;
+            packet->v3 += 0xFF;
             packet->v2 = bottom_v;
         }
         setlen(packet, GPU_POLY_FT4_LENGTH);
         packet->color.c.cd = GPU_POLY_FT4;
 
-        shade = ((rsin((scene_sprite_wave_tick << 8) + (sprite_index << 6)) >> 6) + COLOR_NEUTRAL_LEVEL) >> (blend_step / 2);
+        shade = ((rsin((scene_sprite_wave_tick << 8) + (sprite_index << 6)) >> 6) + COLOR_NEUTRAL_LEVEL) >>
+                (blend_step / 2);
         packet->color.c.r = shade;
         colour = 0;
         if (scene_sprite_red_flash_ticks == 0) {

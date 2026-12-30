@@ -34,7 +34,8 @@ typedef struct SceneFlagTestCall {
     s32 mode;
     s32 pad14;
     CdReadCommand *draft_records; /* 25, one for each draft scene */
-    void (**object_callbacks)(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite); /* town_object_callbacks */
+    void (**object_callbacks)(struct TownObjectRecord *object, struct ObjectPosition *position,
+                              struct SpriteFrameState *sprite); /* town_object_callbacks */
     ScriptNative *service_handlers;
     void **variable_addresses;
     s32 *variables;

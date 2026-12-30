@@ -23,9 +23,11 @@ void copy_entity_record(ActorRecord *dst_record, FamiliarRecord *src_record) {
     dst_record->creature.level = src_record->level;
     dst_record->creature.ai_mode = src_record->ai_mode;
     dst_record->creature.species = src_record->species;
-    dst_record->creature.property_flags = (dst_record->creature.property_flags | src_record->property_flags) & ~ACTOR_MOTION_HELD;
+    dst_record->creature.property_flags =
+        (dst_record->creature.property_flags | src_record->property_flags) & ~ACTOR_MOTION_HELD;
     dst_record->creature.experience = src_record->experience;
-    dst_record->creature.state_flags = (dst_record->creature.state_flags | src_record->state_flags) & ~(ACTOR_PUSH_PENDING | ACTOR_UNAVAILABLE | ACTOR_LIFTED | ACTOR_NO_STATUS_TINT);
+    dst_record->creature.state_flags = (dst_record->creature.state_flags | src_record->state_flags) &
+                                       ~(ACTOR_PUSH_PENDING | ACTOR_UNAVAILABLE | ACTOR_LIFTED | ACTOR_NO_STATUS_TINT);
     dst_record->creature.attack_power = src_record->attack_power;
     dst_record->creature.defense_power = src_record->defense_power;
     /* The fraction and whole points of the current MP are copied as one halfword. */

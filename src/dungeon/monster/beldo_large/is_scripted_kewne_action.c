@@ -4,4 +4,5 @@
 
 s32 is_scripted_kewne_action(s32 action_id) {
     ActorRecord *actor = NODE_BODY(beldo_script_node);
-    return actor->action_id == action_id; }
+    return actor->action_id == action_id;
+}

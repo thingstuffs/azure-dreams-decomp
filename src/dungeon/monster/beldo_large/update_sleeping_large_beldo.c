@@ -27,7 +27,8 @@
 
 /* Runs large Beldo's sleep: lies down, gets a chance to wake on turns taken near the player, then returns to
  * multi-form control. */
-void update_sleeping_beldo_large(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_sleeping_beldo_large(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                 ActorRecord *actor) {
     SpriteFrameState *actor_sprite;
 
     DungeonGlobalStatus *dungeon_status;
@@ -102,7 +103,8 @@ void update_sleeping_beldo_large(ActorRecord *body, ObjectPosition *position, Sp
                 return;
             }
             if (has_pending_actor_or_turn_action(actor) != 0) {
-                if (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(
+                        actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
@@ -111,8 +113,8 @@ void update_sleeping_beldo_large(ActorRecord *body, ObjectPosition *position, Sp
             if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
                 reference_tile = &reference_tile_object;
                 room_index = actor_sprite->room_index;
-                if (!(((room_index != reference_tile->room_index) || (room_index < 0))
-                      && get_tile_chebyshev_distance(reference_tile, actor_sprite) >= WAKE_RANGE_TILES)) {
+                if (!(((room_index != reference_tile->room_index) || (room_index < 0)) &&
+                      get_tile_chebyshev_distance(reference_tile, actor_sprite) >= WAKE_RANGE_TILES)) {
                     if ((generate_random_value() & MONSTER_WAKE_ROLL_MASK) == 0) {
                         end_actor_status_effects(actor, STATUS_SLEEP);
                     }

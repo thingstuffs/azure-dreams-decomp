@@ -22,7 +22,8 @@ void update_rise_to_apex(struct TownPlayerRecord *player, ObjectPosition *positi
 void clear_script_flag_bit(s32 bit_index);
 
 /* clear_action_byte_and_launch_player.c */
-void clear_action_byte_and_launch_player(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void clear_action_byte_and_launch_player(struct TownPlayerRecord *player, struct ObjectPosition *position,
+                                         struct SpriteFrameState *sprite);
 
 /* sync_collision_motion_y.c */
 void sync_collision_motion_y(ObjectPosition *position);
@@ -43,16 +44,19 @@ void forward_state_value_to_handler_b(TownPlayerRecord *player, ObjectPosition *
 s32 get_script_flag_mask(s32 flagIndex);
 
 /* initialize_action_object_type_three.c */
-void install_actor_interaction_handler(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void install_actor_interaction_handler(struct TownPlayerRecord *player, struct ObjectPosition *unused_position,
+                                       struct SpriteFrameState *unused_sprite);
 
 /* init_default_town_motion_bounds.c */
 void init_default_town_motion_bounds(void);
 
 /* face_player_zero_in_own_frames.c */
-void face_player_zero_in_own_frames(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void face_player_zero_in_own_frames(struct TownPlayerRecord *player, struct ObjectPosition *position,
+                                    struct SpriteFrameState *sprite);
 
 /* start_sixteen_tick_player_wait.c */
-void start_sixteen_tick_player_wait(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
+void start_sixteen_tick_player_wait(struct TownPlayerRecord *player, ObjectPosition *position,
+                                    struct SpriteFrameState *sprite);
 
 /* init_place_motion_bounds.c */
 void init_place_motion_bounds(struct TownRectangle **entries);
@@ -61,14 +65,16 @@ void init_place_motion_bounds(struct TownRectangle **entries);
 s32 read_script_flag_range(s32 start_index, s32 count);
 
 /* start_timed_player_move_to_target.c */
-void start_timed_player_move_to_target(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void start_timed_player_move_to_target(struct TownPlayerRecord *player, struct ObjectPosition *position,
+                                       struct SpriteFrameState *sprite);
 
 /* create_item_menu_unless_minigame.c */
 struct ObjectNodeHeader;
 struct ObjectNodeHeader *create_item_menu_unless_minigame(struct ObjectNodeHeader **list_head);
 
 /* start_item_pickup_unless_bag_full.c */
-void start_item_pickup_unless_bag_full(struct TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);
+void start_item_pickup_unless_bag_full(struct TownPlayerRecord *player, ObjectPosition *position,
+                                       SpriteFrameState *sprite);
 
 /* init_twelve_tick_diagonal_jump_countdown.c */
 void init_twelve_tick_diagonal_jump_countdown(struct TownPlayerRecord *player, ObjectPosition *position);
@@ -83,21 +89,25 @@ void set_collider_flags_from_hit_sides(s32 flags, struct TownObjectRecord *objec
 void stop_scene_player_and_defer_action_setup(void);
 
 /* update_town_leap_attack.c */
-void update_town_leap_attack(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_town_leap_attack(struct TownPlayerRecord *player, ObjectPosition *position,
+                             struct SpriteFrameState *sprite);
 
 /* steer_player_jump_to_apex.c */
 void steer_player_jump_to_apex(TownPlayerRecord *actor, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* update_actor_with_interaction_state.c */
-void update_actor_with_interaction_state(struct TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);
+void update_actor_with_interaction_state(struct TownPlayerRecord *player, ObjectPosition *position,
+                                         SpriteFrameState *sprite);
 
 /* slow_player_then_open_pending_item_menu.c */
-void slow_player_then_open_pending_item_menu(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
+void slow_player_then_open_pending_item_menu(struct TownPlayerRecord *player, ObjectPosition *position,
+                                             struct SpriteFrameState *sprite);
 
 /* write_script_flag_range.c */
 void write_script_flag_range(s32 base, s32 bits, s32 count);
 
-void update_player_interactions_until_anim_done(struct TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);
+void update_player_interactions_until_anim_done(struct TownPlayerRecord *player, ObjectPosition *position,
+                                                SpriteFrameState *sprite);
 
 extern u8 town_item_menu_bag_full_message[];
 

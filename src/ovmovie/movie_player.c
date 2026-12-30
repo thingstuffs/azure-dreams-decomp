@@ -167,7 +167,8 @@ void upload_movie_slice(void) {
     DrawSync(GPU_SYNC_WAIT);
     movie = active_movie;
     movie->decoder.slice.x += movie->decoder.slice.w;
-    if (movie->decoder.slice.x < movie->decoder.rect[movie->decoder.rect_index].x + movie->decoder.rect[movie->decoder.rect_index].w) {
+    if (movie->decoder.slice.x <
+        movie->decoder.rect[movie->decoder.rect_index].x + movie->decoder.rect[movie->decoder.rect_index].w) {
         DecDCTout(movie->decoder.slice_pixels, movie->decoder.slice.w * movie->decoder.slice.h / 2);
     } else {
         movie->decoder.frame_done = 1;
@@ -246,9 +247,11 @@ void start_movie_cd_read(MovieState *movie) {
 /* Returns 1 for a skip request: any held button in the attract and boot movies, else a newly pressed one of six. */
 static inline s32 movie_skip_requested(s32 buttons, s32 previous) {
     s32 requested = 0;
-    if (current_scene == SCENE_ATTRACT_MOVIE_1 || current_scene == SCENE_ATTRACT_MOVIE_2 || current_scene == SCENE_BOOT_MOVIE) {
+    if (current_scene == SCENE_ATTRACT_MOVIE_1 || current_scene == SCENE_ATTRACT_MOVIE_2 ||
+        current_scene == SCENE_BOOT_MOVIE) {
         if (buttons) requested = 1;
-    } else if (~previous & buttons & (PAD_START | PAD_SELECT | PAD_SQUARE | PAD_CROSS | PAD_CIRCLE | PAD_TRIANGLE)) requested = 1;
+    } else if (~previous & buttons & (PAD_START | PAD_SELECT | PAD_SQUARE | PAD_CROSS | PAD_CIRCLE | PAD_TRIANGLE))
+        requested = 1;
     return requested;
 }
 
@@ -273,8 +276,10 @@ s32 play_movie_stream(s32 unused, s32 last_frame, s32 start_sector, s32 full_hei
     if (decode_next_movie_frame(&active_movie->decoder)) {
         SetDispMask(1);
         if (active_movie->height >= MOVIE_TALL_PICTURE) {
-            SetDefDispEnv(&display, active_movie->decoder.rect[1].x, active_movie->decoder.rect[1].y, active_movie->decoder.rect[1].w, active_movie->decoder.rect[1].h);
-            SetDefDrawEnv(&draw, active_movie->decoder.rect[1].x, active_movie->decoder.rect[1].y, active_movie->decoder.rect[1].w, active_movie->decoder.rect[1].h);
+            SetDefDispEnv(&display, active_movie->decoder.rect[1].x, active_movie->decoder.rect[1].y,
+                          active_movie->decoder.rect[1].w, active_movie->decoder.rect[1].h);
+            SetDefDrawEnv(&draw, active_movie->decoder.rect[1].x, active_movie->decoder.rect[1].y,
+                          active_movie->decoder.rect[1].w, active_movie->decoder.rect[1].h);
         }
         if (movie_rgb24_mode & MOVIE_RGB24) {
             display.isrgb24 = 1;
@@ -289,15 +294,19 @@ s32 play_movie_stream(s32 unused, s32 last_frame, s32 start_sector, s32 full_hei
         }
         current_buttons = 0;
         while (1) {
-            DecDCTin(active_movie->decoder.vlc_buffers[active_movie->decoder.vlc_index], (movie_rgb24_mode & MOVIE_RGB24) | MOVIE_SET_STP);
-            DecDCTout(active_movie->decoder.slice_pixels, active_movie->decoder.slice.w * active_movie->decoder.slice.h / 2);
+            DecDCTin(active_movie->decoder.vlc_buffers[active_movie->decoder.vlc_index],
+                     (movie_rgb24_mode & MOVIE_RGB24) | MOVIE_SET_STP);
+            DecDCTout(active_movie->decoder.slice_pixels,
+                      active_movie->decoder.slice.w * active_movie->decoder.slice.h / 2);
             if (!decode_next_movie_frame(&active_movie->decoder)) break;
             wait_for_movie_frame(&active_movie->decoder, 0);
             VSync(VSYNC_WAIT_TWO_FIELDS);
             if (active_movie->height >= MOVIE_TALL_PICTURE) {
                 s32 index = !active_movie->decoder.rect_index;
-                SetDefDispEnv(&display, active_movie->decoder.rect[index].x, active_movie->decoder.rect[index].y, active_movie->decoder.rect[index].w, active_movie->decoder.rect[index].h);
-                SetDefDrawEnv(&draw, active_movie->decoder.rect[index].x, active_movie->decoder.rect[index].y, active_movie->decoder.rect[index].w, active_movie->decoder.rect[index].h);
+                SetDefDispEnv(&display, active_movie->decoder.rect[index].x, active_movie->decoder.rect[index].y,
+                              active_movie->decoder.rect[index].w, active_movie->decoder.rect[index].h);
+                SetDefDrawEnv(&draw, active_movie->decoder.rect[index].x, active_movie->decoder.rect[index].y,
+                              active_movie->decoder.rect[index].w, active_movie->decoder.rect[index].h);
             } else {
                 *draw_buffer = active_movie->decoder.rect_index ? upper_draw_context + 1 : upper_draw_context;
             }

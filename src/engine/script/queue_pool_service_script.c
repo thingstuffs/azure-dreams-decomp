@@ -10,7 +10,8 @@ s32 queue_pool_service_script(u8 *script) {
     s32 address = (s32)script;
     s32 entry_index;
 
-    if (is_runtime_script_or_map_change_pending() == 0 || runtime_script_state.script_start != runtime_pool_service_script) {
+    if (is_runtime_script_or_map_change_pending() == 0 ||
+        runtime_script_state.script_start != runtime_pool_service_script) {
         for (entry_index = 10; entry_index < 15; entry_index++) {
             runtime_script_state.script_data.variables[entry_index] = 0;
         }

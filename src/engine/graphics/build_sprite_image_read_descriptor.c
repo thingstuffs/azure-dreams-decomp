@@ -13,7 +13,8 @@ CdReadCommand *build_sprite_image_read_descriptor(s16 entry_id, struct SpriteShe
     if (entry_id == MONSTER_BELDO_LARGE) {
         entry_offset = DISC_BELDO_LARGE_SPRITES + BELDO_LARGE_BUNDLE_SECTORS;
     } else if (entry_id >= FIRST_TOWN_SPRITE_RESOURCE) {
-        entry_offset = ((entry_id - FIRST_TOWN_SPRITE_RESOURCE) * SPRITE_RESOURCE_SECTORS) + (DISC_TOWN_SPRITES + SPRITE_BUNDLE_SECTORS);
+        entry_offset = ((entry_id - FIRST_TOWN_SPRITE_RESOURCE) * SPRITE_RESOURCE_SECTORS) +
+                       (DISC_TOWN_SPRITES + SPRITE_BUNDLE_SECTORS);
     } else {
         entry_offset = ((entry_id - 1) * SPRITE_RESOURCE_SECTORS) + (DISC_MONSTER_SPRITES + SPRITE_BUNDLE_SECTORS);
     }

@@ -12,7 +12,8 @@ u8 *get_high_anchor_or_request_table_response(SceneObjectSet *set, s32 unused, s
     u8 *special_data = get_nico_house_response_for_high_anchor(person_id);
 
     if (special_data == NULL) {
-        return update_entry_flags_and_get_response(nico_house_request_position_entries, scene_event_required_flags, set, person_id);
+        return update_entry_flags_and_get_response(nico_house_request_position_entries, scene_event_required_flags, set,
+                                                   person_id);
     }
     return special_data;
 }

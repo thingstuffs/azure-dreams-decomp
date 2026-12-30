@@ -18,4 +18,3 @@ s32 is_person_selected_for_player_action(TownObjectRecord *other) {
     }
     return 0;
 }
-

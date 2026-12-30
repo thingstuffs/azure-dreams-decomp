@@ -27,6 +27,7 @@ typedef struct CardDevDialogDisplay {
     MenuDisplayBlock blocks[6];
 } CardDevDialogDisplay;
 struct ObjectPosition;
-void init_card_dialog_layout_and_input(CardDevDialogDisplay *dialog, struct ObjectPosition *unused_position, MenuDisplayNode *unused_template);
+void init_card_dialog_layout_and_input(CardDevDialogDisplay *dialog, struct ObjectPosition *unused_position,
+                                       MenuDisplayNode *unused_template);
 void card_dev_initialize_message_dialog_layout(CardDevDialogDisplay *, struct ObjectNodeHeader *, s32, s32, s32 *);
 #endif

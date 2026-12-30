@@ -12,7 +12,8 @@
 
 /* Select stopped_target_action_direction_frames, stop the player and clear slot one's motion ID and active flag. Set
  * a 21-tick wait before resuming player dispatch. */
-void release_slot_one_and_wait_twenty_one_ticks(TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
+void release_slot_one_and_wait_twenty_one_ticks(TownPlayerRecord *player, struct ObjectPosition *position,
+                                                struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(stopped_target_action_direction_frames, player, sprite);
     object_index_slots[TOWN_PERSON_PLAYER].motion_id = 0;
     object_index_slots[1].active = 0;

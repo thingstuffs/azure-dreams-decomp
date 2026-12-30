@@ -12,7 +12,8 @@
 
 /* Starts the player's familiar change action, keeping the given tile as its target, and records a familiar call or
  * return in the action log. */
-void begin_familiar_deployment_change(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite, s32 target_x, s16 target_y) {
+void begin_familiar_deployment_change(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                      s32 target_x, s16 target_y) {
     s32 action_kind;
     ActorRecord *action_obj;
     s32 familiar_slot;
@@ -49,4 +50,3 @@ void begin_familiar_deployment_change(ActorRecord *actor, ObjectPosition *unused
     }
     append_packed_action_record(action_obj, action_kind, familiar_slot, logged_item_slot);
 }
-

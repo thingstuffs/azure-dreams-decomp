@@ -28,4 +28,3 @@ void append_coordinate_record(s32 x, s32 y, s32 height, s32 fade_with_height) {
         }
     }
 }
-

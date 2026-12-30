@@ -25,7 +25,8 @@
 
 /* Animates a hovering monster (Hikewne, Beldo) that lands to sleep, and its waking; takes its sleeping turns, in which
  * it may wake if the player is near, then hands back to its behavior. */
-void update_sleeping_hovering_monster_with_landing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_sleeping_hovering_monster_with_landing(ActorRecord *body, ObjectPosition *position,
+                                                   SpriteFrameState *sprite, ActorRecord *actor) {
 
     switch (body->action_phase) {
     case HOVERING_SLEEP_BEGIN:
@@ -107,7 +108,7 @@ void update_sleeping_hovering_monster_with_landing(ActorRecord *body, ObjectPosi
                 ActorRecord *primary_actor = primary_actor_record;
 
                 if (move_actor_after_in_turn_order(actor,
-                        NODE_BODY(primary_actor->creature.previous_actor_header)) != 0) {
+                                                   NODE_BODY(primary_actor->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
@@ -118,7 +119,8 @@ void update_sleeping_hovering_monster_with_landing(ActorRecord *body, ObjectPosi
                 SpriteFrameState *reference_tile = &reference_tile_object;
                 s8 room_id = sprite->room_index;
 
-                if ((room_id == reference_tile->room_index && room_id >= 0) || get_tile_chebyshev_distance(reference_tile, sprite) < WAKE_RANGE_TILES) {
+                if ((room_id == reference_tile->room_index && room_id >= 0) ||
+                    get_tile_chebyshev_distance(reference_tile, sprite) < WAKE_RANGE_TILES) {
                     if ((generate_random_value() & SLEEP_WAKE_ROLL_MASK) == 0) {
                         end_actor_status_effects(actor, STATUS_SLEEP);
                     }

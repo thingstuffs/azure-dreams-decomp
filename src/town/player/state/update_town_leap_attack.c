@@ -15,8 +15,7 @@ void update_town_leap_attack(TownPlayerRecord *player, ObjectPosition *position,
 
     resolve_collision_axis_order(position);
     if (player->timer >= 15) {
-        target_position = (player->move_target_z +
-                   attack_leap_z_offsets[21 - player->timer]) << 16;
+        target_position = (player->move_target_z + attack_leap_z_offsets[21 - player->timer]) << 16;
     } else {
         target_position = player->move_target_z << 16;
     }

@@ -16,7 +16,8 @@
 
 /* Run Troll's attack by its weapon: a sword or hammer strike, or a Bow Gun shot with its effects, then spend 1 MP and
  * return to its behavior. */
-void update_troll_weapon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_troll_weapon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor) {
 
     switch (body->action_phase) {
 
@@ -88,7 +89,7 @@ void update_troll_weapon_attack(ActorRecord *body, ObjectPosition *position, Spr
         if ((body->action_timer == 12) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(actor, sprite, actor->creature.facing,
-                body->tail.scratch.troll.travel_steps);
+                                              body->tail.scratch.troll.travel_steps);
         }
         if ((body->action_timer == 20) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {

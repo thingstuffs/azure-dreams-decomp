@@ -34,19 +34,25 @@ void confirm_menu_choice(struct WindowOverlayBody *overlay, ObjectPosition *posi
 void confirm_timed_menu_choice(struct WindowOverlayBody *overlay);
 
 /* create_blinking_cursor_object.c */
-void create_blinking_cursor_object(struct ObjectNodeHeader *node_addr, WindowModel *model, struct WindowOverlayBody *overlay, s16 child_index, s32 variant_offset, struct ScriptController *owner);
+void create_blinking_cursor_object(struct ObjectNodeHeader *node_addr, WindowModel *model,
+                                   struct WindowOverlayBody *overlay, s16 child_index, s32 variant_offset,
+                                   struct ScriptController *owner);
 
 /* create_cursor_object.c */
-void create_cursor_object(struct ObjectNodeHeader *task_buffer, WindowModel *model, struct WindowOverlayBody *window, s16 child_index, struct ScriptController *owner);
+void create_cursor_object(struct ObjectNodeHeader *task_buffer, WindowModel *model, struct WindowOverlayBody *window,
+                          s16 child_index, struct ScriptController *owner);
 
 /* initialize_message_window_runtime_task.c */
 void init_message_window_runtime_task(void);
 
 /* create_window_object.c */
-void create_window_object(struct ObjectNodeHeader *object_addr, WindowModel *model, struct ScriptController *controller);
+void create_window_object(struct ObjectNodeHeader *object_addr, WindowModel *model,
+                          struct ScriptController *controller);
 
 /* create_window_overlay_object.c */
-void create_window_overlay_object(struct ObjectNodeHeader *node_addr, WindowModel *display, struct MessageWindowImage *image, WindowObjectBody *parent, s32 child_index, struct ScriptController *owner);
+void create_window_overlay_object(struct ObjectNodeHeader *node_addr, WindowModel *display,
+                                  struct MessageWindowImage *image, WindowObjectBody *parent, s32 child_index,
+                                  struct ScriptController *owner);
 
 /* draw_window_rects.c */
 void draw_window_rects(DRAW_DESC *desc);
@@ -58,13 +64,16 @@ void select_menu_initializer_from_message_handler(struct WindowOverlayBody *over
 void create_window_cursor_and_install_reset(struct WindowOverlayBody *overlay);
 
 /* handle_wrapping_menu_cursor_input.c */
-void handle_wrapping_menu_cursor_input(struct WindowOverlayBody *window, ObjectPosition *position, SpriteFrameState *sprite);
+void handle_wrapping_menu_cursor_input(struct WindowOverlayBody *window, ObjectPosition *position,
+                                       SpriteFrameState *sprite);
 
 /* display_speaker_name_plate.c */
 void display_speaker_name_plate(struct AttachedMessageWindowBody *window);
 
 /* init_cursor_color_object.c */
-void init_cursor_color_object(struct MenuChoiceCursorStorage *object, WindowModel *model, struct WindowOverlayBody *overlay, s16 index, s16 variant_offset, struct ScriptController *owner);
+void init_cursor_color_object(struct MenuChoiceCursorStorage *object, WindowModel *model,
+                              struct WindowOverlayBody *overlay, s16 index, s16 variant_offset,
+                              struct ScriptController *owner);
 
 #include "engine/window/cursor_init.h"
 
@@ -78,13 +87,15 @@ void init_menu_choice_timed(struct WindowOverlayBody *overlay);
 void init_menu_choice_wide(struct WindowOverlayBody *overlay);
 
 /* init_menu_panel.c */
-void init_menu_panel(struct AnimatedMenuPanelBody *panel, s32 style_flags, const char *label_text, s16 x, s16 y, s32 size);
+void init_menu_panel(struct AnimatedMenuPanelBody *panel, s32 style_flags, const char *label_text, s16 x, s16 y,
+                     s32 size);
 
 /* init_window_object.c */
 void init_window_object(WindowObjectBody *window);
 
 /* invoke_window_object_callback.c */
-void invoke_window_object_callback(WindowObjectBody *window, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void invoke_window_object_callback(WindowObjectBody *window, struct ObjectPosition *position,
+                                   struct SpriteFrameState *sprite);
 
 /* signal_window_close_to_parent.c */
 void signal_window_close_to_parent(struct WindowOverlayBody *overlay);
@@ -132,12 +143,14 @@ void set_user_name_win(s32 window_value);
 void install_speaker_name_plate_handler(struct AttachedMessageWindowBody *window);
 
 /* dispatch_window_fade_and_update_extents.c */
-void dispatch_window_fade_and_update_extents(struct AttachedMessageWindowBody *window, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void dispatch_window_fade_and_update_extents(struct AttachedMessageWindowBody *window, struct ObjectPosition *position,
+                                             struct SpriteFrameState *sprite);
 
 /* fade_and_shrink_window_on_value_change.c */
 void fade_and_shrink_window_on_value_change(struct AttachedMessageWindowBody *window);
 
-void update_blinking_cursor_with_dark_idle(WindowCursorBody *cursor, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void update_blinking_cursor_with_dark_idle(WindowCursorBody *cursor, ObjectPosition *unused_position,
+                                           SpriteFrameState *sprite);
 
 /* unlink_window_part_when_asked.c */
 s32 unlink_window_part_when_asked(WindowNodeHead *window);
@@ -155,10 +168,13 @@ void update_menu_choice_timed(struct WindowOverlayBody *overlay);
 void update_window_extents(DRAW_DESC *draw, s32 offset);
 
 /* update_window_overlay.c */
-void update_window_overlay(struct WindowOverlayBody *overlay, ObjectPosition *position, SpriteFrameState *sprite, s32 child_state);
+void update_window_overlay(struct WindowOverlayBody *overlay, ObjectPosition *position, SpriteFrameState *sprite,
+                           s32 child_state);
 
 /* create_animated_menu_panel.c */
-struct AnimatedMenuPanelNode *create_animated_menu_panel(s32 style_flags, s16 start_x, s16 start_y, s16 target_x, s16 target_y, s16 width, s32 panel_flags, const char *label_text);
+struct AnimatedMenuPanelNode *create_animated_menu_panel(s32 style_flags, s16 start_x, s16 start_y, s16 target_x,
+                                                         s16 target_y, s16 width, s32 panel_flags,
+                                                         const char *label_text);
 
 /* activate_delayed_window_resource.c */
 void activate_delayed_window_resource(struct AttachedMessageWindowBody *window);

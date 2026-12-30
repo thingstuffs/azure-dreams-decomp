@@ -11,7 +11,8 @@
 #include "shared/direction.h"
 
 /* Updates effect position and animated scales, flagging invalid or fully expanded effects. */
-void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, ObjectPosition *position,
+                                        SpriteFrameState *sprite) {
     ObjectNodeHeader *owner_base;
     ActorRecord *owner;
     ObjectPosition *source_position;
@@ -44,7 +45,7 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Object
             ObjectPosition *sample_position = effect->owner_position;
 
             sampled_height = sample_terrain_surface_height(sample_position->x.w.i, sample_position->y.w.i,
-                                sample_position->z.w.i - 4);
+                                                           sample_position->z.w.i - 4);
         } else {
             sampled_height = effect->owner_position->z.w.i;
         }
@@ -95,9 +96,9 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Object
         sprite->clut = effect->owner_sprite->clut;
         sprite->color.word = effect->owner_sprite->color.word;
         sprite->scale_x = effect->base_scale +
-            (rcos(effect->wobble_phase << 8) >> 4);
+                          (rcos(effect->wobble_phase << 8) >> 4);
         sprite->scale_y = effect->base_scale +
-            (rsin(effect->wobble_phase << 8) >> 4);
+                          (rsin(effect->wobble_phase << 8) >> 4);
 
         owner_action = *effect->owner_action;
         if (owner_action == ACTOR_STATE_WALK) {
@@ -122,7 +123,7 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Object
         } else {
             effect->corner0_scale_x = effect->corner0_scale_y = effect->corner1_scale_x =
                 effect->corner1_scale_xy = effect->corner2_scale_x = effect->corner2_scale_y =
-                effect->corner3_scale_x = effect->corner3_scale_xy = ONE;
+                    effect->corner3_scale_x = effect->corner3_scale_xy = ONE;
         }
     } else {
         sprite->scale_x += 0x100;

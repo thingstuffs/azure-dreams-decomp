@@ -33,4 +33,3 @@ s32 apply_sbs14_choice_or_reserve_sequence(SceneObjectSet *set, s32 entry_index)
     }
     return result;
 }
-

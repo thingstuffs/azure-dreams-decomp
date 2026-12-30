@@ -9,6 +9,6 @@ struct SpriteFrameState;
 struct CentralChildEffectState;
 
 void update_timed_tile_effect(struct CentralChildEffectState *body, struct ObjectPosition *unused_position,
-    struct SpriteFrameState *sprite);
+                              struct SpriteFrameState *sprite);
 
 #endif

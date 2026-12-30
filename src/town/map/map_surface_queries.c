@@ -83,9 +83,9 @@ static __inline__ void begin_height_scan(ScratchQuad *scratch, s16 x, s16 y) {
  * numerator once to round towards zero only at the end. */
 static __inline__ s32 plane_z_at_point(const ScratchQuad *scratch, const SVECTOR *normal,
                                        const MapVertex *v0) {
-    return (normal->vx * (v0->xy.parts.x - scratch->x) +
-            normal->vy * (v0->xy.parts.y - scratch->y) +
-            normal->vz * v0->z) / normal->vz;
+    return (normal->vx * (v0->xy.parts.x - scratch->x) + normal->vy * (v0->xy.parts.y - scratch->y) +
+            normal->vz * v0->z) /
+           normal->vz;
 }
 
 /* Copy the packed vertex XY to the corner, then subtract the probe coordinates. */
@@ -132,8 +132,8 @@ static __inline__ void scan_floor_faces(ScratchQuad *scratch, const MapGrid *map
     while (scratch->planes[face->normal_uv2.halves.normal_index].vz < 0) {
         if (!(face->uv3_flags.parts.flags & LIT_FACE_BLEND) &&
             floor_covers_xy(scratch, vertices, face)) {
-            scratch->plane_height =
-                plane_z_at_point(scratch, &scratch->planes[face->normal_uv2.halves.normal_index], &vertices[face->vertex_indices[0]]);
+            scratch->plane_height = plane_z_at_point(scratch, &scratch->planes[face->normal_uv2.halves.normal_index],
+                                                     &vertices[face->vertex_indices[0]]);
 
             /* Equal heights keep the first normal. */
             if (scratch->plane_height >= scratch->plane_threshold &&
@@ -173,7 +173,7 @@ static __inline__ void scan_ceiling_faces(ScratchQuad *scratch, const MapGrid *m
         return;
     }
 
-    for (face--; ; face--) {
+    for (face--;; face--) {
         if (scratch->planes[face->normal_index].vz > 0 &&
             !(face->flags & TOWN_CEILING_EXCLUDED) &&
             ceiling_covers_xy(scratch, vertices, face)) {
@@ -202,8 +202,8 @@ static __inline__ void search_height_cells(ScratchQuad *scratch, s16 scan_x, s16
     scratch->x = scan_x & (TILE_SIZE - 1);
     scratch->y = scan_y & (TILE_SIZE - 1);
     scratch->plane_threshold = search == TOWN_SEARCH_FLOOR
-        ? height - TOWN_HEIGHT_REACH
-        : height + TOWN_HEIGHT_REACH;
+                                   ? height - TOWN_HEIGHT_REACH
+                                   : height + TOWN_HEIGHT_REACH;
     scratch->base_x = scratch->x;
     scratch->base_y = scratch->y;
     scratch->planes = map->surface_planes;
@@ -347,9 +347,9 @@ s16 find_smallest_surface_x_across_tiles(s32 query_x, s32 query_y, s32 query_z) 
             }
 
             scratch->cell_index = grid->maskX &
-                (x / TILE_SIZE);
+                                  (x / TILE_SIZE);
             cell_index = scratch->cell_index +
-                ((grid->maskY & (y / TILE_SIZE)) << grid->shiftX);
+                         ((grid->maskY & (y / TILE_SIZE)) << grid->shiftX);
             scratch->cell_index = cell_index;
             if (cell_entries[cell_index] != 0) {
                 scratch->x_cell_offset = scratch->scan.inner_offset;
@@ -358,33 +358,31 @@ s16 find_smallest_surface_x_across_tiles(s32 query_x, s32 query_y, s32 query_z) 
                     LitMeshFace *current_face = face;
                     if (scratch->planes[current_face->normal_uv2.halves.normal_index].vx < 0 &&
                         !(current_face->uv3_flags.parts.flags & LIT_FACE_BLEND)) {
-                        scratch->corners[0].vx = vertices[current_face->vertex_indices[0]].xy.parts.y
-                            - scratch->y;
-                        scratch->corners[0].vy = vertices[current_face->vertex_indices[0]].z
-                            - scratch->z;
-                        scratch->corners[1].vx = vertices[current_face->vertex_indices[1]].xy.parts.y
-                            - scratch->y;
-                        scratch->corners[1].vy = vertices[current_face->vertex_indices[1]].z
-                            - scratch->z;
-                        scratch->corners[2].vx = vertices[current_face->vertex_indices[3]].xy.parts.y
-                            - scratch->y;
-                        scratch->corners[2].vy = vertices[current_face->vertex_indices[3]].z
-                            - scratch->z;
-                        scratch->corners[3].vx = vertices[current_face->vertex_indices[2]].xy.parts.y
-                            - scratch->y;
-                        scratch->corners[3].vy = vertices[current_face->vertex_indices[2]].z
-                            - scratch->z;
+                        scratch->corners[0].vx = vertices[current_face->vertex_indices[0]].xy.parts.y -
+                                                 scratch->y;
+                        scratch->corners[0].vy = vertices[current_face->vertex_indices[0]].z -
+                                                 scratch->z;
+                        scratch->corners[1].vx = vertices[current_face->vertex_indices[1]].xy.parts.y -
+                                                 scratch->y;
+                        scratch->corners[1].vy = vertices[current_face->vertex_indices[1]].z -
+                                                 scratch->z;
+                        scratch->corners[2].vx = vertices[current_face->vertex_indices[3]].xy.parts.y -
+                                                 scratch->y;
+                        scratch->corners[2].vy = vertices[current_face->vertex_indices[3]].z -
+                                                 scratch->z;
+                        scratch->corners[3].vx = vertices[current_face->vertex_indices[2]].xy.parts.y -
+                                                 scratch->y;
+                        scratch->corners[3].vy = vertices[current_face->vertex_indices[2]].z -
+                                                 scratch->z;
 
                         if (check_scratch_quad_half_turn_gaps(scratch) != 0) {
-                            plane_x =
-                                (scratch->planes[current_face->normal_uv2.halves.normal_index].vy *
-                                 (vertices[current_face->vertex_indices[0]].xy.parts.y -
-                                  scratch->y) +
-                                 scratch->planes[current_face->normal_uv2.halves.normal_index].vz *
-                                 (vertices[current_face->vertex_indices[0]].z -
-                                  scratch->z) +
-                                 scratch->planes[current_face->normal_uv2.halves.normal_index].vx * vertices[current_face->vertex_indices[0]].xy.parts.x) /
-                                scratch->planes[current_face->normal_uv2.halves.normal_index].vx;
+                            plane_x = (scratch->planes[current_face->normal_uv2.halves.normal_index].vy *
+                                           (vertices[current_face->vertex_indices[0]].xy.parts.y - scratch->y) +
+                                       scratch->planes[current_face->normal_uv2.halves.normal_index].vz *
+                                           (vertices[current_face->vertex_indices[0]].z - scratch->z) +
+                                       scratch->planes[current_face->normal_uv2.halves.normal_index].vx *
+                                           vertices[current_face->vertex_indices[0]].xy.parts.x) /
+                                      scratch->planes[current_face->normal_uv2.halves.normal_index].vx;
                             scratch->x = plane_x;
                             plane_x += scratch->x_cell_offset;
                             scratch->x = plane_x;
@@ -507,9 +505,13 @@ s16 find_greatest_cell_intersection(s32 x, s32 y, s32 z) {
 
                         if (check_scratch_quad_half_turn_gaps(scratch) != 0) {
 
-                            plane_x = (scratch->planes[face->normal_uv2.halves.normal_index].vy * (vertices[face->vertex_indices[0]].xy.parts.y - scratch->y) +
-                                scratch->planes[face->normal_uv2.halves.normal_index].vz * (vertices[face->vertex_indices[0]].z - scratch->z) +
-                                scratch->planes[face->normal_uv2.halves.normal_index].vx * vertices[face->vertex_indices[0]].xy.parts.x) / scratch->planes[face->normal_uv2.halves.normal_index].vx;
+                            plane_x = (scratch->planes[face->normal_uv2.halves.normal_index].vy *
+                                           (vertices[face->vertex_indices[0]].xy.parts.y - scratch->y) +
+                                       scratch->planes[face->normal_uv2.halves.normal_index].vz *
+                                           (vertices[face->vertex_indices[0]].z - scratch->z) +
+                                       scratch->planes[face->normal_uv2.halves.normal_index].vx *
+                                           vertices[face->vertex_indices[0]].xy.parts.x) /
+                                      scratch->planes[face->normal_uv2.halves.normal_index].vx;
                             scratch->x = plane_x;
                             scratch->x += scratch->x_cell_offset;
                             if (scratch->x_range.bound >= scratch->x &&
@@ -636,11 +638,11 @@ s16 find_smallest_surface_y_across_tiles(s32 world_x, s32 world_y, s32 z) {
 
                             plane_y =
                                 (scratch->planes[face->normal_uv2.halves.normal_index].vx *
-                                 (vertices[face->vertex_indices[0]].xy.parts.x - scratch->x) +
+                                     (vertices[face->vertex_indices[0]].xy.parts.x - scratch->x) +
                                  scratch->planes[face->normal_uv2.halves.normal_index].vz *
-                                 (vertices[face->vertex_indices[0]].z - scratch->z) +
+                                     (vertices[face->vertex_indices[0]].z - scratch->z) +
                                  scratch->planes[face->normal_uv2.halves.normal_index].vy *
-                                 vertices[face->vertex_indices[0]].xy.parts.y) /
+                                     vertices[face->vertex_indices[0]].xy.parts.y) /
                                 scratch->planes[face->normal_uv2.halves.normal_index].vy;
                             /* Keep the signed halfword wall Y before adding the row offset. */
                             scratch->y = plane_y;
@@ -788,11 +790,11 @@ s16 find_greatest_surface_y_across_tiles(s32 world_x, s32 world_y, s32 world_z) 
 
                             plane_y =
                                 (scratch->planes[face->normal_uv2.halves.normal_index].vx *
-                                 (vertices[face->vertex_indices[0]].xy.parts.x - local_x) +
+                                     (vertices[face->vertex_indices[0]].xy.parts.x - local_x) +
                                  scratch->planes[face->normal_uv2.halves.normal_index].vz *
-                                 (vertices[face->vertex_indices[0]].z - scratch->z) +
+                                     (vertices[face->vertex_indices[0]].z - scratch->z) +
                                  scratch->planes[face->normal_uv2.halves.normal_index].vy *
-                                 vertices[face->vertex_indices[0]].xy.parts.y) /
+                                     vertices[face->vertex_indices[0]].xy.parts.y) /
                                 scratch->planes[face->normal_uv2.halves.normal_index].vy;
                             scratch->y = plane_y;
                             scratch->y += scratch->y_cell_offset;

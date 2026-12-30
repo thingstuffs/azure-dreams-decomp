@@ -88,7 +88,8 @@ void clear_win_sw0_resident_bit(void) {
 void show_message_and_wait_button(const char *text) {
     message_command_write_index &= MESSAGE_SCRIPT_START_MASK;
     message_command_start_index = message_command_write_index;
-    script_message_command_words[message_command_write_index++].word = SCRIPT_BYTES(SCRIPT_OP_NOP_07, SCRIPT_OP_NOP_07, SCRIPT_OP_CLEAR_TEXT_WINDOW, SCRIPT_OP_CALL);
+    script_message_command_words[message_command_write_index++].word =
+        SCRIPT_BYTES(SCRIPT_OP_NOP_07, SCRIPT_OP_NOP_07, SCRIPT_OP_CLEAR_TEXT_WINDOW, SCRIPT_OP_CALL);
     append_message_text_pointer(text);
     script_message_command_words[message_command_write_index++].word =
         SCRIPT_BYTES(SCRIPT_OP_WAIT_BUTTON, SCRIPT_OP_SET_FLAG, sn_win_sw0, 0);

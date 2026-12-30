@@ -3,5 +3,4 @@
 
 /* Performs no operation. */
 void noop_map_callback(void) {
-
 }

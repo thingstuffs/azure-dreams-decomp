@@ -14,7 +14,8 @@
 
 /* Show and animate the effect, sorting it by its depth against its reference position and facing; mark it for removal
  * when the animation ends. */
-void apply_relative_projected_depth(GlacierProjectedDepthBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void apply_relative_projected_depth(GlacierProjectedDepthBody *effect, ObjectPosition *position,
+                                    SpriteFrameState *sprite) {
     DepthProjectionWork work;
     s16 depth_delta;
     s32 depth_bias;

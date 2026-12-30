@@ -30,6 +30,5 @@ void fade_color_toward_half_and_complete(PositionedGraphicEffectBody *effect, s3
             NODE_MARK_REMOVE(effect);
         }
         break;
-
     }
 }

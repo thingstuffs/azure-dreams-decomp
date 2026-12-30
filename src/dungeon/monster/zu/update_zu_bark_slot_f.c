@@ -69,7 +69,8 @@ void update_zu_bark_slot_f(ActorRecord *body, ObjectPosition *position, SpriteFr
         }
         play_sound_if_enabled(AUDIO_ZU_BARK);
 
-        body->action_timer = ZU_BARK_HOLD_TICKS; body->action_phase++;
+        body->action_timer = ZU_BARK_HOLD_TICKS;
+        body->action_phase++;
         return;
     case ZU_BARK_HOLD:
         target = actor->creature.target;
@@ -79,8 +80,8 @@ void update_zu_bark_slot_f(ActorRecord *body, ObjectPosition *position, SpriteFr
                 node = NODE_HEADER(target);
                 if (timer < ZU_BARK_SCALE_END) {
                     node->sprite->scale_x = scale_x_steps.scales[timer - ZU_BARK_SCALE_BASE];
-                    node->sprite->scale_y = scale_y_steps.scales[body->action_timer
-                        - ZU_BARK_SCALE_BASE];
+                    node->sprite->scale_y = scale_y_steps.scales[body->action_timer -
+                                                                 ZU_BARK_SCALE_BASE];
                 }
             }
         }
@@ -115,4 +116,3 @@ void update_zu_bark_slot_f(ActorRecord *body, ObjectPosition *position, SpriteFr
         break;
     }
 }
-

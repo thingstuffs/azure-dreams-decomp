@@ -44,8 +44,7 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *positio
     state = coin->state;
     switch (state) {
 
-    case WHEEL_COIN_SHOW_COUNT:
-    {
+    case WHEEL_COIN_SHOW_COUNT: {
         s32 scaled_count;
 
         switch (coin->kind) {
@@ -104,8 +103,7 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *positio
         coin->state = WHEEL_COIN_BOUNCE;
         return;
 
-    case WHEEL_COIN_BOUNCE:
-    {
+    case WHEEL_COIN_BOUNCE: {
         s32 floor;
         s32 z;
         old_minigame_advance_sprite_animation_and_textures(sprite);
@@ -117,7 +115,8 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *positio
             position->z.v = floor;
             position->velocity_z.v = (-position->velocity_z.v) >> 1;
         }
-        if (old_minigame_offset_boxes_overlap(old_wheel_pickup_bounds, position, &devkit_view_reference_bounds, &town_motion_state)) {
+        if (old_minigame_offset_boxes_overlap(old_wheel_pickup_bounds, position, &devkit_view_reference_bounds,
+                                              &town_motion_state)) {
             s32 product;
             s32 kind;
             s32 reward_units;
@@ -142,7 +141,8 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *positio
     }
 
     case WHEEL_COIN_REST:
-        if (old_minigame_offset_boxes_overlap(old_wheel_pickup_bounds, position, &devkit_view_reference_bounds, &town_motion_state)) {
+        if (old_minigame_offset_boxes_overlap(old_wheel_pickup_bounds, position, &devkit_view_reference_bounds,
+                                              &town_motion_state)) {
             s32 product;
             s32 kind;
             s32 reward_units;
@@ -166,7 +166,8 @@ void old_wheel_update_bouncing_pickup(BettingCoin *coin, ObjectPosition *positio
         } else {
             sprite->flags &= ~SPRITE_HIDDEN;
         }
-        if (old_minigame_offset_boxes_overlap(old_wheel_pickup_bounds, position, &devkit_view_reference_bounds, &town_motion_state)) {
+        if (old_minigame_offset_boxes_overlap(old_wheel_pickup_bounds, position, &devkit_view_reference_bounds,
+                                              &town_motion_state)) {
             s32 product;
             s32 kind;
             s32 reward_units;

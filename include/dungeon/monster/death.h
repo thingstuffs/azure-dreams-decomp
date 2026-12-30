@@ -60,18 +60,21 @@ struct PointRecord;
 s32 build_projected_tile_packets(struct PointRecord *point, ObjectPosition *position, SpriteFrameState *unused_sprite);
 
 struct ObjectNodeHeader;
-void create_parent_return_effect(struct ObjectNodeHeader *parent_obj, s16 effect_param, s32 color, s16 fade_level, s16 offset_x, s16 offset_y, s16 offset_z);
+void create_parent_return_effect(struct ObjectNodeHeader *parent_obj, s16 effect_param, s32 color, s16 fade_level,
+                                 s16 offset_x, s16 offset_y, s16 offset_z);
 void spawn_parent_offset_random_motion_effect(struct ObjectNodeHeader *parent, s16 angle, s32 color,
-    s32 unused_arg, s16 offset_x, s16 offset_y, s16 offset_z);
+                                              s32 unused_arg, s16 offset_x, s16 offset_y, s16 offset_z);
 
-void advance_entity_path_state(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
+void advance_entity_path_state(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                               ActorRecord *actor);
 void begin_death_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s16 try_death_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_death_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 extern u8 death_leap_windup_direction_frames[8];
 /* The update of the shrinking particle of Death's spell, and Death's motion and facing update. */
-void update_shrinking_fading_death_effect(DeathShrinkFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_shrinking_fading_death_effect(DeathShrinkFadeBody *effect, ObjectPosition *position,
+                                          SpriteFrameState *sprite);
 void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern ActorActionHandler death_callbacks[];

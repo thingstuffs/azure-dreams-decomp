@@ -17,8 +17,8 @@ s16 resolve_ghosh_turn_choice(ActorRecord *actor, ObjectPosition *position, Spri
     s32 may_act;
 
     if (entity_data->tail.scratch.ghosh.relink_enabled != 0) {
-        action_state = choose_creature_action_unless_blocked(position, sprite, entity_data, NOTICE_RANGE_TILES, FORGET_RANGE_TILES,
-                              &entity_data->route_room);
+        action_state = choose_creature_action_unless_blocked(position, sprite, entity_data, NOTICE_RANGE_TILES,
+                                                             FORGET_RANGE_TILES, &entity_data->route_room);
         if (action_state < 0) {
             return 0;
         }

@@ -47,8 +47,8 @@ void create_glacier_ice(ActorRecord *owner, ObjectPosition *position, SpriteFram
         ice_position = ice_node->position;
         ice_position->x.v = tile_center(block->tile_x) << 16;
         ice_position->y.v = tile_center(block->tile_y) << 16;
-        ice_position->z.v = sample_terrain_surface_height(ice_position->x.w.i, ice_position->y.w.i,
-            position->z.w.i - 32) << 16;
+        ice_position->z.v =
+            sample_terrain_surface_height(ice_position->x.w.i, ice_position->y.w.i, position->z.w.i - 32) << 16;
         block->angle_copy = owner->creature.facing;
         block->direction = FACING_DIRECTION(owner->creature.facing);
         child = ice_node->sprite;

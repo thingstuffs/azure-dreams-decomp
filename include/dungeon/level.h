@@ -12,9 +12,9 @@ struct SpriteFrameState;
 void noop_bank_selector(s32 selector);
 s32 find_first_free_map_entry(void);
 s16 classify_adjacent_tile_height(u32 direction_bits, ObjectPosition *position, SpriteFrameState *sprite,
-    u32 source_height, s32 height_offset);
+                                  u32 source_height, s32 height_offset);
 s16 can_push_adjacent_actor(ActorRecord *pusher, ActorRecord *actor, s16 tile_x, s16 tile_y,
-    s16 initial_height);
+                            s16 initial_height);
 s16 find_entry_at_tile_coordinates(s16 x, s16 y, s16 z);
 s16 find_valid_nearby_position(ActorRecord *actor_cursor, s16 target_x, s16 target_y, s16 *out_x, s16 *out_y);
 s32 is_neighbor_tile_blocked(s16 origin_x, s16 origin_y, s32 direction);
@@ -22,7 +22,8 @@ s32 is_neighbor_tile_blocked(s16 origin_x, s16 origin_y, s32 direction);
 s16 select_floor_item_with_special_overrides(s8 *out_group, s8 *out_index, s32 unused, s32 skip_special);
 void build_dungeon_floor(void);
 struct TrackedSpriteEffect;
-s32 draw_sprite_shadows(struct TrackedSpriteEffect *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+s32 draw_sprite_shadows(struct TrackedSpriteEffect *body, struct ObjectPosition *unused_position,
+                        struct SpriteFrameState *unused_sprite);
 
 void draw_sprite_shadow(ObjectPosition *position, SpriteFrameState *sprite, s16 shadow_z, s32 depth_bias);
 
@@ -41,7 +42,8 @@ s16 move_actor_off_occupied_tile(SpriteFrameState *sprite, ActorRecord *actor);
 s16 get_offset_map_cell_value_and_flags(s16 x, s16 y, s16 offset_index, u16 *flags);
 
 void clear_slot_and_detach_entity(s32 slot_index);
-s32 draw_active_sprite_parts_and_shadows(struct ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *sprite);
+s32 draw_active_sprite_parts_and_shadows(struct ActorRecord *unused_body, ObjectPosition *unused_position,
+                                         SpriteFrameState *sprite);
 
 #include "shared/object_node.h"
 void insert_node_before_primary_actor(ObjectNodeHeader *node);
@@ -54,7 +56,8 @@ extern void clear_dungeon_ground_items(void);
 extern void clear_dungeon_object_entries(void);
 
 void apply_tile_kind_flags_across_map(void);
-s32 measure_distance_and_check_barong_catch(u32 direction_flags, ObjectPosition *origin, SpriteFrameState *sprite, u16 max_steps);
+s32 measure_distance_and_check_barong_catch(u32 direction_flags, ObjectPosition *origin, SpriteFrameState *sprite,
+                                            u16 max_steps);
 
 void clear_dungeon_room_flags(void);
 

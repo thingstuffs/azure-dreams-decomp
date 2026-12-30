@@ -31,7 +31,8 @@ enum DreaminHypnosisPhase {
 /* Dreamin's hypnosis: shows its message, looks for a target ahead and plays the frames, then spends MP, ends the action
  * and tries to put the target to sleep.
  */
-void update_dreamin_hypnosis(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_dreamin_hypnosis(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     void *message;
     void *cursor;
     void *target;
@@ -45,7 +46,7 @@ void update_dreamin_hypnosis(ActorRecord *body, ObjectPosition *position, Sprite
         clear_byte_and_advance(cursor);
         display_text_with_fullwidth_adjustment(message);
         target = scan_actor_along_heading(actor, sprite->tile_x, sprite->tile_y,
-                               actor->creature.facing, 0x10);
+                                          actor->creature.facing, 0x10);
         actor->creature.target = target;
         SELECT_VIEW_FRAMES(sprite, dreamin_hypnosis_direction_frames, actor->creature.facing);
         play_sound_if_enabled(AUDIO_DREAMIN_HYPNOSIS);

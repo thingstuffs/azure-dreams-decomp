@@ -46,8 +46,7 @@ void update_snowball_minigame(TownCollectionSequence *scene) {
     s32 current_y;
 
     switch (mode) {
-    case SNOWBALL_BEGIN:
-    {
+    case SNOWBALL_BEGIN: {
         ObjectPosition *motion;
         u16 saved_y;
         s32 facing;
@@ -68,8 +67,7 @@ void update_snowball_minigame(TownCollectionSequence *scene) {
     }
                         /* fall through */
 
-    case SNOWBALL_TWIRL:
-    {
+    case SNOWBALL_TWIRL: {
         s32 velocity_y;
         ObjectPosition *motion;
 
@@ -90,8 +88,7 @@ void update_snowball_minigame(TownCollectionSequence *scene) {
         break;
     }
 
-    case SNOWBALL_TWIRL_ACROSS:
-    {
+    case SNOWBALL_TWIRL_ACROSS: {
         ObjectPosition *motion = &view_reference_entity;
         s32 player_x;
         s32 next_facing;
@@ -141,8 +138,7 @@ void update_snowball_minigame(TownCollectionSequence *scene) {
         }
         break;
 
-    case SNOWBALL_STAND:
-    {
+    case SNOWBALL_STAND: {
         ObjectPosition *motion;
 
         if (player->facing >= 0xA00) {
@@ -169,14 +165,13 @@ void update_snowball_minigame(TownCollectionSequence *scene) {
         break;
     }
 
-    case SNOWBALL_AIM:
-    {
+    case SNOWBALL_AIM: {
         s32 cosine;
         s32 magnitude;
         u16 old_flags;
         u16 selected_flags;
 
-        if ((s16) scene->flags & TOWN_COLLECTION_SWING_BACK) {
+        if ((s16)scene->flags & TOWN_COLLECTION_SWING_BACK) {
             scene->angle -= 0x20;
         } else {
             scene->angle += 0x20;
@@ -198,7 +193,7 @@ void update_snowball_minigame(TownCollectionSequence *scene) {
         aim_endpoints[0].vx = scene->saved_x;
         aim_endpoints[0].vy = scene->saved_y;
         aim_endpoints[1].vx = scene->saved_x +
-                  rsin(scene->angle) / 24;
+                              rsin(scene->angle) / 24;
         cosine = rcos(scene->angle);
 
         color[0].word = color[1].word = SNOWBALL_AIM_LINE_GRAY;
@@ -217,13 +212,12 @@ void update_snowball_minigame(TownCollectionSequence *scene) {
         break;
     }
 
-    case SNOWBALL_CURVE:
-    {
+    case SNOWBALL_CURVE: {
         s32 magnitude;
         u16 old_flags;
         u16 selected_flags;
 
-        if ((s16) scene->flags & TOWN_COLLECTION_SWING_BACK) {
+        if ((s16)scene->flags & TOWN_COLLECTION_SWING_BACK) {
             scene->angle_step -= 4;
         } else {
             scene->angle_step += 4;
@@ -335,7 +329,6 @@ void update_snowball_minigame(TownCollectionSequence *scene) {
         clear_resident_bit(F_minigame_tyu);
         NODE_MARK_REMOVE(scene);
         break;
-
     }
 
     if (scene->state >= SNOWBALL_PICK_UP) {

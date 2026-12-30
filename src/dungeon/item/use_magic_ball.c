@@ -31,7 +31,8 @@ struct DroppedObjectMotionBody;
 
 /* Uses a magic ball: handles a throw, casts the player's spell for one charge, or has another actor learn the spell
  * or take the ball in for MP. */
-s32 use_magic_ball(ActorRecord *actor, DungeonItemEntry *item, s16 action_type, struct DroppedObjectMotionBody *thrown) {
+s32 use_magic_ball(ActorRecord *actor, DungeonItemEntry *item, s16 action_type,
+                   struct DroppedObjectMotionBody *thrown) {
     SpriteFrameState *object_sprite;
     PlayerRecord *player_actor;
     void *message_start;
@@ -50,7 +51,8 @@ s32 use_magic_ball(ActorRecord *actor, DungeonItemEntry *item, s16 action_type, 
         item->flags |= ITEM_IN_USE;
         player_actor = dungeon_player_actor;
         player_actor->pending_item_action = item;
-        begin_mode_selected_item_action(&player_actor->actor, &view_reference_entity, &reference_tile_object, &player_actor->actor);
+        begin_mode_selected_item_action(&player_actor->actor, &view_reference_entity, &reference_tile_object,
+                                        &player_actor->actor);
         return 0;
     }
 
@@ -71,7 +73,8 @@ s32 use_magic_ball(ActorRecord *actor, DungeonItemEntry *item, s16 action_type, 
                         } else if (actor->creature.property_flags & ACTOR_ELEMENT_WIND) {
                             actor->creature.abilities[scan_slot].id = ((item->subtype - 1) * 3) + SPELL_WIND_POSITION;
                         }
-                        actor->creature.abilities[scan_slot].effective_level = actor->creature.abilities[scan_slot].stored_level = item->amount / BALL_CHARGES_PER_LEVEL;
+                        actor->creature.abilities[scan_slot].effective_level =
+                            actor->creature.abilities[scan_slot].stored_level = item->amount / BALL_CHARGES_PER_LEVEL;
                         if (actor->creature.property_flags & ACTOR_PARTY_MEMBER) {
                             message_start = get_unused_text_buffer();
                             message_end = append_entity_display_text(actor, message_start);
@@ -122,7 +125,7 @@ s32 use_magic_ball(ActorRecord *actor, DungeonItemEntry *item, s16 action_type, 
 
         if (item->flags & ITEM_IN_USE) {
             if (create_actor_spell_effect(actor, &actor->creature.abilities[0], SPELL_CAST_NORMAL,
-                              &dungeon_player_actor->actor.action_state_flags) == NULL) {
+                                          &dungeon_player_actor->actor.action_state_flags) == NULL) {
                 return 0;
             }
             magic_ball_delay[0] = 16;

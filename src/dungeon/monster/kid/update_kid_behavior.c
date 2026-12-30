@@ -55,8 +55,8 @@ static __inline__ void carry_out_kid_action(enum TurnActionCode action,
     case TURN_ACTION_ABILITY_2:
     case TURN_ACTION_ABILITY_3:
         begin_actor_spell_action(body, position, sprite,
-                                 sprite->frameTable == kid_direction_frames ?
-                                     kid_spell_direction_frames : kid_alt_spell_direction_frames,
+                                 sprite->frameTable == kid_direction_frames ? kid_spell_direction_frames
+                                                                            : kid_alt_spell_direction_frames,
                                  update_kid_turn);
         return;
 
@@ -69,7 +69,7 @@ static __inline__ void carry_out_kid_action(enum TurnActionCode action,
 
 /* The current pose selects the spell frames. Exhaustion and sleep preserve different poses. */
 void update_kid_turn(ActorRecord *body, ObjectPosition *position,
-                         SpriteFrameState *sprite, ActorRecord *actor) {
+                     SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_stored_actor_path);
         return;

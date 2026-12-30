@@ -13,7 +13,8 @@
 #include "dungeon/menu/state.h"
 
 /* Step of the open menu: handles its input. */
-void handle_selection_menu_object_input(MenuSelectionBody *menu, struct ObjectPosition *unused_position, MenuDisplayNode *unused_gauge) {
+void handle_selection_menu_object_input(MenuSelectionBody *menu, struct ObjectPosition *unused_position,
+                                        MenuDisplayNode *unused_gauge) {
     handle_selection_menu_input(menu);
 }
 

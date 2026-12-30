@@ -34,7 +34,7 @@ void rebuild_building_regions_and_spawns(void) {
             region_height = region->height;
             building_id = GAME_STATE->building_slots[slot_index][BUILDING_SLOT_CURRENT];
             append_scaled_rect_to_script_list(region_x, region_y, region_width, region_height,
-                          &town_building_records[building_id].position_entry);
+                                              &town_building_records[building_id].position_entry);
         }
     }
     create_town_spawn_and_camera_controller();

@@ -21,7 +21,8 @@
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates Picket's hop to its tile; at the end it spends MP and resumes its behavior unless a floor trap goes off. */
-void update_picket_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_picket_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     u16 facing_flags;
     s32 frames_left;
     s32 actor_flags;
@@ -43,7 +44,8 @@ void update_picket_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
         body->height_offset.value -= body->action_work.height;
         if (frames_left != 0) {
             position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 16) / frames_left;
-            position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_timer;
+            position->velocity_y.v =
+                (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_timer;
             body->action_work.height += position->velocity_z.v;
             position->velocity_z.v += WORLD_UNITS(4);
         }

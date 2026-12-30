@@ -191,7 +191,7 @@ struct ItemMenuPart *build_menu_selection_chain(struct ItemMenuPart **parts) {
 /* Sets up a selection widget's display block and vector from the defaults, placed for the text editor and with no
  * height yet, and clears its draw commands. */
 void copy_display_defaults_to_menu_parts(void *unused, ItemMenuDisplayLinks *links, MenuDisplayBlock *block,
-                   StorageVector *position) {
+                                         StorageVector *position) {
     MenuDisplayBlock *block_defaults = &display_block_defaults;
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
     s32 *first_word;

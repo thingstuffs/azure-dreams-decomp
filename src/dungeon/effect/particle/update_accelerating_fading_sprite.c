@@ -7,7 +7,8 @@
 
 /* Moves a particle with growing vertical acceleration, fades each color channel at its own rate and removes it when
  * its lifetime ends. */
-void update_accelerating_fading_sprite(OppositeOffsetEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_accelerating_fading_sprite(OppositeOffsetEffectBody *effect, ObjectPosition *position,
+                                       SpriteFrameState *sprite) {
     s32 velocity_y;
     s32 velocity_z;
     s32 accel_z_step;

@@ -7,8 +7,8 @@
 #include "slus/data.h"
 
 /* Initialize a sound voice with the requested volume, pitch, and note. */
-s16 audio_configure_explicit_voice(s16 bank_id, s32 voice_id, s16 center_note, unsigned short center_fine, u16 pitch, u16 left_volume,
-    u16 right_volume) {
+s16 audio_configure_explicit_voice(s16 bank_id, s32 voice_id, s16 center_note, unsigned short center_fine, u16 pitch,
+                                   u16 left_volume, u16 right_volume) {
     SpuVoiceAttr voice_attr;
     s32 key_status;
     audio_update_guard = AUDIO_UPDATE_BUSY;
@@ -20,12 +20,11 @@ s16 audio_configure_explicit_voice(s16 bank_id, s32 voice_id, s16 center_note, u
             do {
                 SpuSetKey(SPU_OFF, audio_voice_masks[voice_id]);
                 key_status = SpuGetKeyStatus(audio_voice_masks[voice_id]);
-            }
-            while ((key_status != SPU_OFF_ENV_ON) && (key_status != SPU_OFF));
-            voice_attr.mask = SPU_VOICE_VOLL | SPU_VOICE_VOLR | SPU_VOICE_VOLMODEL | SPU_VOICE_VOLMODER | SPU_VOICE_NOTE |
-                SPU_VOICE_SAMPLE_NOTE | SPU_VOICE_WDSA | SPU_VOICE_ADSR_AMODE | SPU_VOICE_ADSR_SMODE |
-                SPU_VOICE_ADSR_RMODE | SPU_VOICE_ADSR_AR | SPU_VOICE_ADSR_DR | SPU_VOICE_ADSR_SR |
-                SPU_VOICE_ADSR_RR | SPU_VOICE_ADSR_SL | SPU_VOICE_LSAX;
+            } while ((key_status != SPU_OFF_ENV_ON) && (key_status != SPU_OFF));
+            voice_attr.mask = SPU_VOICE_VOLL | SPU_VOICE_VOLR | SPU_VOICE_VOLMODEL | SPU_VOICE_VOLMODER |
+                              SPU_VOICE_NOTE | SPU_VOICE_SAMPLE_NOTE | SPU_VOICE_WDSA | SPU_VOICE_ADSR_AMODE |
+                              SPU_VOICE_ADSR_SMODE | SPU_VOICE_ADSR_RMODE | SPU_VOICE_ADSR_AR | SPU_VOICE_ADSR_DR |
+                              SPU_VOICE_ADSR_SR | SPU_VOICE_ADSR_RR | SPU_VOICE_ADSR_SL | SPU_VOICE_LSAX;
             voice_attr.a_mode = SPU_VOICE_LINEARIncN;
             voice_attr.s_mode = SPU_VOICE_LINEARIncN;
             voice_attr.r_mode = SPU_VOICE_LINEARDecN;
@@ -56,8 +55,7 @@ s16 audio_configure_explicit_voice(s16 bank_id, s32 voice_id, s16 center_note, u
             voice_attr.note = pitch;
             if (center_fine & 0xFFFF) {
                 voice_attr.sample_note = ((center_note - 1) << 8) | (SPU_FINE_NOTE_MAX - center_fine);
-            }
-            else {
+            } else {
                 voice_attr.sample_note = center_fine | (center_note << 8);
             }
             SpuSetKeyOnWithAttr(&voice_attr);

@@ -12,7 +12,8 @@
 #include "town/player/action_initializers.h"
 #include "town/player/object.h"
 
-void init_twenty_one_tick_diagonal_jump_countdown(TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
+void init_twenty_one_tick_diagonal_jump_countdown(TownPlayerRecord *player, struct ObjectPosition *unused_position,
+                                                  struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(player->direction_frame_sets[4], player, sprite);
     object_index_slots[player->slot].motion_id = 0;
     player->sub_callback = &tick_countdown_and_initialize_object;

@@ -28,9 +28,10 @@ void card_boot_animate_command_panel_selection(CardCommandPanelBody *panel) {
 
     for (i = 0; i < CARD_COMMAND_ROWS; i++) {
         old_offset = panel->row_offsets[i];
-        panel->row_offsets[i] = i == panel->selected_entry
-            ? old_offset + (8 - old_offset) / (panel->animation_frames - panel->animation_tick + 1)
-            : step_down(old_offset);
+        panel->row_offsets[i] =
+            i == panel->selected_entry
+                ? old_offset + (8 - old_offset) / (panel->animation_frames - panel->animation_tick + 1)
+                : step_down(old_offset);
         offset = panel->row_offsets[i];
         panel->entries[CARD_COMMAND_HIGHLIGHT + i]->block->fields.x = offset + 36;
         panel->entries[CARD_COMMAND_LABELS + i]->block->fields.x = offset + 143;

@@ -96,8 +96,8 @@ void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
             if (direction_frames != NULL) {
                 frame_entry = direction_frames + direction_value;
                 set_sprite_group_frame(sprite,
-                    *frame_entry,
-                    sprite->frame_index);
+                                       *frame_entry,
+                                       sprite->frame_index);
             }
             entity->sprite_direction = view_direction;
         }
@@ -140,7 +140,7 @@ void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
 
     if (!(entity->action_state_flags & ACTION_NO_LANDING)) {
         floor_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                              actor->creature.ground_height - HEIGHT_STEP);
+                                                     actor->creature.ground_height - HEIGHT_STEP);
         if (floor_height < TERRAIN_NO_FLOOR) {
             ground_height = actor->creature.ground_height;
             if (entity->height_offset.parts.high + ground_height < floor_height) {
@@ -159,7 +159,7 @@ void update_selfi_motion_and_facing(ActorRecord *entity, ObjectPosition *positio
             if (actor->creature.state_flags & ACTOR_REFRESH_GROUND) {
                 actor->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
                 floor_height = sample_terrain_surface_height(tile_center(sprite->tile_x), tile_center(sprite->tile_y),
-                                      actor->creature.ground_height - HEIGHT_STEP);
+                                                             actor->creature.ground_height - HEIGHT_STEP);
                 entity->height_offset.parts.high += actor->creature.ground_height - floor_height;
                 actor->creature.ground_height = floor_height;
             }

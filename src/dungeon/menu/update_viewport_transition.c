@@ -25,7 +25,7 @@ enum ViewportState {
 
 /* Update the viewport transition, blending its bounds, center, scale, and brightness. */
 void update_viewport_transition(MapViewportTransition *transition, ObjectPosition *center, SpriteFrameState *sprite,
-    s32 *unused_context) {
+                                s32 *unused_context) {
     GameWork *input;
     s32 initial_floor_flags;
     u8 brightness;
@@ -67,8 +67,8 @@ void update_viewport_transition(MapViewportTransition *transition, ObjectPositio
         }
         if (transition->frames_left > 0) {
             brightness = sprite->color.c.b;
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness + ((COLOR_NEUTRAL_LEVEL
-                - brightness) / transition->frames_left);
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b =
+                brightness + ((COLOR_NEUTRAL_LEVEL - brightness) / transition->frames_left);
             sprite->scale_y += (ONE * 3 - sprite->scale_y) / transition->frames_left;
             sprite->scale_x = sprite->scale_y;
             sprite->offset_x += (32 - sprite->offset_x) / transition->frames_left;
@@ -121,8 +121,7 @@ void update_viewport_transition(MapViewportTransition *transition, ObjectPositio
             transition->view_x += (transition->target_x - transition->view_x) / transition->frames_left;
             transition->view_y += (transition->target_y - transition->view_y) / transition->frames_left;
             transition->view_width += (transition->target_width - transition->view_width) / transition->frames_left;
-            transition->view_height += (transition->target_height
-                - transition->view_height) / transition->frames_left;
+            transition->view_height += (transition->target_height - transition->view_height) / transition->frames_left;
             transition->frames_left--;
             if (transition->frames_left <= 0) {
                 center->x.w.i = transition->target_center_x;

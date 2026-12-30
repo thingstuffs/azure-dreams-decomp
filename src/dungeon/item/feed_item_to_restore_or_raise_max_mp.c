@@ -75,13 +75,13 @@ s32 feed_item_to_restore_or_raise_max_mp(ActorRecord *entity, DungeonItemEntry *
             message_start = get_unused_text_buffer();
             if (feed_outcome < FEED_MP_REFILL) {
                 clear_byte_and_advance(expand_text_control_codes(familiar_feed_partial_mp_suffix_text,
-                                            append_entity_display_text(entity, message_start)));
+                                                                 append_entity_display_text(entity, message_start)));
             } else if (feed_outcome != FEED_MP_REFILL) {
                 clear_byte_and_advance(expand_text_control_codes(familiar_feed_max_mp_growth_suffix_text,
-                                            append_entity_display_text(entity, message_start)));
+                                                                 append_entity_display_text(entity, message_start)));
             } else {
                 clear_byte_and_advance(expand_text_control_codes(familiar_feed_full_mp_suffix_text,
-                                            append_entity_display_text(entity, message_start)));
+                                                                 append_entity_display_text(entity, message_start)));
             }
             display_text_with_fullwidth_adjustment(message_start);
         }
@@ -95,4 +95,3 @@ s32 feed_item_to_restore_or_raise_max_mp(ActorRecord *entity, DungeonItemEntry *
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;
 }
-

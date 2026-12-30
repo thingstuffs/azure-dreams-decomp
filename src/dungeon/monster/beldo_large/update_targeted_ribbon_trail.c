@@ -21,7 +21,7 @@ void update_targeted_ribbon_trail(TargetedRibbonBody *ribbon, ObjectPosition *or
     RibbonSegmentBody *segment;
     ObjectPosition *position;
     SpriteFrameState *sprite;
-    s16 (*trail)[RIBBON_EDGE_VERTICES][3];
+    s16(*trail)[RIBBON_EDGE_VERTICES][3];
     s32 x;
     s32 y;
     s32 z;
@@ -54,15 +54,15 @@ void update_targeted_ribbon_trail(TargetedRibbonBody *ribbon, ObjectPosition *or
         if (aim_start_ticks >= ribbon->ticks_left) {
             ribbon->phase++;
             ribbon->acceleration_x = (target->x.v - ribbon->velocity_x * 20 -
-                                           (origin->x.v +
-                                            (ribbon_vertices[ribbon->ribbon_index][0][0][0] << 17))) >> 7;
+                                      (origin->x.v + (ribbon_vertices[ribbon->ribbon_index][0][0][0] << 17))) >>
+                                     7;
             ribbon->acceleration_y = (target->y.v - ribbon->velocity_y * 20 -
-                                           (origin->y.v +
-                                            (ribbon_vertices[ribbon->ribbon_index][0][0][1] << 17))) >> 7;
+                                      (origin->y.v + (ribbon_vertices[ribbon->ribbon_index][0][0][1] << 17))) >>
+                                     7;
             z_compensation = ribbon->velocity_z * 20 + 0x200000;
             ribbon->acceleration_z = (target->z.v - z_compensation -
-                                           (origin->z.v +
-                                            (ribbon_vertices[ribbon->ribbon_index][0][0][2] << 17))) >> 7;
+                                      (origin->z.v + (ribbon_vertices[ribbon->ribbon_index][0][0][2] << 17))) >>
+                                     7;
             ribbon->phase_ticks = 0;
         }
         break;
@@ -109,16 +109,16 @@ void update_targeted_ribbon_trail(TargetedRibbonBody *ribbon, ObjectPosition *or
     }
     delta_x =
         ribbon_vertices[ribbon->ribbon_index][0][0][0] + ribbon_vertices[ribbon->ribbon_index][0][1][0] -
-              (ribbon_vertices[ribbon->ribbon_index][2][0][0] +
-               ribbon_vertices[ribbon->ribbon_index][2][1][0]);
+        (ribbon_vertices[ribbon->ribbon_index][2][0][0] +
+         ribbon_vertices[ribbon->ribbon_index][2][1][0]);
     delta_y =
         ribbon_vertices[ribbon->ribbon_index][0][0][1] + ribbon_vertices[ribbon->ribbon_index][0][1][1] -
-              (ribbon_vertices[ribbon->ribbon_index][2][0][1] +
-               ribbon_vertices[ribbon->ribbon_index][2][1][1]);
+        (ribbon_vertices[ribbon->ribbon_index][2][0][1] +
+         ribbon_vertices[ribbon->ribbon_index][2][1][1]);
     delta_z =
         ribbon_vertices[ribbon->ribbon_index][0][0][2] + ribbon_vertices[ribbon->ribbon_index][0][1][2] -
-              (ribbon_vertices[ribbon->ribbon_index][2][0][2] +
-               ribbon_vertices[ribbon->ribbon_index][2][1][2]);
+        (ribbon_vertices[ribbon->ribbon_index][2][0][2] +
+         ribbon_vertices[ribbon->ribbon_index][2][1][2]);
     steps = 10;
     if (ribbon->phase == TARGETED_RIBBON_START) {
         steps = 3;
@@ -153,18 +153,19 @@ void update_targeted_ribbon_trail(TargetedRibbonBody *ribbon, ObjectPosition *or
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 for (i = 0; i < 4; i++) {
                     segment->colors[i].c.r = ribbon_sprite->color.c.r * (RIBBON_SAMPLE_COUNT - row) /
-                        RIBBON_SAMPLE_COUNT;
+                                             RIBBON_SAMPLE_COUNT;
                     segment->colors[i].c.g = ribbon_sprite->color.c.g * (RIBBON_SAMPLE_COUNT - row) /
-                        RIBBON_SAMPLE_COUNT;
+                                             RIBBON_SAMPLE_COUNT;
                     segment->colors[i].c.b = ribbon_sprite->color.c.b * (RIBBON_SAMPLE_COUNT - row) /
-                        RIBBON_SAMPLE_COUNT;
+                                             RIBBON_SAMPLE_COUNT;
                 }
                 sprite->depth_bias = 0;
                 select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
                 for (endpoint = 0; endpoint < RIBBON_EDGE_VERTICES; endpoint++) {
                     for (axis = 0; axis < 3; axis++) {
                         segment->vertices[endpoint][axis] = ribbon_vertices[ribbon->ribbon_index][row][endpoint][axis];
-                        segment->vertices[endpoint + RIBBON_EDGE_VERTICES][axis] = ribbon_vertices[ribbon->ribbon_index][row + 1][endpoint][axis];
+                        segment->vertices[endpoint + RIBBON_EDGE_VERTICES][axis] =
+                            ribbon_vertices[ribbon->ribbon_index][row + 1][endpoint][axis];
                     }
                 }
             }

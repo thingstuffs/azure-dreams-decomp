@@ -88,7 +88,7 @@ void draw_floor_map_dots(u32 *ordering_table, MapViewportTransition *unused_obje
                     if (monster_sprite.value->room_index < 0 ||
                         monster_sprite.value->room_index != reference_tile_object.room_index) {
                         distance = get_tile_chebyshev_distance(monster_sprite.value,
-                                                 &reference_tile_object);
+                                                               &reference_tile_object);
                         if (distance >= 4) {
                             continue;
                         }
@@ -114,7 +114,8 @@ void draw_floor_map_dots(u32 *ordering_table, MapViewportTransition *unused_obje
                         colour.c.b = brightness;
                         colour.c.r = 0;
                     }
-                    append_map_dot_tile(monster_sprite.value->tile_x, monster_sprite.value->tile_y, &colour, ordering_table);
+                    append_map_dot_tile(monster_sprite.value->tile_x, monster_sprite.value->tile_y, &colour,
+                                        ordering_table);
                     if (markerKind.value == 2) {
                         colour.c.b = 0;
                         colour.c.r = brightness;
@@ -132,9 +133,9 @@ void draw_floor_map_dots(u32 *ordering_table, MapViewportTransition *unused_obje
         if (ground_items[index].kind != ITEM_KIND_NONE) {
             if ((dungeon_floor_flags & FLOOR_ITEMS_VISIBLE) ||
                 get_packed_tile_height(item_positions[index].x,
-                              item_positions[index].y)) {
+                                       item_positions[index].y)) {
                 append_map_dot_tile(item_positions[index].x,
-                              item_positions[index].y, &colour, ordering_table);
+                                    item_positions[index].y, &colour, ordering_table);
             }
         }
         index++;
@@ -147,9 +148,9 @@ void draw_floor_map_dots(u32 *ordering_table, MapViewportTransition *unused_obje
     for (; index < 4 && floor_markers[index].kind == FLOOR_MARKER_ELEVATOR; index++) {
         if ((dungeon_floor_flags & FLOOR_ELEVATOR_VISIBLE) ||
             get_packed_tile_height(floor_markers[index].x,
-                          floor_markers[index].y)) {
+                                   floor_markers[index].y)) {
             append_map_dot_tile((u16)floor_markers[index].x,
-                          (u16)floor_markers[index].y, &colour, ordering_table);
+                                (u16)floor_markers[index].y, &colour, ordering_table);
         }
     }
 
@@ -165,9 +166,9 @@ void draw_floor_map_dots(u32 *ordering_table, MapViewportTransition *unused_obje
             if ((dungeon_floor_flags & FLOOR_TRAPS_VISIBLE) ||
                 (!(traps[index].flags & TRAP_HIDDEN) &&
                  get_packed_tile_height(trap_positions[index].x,
-                               trap_positions[index].y))) {
+                                        trap_positions[index].y))) {
                 append_map_dot_tile(trap_positions[index].x,
-                              trap_positions[index].y, &colour, ordering_table);
+                                    trap_positions[index].y, &colour, ordering_table);
             }
         }
         index++;

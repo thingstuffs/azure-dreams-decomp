@@ -72,8 +72,7 @@ void update_aqua_wheel_spell(TimedSpellBody *body, ObjectPosition *position) {
         position->z.v = caster_node->position->z.v;
         body->effect.phase++;
     /* fallthrough */
-    case FRAGMENT_GRID_SPELL_WAIT_RELEASE:
-    {
+    case FRAGMENT_GRID_SPELL_WAIT_RELEASE: {
         TargetFragmentEmitterBody *emitter;
         if (*body->effect.context & ACTION_SPELL_RELEASED) {
             ActorRecord *primary_actor = primary_actor_record;
@@ -84,7 +83,7 @@ void update_aqua_wheel_spell(TimedSpellBody *body, ObjectPosition *position) {
             object = alloc_list_node(NODE_ANIMATION | NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (object != NULL) {
                 if (get_sprite_attachment_offset(caster_node->sprite->source,
-                                  caster_node->sprite, &offset, 0) == NULL) {
+                                                 caster_node->sprite, &offset, 0) == NULL) {
                     offset.vx = offset.vy = offset.vz = 0;
                 }
                 object->update_callback = update_effect_and_spawn_fragments;
@@ -104,8 +103,7 @@ void update_aqua_wheel_spell(TimedSpellBody *body, ObjectPosition *position) {
         break;
     }
 
-    case FRAGMENT_GRID_SPELL_GATHER:
-    {
+    case FRAGMENT_GRID_SPELL_GATHER: {
         s32 sound;
         s32 sound_status;
         if (body->ticks_left <= 0) {
@@ -121,8 +119,7 @@ void update_aqua_wheel_spell(TimedSpellBody *body, ObjectPosition *position) {
         break;
     }
 
-    case FRAGMENT_GRID_SPELL_FRAGMENTS:
-    {
+    case FRAGMENT_GRID_SPELL_FRAGMENTS: {
         DirectionalGridEffectBody *grid;
         s32 entry_index;
         if (body->ticks_left <= 0) {
@@ -153,12 +150,12 @@ void update_aqua_wheel_spell(TimedSpellBody *body, ObjectPosition *position) {
             ActorRecord *target = primary_actor_record;
             if (target != NULL) {
                 ActorRecord *list_head = target;
-                while ((target = find_next_actor_in_room_or_adjacent(reference_tile_object.tile_x, reference_tile_object.tile_y,
-                                                      list_head, target)) != NULL) {
+                while ((target = find_next_actor_in_room_or_adjacent(
+                            reference_tile_object.tile_x, reference_tile_object.tile_y, list_head, target)) != NULL) {
                     if (!(target->creature.state_flags & ACTOR_PLAYER_SIDE)) {
                         apply_attack_power_and_element_effects(target, 0x10, body->effect.variant,
-                                                              ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
-                                                              source->creature.facing, source, 2);
+                                                               ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
+                                                               source->creature.facing, source, 2);
                     }
                 }
             }
@@ -179,7 +176,8 @@ void update_aqua_wheel_spell(TimedSpellBody *body, ObjectPosition *position) {
 
 /* Projects each linked sprite effect and queues a textured quad centred on its screen position into
  * the ordering table.  The chain runs through each header's chain_next link. */
-s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *node, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *node, ObjectPosition *unused_position,
+                                    SpriteFrameState *unused_sprite) {
     SVECTOR world_pos;
     PackedScreenPoint screen_points[2];
     s32 projection_scratch;
@@ -201,8 +199,7 @@ s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *node, ObjectPosit
         world_pos.vz = emitter->z.w.i;
         world_pos.vz -= emitter->size >> 1;
         for (i = 0; i < 2; i++) {
-            depth = RotTransPers(&world_pos, &screen_points[i].word,
-                                 &projection_scratch, &projection_scratch) - 8;
+            depth = RotTransPers(&world_pos, &screen_points[i].word, &projection_scratch, &projection_scratch) - 8;
             world_pos.vz += emitter->size;
         }
 
@@ -324,11 +321,11 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *emitter) {
             child = effect->sprite;
 
             effect->position->x.v = emitter->x.v +
-                (((rand() & 0x3FF) - 0x1FF) << 12);
+                                    (((rand() & 0x3FF) - 0x1FF) << 12);
             effect->position->y.v = emitter->y.v +
-                (((rand() & 0x3FF) - 0x1FF) << 12);
+                                    (((rand() & 0x3FF) - 0x1FF) << 12);
             effect->position->z.v = emitter->z.v +
-                (((rand() & 0x3FF) - 0x1FF) << 11);
+                                    (((rand() & 0x3FF) - 0x1FF) << 11);
 
             child->scale_x = child->scale_y = ONE;
             child->tpage_abr = BLEND_ADD_QUARTER;
@@ -346,7 +343,8 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *emitter) {
 
 /* Animates a spell fragment, keeps the spell marked as having live parts and removes the fragment when its animation
  * ends. */
-void animate_sprite_once_marking_spell_alive(FragmentSpawningEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void animate_sprite_once_marking_spell_alive(FragmentSpawningEffectBody *body, ObjectPosition *unused_position,
+                                             SpriteFrameState *sprite) {
     TimedSpellBody *spell;
 
     spell = body->spell;
@@ -377,8 +375,7 @@ void update_directional_grid_segments(DirectionalGridEffectBody *effect) {
         effect->color = 0;
         effect->stage++;
                         /* fallthrough */
-    case 1:
-    {
+    case 1: {
         s32 color = effect->color;
         s32 phase = effect->stage_ticks;
         color += 0xC0C0C;

@@ -119,7 +119,7 @@ static __inline__ void stop_bob_when_lifted(ActorRecord *body) {
 /* Raise one level when the actor is due and its turn has come. A nonzero result means
  * that the monster now also qualifies for replacement. */
 static __inline__ s32 level_up_and_check_replacement(ActorRecord *body, ObjectPosition *position,
-                                   SpriteFrameState *sprite, ActorRecord *actor) {
+                                                     SpriteFrameState *sprite, ActorRecord *actor) {
     s32 eligible = can_entity_gain_level(actor);
 
     if (eligible) {
@@ -130,7 +130,7 @@ static __inline__ s32 level_up_and_check_replacement(ActorRecord *body, ObjectPo
 
 /* Update the room even between turns: the idle look, the Holy Beam test and the route read it. */
 static __inline__ s32 update_room_and_check_turn(SpriteFrameState *sprite,
-                                                      const ActorRecord *actor) {
+                                                 const ActorRecord *actor) {
     sprite->room_index = find_active_room_at_tile(sprite->tile_x, sprite->tile_y);
     return actor->creature.pending_turn_updates > 0;
 }

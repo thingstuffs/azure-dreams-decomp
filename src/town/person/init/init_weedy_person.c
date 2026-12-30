@@ -9,6 +9,8 @@
 /* Sets up TOWN_PERSON_WEEDY with Weedy's handlers, animations and descriptor. */
 #include "town/person/object_slots.h"
 
-void init_weedy_person(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
-    register_object_slot_with_tables(actor, TOWN_PERSON_WEEDY, weedy_state_handlers, weedy_script_action_handlers, weedy_animation_lists, weedy_descriptor);
+void init_weedy_person(TownObjectRecord *actor, ObjectPosition *unused_position,
+                       struct SpriteFrameState *unused_sprite) {
+    register_object_slot_with_tables(actor, TOWN_PERSON_WEEDY, weedy_state_handlers, weedy_script_action_handlers,
+                                     weedy_animation_lists, weedy_descriptor);
 }

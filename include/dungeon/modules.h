@@ -8,7 +8,8 @@
 #include "shared/sprite_part_command.h"
 #include "dungeon/monster/block/expand_shrink_effect.h"
 
-void expand_then_shrink_effect(ExpandShrinkEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void expand_then_shrink_effect(ExpandShrinkEffectBody *effect, ObjectPosition *unused_position,
+                               SpriteFrameState *sprite);
 
 /* Color and lifetime of the rotating primitive created by the Block burst: create_randomized_rotated_effect (and
  * each module's create_gray_fading_sprite_slot_* copy) sets a 0x30 gray and a five-update lifetime;
@@ -43,7 +44,11 @@ typedef struct RadialBandSegment {
     /* 0x2A */ s16 segment; /* index of the segment in its band, 0 to 7 */
     /* 0x2C */ s16 fade_in_delay; /* age at which the fade in starts, staggered by creation order */
     u8 pad_2E[0x16];
-    /* 0x44 */ struct { s16 x; s16 y; s16 z; } vertices[4]; /* quad corners relative to the position */
+    /* 0x44 */ struct {
+        s16 x;
+        s16 y;
+        s16 z;
+    } vertices[4]; /* quad corners relative to the position */
     u8 pad_5C[0x1E];
     /* 0x7A */ u8 sprite_source[12]; /* copied from a template; the creator points the sprite's source at it */
     u8 pad_86[0x0E];

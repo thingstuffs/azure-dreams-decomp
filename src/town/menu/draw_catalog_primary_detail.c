@@ -45,7 +45,7 @@ void draw_catalog_primary_detail(CatalogDisplay *entry_state) {
 
     entry_index = entry_state->selected_entry;
     draw_vram_glyph_text(*catalog_glyphs[entry_index].habitat_text_ref,
-                  463 - catalog_glyphs[entry_index].habitat_text_length, 176);
+                         463 - catalog_glyphs[entry_index].habitat_text_length, 176);
 
     entry_index = entry_state->selected_entry;
     pos = 0;

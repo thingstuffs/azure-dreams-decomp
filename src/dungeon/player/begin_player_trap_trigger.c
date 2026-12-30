@@ -4,7 +4,8 @@
 #include "dungeon/actor/state_ids.h"
 
 /* Start the floor trap at phase zero with no callback, set the active actor and increment the pending trap count. */
-void begin_player_trap_trigger(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *active_actor) {
+void begin_player_trap_trigger(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
+                               ActorRecord *active_actor) {
     ActorRecord *actor = &player->actor;
 
     actor->action_id = ACTOR_STATE_FLOOR_TRAP;

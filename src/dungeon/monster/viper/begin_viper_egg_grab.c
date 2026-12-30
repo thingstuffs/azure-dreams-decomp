@@ -12,7 +12,8 @@
 #include "dungeon/monster/viper.h"
 
 /* Starts Viper's egg grab once no activity is pending; a confused Viper first turns at random. */
-void begin_viper_egg_grab(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_viper_egg_grab(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                          ActorRecord *actor) {
     s32 property_flags;
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;

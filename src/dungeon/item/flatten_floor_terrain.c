@@ -32,7 +32,7 @@
 struct DroppedObjectMotionBody;
 /* Apply an item to a target, or when the floor flag is set flatten the floor: zero entity heights and reset tiles. */
 s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *thrown) {
+                          struct DroppedObjectMotionBody *thrown) {
     GameWork *work = &g_game_work;
     MapGrid *grid_info;
     DungeonGenerationCell *cells;
@@ -94,7 +94,8 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *item, s16 actio
             do {
                 if (cells[x + (y << grid_info->shiftX)].kind >= CELL_KIND_ROOM_TOP_RIGHT) {
                     cells[x + (y << grid_info->shiftX)].kind = cleared_tile;
-                    cells[x + (y << grid_info->shiftX)].flags &= ~(TILE_BLOCKED | TILE_HOVER_ONLY | TILE_CHECK_HEIGHT | TILE_FADE_MASK | TILE_SHOWS_NEIGHBOR_SIDES);
+                    cells[x + (y << grid_info->shiftX)].flags &= ~(TILE_BLOCKED | TILE_HOVER_ONLY | TILE_CHECK_HEIGHT |
+                                                                   TILE_FADE_MASK | TILE_SHOWS_NEIGHBOR_SIDES);
                 }
                 cell_index = x + (y << grid_info->shiftX);
                 x += 1;

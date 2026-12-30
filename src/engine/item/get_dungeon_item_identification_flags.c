@@ -26,7 +26,7 @@ s32 get_dungeon_item_identification_flags(DungeonItemEntry *item) {
         }
         return item_flags;
     }
-    if (3 > ((u32) (kind - ITEM_KIND_SWORD))) {
+    if (3 > ((u32)(kind - ITEM_KIND_SWORD))) {
         return item->flags & ITEM_UNIDENTIFIED;
     }
     categories = itemCategoryTable;

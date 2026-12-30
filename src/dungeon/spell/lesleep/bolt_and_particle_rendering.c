@@ -17,7 +17,8 @@ static __inline__ s32 is_last_sprite_part(s8 flags) {
 }
 
 /* Projects waving sprite strips, queues visible textured quads, and invokes custom part callbacks. */
-void draw_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position, SpriteFrameState *sprite, s32 depth_offset) {
+void draw_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position, SpriteFrameState *sprite,
+                                s32 depth_offset) {
     SpriteQuadScratch *layout;
     SpritePartCommand *part;
     SpriteQuadPacket *packet;
@@ -162,10 +163,12 @@ void draw_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position, S
                             layout->vertices[2].vy = layout->vertices[3].vy = edge_y;
                         }
                     }
-                    layout->sort_depth = (RotAverage4(&layout->vertices[0], &layout->vertices[1], &layout->vertices[2], &layout->vertices[3],
-                                                  &packet->xy0.word, &packet->xy1.word, &packet->xy2.word, &packet->xy3.word,
-                                                  &layout->depth_cue, &layout->gte_flag)
-                                    - depth_bias) - 6;
+                    layout->sort_depth =
+                        (RotAverage4(&layout->vertices[0], &layout->vertices[1], &layout->vertices[2],
+                                     &layout->vertices[3], &packet->xy0.word, &packet->xy1.word, &packet->xy2.word,
+                                     &packet->xy3.word, &layout->depth_cue, &layout->gte_flag) -
+                         depth_bias) -
+                        6;
                     if (top_x[half] != 0x7D00) {
                         packet->xy0.parts.x = top_x[half];
                         packet->xy0.parts.y = top_y[half];
@@ -281,7 +284,8 @@ s32 draw_linked_bolt_bursts(BoltBurst *body, ObjectPosition *position, SpriteFra
 }
 
 /* Project each linked point and queue a pixel at valid depth, scaling its color by its brightness. */
-s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectPosition *first_position, SpriteFrameState *unused_sprite) {
+s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectPosition *first_position,
+                             SpriteFrameState *unused_sprite) {
     JitteredCountdownParticleBody *point = first_point;
     ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
@@ -306,7 +310,7 @@ s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectP
         scratch->position.vz = position->z.w.i;
         scratch->packet_cursor = tile + 1;
         scratch->sort_depth = RotTransPers(&scratch->position, &tile->xy,
-                                       &scratch->depth_cue, &scratch->gte_flag);
+                                           &scratch->depth_cue, &scratch->gte_flag);
 
         if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
             tile->color.word = point->color.word;

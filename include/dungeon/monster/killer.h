@@ -10,7 +10,8 @@ extern u8 killer_direction_frames[];
 
 void update_killer_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-void update_killer_get_serious(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void update_killer_get_serious(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor);
 
 struct ActorRecord *spawn_killer(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void begin_killer_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -39,6 +40,7 @@ enum KillerStateFlags {
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */
 #define KILLER_STATE_GET_SERIOUS 0x17 /* leap and strike the actor ahead, with luck 0xFF, which makes a critical hit certain only when it is angry */
-void update_carried_killer(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, struct ActorRecord *);
+void update_carried_killer(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *,
+                           struct ActorRecord *);
 
 #endif

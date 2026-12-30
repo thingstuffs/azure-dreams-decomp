@@ -109,7 +109,8 @@ void init_lit_mesh_sprite(TownObjectRecord *object, ObjectPosition *position, Sp
 /* Collider list operations, object-set builders and resource lookups. */
 
 void build_object_set_and_select_lists(struct SceneObjectSet *records, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w);
-void build_flag_pair_object_set_and_select_lists(FlagPairObjectSet *entries, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w);
+void build_flag_pair_object_set_and_select_lists(FlagPairObjectSet *entries, TownSpawnEntry *ost_w,
+                                                 TownSpawnEntry **osel_w);
 PackedResourceEntry *find_resource_by_packed_key(PackedResourceEntry *entries, s32 key);
 PackedResourceEntry *find_masked_record_and_initialize(PackedResourceEntry *entries, SceneObjectSet *set);
 PackedResourceEntry *get_or_init_masked_entry(PackedResourceEntry *entries, FlagPairObjectSet *set);

@@ -93,6 +93,11 @@
   "requires_dev": [
    "pytest"
   ],
+  "formatter": {
+   "requirement": "clang-format==18.1.8",
+   "sha256": "2de122b8aa78ba49e326f974131caab2c79f4ae877c227cd4e3e5d82a98d21e5",
+   "file": "clang_format-18.1.8-py2.py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+  },
   "tests": "cd tools/maspsx && ../../.venv/bin/python -m pytest tests -q   (aspsx/ tests need the proprietary ASPSX binary and are not run)"
  },
  "host_packages": [

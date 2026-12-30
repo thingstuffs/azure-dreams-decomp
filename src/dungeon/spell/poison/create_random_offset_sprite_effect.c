@@ -44,6 +44,6 @@ void create_random_offset_sprite_effect(SpiralEffectController *owner, ObjectPos
         random_offset = rand();
         effect_pos->z.w.i =
             (((u16)source_pos->z.w.i - 32) -
-                  (random_offset % 16));
+             (random_offset % 16));
     }
 }

@@ -41,7 +41,10 @@ typedef struct StarEdgeEffectBody {
      * counts ticks in the low half and steps the phase in the high half of the same word. */
     union {
         s32 word;
-        struct { s16 ticks; s16 phase; } parts;
+        struct {
+            s16 ticks;
+            s16 phase;
+        } parts;
     } phase_and_ticks;
     SpritePartTexture texture;
     u8 pad_50[0x8];

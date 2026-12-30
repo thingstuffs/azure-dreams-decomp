@@ -9,7 +9,8 @@
 #include "engine/node.h"
 
 /* Unlinks and marks an object on a nonzero bounds classification; otherwise advances its sprite animation. */
-void retire_object_or_animate_sprite(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void retire_object_or_animate_sprite(TownObjectRecord *object, ObjectPosition *position,
+                                     struct SpriteFrameState *sprite) {
     TownSpawnEntry *spawn_entry;
 
     if (classify_object_by_spawn_flags_and_window(object, position) != TOWN_BOUNDS_KEEP) {

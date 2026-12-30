@@ -7,7 +7,8 @@
 #include "dungeon/level.h"
 
 /* Once the floor trap is resolved, resume alternate Pulunpa behaviour if marked, otherwise the ordinary dispatcher. */
-void update_pulunpa_floor_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_pulunpa_floor_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     ActorActionHandler selected_action;
 
     if (resolve_actor_floor_trap_once(body, position, sprite, actor) > TRAP_RESULT_PENDING) {

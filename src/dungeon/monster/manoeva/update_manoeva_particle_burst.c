@@ -6,7 +6,8 @@
  * Decrements the signed lifetime and flags removal when it expires; otherwise fades RGB toward
  * zero using the remaining ticks, integrates motion, and adds Z acceleration 0x60000.
  */
-void update_manoeva_particle_burst(ManoevaParticleBurstBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_manoeva_particle_burst(ManoevaParticleBurstBody *effect, ObjectPosition *position,
+                                   SpriteFrameState *sprite) {
     s16 ticks_left;
     u8 intensity;
 

@@ -22,4 +22,3 @@ DungeonItemEntry *build_shop_goods_entries(DungeonItemEntry *entries) {
     entries[index].subtype = 0;
     return entries;
 }
-

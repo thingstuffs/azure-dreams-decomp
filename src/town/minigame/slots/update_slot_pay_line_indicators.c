@@ -103,6 +103,4 @@ void update_slot_pay_line_indicators(PairedIndicators *indicators, struct Object
     if (abs_rest_distance < 2) {
         indicators->flags |= INDICATORS_HIDDEN;
     }
-
 }
-

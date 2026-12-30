@@ -27,14 +27,14 @@ enum BarongReplaceItemPhase {
 
 /* Barong faces the player and waits up to 120 ticks for the item event. If it arrives in time, Barong squashes and
  * stretches and tosses a random item (the old one, if no draw fits) before spending MP and releasing the turn. */
-void update_barong_item_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_in, ActorRecord *actor_in) {
+void update_barong_item_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_in,
+                                    ActorRecord *actor_in) {
     ObjectPosition *position_alias = position;
     SpriteFrameState *sprite = sprite_in;
     ActorRecord *actor = actor_in;
 
     switch (body->action_phase) {
-    case BARONG_REPLACE_ITEM_WAIT_ITEM:
-    {
+    case BARONG_REPLACE_ITEM_WAIT_ITEM: {
         s32 facing_angle;
         s16 timer;
         u32 actor_flags;
@@ -72,8 +72,7 @@ void update_barong_item_replacement(ActorRecord *body, ObjectPosition *position,
         sprite->flags |= SPRITE_ANIM_PAUSED;
         return;
 
-    case BARONG_REPLACE_ITEM_HOLD:
-    {
+    case BARONG_REPLACE_ITEM_HOLD: {
         s16 timer;
 
         timer = ++body->action_timer;
@@ -86,8 +85,7 @@ void update_barong_item_replacement(ActorRecord *body, ObjectPosition *position,
         return;
     }
 
-    case BARONG_REPLACE_ITEM_STRETCH:
-    {
+    case BARONG_REPLACE_ITEM_STRETCH: {
         s32 scale_x;
         s32 scale_y;
         s16 timer;
@@ -140,8 +138,7 @@ void update_barong_item_replacement(ActorRecord *body, ObjectPosition *position,
         return;
     }
 
-    case BARONG_REPLACE_ITEM_REST:
-    {
+    case BARONG_REPLACE_ITEM_REST: {
         s16 timer;
 
         timer = ++body->action_timer;
@@ -161,5 +158,4 @@ void update_barong_item_replacement(ActorRecord *body, ObjectPosition *position,
         g_dungeon_status.active_actor = NULL;
         actor->creature.action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     }
-
 }

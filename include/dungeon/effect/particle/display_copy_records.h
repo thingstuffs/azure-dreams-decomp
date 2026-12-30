@@ -24,7 +24,9 @@ typedef Rect16 Rect __attribute__((aligned(1)));
 
 /* Packed 12-byte sprite command copied without assuming word alignment. Some particles replace the texture corner
  * in u0 and v0. */
-typedef struct PackedResource { u8 command_header[8], u0, v0, texture_extents[2]; } __attribute__((packed)) PackedResource;
+typedef struct PackedResource {
+    u8 command_header[8], u0, v0, texture_extents[2];
+} __attribute__((packed)) PackedResource;
 
 typedef struct PaletteControl {
     u8 ellipse_shape[0x10];

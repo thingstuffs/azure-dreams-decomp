@@ -71,7 +71,8 @@ void update_barong_recoil(ActorRecord *body, ObjectPosition *position, SpriteFra
         timer = body->action_timer;
         if (timer != 0) {
             position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 16) / timer;
-            position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_timer;
+            position->velocity_y.v =
+                (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_timer;
         }
         old_timer = body->action_timer--;
         if (old_timer > 0) {

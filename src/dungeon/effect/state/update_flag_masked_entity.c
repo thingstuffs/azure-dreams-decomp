@@ -13,7 +13,8 @@
 
 /* The removal callback receives the same actor as its first and fourth arguments. */
 /* Takes the actor off the floor: detaches it, frees its place on the tile, unlinks it and marks it for removal. */
-void unlink_and_remove_actor(ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void unlink_and_remove_actor(ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     s32 update_mask;
     u8 tile_x;
     u8 tile_y;

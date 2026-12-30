@@ -29,8 +29,8 @@
 #include "town/minigame/slot_machine_play.h"
 
 /* Turn the newly allocated node into a collectible coin. */
-static __inline__ void init_slot_coin(
-    ObjectNodeHeader *coin, SlotMachineBody *machine, ObjectPosition *position, s16 *coin_counts, const u8 *interaction_script) {
+static __inline__ void init_slot_coin(ObjectNodeHeader *coin, SlotMachineBody *machine, ObjectPosition *position,
+                                      s16 *coin_counts, const u8 *interaction_script) {
     SlotPayoutBody *payout_state;
     SpriteFrameState *coin_sprite;
     SpriteSourceEntry *sprite_data;
@@ -191,8 +191,7 @@ void process_slot_machine_state(SlotMachineBody *machine, ObjectPosition *positi
         machine->stop_delay = 0;
         return;
 
-    case SLOTS_SPIN:
-    {
+    case SLOTS_SPIN: {
         s32 symbols[SLOTS_REELS][SLOTS_ROWS];
         s16 *digits;
 
@@ -217,9 +216,9 @@ void process_slot_machine_state(SlotMachineBody *machine, ObjectPosition *positi
         for (index_or_payout = SLOTS_REELS - 1; index_or_payout >= 0; index_or_payout--) {
             for (height_row_or_sum = SLOTS_ROWS - 1; height_row_or_sum >= 0; height_row_or_sum--) {
                 symbols[index_or_payout][height_row_or_sum] =
-                    slot_machine_column_tiles[index_or_payout]
-                        [(height_row_or_sum + machine->reels[index_or_payout]->body.strip_position) %
-                         SLOTS_STRIP_LENGTH];
+                    slot_machine_column_tiles[index_or_payout][(height_row_or_sum +
+                                                                machine->reels[index_or_payout]->body.strip_position) %
+                                                               SLOTS_STRIP_LENGTH];
             }
         }
 
@@ -277,8 +276,7 @@ void process_slot_machine_state(SlotMachineBody *machine, ObjectPosition *positi
         return;
     }
 
-    case SLOTS_PAY_OUT:
-    {
+    case SLOTS_PAY_OUT: {
         s16 *coin_counts;
 
         /* Restore the player action on tick nine, independently of the coin interval. */

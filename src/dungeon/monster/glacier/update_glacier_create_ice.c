@@ -62,7 +62,8 @@ static __inline__ void update_glacier_half_turn(ActorRecord *actor, ActorRecord 
 
 /* Glacier makes ice on the tile ahead that slides on and can push an actor along; meanwhile Glacier turns half
  * around twice, and spends MP after the ice is gone. A blocked tile means no ice or turning, but MP is still spent. */
-void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *entity) {
+void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *animation,
+                               ActorRecord *entity) {
     SVECTOR offsets;
     u16 collision_flags;
     s16 floor_height;
@@ -124,8 +125,10 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
                 particle_transform->y.w.i += y;
                 particle_work->velocity_x = x << 12;
                 particle_work->velocity_y = y << 12;
-                particle_work->velocity_x += glacier_direction_offsets[FACING_DIRECTION(entity->creature.facing)].x << 16;
-                particle_work->velocity_y += glacier_direction_offsets[FACING_DIRECTION(entity->creature.facing)].y << 16;
+                particle_work->velocity_x += glacier_direction_offsets[FACING_DIRECTION(entity->creature.facing)].x
+                                             << 16;
+                particle_work->velocity_y += glacier_direction_offsets[FACING_DIRECTION(entity->creature.facing)].y
+                                             << 16;
                 particle_work->velocity_z = -(rand() + 0x50000);
                 particle_work->acceleration_z = 0x6000;
 
@@ -170,31 +173,31 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
                 (directions[FACING_DIRECTION(entity->creature.facing)].y << TILE_SHIFT);
 
             if (is_position_blocked_or_without_floor(x, y,
-                                   motion->z.w.i) != 0) {
+                                                     motion->z.w.i) != 0) {
                 actor->tail.scratch.glacier.action_marker = 1;
             }
             if (actor->tail.scratch.glacier.action_marker == 0) {
                 get_offset_map_cell_value_and_flags(animation->tile_x,
-                              animation->tile_y,
-                              FACING_DIRECTION(entity->creature.facing),
-                              &collision_flags);
+                                                    animation->tile_y,
+                                                    FACING_DIRECTION(entity->creature.facing),
+                                                    &collision_flags);
                 if (collision_flags & (TILE_BLOCKED | TILE_HOVER_ONLY)) {
                     actor->tail.scratch.glacier.action_marker = 1;
                 }
             }
             if (actor->tail.scratch.glacier.action_marker == 0) {
                 if (find_wall_or_rock_on_tile(entity,
-                        animation->tile_x +
-                            directions[FACING_DIRECTION(entity->creature.facing)].x,
-                        animation->tile_y +
-                            directions[FACING_DIRECTION(entity->creature.facing)].y,
-                        motion->z.w.i) != NULL) {
+                                              animation->tile_x +
+                                                  directions[FACING_DIRECTION(entity->creature.facing)].x,
+                                              animation->tile_y +
+                                                  directions[FACING_DIRECTION(entity->creature.facing)].y,
+                                              motion->z.w.i) != NULL) {
                     actor->tail.scratch.glacier.action_marker = 1;
                 }
             }
             if (actor->tail.scratch.glacier.action_marker == 0) {
                 floor_height = sample_terrain_surface_height(x, y,
-                                     motion->z.w.i - HEIGHT_STEP);
+                                                             motion->z.w.i - HEIGHT_STEP);
                 if (floor_height >= TERRAIN_NO_FLOOR ||
                     floor_height > motion->z.w.i + HEIGHT_STEP ||
                     floor_height < motion->z.w.i - HEIGHT_STEP) {
@@ -218,9 +221,9 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
             animation->flags &= ~SPRITE_ANIM_PAUSED;
             facing_frames = animation->frameTable;
             select_sprite_entry(animation,
-                facing_frames
-                    [VIEW_DIRECTION(entity->creature.facing)],
-                0);
+                                facing_frames
+                                    [VIEW_DIRECTION(entity->creature.facing)],
+                                0);
         }
         actor->action_timer = 0;
         if (actor->tail.scratch.glacier.action_marker == 0) {
@@ -291,5 +294,4 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
     default:
         break;
     }
-
 }

@@ -29,7 +29,7 @@
 #define STAR_PARTS_IDLE 0
 
 void (*const leblind_entry)(ChasingStarSpellBody *, ObjectPosition *, SpriteFrameState *) = update_leblind_spell;
-const SpriteDirectionSteps sprite_route_direction_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
+const SpriteDirectionSteps sprite_route_direction_offsets = { { { 32, 0 }, { 32, 32 }, { 0, 32 }, { -32, 32 }, { -32, 0 }, { -32, 65504 }, { 0, 65504 }, { 32, 65504 } } };
 
 s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_coords) {
     GameWork *game_work;
@@ -62,7 +62,7 @@ s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_
         scratch->packet_cursor = packet + 1;
 
         depth_index = RotTransPers(&scratch->position, &packet->xy, &scratch->depth_cue,
-                             &scratch->gte_flag);
+                                   &scratch->gte_flag);
         scratch->sort_depth = depth_index;
 
         if (depth_index < GPU_ORDER_DEPTH_COUNT) {
@@ -244,7 +244,8 @@ void tick_route_effect_countdown(ChasingStarEffectBody *body) {
 }
 
 /* Updates effect motion, collisions, animation, scale, and expiration. */
-void update_damped_ground_sliding_sprite(SlidingGroundSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_damped_ground_sliding_sprite(SlidingGroundSpriteBody *body, ObjectPosition *position,
+                                         SpriteFrameState *sprite) {
     u16 x;
     u16 y;
     s32 current_z;
@@ -254,8 +255,8 @@ void update_damped_ground_sliding_sprite(SlidingGroundSpriteBody *body, ObjectPo
     body->velocity_x += body->accel_x;
     x = position->x.w.i;
     y = position->y.w.i;
-    if (is_position_blocked_or_without_floor(x, y,
-                       (collision_z = position->z.w.i, linked_point_effect_updated[0] = 1, collision_z)) != 0) {
+    if (is_position_blocked_or_without_floor(
+            x, y, (collision_z = position->z.w.i, linked_point_effect_updated[0] = 1, collision_z)) != 0) {
         /* The acceleration is already part of the velocity here, so the subtraction would take back too much; harmless,
          * because no sprite with this callback gets an acceleration in x or y. */
         position->x.v -= body->velocity_x;
@@ -334,7 +335,8 @@ enum ChasingStarMotionPhase {
 
 /* Per-frame chasing-star step: fly at the caster's target and try to confuse it, or
  * fly straight ahead for up to 32 steps without one, and spawn the two trailing sprites. */
-void update_chasing_star_and_try_confusion(ChasingStarMotionBody *star_body, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_chasing_star_and_try_confusion(ChasingStarMotionBody *star_body, ObjectPosition *position,
+                                           SpriteFrameState *sprite) {
     ObjectPosition *target_position;
     ActorRecord *caster;
     ObjectNodeHeader *child_node;
@@ -351,15 +353,16 @@ void update_chasing_star_and_try_confusion(ChasingStarMotionBody *star_body, Obj
         s32 roll;
 
         loop_count = 0;
-        spawn_jittered_star_point:
+spawn_jittered_star_point:
         roll = rand();
         node_or_body = NODE_HEADER(star_body);
         create_jittered_terrain_seeking_point(node_or_body, star_body->direction, COLOR_BRIGHT_GRAY,
                                               (roll & 0xFF) | 0x80, 0,
-            0, 0);
+                                              0, 0);
         loop_count++;
         if (loop_count < 4) goto spawn_jittered_star_point;
-        if (is_over_floor_gap_without_target(position->x.w.i, position->y.w.i, position->z.w.i, star_body->target) != 0) {
+        if (is_over_floor_gap_without_target(position->x.w.i, position->y.w.i, position->z.w.i, star_body->target) !=
+            0) {
             star_body->spell_state->child_finished = 1;
             NODE_MARK_REMOVE(star_body);
             return;
@@ -543,9 +546,10 @@ void update_chasing_star_and_try_confusion(ChasingStarMotionBody *star_body, Obj
                 s32 duration = (star_body->spell_variant >> 2) + random_bonus;
 
                 try_apply_confusion_status(star_body->target,
-                                           current_spell_effect_variant == SPELL_VARIANT_MAGIC_BALL ? CONFUSION_ALWAYS :
-                                               CONFUSION_SPELL_THRESHOLD,
-                    duration);
+                                           current_spell_effect_variant == SPELL_VARIANT_MAGIC_BALL
+                                               ? CONFUSION_ALWAYS
+                                               : CONFUSION_SPELL_THRESHOLD,
+                                           duration);
             }
         }
     }
@@ -669,8 +673,7 @@ void update_leblind_spell(ChasingStarSpellBody *body, ObjectPosition *position, 
         }
         break;
 
-    case CHASING_STAR_LAUNCH:
-    {
+    case CHASING_STAR_LAUNCH: {
         SpriteFrameState *caster_sprite;
         ChasingStarMotionBody *star_body;
         s32 offset_x;
@@ -772,8 +775,7 @@ void update_leblind_spell(ChasingStarSpellBody *body, ObjectPosition *position, 
         }
         break;
 
-    case CHASING_STAR_FINISH:
-    {
+    case CHASING_STAR_FINISH: {
         s32 child_updated;
         s32 ticks;
 
@@ -791,6 +793,5 @@ void update_leblind_spell(ChasingStarSpellBody *body, ObjectPosition *position, 
         }
         break;
     }
-
     }
 }

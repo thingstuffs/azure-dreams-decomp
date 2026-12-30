@@ -8,7 +8,7 @@
 #include "engine/text.h"
 
 /* The dungeon status line uses the first label. */
-const char *cached_status_label[2] = {tamer_label, health_label};
+const char *cached_status_label[2] = { tamer_label, health_label };
 
 /* Draw the player name followed by the selected actor's status. */
 void build_actor_status_line(ActorRecord *actor, ItemMenuPart **parts) {

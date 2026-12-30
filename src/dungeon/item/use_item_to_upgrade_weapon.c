@@ -23,7 +23,7 @@ struct DroppedObjectMotionBody;
 /* Raise the player's uncursed sword or Trained Wand by one, up to 99. A monster can eat the item and a throw uses
  * it to attack. */
 s32 use_item_to_upgrade_weapon(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
-    struct DroppedObjectMotionBody *thrown) {
+                               struct DroppedObjectMotionBody *thrown) {
     PlayerRecord *player;
     DungeonItemEntry *weapon;
     u8 *message_start;
@@ -58,7 +58,8 @@ s32 use_item_to_upgrade_weapon(ActorRecord *target, DungeonItemEntry *item, s16 
         if (weapon != NULL) {
             if (!(item->flags & ITEM_IN_USE)) {
                 player->upgrade_effect_color = 0x202080;
-                begin_player_directed_pose(player, &view_reference_entity, &reference_tile_object, player_facing_camera_direction_frames, 2);
+                begin_player_directed_pose(player, &view_reference_entity, &reference_tile_object,
+                                           player_facing_camera_direction_frames, 2);
                 item->flags |= ITEM_IN_USE;
                 return 0;
             }
@@ -73,7 +74,8 @@ s32 use_item_to_upgrade_weapon(ActorRecord *target, DungeonItemEntry *item, s16 
                     if (weapon->amount < 0x63) {
                         weapon->amount++;
                     }
-                    text_cursor = append_article_a_and_two_sevens(expand_text_control_codes(weapon_upgrade_lead_text, text_cursor));
+                    text_cursor = append_article_a_and_two_sevens(
+                        expand_text_control_codes(weapon_upgrade_lead_text, text_cursor));
                     article_end = text_cursor - 2;
                     text_cursor = expand_text_control_codes(weapon_upgrade_space_text, text_cursor);
                     name_end = append_item_name_with_value(weapon, text_cursor);
@@ -82,10 +84,12 @@ s32 use_item_to_upgrade_weapon(ActorRecord *target, DungeonItemEntry *item, s16 
                     append_article_n_before_fullwidth_vowel(article_end, name_start);
                     text_cursor = expand_text_control_codes(weapon_upgrade_period, text_cursor);
                 } else {
-                    text_cursor = expand_text_control_codes(weapon_upgrade_cursed_item_message, append_item_name_with_value(weapon, message_start));
+                    text_cursor = expand_text_control_codes(weapon_upgrade_cursed_item_message,
+                                                            append_item_name_with_value(weapon, message_start));
                 }
             } else {
-                text_cursor = expand_text_control_codes(weapon_upgrade_wrong_item_message, append_item_name_with_value(weapon, text_cursor));
+                text_cursor = expand_text_control_codes(weapon_upgrade_wrong_item_message,
+                                                        append_item_name_with_value(weapon, text_cursor));
             }
             clear_byte_and_advance(text_cursor);
             display_text_with_fullwidth_adjustment(message_start);

@@ -16,12 +16,18 @@ void update_cursor_blink_colors(WindowCursorBody *cursor, ObjectPosition *positi
         return;
     }
 
-    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_0, cursor_texture_descriptor_0);
-    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_1, cursor_texture_descriptor_1);
-    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_2, cursor_texture_descriptor_2);
-    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_3, cursor_texture_descriptor_3);
-    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_4, cursor_texture_descriptor_4);
-    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_5, cursor_texture_descriptor_5);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_0,
+                                              cursor_texture_descriptor_0);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_1,
+                                              cursor_texture_descriptor_1);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_2,
+                                              cursor_texture_descriptor_2);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_3,
+                                              cursor_texture_descriptor_3);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_4,
+                                              cursor_texture_descriptor_4);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_5,
+                                              cursor_texture_descriptor_5);
 
     entry_flags = cursor->head.parent->child_state[cursor->head.index];
     if (entry_flags & WINDOW_CURSOR_CONFIRMED) {

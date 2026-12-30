@@ -62,9 +62,11 @@ void draw_random_tinted_triangle_outlines(struct DoorTransitionEffect *effect) {
         copy_position_to_vertex(&scratch->vertices[1], &effect->children[vertex_index + 1]->position->x);
         copy_position_to_vertex(&scratch->vertices[2], &effect->children[vertex_index + 2]->position->x);
         copy_vertex_xyz(&scratch->vertices[3], &scratch->vertices[0]);
-        scratch->depth = RotTransPers4(
-            &scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3], &scratch->screen[0].word, &scratch->screen[1].word,
-            &scratch->screen[2].word, &scratch->screen[3].word, &scratch->interp, &scratch->flag) - 48;
+        scratch->depth =
+            RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
+                          &scratch->screen[0].word, &scratch->screen[1].word, &scratch->screen[2].word,
+                          &scratch->screen[3].word, &scratch->interp, &scratch->flag) -
+            48;
 
         outline->vertices[0].x = scratch->screen[0].parts.x;
         outline->vertices[0].y = scratch->screen[0].parts.y;

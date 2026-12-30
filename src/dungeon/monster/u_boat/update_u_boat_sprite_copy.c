@@ -81,7 +81,8 @@ void update_u_boat_sprite_copy(OwnerFacingEffectBody *body, ObjectPosition *posi
     position->z.w.i = coords->z.w.i;
 
     direction_index =
-        (game_work->view.camera_rotation.parts.viewAngle + body->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT & DIRECTION_MASK;
+        (game_work->view.camera_rotation.parts.viewAngle + body->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT &
+        DIRECTION_MASK;
     sprite->depth_bias = view_direction_depth_biases[(u8)direction_index] * 4;
     sprite->scale_x = appearance->scale_x;
     sprite->scale_y = appearance->scale_y;

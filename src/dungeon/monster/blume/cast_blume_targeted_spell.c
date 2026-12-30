@@ -41,7 +41,8 @@ enum BlumeSpellFrame {
 
 /* Runs Blume's spell action: casts the chosen ability, scatters randomly colored particles until the cast pose, then
  * stands again and ends the turn. */
-void update_blume_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *action_sprite, ActorRecord *actor_body) {
+void update_blume_spell_cast(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *action_sprite,
+                             ActorRecord *actor_body) {
     ActorAbility *ability;
     s16 use_player;
     ActorRecord *target_actor;

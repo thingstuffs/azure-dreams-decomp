@@ -83,12 +83,16 @@ extern SpritePartTexture troll_rotating_flash_sprite_source;
 extern SpritePartTexture troll_tracked_attachment_sprite_source;
 
 void update_stepped_rgb_flash(FlashLineBody *fade_state, ObjectPosition *unused_position, SpriteFrameState *sprite);
-void update_normalized_gray_fade(ActorActionEffectBody *countdownState, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void update_normalized_gray_fade(ActorActionEffectBody *countdownState, ObjectPosition *unused_position,
+                                 SpriteFrameState *sprite);
 void update_saved_rgb_fade(FlashLineBody *fade, ObjectPosition *unused_position, SpriteFrameState *sprite);
-void update_growing_rotating_flash(GrowingRotatingFlashBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
-void grow_effect_until_landing_or_expiry(GrowingLandingEffectBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_growing_rotating_flash(GrowingRotatingFlashBody *effect, ObjectPosition *unused_position,
+                                   SpriteFrameState *sprite);
+void grow_effect_until_landing_or_expiry(GrowingLandingEffectBody *effect, ObjectPosition *position,
+                                         struct SpriteFrameState *sprite);
 #include "dungeon/monster/troll.h"
-void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *body, ObjectPosition *position,
+                                      SpriteFrameState *sprite);
 
 #include "dungeon/monster/saber.h"
 #endif

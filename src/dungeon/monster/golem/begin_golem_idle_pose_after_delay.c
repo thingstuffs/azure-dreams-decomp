@@ -11,7 +11,8 @@ struct SpriteFrameState;
 
 /* Start Golem's idle pose and select its facing frames when the incremented counter reaches 61 or more. Leave the
  * counter at 60. */
-void begin_golem_idle_pose_after_delay(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_golem_idle_pose_after_delay(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                       ActorRecord *actor) {
     body->action_data.halves.high++;
     if (body->action_data.halves.high >= 0x3DU) {
         u8 *direction_table = golem_reset_direction_frames;

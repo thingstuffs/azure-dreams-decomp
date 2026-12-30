@@ -46,4 +46,3 @@ void animate_catalog_detail_to_grid(CatalogDisplay *display) {
         break;
     }
 }
-

@@ -36,7 +36,7 @@ enum IfritDefeatPhase {
 /* Plays Ifrit's defeat with sparks and a strip effect, fades the sprite, then awards experience and removes the
  * actor. */
 void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    RECT rect = {832, 256, 64, 128};
+    RECT rect = { 832, 256, 64, 128 };
     SignedPair16 center;
     ObjectNodeHeader *node;
     ActorImpactEffectBody *particle;
@@ -53,8 +53,7 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
                 node->update_callback = tick_object_motion_and_expire;
                 node->position->x.w.i = position->x.w.i + (rand() & 0x3F) - 0x20;
                 node->position->y.w.i = position->y.w.i + (rand() & 0x3F) - 0x20;
-                node->position->z.w.i = position->z.w.i - rand() % (body->tail.scratch.ifrit.scatter_height +
-                                                                    96) - 16;
+                node->position->z.w.i = position->z.w.i - rand() % (body->tail.scratch.ifrit.scatter_height + 96) - 16;
                 particle = NODE_BODY(node);
                 particle->color_step = 0x40404;
                 particle->lifetime = 6;
@@ -132,8 +131,9 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
         distribute_experience_and_report_gains(actor);
         detach_record_and_update_slot_state(actor);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-                                              (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK
-                                                                                   : TILE_OTHER_SIDE_COUNT_MASK);
+                                              (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                                  ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                  : TILE_OTHER_SIDE_COUNT_MASK);
         unlink_entity_node(actor);
         NODE_MARK_REMOVE(actor);
         break;

@@ -31,16 +31,16 @@ void begin_blume_brainwash(ActorRecord *body, ObjectPosition *position, SpriteFr
             body->action_phase = 0;
             sprite->frameTable = blume_target_action_direction_frames;
             select_sprite_entry(sprite,
-                          *(blume_target_action_direction_frames + VIEW_DIRECTION(actor->creature.facing)),
-                          0);
+                                *(blume_target_action_direction_frames + VIEW_DIRECTION(actor->creature.facing)),
+                                0);
             advance_status_timers(actor);
             actor->creature.pending_turn_updates--;
             direction = FACING_DIRECTION(actor->creature.facing);
             actor->creature.target =
                 find_eligible_actor_at_tile_and_height(actor,
-                              (sprite->tile_x + (u16)dir_step_x[direction]) & 0xFFFF,
-                              (sprite->tile_y + (u16)dir_step_y[direction]) & 0xFFFF,
-                              actor->creature.ground_height);
+                                                       (sprite->tile_x + (u16)dir_step_x[direction]) & 0xFFFF,
+                                                       (sprite->tile_y + (u16)dir_step_y[direction]) & 0xFFFF,
+                                                       actor->creature.ground_height);
         }
     }
 }

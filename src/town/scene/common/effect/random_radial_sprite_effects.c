@@ -63,14 +63,14 @@ void spawn_radial_objects(ObjectPosition *origin, IntVector3 *spread, s32 count)
             ObjectPosition *record_ptr;
 
             record.x.w.i = (origin->x.w.i +
-                        scale_random_by_limit(spread->x)) -
-                       (spread->x / 2);
+                            scale_random_by_limit(spread->x)) -
+                           (spread->x / 2);
             record.y.w.i = (origin->y.w.i +
-                        scale_random_by_limit(spread->y)) -
-                       (spread->y / 2);
+                            scale_random_by_limit(spread->y)) -
+                           (spread->y / 2);
             spawn_height = ((u16)origin->z.w.i -
-                 scale_random_by_limit(spread->z)) -
-                (spread->z / 2);
+                            scale_random_by_limit(spread->z)) -
+                           (spread->z / 2);
             record.z.w.i = spawn_height;
             record.velocity_x.v = rcos(angle) << 5;
             velocity_y = rsin(angle);

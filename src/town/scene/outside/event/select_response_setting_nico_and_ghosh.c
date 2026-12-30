@@ -13,5 +13,6 @@
  */
 u8 *select_response_setting_nico_and_ghosh(SceneObjectSet *set, s32 unused, s32 person_id) {
     set_script_flag_bit(F_05_niko_and_gosh);
-    return update_entry_flags_and_get_response(town_map_nico_ghosh_response_entries, active_scene_dispatch_required_flags, set, person_id);
+    return update_entry_flags_and_get_response(town_map_nico_ghosh_response_entries,
+                                               active_scene_dispatch_required_flags, set, person_id);
 }

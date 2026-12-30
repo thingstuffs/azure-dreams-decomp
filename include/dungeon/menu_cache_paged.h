@@ -60,25 +60,25 @@ void init_cached_compact_panel_rectangle(struct PanelRectangleCommands *packet);
 void init_paged_panel_packets(struct OutlinedGradientCommands *packets);
 void init_paged_rows(CachedPagedMenu *menu);
 void init_paged_request(CachedPagedMenu *menu, s32 list_index, s32 selected_row,
-                                     ObjectNodeHeader *owner, struct DungeonItemEntry *item,
-                                     s32 owner_action, s32 source_mode);
+                        ObjectNodeHeader *owner, struct DungeonItemEntry *item,
+                        s32 owner_action, s32 source_mode);
 void init_paged_menu(CachedPagedMenu *menu, s32 list_index, s32 selected_row,
-                             ObjectNodeHeader *owner, s32 x, s32 y, struct DungeonItemEntry *item,
-                             s32 owner_action, s32 source_mode);
+                     ObjectNodeHeader *owner, s32 x, s32 y, struct DungeonItemEntry *item,
+                     s32 owner_action, s32 source_mode);
 s32 prepare_paged_parts(CachedPagedMenu *menu, s32 count);
 ObjectNodeHeader *create_paged_menu_node(ObjectNodeHeader *owner, s32 list_index,
-                                               s32 selected_row, s32 x, s32 y,
-                                               struct DungeonItemEntry *item, s32 owner_action,
-                                               s32 source_mode);
+                                         s32 selected_row, s32 x, s32 y,
+                                         struct DungeonItemEntry *item, s32 owner_action,
+                                         s32 source_mode);
 ObjectNodeHeader *open_paged_item_menu(ObjectNodeHeader *owner, s32 list_index,
-                                             s32 selected_row, s32 x, s32 y,
-                                             struct DungeonItemEntry *item);
+                                       s32 selected_row, s32 x, s32 y,
+                                       struct DungeonItemEntry *item);
 ObjectNodeHeader *open_paged_action_item_menu(ObjectNodeHeader *owner, s32 list_index,
-                                                    s32 selected_row, s32 x, s32 y,
-                                                    struct DungeonItemEntry *item, s32 source_mode);
+                                              s32 selected_row, s32 x, s32 y,
+                                              struct DungeonItemEntry *item, s32 source_mode);
 ObjectNodeHeader *open_paged_item_menu_with_source(ObjectNodeHeader *owner, s32 list_index,
-                                                         s32 selected_row, s32 x, s32 y,
-                                                         struct DungeonItemEntry *item, s32 source_mode);
+                                                   s32 selected_row, s32 x, s32 y,
+                                                   struct DungeonItemEntry *item, s32 source_mode);
 
 s32 dispatch_paged_menu_action(CachedPagedMenu *menu);
 void run_paged_menu_action(CachedPagedMenu *menu);
@@ -86,9 +86,9 @@ void poll_paged_menu_input(CachedPagedMenu *menu);
 void run_paged_menu_input(CachedPagedMenu *menu);
 void update_cached_paged_row_motion(CachedPagedMenu *menu);
 void update_paged_menu_opening(CachedPagedMenu *menu, struct ObjectPosition *position,
-                                       ItemMenuDisplayLinks *display);
+                               ItemMenuDisplayLinks *display);
 void start_paged_menu_opening(CachedPagedMenu *menu, struct ObjectPosition *position,
-                                     ItemMenuDisplayLinks *display);
+                              ItemMenuDisplayLinks *display);
 void style_paged_rows(CachedPagedMenu *menu);
 
 s32 menu_has_familiar(void);

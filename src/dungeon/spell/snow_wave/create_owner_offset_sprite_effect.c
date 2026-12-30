@@ -39,7 +39,7 @@ void create_owner_offset_sprite_effect(PlacedEffectSpellBody *owner, ObjectPosit
         effect_pos->x.v = position->x.v;
         effect_pos->y.v = position->y.v;
         effect_pos->z.v = position->z.v -
-            (entity_height_offsets[owner->target->creature.species] >> 1 << 16);
+                          (entity_height_offsets[owner->target->creature.species] >> 1 << 16);
         register_node(effect, project_sprite_chain);
     }
 }

@@ -68,7 +68,7 @@ static __inline__ void carry_out_kewne_uncached_action(enum TurnActionCode actio
 
 /* Unlike Kewne's own handler, no idle charge on the player's side. */
 void update_kewne_uncached_turn(ActorRecord *body, ObjectPosition *position,
-                                  SpriteFrameState *sprite, ActorRecord *actor) {
+                                SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, advance_actor_path_and_facing);
         return;
@@ -88,7 +88,7 @@ void update_kewne_uncached_turn(ActorRecord *body, ObjectPosition *position,
             return;
         }
         if (try_begin_actor_sleep(body, position, sprite,
-                                     kewne_uncached_reset_direction_frames) != 0) {
+                                  kewne_uncached_reset_direction_frames) != 0) {
             return;
         }
     }
@@ -145,7 +145,7 @@ void update_kewne_uncached_turn(ActorRecord *body, ObjectPosition *position,
             }
             if (action_pending(actor)) {
                 carry_out_kewne_uncached_action(actor->creature.action_flags & ACTOR_ACTION_CODE_MASK,
-                                       body, position, sprite, actor);
+                                                body, position, sprite, actor);
                 return;
             }
         }

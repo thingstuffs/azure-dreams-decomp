@@ -20,10 +20,8 @@ void spawn_directional_effects(ObjectPosition *origin, s32 effect_count) {
         if (effect_count > 0) {
             do {
                 spawned++;
-                effect.x.w.i = (origin->x.w.i +
-                            (rand() & 0x1F)) - 0x10;
-                effect.y.w.i = (origin->y.w.i +
-                            (rand() & 0x1F)) - 0x10;
+                effect.x.w.i = (origin->x.w.i + (rand() & 0x1F)) - 0x10;
+                effect.y.w.i = (origin->y.w.i + (rand() & 0x1F)) - 0x10;
                 effect.velocity_x.v = rcos(angle) << 5;
                 effect.velocity_y.v = rsin(angle) << 5;
                 spawn_person_offset_effect(&effect, angle);
@@ -32,4 +30,3 @@ void spawn_directional_effects(ObjectPosition *origin, s32 effect_count) {
         }
     }
 }
-

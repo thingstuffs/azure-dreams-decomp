@@ -8,7 +8,8 @@
 
 /* Move the player's Z evenly toward move_target_z over the timer, then stop the player there and return to
  * standing. */
-void interpolate_actor_height_until_timeout(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void interpolate_actor_height_until_timeout(TownPlayerRecord *player, ObjectPosition *position,
+                                            struct SpriteFrameState *sprite) {
     s32 target_pos;
     s16 ticks_left;
 
@@ -26,5 +27,5 @@ void interpolate_actor_height_until_timeout(TownPlayerRecord *player, ObjectPosi
     }
     position->velocity_z.v =
         (target_pos - position->z.v) /
-               ticks_left;
+        ticks_left;
 }

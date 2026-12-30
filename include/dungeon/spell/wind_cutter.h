@@ -71,15 +71,18 @@ extern SpritePartTexture linked_effect_sprite_command[];
 /* Two target sprite commands followed by a flag that records updates from any spell part. */
 extern SpritePartTexture linked_effect_target_sprite_commands[2];
 extern s16 linked_effect_update_flag[];
-void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);
+void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectPosition *position,
+                                       SpriteFrameState *render_state, s16 depth_bias);
 s32 draw_linked_effect_chain(EntityEffectSequencePrefix *quad, ObjectPosition *position, SpriteFrameState *sprite);
 void animate_paired_sprites_by_timer(EntityEffectSequenceBody *body);
 void fade_moving_effect(EntityEffectSequencePrefix *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void fade_gray_sprite_by_remaining_life(EntityEffectSequencePrefix *fadeState, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void fade_gray_sprite_by_remaining_life(EntityEffectSequencePrefix *fadeState, ObjectPosition *unused_position,
+                                        SpriteFrameState *sprite);
 void fade_quad_vertex_colors(EntityEffectSequencePrefix *fade);
 void interpolate_quad_geometry_and_fade_colors(EntityEffectSequencePrefix *effect);
 void fade_and_rotate_effect_sprite(EntityEffectSequenceBody *effect, s32 unused, SpriteFrameState *sprite);
-void rotate_and_fade_timed_sprite(EntityEffectSequencePrefix *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void rotate_and_fade_timed_sprite(EntityEffectSequencePrefix *effect, ObjectPosition *unused_position,
+                                  SpriteFrameState *sprite);
 void create_rotating_directional_sprite(LinkedTrailSpellBody *trail, ObjectPosition *unused_position,
                                         SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z);
 void update_wind_cutter_spell(LinkedTrailSpellBody *trail, ObjectPosition *effect_pos,

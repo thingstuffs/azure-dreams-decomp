@@ -11,7 +11,8 @@
 
 /* Stop the player facing zero, select reset frames and clear town_action_reset_byte. Schedule a quarter turn after
  * 21 ticks. */
-void stop_player_and_schedule_quarter_turn(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void stop_player_and_schedule_quarter_turn(TownPlayerRecord *player, ObjectPosition *position,
+                                           struct SpriteFrameState *sprite) {
     dispatch_selected_entry_if_nonzero(reset_countdown_direction_frames, player, sprite);
     player->sub_callback = &face_player_quarter_turn_on_timeout;
     town_action_reset_byte[0] = 0;

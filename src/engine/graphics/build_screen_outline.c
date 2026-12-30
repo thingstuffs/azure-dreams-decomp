@@ -51,7 +51,7 @@ void build_screen_outline(
     for (corner_index = 3; corner_index >= 0; corner_index--) {
         world_to_local_position(&corners[corner_index], &transformed_corners[corner_index]);
         if (intersect_view_ray_with_depth_plane(&points[5], &transformed_corners[corner_index],
-                          &points[corner_index], depth)) {
+                                                &points[corner_index], depth)) {
             use_fallback = 1;
         }
     }

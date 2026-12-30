@@ -17,7 +17,7 @@
 /* Outside playback, save the menu opener and hide the map. If menus are blocked, sound refusal only on a new Square
  * press. */
 void begin_player_menu_action(ActorRecord *actor, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
-    struct ObjectNodeHeader *(*open)(struct ObjectNodeHeader *owner, s32 argument)) {
+                              struct ObjectNodeHeader *(*open)(struct ObjectNodeHeader *owner, s32 argument)) {
     if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
         if (dungeon_floor_flags & FLOOR_MENU_BLOCKED) {
             if (g_game_work.controller.pressed & PAD_SQUARE) {

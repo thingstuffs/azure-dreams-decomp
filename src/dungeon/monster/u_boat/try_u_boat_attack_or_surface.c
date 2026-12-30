@@ -18,7 +18,8 @@
  * Checks a compatible neighbor within 64 height units, then starts U-Boat's attack. A submerged
  * U-Boat surfaces first.
  */
-s16 try_u_boat_attack_or_surface(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s16 try_u_boat_attack_or_surface(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                 ActorRecord *actor) {
     ActorRecord *nearby_actor;
     s16 relative_height;
     u16 path_length_or_result;
@@ -33,7 +34,7 @@ s16 try_u_boat_attack_or_surface(ActorRecord *body, ObjectPosition *position, Sp
     }
 
     nearby_actor = probe_directional_neighbor(actor, sprite->tile_x,
-        sprite->tile_y, actor->creature.facing);
+                                              sprite->tile_y, actor->creature.facing);
     if (check_entity_interaction_compatibility(actor, nearby_actor) == 0) {
         return path_length_or_result;
     }

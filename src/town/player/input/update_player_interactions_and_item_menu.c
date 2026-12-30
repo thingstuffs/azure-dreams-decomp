@@ -10,7 +10,8 @@
 
 /* Handle interaction input; if the action did not change and square is held, stop the player and try to open the item
  * menu. */
-void update_player_interactions_and_item_menu(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_player_interactions_and_item_menu(TownPlayerRecord *player, ObjectPosition *position,
+                                              SpriteFrameState *sprite) {
     void *saved_action;
     GameWork *game_work;
 

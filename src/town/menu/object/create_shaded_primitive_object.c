@@ -6,7 +6,8 @@
 #include "engine/node.h"
 
 /* Creates one child of the door transition effect, set up by init_door_projection_sprite; returns it, or 0. */
-ObjectNodeHeader *create_shaded_primitive_object(struct DoorTransitionEffect *parent, s32 index, struct ObjectPosition *unused_origin) {
+ObjectNodeHeader *create_shaded_primitive_object(struct DoorTransitionEffect *parent, s32 index,
+                                                 struct ObjectPosition *unused_origin) {
     ObjectNodeHeader *object;
     SpriteFrameState *display;
     DoorProjectionChild *payload;

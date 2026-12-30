@@ -14,7 +14,8 @@ enum GridSide {
 };
 
 /* Projects a rotated 16-by-16 vertex grid and queues its textured quads for each linked object. */
-s32 draw_rotated_grid_surface(DirectionalGridEffectBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
+s32 draw_rotated_grid_surface(DirectionalGridEffectBody *body, struct ObjectPosition *unused_position,
+                              struct SpriteFrameState *unused_sprite) {
     DirectionalGridEffectBody *grid;
     GameWork *work = &g_game_work;
     SVECTOR source[GRID_AXIS_VERTICES];

@@ -65,7 +65,8 @@ void create_two_row_object_group(SVECTOR *origin, s16 palette_index) {
 }
 
 /* Build textured quad packets from a linked list and insert them into the ordering table. */
-s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
+s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad, ObjectPosition *unused_position,
+                               SpriteFrameState *unused_sprite) {
     TwoRowObjectGroupBody *quad_data;
     PolyFT4 *packet;
     GameWork *render_state;
@@ -88,13 +89,13 @@ s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad, ObjectPosition
         render_state->draw_buffer->packetCursor = packet + 1;
 
         depth = RotTransPers(&quad_data->points[0],
-                              &packet->xy0, scratch, scratch);
+                             &packet->xy0, scratch, scratch);
         depth += RotTransPers(&quad_data->points[1],
-                               &packet->xy1, scratch, scratch);
+                              &packet->xy1, scratch, scratch);
         depth += RotTransPers(&quad_data->points[2],
-                               &packet->xy2, scratch, scratch);
+                              &packet->xy2, scratch, scratch);
         depth += RotTransPers(&quad_data->points[3],
-                               &packet->xy3, scratch, scratch);
+                              &packet->xy3, scratch, scratch);
         depth = (depth >> 2) - 8;
 
         if ((u32)depth < GPU_ORDER_DEPTH_LIMIT) {
@@ -181,7 +182,8 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
     work.trans_xy = 0;
     work.rotation_mode = VERTEX_ROT_MATRIX;
     work.rot_z = angle;
-    for (corner_index_or_angle_step = 0; corner_index_or_angle_step < ROTATING_QUAD_EDGES; corner_index_or_angle_step++) {
+    for (corner_index_or_angle_step = 0; corner_index_or_angle_step < ROTATING_QUAD_EDGES;
+         corner_index_or_angle_step++) {
         work.dest_vertices = &effect_data->points[corner_index_or_angle_step * 2];
         transform_rotated_vertices(&work);
         work.rot_z += ANGLE_STEP;
@@ -259,7 +261,6 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
         color_countdown_or_angle -= corner_index_or_angle_step;
     } else {
         color_countdown_or_angle += corner_index_or_angle_step;
-
     }
     effect_data->angle = color_countdown_or_angle;
     effect_data->countdown--;
@@ -278,7 +279,7 @@ void create_scattered_sprite_spawner(ObjectPosition *source_pos, s16 ticks_left)
         body = NODE_BODY(object);
         object->position->z.w.i = source_pos->z.w.i;
         body->ground_height = sample_terrain_surface_height(source_pos->x.w.i, source_pos->y.w.i,
-            source_pos->z.w.i - 128);
+                                                            source_pos->z.w.i - 128);
         body->ticks_left = ticks_left;
     }
 }
@@ -358,7 +359,6 @@ void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosi
     if (owner->ticks_left <= 0) {
         NODE_MARK_REMOVE(owner);
     }
-
 }
 
 /* ScatteredTimedEffectBody.phase controls how a scattered sprite rises and expires. */
@@ -369,7 +369,8 @@ enum ScatterPhase {
 };
 
 /* Updates a timed effect's animation and motion, marking it for removal when finished. */
-void update_timed_effect_animation(ScatteredTimedEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_timed_effect_animation(ScatteredTimedEffectBody *effect, ObjectPosition *position,
+                                   SpriteFrameState *sprite) {
     s32 phase;
     s32 end_delay;
     s16 ticks_left;
@@ -381,7 +382,7 @@ void update_timed_effect_animation(ScatteredTimedEffectBody *effect, ObjectPosit
     case SCATTER_STRETCH:
         sprite->scale_x -= (rand() & 0xFF) + 0x300;
         sprite->scale_y += (rand() & 0xFF) + 0x200;
-        if ((s16) effect->ticks_left > 0) {
+        if ((s16)effect->ticks_left > 0) {
             break;
         }
         effect->phase++;
@@ -411,7 +412,8 @@ void update_timed_effect_animation(ScatteredTimedEffectBody *effect, ObjectPosit
 }
 
 /* Creates two groups of four effects using the source position and visual state. */
-void create_two_effect_groups(ObjectPosition *position, SpriteFrameState *source_visual, ActorRecord *actor, s16 lifetime) {
+void create_two_effect_groups(ObjectPosition *position, SpriteFrameState *source_visual, ActorRecord *actor,
+                              s16 lifetime) {
     void (*callback)(JitteredGroupEffectBody *, ObjectPosition *, SpriteFrameState *);
     s32 scale;
     s32 effects_left;
@@ -493,7 +495,6 @@ void update_jittered_effect_modes(JitteredGroupEffectBody *body, ObjectPosition 
     default:
         return;
     }
-
 }
 
 /* Fades the Viper trail by one color step, and removes it once less than a step is left. */
@@ -538,9 +539,9 @@ s32 draw_fading_linked_quads(ViperTrailBody *body, ObjectPosition *unused_positi
         local_vertices[0].vx = local_vertices[1].vx = left_x;
         top_z = -body->height >> 1;
         local_vertices[0].vz = local_vertices[2].vz = top_z;
-        right_x = left_x + (u16) body->width;
+        right_x = left_x + (u16)body->width;
         local_vertices[2].vx = local_vertices[3].vx = right_x;
-        bottom_z = top_z + (u16) body->height;
+        bottom_z = top_z + (u16)body->height;
         local_vertices[1].vz = local_vertices[3].vz = bottom_z;
         local_vertices[0].vy = local_vertices[1].vy = local_vertices[2].vy = local_vertices[3].vy =
             0;
@@ -565,8 +566,8 @@ s32 draw_fading_linked_quads(ViperTrailBody *body, ObjectPosition *unused_positi
                 transform.request.rotation.vz = current_item->facing;
                 transform.request.translation.vx = current_item->x0 + (accum_x / current_item->segment_count);
                 transform.request.translation.vy = current_item->y0 + (accum_y / current_item->segment_count);
-                transform.request.translation.vz = (current_item->z0 + (accum_z / current_item->segment_count))
-                    + ((rsin(z_phase) * current_item->vertical.amplitude) >> 12);
+                transform.request.translation.vz = (current_item->z0 + (accum_z / current_item->segment_count)) +
+                                                   ((rsin(z_phase) * current_item->vertical.amplitude) >> 12);
                 transform.request.count = 1;
                 transform.request.rotation_mode = VERTEX_ROT_MATRIX;
                 transform_rotated_vertices(&transform.request);
@@ -574,16 +575,18 @@ s32 draw_fading_linked_quads(ViperTrailBody *body, ObjectPosition *unused_positi
                 quad_vertices[2].vx = quad_vertices[3].vx = quad_vertices[0].vx + current_item->width;
                 quad_vertices[0].vz = quad_vertices[2].vz = transform.point.vz - (current_item->height >> 1);
                 quad_vertices[1].vz = quad_vertices[3].vz = quad_vertices[2].vz + current_item->height;
-                quad_vertices[0].vy = quad_vertices[1].vy = quad_vertices[2].vy = quad_vertices[3].vy = transform.point.vy;
+                quad_vertices[0].vy = quad_vertices[1].vy = quad_vertices[2].vy = quad_vertices[3].vy =
+                    transform.point.vy;
                 z_phase += current_item->vertical.phase_step;
                 primitive = work->draw_buffer->packetCursor;
                 offset_phase += current_item->horizontal.phase_step;
                 /* The renderer reserves room for a POLY_GT4 per quad. */
                 reservation = work->draw_buffer->packetCursor;
                 work->draw_buffer->packetCursor = reservation + 1;
-                ordering_index = RotTransPers4(&quad_vertices[0], &quad_vertices[1],
-                    &quad_vertices[2], &quad_vertices[3], &primitive->xy0, &primitive->xy1, &primitive->xy2, &primitive->xy3,
-                    &projection_scratch, &projection_scratch) - 8;
+                ordering_index = RotTransPers4(&quad_vertices[0], &quad_vertices[1], &quad_vertices[2],
+                                               &quad_vertices[3], &primitive->xy0, &primitive->xy1, &primitive->xy2,
+                                               &primitive->xy3, &projection_scratch, &projection_scratch) -
+                                 8;
                 if ((u32)ordering_index < GPU_ORDER_DEPTH_COUNT) {
                     const RECT *texture = &current_item->texture.rect;
 
@@ -605,8 +608,7 @@ s32 draw_fading_linked_quads(ViperTrailBody *body, ObjectPosition *unused_positi
                 accum_y += delta_y;
                 accum_x += delta_x;
                 quad_index++;
-            }
-            while (quad_index <= current_item->segment_count);
+            } while (quad_index <= current_item->segment_count);
         }
         if (NODE_HEADER(body)->chain_next == NULL) {
             break;

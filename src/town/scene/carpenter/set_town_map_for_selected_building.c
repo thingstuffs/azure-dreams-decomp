@@ -10,6 +10,6 @@ s32 set_town_map_for_selected_building(void) {
     s32 slot_count;
 
     slot_count = town_scene_root->services->CheckBuildBuildingLandNo(carpenter_selected_building_id,
-        scene_service_arguments);
+                                                                     scene_service_arguments);
     return town_scene_root->services->town_map_set(scene_service_arguments, slot_count);
 }

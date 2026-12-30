@@ -42,12 +42,12 @@ s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry 
 
     sprite = NODE_HEADER(actor)->sprite;
     object_addr = create_central_and_child_effects(sprite->tile_x, sprite->tile_y,
-                                actor->creature.ground_height, -1, item->subtype);
+                                                   actor->creature.ground_height, -1, item->subtype);
     if (object_addr != NULL) {
         play_sound_if_enabled(AUDIO_MALICIOUS_LIGHT);
         placed_effect = NODE_BODY(object_addr);
         entry_index = place_floor_trap_at_tile(sprite->tile_x, sprite->tile_y,
-                                    actor->creature.ground_height, TRAP_ID_CHAOS, object_addr);
+                                               actor->creature.ground_height, TRAP_ID_CHAOS, object_addr);
         entries = dungeon_floor_object_positions;
         placed_effect->slot_index = entry_index;
         entries[entry_index].sprite_source = NULL;

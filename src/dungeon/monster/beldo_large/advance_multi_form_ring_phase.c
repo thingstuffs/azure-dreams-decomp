@@ -8,6 +8,7 @@ void advance_multi_form_ring_phase(void) {
 
     for (object_index = 0; object_index < BELDO_RING_SEGMENT_COUNT; object_index++) {
         segment = NODE_BODY(multi_form_ring_segments[object_index]);
-        segment->phase_timer = 0; segment->phase++;
+        segment->phase_timer = 0;
+        segment->phase++;
     }
 }

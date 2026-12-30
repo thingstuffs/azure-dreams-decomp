@@ -30,7 +30,8 @@
 struct ActorRecord;
 
 /* Run Ghosh's behavior: movement, sleep and hit reactions, and on its turn an attack, spell, wait or path step. */
-void update_main_actor_action_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_main_actor_action_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                         ActorRecord *actor) {
     u16 facing_flags;
     s32 entity_flags;
     s32 push_pending;
@@ -87,7 +88,8 @@ void update_main_actor_action_and_facing(ActorRecord *body, ObjectPosition *posi
             } else {
                 if (actor->creature.hp_delta != 0) {
                     if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
-                        g_dungeon_status.pending_display_owner = DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
+                        g_dungeon_status.pending_display_owner =
+                            DISPLAY_OWNER_DONE(g_dungeon_status.pending_display_owner);
                     }
                 }
             }
@@ -118,13 +120,14 @@ void update_main_actor_action_and_facing(ActorRecord *body, ObjectPosition *posi
             return;
         }
         if ((sprite->tile_x == reference_tile_object.tile_x &&
-            sprite->tile_y == reference_tile_object.tile_y)) {
+             sprite->tile_y == reference_tile_object.tile_y)) {
             advance_actor_path(body, position, sprite, actor);
             return;
         }
         if (!(actor->creature.action_flags & ACTOR_ACTION_PENDING)) {
             if (g_dungeon_status.flags & TURN_ACTORS_CHOOSE) {
-                if (move_actor_after_in_turn_order(actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(
+                        actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
@@ -160,8 +163,9 @@ void update_main_actor_action_and_facing(ActorRecord *body, ObjectPosition *posi
         case TURN_ACTION_COMBINED_1:
         case TURN_ACTION_COMBINED_2:
         case TURN_ACTION_COMBINED_3:
-            target_angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
-                reference_tile_object.tile_y, &facing_flags);
+            target_angle =
+                get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
+                                                     reference_tile_object.tile_y, &facing_flags);
             primary_actor = primary_actor_record;
             actor->creature.facing = target_angle;
             if (primary_actor->action_id != ACTOR_STATE_ATTACK) {
@@ -172,7 +176,8 @@ void update_main_actor_action_and_facing(ActorRecord *body, ObjectPosition *posi
         case TURN_ACTION_ABILITY_1:
         case TURN_ACTION_ABILITY_2:
         case TURN_ACTION_ABILITY_3:
-            begin_actor_spell_action(body, position, sprite, ghosh_spell_direction_frames, update_main_actor_action_and_facing);
+            begin_actor_spell_action(body, position, sprite, ghosh_spell_direction_frames,
+                                     update_main_actor_action_and_facing);
             return;
         case TURN_ACTION_MOVE:
         default:
@@ -197,9 +202,10 @@ void update_main_actor_action_and_facing(ActorRecord *body, ObjectPosition *posi
     if (entity_flags & (ACTOR_BLIND | ACTOR_PARALYZED | ACTOR_CONFUSED)) {
         return;
     }
-    if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y) == 0) {
+    if (are_tiles_adjacent_no_cross_room_diagonal(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
+                                                  reference_tile_object.tile_y) == 0) {
         return;
     }
-    actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
-        reference_tile_object.tile_y, &facing_flags);
+    actor->creature.facing = get_rounded_facing_and_rounding_flag(
+        sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &facing_flags);
 }

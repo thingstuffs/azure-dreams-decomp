@@ -37,8 +37,8 @@ s16 try_baloon_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameSt
     }
 
     neighbor = probe_directional_neighbor(actor, sprite->tile_x,
-                         sprite->tile_y,
-                         actor->creature.facing);
+                                          sprite->tile_y,
+                                          actor->creature.facing);
     attack_result = 0;
     if (check_entity_interaction_compatibility(actor, neighbor) == 0) {
         return MONSTER_ATTACK_REJECTED;

@@ -307,7 +307,8 @@ void activate_sequence_slot(s16 slot_index);
 void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 control_value);
 
 /* audio_configure_explicit_voice.c */
-s16 audio_configure_explicit_voice(s16 bank_id, s32 voice_id, s16 center_note, unsigned short center_fine, u16 pitch, u16 left_volume, u16 right_volume);
+s16 audio_configure_explicit_voice(s16 bank_id, s32 voice_id, s16 center_note, unsigned short center_fine, u16 pitch,
+                                   u16 left_volume, u16 right_volume);
 
 /* audio_get_current_bank_tone_record.c */
 struct VagAtr;
@@ -412,7 +413,8 @@ void sound_free_sequence_slot(s32 slot_id);
 void sound_reset_indexed_voice_envelope(s32 voice_index);
 
 /* start_sound_effect_program_voices.c */
-void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 left_gain, u16 right_gain, s32 force_reverb);
+void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 left_gain, u16 right_gain,
+                                       s32 force_reverb);
 
 /* sound_reset_sequence_slot_to_idle.c */
 void sound_reset_sequence_slot_to_idle(s16 slot_index);

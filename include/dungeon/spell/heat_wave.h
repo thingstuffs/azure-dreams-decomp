@@ -83,13 +83,15 @@ typedef struct EffectWithEndpointsBody {
 #include "dungeon/data.h"
 extern SpritePartCommand three_way_target_effect_sprite_source[];
 
-void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect, struct ObjectPosition *position,
+                                           struct SpriteFrameState *sprite);
 void create_homing_arc_sprite(ObjectNodeHeader *source_node, u16 *spell_context, SpritePartCommand *sprite_source);
-void update_circling_offset_effect(TexturedOffsetObjectBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_circling_offset_effect(TexturedOffsetObjectBody *effect, struct ObjectPosition *position,
+                                   struct SpriteFrameState *sprite);
 void create_textured_offset_object(EffectWithEndpointsBody *source_object);
 void move_emitter_and_spawn_orbit_sprites(EffectWithEndpointsBody *body);
 void create_effect_with_endpoints(PlacedEffectSpellBody *owner, ObjectPosition *start_pos, ObjectPosition *end_pos,
-    s16 phase, MATRIX transform, SVECTOR direction);
+                                  s16 phase, MATRIX transform, SVECTOR direction);
 void update_heat_wave_spell(PlacedEffectSpellBody *effect_arg, ObjectPosition *position);
 #include "dungeon/player/actor_sprite_sources.h"
 #endif

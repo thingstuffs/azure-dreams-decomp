@@ -7,8 +7,10 @@ struct ActorRecord;
 
 struct ActorRecord *spawn_ashra(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_ashra_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void complete_actor_jump_to_destination(struct ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_monster_long_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void complete_actor_jump_to_destination(struct ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                        ActorRecord *actor);
+void update_monster_long_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor);
 
 /* Frame tables the spawn factory installs: the default set, and the set used
  * when it starts the monster asleep. */

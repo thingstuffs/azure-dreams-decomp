@@ -13,6 +13,6 @@ s32 check_fountain_price_reached(void) {
 
     building.kind = ITEM_KIND_BUILDING;
     building.subtype = TOWN_BUILDING_FOUNTAIN;
-    return (u32)town_scene_root->event_data[TOWN_PROGRESS_TOTAL_ENTRY].progress.value
-        >= town_scene_root->services->get_item_buy_money(&building);
+    return (u32)town_scene_root->event_data[TOWN_PROGRESS_TOTAL_ENTRY].progress.value >=
+           town_scene_root->services->get_item_buy_money(&building);
 }

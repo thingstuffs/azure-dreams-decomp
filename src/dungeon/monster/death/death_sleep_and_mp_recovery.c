@@ -32,8 +32,7 @@ void update_sleeping_death(ActorRecord *body, ObjectPosition *position, SpriteFr
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         body->action_phase++;
         return;
-    case ACTOR_REST_WAIT:
-    {
+    case ACTOR_REST_WAIT: {
         u32 actor_flags;
 
         if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) != 0) {
@@ -91,8 +90,8 @@ void update_sleeping_death(ActorRecord *body, ObjectPosition *position, SpriteFr
                 return;
             }
             if (has_pending_actor_or_turn_action(actor) != 0) {
-                if (move_actor_after_in_turn_order(actor,
-                        NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                if (move_actor_after_in_turn_order(
+                        actor, NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                     return;
                 }
             }
@@ -132,10 +131,10 @@ void update_sleeping_death(ActorRecord *body, ObjectPosition *position, SpriteFr
             u8 *direction_anims;
 
             direction_anims = death_wake_direction_frames;
-            (sprite ->frameTable) = direction_anims;
+            (sprite->frameTable) = direction_anims;
             select_sprite_entry(sprite,
-                direction_anims[VIEW_DIRECTION(actor->creature.facing)],
-                0);
+                                direction_anims[VIEW_DIRECTION(actor->creature.facing)],
+                                0);
             actor->creature.state_flags |= ACTOR_HOVERING;
             if (sprite->flags & SPRITE_OFFSCREEN) {
                 body->action_callback.handler = update_death_turn;
@@ -164,8 +163,7 @@ void wait_death_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteF
     u32 entity_flags;
 
     switch (body->action_phase) {
-    case ACTOR_REST_BEGIN:
-    {
+    case ACTOR_REST_BEGIN: {
         DungeonGlobalStatus *dungeon_state;
         u8 *direction_frames;
 
@@ -236,7 +234,7 @@ void wait_death_mp_recovery(ActorRecord *body, ObjectPosition *position, SpriteF
         }
         if (has_pending_actor_or_turn_action(actor) != 0) {
             if (move_actor_after_in_turn_order(actor,
-                    NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
+                                               NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0) {
                 return;
             }
         }

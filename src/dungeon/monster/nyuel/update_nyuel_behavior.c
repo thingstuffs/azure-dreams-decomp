@@ -66,7 +66,7 @@ static __inline__ void carry_out_nyuel_action(enum TurnActionCode action,
 
 /* Nyuel always ends this update after handling sleep, even if paralysis cancels it. */
 void update_nyuel_turn(ActorRecord *body, ObjectPosition *position,
-                           SpriteFrameState *sprite, ActorRecord *actor) {
+                       SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         follow_turn_path(body, position, sprite, actor, begin_monster_path_step_or_hop);
         return;

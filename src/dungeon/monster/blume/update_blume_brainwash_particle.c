@@ -9,13 +9,14 @@
 /* Moves Blume's brainwash particle, slowing it sideways, and removes it when it touches the ground, expires or
  * leaves the screen. BUG: the velocity is already cut to two thirds when a hit takes the step back in x or y, so a
  * third of the step stays and the sprite ends less than six units nearer the wall. */
-void update_blume_brainwash_particle(DirectionalParticlesAndResetActorBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_blume_brainwash_particle(DirectionalParticlesAndResetActorBody *body, ObjectPosition *position,
+                                     SpriteFrameState *sprite) {
     s32 height;
 
     position->x.v += body->velocity_x;
     body->velocity_x = (body->velocity_x * 2) / 3;
     if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
-                           position->z.w.i) != 0) {
+                                             position->z.w.i) != 0) {
         position->x.v -= body->velocity_x;
         body->velocity_x = 0;
     }
@@ -23,7 +24,7 @@ void update_blume_brainwash_particle(DirectionalParticlesAndResetActorBody *body
     position->y.v += body->velocity_y;
     body->velocity_y = (body->velocity_y * 2) / 3;
     if (is_position_blocked_or_without_floor(position->x.w.i, position->y.w.i,
-                           position->z.w.i) != 0) {
+                                             position->z.w.i) != 0) {
         position->y.v -= body->velocity_y;
         body->velocity_y = 0;
     }
@@ -32,11 +33,9 @@ void update_blume_brainwash_particle(DirectionalParticlesAndResetActorBody *body
     body->velocity_z += body->acceleration_z;
 
     height = position->z.w.i;
-    if (sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-                      position->z.w.i - 4) - 0x10 < height) {
+    if (sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4) - 0x10 < height) {
         body->velocity_z = 0;
-        position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-            position->z.w.i - 4) - 17;
+        position->z.w.i = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i - 4) - 17;
         position->z.w.frac = 0;
         if (body->hit_state == 0) {
             body->hit_state = 1;

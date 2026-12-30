@@ -57,13 +57,13 @@ void update_rotating_effect_fade(RotatingFadeQuadBody *effect, ObjectPosition *p
     SetRotMatrix(&matrix);
 
     RotTransSV(&scratch->vertices[0], &scratch->rotated[0].vector,
-                  &scratch->gte_flag);
+               &scratch->gte_flag);
     RotTransSV(&scratch->vertices[1], &scratch->rotated[1].vector,
-                  &scratch->gte_flag);
+               &scratch->gte_flag);
     RotTransSV(&scratch->vertices[2], &scratch->rotated[2].vector,
-                  &scratch->gte_flag);
+               &scratch->gte_flag);
     RotTransSV(&scratch->vertices[3], &scratch->rotated[3].vector,
-                  &scratch->gte_flag);
+               &scratch->gte_flag);
     PopMatrix();
 
     position->x.v += position->velocity_x.v;

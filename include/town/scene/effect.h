@@ -9,7 +9,8 @@
 struct TakoHitSparkBody;
 
 /* old_tako_drift_and_shrink_effect.c */
-void old_tako_drift_and_shrink_effect(struct TakoHitSparkBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void old_tako_drift_and_shrink_effect(struct TakoHitSparkBody *effect, ObjectPosition *position,
+                                      SpriteFrameState *sprite);
 
 struct TownObjectRecord;
 

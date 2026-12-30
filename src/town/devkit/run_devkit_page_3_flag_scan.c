@@ -7,4 +7,3 @@ s32 run_devkit_page_3_flag_scan(void) {
     propagate_devkit_page_flag_pair(3);
     return dispatch_devkit_callback_by_run_length();
 }
-

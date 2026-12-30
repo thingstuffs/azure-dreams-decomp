@@ -10,7 +10,8 @@
 
 /* Steer Troll along a sine arc to the tile centre. When the action timer expires, pay the step cost, advance
  * statuses and check for a trap. */
-void update_troll_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_troll_hop_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                              ActorRecord *actor) {
     s32 arc_ticks;
     s32 target_x;
     s32 world_x;

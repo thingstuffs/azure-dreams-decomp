@@ -21,6 +21,7 @@ typedef struct GhoshGrowingParticleBody {
 
 struct ObjectPosition;
 struct SpriteFrameState;
-void update_accelerating_growing_particle(GhoshGrowingParticleBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_accelerating_growing_particle(GhoshGrowingParticleBody *effect, struct ObjectPosition *position,
+                                          struct SpriteFrameState *sprite);
 
 #endif

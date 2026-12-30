@@ -7,8 +7,7 @@
 /* Finds word word_index in two-byte text: gives its byte offset, its length and the characters in earlier words,
  * spaces not counted. */
 void card_boot_measure_dialog_choice_word(
-    u8 *text, s32 word_index, s32 *offset_out, s32 *length_out, s32 *prior_chars_out
-    ) {
+    u8 *text, s32 word_index, s32 *offset_out, s32 *length_out, s32 *prior_chars_out) {
     s32 byte_offset;
     s32 word_length;
     s32 word_count;
@@ -56,7 +55,8 @@ void card_boot_measure_dialog_choice_word(
 
 /* Sets up the highlight box of the chosen word, eight pixels per character plus four wide, and returns the next
  * packet. */
-ColorCommand *card_boot_build_choice_highlight_packet(CardMessageDialogBody *dialog, ColorCommand *packet, s32 glyph_count) {
+ColorCommand *card_boot_build_choice_highlight_packet(CardMessageDialogBody *dialog, ColorCommand *packet,
+                                                      s32 glyph_count) {
     s32 color = 0xA04010;
     u8 flags = packet->flags;
     ColorCommand *next_packet;
@@ -93,8 +93,7 @@ void card_boot_highlight_dialog_text_range(SpritePartTexture *entries, s32 start
  * 0xA2. */
 static __inline__ u32 compute_dialog_text_x(
     CardMessageDialogBody *dialog,
-    s32 byte_offset
-    ) {
+    s32 byte_offset) {
     u32 x;
 
     x = byte_offset * 4U;
@@ -103,7 +102,8 @@ static __inline__ u32 compute_dialog_text_x(
 }
 
 /* Position and size the selected word's highlight and change the style of its glyphs. */
-void card_boot_position_dialog_selection_marker(CardMessageDialogBody *dialog, s32 byte_offset, s32 word_length, s32 row, s32 prior_chars) {
+void card_boot_position_dialog_selection_marker(CardMessageDialogBody *dialog, s32 byte_offset, s32 word_length,
+                                                s32 row, s32 prior_chars) {
     CardChoiceDisplayNode *record;
     ColorCommand *highlight_command;
     u32 x;
@@ -137,7 +137,8 @@ void card_boot_update_message_choice_highlight(CardMessageDialogBody *dialog) {
     entry = table_base + table_index;
     last_index = entry->line_count - 1;
     if (entry->choice_count != 0) {
-        card_boot_measure_dialog_choice_word(entry->lines[last_index], dialog->selected_choice, &word_start, &word_length, &chars_before);
+        card_boot_measure_dialog_choice_word(entry->lines[last_index], dialog->selected_choice, &word_start,
+                                             &word_length, &chars_before);
         card_boot_position_dialog_selection_marker(dialog, word_start, word_length, last_index, chars_before);
     }
 }

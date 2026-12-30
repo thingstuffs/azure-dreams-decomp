@@ -239,8 +239,8 @@ static __inline__ void advance_kewne_bounce(ActorRecord *actor, ObjectPosition *
     /* Test the old tick and sample the half sine wave with the new tick. */
     if (bounce_tick >= KEWNE_BOUNCE_START &&
         bounce_tick < KEWNE_BOUNCE_START + KEWNE_BOUNCE_SAMPLES) {
-        actor->action_work.height = rsin((actor->action_timer - KEWNE_BOUNCE_START) *
-                                         (ANGLE_HALF_TURN / KEWNE_BOUNCE_SAMPLES)) << 8;
+        actor->action_work.height =
+            rsin((actor->action_timer - KEWNE_BOUNCE_START) * (ANGLE_HALF_TURN / KEWNE_BOUNCE_SAMPLES)) << 8;
         motion->z.w.i = kewne->creature.ground_height - actor->action_work.parts.high;
     }
 }
@@ -410,10 +410,10 @@ void update_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *posi
 
             next_kewne_action(actor);
             sprite->flags &= ~SPRITE_HIDDEN;
-            position->x.w.i = beldo_pos->x.w.i
-                + beldo_steps.pair[FACING_DIRECTION(beldo->creature.facing)].x * KEWNE_REAPPEAR_DISTANCE;
-            position->y.w.i = beldo_pos->y.w.i
-                + beldo_steps.pair[FACING_DIRECTION(beldo->creature.facing)].y * KEWNE_REAPPEAR_DISTANCE;
+            position->x.w.i = beldo_pos->x.w.i +
+                              beldo_steps.pair[FACING_DIRECTION(beldo->creature.facing)].x * KEWNE_REAPPEAR_DISTANCE;
+            position->y.w.i = beldo_pos->y.w.i +
+                              beldo_steps.pair[FACING_DIRECTION(beldo->creature.facing)].y * KEWNE_REAPPEAR_DISTANCE;
             reset_kewne_hover(actor);
 
             facing = (u16)beldo->creature.facing;
@@ -522,8 +522,8 @@ void update_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *posi
     case KEWNE_BOUNCE_AND_TURN:
         pause_on_first_frame(sprite);
         advance_kewne_bounce(actor, position, kewne);
-        if (actor->action_timer == 25 || actor->action_timer == 30
-            || actor->action_timer == 35 || actor->action_timer == 40) {
+        if (actor->action_timer == 25 || actor->action_timer == 30 ||
+            actor->action_timer == 35 || actor->action_timer == 40) {
             turn_angle = kewne->creature.facing;
             turn_angle -= ANGLE_STEP;
             if (turn_angle < 0) {
@@ -614,8 +614,8 @@ void update_kewne_scene_and_town_return(ActorRecord *actor, ObjectPosition *posi
             kewne->creature.facing = turn_angle;
         }
 
-        speed = ((KEWNE_SPIRAL_DECAY_TICKS - actor->action_timer) * WORLD_UNITS(6))
-            / KEWNE_SPIRAL_DECAY_TICKS;
+        speed = ((KEWNE_SPIRAL_DECAY_TICKS - actor->action_timer) * WORLD_UNITS(6)) /
+                KEWNE_SPIRAL_DECAY_TICKS;
         position->velocity_x.v = speed * steps[FACING_DIRECTION(kewne->creature.facing)].x;
         angle = kewne->creature.facing; /* BYTES: The facing in place of angle compiles to other code. */
         position->velocity_y.v = speed * steps[FACING_DIRECTION(angle)].y;

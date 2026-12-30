@@ -53,8 +53,8 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
             return;
         }
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
-        height_delta = sample_terrain_surface_height(position->x.w.i, position->y.w.i, actor->creature.ground_height
-            - HEIGHT_STEP);
+        height_delta = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
+                                                     actor->creature.ground_height - HEIGHT_STEP);
         height_delta -= actor->creature.ground_height;
         if (body->height_offset.parts.high >= height_delta) {
             body->height_offset.parts.high = height_delta;

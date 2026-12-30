@@ -7,7 +7,8 @@
 #include "town/person/object.h"
 
 /* Loads the animations, clears the motion ID and starts reset_fur_animations_after_countdown with a 5-tick countdown. */
-void init_countdown_follow_up_entry_group(TownObjectRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
+void init_countdown_follow_up_entry_group(TownObjectRecord *object, struct ObjectPosition *unused_position,
+                                          struct SpriteFrameState *sprite) {
     set_direction_animations(object, sprite, countdown_follow_up_heading_entries);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = reset_fur_animations_after_countdown;

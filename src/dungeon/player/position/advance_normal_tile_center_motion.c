@@ -18,7 +18,8 @@
 
 /* Switch frames when airborne. At tile center, end the animation and resume normal input only if the ground-item
  * check returns positive. */
-void update_normal_tile_center_motion(PlayerRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *stats_actor) {
+void update_normal_tile_center_motion(PlayerRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite,
+                                      ActorRecord *stats_actor) {
     DungeonGlobalStatus *late_status;
     s32 frames_left;
     s32 x_velocity;

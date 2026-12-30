@@ -39,7 +39,7 @@ enum FamiliarCommandPhase {
 
 static __inline__ void focus_on_familiar(ActorRecord *familiar) {
     start_camera_tracking_if_near(NODE_HEADER(familiar), NODE_HEADER(familiar)->position,
-        CAMERA_FOLLOW_FRAMES, *camera_depth_target);
+                                  CAMERA_FOLLOW_FRAMES, *camera_depth_target);
 }
 
 #define OPEN_FAMILIAR_MENU(player, position, sprite, source, open) { \
@@ -69,7 +69,8 @@ static __inline__ void finish_familiar_command(PlayerRecord *player, ActorRecord
 
 /* Runs familiar command selection: turns the chosen familiar and takes its commands, then hands over to player
  * input, a menu or a recall. */
-void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite,
+                                       ActorRecord *actor) {
     GameWork *game_work = &g_game_work;
     s16 target_x;
     s16 target_y;
@@ -102,11 +103,14 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
         player->actor.action_phase++;
     /* fallthrough */
     case FAMILIAR_COMMAND_INPUT:
-        facing = resolve_player_input_facing(player->actor.action_count, &player->actor.action_work.player.input_flags, &player->selected_familiar->creature.facing);
+        facing = resolve_player_input_facing(player->actor.action_count, &player->actor.action_work.player.input_flags,
+                                             &player->selected_familiar->creature.facing);
         if (facing != NO_INPUT_ANGLE) {
             player->selected_familiar->creature.facing = facing;
-            append_packed_action_record(actor, LOG_ACTION_FAMILIAR_FACING, player->selected_familiar == player->actor.tail.player.familiars[COLLAR_SLOT_BLUE],
-                FACING_DIRECTION(facing));
+            append_packed_action_record(actor, LOG_ACTION_FAMILIAR_FACING,
+                                        player->selected_familiar ==
+                                            player->actor.tail.player.familiars[COLLAR_SLOT_BLUE],
+                                        FACING_DIRECTION(facing));
         }
         if (player->familiar_command_from_menu == FAMILIAR_COMMAND_FROM_PAD) {
             ActorRecord *current;
@@ -117,10 +121,10 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
                     s32 floor_flags;
 
                     actor->creature.action_param = player->selected_familiar !=
-                        player->actor.tail.player.familiars[COLLAR_SLOT_RED];
+                                                   player->actor.tail.player.familiars[COLLAR_SLOT_RED];
                     selected_item_record_alias.subject.item = NULL;
                     if (check_familiar_deployment_placement(player, position, sprite, &target_x, &target_y,
-                            selected_item_record_alias.subject.item) != 0) {
+                                                            selected_item_record_alias.subject.item) != 0) {
                         display_formatted_context_message(dungeon_familiar_collar_lost_command_message);
                     } else {
                         enqueue_script_message_command();
@@ -155,9 +159,9 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
             /* R2 selects the first familiar and L2 the second. */
             current = player->selected_familiar;
             if ((current == player->actor.tail.player.familiars[COLLAR_SLOT_RED])
-                ? !(game_work->controller.held & PAD_R2)
-                : ((current != player->actor.tail.player.familiars[COLLAR_SLOT_BLUE]) ||
-                   !(game_work->controller.held & PAD_L2))) {
+                    ? !(game_work->controller.held & PAD_R2)
+                    : ((current != player->actor.tail.player.familiars[COLLAR_SLOT_BLUE]) ||
+                       !(game_work->controller.held & PAD_L2))) {
                 if (game_work->controller.held & (PAD_L2 | PAD_R2)) {
                     candidate_slot = &player->actor.tail.player.familiars[COLLAR_SLOT_RED];
                     if (!(game_work->controller.held & PAD_R2)) {

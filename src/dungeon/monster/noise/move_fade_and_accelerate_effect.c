@@ -44,7 +44,7 @@ void move_fade_and_accelerate_effect(NoiseDriftingPointBody *effect, ObjectPosit
 /* Creates an offset Noise particle with randomized velocity, a two-step X/Y displacement, and copied
  * effect parameters. */
 void spawn_random_velocity_offset_effect(ObjectNodeHeader *parent, s16 effect_id, s32 color, s32 unused, s16 x_offset,
-    s16 y_offset, s16 z_offset) {
+                                         s16 y_offset, s16 z_offset) {
     ObjectPosition *position_x;
     ObjectPosition *position_y;
     NoiseDriftingPointBody *effect_state;
@@ -134,7 +134,7 @@ ActorRecord *spawn_noise(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_heig
                     roll = generate_random_value();
                     if (roll & 1) {
                         set_or_clear_actor_status_slot(spawned_actor, STATUS_SLEEP,
-                                      NEW_MONSTER_SLEEP_TIME());
+                                                       NEW_MONSTER_SLEEP_TIME());
                         sprite->frameTable = noise_sleep_direction_frames;
                     }
                 }

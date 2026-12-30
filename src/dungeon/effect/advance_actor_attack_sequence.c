@@ -46,7 +46,8 @@ enum PlayerAttackPhase {
 };
 
 /* Advances the attack and mixing sequence, resetting element flags at its start and finish. */
-void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite,
+                                   ActorRecord *actor) {
     u8 *windup_animations;
     u8 *attack_animations;
     u8 *spell_strike_frames;
@@ -66,7 +67,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         if ((unsigned short)player->actor.action_data.halves.high != 0) {
             sprite->frameTable = actor_attack_frames;
             set_sprite_animation_frame(sprite, actor_attack_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
-                PLAYER_SPRITE_SLOT);
+                                       PLAYER_SPRITE_SLOT);
             player->action_frames = NULL;
             if (player->actor.action_data.halves.high >= 2U) {
                 return;
@@ -81,7 +82,8 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         if ((unsigned short)player->actor.action_data.halves.high == 0) {
             start_camera_tracking_if_near(NODE_HEADER(actor), motion, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
             sprite->frameTable = player_attack_target_select_direction_frames;
-            set_sprite_animation_frame(sprite, player_attack_target_select_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+            set_sprite_animation_frame(
+                sprite, player_attack_target_select_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
                 PLAYER_SPRITE_SLOT);
             player->action_frames = NULL;
             player->actor.action_phase++;
@@ -97,8 +99,9 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             motion->velocity_y.v = (dir_step_y[launch_direction] << 17);
             motion->velocity_z.v = WORLD_UNITS(-81) / 4;
             sprite->frameTable = player_attack_leap_direction_frames;
-            set_sprite_animation_frame(sprite, player_attack_leap_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
-                PLAYER_SPRITE_SLOT);
+            set_sprite_animation_frame(sprite,
+                                       player_attack_leap_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+                                       PLAYER_SPRITE_SLOT);
 
             if (actor->creature.weapon != NULL) {
                 next_animations = player_attack_frame_groups;
@@ -125,7 +128,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             } else {
                 strike_frames = player_attack_strike_alt_direction_frames;
             }
-                player->action_frames = strike_frames;
+            player->action_frames = strike_frames;
             player->actor.action_phase++;
             return;
         }
@@ -209,7 +212,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
                         actor->creature.target = NULL;
                         attack_target->creature.state_flags &= ~ACTOR_NO_STATUS_TINT;
                         NODE_HEADER(attack_target)->sprite->color.word = COLOR_NEUTRAL;
-                        }
+                    }
                 }
             } else {
                 ActorRecord *special_target;
@@ -220,11 +223,11 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
                 }
             }
         }
-        if ((player->actor.action_timer <= 0)
-            && (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
+        if ((player->actor.action_timer <= 0) &&
+            (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             sprite->frameTable = player_attack_start_frames;
             set_sprite_animation_frame(sprite, player_attack_start_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
-                PLAYER_SPRITE_SLOT);
+                                       PLAYER_SPRITE_SLOT);
             player->action_frames = player_attack_followup_frames;
             player->actor.action_phase++;
         }
@@ -237,7 +240,9 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             }
             if (player->actor.action_timer <= 0) {
                 sprite->frameTable = player_attack_followup_frames;
-                set_sprite_animation_frame(sprite, player_attack_followup_frames[VIEW_DIRECTION(actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
+                set_sprite_animation_frame(sprite,
+                                           player_attack_followup_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+                                           PLAYER_SPRITE_SLOT);
                 player->action_frames = player_attack_frames;
                 player->actor.action_phase = PLAYER_ATTACK_RECOVER;
                 return;
@@ -249,7 +254,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             motion->velocity_z.v = 0;
             sprite->frameTable = player_attack_frames;
             set_sprite_animation_frame(sprite, player_attack_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
-                PLAYER_SPRITE_SLOT);
+                                       PLAYER_SPRITE_SLOT);
             player->actor.action_timer = 2;
             motion->velocity_x.v = WORLD_UNITS(distance_to_tile_center(sprite->tile_x, motion->x.w.i)) /
                                    player->actor.action_timer;
@@ -259,8 +264,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             return;
         }
         break;
-    case PLAYER_ATTACK_RETURN:
-    {
+    case PLAYER_ATTACK_RETURN: {
         DungeonGlobalStatus *dungeon_status;
         s32 clear_element_mask;
         s32 spell_used;
@@ -269,7 +273,9 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = player_attack_end_direction_frames;
-            set_sprite_animation_frame(sprite, player_attack_end_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0, PLAYER_SPRITE_SLOT);
+            set_sprite_animation_frame(sprite,
+                                       player_attack_end_direction_frames[VIEW_DIRECTION(actor->creature.facing)], 0,
+                                       PLAYER_SPRITE_SLOT);
             advance_non_party_turn_fractions(actor->creature.next_actor_header);
             dungeon_status = &g_dungeon_status;
             clear_element_mask = ~ACTOR_ELEMENT_MASK;

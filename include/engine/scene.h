@@ -46,7 +46,8 @@ void change_map_by_home_rank_tertiary(void);
 void chg_map_second_house_sel(void);
 
 /* create_deferred_resource_transition_task.c */
-ObjectNodeHeader *create_deferred_resource_transition_task(s16 mode, s16 fade_frames, ObjectNodeHeader *(*handler)(), void *resource);
+ObjectNodeHeader *create_deferred_resource_transition_task(s16 mode, s16 fade_frames, ObjectNodeHeader *(*handler)(),
+                                                           void *resource);
 
 /* gauge_selection_menu.c */
 void *create_selection_menu_object(s32 selection);
@@ -83,7 +84,8 @@ void *init_scene_object_in_buffer(s32 flags, void *buffer, s16 word_count);
 
 /* load_and_open_monster_status_display.c */
 struct ActorRecord;
-struct ObjectNodeHeader *load_and_open_monster_status_display(struct ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z);
+struct ObjectNodeHeader *load_and_open_monster_status_display(struct ActorRecord *actor, s32 slot_index, s32 x, s32 y,
+                                                              s32 z);
 
 /* load_resource_and_mirror_palette.c */
 s32 load_resource_and_mirror_palette(s32 elem_index, s32 array_index);
@@ -104,7 +106,8 @@ void flag_nodes_with_callback_for_removal(void (*update_callback)());
 void play_scene_movie(void);
 
 /* queue_entity_resource_descriptor_pair.c */
-void queue_entity_resource_descriptor_pair(struct SpriteBundle *metadata, struct SpriteSheetImage *image, u16 resource_id);
+void queue_entity_resource_descriptor_pair(struct SpriteBundle *metadata, struct SpriteSheetImage *image,
+                                           u16 resource_id);
 
 /* queue_mode_selected_resource_table.c */
 void queue_mode_selected_resource_table(void);
@@ -131,7 +134,9 @@ void reset_game_state_preserving_session_fields(void);
 void reset_runtime_slots_and_load_sounds(void);
 
 /* get_sprite_attachment_offset.c */
-struct SpritePartCommand *get_sprite_attachment_offset(struct SpritePartCommand *records, struct SpriteFrameState *sprite, SVECTOR *out_vec, s16 record_id);
+struct SpritePartCommand *get_sprite_attachment_offset(struct SpritePartCommand *records,
+                                                       struct SpriteFrameState *sprite, SVECTOR *out_vec,
+                                                       s16 record_id);
 
 /* restore_actor_stats_from_snapshot.c */
 struct FamiliarRecord;
@@ -191,7 +196,8 @@ void update_deferred_resource_transition_task(ScheduleDeferredResourceTransition
 void upload_dispatch_entry_images(u16 index);
 
 /* upload_image_tiles.c */
-struct SpriteBundle *upload_image_tiles(struct SpriteBundle *bundle, s32 texture_page, s32 clut_id, s32 default_page_offset, struct SpriteSheetImage *image);
+struct SpriteBundle *upload_image_tiles(struct SpriteBundle *bundle, s32 texture_page, s32 clut_id,
+                                        s32 default_page_offset, struct SpriteSheetImage *image);
 
 /* Data declarations. */
 extern u16 scene_sprite_cached_mode;

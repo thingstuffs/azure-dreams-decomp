@@ -6,7 +6,8 @@
 #include "dungeon/effect/sprite.h"
 
 /* Keeps a timed effect on its source's position, animates it and removes it when its time is up. */
-void follow_source_and_animate_timed_effect(AnchoredDirectionalObjectBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void follow_source_and_animate_timed_effect(AnchoredDirectionalObjectBody *body, ObjectPosition *position,
+                                            SpriteFrameState *sprite) {
     ObjectPosition *source;
 
     source = body->source_position;

@@ -45,7 +45,7 @@ s32 get_monster_status_species_code(ActorRecord *actor) {
 void set_monster_status_cd_read_target(ShopFirstCallbackObject *status) {
     status->image_buffer = (u32 *)STATUS_PICTURE_ADDRESS;
     fill_cd_read_descriptor(status->slot_index, status->species_code,
-                  &status->read_descriptor, STATUS_PICTURE_ADDRESS);
+                            &status->read_descriptor, STATUS_PICTURE_ADDRESS);
 }
 
 /* Clear the texture's rectangle with zeroed image data. */
@@ -57,10 +57,8 @@ void clear_monster_status_texture(SpritePartCommand *texture) {
     bzero(clear_data, 0x200);
     DrawSync(GPU_SYNC_WAIT);
 
-    rect.x = (texture->data.texture.u0 >> 2)
-    + ((texture->tpage << 6) & TPAGE_VRAM_X_MASK);
-    rect.y = ((texture->tpage << 4) & TPAGE_VRAM_Y_MASK)
-    + texture->data.texture.v0;
+    rect.x = (texture->data.texture.u0 >> 2) + ((texture->tpage << 6) & TPAGE_VRAM_X_MASK);
+    rect.y = ((texture->tpage << 4) & TPAGE_VRAM_Y_MASK) + texture->data.texture.v0;
     rect.w = texture->data.texture.width >> 2;
     rect.h = texture->data.texture.height;
 
@@ -84,8 +82,8 @@ s32 queue_monster_status_reload(ShopFirstCallbackObject *status) {
         display_resource_cache_keys[status->slot_index * STATUS_KEY_STRIDE] = -1;
     }
     cached_state = (status->slot_index * STATUS_KEY_STRIDE) + display_resource_cache_keys;
-    if ((cached_state[STATUS_KEY_SPECIES] != status->species_code)
-        || (cached_state[STATUS_KEY_PALETTE] != status->palette_index)) {
+    if ((cached_state[STATUS_KEY_SPECIES] != status->species_code) ||
+        (cached_state[STATUS_KEY_PALETTE] != status->palette_index)) {
         cached_state[STATUS_KEY_SPECIES] = -1;
         cache_row = &display_resource_cache_keys[status->slot_index * STATUS_KEY_STRIDE];
         cache_row[STATUS_KEY_PALETTE] = -1;

@@ -202,8 +202,8 @@ s32 resolve_actor_zone_collisions(ObjectPosition *runner_motion, s16 *zone_id, s
                 break;
             }
 
-            intercept_or_zone = zone_y + race_track_collision_zones[box_y_or_zone].h
-                                - bend_bound;
+            intercept_or_zone = zone_y + race_track_collision_zones[box_y_or_zone].h -
+                                bend_bound;
             line_distance = distance_from_edge(actor_y, test_y_or_x, intercept_or_zone);
             if (line_distance > 0) {
                 PUSH_RUNNER(runner_motion, impulse_x, impulse_y, KEIMA_MEDIUM_PUSH, -KEIMA_MEDIUM_PUSH);

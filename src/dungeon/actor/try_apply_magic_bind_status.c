@@ -18,7 +18,9 @@ s16 try_apply_magic_bind_status(ActorRecord *entity, s16 threshold, s8 duration)
     s32 sample;
     u8 third_ability_id;
 
-    if ((entity->creature.species != MONSTER_PLAYER) && ((entity->creature.abilities[0].id || entity->creature.abilities[1].id) || (entity->creature.abilities[2].id != 0))) {
+    if ((entity->creature.species != MONSTER_PLAYER) &&
+        ((entity->creature.abilities[0].id || entity->creature.abilities[1].id) ||
+         (entity->creature.abilities[2].id != 0))) {
         third_ability_id = entity->creature.abilities[2].id;
         if ((entity->creature.abilities[0].id + entity->creature.abilities[1].id + third_ability_id) != 0) {
             sample = generate_random_value() & 0xFFFF;
@@ -27,7 +29,8 @@ s16 try_apply_magic_bind_status(ActorRecord *entity, s16 threshold, s8 duration)
             } else {
                 remainder = 0;
             }
-            if ((remainder < threshold || threshold == 0xFF) && set_or_clear_actor_status_slot(entity, STATUS_MAGIC_BIND, duration) >= 0) {
+            if ((remainder < threshold || threshold == 0xFF) &&
+                set_or_clear_actor_status_slot(entity, STATUS_MAGIC_BIND, duration) >= 0) {
                 display_message_after_actor_name(entity, magic_bind_applied_message);
                 if (entity->creature.species == MONSTER_PLAYER) {
                     show_hud_status_label(magic_bind_status_label);

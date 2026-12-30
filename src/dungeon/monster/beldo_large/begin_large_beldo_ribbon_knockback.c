@@ -22,7 +22,8 @@ static __inline__ void select_view_direction_frame(SpriteFrameState *sprite, Act
 
 /* Starts large Beldo's ribbon knock back with the frames of the current form and uses up one pending turn.
  */
-void begin_large_beldo_ribbon_knockback(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_large_beldo_ribbon_knockback(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                        ActorRecord *actor) {
     s32 pose;
 
     actor->creature.movement_queue_state &= PATH_LENGTH_MASK;
@@ -32,20 +33,20 @@ void begin_large_beldo_ribbon_knockback(ActorRecord *body, ObjectPosition *unuse
     body->action_phase = 0;
     switch (pose) {
     case BELDO_FORM_FIRST:
-        select_view_direction_frame(sprite, actor, beldo_initial_form_spell_direction_frames +
-                                    BELDO_FIRST_FRAME_OFFSET);
+        select_view_direction_frame(sprite, actor,
+                                    beldo_initial_form_spell_direction_frames + BELDO_FIRST_FRAME_OFFSET);
         break;
     case BELDO_FORM_UNUSED:
-        select_view_direction_frame(sprite, actor, beldo_initial_form_spell_direction_frames +
-                                    BELDO_UNUSED_FRAME_OFFSET);
+        select_view_direction_frame(sprite, actor,
+                                    beldo_initial_form_spell_direction_frames + BELDO_UNUSED_FRAME_OFFSET);
         break;
     case BELDO_FORM_SECOND:
-        select_view_direction_frame(sprite, actor, beldo_initial_form_spell_direction_frames +
-                                    BELDO_SECOND_FRAME_OFFSET);
+        select_view_direction_frame(sprite, actor,
+                                    beldo_initial_form_spell_direction_frames + BELDO_SECOND_FRAME_OFFSET);
         break;
     case BELDO_FORM_THIRD:
-        select_view_direction_frame(sprite, actor, beldo_initial_form_spell_direction_frames +
-                                    BELDO_THIRD_FRAME_OFFSET);
+        select_view_direction_frame(sprite, actor,
+                                    beldo_initial_form_spell_direction_frames + BELDO_THIRD_FRAME_OFFSET);
         break;
     }
     advance_status_timers(actor);

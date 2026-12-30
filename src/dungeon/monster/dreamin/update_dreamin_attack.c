@@ -28,7 +28,8 @@ void update_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
 
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         SELECT_VIEW_FRAMES(sprite, dreamin_attack_direction_frames, actor->creature.facing);
-        body->action_timer = 0; body->action_phase++;
+        body->action_timer = 0;
+        body->action_phase++;
         return;
 
     case ACTOR_QUICK_ATTACK_STRIKE:

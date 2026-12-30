@@ -12,9 +12,11 @@ u8 *select_cherrl_hospital_response(SceneObjectSet *set, s32 unusedValue, s32 pe
     void *response;
 
     if (get_script_flag_mask(F_chriru_hospital_trg) != 0) {
-        response = update_entry_flags_and_get_response(hospital_cherrl_trigger_set_position, hospital_position_required_flags, set, person_id);
+        response = update_entry_flags_and_get_response(hospital_cherrl_trigger_set_position,
+                                                       hospital_position_required_flags, set, person_id);
     } else {
-        response = update_entry_flags_and_get_response(hospital_cherrl_trigger_clear_position, hospital_position_required_flags, set, person_id);
+        response = update_entry_flags_and_get_response(hospital_cherrl_trigger_clear_position,
+                                                       hospital_position_required_flags, set, person_id);
     }
     return response;
 }

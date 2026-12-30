@@ -24,7 +24,8 @@ enum PlayerPutDownPhase {
 
 /* Runs the player's put-down: releases the carried object at the animation's cue, then gives control back when the
  * animation ends. */
-void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                    ActorRecord *actor) {
     u16 tile_flags;
     s32 sound_id;
     s32 state;
@@ -48,8 +49,8 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
                 carried_object = action->carried_or_pushed_object;
                 carried_object->creature.state_flags &= ~ACTOR_LIFTED;
                 actor->creature.state_flags &= ~ACTOR_CARRYING;
-                get_offset_map_cell_value_and_flags(sprite->tile_x,
-                    sprite->tile_y, FACING_DIRECTION(actor->creature.facing), &tile_flags);
+                get_offset_map_cell_value_and_flags(sprite->tile_x, sprite->tile_y,
+                                                    FACING_DIRECTION(actor->creature.facing), &tile_flags);
                 sound_id = AUDIO_PUT_DOWN;
                 if (tile_flags & TILE_HOVER_ONLY) {
                     sound_id = AUDIO_SPLASH;

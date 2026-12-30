@@ -59,7 +59,7 @@ void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect) {
             palette.blue[0] += (palette.blue[1] - palette.blue[0]) * blend_frame / effect->duration;
             palette.colors[row * PALETTE_COLORS + column] &= PALETTE_STP_BIT;
             palette.colors[row * PALETTE_COLORS + column] += palette.red[0] +
-                ((palette.blue[0] << 10) + (palette.green[0] << 5));
+                                                             ((palette.blue[0] << 10) + (palette.green[0] << 5));
         }
     }
     LoadImage(&palette.rect, (u32 *)palette.colors);

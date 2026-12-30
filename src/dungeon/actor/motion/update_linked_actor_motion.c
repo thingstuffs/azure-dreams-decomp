@@ -8,7 +8,8 @@
 
 /* Moves the actor along with its target until the timer ends or it is off screen, then stops it on its tile. Returns
  * 1 when done. */
-s32 update_linked_actor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 update_linked_actor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                               ActorRecord *actor) {
     ObjectPosition *linked_transform;
 
     if (sprite->flags & SPRITE_OFFSCREEN) {

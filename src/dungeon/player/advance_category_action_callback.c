@@ -8,7 +8,8 @@
 #include "dungeon/player/action_handlers_data.h"
 
 /* Runs a banked callback and advances the object state when it completes. */
-void update_category_action(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor) {
+void update_category_action(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_sprite,
+                            ActorRecord *actor) {
     DungeonItemEntry *pending_item;
     u8 state;
     u32 **callback_table;
@@ -26,8 +27,8 @@ void update_category_action(PlayerRecord *player, ObjectPosition *unused_positio
         callback_table = dungeon_category_action_handlers;
         callback_entry = callback_table[row_index][entry_index];
         bank = callback_entry >> ITEM_HANDLER_BANK_SHIFT;
-        callback = (s32 (*)(ActorRecord *, DungeonItemEntry *, s16, struct DroppedObjectMotionBody *))
-            ((callback_entry & ITEM_HANDLER_ADDRESS_MASK) | PSX_KSEG0_BASE);
+        callback = (s32(*)(ActorRecord *, DungeonItemEntry *, s16, struct DroppedObjectMotionBody *))(
+            (callback_entry & ITEM_HANDLER_ADDRESS_MASK) | PSX_KSEG0_BASE);
         if (bank != 0) {
             noop_bank_selector(--bank);
         }

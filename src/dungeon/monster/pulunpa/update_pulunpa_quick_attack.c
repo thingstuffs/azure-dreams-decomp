@@ -16,7 +16,8 @@
 
 /* Runs Pulunpa's attack: strikes at animation frame 6 (at once off screen), then spends 1 MP and returns to its
  * action dispatch. */
-void update_pulunpa_quick_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_pulunpa_quick_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                 ActorRecord *actor) {
     u8 *direction_table;
     switch (body->action_phase) {
     case ACTOR_QUICK_ATTACK_WIND_UP:

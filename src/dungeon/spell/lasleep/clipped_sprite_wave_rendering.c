@@ -31,8 +31,7 @@ static __inline__ void set_rotated_quad_transform(SpriteQuadScratch *scratch, co
     /* Adjust the Y rotation by the view angle's deviation from the nearest of eight directions. */
     scratch->angles.vx = sprite->angle_x;
     scratch->angles.vz = sprite->angle_z - scratch->input.vy;
-    scratch->angles.vy = ((scratch->input.vz + ANGLE_STEP / 2) & (ANGLE_STEP - 1))
-                       - ANGLE_STEP / 2 + sprite->angle_y;
+    scratch->angles.vy = ((scratch->input.vz + ANGLE_STEP / 2) & (ANGLE_STEP - 1)) - ANGLE_STEP / 2 + sprite->angle_y;
 
     /* The matrix translation restores the pivot subtracted in build_rotated_quad_vertices. */
     scratch->extent_x = scratch->matrix_D0.t[0] = sprite->offset_x;
@@ -87,9 +86,9 @@ static __inline__ void build_rotated_quad_vertices(SpriteQuadScratch *scratch, c
 
 static __inline__ void project_rotated_quad(SpriteQuadPacket *packet, SpriteQuadScratch *scratch) {
     RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
-        &scratch->projected_vertices[0].word, &scratch->projected_vertices[1].word,
-        &scratch->projected_vertices[2].word, &scratch->projected_vertices[3].word,
-        &scratch->depth_cue, &scratch->gte_flag);
+                  &scratch->projected_vertices[0].word, &scratch->projected_vertices[1].word,
+                  &scratch->projected_vertices[2].word, &scratch->projected_vertices[3].word,
+                  &scratch->depth_cue, &scratch->gte_flag);
 
     packet->xy0.parts.x = scratch->projected_vertices[0].point.x + scratch->screen_origin.point.x;
     packet->xy0.parts.y = scratch->projected_vertices[0].point.y + scratch->screen_origin.point.y;
@@ -281,7 +280,8 @@ void draw_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effect,
 }
 
 /* Queues clipping packets around the effect draw and optionally clears the supplied rectangle. */
-void draw_effect_and_restore_clip(OrbChildEffect *ramp, GpuRectBuffer *clip_rect, SignedPair16 *screen_pos, u16 clear_rect, s16 draw_mode) {
+void draw_effect_and_restore_clip(OrbChildEffect *ramp, GpuRectBuffer *clip_rect, SignedPair16 *screen_pos,
+                                  u16 clear_rect, s16 draw_mode) {
     SignedPair16 draw_pos;
     s32 draw_y;
     s32 rect_y;

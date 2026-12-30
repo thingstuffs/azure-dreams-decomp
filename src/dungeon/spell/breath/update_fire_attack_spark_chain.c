@@ -16,7 +16,8 @@
 #include "shared/direction.h"
 
 /* Linked copy of spawn_falling_capture_point. */
-void spawn_rising_fire_point(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
+void spawn_rising_fire_point(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x,
+                             s16 offset_y, s16 offset_z);
 
 /* Moves one link of the spark chain and leaves particles behind. At the target it bursts; link 4 also hits with a
  * fire attack and darkens the target for a while. */
@@ -34,7 +35,7 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
     if (effect->state == 0) {
         if (!(effect->chain_index & 1)) {
             spawn_rising_fire_point(NODE_HEADER(effect), rand() & 7, 0xF0, (rand() & 0xFF) | 0x80, 0, 0,
-                -0x20 - (rand() & 0x1F));
+                                    -0x20 - (rand() & 0x1F));
         }
         particle = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (particle != NULL) {
@@ -61,7 +62,8 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
         if (effect->timer <= 0) {
             if (effect->has_target != 0) {
                 for (effect_index = 0; effect_index < 4; effect_index++) {
-                    spawn_rising_fire_point(NODE_HEADER(effect), rand() & 7, 0xF0, (rand() & 0xFF) | 0x80, 0, 0, -0x20 - (rand() & 0x1F));
+                    spawn_rising_fire_point(NODE_HEADER(effect), rand() & 7, 0xF0, (rand() & 0xFF) | 0x80, 0, 0,
+                                            -0x20 - (rand() & 0x1F));
                 }
                 for (effect_index = 0; effect_index < 2; effect_index++) {
                     particle = alloc_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
@@ -117,8 +119,9 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
                     }
                 }
                 if (effect->chain_index == 4) {
-                    apply_attack_power_and_element_effects(effect->target, 0x10, effect->spell_variant, ACTOR_ELEMENT_FIRE,
-                        (effect->direction << DIRECTION_SHIFT), effect->caster, 2);
+                    apply_attack_power_and_element_effects(effect->target, 0x10, effect->spell_variant,
+                                                           ACTOR_ELEMENT_FIRE, (effect->direction << DIRECTION_SHIFT),
+                                                           effect->caster, 2);
                     if (effect->chain_index == 4) {
                         effect->state = 1;
                         target = effect->target;
@@ -140,7 +143,7 @@ void update_fire_attack_spark_chain(DirectionalParticleChainBody *effect, Object
         }
 
         if (is_over_floor_gap_without_target(position->x.w.i, position->y.w.i, position->z.w.i,
-            effect->target) == 0) {
+                                             effect->target) == 0) {
             position->x.v += effect->velocity_x;
             position->y.v += effect->velocity_y;
             position->z.v += effect->velocity_z;

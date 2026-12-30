@@ -26,7 +26,9 @@ void load_and_apply_town_building_tiles(void) {
         entry_id = GAME_STATE->building_slots[slot_index][BUILDING_SLOT_CURRENT];
         if (entry_id != 0) {
             if (town_building_records[entry_id].tile_entry_enabled != 0) {
-                apply_building_tile_entry(town_building_slot_rectangles[slot_index].x, town_building_slot_rectangles[slot_index].y, town_building_records[entry_id].tile_entry);
+                apply_building_tile_entry(town_building_slot_rectangles[slot_index].x,
+                                          town_building_slot_rectangles[slot_index].y,
+                                          town_building_records[entry_id].tile_entry);
             }
             entry_id = GAME_STATE->building_slots[slot_index][BUILDING_SLOT_CURRENT];
             if (town_building_records[entry_id].tile_entry == 1) {

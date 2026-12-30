@@ -23,12 +23,9 @@ void update_camera_interpolation(ViewSlotWork *work) {
         slot->callback = NULL;
     }
     delta_x = interpolation->delta[0];
-    output[0] = (interpolation->target[0] - delta_x)
-        + ((delta_x * interpolation->progress) >> 12);
+    output[0] = (interpolation->target[0] - delta_x) + ((delta_x * interpolation->progress) >> 12);
     delta_y = interpolation->delta[1];
-    output[1] = (interpolation->target[1] - delta_y)
-        + ((delta_y * interpolation->progress) >> 12);
+    output[1] = (interpolation->target[1] - delta_y) + ((delta_y * interpolation->progress) >> 12);
     delta_z = interpolation->delta[2];
-    output[2] = (interpolation->target[2] - delta_z)
-        + ((delta_z * interpolation->progress) >> 12);
+    output[2] = (interpolation->target[2] - delta_z) + ((delta_z * interpolation->progress) >> 12);
 }

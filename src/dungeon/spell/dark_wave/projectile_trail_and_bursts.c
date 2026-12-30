@@ -24,7 +24,8 @@
 #define RADIAL_SPARK_CORNERS 4
 
 /* Transforms four colored vertices and queues a visible shaded quad with the requested depth bias. */
-void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias) {
+void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *position, SpriteFrameState *render_state,
+                                   s16 depth_bias) {
     GpuContext *render_context;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     DR_MODE *mode;
@@ -80,11 +81,10 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
     scratch->vertices[2].vz = quad->vertices[2][2];
     scratch->vertices[3].vz = quad->vertices[3][2];
 
-    ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
-                             &scratch->vertices[2], &scratch->vertices[3],
-                             (s32 *)&packet->x0, (s32 *)&packet->x1,
-                             (s32 *)&packet->x2, (s32 *)&packet->x3,
-                             &scratch->depth_cue, &scratch->gte_flag) - depth_bias - 6;
+    ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
+                           (s32 *)&packet->x0, (s32 *)&packet->x1, (s32 *)&packet->x2, (s32 *)&packet->x3,
+                           &scratch->depth_cue, &scratch->gte_flag) -
+               depth_bias - 6;
     scratch->ot_index = ot_index;
 
     if ((u32)ot_index < GPU_ORDER_DEPTH_COUNT) {
@@ -97,8 +97,8 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
             render_state->color.c.cd = prim_code;
             render_flags = scratch->render_flags;
             if (render_flags & SPRITE_SET_SEMI_TRANS) {
-                render_state->color.c.cd = (render_flags & SPRITE_SEMI_TRANS) ?
-                    (prim_code | GPU_CODE_SEMI_TRANS) : (prim_code & GPU_CODE_CLEAR_SEMI_TRANS);
+                render_state->color.c.cd = (render_flags & SPRITE_SEMI_TRANS) ? (prim_code | GPU_CODE_SEMI_TRANS)
+                                                                              : (prim_code & GPU_CODE_CLEAR_SEMI_TRANS);
             }
 
             /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
@@ -164,7 +164,8 @@ void fade_four_colors_to_black(RadialSparkBody *body) {
 #define RADIAL_SPARK_BRIGHT_LEVEL 0x90
 
 /* Creates a short-lived shaded effect with random color channels and endpoints around the source radius. */
-void create_randomized_radial_effect(ResolvedItemProjectile *projectile, ObjectPosition *origin, SpriteFrameState *unused_sprite) {
+void create_randomized_radial_effect(ResolvedItemProjectile *projectile, ObjectPosition *origin,
+                                     SpriteFrameState *unused_sprite) {
     s32 elevation;
     s16 planar_radius;
     s32 azimuth;
@@ -234,7 +235,8 @@ void create_randomized_radial_effect(ResolvedItemProjectile *projectile, ObjectP
 
 /* Rotates, grows, and shrinks a sprite, updates its visibility flag, and removes it when the countdown
    ends. */
-void spin_scale_and_flicker_sprite(PositionedRenderEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void spin_scale_and_flicker_sprite(PositionedRenderEffectBody *effect, ObjectPosition *unused_position,
+                                   SpriteFrameState *sprite) {
     s32 ticks_left;
     s16 roll;
     u16 flags;
@@ -270,7 +272,8 @@ void spin_scale_and_flicker_sprite(PositionedRenderEffectBody *effect, ObjectPos
 
 /* Creates an initially zero-scale gray effect at the supplied position with copied sprite data and a
    60-step counter. */
-void create_positioned_render_effect(ResolvedItemProjectile *projectile, ObjectPosition *position, SpriteFrameState *unused_sprite) {
+void create_positioned_render_effect(ResolvedItemProjectile *projectile, ObjectPosition *position,
+                                     SpriteFrameState *unused_sprite) {
     SpriteFrameState *render_state;
     ObjectNodeHeader *effect;
     PositionedRenderEffectBody *effect_state;
@@ -302,7 +305,8 @@ void create_positioned_render_effect(ResolvedItemProjectile *projectile, ObjectP
 
 /* Grows a sprite toward twice normal scale, advances animation every fourth update, and fades it to
    removal. */
-void grow_and_fade_trail_sprite(FadingSpriteEffectBody *effect_body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void grow_and_fade_trail_sprite(FadingSpriteEffectBody *effect_body, ObjectPosition *unused_position,
+                                SpriteFrameState *sprite) {
     u16 ticks_left;
     u16 next_ticks;
     s32 fade_level;
@@ -338,7 +342,8 @@ void grow_and_fade_trail_sprite(FadingSpriteEffectBody *effect_body, ObjectPosit
 
 /* Creates a gray animated sprite at the origin plus a random -16 to 15 units on each axis, with a 14-update
  * lifetime. */
-void create_random_offset_effect(ResolvedItemProjectile *projectile, ObjectPosition *origin, SpriteFrameState *unused_sprite) {
+void create_random_offset_effect(ResolvedItemProjectile *projectile, ObjectPosition *origin,
+                                 SpriteFrameState *unused_sprite) {
     SpriteFrameState *render_control;
     SpriteFrameState *render_style;
     ObjectPosition *position;
@@ -438,8 +443,8 @@ static __inline__ s16 advance_dark_wave_to_target(ResolvedItemProjectile *effect
     sprite->depth_bias = WAVE_TARGET_DEPTH_BIAS;
     if (effect->phase_timer == 0) {
         /* Discard partial tiles on each axis before adding the distances. */
-        s16 tiles = abs(target_position->x.w.i - position->x.w.i) / TILE_SIZE
-                  + abs(target_position->y.w.i - position->y.w.i) / TILE_SIZE;
+        s16 tiles = abs(target_position->x.w.i - position->x.w.i) / TILE_SIZE +
+                    abs(target_position->y.w.i - position->y.w.i) / TILE_SIZE;
 
         effect->phase_timer = tiles * WAVE_TICKS_PER_TILE + WAVE_BASE_FLIGHT_TICKS;
     }
@@ -447,8 +452,8 @@ static __inline__ s16 advance_dark_wave_to_target(ResolvedItemProjectile *effect
     /* Z grows downward. Halve the height offset in whole units before converting to 16.16. */
     target_x = target_position->x.v;
     target_y = target_position->y.v;
-    target_z = target_position->z.v
-             - WORLD_UNITS(entity_height_offsets[effect->target->creature.species] / 2);
+    target_z = target_position->z.v -
+               WORLD_UNITS(entity_height_offsets[effect->target->creature.species] / 2);
 
     /* Aim to cover the gap in fewer ticks than remain. For the last four moves,
      * divide by the full countdown. */
@@ -581,7 +586,7 @@ static __inline__ void finish_dark_wave_projectile(ResolvedItemProjectile *effec
 /* Cycle the projectile's colour as it flies to its target and bursts there. Without a target it flies on until its
  * range runs out or it comes over a gap in the floor. */
 void update_item_projectile_and_bursts(ResolvedItemProjectile *effect, ObjectPosition *position,
-                                    SpriteFrameState *sprite) {
+                                       SpriteFrameState *sprite) {
     /* The spell controller checks this flag while waiting for the last effects. */
     shaded_effect_update_flag = SHADED_PARTS_UPDATED;
     if (effect->phase >= ITEM_PROJECTILE_BEGIN && effect->phase <= ITEM_PROJECTILE_HIT) {
@@ -604,7 +609,7 @@ void update_item_projectile_and_bursts(ResolvedItemProjectile *effect, ObjectPos
     if (effect->phase == ITEM_PROJECTILE_FLY) {
         /* The terrain check only probes when there is no target. */
         if (is_over_floor_gap_without_target(position->x.w.i, position->y.w.i,
-                                                 position->z.w.i, effect->target) != 0) {
+                                             position->z.w.i, effect->target) != 0) {
             finish_dark_wave_projectile(effect);
             return;
         }

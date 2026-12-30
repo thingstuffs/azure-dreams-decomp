@@ -10,7 +10,8 @@
 
 /* Creates a see-through quad at the given position, at 5/4 scale, with a sprite's angle and each lit colour channel
  * set to 0xC0. Returns it, or null. */
-ObjectNodeHeader *create_dimmed_copy_effect(ColorCyclingBurstEffect *source, ObjectPosition *origin, SpriteFrameState *visual_template) {
+ObjectNodeHeader *create_dimmed_copy_effect(ColorCyclingBurstEffect *source, ObjectPosition *origin,
+                                            SpriteFrameState *visual_template) {
     u16 angle;
     s32 (*draw_callback)(void *, struct ObjectPosition *, SpriteFrameState *);
     SpriteFrameState *visual;

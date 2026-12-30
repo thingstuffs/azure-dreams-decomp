@@ -16,7 +16,8 @@ typedef struct TilePos TilePos;
 typedef struct ObjA3 ObjA3;
 
 /* Update motion toward the target tile and finalize movement when the countdown expires. */
-s32 update_actor_movement_to_tile(ActorRecord *body, struct ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 update_actor_movement_to_tile(ActorRecord *body, struct ObjectPosition *position, SpriteFrameState *sprite,
+                                  ActorRecord *actor) {
     s16 frames_left;
     u16 new_height;
 
@@ -33,7 +34,7 @@ s32 update_actor_movement_to_tile(ActorRecord *body, struct ObjectPosition *posi
     if (body->action_timer <= 0) {
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x,
-                      sprite->tile_y);
+                                       sprite->tile_y);
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {
             g_dungeon_status.activity_counts.parts.pending_movement_count--;
         }
@@ -43,8 +44,8 @@ s32 update_actor_movement_to_tile(ActorRecord *body, struct ObjectPosition *posi
         if (g_dungeon_status.flags & TURN_FAST) {
             actor->creature.state_flags &= ~ACTOR_REFRESH_GROUND;
             new_height = sample_terrain_surface_height(tile_center(sprite->tile_x),
-                tile_center(sprite->tile_y),
-                actor->creature.ground_height - HEIGHT_STEP);
+                                                       tile_center(sprite->tile_y),
+                                                       actor->creature.ground_height - HEIGHT_STEP);
             body->height_offset.parts.high += actor->creature.ground_height - new_height;
             actor->creature.ground_height = new_height;
             if (!(actor->creature.state_flags & ACTOR_HOVERING)) {

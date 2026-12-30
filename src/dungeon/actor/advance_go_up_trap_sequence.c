@@ -27,7 +27,8 @@
 
 /* Go-up trap: throws its victim upward, then removes it; the player goes up a floor instead, or to the title on a
  * demo floor. */
-void update_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct ObjectPosition *motion_state, struct SpriteFrameState *sprite) {
+void update_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct ObjectPosition *motion_state,
+                                struct SpriteFrameState *sprite) {
     SpriteFrameState *actor_sprite;
     ObjectPosition *position;
     ActorRecord *actor;
@@ -57,7 +58,9 @@ void update_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct Obj
             /* BYTES: The parameter takes the actor's sprite here; read through actor_sprite alone, two parameters change registers. */
             sprite = actor_sprite;
             update_map_cell_flags_with_item_limit(tile_x, sprite->tile_y,
-                (actor->creature.state_flags & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                                  (actor->creature.state_flags & ACTOR_PLAYER_SIDE)
+                                                      ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                      : TILE_OTHER_SIDE_COUNT_MASK);
             detach_record_and_update_slot_state(actor);
             unlink_entity_node(actor);
 

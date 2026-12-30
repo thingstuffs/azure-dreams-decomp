@@ -12,7 +12,7 @@
 /* Choose the actor's turn action. An action other than a move may be put off: the actor is moved in the turn order
  * and TURN_CHOICE_BLOCKED returned. */
 s16 choose_creature_action_unless_blocked(ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity,
-                  s16 near_range, s16 far_range, s8 *route_room) {
+                                          s16 near_range, s16 far_range, s8 *route_room) {
 
     u16 entity_flags;
     s16 result = select_creature_action_and_target(position, sprite, entity, near_range, far_range, route_room);
@@ -21,7 +21,7 @@ s16 choose_creature_action_unless_blocked(ObjectPosition *position, SpriteFrameS
         ((g_dungeon_status.activity_counts.parts.pending_movement_count != 0) ||
          ((g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_ACTORS_DUE | TURN_PLAYER_STEP)) != 0)) &&
         (move_actor_after_in_turn_order(entity,
-                            NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0)) {
+                                        NODE_BODY(primary_actor_record->creature.previous_actor_header)) != 0)) {
         s16 failure = TURN_CHOICE_BLOCKED;
 
         entity_flags = entity->creature.action_flags;
@@ -31,4 +31,3 @@ s16 choose_creature_action_unless_blocked(ObjectPosition *position, SpriteFrameS
     }
     return result;
 }
-

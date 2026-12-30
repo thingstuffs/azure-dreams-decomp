@@ -21,7 +21,8 @@
 #include "shared/audio_commands.h"
 
 /* Face the camera, show the food and eating message, then start any pending item effect or restore input. */
-void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_position, SpriteFrameState *sprite,
+                                 ActorRecord *actor) {
     void *text_start;
     void *text_cursor;
     ObjectNodeHeader *spawned;

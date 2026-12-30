@@ -14,7 +14,8 @@
 
 /* Applies Nyuel's pending HP change; at 0 HP starts its defeat, otherwise slows the recoil and settles Nyuel back on
  * its tile. */
-void update_monster_recoil_fast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_monster_recoil_fast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor) {
     s16 timer;
     ObjectNodeHeader *owner_node;
     s32 velocity_x;
@@ -73,7 +74,8 @@ void update_monster_recoil_fast(ActorRecord *body, ObjectPosition *position, Spr
         timer = body->action_timer;
         if (timer > 0) {
             position->velocity_x.v = (distance_to_tile_center(sprite->tile_x, position->x.w.i) << 16) / timer;
-            position->velocity_y.v = (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_timer;
+            position->velocity_y.v =
+                (distance_to_tile_center(sprite->tile_y, position->y.w.i) << 16) / body->action_timer;
         }
         body->action_timer--;
         if (body->action_timer > 0) {

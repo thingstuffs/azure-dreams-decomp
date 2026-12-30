@@ -47,7 +47,7 @@ void *create_map_marker(s16 x, s16 y, s32 color, s32 visible_flag, s32 marker_in
         scratchpad->vertices[0].vx = x - ((1 << grid->shiftX) / 2);
         scratchpad->vertices[0].vy = y - ((1 << grid->shiftY) / 2);
         RotTransPers(&SPRITE_SCRATCH->vertices[0], &scratchpad->projected_vertices[0].word,
-                      &SPRITE_SCRATCH->depth_cue, &SPRITE_SCRATCH->gte_flag);
+                     &SPRITE_SCRATCH->depth_cue, &SPRITE_SCRATCH->gte_flag);
         position->x.w.i = scratchpad->projected_vertices[0].point.x;
         position->y.w.i = scratchpad->projected_vertices[0].point.y;
         render_data = object->sprite;

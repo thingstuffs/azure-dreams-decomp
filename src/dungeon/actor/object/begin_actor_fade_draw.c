@@ -12,7 +12,8 @@
 #include "dungeon/effect.h"
 
 /* Starts an actor's fade in: clears its color, blends it additively and counts a pending action. */
-void begin_actor_fade_draw(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_actor_fade_draw(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *sprite,
+                           ActorRecord *actor) {
     ObjectNodeHeader *draw_node;
 
     body->action_id = ACTOR_STATE_FADE_IN;

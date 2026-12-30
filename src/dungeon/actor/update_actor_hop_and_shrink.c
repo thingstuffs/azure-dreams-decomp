@@ -13,7 +13,8 @@
 #include "dungeon/actor/state_ids.h"
 
 /* Move toward the target while shrinking, then mark the animation complete. */
-s32 update_actor_hop_and_shrink(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+s32 update_actor_hop_and_shrink(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor) {
     s32 move_frames;
     s16 frames_left;
     s32 height_offset;

@@ -40,6 +40,5 @@ void interpolate_selection_menu_entry_coordinates(AnimatedSelectionMenuBody *men
         offset = second_offset - 0x40;
         target_value += offset;
         target->fields.y = target_value;
-
     }
 }

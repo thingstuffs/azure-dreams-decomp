@@ -13,7 +13,9 @@ struct TownObjectRecord;
 #include "town/person/object_setup.h"
 extern TownAnimationSource brighten_object_heading_entries[];
 
-void create_object_and_brighten(struct TownObjectRecord *object, struct ObjectPosition *position, SpriteFrameState *sprite);
-void reset_object_entry_and_brighten(struct TownObjectRecord *object, struct ObjectPosition *position, SpriteFrameState *sprite);
+void create_object_and_brighten(struct TownObjectRecord *object, struct ObjectPosition *position,
+                                SpriteFrameState *sprite);
+void reset_object_entry_and_brighten(struct TownObjectRecord *object, struct ObjectPosition *position,
+                                     SpriteFrameState *sprite);
 
 #endif

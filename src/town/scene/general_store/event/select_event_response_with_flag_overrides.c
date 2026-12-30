@@ -13,7 +13,8 @@ u8 *select_event_response_with_flag_overrides(struct SceneObjectSet *set, s32 en
     if (is_scene_anchor_z_below_minus_47() != 0) {
         return scene_result_fallback;
     }
-    default_result = update_entry_flags_and_get_response(fur_shop_flag_override_response_entries, fur_shop_override_required_flags, set, person_id);
+    default_result = update_entry_flags_and_get_response(fur_shop_flag_override_response_entries,
+                                                         fur_shop_override_required_flags, set, person_id);
     result = default_result;
     if (resolve_entry_flag(fur_shop_flag_override_response_entries, set, person_id) != 0) {
         if (get_script_flag_mask(set->entry_flag) != 0) {

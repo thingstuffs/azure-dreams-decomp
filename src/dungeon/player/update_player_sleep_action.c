@@ -19,7 +19,8 @@
 
 /* Runs the player's sleep: breathing sounds and passed turns until the sleep status ends, then the waking frames,
  * after which control returns. */
-void update_player_sleep_action(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_player_sleep_action(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                                ActorRecord *actor) {
     s32 breath_sound;
     GameWork *scene = &g_game_work;
 
@@ -28,8 +29,10 @@ void update_player_sleep_action(ActorRecord *body, ObjectPosition *unused_positi
     case PLAYER_SLEEP_BEGIN:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             sprite->frameTable = &player_sleep_frames;
-            set_sprite_animation_frame(sprite, (&player_sleep_frames)[NEAREST_DIRECTION(scene->view.camera_rotation.parts.viewAngle + actor->creature.facing)], 0,
-                PLAYER_SPRITE_SLOT);
+            set_sprite_animation_frame(sprite,
+                                       (&player_sleep_frames)[NEAREST_DIRECTION(
+                                           scene->view.camera_rotation.parts.viewAngle + actor->creature.facing)],
+                                       0, PLAYER_SPRITE_SLOT);
             body->action_callback.player_handler = handle_sleeping_player_input;
             body->action_phase++;
         }
@@ -50,7 +53,7 @@ void update_player_sleep_action(ActorRecord *body, ObjectPosition *unused_positi
             if (get_entity_effect_value(&actor->creature, STATUS_SLEEP) == 0) {
                 sprite->frameTable = return_magic_frames;
                 set_sprite_animation_frame(sprite, return_magic_frames[VIEW_DIRECTION(actor->creature.facing)],
-                    0, PLAYER_SPRITE_SLOT);
+                                           0, PLAYER_SPRITE_SLOT);
                 body->action_callback.handler = NULL;
                 g_dungeon_status.activity_counts.parts.pending_action_count += 1;
                 body->action_phase += 1;

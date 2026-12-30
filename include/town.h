@@ -15,14 +15,19 @@ void fade_effect_and_mark_cleanup(struct TownObjectRecord *object, s32 unused, s
 void *set_item_w0(s8 item_id, s8 item_kind, s8 amount, s8 flags);
 
 #include "shared/town_object.h"
-void start_player_short_standing(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
-void begin_town_attack_wind_up(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
-void start_player_pick_up_animation(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void start_player_short_standing(struct TownPlayerRecord *player, struct ObjectPosition *unused_position,
+                                 struct SpriteFrameState *sprite);
+void begin_town_attack_wind_up(struct TownPlayerRecord *player, struct ObjectPosition *unused_position,
+                               struct SpriteFrameState *sprite);
+void start_player_pick_up_animation(struct TownPlayerRecord *player, struct ObjectPosition *unused_position,
+                                    struct SpriteFrameState *sprite);
 #include "town/player/action_object.h"
 
-void begin_airborne_player_action(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void begin_airborne_player_action(struct TownPlayerRecord *player, struct ObjectPosition *unused_position,
+                                  struct SpriteFrameState *sprite);
 
-void init_height_interpolation_action(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void init_height_interpolation_action(struct TownPlayerRecord *player, struct ObjectPosition *unused_position,
+                                      struct SpriteFrameState *sprite);
 
 s32 forward_context_request_to_handler_b(struct SceneObjectSet *set, s32 entry_index);
 s32 forward_context_request_to_handler_c(struct SceneObjectSet *set, s32 entry_index);
@@ -39,7 +44,8 @@ struct StoragePage;
 struct DungeonItemEntry;
 struct MovingCollider;
 void apply_bound_adjustments(struct MovingCollider *collider, ObjectPosition *position);
-void populate_paged_entries_with_brightness(ItemMenuPart **entries, struct StoragePage *page_info, struct DungeonItemEntry **source_table);
+void populate_paged_entries_with_brightness(ItemMenuPart **entries, struct StoragePage *page_info,
+                                            struct DungeonItemEntry **source_table);
 #include "town/menu/digit_parts.h"
 struct DungeonItemEntry;
 void remove_selected_entry_from_list(struct DungeonItemEntry **list, s32 index);
@@ -47,7 +53,8 @@ struct StorageMenuObject;
 void update_storage_menu_highlights(struct StorageMenuObject *menu);
 
 #include "town/scene/grid_queries.h"
-void retire_object_or_animate_sprite(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
+void retire_object_or_animate_sprite(TownObjectRecord *object, ObjectPosition *position,
+                                     struct SpriteFrameState *sprite);
 struct ItemMenuPart;
 void remove_item_menu_entry_objects(struct ItemMenuPart **entries, s32 entryCount);
 void set_ultima_egg_pickup_flag(u16 *body);
@@ -59,7 +66,8 @@ struct TownFlaggedSceneEntryTable *init_weapon_shop_goods(struct TownFlaggedScen
 
 s32 is_building_in_slot_first_byte(s32 building_id);
 
-void update_actor_movement_with_radial_effects(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_actor_movement_with_radial_effects(struct TownPlayerRecord *player, ObjectPosition *position,
+                                               struct SpriteFrameState *sprite);
 
 extern s32 scene_entry_d_value;
 extern s32 race_course_rescan_requested;

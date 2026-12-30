@@ -114,7 +114,7 @@ void update_aqua_blade_spell(TimedSpellBody *body, ObjectPosition *position) {
         particle = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (particle != NULL) {
             if (get_sprite_attachment_offset(owner->sprite->source,
-                              owner->sprite, &offsets, 0) == NULL) {
+                                             owner->sprite, &offsets, 0) == NULL) {
                 offsets.vx = offsets.vy = offsets.vz = 0;
             }
             particle_data = NODE_BODY(particle);
@@ -156,7 +156,7 @@ void update_aqua_blade_spell(TimedSpellBody *body, ObjectPosition *position) {
     case RISING_SPARKS_SPARKS:
         if (body->ticks_left < 3) {
             height = sample_terrain_surface_height(view_reference_entity.x.w.i, view_reference_entity.y.w.i,
-                view_reference_entity.z.w.i - 128);
+                                                   view_reference_entity.z.w.i - 128);
             for (remaining = 1; remaining >= 0; remaining--) {
                 particle = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (particle != NULL) {
@@ -170,10 +170,16 @@ void update_aqua_blade_spell(TimedSpellBody *body, ObjectPosition *position) {
                     particle_data = NODE_BODY(particle);
                     color_or_roll = rand();
                     spark_x_transform = particle->position;
-                    spark_x_transform->x.w.i = jitter_coordinate_32(reference_tile_object.tile_x + dir_step_x[primary_actor_record->creature.facing >> DIRECTION_SHIFT], color_or_roll);
+                    spark_x_transform->x.w.i =
+                        jitter_coordinate_32(reference_tile_object.tile_x +
+                                                 dir_step_x[primary_actor_record->creature.facing >> DIRECTION_SHIFT],
+                                             color_or_roll);
                     color_or_roll = rand();
                     spark_y_transform = particle->position;
-                    spark_y_transform->y.w.i = jitter_coordinate_32(reference_tile_object.tile_y + dir_step_y[primary_actor_record->creature.facing >> DIRECTION_SHIFT], color_or_roll);
+                    spark_y_transform->y.w.i =
+                        jitter_coordinate_32(reference_tile_object.tile_y +
+                                                 dir_step_y[primary_actor_record->creature.facing >> DIRECTION_SHIFT],
+                                             color_or_roll);
                     sprite_template = NULL;
                     sprite_template = countdown_sprite_entries;
                     particle->position->z.w.i = height;
@@ -204,10 +210,16 @@ void update_aqua_blade_spell(TimedSpellBody *body, ObjectPosition *position) {
                     particle_data = NODE_BODY(particle);
                     color_or_roll = rand();
                     rising_x_transform = particle->position;
-                    rising_x_transform->x.w.i = jitter_coordinate_64(reference_tile_object.tile_x + dir_step_x[primary_actor_record->creature.facing >> DIRECTION_SHIFT], color_or_roll);
+                    rising_x_transform->x.w.i =
+                        jitter_coordinate_64(reference_tile_object.tile_x +
+                                                 dir_step_x[primary_actor_record->creature.facing >> DIRECTION_SHIFT],
+                                             color_or_roll);
                     color_or_roll = rand();
                     rising_y_transform = particle->position;
-                    rising_y_transform->y.w.i = jitter_coordinate_64(reference_tile_object.tile_y + dir_step_y[primary_actor_record->creature.facing >> DIRECTION_SHIFT], color_or_roll);
+                    rising_y_transform->y.w.i =
+                        jitter_coordinate_64(reference_tile_object.tile_y +
+                                                 dir_step_y[primary_actor_record->creature.facing >> DIRECTION_SHIFT],
+                                             color_or_roll);
                     particle->position->z.w.i = height - (rand() & 0x1F);
                     sprite_template = NULL;
                     particle->position->velocity_z.v =
@@ -242,8 +254,8 @@ void update_aqua_blade_spell(TimedSpellBody *body, ObjectPosition *position) {
             return;
         }
         apply_attack_power_and_element_effects(primary_actor_record->creature.target, 8,
-                      body->effect.variant, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
-                      caster_actor->creature.facing, caster_actor, 2);
+                                               body->effect.variant, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
+                                               caster_actor->creature.facing, caster_actor, 2);
         g_dungeon_status.active_actor = NULL;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         NODE_MARK_REMOVE(body);
@@ -273,7 +285,8 @@ void update_homing_trail_particle(RisingLandingEffectBody *effect, ObjectPositio
             sprite->scale_y += 0x78;
             sprite->scale_x = sprite->scale_y;
         }
-        if (get_sprite_attachment_offset(reference_tile_object.source, &reference_tile_object, &attachment_offset, 0) != NULL) {
+        if (get_sprite_attachment_offset(reference_tile_object.source, &reference_tile_object, &attachment_offset, 0) !=
+            NULL) {
             position->x.v += ((attachment_offset.vx + view_reference_entity.x.w.i) - position->x.w.i) << 14;
             position->y.v += ((attachment_offset.vy + view_reference_entity.y.w.i) - position->y.w.i) << 14;
             position->z.v += ((attachment_offset.vz + view_reference_entity.z.w.i) - position->z.w.i) << 14;
@@ -285,7 +298,8 @@ void update_homing_trail_particle(RisingLandingEffectBody *effect, ObjectPositio
         }
         break;
     case AQUA_TRAIL_CLOSE_IN:
-        if (get_sprite_attachment_offset(reference_tile_object.source, &reference_tile_object, &attachment_offset, 0) != NULL) {
+        if (get_sprite_attachment_offset(reference_tile_object.source, &reference_tile_object, &attachment_offset, 0) !=
+            NULL) {
             position->x.v += ((attachment_offset.vx + view_reference_entity.x.w.i) - position->x.w.i) << 15;
             position->y.v += ((attachment_offset.vy + view_reference_entity.y.w.i) - position->y.w.i) << 15;
             position->z.v += ((attachment_offset.vz + view_reference_entity.z.w.i) - position->z.w.i) << 15;
@@ -299,7 +313,8 @@ void update_homing_trail_particle(RisingLandingEffectBody *effect, ObjectPositio
             s32 global_flags;
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
             global_flags = object_flag_block.flags;
-            global_flags |= OBJECT_REMOVE_PENDING; effect->state++;
+            global_flags |= OBJECT_REMOVE_PENDING;
+            effect->state++;
             object_flag_block.flags = global_flags;
         }
         break;
@@ -343,8 +358,8 @@ void update_homing_trail_particle(RisingLandingEffectBody *effect, ObjectPositio
                     count_or_span = 1;
                 }
                 x_offset = rand() % count_or_span;
-                spawn->position->x.w.i = ((((s16)position->x.w.i + (s16)start_pos[0]) >> 1)
-                    + x_offset - (count_or_span >> 1));
+                spawn->position->x.w.i = ((((s16)position->x.w.i + (s16)start_pos[0]) >> 1) +
+                                          x_offset - (count_or_span >> 1));
                 target_y = position->y.w.i;
                 start_y = (s16)start_pos[1];
                 start_y_bits = start_pos[1];
@@ -379,7 +394,8 @@ void update_homing_trail_particle(RisingLandingEffectBody *effect, ObjectPositio
 
 /* Moves and animates a spell particle, keeps the spell marked as having live parts and removes the particle when its
  * animation ends. */
-void move_sprite_until_animation_ends(RisingLandingEffectBody *particle, ObjectPosition *position, SpriteFrameState *sprite) {
+void move_sprite_until_animation_ends(RisingLandingEffectBody *particle, ObjectPosition *position,
+                                      SpriteFrameState *sprite) {
     s32 delta_y;
     s32 delta_z;
     TimedSpellBody *spell;
@@ -477,7 +493,7 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
             sprite->color.word += 0x40404;
         }
         ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
-            view_reference_entity.z.w.i - 128);
+                                                      view_reference_entity.z.w.i - 128);
         if (position->z.w.i >= (ground_height - 32)) {
             for (particle_index = 4; particle_index >= 0; particle_index--) {
                 particle = alloc_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);

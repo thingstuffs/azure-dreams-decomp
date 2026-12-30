@@ -7,11 +7,13 @@
 #include "town/scene/object.h"
 #include "town/scene/list_setup.h"
 
-typedef void (*S_800A9590_Callback)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, struct SpriteFrameState *);
+typedef void (*S_800A9590_Callback)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *,
+                                    struct SpriteFrameState *);
 
 /* If spawn flags or the view test rule the object out, unlink it from the scene and drawing, deactivate any spawn
  * entry and mark it for removal. Otherwise run its callback if present. */
-void retire_object_on_check_or_callback(TownObjectRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite) {
+void retire_object_on_check_or_callback(TownObjectRecord *body, ObjectPosition *position,
+                                        struct SpriteFrameState *sprite) {
     TownSpawnEntry *spawn_entry;
     S_800A9590_Callback callback;
 

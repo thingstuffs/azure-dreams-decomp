@@ -15,14 +15,15 @@
 
 /* Creates the translucent sprite that travels from Cyclone forward, half a tile beyond the stored offset, in 32
  * ticks. */
-ObjectNodeHeader *create_cyclone_travel_effect(ActorRecord *actor, ObjectPosition *start_pos, SpriteFrameState *source_sprite) {
+ObjectNodeHeader *create_cyclone_travel_effect(ActorRecord *actor, ObjectPosition *start_pos,
+                                               SpriteFrameState *source_sprite) {
     ObjectPosition target_pos;
     SVECTOR source_offset;
     u16 facing;
     s32 direction_index;
     s16 axis_step;
     CycloneBobbingMotionBody *motion;
-    ObjectNodeHeader * object;
+    ObjectNodeHeader *object;
     ObjectPosition *child_pos;
     SpriteFrameState *render;
 

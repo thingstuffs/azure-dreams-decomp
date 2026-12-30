@@ -17,7 +17,8 @@ void fade_delayed_scene_tile_on_completion(MenuLineBody *effect) {
         if (effect->timer <= 0) {
             flags = effect->panel.flags;
             flags &= ~MENU_LINE_HIDDEN;
-            effect->panel.flags = flags; effect->state++;
+            effect->panel.flags = flags;
+            effect->state++;
             return;
         }
         return;

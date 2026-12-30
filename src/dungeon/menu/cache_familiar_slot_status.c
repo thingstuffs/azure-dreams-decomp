@@ -5,9 +5,9 @@
 /* Familiar slot markers: an empty slot's follows its stored state, a deployed familiar's follows whether it is aware
  * of the player. */
 static SpritePartCommand *cached_familiar_slot_markers[3][3] = {
-    {NULL, &cached_available_slot_markers[COLLAR_SLOT_RED], &cached_unavailable_slot_markers[COLLAR_SLOT_RED]},
-    {NULL, &cached_available_slot_markers[COLLAR_SLOT_BLUE], &cached_unavailable_slot_markers[COLLAR_SLOT_BLUE]},
-    {NULL, NULL, NULL},
+    { NULL, &cached_available_slot_markers[COLLAR_SLOT_RED], &cached_unavailable_slot_markers[COLLAR_SLOT_RED] },
+    { NULL, &cached_available_slot_markers[COLLAR_SLOT_BLUE], &cached_unavailable_slot_markers[COLLAR_SLOT_BLUE] },
+    { NULL, NULL, NULL },
 };
 
 s32 get_familiar_menu_state_mask(void) {

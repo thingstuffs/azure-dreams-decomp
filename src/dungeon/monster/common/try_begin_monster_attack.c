@@ -17,7 +17,8 @@ typedef struct Ent Ent;
 
 /* Start the monster's attack the way it faces if it gets the action slot: uses a pending turn, with normal accuracy and no
  * attack bonus. */
-void begin_monster_attack_at_normal_accuracy(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_monster_attack_at_normal_accuracy(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                             ActorRecord *actor) {
     close_path_choice(actor);
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(actor) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);

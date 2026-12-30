@@ -107,9 +107,9 @@ void update_sine_motion_effect(
         return;
     case SINE_MOTION_SWING_OUT:
         swing_axis(&position->x, &position->velocity_x, -WORLD_UNITS(216),
-            ((rcos((effect->timer + 256) << 3) >> 4) * 3) << 11);
+                   ((rcos((effect->timer + 256) << 3) >> 4) * 3) << 11);
         swing_axis(&position->y, &position->velocity_y, -WORLD_UNITS(44),
-            (rcos(effect->timer << 3) >> 4) << 10);
+                   (rcos(effect->timer << 3) >> 4) << 10);
 
         if (effect->timer >= 256) {
             advance_sine_phase(effect);
@@ -118,9 +118,9 @@ void update_sine_motion_effect(
         return;
     case SINE_MOTION_SWING_BACK:
         swing_axis(&position->x, &position->velocity_x, -WORLD_UNITS(216),
-            ((rcos(effect->timer << 4) >> 4) * 3) << 11);
+                   ((rcos(effect->timer << 4) >> 4) * 3) << 11);
         swing_axis(&position->y, &position->velocity_y, -WORLD_UNITS(44),
-            (rcos((effect->timer + 128) << 4) >> 4) << 10);
+                   (rcos((effect->timer + 128) << 4) >> 4) << 10);
 
         if (effect->timer >= 128) {
             effect->wait = (rand() % 64) + 32;

@@ -18,7 +18,8 @@
 #include "shared/object_node_flags.h"
 
 /* Update object motion, handle contact, and play the tile height sound. */
-void update_motion_and_handle_terrain_contact(TownObjectRecord *object, struct MovingCollider *collision, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_motion_and_handle_terrain_contact(TownObjectRecord *object, struct MovingCollider *collision,
+                                              ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 contact_height;
     s32 contact_height_ext;
 

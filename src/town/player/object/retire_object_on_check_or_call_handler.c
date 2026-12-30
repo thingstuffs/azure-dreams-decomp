@@ -7,7 +7,8 @@
 
 /* If spawn flags or the view test rule the object out, deactivate any spawn entry, unlink it from drawing and mark
  * it for removal. Otherwise run its callback if present. */
-void retire_object_on_check_or_call_handler(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
+void retire_object_on_check_or_call_handler(TownObjectRecord *object, ObjectPosition *position,
+                                            SpriteFrameState *sprite) {
     TownSpawnEntry *spawn_entry;
     TownStateHandler callback;
 

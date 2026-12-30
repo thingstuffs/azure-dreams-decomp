@@ -28,7 +28,6 @@ void release_monster_status_entries(ItemMenuPart **entries) {
             position->type = MENU_PART_NO_OWNED_TEXT;
         }
     }
-
 }
 
 /* Releases what the monster status display holds and asks for its removal, if there is one. */

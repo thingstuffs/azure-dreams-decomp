@@ -19,6 +19,7 @@ struct SpriteFrameState;
 #include "dungeon/effect/sprite/shared_entries.h"
 #include "dungeon/effect/sprite/timed_projectile_entries.h"
 void update_brid_spell(TimedSpriteSpellBody *, ObjectPosition *, SpriteFrameState *);
-s32 draw_animated_projectile_quads(TimedSpriteSpellBody *, struct ObjectPosition *, struct SpriteFrameState *unused_sprite);
+s32 draw_animated_projectile_quads(TimedSpriteSpellBody *, struct ObjectPosition *,
+                                   struct SpriteFrameState *unused_sprite);
 void move_and_fade_projectile_particle(ProjectileParticle *, ObjectPosition *, SpriteFrameState *);
 #endif

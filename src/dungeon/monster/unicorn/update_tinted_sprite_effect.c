@@ -22,7 +22,8 @@ void update_tinted_sprite_effect(TintedSpriteEffectBody *effect, ObjectPosition 
 }
 
 /* Create a tinted sprite effect at the supplied position with a random variant. */
-void create_tinted_sprite_effect_at(AngularOffsetEffectBody *unused, ObjectPosition *position, SpriteFrameState *unused_sprite) {
+void create_tinted_sprite_effect_at(AngularOffsetEffectBody *unused, ObjectPosition *position,
+                                    SpriteFrameState *unused_sprite) {
     TintedSpriteEffectBody *effect_state;
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
@@ -58,7 +59,8 @@ void create_tinted_sprite_effect_at(AngularOffsetEffectBody *unused, ObjectPosit
 }
 
 /* Update the effect's orbit and height, fade its color, and mark it for removal when its life expires. */
-void update_orbit_height_and_fade_effect(AngularOffsetEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_orbit_height_and_fade_effect(AngularOffsetEffectBody *effect, ObjectPosition *position,
+                                         SpriteFrameState *sprite) {
     s16 life;
     s16 angle;
 
@@ -85,8 +87,8 @@ void update_orbit_height_and_fade_effect(AngularOffsetEffectBody *effect, Object
 
 /* Creates a yellow Unicorn effect on a circular offset, with supplied height, random texture variant, and
  * orbit callback. */
-void create_orbiting_tinted_sprite(ActorRecord *unused_body, ObjectPosition *origin, SpriteFrameState *unused_sprite, ActorRecord *unused_actor,
-    s16 angle, u16 height_offset) {
+void create_orbiting_tinted_sprite(ActorRecord *unused_body, ObjectPosition *origin, SpriteFrameState *unused_sprite,
+                                   ActorRecord *unused_actor, s16 angle, u16 height_offset) {
     ObjectNodeHeader *effect;
     AngularOffsetEffectBody *effect_state;
     SpriteFrameState *sprite;

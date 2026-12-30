@@ -34,7 +34,11 @@ void build_entity_slot_snapshot(TownSlotSnapshot *snapshot, ActorRecord *actor) 
     copy_words_forward(snapshot, actor, SLOT_SNAPSHOT_PREFIX_WORDS);
 
     /* The equipped weapon and shield pointers are serialized as indices into the 20-entry item table. */
-    snapshot->weapon_index = get_bounded_stride_index((unsigned long)actor->creature.weapon, (unsigned long)GAME_STATE->items, DUNGEON_ITEM_BYTES, CARRIED_ITEM_COUNT);
-    snapshot->shield_index = get_bounded_stride_index((unsigned long)actor->creature.shield, (unsigned long)GAME_STATE->items, DUNGEON_ITEM_BYTES, CARRIED_ITEM_COUNT);
+    snapshot->weapon_index =
+        get_bounded_stride_index((unsigned long)actor->creature.weapon, (unsigned long)GAME_STATE->items,
+                                 DUNGEON_ITEM_BYTES, CARRIED_ITEM_COUNT);
+    snapshot->shield_index =
+        get_bounded_stride_index((unsigned long)actor->creature.shield, (unsigned long)GAME_STATE->items,
+                                 DUNGEON_ITEM_BYTES, CARRIED_ITEM_COUNT);
     snapshot->talent_flags = actor->creature.talent_flags;
 }

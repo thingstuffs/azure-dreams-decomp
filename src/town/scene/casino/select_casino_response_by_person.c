@@ -15,9 +15,11 @@
 u8 *select_casino_response_by_person(SceneObjectSet *set, s32 unused, s32 person_id) {
     void *entry_data;
 
-    entry_data = update_entry_flags_and_get_response(casino_override_response_entries, casino_override_required_entry_flags, set, person_id);
+    entry_data = update_entry_flags_and_get_response(casino_override_response_entries,
+                                                     casino_override_required_entry_flags, set, person_id);
 
-    if (person_id == TOWN_PERSON_KIKKA && resolve_entry_flag(casino_override_response_entries, set, TOWN_PERSON_KIKKA)) {
+    if (person_id == TOWN_PERSON_KIKKA &&
+        resolve_entry_flag(casino_override_response_entries, set, TOWN_PERSON_KIKKA)) {
         return casino_selection_50_override_response;
     }
     if (person_id == TOWN_PERSON_ROMI && resolve_entry_flag(casino_override_response_entries, set, TOWN_PERSON_ROMI)) {

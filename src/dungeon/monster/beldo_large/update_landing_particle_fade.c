@@ -18,7 +18,8 @@ enum LandingSparkPhase {
 
 /* Flies a spark until it lands, then enlarges it, waits for encounter_blink_update_flag and fades it out; one that
  * stays in the air is removed. */
-void update_landing_particle_fade(ScatterLandingSparksOnGridBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_landing_particle_fade(ScatterLandingSparksOnGridBody *body, ObjectPosition *position,
+                                  SpriteFrameState *sprite) {
     s32 height;
     s32 counter_check;
     s32 next_tick;
@@ -51,8 +52,7 @@ void update_landing_particle_fade(ScatterLandingSparksOnGridBody *body, ObjectPo
         NODE_MARK_REMOVE(body);
         return;
 
-    case LANDING_SPARK_EXPAND:
-    {
+    case LANDING_SPARK_EXPAND: {
         s32 source_size = sprite->scale_y;
         scale = source_size << 1;
         scale += source_size;

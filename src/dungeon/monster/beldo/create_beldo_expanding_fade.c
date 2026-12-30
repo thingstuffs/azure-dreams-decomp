@@ -14,7 +14,8 @@
 #include "dungeon/data.h"
 
 /* Creates an effect using the supplied sprite data, transform, and facing. */
-void create_beldo_expanding_fade(ActorRecord *unused_body, ObjectPosition *source_transform, SpriteFrameState *sprite_template, ActorRecord *actor) {
+void create_beldo_expanding_fade(ActorRecord *unused_body, ObjectPosition *source_transform,
+                                 SpriteFrameState *sprite_template, ActorRecord *actor) {
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
     BeldoExpandingFadeBody *effect_state;

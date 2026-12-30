@@ -7,7 +7,8 @@
  * its end, set the row's flag, clear the step flag and go on to the first row whose flag is clear. Otherwise look at
  * the row's entry 0 and return the index. */
 s32 advance_devkit_entry_step_152(s32 index) {
-    if (test_indexed_flag(devkit_uncached_step_guard_flag[0]) == 0 && test_indexed_flag(DEVKIT_GRID_STEP) != 0 && test_flag_list_terminator(index) != 0) {
+    if (test_indexed_flag(devkit_uncached_step_guard_flag[0]) == 0 && test_indexed_flag(DEVKIT_GRID_STEP) != 0 &&
+        test_flag_list_terminator(index) != 0) {
         set_indexed_flag(devkit_uncached_step_flags[index].flag_id);
         clear_indexed_flag(DEVKIT_GRID_STEP);
         return advance_clear_flag_row();

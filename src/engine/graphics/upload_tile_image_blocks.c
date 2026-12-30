@@ -43,4 +43,4 @@ loop_0:
             goto loop_0;
     }
 }
-RECT image_block_upload_rect = {0, 0, IMAGE_BLOCK_WIDTH, IMAGE_BLOCK_HEIGHT};
+RECT image_block_upload_rect = { 0, 0, IMAGE_BLOCK_WIDTH, IMAGE_BLOCK_HEIGHT };

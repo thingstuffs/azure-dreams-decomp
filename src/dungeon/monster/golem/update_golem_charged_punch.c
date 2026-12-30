@@ -26,7 +26,8 @@ enum GolemChargedPunchPhase {
     GOLEM_CHARGED_PUNCH_FINISH = 4, /* the same end for a punch off screen */
 };
 
-void update_golem_charged_punch(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_golem_charged_punch(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                ActorRecord *actor) {
     u8 state;
     u16 punch_sprite_flags;
     u16 sprite_flags;

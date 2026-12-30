@@ -68,7 +68,8 @@ void *spawn_wall_of_storm(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 height) {
         actor->action_callback.handler = &update_wall_of_storm_turn;
         graphics->room_index = find_active_room_at_tile(graphics->tile_x, graphics->tile_y);
         set_record_integer_tile_center(position, graphics->tile_x, graphics->tile_y);
-        actor->creature.ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i);
+        actor->creature.ground_height =
+            sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i);
         graphics->color.word = COLOR_NEUTRAL;
         graphics->flags |= SPRITE_OFFSCREEN;
         insert_node_before_primary_actor(object);

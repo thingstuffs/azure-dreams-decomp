@@ -57,23 +57,23 @@ void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 color, s16 fade
     if (mode_value == GHOSH_TRAIL_DRIFT) {
         jitter = rand();
         position = object->position;
-        coord = (u16) position->x.w.i;
+        coord = (u16)position->x.w.i;
         coord += (jitter & 7) - 4;
         position->x.w.i = coord;
         jitter = rand();
         position = object->position;
-        coord = (u16) position->y.w.i;
+        coord = (u16)position->y.w.i;
         coord += (jitter & 7) - 4;
         position->y.w.i = coord;
     } else {
         jitter = rand();
         position = object->position;
-        coord = (u16) position->x.w.i;
+        coord = (u16)position->x.w.i;
         coord += (jitter & 0xF) - 0xC;
         position->x.w.i = coord;
         jitter = rand();
         position = object->position;
-        coord = (u16) position->y.w.i;
+        coord = (u16)position->y.w.i;
         coord += (jitter & 0xF) - 0xC;
         position->y.w.i = coord;
     }

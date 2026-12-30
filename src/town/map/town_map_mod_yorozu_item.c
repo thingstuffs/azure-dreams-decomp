@@ -67,7 +67,8 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 tile_pair_ind
         position.y.v = WORLD_UNITS(tile_origin(y) + dir_step_x[direction * 2] * 8);
         position.z.v = 0;
         variant_row = yorozu_cycling_prop_mesh_pairs[variant_part_or_script_end];
-        object = create_positioned_visual_object(&position, toggle_prop_mesh_on_interaction, direction * ANGLE_QUARTER_TURN, *variant_row);
+        object = create_positioned_visual_object(&position, toggle_prop_mesh_on_interaction,
+                                                 direction * ANGLE_QUARTER_TURN, *variant_row);
         body = NODE_BODY(object);
         body->tail.mesh_prop.mesh_indices = variant_row;
         break;
@@ -81,7 +82,8 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 tile_pair_ind
         position.y.v = WORLD_UNITS(tile_origin(y));
         position.z.v = WORLD_UNITS(-8);
         for (part_index = 1; part_index >= 0; part_index--) {
-            create_positioned_visual_object(&position, noop_effect_callback, 0, yorozu_paired_prop_meshes[variant_part_or_script_end][part_index]);
+            create_positioned_visual_object(&position, noop_effect_callback, 0,
+                                            yorozu_paired_prop_meshes[variant_part_or_script_end][part_index]);
         }
         return;
 
@@ -90,12 +92,14 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 tile_pair_ind
         position.y.v = WORLD_UNITS(tile_origin(y));
         position.z.v = WORLD_UNITS(-8);
         for (variant_part_or_script_end = 3; variant_part_or_script_end >= 0; variant_part_or_script_end--) {
-            create_positioned_visual_object(&position, noop_effect_callback, 0, yorozu_multi_part_prop_meshes[variant_part_or_script_end]);
+            create_positioned_visual_object(&position, noop_effect_callback, 0,
+                                            yorozu_multi_part_prop_meshes[variant_part_or_script_end]);
         }
         position.x.v = WORLD_UNITS(tile_origin(x)) + WORLD_UNITS(256);
         position.y.v = WORLD_UNITS(tile_origin(y)) + WORLD_UNITS(352);
         position.z.w.i = 0;
-        object = create_town_prop_graphic_object(&position, noop_effect_callback, yorozu_prop_sprite_sources[object_type]);
+        object =
+            create_town_prop_graphic_object(&position, noop_effect_callback, yorozu_prop_sprite_sources[object_type]);
         body = NODE_BODY(object);
         object->sprite->depth_bias = 24;
         break;
@@ -111,7 +115,8 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 tile_pair_ind
         if (position.z.v > 0) {
             position.z.v = 0;
         }
-        object = create_town_prop_graphic_object(&position, noop_effect_callback, yorozu_prop_sprite_sources[object_type]);
+        object =
+            create_town_prop_graphic_object(&position, noop_effect_callback, yorozu_prop_sprite_sources[object_type]);
         body = NODE_BODY(object);
         if (object_type == 10) {
             prop_sprite = object->sprite;
@@ -139,7 +144,8 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 tile_pair_ind
         position.x.v = prop_tile_center(x);
         position.y.v = prop_tile_center(y);
         position.z.w.i = query_ground_height(&position);
-        object = create_town_prop_graphic_object(&position, cycle_prop_animation, yorozu_prop_sprite_sources[object_type]);
+        object =
+            create_town_prop_graphic_object(&position, cycle_prop_animation, yorozu_prop_sprite_sources[object_type]);
         body = NODE_BODY(object);
         body->tail.sprite_prop.sources[0] = yorozu_toggle_prop_sprite_sources[variant_part_or_script_end][0];
         body->tail.sprite_prop.sources[1] = yorozu_toggle_prop_sprite_sources[variant_part_or_script_end][1];
@@ -158,7 +164,8 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 tile_pair_ind
         position.x.v = prop_tile_center(x);
         position.y.v = prop_tile_center(y);
         position.z.w.i = query_ground_height(&position);
-        object = create_town_prop_graphic_object(&position, cycle_prop_animation_until_done, yorozu_prop_sprite_sources[object_type]);
+        object = create_town_prop_graphic_object(&position, cycle_prop_animation_until_done,
+                                                 yorozu_prop_sprite_sources[object_type]);
         body = NODE_BODY(object);
         body->tail.sprite_prop.sources[0] = yorozu_staged_prop_sprite_sources[variant_part_or_script_end][0];
         body->tail.sprite_prop.sources[1] = yorozu_staged_prop_sprite_sources[variant_part_or_script_end][1];
@@ -174,7 +181,8 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 tile_pair_ind
         position.x.v = prop_tile_center(x);
         position.y.v = prop_tile_center(y);
         position.z.w.i = query_ground_height(&position);
-        object = create_town_prop_graphic_object(&position, update_actor_animation_pose, yorozu_prop_sprite_sources[object_type]);
+        object = create_town_prop_graphic_object(&position, update_actor_animation_pose,
+                                                 yorozu_prop_sprite_sources[object_type]);
         body = NODE_BODY(object);
         body->tail.pose_prop.base_height = position.z.w.i;
         break;
@@ -191,5 +199,6 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 tile_pair_ind
     prop_script[variant_part_or_script_end] = SCRIPT_OP_END_MESSAGE;
     /* Every prop record keeps its script at the same place. */
     body->creation_argument.script = prop_script;
-    init_scene_node_mode_1(&body->collider.head, object->position, &yorozu_prop_collision_bounds[yorozu_prop_bounds_indices[object_type]]);
+    init_scene_node_mode_1(&body->collider.head, object->position,
+                           &yorozu_prop_collision_bounds[yorozu_prop_bounds_indices[object_type]]);
 }

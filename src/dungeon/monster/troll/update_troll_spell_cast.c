@@ -25,7 +25,8 @@
 
 /* Starts a targeted Troll spell, emits ten particles per casting tick and a flash, then restores the
  * current item's idle frames. */
-void update_troll_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_troll_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                             ActorRecord *actor) {
     SpriteFrameState *target_sprite;
     s32 combined_cast;
     ActorAbility *ability;
@@ -101,14 +102,13 @@ void update_troll_spell_cast(ActorRecord *body, ObjectPosition *position, Sprite
                     SPELL_CAST_SCAN_TILES);
                 actor->creature.target = target;
                 actor->creature.target_tile_x =
-                abs(actor->creature.target_tile_x);
+                    abs(actor->creature.target_tile_x);
                 actor->creature.target_tile_y =
-                abs(actor->creature.target_tile_y);
-
+                    abs(actor->creature.target_tile_y);
             }
 
             if (create_actor_spell_effect(actor, ability, combined_cast,
-                &body->action_state_flags) == NULL) {
+                                          &body->action_state_flags) == NULL) {
                 return;
             }
             body->action_timer = 22;

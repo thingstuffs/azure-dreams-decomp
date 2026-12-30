@@ -24,7 +24,8 @@ struct SpriteFrameState;
 
 /* Runs Ghosh's attack, then returns to its turn routine; if the player is left with less than 2 HP, also starts a
  * scripted scene. */
-void update_ghosh_attack_and_low_hp_scene(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
+void update_ghosh_attack_and_low_hp_scene(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite,
+                                          ActorRecord *actor) {
     s32 stage;
 
     stage = body->action_phase;

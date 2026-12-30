@@ -39,8 +39,8 @@ void update_player_recoil(PlayerRecord *player, ObjectPosition *motion, SpriteFr
         begin_player_damage_reaction(player, motion, sprite, actor);
         return;
     }
-    if ((sprite->frameTable == player_damage_frames_2)
-        && (sprite->flags & SPRITE_ANIM_DONE)) {
+    if ((sprite->frameTable == player_damage_frames_2) &&
+        (sprite->flags & SPRITE_ANIM_DONE)) {
         player->actor.action_timer--;
         if (player->actor.action_timer > 0) {
             frames = sprite->frameTable;
@@ -51,12 +51,11 @@ void update_player_recoil(PlayerRecord *player, ObjectPosition *motion, SpriteFr
     if (frames_left > 0) {
         pos_x = motion->x.v;
         pos_y = motion->y.v;
-        motion->x.v = pos_x + (((((sprite->tile_x << TILE_SHIFT) + TILE_SIZE / 2)
-            << 16) - pos_x) / frames_left);
-        motion->y.v = pos_y + (((((sprite->tile_y << TILE_SHIFT) + TILE_SIZE / 2)
-            << 16) - pos_y) / player->actor.action_timer);
+        motion->x.v = pos_x + (((((sprite->tile_x << TILE_SHIFT) + TILE_SIZE / 2) << 16) - pos_x) / frames_left);
+        motion->y.v =
+            pos_y + (((((sprite->tile_y << TILE_SHIFT) + TILE_SIZE / 2) << 16) - pos_y) / player->actor.action_timer);
         velocity_x = motion->velocity_x.v;
-        motion->velocity_x.v = (s32) (velocity_x + (velocity_x >> 31)) >> 1;
+        motion->velocity_x.v = (s32)(velocity_x + (velocity_x >> 31)) >> 1;
         motion->velocity_y.v /= 2;
         player->actor.action_timer--;
         if (player->actor.action_timer == 0) {
@@ -84,4 +83,3 @@ void update_player_recoil(PlayerRecord *player, ObjectPosition *motion, SpriteFr
         player->actor.action_callback.player_handler = handle_player_input;
     }
 }
-

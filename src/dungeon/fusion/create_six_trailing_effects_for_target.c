@@ -15,7 +15,8 @@
 #include "shared/monster_ids.h"
 
 /* Creates six linked effects at an offset from the origin and initializes their points. */
-void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosition *target_pos, ActorRecord *actor, SpriteFrameState *source_sprite) {
+void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosition *target_pos, ActorRecord *actor,
+                                             SpriteFrameState *source_sprite) {
     SVECTOR offset;
     void (*callback)(ActorTrailWork *, ObjectPosition *, SpriteFrameState *);
     SpritePartTexture *effect_entry;
@@ -75,9 +76,9 @@ void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosit
         effect_entry += 1;
     }
     create_alternating_shade_sprite(origin->x.w.i + offset.vx,
-                  origin->y.w.i + offset.vy,
-                  origin->z.w.i + offset.vz, 0x800);
+                                    origin->y.w.i + offset.vy,
+                                    origin->z.w.i + offset.vz, 0x800);
     create_offset_sprite_object_with_z(target_pos->x.w.i, target_pos->y.w.i,
-                  target_pos->z.w.i, actor);
+                                       target_pos->z.w.i, actor);
     return effect;
 }

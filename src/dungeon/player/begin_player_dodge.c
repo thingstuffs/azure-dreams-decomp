@@ -12,7 +12,8 @@
 
 /* Starts the player's dodge: saves the facing and turns to the active actor. Off screen it only clears
  * ACTOR_ATTACK_DODGED. */
-void begin_player_dodge(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
+void begin_player_dodge(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite,
+                        ActorRecord *actor) {
     u16 facing_flags;
     SpriteFrameState *target;
 
@@ -31,6 +32,6 @@ void begin_player_dodge(PlayerRecord *player, ObjectPosition *unused_position, S
     target = NODE_HEADER(g_dungeon_status.active_actor)->sprite;
     player->saved_facing = actor->creature.facing;
     actor->creature.facing = get_rounded_facing_and_rounding_flag(sprite->tile_x,
-        sprite->tile_y, target->tile_x, target->tile_y,
-        &facing_flags);
+                                                                  sprite->tile_y, target->tile_x, target->tile_y,
+                                                                  &facing_flags);
 }

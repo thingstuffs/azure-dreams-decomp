@@ -26,7 +26,7 @@
 #include "dungeon/level.h"
 #include "dungeon/monster/beldo_large_frames.h"
 
-struct ActorRecord; 
+struct ActorRecord;
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/level/room_flags.h"
 #include "shared/action_log_codes.h"
@@ -223,7 +223,7 @@ static __inline__ void use_beldo_ability(ActorRecord *actor, ObjectPosition *pos
 }
 
 static __inline__ void carry_out_beldo_large_action(ActorRecord *body, ObjectPosition *position,
-                                             SpriteFrameState *sprite, ActorRecord *actor) {
+                                                    SpriteFrameState *sprite, ActorRecord *actor) {
     switch (actor->creature.action_flags & ACTOR_ACTION_CODE_MASK) {
     case TURN_ACTION_ATTACK:
         /* A nonzero result means an attack started or the actor must wait. */
@@ -314,7 +314,7 @@ static __inline__ void take_beldo_turn(ActorRecord *body, ObjectPosition *positi
 /* Runs movement, attacks and spells for Beldo's forms; when idle, the second and third forms also play a gesture now
  * and then. */
 void update_beldo_large_turn(ActorRecord *body, ObjectPosition *position,
-                                     SpriteFrameState *sprite, ActorRecord *actor) {
+                             SpriteFrameState *sprite, ActorRecord *actor) {
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
         advance_beldo_move(body, position, sprite, actor);
         return;

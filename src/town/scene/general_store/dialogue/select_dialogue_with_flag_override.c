@@ -13,7 +13,8 @@ u8 *select_dialogue_with_flag_override(struct SceneObjectSet *set, s32 entry_ind
 
         return scene_result_fallback;
     }
-    dialogue = update_entry_flags_and_get_response(fur_shop_dialogue_override_entries, fur_shop_response_required_flags, set, person_id);
+    dialogue = update_entry_flags_and_get_response(fur_shop_dialogue_override_entries, fur_shop_response_required_flags,
+                                                   set, person_id);
     if (resolve_entry_flag(fur_shop_dialogue_override_entries, set, person_id) != 0) {
         if (get_script_flag_mask(F_sbs22_pad29) != 0) {
 

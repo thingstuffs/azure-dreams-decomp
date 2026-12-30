@@ -11,7 +11,8 @@
 
 /* Standing player: unless another action starts, Square tries to open the item menu, else the timer runs down to
  * start_player_idle_standing. */
-void update_standing_player_and_item_menu(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_standing_player_and_item_menu(TownPlayerRecord *player, ObjectPosition *position,
+                                          SpriteFrameState *sprite) {
     void *previous_action;
     GameWork *game_work;
 
@@ -34,4 +35,3 @@ void update_standing_player_and_item_menu(TownPlayerRecord *player, ObjectPositi
         }
     }
 }
-
